@@ -1,25 +1,25 @@
 {
   "areas": {
     "A": {
-      "code_bytes": 200519,
-      "functions": 82,
+      "code_bytes": 263707,
+      "functions": 114,
       "label": "Steam integration, networking, save/load, app lifecycle",
-      "named": 35,
-      "sessions": 7
+      "named": 55,
+      "sessions": 9
     },
     "B": {
       "code_bytes": 429011,
       "functions": 53,
       "label": "Vehicle simulation, physics (Bullet), rendering, per-tick update loops",
-      "named": 7,
+      "named": 6,
       "sessions": 14
     },
     "C": {
-      "code_bytes": 112815,
-      "functions": 17,
+      "code_bytes": 144549,
+      "functions": 56,
       "label": "UI, menus, settings, input handling",
-      "named": 17,
-      "sessions": 1
+      "named": 16,
+      "sessions": 2
     },
     "D": {
       "code_bytes": 0,
@@ -36,18 +36,18 @@
       "sessions": 0
     },
     "F": {
-      "code_bytes": 65910,
-      "functions": 11,
+      "code_bytes": 132879,
+      "functions": 42,
       "label": "Multiplayer netcode (deep dive beyond A's survey-level findings)",
-      "named": 0,
-      "sessions": 1
+      "named": 20,
+      "sessions": 2
     },
     "G": {
-      "code_bytes": 25349,
-      "functions": 20,
+      "code_bytes": 127260,
+      "functions": 114,
       "label": "Lua scripting (microcontrollers), workshop/mod loading",
-      "named": 0,
-      "sessions": 1
+      "named": 46,
+      "sessions": 3
     },
     "H": {
       "code_bytes": 0,
@@ -57,11 +57,11 @@
       "sessions": 0
     },
     "I": {
-      "code_bytes": 0,
-      "functions": 0,
+      "code_bytes": 235696,
+      "functions": 83,
       "label": "Threading/concurrency architecture, lock contention",
-      "named": 0,
-      "sessions": 0
+      "named": 4,
+      "sessions": 1
     },
     "J": {
       "code_bytes": 0,
@@ -80,22 +80,22 @@
   },
   "binary_sha256": "d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0",
   "code": {
-    "mapped_bytes": 699404,
-    "percent": 6.3,
+    "mapped_bytes": 960712,
+    "percent": 8.66,
     "text_bytes": 11096908
   },
   "functions": {
-    "mapped": 174,
-    "percent": 0.75,
+    "mapped": 377,
+    "percent": 1.63,
     "total": 23082,
     "total_source": "Ghidra procedure count"
   },
-  "last_session_utc": "2026-12-08 19:15",
+  "last_session_utc": "2026-12-08 22:47",
   "method": "functions cited in findings/, boundaries from the PE .pdata table",
   "named": {
-    "functions": 65,
-    "percent": 0.28,
+    "functions": 153,
+    "percent": 0.66,
     "source": "ghidra/symbols.txt"
   },
-  "sessions": 24
+  "sessions": 31
 }

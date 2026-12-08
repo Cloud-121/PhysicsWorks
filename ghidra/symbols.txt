@@ -4,31 +4,108 @@
 # settle naming conflicts in ghidra/overrides.txt (see ghidra/README.md).
 # Apply to a Ghidra program with ghidra/scripts/PhysicsWorksApply.java.
 # address | kind | name | signature | comment
-0x140001c20 | function | steam_auth_ticket_callback_init |  | [A/ghidra]
+0x140001c20 | function | steam_auth_ticket_callback_init |  | [A] Backfill from GHIDRA-A export.
 0x140094580 | function | input_register_raw_input_devices |  | [C] r2 pdc session 1: stores input obj at 0x140cef368, RegisterRawInputDevices usage page 1 usage 2 (worker-C/input_init_pdc.txt)
+0x1400983c0 | function | lua_assign_global_value | void lua_assign_global_value(lua_State* L, void* value_tvalue, const char* name) | [G] interns name via 0x1400b5640, special-cases tt45 userdata, setfield in globals; slot3 tails assign math/table/string and playlist g_savedata (0x14059dbbb)
+0x14009af50 | function | luaL_setfuncs_register | void luaL_setfuncs_register(lua_State* L, const void* reg_array, int32_t nup) | [G] called by 0x1401e6330 with nup=1 after pushing upvalue TValue; reg_array entries are {name,func,0,0} null-terminated (stack arrays in slot3 funcs)
+0x14009b3b0 | function | lua_panic_handler | void lua_panic_handler(lua_State* L) | [G] formats error with "PANIC: unprotected error in call to Lua API (%s)\n" at 0x140ae2250; installed at global_State+0xc0 by 0x1405d3300
+0x1400a2590 | function | luaD_handle_error_push |  | [G] copies error TValue; codes 4/6 special-cased, code 6 pushes "error in error handling" at 0x140ae2a80
+0x1400abd50 | function | lua_register_math_lib | void lua_register_math_lib(lua_State* L) | [G] 0x48-byte thunk; in every slot3 tail its pushed table is assigned global "math" (0x140ae2be4) via 0x1400983c0
+0x1400b4fc0 | function | lua_close_state_internal | void lua_close_state_internal(void* p) | [G] called from c_lua_script slot1 close paths with ptr loaded from global_State+0xc8
+0x1400b5080 | function | lua_newstate | lua_State* lua_newstate(lua_Alloc alloc, void* ud) | [G] allocs 0x610 via allocator fn ptr, inits global_State at +0xd8 (disasm)
+0x1400b9d20 | function | lua_register_string_lib | void lua_register_string_lib(lua_State* L) | [G] 0x48-byte thunk; assignment to global "string" (0x140ae2bdc) follows in slot3 tails
+0x1400bc120 | function | lua_register_table_lib | void lua_register_table_lib(lua_State* L) | [G] 0x48-byte thunk; assignment to global "table" (0x140ae2bcc) follows in slot3 tails
 0x140174d60 | function | time_ns_qpc | uint64_t time_ns_qpc(void) | [override] QueryPerformanceCounter / QueryPerformanceFrequency * 1e9 (double at 0x140bb4b70), converted to uint64 with the 2^63 idiom (0x140bb4ca0): monotonic nanoseconds.
 0x140174e40 | function | time_ms_since_start | int32_t time_ms_since_start(void) | [override] time_ns_qpc() / 1e6 minus the value cached on the first call (thread-safe static at 0x140cff628): milliseconds since first use. 98 callers.
-0x14018b800 | function | mm_network_object_host_ctor |  | [A/ghidra]
-0x14018dde0 | function | mm_network_object_client_ctor |  | [A/ghidra]
-0x1401ccbe0 | function | file_io_helper_create_or_open |  | [A/ghidra]
-0x1401ced70 | function | file_io_helper_read_write |  | [A/ghidra]
-0x1401f1320 | function | file_write_helper_wb |  | [A/ghidra]
-0x14022d300 | function | network_enqueue_update_workbench_inventory |  | [A/ghidra]
-0x14023d320 | function | steam_get_auth_session_ticket_blocking |  | [A/ghidra]
-0x14024f0d0 | function | mm_ui_element_editbox_ctor |  | [A/ghidra]
-0x14027a4e0 | function | c_application_data_ctor |  | [A/ghidra]
-0x14027be90 | function | steam_sign_in_request_builder |  | [A/ghidra]
+0x14017ca80 | function | sleep_ms | void sleep_ms(uint32_t dwMilliseconds) | [I] 7-byte thunk: jmp [Sleep IAT 0x140a971b8]; sole E8 caller is WinMain pacing at 0x14089c378
+0x14017d0a0 | function | locked_ptr_nonnull_check | bool locked_ptr_nonnull_check(void* obj) | [G] lock mutex at obj+0x10 (0x14095e8d0/0x14095e8f4), return [obj+8]!=0
+0x14017d580 | function | thread_task_queue_push | void thread_task_queue_push(void *queue, void *task) | [I] sets [task+0xb0]=1, ring-push under queue+0x38 mutex, calls 0x14017d010(task,0), wakes CV at queue+0x90; 13 call sites
+0x140183bc0 | function | fs_resolve_path_string | bool fs_resolve_path_string(void* fs_mgr, uint8_t flag, void* in16, void* out16) | [G] wraps 0x140183600; on false copies temp_out16 to out16 (r9) and returns 0, on true frees temps returns 1; 26 callers
+0x1401889c0 | function | net_stream_exchange_string16 | void net_stream_exchange_string16(void* stream, void* str16) | [G] reads/writes storm_str16 {buf,len@8,cap@0xc} against stream {cursor@+8,remaining@+0x10,mode@+0x14}; 73 direct callers all in 0x14021xxxx event serialize functions
+0x140189400 | function | steam_networking_context_init | void steam_networking_context_init(void) | [F] calls SteamInternal_ContextInit at 0x14018940b (prior F session)
+0x140189860 | function | network_global_failed_session_queue_get | void* network_global_failed_session_queue_get(void) | [F] thread-safe static at 0x140d00fa0 (guard 0x140d06930); ring items+0 cap+8 head+0xc count+0x10, mutex +0x18, atexit 0x140a95990
+0x14018a010 | function | mm_network_object_client::record_session_failure | void mm_network_object_client::record_session_failure(void* self, int32_t reason) | [F] locks mutex at self+0x210; once-only: byte[self+0x262]=1, dword[self+0x264]=reason
+0x14018ac20 | function | mm_network_object_client::on_callback_session_request | void mm_network_object_client::on_callback_session_request(void* cb_this, void* params) | [F] CCallbackInternal vtable 0x140b7aa58 slot1; accepts only if [params]==0x10 and [params+8]==[cb_this-0x328] at 0x14018ac36
+0x14018ac70 | function | mm_network_object_client::on_callback_session_failed | void mm_network_object_client::on_callback_session_failed(void* cb_this, void* params) | [F] CCallbackInternal vtable 0x140afdac8 slot1; if remote matches and state!=0, tail-jumps 0x14018a010 with edx=6 at 0x14018ac94
+0x14018afc0 | function | mm_network_peer_entry_mark_disconnected | void mm_network_peer_entry_mark_disconnected(void* unused_rcx, void* entry, int32_t tick_time) | [F] if byte[entry+0x20]==0: call 0x140189a70([entry+8],2), stamp [entry+0x18]=time, flag +0x20=1, reset 8 slots at +0xe8 stride 0x20 via 0x1408db390
+0x14018b800 | function | mm_network_object_host_ctor | void* mm_network_object_host_ctor(void* self) | [A] Registers Steam callbacks CCallbackImpl<136>/<696> (PROGRESS-A 18:48, ev_2c588926).
+0x14018c180 | function | mm_network_object_host::on_callback_session_request | void mm_network_object_host::on_callback_session_request(void* cb_this, void* params) | [F] CCallbackInternal vtable 0x140b80410 slot1; SteamInternal_ContextInit(0x140cc5728) then jmp [ctx vtable+0x10] at 0x14018c1a4
+0x14018c1b0 | function | mm_network_object_host::on_callback_session_failed | void mm_network_object_host::on_callback_session_failed(void* cb_this, void* params) | [F] CCallbackInternal vtable 0x140b09618 slot1; this=rcx-0x178 at 0x14018c1cd; inserts (host, remote_id=[params+8] if [params]==0x10) into singleton ring from 0x140189860
+0x14018c650 | function | mm_network_api::tick_process_peer_rings | void mm_network_api::tick_process_peer_rings(void* self) | [F] method.mm_network_api.virtual_8; time call 0x14018c66a, three ring passes at +0x88/+0xa0/global, tail Sleep(1) at 0x14018ca6a
+0x14018cab0 | function | mm_network_api::clear_teardown_peer_rings | void mm_network_api::clear_teardown_peer_rings(void* self) | [F] method.mm_network_api.virtual_16; calls 0x14018b930 per ring1 element, 0x14018a580 per ring2 element, frees arrays
+0x14018cc10 | function | mm_network_api::find_and_remove_peer_by_ptr | void mm_network_api::find_and_remove_peer_by_ptr(void* self, void* peer) | [F] linear div/mod scan of ring at +0x88 for rdx ptr at 0x14018cca8, then shift-remove loop
+0x14018dde0 | function | mm_network_object_client_ctor | void* mm_network_object_client_ctor(void* self) | [A] Registers Steam callbacks CCallbackImpl<136>/<696> (PROGRESS-A 18:48, ev_9e40732a).
+0x1401ccb20 | function | mm_thread_supervisor_proc | uint32_t mm_thread_supervisor_proc(void *param) | [I] CreateThread arg at 0x1401cc4e8 (stack 0x80000); waits infinite on [obj+0x10], spawns 0x1401d11b0, WaitForSingleObject 30000ms at 0x1401ccb95, CloseHandle, SetEvent [obj+0x20]
+0x1401ccbe0 | function | file_io_helper_create_or_open |  | [A] Backfill from GHIDRA-A export.
+0x1401ced70 | function | file_io_helper_read_write |  | [A] Backfill from GHIDRA-A export.
+0x1401e5db0 | function | lua_push_matrix_value | void lua_push_matrix_value(lua_State* L, void* matrix_and_data) | [G] pushes userdata tt=0x45 via 0x1400ba820 then 16 numbers (keys 1..16) from doubles at +8 via lua_settable 0x1400984a0
+0x1401e5eb0 | function | c_lua_script::sub_destructor | void c_lua_script::sub_destructor(void* this) | [G] sets vtable 0x140b7c028, clears string ring at +0x10 via 0x1408db930
+0x1401e5ee0 | function | c_lua_script::close_lua_state | void c_lua_script::close_lua_state(void* this) | [G] vtable slot1 base impl: if [this+8] L nonnull close via 0x1400b4fc0, zero [this+8]
+0x1401e5f10 | function | c_lua_script::load_and_run_chunk | bool c_lua_script::load_and_run_chunk(void* this, const char** source) | [G] vtable slot2 base: lua_load with string reader 0x14009aa50 then protected call via luaD_pcall 0x1400a26e0/0x140098960; on error queues msg via 0x1401e6430 and returns false
+0x1401e6070 | function | c_lua_script::call_named_function | bool c_lua_script::call_named_function(void* this, pw_msvc_string* name, lua_arg_queue* args) | [G] looks up global by name in L globals, requires LUA_TFUNCTION(6), marshals arg kinds 0..5, protected-calls; returns false ONLY on pcall error (logged via 0x1401e6430), true if missing/no-state/ok
+0x1401e6330 | function | c_lua_script::register_api_table | void c_lua_script::register_api_table(void* this, void* name16, const void* reg_array, void* upvalue_ptr) | [G] slot3 helper: pushes upvalue_ptr as TValue tt2, calls luaL_setfuncs-like 0x14009af50(L,[this+8],reg_array,1), walks globals, tail-jmps assign-global 0x1400983c0 with (*name16); called x4 component (0x14032eb29..), x4 playlist, x7 microprocessor (disasm 2026-12-08)
+0x1401e6430 | function | c_lua_script::queue_lua_error_message | void c_lua_script::queue_lua_error_message(void* this) | [G] pops oldest string-ring msg if count>10, lua_tostring(0x1400ae280) top error, strips through last ':' (0x140b8ca68), pushes stripped text to ring at +0x10 via 0x1408db9c0
+0x1401f1320 | function | file_write_helper_wb |  | [A] Backfill from GHIDRA-A export.
+0x1401f1650 | function | vfs_resolve_path_to_string | bool vfs_resolve_path_to_string(void* fs_mgr, void* path16, void* out16, uint8_t flag) | [G] wraps 0x1401f1900, copies temp16 into out16 (r8); exactly 3 callers, all addon script.lua loaders (0x1405d33e1, 0x1405d659d, 0x1405fcee3)
+0x14021dc30 | function | c_server_to_client_event_chat_message::serialize_to_stream | void c_server_to_client_event_chat_message::serialize_to_stream(void* this, void* stream) | [G] vtable slot0 (only slot): calls net_stream_exchange_string16 0x1401889c0(stream,this+0x10 text) then (stream,this+0x20 sender). NOT a destructor (correction)
+0x1402224d0 | function | c_server_to_client_event_add_vehicle_damage_serialize | void (void *this, swa_network_stream *stream) | [A] Vftable slot0 of c_server_to_client_event_add_vehicle_damage (vftable 0x140b83960, COL 0x140bed6b8 directly after debug_spawn_character vftable); stream serialize of damage fields (ev_e7b601af). CORRECTION: not a debug_spawn_character method (22:47 session).
+0x140228c00 | function | network_event_ring_serialize | void network_event_ring_serialize(void* ring, void* stream) | [F] align to Worker G name; s2c update envelope ring serializer, switch 196 cases at 0x14022b3c4
+0x14022b6e0 | function | enqueue_server_chat_message | void enqueue_server_chat_message(void* ring_owner, pw_msvc_string* sender, pw_msvc_string* text) | [G] allocs 0x30 node vtable 0x140b4d678 (c_server_to_client_event_chat_message), copies text->+0x10 sender->+0x20, pushes into ring at ring_owner+0x10-relative header, frees source string buffers
+0x14022d300 | function | network_enqueue_update_workbench_inventory |  | [A] Backfill from GHIDRA-A export.
+0x1402323a0 | function | c_client_to_server_request_debug_spawn_vehicle_ctor |  | [A] Sets *this=vftable c_client_to_server_request_debug_spawn_vehicle, type id this[1]=0x23, identity-double block at +0x10 (ev_46ee17d3, 2026-12-08 22:43 session).
+0x140232430 | function | c_client_to_server_request_debug_spawn_vehicle_serialize |  | [A] Vehicle vtable[0]; called right after ctor in factory case 0x23 (FUN_140234dd0); body FUN_140188bb0(stream,this+0x10,this)+FUN_1401889c0() (ev_0b75abde).
+0x140232460 | function | c_client_to_server_request_debug_spawn_character_serialize |  | [A] Character vtable[0]; stream-mode serialize of +0x90 u64,+0x98 u32,+0x9c u32,+0xa0 bool,+0xa4 u32 after base FUN_140188bb0 (ev_e51c481e).
+0x1402325e0 | function | c_client_to_server_request_spawn_creature_serialize | void (void *this, swa_network_stream *stream) | [A] Vftable slot0 of spawn_creature (vftable 0x140b9e600); FUN_140188bb0(stream,this+0x10) + u32 +0x90/+0x94 (ev_f029b3fb). CORRECTION: not debug_spawn_vehicle tail (22:47 session).
+0x140234dd0 | function | network_message_factory_create | void network_message_factory_create(void* ring, void* net_buffer) | [A] Generic message factory: switch on type id 1..0x70 (112 cases), allocs per-class size, sets [1]=type id and vftable, calls vtable[0] serialize; cases 0x23 debug_spawn_vehicle (via ctor 0x1402323a0), 0x24 debug_spawn_character, 0x25 debug_spawn_animal (ev_57c96bc0 factory pseudocode pages).
+0x140236ed0 | function | network_event_queue_enqueue | void network_event_queue_enqueue(void* queue, void* event_obj) | [F] 289-byte enqueue used at hundreds of sites with queue at owner+0x340 and at [arg_c0h] in 0x1407b3100 translator
+0x140237a90 | function | network_message_registry_register | void network_message_registry_register(void* registry) | [A] Registers message-name table, stride 0x30 entries (name buf ptr +0x00, name_len u32 +0x08): debug_spawn_vehicle at +0x1460 len 0x13, debug_spawn_character at +0x1490 len 0x15 (ev_97b85767 registry pages, 22:43 session).
+0x14023c0a0 | function | c_network_packet_logger::scalar_deleting_destructor | void* c_network_packet_logger::scalar_deleting_destructor(void* self, uint32_t flags) | [F] test bl,1 -> free(0x47f8) at 0x14023c0b9; calls dtor 0x14023c0e0
+0x14023c1e0 | function | c_network_message_server_to_client_update::virtual_0 | void c_network_message_server_to_client_update::virtual_0(void* self, void* net_buffer) | [F] method...virtual_0; jmp to serialize_envelope 0x140228c00 at 0x14023c246
+0x14023ca90 | function | c_network_message_client_to_server_request::serialize | void (void *this, swa_network_stream *stream) | [A] Envelope (outer type 3) vtable slot0, vftable 0x140b8a558: stream read/write u16 inner type at this+0x10, then network_message_factory_create(this+0x18) (ev_df09440f).
+0x14023cc80 | function | network_message_outer_collection_serialize | void (void *queue, swa_network_stream *stream) | [A] Outer collection (types 1..0x11) serialize: write mode loops queue calling vtable[0]; read mode reads sender u32 + type u32, switch constructs (case 3 = envelope 0xd0 via FUN_14023d950 shape, case 0xf mod_file_download), serializes, enqueues (ev_7aba307f; cases 1..0x11 extracted).
+0x14023d320 | function | steam_get_auth_session_ticket_blocking |  | [A] Backfill from GHIDRA-A export.
+0x14023d950 | function | network_envelope_create_and_enqueue | void *(void *queue, uint16_t inner_type) | [A] Alloc 0xd0 envelope (outer type 3, inner type u16 at +0x10), inits mutex at +0x30, enqueues into ring queue; callers game_state_fixed_step + network_session_tick only (ev_8a31114b, ev_ceb36663).
+0x14023f1c0 | function | network_session_host_packet_handler | void (void *peer_mgr, void *packet) | [A] Packet type switch: 0=connect (FUN_14023f930), 1=queue u16, 2=find peer by u16 id at +0x80 then FUN_14023cc80(peer+0xc0, stream read), 3=set peer field +0x138 (ev_b14ca936).
+0x14023f3a0 | function | network_session_client_packet_handler | void (void *session, void *packet, uint32_t p3) | [A] Packet type 0: SteamInternal_ContextInit + FUN_14023d590 connect; type 1: FUN_14023cc80(session+0xc0) deserialize, state=2; type 2: failure reasons incl. Steam P2P ports 3478/4379/4380 message (ev_75e68676).
+0x140240640 | function | network_session_client_send_flush | void (void *session_ctx) | [A] If online flag clear and outgoing count (session+0xe8) nonzero at +0xd8: FUN_14023cc80(+0xd8, stream mode=1), aligned_malloc copy, send FUN_14018d7c0, FUN_1408d3f20 clear (ev_b8c6e55c).
+0x140240a70 | function | network_session_host_send_flush | void (void *peer_mgr) | [A] Per-peer loop over peer ring (+0x190/+0x198/+0x1a0, peer flag +0xa0): same serialize(+0xd8,mode=1)+copy+send FUN_14018d680(peer u16 id at +0x80) (ev_93a6bf2a).
+0x140241d10 | function | server_config_defaults_ctor | swa_server_config *(swa_server_config *cfg) | [A] CORRECTED field map (supersedes earlier port/max-players note): empty save_name string (DAT_140ae18ee single NUL), autosave len 8, u32@+0x28=0x63dc port candidate, Stormworks-Server len 0x11, u32@+0x44=0x1e and u64@+0x48=0x1e candidates, map data/tiles/island12.xml len 0x17, flags bytes +0x6d..0x79, u32@+0x7c=20000, u8@+0x8c=1, u32@+0x120=0x101 (ev_3a2dd912, 22:47 session).
+0x14024f0d0 | function | mm_ui_element_editbox_ctor |  | [A] Backfill from GHIDRA-A export.
+0x14027a4e0 | function | c_application_data_ctor |  | [A] Backfill from GHIDRA-A export.
+0x14027be90 | function | steam_sign_in_request_builder |  | [A] 30s blocking auth-token wait, builds geometa.co.uk/support_sign_in URL (PROGRESS-A 18:48, ev_a2aca80e).
+0x1402e71c0 | function | c_microprocessor_lua_script::close_after_waiting_for_children | void c_microprocessor_lua_script::close_after_waiting_for_children(void* this) | [G] vtable slot1: Sleep(1) spin at 0x1402e723f until every ring child at +0x40 passes 0x14017d0a0 and [child+0xe0]!=0, then closes own L
+0x1402e7250 | function | c_microprocessor_lua_script::process_http_reply_queue | void c_microprocessor_lua_script::process_http_reply_queue(void* this, void* req_obj) | [G] registers pending reply into ring at +0x40 if count<4 (pool ring at +0x28), delivers ready children ([child+0xe0]!=0) via 0x1402e75b0, removes delivered via 0x1408d23b0
+0x1402e75b0 | function | c_microprocessor_lua_script::call_http_reply_callback | void c_microprocessor_lua_script::call_http_reply_callback(void* this, pw_msvc_string* name, pw_msvc_string* str2, int32_t id, pw_msvc_string* str1) | [G] builds lua_arg_queue kind4 int@+0x98=id, kind2 string@+0xa0=str1, kind2 string@+0xa0=str2; calls 0x1401e6070(name); on false sets [this+0x350]=5 and copies first queued string to +0x358
+0x1402e7740 | function | c_microprocessor_lua_script::install_api_globals | void c_microprocessor_lua_script::install_api_globals(void* this) | [G] vtable slot3 (0x18), 0x862 bytes: 7 tables via 0x1401e6330 - debug{log} upvalue 0, async{httpGet=0x1402e7fb0} this+0x28, screen{drawLine=0x1402e9d90..} this+0x60, output{setBool,setNumber} this+0x330, input{getBool,getNumber} this+0x330, map{screenToMap,mapToScreen} this+0x330, property{getText} this+0x348
+0x1402e8150 | function | c_microprocessor_lua_script::load_script | bool c_microprocessor_lua_script::load_script(void* this, const char** source) | [G] vtable slot2 wrapper calling base 0x1401e5f10
+0x14032e3d0 | function | c_component_lua_script::install_api_globals | void c_component_lua_script::install_api_globals(void* this) | [G] vtable slot3 (0x18), 0xa72 bytes: debug{log}, matrix{multiply=0x14032f540..rotationToFaceXZ}, parser{parseBool=0x1403378e0,parseNumber,parseString}, component{setOutputLogicSlotBool=0x140330f60..getWindVelocity=0x140337600}; stores this at [L-8] at entry (0x14032e405). NOT a tick function (correction)
+0x14032ee50 | function | c_component_lua_script::load_script | bool c_component_lua_script::load_script(void* this, const char** source) | [G] vtable slot2 wrapper calling base 0x1401e5f10
+0x14032f0f0 | function | scene_lua_broadcast_queued_messages | void scene_lua_broadcast_queued_messages(void* script_ctx, void* vehicle_ring_owner, pw_msvc_string* sender_str, int32_t id) | [G] resolves "onTick" once when state@+0x68==0 via 0x1401e6070 (sets state=2 on false); if dirty@+0x6c==0 and state!=0 enqueues each queued string as chat event to each vehicle in arg2 ring (+0x1c0), sets dirty=1, state==5 clears ring+state+dirty
+0x140338e00 | function | c_scene_vehicle_component_lua::publish_lua_slot_values | void c_scene_vehicle_component_lua::publish_lua_slot_values(void* this, void* ctx, void* arg3, void* arg4) | [G] vtable byte+608 (slot76): guarded by byte [ctx+0x10]&4; per slot in 7+ vectors at +0x458.. builds "<kind>_<n>" name (input_bool_/input_f32_/input_composite_/output_bool_/output_f32_/output_composite_/torque_...) via sprintf "%u" (0x14017c2c0) and dispatches via 0x1409059d0
+0x140339db0 | function | c_scene_vehicle_component_lua::set_context_and_rebuild_slots | void c_scene_vehicle_component_lua::set_context_and_rebuild_slots(void* this, void* ctx) | [G] vtable slot1 thunk: [this+0x58]=ctx; jmp 0x14033a4e0 body rebuilding slot vectors at +0x458..+0x518
+0x140339e20 | function | c_scene_vehicle_component_lua::tick_component_process_lua_queue | void c_scene_vehicle_component_lua::tick_component_process_lua_queue(void* this, ...) | [G] vtable byte+856 (slot107): matrix math into +0x1e8/+0x268/+0x2e8.., calls vtable+0x2a0, then 0x14032f0f0(this+0x148, arg1, result, *arg2ptr)
+0x14033d5d0 | function | c_scene_vehicle_component_lua::deleting_destructor | void* c_scene_vehicle_component_lua::deleting_destructor(void* this, uint32_t flags) | [G] vtable slot0: calls dtor 0x14033d610, sized-free(this,0x710) if flags&1 => object size 0x710
+0x140389470 | function | c_event_game_to_logic_debug_spawn_vehicle::get_event_code | int32_t c_event_game_to_logic_debug_spawn_vehicle::get_event_code(void) | [F] vtable 0x140b54320 slot1: mov eax,49; ret (6 bytes)
+0x140389cc0 | function | c_event_game_to_logic_debug_spawn_character::get_event_code | int32_t c_event_game_to_logic_debug_spawn_character::get_event_code(void) | [F] vtable 0x140aebe58 slot1: mov eax,50; ret (6 bytes)
+0x14038ba70 | function | c_microprocessor_component_lua_script::register_script_and_resolve_ontick | void c_microprocessor_component_lua_script::register_script_and_resolve_ontick(void* this, void* arg2) | [G] vtable byte+80: registers subobj this+0x660 into list at this+0x430 (0x1402ebfc0), dedup array at this+0x450 max 0x20, resolves "onTick" on subobj when rel state@+0x350==0, tail-jmps 0x1402e7250 http queue
 0x140444080 | function | modular_engine_component_update |  | [B/ghidra]
-0x1404c39b0 | function | vehicle_save_serializer |  | [A/ghidra]
-0x1404c3c50 | function | save_write_bin_entries |  | [A/ghidra]
-0x140545070 | function | scene_vehicle_teardown |  | [A/ghidra]
-0x140549660 | function | network_outgoing_enqueue_vehicle_load_task |  | [A/ghidra]
-0x140576ed0 | function | spatial_hash_get_or_insert |  | [A/ghidra]
-0x140578f80 | function | spatial_grid_cell_lookup |  | [A/ghidra]
+0x1404c39b0 | function | vehicle_save_serializer |  | [A] Backfill from GHIDRA-A export.
+0x1404c3c50 | function | save_write_bin_entries |  | [A] Backfill from GHIDRA-A export.
+0x140545070 | function | scene_vehicle_teardown |  | [A] Backfill from GHIDRA-A export.
+0x140549660 | function | network_outgoing_enqueue_vehicle_load_task |  | [A] Load-task dedup gate state 1->2 (PROGRESS-A 18:48, ev_f6c596ef).
+0x14054bb20 | function | tick_all_vehicle_components | void tick_all_vehicle_components(void* arg1, void* arg2, void* arg3, void* arg4) | [G] sole FF/2 indirect [reg+0x358] site in binary at 0x14054c1b6; loops vehicles ring [this+0x330] then component ring at veh+0x450 calling vtable+0x358 (scene slot107) per component; sole caller 0x1405eeacc in giant 0x1405ebd20
+0x140576ed0 | function | spatial_hash_get_or_insert |  | [A] Backfill from GHIDRA-A export.
+0x140578f80 | function | spatial_grid_cell_lookup |  | [A] Backfill from GHIDRA-A export; callee of 0x1407425a0 (ev_8ef0a53b callees).
+0x14059c630 | function | c_playlist_lua_script::install_api_globals | void c_playlist_lua_script::install_api_globals(void* this) | [G] vtable slot3 (0x18): builds stack reg arrays debug{log=0x14032f330}, server{~170 entries announce=0x1405a03c0 command=0x1405a07b0 ...} matrix, property; registers via 0x1401e6330 (this+0x28 upvalue, debug null); installs g_savedata userdata global; sets [L+0xa8]=0x14059ef40, [L+0xbc]=[L+0xc0]=1000, [L+0xc8]=8. NOT a tick function (correction)
+0x14059ef00 | function | c_playlist_lua_script::load_script | bool c_playlist_lua_script::load_script(void* this, const char** source) | [G] vtable slot2 wrapper calling base 0x1401e5f10
+0x14059f180 | function | playlist_lua_broadcast_queued_messages | void playlist_lua_broadcast_queued_messages(void* script_ctx, void* vehicle_ring_owner, pw_msvc_string* sender_str, int32_t id) | [G] same shape as 0x14032f0f0 but state@+0x78 dirty@+0x7c time@+0x80; also enqueues literal "[Server]"/"If your game has recently updated; ?reload_scripts may fix errors in the default scripts!" inside inner loop (call at 0x14059f3e0)
+0x1405a03c0 | function | lua_server_announce | int32_t lua_server_announce(lua_State* L) | [G] Lua C func registered as server.announce in playlist slot3; direct caller of enqueue_server_chat_message 0x14022b6e0 at 0x1405a0713
 0x1405c32e0 | function | c_ui_element_hud_stats::virtual_8 |  | [C] r2 afi 20 BB 1750 B; build: 5 allocations (0xc8 + 4x0xc0), creates 4 stat bars, no loops (worker-C/hud_stats8_pdc.txt)
 0x1405c39c0 | function | c_ui_element_hud_stats::virtual_24 |  | [C] r2 afl 32 BB 695 B; per-frame bar visibility/fraction update, gated on byte at 140296940() result +0x4b (worker-C/hud_stats24.txt)
 0x1405c9650 | function | c_ui_element_hud_interface::virtual_8 |  | [C] r2 afl 17 BB 2192 B; constructs HUD composite/camera/mask elements (2026-12-08 session 1)
-0x1405d2850 | function | mission_autosave_ctor |  | [A/ghidra]
+0x1405d2850 | function | mission_autosave_ctor |  | [A] Sets autosave path data/missions/autosave (PROGRESS-A 18:52, ev_2bfe34ca).
+0x1405d3300 | function | addon_init_embedded_lua_script | void addon_init_embedded_lua_script(void* arg1, void* arg2, void* arg3, void* arg4, void* addon_obj, uint8_t flag68, int32_t arg7, void* arg8) | [G] builds "<path>/script.lua" (path string at addon_obj+0xb0) stored at addon_obj+0x58; destroys old L via script vtable slot1, creates lua_newstate 0x1400b5080, patches panic 0x14009b3b0 at global_State+0xc0, stores L at script+8, vcalls slot3 then slot2; if flag68==0 registers "%u" id via 0x14059e180
+0x1405d3610 | function | addon_init_all_lua_scripts | void addon_init_all_lua_scripts(void* ring, ...) | [G] iterates ring buffer {ptr,cap@+8,head@+0xc,count@+0x10} calling 0x1405d3300 per element
 0x1405ddc50 | function | vehicle_load_and_validate |  | [B/ghidra]
 0x1405e2210 | function | vehicle_load_perf_warnings |  | [B/ghidra]
 0x14069de30 | function | c_ui_element_hud_marker::virtual_8 |  | [C] r2 afl 739 B straight-line build: allocs 0x60/0x90/0x90/0xc8 for playercircle/circle/waypoint/text children (worker-C/pdc_hudmarker.clean.txt)
@@ -40,35 +117,53 @@
 0x1406f9840 | function | c_ui_main_menu_settings_view::language_tab::virtual_8 |  | [C] r2 afl 16 BB 2250 B
 0x1406fbd80 | function | c_ui_main_menu_settings_view::virtual_8 |  | [C] r2 afl 58 BB 5861 B; settings view build (2026-12-08 session 1)
 0x1407086f0 | function | c_ui_character_creator::virtual_8 |  | [C] r2 afl 83 BB 27028 B (2026-12-08 session 1)
-0x140741cf0 | function | scene_load_thread_task |  | [A/ghidra]
-0x1407425a0 | function | network_outgoing_state_serializer_b |  | [A/ghidra]
-0x14077dc80 | function | network_outgoing_spatial_state_update |  | [A/ghidra]
-0x140784e30 | function | save_scene_with_network_sync |  | [A/ghidra]
-0x1407857d0 | function | save_scene_vehicles_multi |  | [A/ghidra]
-0x140790850 | function | network_event_dispatcher |  | [A/ghidra]
+0x140741cf0 | function | scene_load_thread_task |  | [A] Sleep(1) Steam-callback pump busy-wait while DAT_140cef64f (PROGRESS-A 18:48, ev_f6e28932).
+0x1407425a0 | function | network_outgoing_state_serializer_b |  | [A] CONFLICT vs B render_component_list: assert A. Callers exactly {0x14086a4c0,0x14086cfa0} tick bodies (ev_d2edb2d8); referenced strings SAVE FAILED/SERVER SAVE FAILED/You may be out of disk space./Saving Game../autosave/saves/ (ev_0cb46cf4); no render strings. 22:43 session.
+0x14077dc80 | function | network_outgoing_spatial_state_update |  | [A] Backfill from GHIDRA-A export.
+0x140784e30 | function | save_scene_with_network_sync |  | [A] Checksum-gated workbench-inventory network update (PROGRESS-A 18:48, ev_4847066d).
+0x1407857d0 | function | save_scene_vehicles_multi |  | [A] Backfill from GHIDRA-A export.
+0x140790850 | function | network_event_dispatcher | void network_event_dispatcher(void* arg1, void* arg2, void* arg3, void* arg4) | [A] 65-case switch over local request codes; case 0x32 builds c_client_to_server_request_debug_spawn_character (type 0x24, alloc 0xa8) and enqueues via FUN_140236ed0(param_4+0x68,obj) (ev_10ee4b1c dispatcher pages).
+0x140794ef0 | function | c_game_save_thread_task_ctor |  | [A] Sets task name "autosave" via FUN_1409a1120 (PROGRESS-A 18:55, ev_ec7d82c3).
+0x140796b40 | function | network_peer_set_desynced_label | void network_peer_set_desynced_label(void* ctx, void* a2, void* a3, int32_t a4) | [F] builds "desynced" string at 0x140797250 if peer counter <50; called from 0x1407b8f08
 0x1407975f0 | function | c_ui_creative_menu::virtual_8 |  | [C] r2 afl 82 BB 17645 B; build path: 90 operator-new calls (14095ca68) in pdc, no while loops (worker-C/pdc_creative.txt)
 0x1407a2e40 | function | game_state_simulation_update |  | [B/ghidra]
-0x1407d5580 | function | save_vehicle_to_library_a |  | [A/ghidra]
-0x1407d5a30 | function | save_vehicle_to_library_b |  | [A/ghidra]
-0x14080e700 | function | autosave_manager |  | [A/ghidra]
+0x1407b3100 | function | c_game_state_simulation::translate_request_to_game_event | void c_game_state_simulation::translate_request_to_game_event(void* self, void* arg2, void* queue, int32_t code) | [F] method.c_game_state_simulation.virtual_160; switch 114 cases (table 0x1407b5c14) on arg_c8h; no common gate before switch at 0x1407b317a
+0x1407b6060 | function | game_to_logic_event_executor_dispatch | void game_to_logic_event_executor_dispatch(void* game_state, void* arg2, void* arg3, void* arg4, void* stack_event) | [F] switch 67 cases table 0x1407b9208 on [event vtable+8] code 0..66 (cmp 0x42 at 0x1407b60c8); case 49 vehicle handler 0x1407b7e6e, case 50 character 0x1407b8282
+0x1407d5580 | function | save_vehicle_to_library_a |  | [A] Two file passes + thumbnail per vehicle (PROGRESS-A 18:52, ev_a7996ef7).
+0x1407d5a30 | function | save_vehicle_to_library_b |  | [A] Backfill from GHIDRA-A export.
+0x14080e700 | function | autosave_manager |  | [A] Writes autosave only when counted entries sum >1 (PROGRESS-A 18:48, ev_e0a4429f).
 0x140832c80 | function | render_scene_overlay |  | [B/ghidra]
-0x14083a7b0 | function | c_application_state_menu::virtual_16 |  | [C] r2 afl 411 BB 13624 B; body enumerates process modules, SHA1-checks steam_api.dll, lists directories - one-shot init checks, not frame update (worker-C/pdc_83a7b0.clean.txt)
+0x14083a7b0 | function | main_menu_builder |  | [A] Resets DAT_140cef64f/DAT_140cef64e=0, builds c_ui_main_menu_interface (PROGRESS-A 18:59, ev_97dc21ab; overrides.txt also calls it main menu builder).
 0x14083e420 | function | c_application_state_menu::virtual_40 |  | [C] r2 afi 128 BB 5589 B; per-frame menu update: slider volumes /100 clamped, colour fade state at this+0xbdcf4, Steam async poll at this+0xbdc58..0xbdc70 (worker-C/menu40_pdc.txt)
 0x140840b50 | function | c_application_state_menu::virtual_176 |  | [C] r2 afl 473 BB 22115 B; switch on arg4 event id (81 cases at 0x1408461b4 jump table), glGetTexImage only for workshop_preview.png capture case (worker-C/app_menu176.clean.txt)
-0x1408496c0 | function | game_thread_update_loop |  | [B/ghidra]
+0x1408496c0 | function | c_application_state_game::update_thread | void c_application_state_game::update_thread(void *this_) | [I] correction of line above: r2 avrr/aflj names it method.c_application_state_game::update_thread.virtual_8 (vtable analysis); last line wins
+0x14084b0d0 | function | game_state_save_load_entry |  | [A] Online flag DAT_140cef64e gated: online builds "+connect <addr>" Steam vtable +0x158, offline +0x160 (PROGRESS-A 18:59, ev_1cc3dbe0).
 0x14084c850 | function | scene_render_flag_set |  | [B/ghidra]
 0x14084cc80 | function | game_state_tick_update_main |  | [override] Tick body run by update-thread task 0x1408496c0. DAT_140cef64f clear: one network_session_tick. Set: game_state_fixed_step at this+0xce3e0 Hz, backlog capped at 2 steps (this+0xce488), ticks/s = 1000.0 / avg ms over ring buffer this+0xce398. Posts c_event_logic_to_game_refresh_player_list_ui.
-0x14084f550 | function | game_state_request_dispatch |  | [override] Switch over game-state requests, called from game_state_tick_update 0x140869530. Case 7 sets this+0xce390, which makes 0x14084c850 set DAT_140cef64f; case 8 is photo mode. Other cases open Discord/Steam workshop/YouTube links via ShellExecuteA and call steam_sign_in_request_builder.
-0x14085e920 | function | network_state_applier |  | [A/ghidra]
-0x14085f6a0 | function | network_outgoing_state_serializer_a |  | [A/ghidra]
-0x140868620 | function | network_queue_drain |  | [A/ghidra]
-0x140868780 | function | network_build_outgoing_requests |  | [A/ghidra]
-0x140869530 | function | game_state_tick_update |  | [A/ghidra]
+0x14084f550 | function | game_state_request_dispatch | void game_state_request_dispatch(void* arg1, void* arg2, void* arg3, int32_t request_code) | [override] Switch over game-state requests, called from game_state_tick_update 0x140869530. Case 7 sets this+0xce390, which makes 0x14084c850 set DAT_140cef64f; case 8 is photo mode. Other cases open Discord/Steam workshop/YouTube links via ShellExecuteA and call steam_sign_in_request_builder.
+0x14085e920 | function | network_state_applier |  | [A] Backfill from GHIDRA-A; 20840-unit pseudocode has no debug_spawn/admin handling (ev_290a2f4f, 22:43 session).
+0x14085f6a0 | function | network_outgoing_state_serializer_a |  | [A] Backfill from GHIDRA-A export.
+0x140868620 | function | network_queue_drain |  | [A] Backfill from GHIDRA-A export.
+0x140868780 | function | network_build_outgoing_requests |  | [A] Backfill from GHIDRA-A export.
+0x140869530 | function | game_state_tick_update |  | [A] Backfill from GHIDRA-A export.
 0x14086a4c0 | function | game_state_fixed_step |  | [override] Fixed-timestep step, called only from the accumulator loop in game_state_tick_update_main while DAT_140cef64f is set. Calls network_queue_drain, network_state_applier, network_build_outgoing_requests, save_scene_with_network_sync, scene_vehicle_teardown, 0x1407425a0.
 0x14086cfa0 | function | network_session_tick |  | [override] Runs once per tick from game_state_tick_update_main while DAT_140cef64f is clear (the main menu builder 0x14083a7b0 clears it). Calls network_event_dispatcher per queued event, network_state_applier, network_build_outgoing_requests, then 0x1407425a0. No render calls.
-0x140899650 | function | c_application_state_game_ctor |  | [A/ghidra]
-0x1409c4c2c | function | file_io_helper_stream_write |  | [A/ghidra]
-0x1409c8a78 | function | file_io_helper_stream_read |  | [A/ghidra]
+0x140899650 | function | c_application_state_game_ctor |  | [A] Backfill from GHIDRA-A export.
+0x14089bf90 | function | stormworks_winmain |  | [A] CRT-called app entry: SteamAPI_Init, MessageBox on failure, main loop (PROGRESS-A 18:48, ev_9d58ff46; renamed in REA 22:43 session).
+0x1408d5520 | function | lua_arg_queue::push_back | lua_arg_value* lua_arg_queue::push_back(lua_arg_queue* q) | [G] ring grow min 32 elems (0xb8 each) via 0x1408e97e0, zero-inits elem, sets doubles at +8/+0x30/+0x58/+0x80 to 1.0, inits string at +0xa0, returns elem ptr
+0x1408d55f0 | function | lua_arg_queue::clear | void lua_arg_queue::clear(lua_arg_queue* q) | [G] frees each elem string at +0xa0, frees buf, zeroes header
+0x1408db930 | function | lua_string_ring::clear | void lua_string_ring::clear(void* ring) | [G] frees each 16B entry string buffer, zeroes len, frees buf, zeroes header
+0x1409059d0 | function | named_slot_lookup_dispatch | void named_slot_lookup_dispatch(void* map_obj, void* arg2, void* arg3, const char* name, void* value_arg) | [G] hash-walk by cstr key (strlen loop, chains at [arg3+0x30]) then calls value vtable+0x80; 200 direct callers
+0x14095ef7c | function | process_exit_by_code |  | [A] param 1/2->exit(6), 3->exit(0), 4->exit(1), else FUN_1409b1a2c noreturn (PROGRESS-A 19:11, ev_fe5c8644).
+0x1409c4c2c | function | file_io_helper_stream_write |  | [A] Backfill from GHIDRA-A export.
+0x1409c8a78 | function | file_io_helper_stream_read |  | [A] Backfill from GHIDRA-A export.
+0x140b1cec0 | label | c_playlist_lua_script_vtable |  | [G] RTTI .?AUc_playlist_lua_script@@; 4 slots: 1=0x1401e5ee0 2=0x14059ef00 3=0x14059c630
+0x140b4d678 | label | c_server_to_client_event_chat_message_vtable |  | [G] CORRECTED: 1 slot only, slot0=0x14021dc30 serialize_to_stream (not destructor); node 0x30 with type_id=1 at +8, storm_str16 text@+0x10 sender@+0x20 (see TYPES-G)
 0x140b4da60 | data | c_application_state_menu_vtable |  | [C] .rdata: +0x10=0x14083a7b0, +0x28=0x14083e420, +0xb0=0x140840b50 (python PE scan 2026-12-08)
+0x140b65110 | label | c_scene_vehicle_component_lua_vtable |  | [G] RTTI .?AUc_scene_vehicle_component_lua@@; slot1 byte+8, slot76 byte+608=0x140338e00, slot107 byte+856=0x140339e20; object size 0x710
+0x140b7a3b8 | label | c_microprocessor_lua_script_vtable |  | [G] RTTI .?AUc_microprocessor_lua_script@@; 4 slots only: 0=0x14038bfc0 1=0x1402e71c0 2=0x1402e8150 3=0x1402e7740
+0x140b7c028 | label | c_lua_script_vtable |  | [G] RTTI .?AUc_lua_script@@; slots: 0=0x1401e6770 1=0x1401e5ee0(close) 2=0x1401e5f10(load) 3=0x14008fce0(stub)
 0x140b87568 | data | c_ui_element_hud_marker_vtable |  | [C] .rdata: +0x08=0x14069de30; lea target at 0x14069dd90 in .text (python RIP-relative scan 2026-12-08)
+0x140b93680 | label | c_component_lua_script_vtable |  | [G] RTTI .?AUc_component_lua_script@@; 4 slots: 1=0x1401e5ee0 2=0x14032ee50 3=0x14032e3d0
+0x140ba7598 | label | c_microprocessor_component_lua_script_vtable |  | [G] RTTI .?AUc_microprocessor_component_lua_script@@; byte+80=0x14038ba70
 0x140bac4c0 | data | c_ui_element_hud_stats_vtable |  | [C] .rdata: +0x08=0x1405c32e0, +0x18=0x1405c39c0 (python PE scan 2026-12-08)

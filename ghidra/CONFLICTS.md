@@ -7,4 +7,7 @@ right line to `ghidra/overrides.txt`.
 
 | Address | In symbols.txt | Other names |
 | --- | --- | --- |
-| 0x1407425a0 | `network_outgoing_state_serializer_b` (A/ghidra) | `render_component_list` (B/ghidra) |
+| 0x14017d0a0 | `locked_ptr_nonnull_check` (G) | `locked_flag_test` (I) |
+| 0x1407425a0 | `network_outgoing_state_serializer_b` (A) | `render_component_list` (B/ghidra) |
+| 0x14083a7b0 | `main_menu_builder` (A) | `c_application_state_menu::virtual_16` (C) |
+| 0x1408496c0 | `c_application_state_game::update_thread` (I) | `game_thread_update_loop` (B/ghidra) |
