@@ -18,7 +18,7 @@
       "code_bytes": 112815,
       "functions": 17,
       "label": "UI, menus, settings, input handling",
-      "named": 0,
+      "named": 17,
       "sessions": 1
     },
     "D": {
@@ -93,8 +93,8 @@
   "last_session_utc": "2026-12-08 19:15",
   "method": "functions cited in findings/, boundaries from the PE .pdata table",
   "named": {
-    "functions": 48,
-    "percent": 0.21,
+    "functions": 65,
+    "percent": 0.28,
     "source": "ghidra/symbols.txt"
   },
   "sessions": 24
