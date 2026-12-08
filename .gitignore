@@ -1,0 +1,22 @@
+# Never commit game binaries, extracted assets, or anything derived straight from the binary.
+
+# The actual game / extracted files
+stormworks64.exe
+*.exe
+*.dll
+game/
+crash.dmp
+
+# Disassembly / decompilation dumps and RE tool project databases
+*.asm
+r2-project/
+shared-r2-project/
+ghidra-checkpoint*/
+*.gpr
+*.rep/
+
+# Operational noise, not findings
+run.log
+loop.log
+*.pyc
+__pycache__/
