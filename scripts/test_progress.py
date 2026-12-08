@@ -151,6 +151,15 @@ class FindingsParsing(unittest.TestCase):
         self.assertEqual(progress.focus_labels(README),
                          {"A": "Area alpha", "B": "Area beta", "C": "Area gamma"})
 
+    def test_short_label(self):
+        self.assertEqual(progress.short_label("Multiplayer netcode (deep dive beyond A's survey)"),
+                         "Multiplayer netcode")
+        self.assertEqual(progress.short_label("Steam integration, networking, save/load"),
+                         "Steam integration")
+        self.assertEqual(progress.short_label("Lua scripting (microcontrollers), workshop/mod loading"),
+                         "Lua scripting")
+        self.assertEqual(progress.short_label("Audio engine"), "Audio engine")
+
 
 class Stats(unittest.TestCase):
     def test_compute_stats(self):

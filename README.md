@@ -43,17 +43,17 @@ specific and useful results so far, but everything should be spot-checked before
 
 | Area | Focus | Sessions | Functions mapped | Code mapped (bytes) |
 | --- | --- | ---: | ---: | ---: |
-| A | Steam integration, networking, save/load, app lifecycle | 7 | 82 | 200,519 |
-| B | Vehicle simulation, physics (Bullet), rendering, per-tick update loops | 14 | 53 | 429,011 |
-| C | UI, menus, settings, input handling | 1 | 17 | 112,815 |
+| A | Steam integration | 7 | 82 | 200,519 |
+| B | Vehicle simulation | 14 | 53 | 429,011 |
+| C | UI | 1 | 17 | 112,815 |
 | D | Audio engine | - | - | - |
 | E | Voxel/terrain generation and destruction | - | - | - |
-| F | Multiplayer netcode (deep dive beyond A's survey-level findings) | 1 | 11 | 65,910 |
-| G | Lua scripting (microcontrollers), workshop/mod loading | 1 | 20 | 25,349 |
-| H | Rendering/graphics pipeline (deep dive beyond B's survey-level findings) | - | - | - |
-| I | Threading/concurrency architecture, lock contention | - | - | - |
-| J | Core entity/component system (the hash table B kept running into) | - | - | - |
-| K | Asset streaming/loading, disk I/O | - | - | - |
+| F | Multiplayer netcode | 1 | 11 | 65,910 |
+| G | Lua scripting | 1 | 20 | 25,349 |
+| H | Rendering/graphics pipeline | - | - | - |
+| I | Threading/concurrency architecture | - | - | - |
+| J | Core entity/component system | - | - | - |
+| K | Asset streaming/loading | - | - | - |
 | **All** | unique across all findings | **24** | **173 / 23,082 (0.75%)** | **699,188 (6.30%)** |
 
 A function counts as mapped once any finding cites an address inside it. Function boundaries come from the exception table (`.pdata`) of the analyzed `stormworks64.exe`, and code mapped is the share of its `.text` bytes those functions cover. The function total is the Ghidra procedure count. Areas overlap, so the area rows add up to more than the total row. Mapped means a finding points at it, not that it is fully understood.

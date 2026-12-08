@@ -426,6 +426,12 @@ def badges_block(stats: Stats) -> str:
     ])
 
 
+def short_label(label: str) -> str:
+    """'Multiplayer netcode (deep dive ...)' -> 'Multiplayer netcode'; keeps the table narrow."""
+    text = re.sub(r"\s*\([^)]*\)", "", label)
+    return text.split(",")[0].strip() or label
+
+
 def progress_block(stats: Stats) -> str:
     lines = [
         GENERATED_NOTE,
@@ -435,7 +441,7 @@ def progress_block(stats: Stats) -> str:
         "| --- | --- | ---: | ---: | ---: |",
     ]
     for a in stats.areas:
-        label = a.label.replace("|", "\\|")
+        label = short_label(a.label).replace("|", "\\|")
         if not a.sessions and not a.functions:
             lines.append("| %s | %s | - | - | - |" % (a.letter, label))
         else:
