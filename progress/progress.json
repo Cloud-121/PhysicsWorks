@@ -1,0 +1,85 @@
+{
+  "areas": {
+    "A": {
+      "code_bytes": 200519,
+      "functions": 82,
+      "label": "Steam integration, networking, save/load, app lifecycle",
+      "sessions": 7
+    },
+    "B": {
+      "code_bytes": 429011,
+      "functions": 53,
+      "label": "Vehicle simulation, physics (Bullet), rendering, per-tick update loops",
+      "sessions": 14
+    },
+    "C": {
+      "code_bytes": 112815,
+      "functions": 17,
+      "label": "UI, menus, settings, input handling",
+      "sessions": 1
+    },
+    "D": {
+      "code_bytes": 0,
+      "functions": 0,
+      "label": "Audio engine",
+      "sessions": 0
+    },
+    "E": {
+      "code_bytes": 0,
+      "functions": 0,
+      "label": "Voxel/terrain generation and destruction",
+      "sessions": 0
+    },
+    "F": {
+      "code_bytes": 65910,
+      "functions": 11,
+      "label": "Multiplayer netcode (deep dive beyond A's survey-level findings)",
+      "sessions": 1
+    },
+    "G": {
+      "code_bytes": 25349,
+      "functions": 20,
+      "label": "Lua scripting (microcontrollers), workshop/mod loading",
+      "sessions": 1
+    },
+    "H": {
+      "code_bytes": 0,
+      "functions": 0,
+      "label": "Rendering/graphics pipeline (deep dive beyond B's survey-level findings)",
+      "sessions": 0
+    },
+    "I": {
+      "code_bytes": 0,
+      "functions": 0,
+      "label": "Threading/concurrency architecture, lock contention",
+      "sessions": 0
+    },
+    "J": {
+      "code_bytes": 0,
+      "functions": 0,
+      "label": "Core entity/component system (the hash table B kept running into)",
+      "sessions": 0
+    },
+    "K": {
+      "code_bytes": 0,
+      "functions": 0,
+      "label": "Asset streaming/loading, disk I/O",
+      "sessions": 0
+    }
+  },
+  "binary_sha256": "d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0",
+  "code": {
+    "mapped_bytes": 699188,
+    "percent": 6.3,
+    "text_bytes": 11096908
+  },
+  "functions": {
+    "mapped": 173,
+    "percent": 0.75,
+    "total": 23082,
+    "total_source": "Ghidra procedure count"
+  },
+  "last_session_utc": "2026-12-08 19:15",
+  "method": "functions cited in findings/, boundaries from the PE .pdata table",
+  "sessions": 24
+}
