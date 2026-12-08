@@ -50,3 +50,7 @@ specific and useful results so far, but everything should be spot-checked before
 | E | Voxel/terrain generation and destruction |
 | F | Multiplayer netcode (deep dive beyond A's survey-level findings) |
 | G | Lua scripting (microcontrollers), workshop/mod loading |
+| H | Rendering/graphics pipeline (deep dive beyond B's survey-level findings) |
+| I | Threading/concurrency architecture, lock contention |
+| J | Core entity/component system (the hash table B kept running into) |
+| K | Asset streaming/loading, disk I/O |
