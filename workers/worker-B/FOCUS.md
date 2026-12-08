@@ -16,9 +16,9 @@ read-only, concurrent reads are fine).
 Write your findings to `/root/stormworks-re/PROGRESS-B.md` (create it if missing), same dated
 -entry format as GOAL.md describes. Do not touch PROGRESS.md or PROGRESS-A.md.
 
-You are run back-to-back in a loop, 24/7, with no human checking each session live. Your r2
-project from previous sessions is at `/root/stormworks-re/worker-B/r2-project/storm` (open it
-with `r2 -p` / the matching project-open invocation and reuse it, don't re-run `aaa` from
-scratch every cycle, that analysis pass is expensive and already done). Save any NEW scratch
+You are run back-to-back in a loop, 24/7, with no human checking each session live. Project-file
+reuse via r2's `-p`/`-i` flags was tried and doesn't reliably restore function analysis on this r2
+build (confirmed: `afl` comes back empty after loading). Don't spend time on it — just run `aaa`
+fresh each cycle, it costs a few minutes of CPU but works reliably. Save any NEW scratch
 artifacts under `/root/stormworks-re/worker-B/`, never under `/tmp` — it is not durable between
 sessions.

@@ -6,11 +6,10 @@ and Lua/mod-scripting respectively. Stay in your lane: UI screens, menus, settin
 keybinding/input handling, HUD rendering logic (not 3D rendering internals, that's worker B's).
 
 You do NOT have Ghidra/REA tools (disabled, this is a lightweight worker). Use radare2 directly
-via shell commands instead. A pre-analyzed project already exists, **open it instead of running
-`aaa` from scratch** (that took several minutes and real CPU the first time):
-  r2 -p /root/stormworks-re/shared-r2-project/storm /root/stormworks-re/game/stormworks64.exe
-(or `r2 -P /root/stormworks-re/shared-r2-project/storm ...` per whatever your r2 version's project
-flag is; check `r2 -h` if unsure). Also useful: objdump, strings, nm on the same binary (read-only).
+via shell commands instead. (Project-file reuse via `-p`/`-i` was tried and didn't reliably
+restore function analysis on this r2 build, don't spend time on it. Just run `aaa` fresh each
+session, it takes a few minutes of CPU but works reliably — not worth re-litigating.) Also
+useful: objdump, strings, nm on the same binary (read-only).
 
 Read `/root/stormworks-re/GOAL.md` first for shared standing rules (read-only, no patching,
 evidence-backed claims with addresses). Then read
