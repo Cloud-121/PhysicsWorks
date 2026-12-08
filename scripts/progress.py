@@ -75,6 +75,7 @@ class FunctionMap:
     chunk_ends: list = field(default_factory=list)
     chunk_owner: list = field(default_factory=list)  # owning function RVA
     sizes: dict = field(default_factory=dict)  # function RVA -> total bytes
+    image_size: int = 0  # SizeOfImage
 
     @property
     def function_count(self) -> int:
@@ -82,6 +83,9 @@ class FunctionMap:
 
     def in_text(self, va: int) -> bool:
         return self.text_va <= va < self.text_va + self.text_size
+
+    def in_image(self, va: int) -> bool:
+        return self.image_base <= va < self.image_base + self.image_size
 
     def containing(self, va: int):
         """Return the VA of the function whose code contains va, or None."""
@@ -109,6 +113,7 @@ def parse_pe(data: bytes) -> FunctionMap:
     if struct.unpack_from("<H", data, opt)[0] != 0x20B:
         raise ValueError("expected a PE32+ optional header")
     image_base = struct.unpack_from("<Q", data, opt + 24)[0]
+    image_size = struct.unpack_from("<I", data, opt + 56)[0]
     num_dirs = struct.unpack_from("<I", data, opt + 108)[0]
     if num_dirs <= 3:
         raise ValueError("PE has no exception directory entry")
@@ -160,7 +165,8 @@ def parse_pe(data: bytes) -> FunctionMap:
         return begin
 
     chunks = sorted((b, e, owner_of(b, u)) for b, e, u in raw if e > b)
-    fmap = FunctionMap(image_base=image_base, text_va=image_base + text[1], text_size=text[2])
+    fmap = FunctionMap(image_base=image_base, text_va=image_base + text[1], text_size=text[2],
+                       image_size=image_size)
     for begin, end, owner in chunks:
         fmap.chunk_starts.append(begin)
         fmap.chunk_ends.append(end)
@@ -217,6 +223,7 @@ class Area:
     sessions: int = 0
     functions: int = 0
     code_bytes: int = 0
+    named: int = 0
 
 
 @dataclass
@@ -231,10 +238,15 @@ class Stats:
     areas: list
     binary_sha256: str
     overview_sha256: str
+    functions_named: int = 0
 
     @property
     def functions_pct(self) -> float:
         return 100.0 * self.functions_mapped / self.functions_total if self.functions_total else 0.0
+
+    @property
+    def named_pct(self) -> float:
+        return 100.0 * self.functions_named / self.functions_total if self.functions_total else 0.0
 
     @property
     def code_pct(self) -> float:
@@ -243,6 +255,28 @@ class Stats:
     @property
     def active_areas(self) -> int:
         return sum(1 for a in self.areas if a.sessions or a.functions)
+
+
+SYMBOL_TAG_RE = re.compile(r"^\[([A-Za-z0-9]+)")
+
+
+def named_functions(symbols_text: str) -> dict:
+    """Function address -> worker letter (or 'override') from ghidra/symbols.txt."""
+    named = {}
+    for line in symbols_text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split("|", 4)]
+        if len(parts) < 3 or parts[1] != "function":
+            continue
+        try:
+            va = int(parts[0], 16)
+        except ValueError:
+            continue
+        tag = SYMBOL_TAG_RE.match(parts[4]) if len(parts) == 5 else None
+        named[va] = tag.group(1) if tag else ""
+    return named
 
 
 def compute_stats(repo: Path, fmap: FunctionMap, binary_sha256: str = "",
@@ -276,6 +310,12 @@ def compute_stats(repo: Path, fmap: FunctionMap, binary_sha256: str = "",
     for letter, label in labels.items():
         per_area.setdefault(letter, Area(letter, label))
 
+    symbols_path = repo / "ghidra" / "symbols.txt"
+    named = named_functions(symbols_path.read_text(encoding="utf-8")) if symbols_path.exists() else {}
+    for letter in named.values():
+        if letter in per_area:
+            per_area[letter].named += 1
+
     if total_override:
         total, source = int(total_override), "--total-functions"
     else:
@@ -284,7 +324,7 @@ def compute_stats(repo: Path, fmap: FunctionMap, binary_sha256: str = "",
             total, source = int(m.group(1).replace(",", "")), "Ghidra procedure count"
         else:
             total, source = fmap.function_count, ".pdata function count"
-    total = max(total, len(overall))
+    total = max(total, len(overall), len(named))
     m = SHA256_RE.search(overview_text)
     return Stats(
         functions_mapped=len(overall),
@@ -297,6 +337,7 @@ def compute_stats(repo: Path, fmap: FunctionMap, binary_sha256: str = "",
         areas=[per_area[k] for k in sorted(per_area)],
         binary_sha256=binary_sha256,
         overview_sha256=m.group(1).lower() if m else "",
+        functions_named=len(named),
     )
 
 
@@ -373,6 +414,9 @@ def bar_svg(stats: Stats) -> str:
         ("Functions mapped", "%s / %s functions \u00b7 %s" % (
             fmt_int(stats.functions_mapped), fmt_int(stats.functions_total),
             fmt_pct(stats.functions_pct)), stats.functions_pct, "#0969da"),
+        ("Functions named", "%s / %s functions \u00b7 %s" % (
+            fmt_int(stats.functions_named), fmt_int(stats.functions_total),
+            fmt_pct(stats.named_pct)), stats.named_pct, "#8250df"),
         ("Code mapped", "%s / %s bytes of .text \u00b7 %s" % (
             fmt_int(stats.code_bytes), fmt_int(stats.text_bytes), fmt_pct(stats.code_pct)),
          stats.code_pct, "#1a7f37"),
@@ -381,15 +425,16 @@ def bar_svg(stats: Stats) -> str:
         fmt_int(stats.sessions), stats.active_areas, len(stats.areas))
     if stats.last_session:
         footer += " \u00b7 last findings %s UTC" % stats.last_session
-    title = "PhysicsWorks progress: %s of functions mapped, %s of code mapped" % (
-        fmt_pct(stats.functions_pct), fmt_pct(stats.code_pct))
+    title = "PhysicsWorks progress: %s of functions mapped, %s named, %s of code mapped" % (
+        fmt_pct(stats.functions_pct), fmt_pct(stats.named_pct), fmt_pct(stats.code_pct))
+    height = 30 + 50 * len(rows) + 10
 
     out = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="140" viewBox="0 0 %d 140" '
-        'role="img" aria-label="%s">' % (width, width, escape(title)),
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
+        'role="img" aria-label="%s">' % (width, height, width, height, escape(title)),
         "  <title>%s</title>" % escape(title),
-        '  <rect x="0.5" y="0.5" width="%d" height="139" rx="8" fill="#ffffff" stroke="#d0d7de"/>'
-        % (width - 1),
+        '  <rect x="0.5" y="0.5" width="%d" height="%d" rx="8" fill="#ffffff" stroke="#d0d7de"/>'
+        % (width - 1, height - 1),
         '  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" '
         'fill="#1f2328">',
     ]
@@ -421,8 +466,9 @@ def badges_block(stats: Stats) -> str:
     return "\n".join([
         GENERATED_NOTE,
         "[![Functions mapped: %s](progress/badge-functions.svg)](#progress) "
+        "[![Functions named: %s](progress/badge-named.svg)](#progress) "
         "[![Code mapped: %s](progress/badge-code.svg)](#progress)"
-        % (fmt_pct(stats.functions_pct), fmt_pct(stats.code_pct)),
+        % (fmt_pct(stats.functions_pct), fmt_pct(stats.named_pct), fmt_pct(stats.code_pct)),
     ])
 
 
@@ -437,27 +483,32 @@ def progress_block(stats: Stats) -> str:
         GENERATED_NOTE,
         "![PhysicsWorks progress bar](progress/progress.svg)",
         "",
-        "| Area | Focus | Sessions | Functions mapped | Code mapped (bytes) |",
-        "| --- | --- | ---: | ---: | ---: |",
+        "| Area | Focus | Sessions | Functions mapped | Named | Code mapped (bytes) |",
+        "| --- | --- | ---: | ---: | ---: | ---: |",
     ]
     for a in stats.areas:
         label = short_label(a.label).replace("|", "\\|")
-        if not a.sessions and not a.functions:
-            lines.append("| %s | %s | - | - | - |" % (a.letter, label))
+        if not a.sessions and not a.functions and not a.named:
+            lines.append("| %s | %s | - | - | - | - |" % (a.letter, label))
         else:
-            lines.append("| %s | %s | %d | %s | %s |" % (
-                a.letter, label, a.sessions, fmt_int(a.functions), fmt_int(a.code_bytes)))
-    lines.append("| **All** | unique across all findings | **%s** | **%s / %s (%s)** | **%s (%s)** |" % (
-        fmt_int(stats.sessions), fmt_int(stats.functions_mapped), fmt_int(stats.functions_total),
-        fmt_pct(stats.functions_pct), fmt_int(stats.code_bytes), fmt_pct(stats.code_pct)))
+            lines.append("| %s | %s | %d | %s | %s | %s |" % (
+                a.letter, label, a.sessions, fmt_int(a.functions), fmt_int(a.named),
+                fmt_int(a.code_bytes)))
+    lines.append("| **All** | unique across all findings | **%s** | **%s / %s (%s)** | **%s (%s)** "
+                 "| **%s (%s)** |" % (
+                     fmt_int(stats.sessions), fmt_int(stats.functions_mapped),
+                     fmt_int(stats.functions_total), fmt_pct(stats.functions_pct),
+                     fmt_int(stats.functions_named), fmt_pct(stats.named_pct),
+                     fmt_int(stats.code_bytes), fmt_pct(stats.code_pct)))
     lines += [
         "",
-        "A function counts as mapped once any finding cites an address inside it. Function "
-        "boundaries come from the exception table (`.pdata`) of the analyzed `stormworks64.exe`, "
-        "and code mapped is the share of its `.text` bytes those functions cover. The function "
-        "total is the %s. Areas overlap, so the area rows add up to more than the total row. "
-        "Mapped means a finding points at it, not that it is fully understood."
-        % stats.functions_total_source,
+        "A function counts as mapped once any finding cites an address inside it, and as named "
+        "once it has a name in the Ghidra config ([`ghidra/symbols.txt`](ghidra/symbols.txt)). "
+        "Function boundaries come from the exception table (`.pdata`) of the analyzed "
+        "`stormworks64.exe`, and code mapped is the share of its `.text` bytes the mapped "
+        "functions cover. The function total is the %s. Areas overlap, so the area rows add up "
+        "to more than the total row. Mapped means a finding points at it, not that it is fully "
+        "understood." % stats.functions_total_source,
     ]
     if stats.last_session:
         lines += ["", "Last findings: %s UTC." % stats.last_session]
@@ -486,9 +537,14 @@ def stats_json(stats: Stats) -> str:
         },
         "sessions": stats.sessions,
         "last_session_utc": stats.last_session,
+        "named": {
+            "functions": stats.functions_named,
+            "percent": round(stats.named_pct, 2),
+            "source": "ghidra/symbols.txt",
+        },
         "areas": {
             a.letter: {"label": a.label, "sessions": a.sessions, "functions": a.functions,
-                       "code_bytes": a.code_bytes}
+                       "named": a.named, "code_bytes": a.code_bytes}
             for a in stats.areas
         },
         "binary_sha256": stats.binary_sha256,
@@ -508,6 +564,8 @@ def render(repo: Path, stats: Stats) -> dict:
         "progress/progress.svg": bar_svg(stats),
         "progress/badge-functions.svg": badge_svg(
             "functions mapped", fmt_pct(stats.functions_pct), "#0969da"),
+        "progress/badge-named.svg": badge_svg(
+            "functions named", fmt_pct(stats.named_pct), "#8250df"),
         "progress/badge-code.svg": badge_svg("code mapped", fmt_pct(stats.code_pct), "#1a7f37"),
     }
 
@@ -550,9 +608,10 @@ def main(argv=None) -> int:
             if not args.check:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content, encoding="utf-8")
-    summary = "functions mapped %s/%s (%s), code mapped %s, %d sessions" % (
+    summary = "functions mapped %s/%s (%s), named %s (%s), code mapped %s, %d sessions" % (
         fmt_int(stats.functions_mapped), fmt_int(stats.functions_total),
-        fmt_pct(stats.functions_pct), fmt_pct(stats.code_pct), stats.sessions)
+        fmt_pct(stats.functions_pct), fmt_int(stats.functions_named), fmt_pct(stats.named_pct),
+        fmt_pct(stats.code_pct), stats.sessions)
     if args.check:
         print(("stale: " + ", ".join(stale)) if stale else "up to date", "|", summary)
         return 1 if stale else 0

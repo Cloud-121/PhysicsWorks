@@ -24,3 +24,13 @@ format GOAL.md describes. Don't touch any other PROGRESS*.md. Save any new scrat
 `/root/stormworks-re/worker-I/`, never `/tmp` (not durable between sessions).
 
 You run back-to-back in a loop 24/7 with nobody watching live. Be efficient and evidence-based.
+
+## Lead from the check-in job (2026-12-08)
+- `0x140174e40` returns milliseconds since first use (QueryPerformanceCounter via `0x140174d60`,
+  which returns nanoseconds). Named `time_ms_since_start` / `time_ns_qpc` in the Ghidra config.
+- `0x1408496c0` (the `c_application_state_game` update-thread task, which runs
+  `game_state_tick_update_main` 0x14084cc80) ends with `do { now = time_ms_since_start(); }
+  while (now - start < 16);`: a pure spin with no Sleep or yield, so that thread burns a core for
+  the rest of every 16 ms window. Confirm in r2, then sweep the other ~97 callers of 0x140174e40
+  (and callers of 0x140174d60) for the same do/while polling pattern and list every spin loop
+  with its address, bound and thread.

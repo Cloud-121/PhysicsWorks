@@ -1,0 +1,17 @@
+# PhysicsWorks symbol overrides: hand-made decisions that beat every worker's symbol file.
+# Use this to settle an entry in CONFLICTS.md, to fix a name a worker got wrong, or to add a
+# name that no single worker owns. Every line needs its evidence in the comment.
+# Format: address | kind | name | signature | comment
+#   kind is function, data or label; name uses Class::method for methods; the signature is an
+#   optional C prototype (types from ghidra/types/ are fine).
+# After editing, run: python3 scripts/symbols.py
+
+# --- shared helpers -------------------------------------------------------------------------
+0x140174d60 | function | time_ns_qpc | uint64_t time_ns_qpc(void) | QueryPerformanceCounter / QueryPerformanceFrequency * 1e9 (double at 0x140bb4b70), converted to uint64 with the 2^63 idiom (0x140bb4ca0): monotonic nanoseconds.
+0x140174e40 | function | time_ms_since_start | int32_t time_ms_since_start(void) | time_ns_qpc() / 1e6 minus the value cached on the first call (thread-safe static at 0x140cff628): milliseconds since first use. 98 callers.
+
+# --- game-state update thread (settles A vs B, 2026-12-08) -----------------------------------
+0x14084cc80 | function | game_state_tick_update_main |  | Tick body run by update-thread task 0x1408496c0. DAT_140cef64f clear: one network_session_tick. Set: game_state_fixed_step at this+0xce3e0 Hz, backlog capped at 2 steps (this+0xce488), ticks/s = 1000.0 / avg ms over ring buffer this+0xce398. Posts c_event_logic_to_game_refresh_player_list_ui.
+0x14086a4c0 | function | game_state_fixed_step |  | Fixed-timestep step, called only from the accumulator loop in game_state_tick_update_main while DAT_140cef64f is set. Calls network_queue_drain, network_state_applier, network_build_outgoing_requests, save_scene_with_network_sync, scene_vehicle_teardown, 0x1407425a0.
+0x14086cfa0 | function | network_session_tick |  | Runs once per tick from game_state_tick_update_main while DAT_140cef64f is clear (the main menu builder 0x14083a7b0 clears it). Calls network_event_dispatcher per queued event, network_state_applier, network_build_outgoing_requests, then 0x1407425a0. No render calls.
+0x14084f550 | function | game_state_request_dispatch |  | Switch over game-state requests, called from game_state_tick_update 0x140869530. Case 7 sets this+0xce390, which makes 0x14084c850 set DAT_140cef64f; case 8 is photo mode. Other cases open Discord/Steam workshop/YouTube links via ShellExecuteA and call steam_sign_in_request_builder.

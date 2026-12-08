@@ -4,6 +4,7 @@
 Uses a tiny synthetic PE32+ image, so no game files are needed.
 """
 import contextlib
+import importlib.util
 import io
 import struct
 import sys
@@ -12,8 +13,14 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import progress  # noqa: E402
+# Load scripts/progress.py by path: an unrelated installed package named "progress" must not
+# shadow it.
+_spec = importlib.util.spec_from_file_location(
+    "pw_progress", Path(__file__).resolve().parent / "progress.py")
+assert _spec is not None and _spec.loader is not None
+progress = importlib.util.module_from_spec(_spec)
+sys.modules["pw_progress"] = progress
+_spec.loader.exec_module(progress)
 
 BASE = 0x140000000
 
@@ -33,6 +40,7 @@ def build_pe() -> bytes:
     opt = coff + 20
     struct.pack_into("<H", img, opt, 0x20B)
     struct.pack_into("<Q", img, opt + 24, BASE)
+    struct.pack_into("<I", img, opt + 56, 0x6000)  # SizeOfImage
     struct.pack_into("<I", img, opt + 108, 16)
     struct.pack_into("<II", img, opt + 112 + 8 * 3, 0x5000, 36)  # exception directory
     sections = [
@@ -207,15 +215,31 @@ class Rendering(unittest.TestCase):
         second = progress.render(self.repo, progress.compute_stats(self.repo, fmap))
         self.assertEqual(first, second)
         for name in ("progress/progress.svg", "progress/badge-functions.svg",
-                     "progress/badge-code.svg"):
+                     "progress/badge-named.svg", "progress/badge-code.svg"):
             ET.fromstring(first[name])  # well-formed XML
         self.assertIn("30.00%", first["progress/badge-functions.svg"])
         readme = first["README.md"]
-        self.assertIn("| A | Area alpha | 2 | 2 | 256 |", readme)
-        self.assertIn("| C | Area gamma | - | - | - |", readme)
+        self.assertIn("| A | Area alpha | 2 | 2 | 0 | 256 |", readme)
+        self.assertIn("| C | Area gamma | - | - | - | - |", readme)
         self.assertIn("**3 / 10 (30.00%)**", readme)
         self.assertIn("Last findings: 2026-12-08 12:45 UTC.", readme)
         self.assertNotIn("\u2014", readme)
+
+    def test_named_functions_from_symbols(self):
+        (self.repo / "ghidra").mkdir()
+        (self.repo / "ghidra" / "symbols.txt").write_text(
+            "# sha256: x\n"
+            "0x140001000 | function | first_fn |  | [A] does a thing\n"
+            "0x140001200 | function | second_fn | void second_fn(void) | [B/ghidra]\n"
+            "0x140004010 | data | g_table |  | [A]\n", encoding="utf-8")
+        stats = progress.compute_stats(self.repo, progress.parse_pe(build_pe()))
+        self.assertEqual(stats.functions_named, 2)
+        self.assertAlmostEqual(stats.named_pct, 20.0)
+        areas = {a.letter: a for a in stats.areas}
+        self.assertEqual((areas["A"].named, areas["B"].named, areas["C"].named), (1, 1, 0))
+        out = progress.render(self.repo, stats)
+        self.assertIn("20.00%", out["progress/badge-named.svg"])
+        self.assertIn("| A | Area alpha | 2 | 2 | 1 | 256 |", out["README.md"])
 
     def test_main_writes_then_is_idempotent(self):
         args = ["--binary", str(self.binary), "--repo", str(self.repo)]

@@ -12,6 +12,9 @@ crash.dmp
 r2-project/
 shared-r2-project/
 ghidra-checkpoint*/
+pw-export/
+pw-test/
+*.gzf
 *.gpr
 *.rep/
 

@@ -27,6 +27,10 @@ directly; they already have what they need.
   (e.g. launching the game under Wine and watching memory for a specific value).
 
 ## Real goal (Scarlett's words): "improve performance and fix bugs"
+Long-term she also wants a full source-code reconstruction one day. Every function you come to
+understand should therefore leave behind a good name (and signature, and struct layouts) in the
+machine-readable Ghidra config described below, not just a sentence in PROGRESS.md.
+
 This is a huge commercial game binary (23k+ procedures). "Fully reverse engineer it" is not
 a thing that finishes. Treat it as an open-ended investigation that produces a growing list of
 **specific, concrete, evidence-backed findings** — not a race to 100% coverage. Prioritize:
@@ -60,3 +64,34 @@ Append (never delete prior entries) a dated section every session:
 ```
 If a REA/Ghidra call errors, record the exact error and what you tried, then route around it
 (smaller function, different tool, etc.) rather than stalling the whole session on one call.
+
+## Required output 2: names, signatures and types for the Ghidra config (every session)
+The public repo keeps a shared Ghidra config (`/root/PhysicsWorks/ghidra/`: `symbols.txt`,
+`types/*.h`, and scripts that load them into any Ghidra project of this exe). The check-in job
+builds it from the files below every few hours. Don't edit anything in `/root/PhysicsWorks`
+yourself; just keep these files current:
+- `/root/stormworks-re/symbols/SYMBOLS-<X>.txt` (X = your worker letter; create it if missing).
+  Append one line per function or global you are confident about:
+  ```
+  0x140174e40 | function | time_ms_since_start | int32_t time_ms_since_start(void) | QPC ns / 1e6 minus first-call value
+  ```
+  Fields: address | function, data or label | name | optional C prototype | short evidence.
+  - Address = the function's entry point, never an address inside it (those are rejected).
+  - Names: snake_case; for methods of an RTTI class use `c_class_name::method_name`. Never
+    FUN_/fcn./sub_/DAT_ defaults. A vague but true name beats a specific wrong one.
+  - To rename, append a new line for the same address; the last line wins.
+  - After each check-in, `/root/stormworks-re/symbols/REJECTED.txt` lists any of your lines
+    that failed validation and why (wrong address, inside another function, default name).
+    Fix those by appending corrected lines.
+- `/root/stormworks-re/types/TYPES-<X>.h`: struct/class layouts you recover, as plain C (no
+  #include/#define, offsets in comments, prefix names with your area if they could collide).
+  Base types already exist in `/root/PhysicsWorks/ghidra/types/00-base.h` (stdint names,
+  `pw_msvc_string`, `pw_msvc_vector`).
+- Ghidra workers (A, B): renames you make through REA are exported from your checkpoint
+  automatically. Use SYMBOLS-<X>.txt for anything else (signatures, comments, corrections).
+- First session after this section appears: backfill SYMBOLS-<X>.txt from the functions your
+  PROGRESS file already identified with solid evidence, then carry on with your normal work.
+- `/root/PhysicsWorks/ghidra/CONFLICTS.md` lists addresses where workers gave different names,
+  and `/root/PhysicsWorks/ghidra/overrides.txt` holds settled decisions (they beat everyone).
+  If a conflict is in your area, re-check it and put your best-supported name plus evidence in
+  your SYMBOLS file; if an override is wrong, say why in PROGRESS with evidence.
