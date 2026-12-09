@@ -313,6 +313,26 @@ typedef struct swa_mm_network_api {
     uint8_t disconnect_id_queue[0x18]; /* 0x1f8 u32 ring (buf+0x1f8 cap+0x200 head+0x204 count+0x208) of disconnected peer_ids (host drain case5, packet handler type1) */
     swa_server_config server_config; /* 0x210 embedded (ctor param_1+0x42 qwords); extent overlaps the runtime queues below - see NOTE */
 } swa_mm_network_api;
+/* Tick-counter fields (2026-12-09 14:37 session, set_network_tick mapping;
+ * reader inventory CLOSED 2026-12-09 14:4x session):
+ * api+0x33c (u32) is the api's current simulation tick counter. Host side:
+ * incremented once per game_state_fixed_step (0x14086a4c0) after the host
+ * packet drain (`*(api+0x33c)+=1`); read as the -1 seed for every type-9
+ * set_network_tick enqueue in network_host_set_loaded_handler
+ * (0x140852eb0) and by network_client_session_tick envelopes (stamped
+ * into api+0x33c before each network_outgoing_state_serializer_a call
+ * from the queued type-8 update's +0x10). Game-ctx +0xccf7c (u32, pair
+ * field) is the tick epoch/base: full-binary objdump disp32 scan for
+ * [reg+0xccf7c] finds EXACTLY 2 sites -- the producer read in
+ * network_host_set_loaded_handler (asm 0x140853123 mov edi,[r15+0xccf7c])
+ * and the consumer write in network_state_applier case 9 (asm
+ * 0x14085ecb0 mov [r12+0xccf7c],eax, gated DAT_140cef64f==0 @0x14085ec95).
+ * No other reader/writer of game+0xccf7c exists in stormworks64.exe:
+ * the epoch is adopted and echoed, never actually consumed to offset
+ * ticks (client api+0x33c adoption is the load-bearing half). A
+ * mismatched/hostile epoch therefore desyncs nothing measurable.
+ * api+0x33c sits immediately after the peer-id u16 at +0x338 (config
+ * end); peer-id is +0x338..+0x33b. */
 /* c_application_data container (2026-12-08 23:12 session): alloc size
  * 0x5008 (scalar-deleting dtor 0x14027d2b0 frees with size 0x5008).
  * Constructed ONCE by c_application_ctor (0x14089c3d0, sole caller
@@ -370,7 +390,12 @@ typedef struct swa_mm_network_api {
  *     remove via network_remove_auth_by_peer_id (0x140241a00).
  * server_config_steam_id_is_listed tests A (+0x90) OR B (+0x108).
  * Peer-limit: api+0x174 is NOT written from config max_players
- * (config+0x10, tag-verified) by any code found in stormworks64.exe;
+ * (config+0x10, tag-verified) by any code found in stormworks64.exe
+ * (2026-12-09 14:35: mm_network_api_ctor defaults +0x174=10 BEFORE
+ * server_config_defaults_ctor(+0x210), pseudo ev_eb9dd223; and the
+ * tile-editor host-start tail 0x14088f9df + restart-host tail in
+ * 0x14084c850 both call disconnect_cleanup+begin_as_host with no
+ * +0x3f4 store, pseudo ev_fbcd9685/ev_fc494eee -- P38 covers both);
  * it is written by game_session_host_start (0x140846300) param_8 ->
  * container+0x3f4 (=api+0x174, api embedded at container+0x280 in
  * c_application_data ctor 0x14027a4e0: mm_network_api_ctor(param_1+0x50
@@ -937,3 +962,22 @@ typedef struct swa_anim_bone_track_key {
  * rest_count matrices and bone_id-indexed matrices unconditionally). The
  * stack-buffer caller 0x14050aae0 uses a fixed 64x0x40 buffer, suggesting a
  * design max of 64 bones, but nothing enforces it for the global. */
+
+/* Bone-name node (alloc 0x18) interned by anim_bone_name_intern_entry_append
+ * 0x140299b20 (2026-12-09 14:56 session; pseudo ev_cc9008f2). The index field
+ * is written ONLY by anim_bone_name_table_resolve_indices 0x140299c00
+ * (pseudo ev_410f950d): 0 on miss, else the matching rest-bone position in
+ * [0, rest_count). Stored by create_scene_object_creature 0x1405350e0 at
+ * creature obj+0xd98 ("neck") / +0xda0 ("head") / +0xda8 (third name,
+ * string at 0x140b8fcb8, not read this session); read by bae0 behind
+ * node!=0 && index!=0 guards. The containing table ring lives in the
+ * skeleton sub-object (template+0xc0): buf +0x50, cap u32 +0x58, head u32
+ * +0x5c, count u32 +0x60; rest bones at +0x08 (array) / +0x10 (count),
+ * stride 0x188 (name buf +0x00, name len u32 +0x08 within each -- see
+ * swa_anim_skeleton_asset). */
+typedef struct swa_anim_bone_name_node {
+    char *name_buf;           /* 0x00 owned (copied via FUN_14017ca10 + FUN_1409a1120) */
+    uint32_t name_len;        /* 0x08 strlen(name) */
+    uint32_t unknown_0x0c;    /* 0x0c padding */
+    uint32_t bone_index;      /* 0x10 resolved by 0x140299c00; 0 = miss or bone 0 */
+} swa_anim_bone_name_node; /* 0x18 */

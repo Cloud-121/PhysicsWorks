@@ -1075,3 +1075,635 @@
   1. Decode the drain-side link: identify which field of the 0x30 enqueue record (0x14072ec10) is consumed by the 0x14086a4c0 tail drain / the callees 0x14085e920/0x140851de0/0x140855e20/0x14085f6a0/0x14085891f0/0x1408589730, to establish the full Lua damage queue lifecycle (enqueue -> tick -> drain) and any missing bounds/overflow handling.
   2. Identify the vtable owner of 0x140b1d218 (the class that enqueues) via its other slots / nearby strings, to give 0x14072ec10 a c_class::method name (last line wins).
   3. Still open from prior sessions: 0x140397d70 category mapping (6 placement-matrix lists); slot89/90/92 override bodies (render lane handoff); 49bb80 containers (B lane); 4a50f0 remaining call sites; bin format (G) and definition+0x58 (B); sea-floor fix coordination with G; restore PROGRESS-E sessions 1-12 if transcripts surface. Keep appending (do not overwrite).
+
+## 2026-12-09 14:39 UTC (session 23)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-22, SYMBOLS-E/TYPES-E tails, CONFLICTS.md (E-lane: 0x140391620/16f0/19b0
+  vs G, 0x1402e4360 vs J - names left as-is, no re-verification claimed).
+  Took session-22 next steps 3/1 partially: fully decoded
+  `microprocessor_grid_build_placement_matrices 0x140397d70` (3583B,
+  open since s17) and its two consumers slot66 `0x140396160` / slot87
+  `0x140396590`, plus `slot65 0x1403960d0` cross-check. No Ghidra/REA per
+  FOCUS; objdump + python/pefile (global float decode, frame arithmetic,
+  jump-table parse) only. New scratch in worker-E/: `e23_slot65.txt`,
+  `e23_alloc6290.txt` (397d70 body reused from e17_397d70.txt, slot66/87
+  from e17_396160/e17_396590.txt). Binary SHA-256 re-verified
+  `d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`.
+  SYMBOLS-E/TYPES-E session-23 blocks appended (incl. in-session
+  corrections; last line wins).
+
+- Concrete findings:
+
+  1. **397d70 allocation pattern (W1/H1 = unsigned clamp 1..32 of
+     [sub+0x40]/[sub+0x44], @0x140397de3-e27 - same clamp as slot65).**
+     Six lists at out+0x00/+0x10/+0x20/+0x30/+0x40/+0x50 {ptr,+8 count}
+     allocated via `array_alloc_80byte_records 0x1408c6290` (new symbol;
+     0x80-elem array, zero-init + qword 1.0 on diagonal +0/+0x28/+0x50/+0x78
+     @0x1408c62e3-f8):
+     - out+0x00 cnt = 2*(W1+H1)-4 (@0x140397e39 edx=ebx)
+     - out+0x10 cnt = 2*(W1+H1)-4 (@0x140397e47)
+     - out+0x20 cnt = (W1-1)*(H1-1) (@0x140397e70, imul @0x140397e64)
+     - out+0x30 cnt = 4 (@0x140397e7d)
+     - out+0x40 cnt = 2*(W1+H1)-4 (r12 @0x140397e82, edx=ebx @0x140397e86)
+     - out+0x50 cnt = W1*H1 (@0x140397ea3, edx=esi*W1 @0x140397e96)
+     Fill: corner records 0..3 (offsets +0/+0x80/+0x100/+0x180) written
+     into BOTH out+0x00 and out+0x30 lists with rotation
+     sin/cos(-pi/2) (0x1409d8600/0x1409da6b0 on double from global
+     0x140bb5280 = -1.5707963705062866; sin=-1 negates both row copies
+     @0x140397efe): rec0 identity @0x140397f4c, rec1 x=(W1-1)*0.25f
+     @0x140398077, rec2 x=(W1-1)*0.25+z=(H1-1)*0.25 @0x14039819d,
+     rec3 z=(H1-1)*0.25 @0x1403982bb. Interior+edge pair loops
+     @0x1403983b0-5ac / @0x140398610-81f write 2 records/cell into
+     out+0x10 and out+0x40. Density loop @0x140398890-933 writes
+     (W1-1)x(H1-1) records into out+0x20 (matches its alloc). Final
+     loop @0x140398990-b07 writes W1xH1 records into out+0x50 (matches
+     its alloc) via `0x14017a9a0` int-matrix build.
+
+  2. **List -> template pairings SETTLED (both consumers identical).**
+     Frame arithmetic: slot66 listbase = rsp+0x40 = rbp-0xc0 (rbp =
+     entry_rsp-0x148, rsp = rbp-0x100 after sub 0x210); slot87 listbase
+     = rsp+0x50 = rbp-0xb0 (rbp = entry_rsp-0x1a8, rsp = rbp-0x120).
+     - out+0x00 -> def+0x1430 (slot66 @0x140396373, slot87 @0x140396787)
+     - out+0x10 -> def+0x14d0 (@0x1403963e3 / @0x1403967e7)
+     - out+0x40 -> def+0x1570 (@0x140396452 / @0x140396847)
+     - out+0x30 -> def+0x1610 (@0x1403964b4 / @0x1403968a7)
+     - out+0x20 -> def+0x16b0 (@0x140396514 / @0x140396907)
+     - out+0x50 (W1*H1 centres) -> slot66: unused; slot87: sixth loop
+       @0x140396952-a26 copies each matrix into a fresh 0x120 node
+       (0x1408cffc0; matrix @+8..+0x87, ints @+0x110/114/118, byte
+       +0x11d=1, byte +0x11e=[def+0x7f0], word +0x11f=0x0101).
+     This closes the s17/s18 "which list is corners/edges/interior"
+     question at the allocation+pairing level. Rotation detail (which
+     of the 4 diagonal entries the pi/2 pair lands on) is recorded as
+     not fully decoded - sin=-1 applied to both matrix rows in the
+     source pattern; a human/B lane can settle it from e17_397d70.txt
+     lines 82-151 if needed.
+
+  3. **Slot65 coefficient "bug" REFUTED (in-session correction).**
+     `get_vertex_count 0x1403960d0` coefficients are template+0x10
+     vert-count fields, not template bases: [def+0x1440]=[tmpl1430+0x10]
+     and [def+0x1620]=[tmpl1610+0x10] (x4: lists 0+3 corner records);
+     [def+0x14e0]=[tmpl14d0+0x10] and [def+0x1580]=[tmpl1570+0x10]
+     (x (2*(W1+H1)-4): lists 1+4); [def+0x16c0]=[tmpl16b0+0x10]
+     (x (W1-1)*(H1-1): list2). Slot65 agrees with both consumers.
+     No patch proposed for this.
+
+  4. **Remaining anomaly (reported, not a proposed patch):**
+     out+0x00 is allocated 2*(W1+H1)-4 records but only 4 corner
+     records are filled into it before the interior loops (which
+     target out+0x10/out+0x40). For W1=H1=32 that is 124 allocated vs
+     4 filled; slot66/87 then iterate the full out+0x00 count
+     (124) reading zero/diagonal-only records beyond index 3 -
+     either intended (extra identity matrices) or an alloc-count
+     reuse of ebx. Separately the interior loop head compares
+     [rsp+0x20]=(W1-1) against esi @0x140398366 and loads the inner
+     bound r13d from the SAME [rsp+0x20] slot @0x140398385
+     (`44 8b 6c 24 20`) rather than an (H1-1) slot - if that load is
+     not a decode error, the loop is (W1-1)x(W1-1) and overruns the
+     (W1-1)*(H1-1) out+0x20 alloc when W1>H1. Needs a careful re-dump
+     of 0x140398360-0x1403985cc before treating either as a bug;
+     recorded here so the next session does not rediscover it.
+
+- Proposed fixes: none applied (read-only). Item 4 anomalies are
+  reported for a human to confirm with a targeted re-dump/dynamic run
+  before any patch is drafted; no byte-level change proposed this
+  session. Standing proposals unchanged (s13 sea-floor copy, s17-20
+  dims clamp).
+
+- Exact next steps for the following session:
+  1. Re-dump 0x140398360-0x1403985cc (interior loop head) and confirm
+     the [rsp+0x20] inner-bound load vs the (H1-1) save slot
+     ([rsp+0x2c] @0x140397e6b); if confirmed, draft (200-word) proposed
+     fix: load inner bound from [rsp+0x2c]. Also confirm whether
+     out+0x00 records 4..2*(W1+H1)-5 are ever filled (search stores
+     to [rdi] beyond +0x180 in 397d70) - if not, alloc-vs-fill
+     mismatch is live.
+  2. Host+0x140 Lua damage queue drain (still open since s10; s22
+     enqueue decoded): drain-side link 0x30 record -> 0x14086a4c0
+     tail / callees 0x14085e920/851de0/855e20/85f6a0/5891f0; vtable
+     owner of 0x140b1d218.
+  3. Slot92 (+0x2e0) override bodies (only 2 text call sites
+     @0x1404ac1f2, @0x1405b48cd per s21) - hand render/mesh ones to B.
+  4. 49bb80 containers (B lane); 4a50f0 remaining call sites; bin
+     format (G) and definition+0x58 (B); sea-floor fix coordination
+     with G. Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 14:41 UTC (session 24)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-23, SYMBOLS-E/TYPES-E tails, CONFLICTS.md (E-lane: 0x140391620/16f0/19b0
+  vs G, 0x1402e4360 vs J - names left as-is). Took session-23 next step 1:
+  re-dumped `microprocessor_grid_build_placement_matrices 0x140397d70`
+  (3583B) in full and resolved BOTH open anomalies (interior-loop bound
+  + list0 alloc-vs-fill). No Ghidra/REA per FOCUS; objdump + python/pefile
+  (global decode) only. New scratch in /root/stormworks-re/worker-E/:
+  `e24_397d70_full.txt`, `e24_396160.txt`, `e24_396590.txt`,
+  `e24_3960d0.txt` (397d70 body also in e17_397d70.txt; allocator in
+  e23_alloc6290.txt). Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-24 correction blocks appended (last line wins).
+
+- Concrete findings:
+
+  1. **Session-23 "interior-loop overflow" REFUTED - no OOB write exists.**
+     The loop at @0x140398360 is FLAT with two sequential segments, not
+     nested. Saves: W1=[rsp+0x24] @0x140397e1c, H1=[rsp+0x28]
+     @0x140397e2a, W1-1=[rsp+0x20] @0x140397e53, H1-1=[rsp+0x2c]
+     @0x140397e6b (r13d=H1-1 also live from @0x140397e5b).
+     - Segment A @0x140398360: esi=0 (record index), edi=0 (iter);
+       guard `esi < [rsp+0x20]` (W1-1) @0x140398366; r13d=[rsp+0x20]
+       (W1-1) @0x140398385 is the INNER bound (edi<r13d @0x1403985a9 jb
+       0x1403983b0). Per iteration writes 2 records (esi+=2 via incs
+       @0x140398470/@0x140398570) stride 0x80 (esi<<7 @0x140398423/
+       51b) into r14=list1 (out+0x10) and r12=list4 (out+0x40), two
+       rotation variants per cell (@0x140398414-455 first copy to
+       [r12], @0x140398467-4a5 to [r14]; second pair @0x1403984a7-5a5).
+       Segment A total = 2*(W1-1) records.
+     - Segment B @0x1403985cc: r13d=[rsp+0x2c] (H1-1) @0x1403985c7;
+       edi=r13d as countdown @0x1403985fc (sub $1,%rdi @0x140398810,
+       jne 0x140398610); r15d starts at 1+W1 (@0x1403985b9
+       `lea 1(%rcx)`, rcx=W1-1 from @0x14039801e dec) and increments
+       per iteration @0x14039880d. Writes 2 records/iteration same
+       targets. Segment B total = 2*(H1-1) records.
+     - A+B = 2*W1+2*H1-4 = list1/list4 alloc counts (edx=ebx
+       @0x140397e42/@0x140397e86). The [rsp+0x20] load @0x140398385
+       is CORRECT (inner bound), not a bug. Session-23's drafted fix
+       (load from [rsp+0x2c]) would BREAK the loop - do not apply.
+     - r15 "clobber" @0x140398395 (`mov %rbx,%r15`, combined-matrix
+       ptr for 0x14017a260) is benign: the constant 1 in r15 is dead
+       after alloc setup (only sub %r15 copy-loop uses @0x140397f7b
+       etc. precede it).
+     - Contrast, true nested loops elsewhere are correct: list2 fill
+       @0x140398890 (esi<W1-1 @0x140398930, ebx<H1-1 @0x140398929)
+       exactly fills its (W1-1)*(H1-1) alloc; list5 fill @0x140398990
+       (edi<W1 @0x140398b04, ebx<H1 @0x140398af9) exactly fills W1*H1.
+     - Globals decoded (pefile): 0x140bb403c=0.25f, 0x140bb3f80=
+       0.125f, 0x140bb5280=-1.5707963705062866 (-pi/2), 0x140bb6350=
+       -0.0 sign mask, 0x140bb4640=1.0, 0x140bb4708=+pi (3.14159...),
+       0x140bb4678=+pi/2. Rotation assignment (which matrix entries
+       sin/cos land on) still not fully decoded; unchanged from s23.
+
+  2. **list0 alloc-vs-fill mismatch CONFIRMED LIVE (semantic/perf, no OOB).**
+     list0 (out+0x00) allocated count = 2*(W1+H1)-4 (edx=ebx fall-through
+     @0x140397e32 into call @0x140397e39, rcx=rdi). Only records 0..3
+     are filled: rec0 @0x140397f4c (+0x00), rec1 @0x140398077 (+0x80,
+     x=(W1-1)*0.25), rec2 @0x14039819d (+0x100, x+z), rec3
+     @0x1403982bb (+0x180, z only); twin fills into list3 (out+0x30,
+     alloc 4) @0x140397f95/80c5/81f5/8315 are identical. No other stores
+     to (%rdi) base exist (census: only these 4 + alloc lea). Records
+     4..2*(W1+H1)-5 retain 0x1408c6290 init: diag-identity 1.0
+     @+0/+0x28/+0x50/+0x78, zeros elsewhere (e23_alloc6290.txt) - OR
+     STALE previous contents on the reuse path (see 3).
+     Consumers iterate the FULL count: slot66 list0 loop
+     @0x140396325-387 (`cmp [rsp+0x48]` full count, jb loop) calling
+     0x1402cde20 with template def+0x1430 per record; slot87 twin
+     likewise. So the tail records DO emit template geometry at the
+     origin/identity placement (or stale placements on reuse) - up to
+     120 wasted/duplicate corner-template instances at 32x32
+     (124 allocated vs 4 filled). Whether intended (extra identity
+     placements) or alloc-count reuse of ebx is unproven; template
+     +0x1430 semantics (corner-only?) belong to B/J lane.
+
+  3. **Allocator reuse path never re-initialises (`0x1408c6290`).**
+     If [pair+8]==count the `je 0x1408c6344` reuse path in
+     `array_alloc_80byte_records` returns immediately WITHOUT zero/diag
+     init; only the realloc path (free @0x1409b6ac0 + alloc count<<7
+     @0x1408c62ce via 0x1409b6adc + init @0x1408c62e3-f8) initialises.
+     Interacts with finding 2: on a second build with unchanged dims,
+     list0 tail records keep the PREVIOUS build's matrices (stale
+     placements), not identity. Same for all 6 lists (their filled
+     ranges overwrite fully, so harmless there). count==0 stores
+     count 0 with NULL ptr @0x1408c62c4 (no alloc; guarded init loop).
+
+- Proposed fixes (read-only; not applied):
+  (a) **list0 alloc count 2*(W1+H1)-4 -> 4** in
+      `microprocessor_grid_build_placement_matrices 0x140397d70`:
+      allocate list0 (out+0x00) with count 4 instead of ebx. Effect:
+      slot65 `0x1403960d0` already counts only 4 corners for this
+      template ([def+0x1440] coeff x4 @0x14039613e-14d), so the
+      2*(W1+H1)-4 count already disagrees with slot65's vert count by
+      (2*(W1+H1)-8)*[tmpl1430+0x10] verts - the builder over-emits
+      relative to the reserved count, which is itself a correctness
+      smell (extract vert overflow handling @0x1404a5de0
+      0xffff-check may allocate extra 0x90 elems). Cutting the alloc
+      to 4 makes builder, slot65 and fill agree. Byte patch: NO spare
+      bytes at @0x140397e39 (edx=ebx fall-through); inserting
+      `mov $4,%edx` (ba 04 00 00 00) before the call shifts all
+      following rip-relative targets - requires full relocation audit.
+      Prefer a source-level fix in any reconstruction; a human must
+      verify template def+0x1430 is corner-only (B/J lane) before
+      applying. Risk: if the tail identity placements are load-bearing
+      (e.g. a centre/corner marker mesh), removing them changes
+      rendering. Do not apply blind.
+  (b) REFUTED (do not apply): session-23's drafted interior-loop fix
+      (inner bound from [rsp+0x2c]) - the current [rsp+0x20] load is
+      correct for the flat segment-A loop; changing it would corrupt
+      segment B accounting.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp).
+
+- Exact next steps for the following session:
+  1. Verify template def+0x1430 semantics (corner-only?): dump its
+     0x70-stride subobj header (vert count [tmpl+0x10], groups) via the
+     definition loader (J lane: `surface130` template table
+     0x140cf4210+shape*0x70) or slot66's 0x1402cde20 group reads. If
+     corner-only, proposed fix (a) is safe; coordinate with B/J.
+     Also check slot87 (0x140396590) list0 loop bound the same way.
+  2. Host+0x140 Lua damage queue drain (still open since s10; s22
+     enqueue decoded): drain-side link 0x30 record -> 0x14086a4c0
+     tail / callees 0x14085e920/851de0/855e20/85f6a0/5891f0; vtable
+     owner of 0x140b1d218.
+  3. Slot92 (+0x2e0) override bodies (only 2 text call sites
+     @0x1404ac1f2, @0x1405b48cd per s21) - hand render/mesh ones to B.
+  4. 49bb80 containers (B lane); 4a50f0 remaining call sites; bin
+     format (G) and definition+0x58 (B); sea-floor fix coordination
+     with G. Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 14:43 UTC (session 25)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-24 (tail), SYMBOLS-E/TYPES-E tails, CONFLICTS.md (E-lane conflicts
+  unchanged: 0x140391620/16f0/19b0 vs G). Took session-24 next steps 1 and 2:
+  (1) verified template def+0x1430 semantics (corner-only?) via the
+  definition loader chain; (2) traced the host+0x140 Lua damage queue
+  drain-side link through 0x14030fcb0. No Ghidra/REA per FOCUS; objdump +
+  python/pefile (pdata bounds, rip-relative string census, .mesh headers)
+  only. New scratch in /root/stormworks-re/worker-E/: e25_meshload.txt
+  (0x14031b0e0 loader), e25_editor_meshload.txt, e25_2cdd40.txt,
+  e25_30fcb0.txt. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-25 blocks appended (last line wins).
+
+- Concrete findings:
+
+  1. **def+0x1430 is CORNER-only (loader-proven).** The five embedded
+     a0 subobjects (stride 0xa0) are loaded by NEW function
+     `vehicle_definition_load_microprocessor_meshes 0x14031b0e0`
+     (634B, pdata 0x14031b0e0-0x14031b35a; gated on def byte +0x40==0
+     @0x14031b10f), called from vehicle_definition_postinit
+     0x14031e330 switch (type 37). Each load calls
+     vehicle_definition_subobj_load_named_blob 0x1402cdd40 (J-lane name;
+     type-5 mesh blob via 0x140183600, apply via 0x1402cd680 on al==0)
+     with a hardcoded mesh name:
+     - def+0x1430 <- meshes/component_microprocessor_corner.mesh
+       (0x140b66c88) @0x14031b144-166
+     - def+0x14d0 <- meshes/component_microprocessor_edge.mesh
+       (0x140b66c58) @0x14031b193-1b5
+     - def+0x1570 <- meshes/component_microprocessor_top_edge.mesh
+       (0x140b66ce8) @0x14031b1e2-204
+     - def+0x1610 <- meshes/component_microprocessor_top_corner.mesh
+       (0x140b66cb8) @0x14031b231-253
+     - def+0x16b0 <- meshes/component_microprocessor_top.mesh
+       (0x140b66d48) @0x14031b280-2a2
+     Shipped .mesh headers corroborate: corner verts u16@8=32 (DAE:
+     16 verts/8 tris x2 geometries), edge 16 (8/4 x2), top_* 4 (4/2).
+     Slot65 coefficients ([tmpl+0x10] vert counts, x4 for lists 0+3)
+     therefore count 4 corner placements. Session-24 proposed fix (a)
+     (alloc list0 count 4 instead of 2*(W1+H1)-4) is SAFE on template
+     evidence: the tail records 4.. emit duplicate corner geometry at
+     identity (fresh alloc via 0x1408c6290) or stale (reuse path)
+     placements -- up to 120 wasted corner instances at 32x32, and
+     slot65's vert reserve already disagrees with the builder by
+     (2*(W1+H1)-8)*[tmpl1430+0x10] verts. A B/J eyeball is still
+     recommended before applying (template semantics are loader-proven,
+     but whether the duplicate corners are load-bearing decoration is
+     a render-lane judgement). Byte-patch caveat from s24 stands:
+     insert `mov $4,%edx` (ba 04 00 00 00) before @0x140397e39; no
+     in-place spare bytes; rip-relative fixups must be rebased.
+
+  2. **Damage-queue drain link ESTABLISHED (30fcb0 = shared 0x30-record
+     hash-ring insert with holder handoff).** Decoded
+     `0x14030fcb0` (692B, e25_30fcb0.txt): host object with inline rings
+     at +0x98 (ptr ring: base@+0x98 cap@+0xa0 off@+0xa4 count@+0xa8)
+     and +0x10 (holder ring: base@+0 cap@+8 off@+0xc count@+0x10).
+     It hash-probes the +0x98 ring by (r8d,r9d,double-triple@rbx)
+     match against record heads ([rec+0x00]==r8d, [rec+0x04]==r9d,
+     [rec+0x08/0x0c/0x10]==query doubles); on a hit with
+     [rec+0x04]==-1 it reuses/updates that record (@0x14030fed1);
+     otherwise it allocs a fresh 0x30 record (0x14095ca68,
+     refcount@+0x08=0, flag@+0x14=1, copies query fields) and inserts
+     the ptr into the +0x98 ring (@0x14030fde3-fc, grow 0x1408e2260).
+     The record is wrapped in a 0x10 holder {payload,refcount1} and
+     returned via the out param (0x1408eab10 holder-assign @
+     0x14030fe21/31); the caller decrements holder refcount and frees
+     {payload 0x30 @0x14095c65c, holder 0x10} at zero
+     (@0x14030fe49-64). This is EXACTLY the pattern in the enqueue
+     tail of 0x14072ec10 (@0x14072ed76 call, @0x14072ed86-adb
+     refcount-free) and in the world-tick tail drain of 0x14086a4c0
+     (ptr ring at arg3+0xcd078, 0xd0-record variant with identical
+     decl/free-{payload,holder} shape @0x14086b302-3f3). Conclusion:
+     the 0x30 enqueue record family and the 0xd0 drain record family
+     share the {holder{ptr,refcount@+8}, payload} intrusive-refcount
+     convention; the specific field linking a 0x72ec10 enqueue to a
+     0x86a4c0 drain pop is the holder ptr stored at record+0x18/20/28
+     (copied from component+0x70/78/80, then overwritten from the
+     30fcb0 result in 72ec10 @0x14072ed8e-a2). The host+0x140 object
+     (component+0x10 deref +0xbaef0) is the shared registry both sides
+     key on; 0x1403ca925 is the only other direct E8 caller of
+     30fcb0 (mega-fn 0x1403c72c0, r9d=[r14+0x80]) and the 0x140734440
+     stub (33B: rd=[rcx+0x10]+0xbaef0 -> 0x140311960) is a vtable
+     shim onto the same host. Full producer->consumer lifecycle is
+     now: 72ec10 enqueue (component+0x148 ring, state=-1) -> 30fcb0
+     host-ring dedup/insert (host+0x98) -> holder handoff (refcounted
+     {0x30 payload, 0x10 holder}) -> 86a4c0 world-tick processing
+     (85e920/851de0/855e20/85f6a0/5891f0 callees) -> tail drain
+     (0xd0 records, refcount-free + ring compaction). Per-role decode
+     of the five callees is still open (B/D lane territory); no new
+     bug claimed. Negative: vtable owner of 0x140b1d218 (the enqueue
+     class) still unidentified.
+
+- Proposed fixes: none applied (read-only). Session-24 fix (a)
+  (list0 alloc count 4) is now template-evidence-backed; byte patch
+  still requires a relocation audit (see finding 1). Standing
+  proposals unchanged: s13 sea-floor copy, s17-20 dims clamp.
+
+- Exact next steps for the following session:
+  1. Slot92 (+0x2e0) override bodies (only 2 text call sites
+     @0x1404ac1f2, @0x1405b48cd per s21) -- hand render/mesh ones to B,
+     or E-lane decode if a voxel-damage body surfaces.
+  2. Per-role decode of 0x14086a4c0 callees 0x14085e920/851de0/855e20/
+     85f6a0/5891f0 (damage-queue tick processing); vtable owner of
+     0x140b1d218. May be better split with B/D (physics/audio lanes).
+  3. 49bb80 containers (B lane); 4a50f0 remaining call sites; bin
+     format (G) and definition+0x58 (B); sea-floor fix coordination
+     with G. Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+
+## 2026-12-09 14:54 UTC (session 26)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-25 (tail), SYMBOLS-E/TYPES-E tails, CONFLICTS.md (E-lane conflicts
+  unchanged). Took session-25 next steps 1 and 2: (1) slot92 (+0x2e0)
+  override bodies / call sites; (2) 0x14086a4c0 callees + vtable owner of
+  0x140b1d218. No Ghidra/REA per FOCUS; objdump + python/pefile only
+  (.pdata bounds, raw byte census, factory-vtable census, COL/TD decode).
+  New scratch in /root/stormworks-re/worker-E/: e26_slot92caller_4ab490.txt,
+  e26_slot92caller_5b45d0.txt, e26_5b45d0_head.txt, e26_4ab490_head.txt,
+  e26_slot93caller_49ba43.txt, e26_49b1f0_head.txt, e26_seat348170.txt,
+  e26_slot92_bodies_calls.txt. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-26 blocks appended (last line wins).
+
+- Concrete findings:
+
+  1. **Slot92 (+0x2e0) is physics-shape build, NOT voxel damage (B lane).**
+     Raw byte census over .text for `call *[reg+0x2e0]` (ff90/ff91/ff92/
+     ff93/ff96/ff97 + 41-prefixed r8-r15 forms) finds exactly the two
+     known sites and no others: @0x1404ac1f2 and @0x1405b48cd. The sibling
+     `call *[rax+0x2e8]` (slot93) has exactly two sites too:
+     @0x14049ba43, @0x1405b4772 (the latter inside the same getDial body).
+     - Caller A `vehicle_body_build_physics_shapes 0x1404ab490`
+       (3538B fragmented, sole E8 caller @0x1404aaf46): builds the body
+       float matrix from body+0x2c8..0x304 via 0x14017a260
+       @0x1404ab514-64c, fetches/creates the compound shape at
+       [body+0x718] (0x1401a6b20 @0x1404ac153, [shape+0xc0]=&body+0x260
+       @0x1404ac15f-166), then per component in the body+0x408 ring
+       (count+0x418) calls slot92(comp, arg2, [body+0x718], &body+0x720)
+       @0x1404ac1f2 when the guard passes: `[def+0x2b8]&1` @0x1404ac19f
+       OR slot45 (+0x168) != 0 @0x1404ac1ae OR slot22 (+0xb0) != 0
+       @0x1404ac1bf OR slot52 (+0x1a0) != 0 @0x1404ac1d0 (each zero
+       falls through to the skip at @0x1404ac1f8). This is the Bullet
+       compound-shape population pass; G already named the helpers
+       (0x1401a5b10 mm_physics_compound_shape_create, stored at
+       [veh+0x718] by this fn @0x1404ab77f per SYMBOLS-G). No voxel
+       damage, no mesh rebuild in this pass.
+     - Caller B `c_lua_state_get_dial_impl 0x1405b45d0` (909B, zero E8
+       callers, zero qword refs - Lua C-function entry): reads Lua arg1
+       (idx 0xfff0b9d7) via 0x140097910; on the 2-arg-table path
+       @0x1405b467a it fetches table fields 1/2/3/4, packs
+       {-0x20,+0x00;-0x1c,+0x04;-0x18,+0x08} @0x1405b48b8-c0 and calls
+       slot92([obj+8], lua_state, field1, &pack) @0x1405b48cd; the
+       other path calls slot93 @0x1405b4772. String "getDial"
+       @0x140b9ece0 is pushed @0x1405b47a6. Lua/getDial lane (G/I).
+     - Factory census (65 vtables, e4_factory_map2, re-derived this
+       session): slot92 = stub 0x14008fce0 (ret, no .pdata) x47,
+       overrides x15: door/door_manual_sliding 0x1403d9880,
+       door_dock/door_manual 0x1403db420, seat 0x140348170 (fragmented:
+       pdata head 69B @0x140348170-1b5, body continues past
+       @0x14034866a), force_emitter 0x14033e5b0, wheel 0x1403a7730,
+       wheel_advanced 0x1403abcf0, jet_engine 0x1403566a0,
+       logic_gate 0x1403c6800 (fragmented, head cmp $0x3a @def+0xe70),
+       magall 0x1403e02b0, train 0x140405ad0 (fragmented),
+       ski 0x140423740, rx 0x140435840, solid_rocket 0x14043cf90,
+       steam 0x1404146a0. First-pass call census of the large bodies
+       (e26_slot92_bodies_calls.txt) shows only matrix helpers
+       (0x14017a260/0x14017a9a0/0x1401773a0), physics ctors
+       (0x1401a4d30/0x1401a6b20/0x1401a5b10), Bullet import thunk
+       [0x140cc36d8] and sin/cos - no E-lane damage/rebuild callees.
+       Per-body decode handed to worker B (physics lane) per FOCUS;
+       E-lane has no remaining slot92 work.
+     - Truncated-vtable artefacts (not real slots): block id0 vt
+       0x140b684f8 ends at slot87 (slot88-92 = 0, slot93+ =
+       0x100000001 packed shorts); basic id9 vt 0x140b09a60 ends at
+       slot87 (slot88+ = "Anchovy/scuba/Crabs..." string bytes). Both
+       classes therefore cannot be reached by the +0x2e0 call without
+       the guard excluding them (their slot45/22/52 are all the
+       return-null stub 0x14008fcf0 and slot92 itself is null/garbage);
+       whether [def+0x2b8]&1 can be set for those defs is a B-lane
+       check - recorded here so nobody "fixes" the nulls.
+     - Slot93 sibling: `vehicle_body_door_audio_and_slot93_pass`
+       fragment head 0x14049b9a0-0x14049bb76 (in containing fn
+       0x14049b1f0, door-open strings @0x140b85390/418) loops the
+       +0x408 ring with the same guard shape and calls
+       slot93(comp, arg3) @0x14049ba43. Census: stub x46, overrides
+       x15 (jet/rocket/steam share 0x140357490). Also B/D lane.
+
+  2. **Vtable owner of 0x140b1d218 RESOLVED (session-22 note corrected).**
+     0x140b1d218 is slot30 of `c_script_operators` vtable at
+     0x140b1d128 (151 text qwords to 0x140b1d5e0; COL* at vt-8 =
+     0x140bd4cd8, sig=1 off=0 cd=0, TD RVA 0xcd4b48 -> 0x140cd4b48
+     ".?AUc_script_operators@@"). slot31 @0x140b1d220 =
+     0x14072ec10 (the enqueue), slot30 @0x140b1d218 = 0x14072d690.
+     Session-22's "vtable at 0x140b1d218, no RTTI" was wrong (it read
+     the slot address as the vtable base). G/E already had the correct
+     base (SYMBOLS-G:100-101, SYMBOLS-E:142/151 slots 64/145). 72ec10
+     is renamed `c_script_operators::enqueue_damage_result` in
+     SYMBOLS-E (last line wins). Correction to session-22/25 reading:
+     72ec10's `this` is the c_script_operators object; the host object
+     is [this+0x10] (add 0xbaef0 @0x14072ed5f), and the enqueue writes
+     go to the *found* world elem's +0x148 queue (rbx from the [this+0x10]
+     ring search @0x14072ec56-68), not to a component queue on `this`.
+     Neighbouring shims confirm the host-relative convention:
+     slot80 (+0x280) 0x140734440 -> 0x140311960 ([this+0x10]+0xbaef0),
+     slot81 (+0x288) 0x140734470 -> 0x140312a90 terrain_heightfield_get
+     ([this+0x10]+0xbb3f0, B's name). The "host+0x140 Lua damage queue"
+     is the [this+0x10] world object's +0xbaef0-region registry reached
+     via 0x14030fcb0; the per-elem +0x148 ring is the staging queue.
+
+  3. **0x14086a4c0 callees reconfirmed from own dump (no new E-lane work).**
+     `game_state_fixed_step 0x14086a4c0` (10970B, dump e8_86a4c0.txt)
+     call order re-verified line-by-line this session:
+     0x14085e920 @0x14086ab1d -> 0x140851de0 @0x14086ab2b ->
+     per-elem 0x140855e20 over ring game+0xce308 @0x14086ab6a ->
+     ring clear 0x14089d3a0 @0x14086ab82 -> 0x140868620 @0x14086ab9a ->
+     per-elem 0x14085f6a0 over ring game+0xce2f0 @0x14086ad53 ->
+     0x1407425a0 @0x14086adff / tile gate @0x14086ae09 ->
+     0x1405891f0 @0x14086af7c -> 0x1407425a0 @0x14086b044 ->
+     cd078 tail drain @0x14086b2c5+ (holder {0xd0 payload} refcount-free
+     @0x14086b302-3f3). A/B/D/F/G/K have already per-role decoded all
+     five callees as network code (state applier / host peer drain /
+     client-request applier / event dispatcher / tile pass-through);
+     E's only remaining interest is the cd078 drain tail, already
+     characterised in s22/s25. No new bug claimed; the
+     producer->consumer link stays as s25 finding 2 stated it
+     (holder ptr at 0x30-record +0x18/20/28). This closes the
+     "per-role decode" next-step: nothing E-lane remains in
+     85e920/851de0/855e20/85f6a0/5891f0 - they are netcode/tile code,
+     owned by A/G/I. Coordination note only; do not re-open.
+
+- Proposed fixes: none applied (read-only). No new patch proposed this
+  session. Standing proposals unchanged: s13 sea-floor copy, s17-20 dims
+  clamp, s24/s25 list0 alloc count 4 (template-evidence-backed, still
+  needs B/J eyeball + relocation audit before any byte patch).
+
+- Exact next steps for the following session:
+  1. E-lane is now clear of slot92 and the 86a4c0 callees (both handed
+     off / closed above). Remaining E-lane queue:
+     (a) 49bb80 containers beyond the slot93 pass fragment decoded
+     here (0x14049b1f0 body: door-audio string build + ring walks) -
+     B lane per FOCUS, E only if a voxel-damage body surfaces;
+     (b) 4a50f0 remaining call sites (s21: only 2 text sites for a
+     sibling slot; census the +0x2e8/+0x2d0 neighbours the same way
+     if touched);
+     (c) definition+0x58 (B) / bin format (G) / sea-floor fix
+     coordination with G - E contributes the s13 copy-site evidence
+     only.
+  2. If slot93 bodies are revisited: per-body decode of the 15
+     overrides (jet/rocket/steam share 0x140357490) - audio lane (D)
+     owns the door-audio strings; B owns the physics shapes. E should
+     not spend a session here.
+  3. Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 14:59 UTC (session 27)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-26, SYMBOLS-E/TYPES-E tails, CONFLICTS.md (E-lane conflicts unchanged).
+  Took the oldest open E-lane item: host+0x140 Lua damage queue drain
+  (producer `c_script_operators::add_damage_to_vehicle 0x1407330e0`
+  decoded s9; consumer unfound since s9). No Ghidra/REA per FOCUS;
+  objdump + python/pefile (.pdata bounds, E8 caller census, vtable/
+  jump-table parse) only. New scratch in /root/stormworks-re/worker-E/:
+  e27_consumer_scan.txt, e27_790850.txt, e27_2224d0.txt, e27_22ed40.txt,
+  e27_case35.txt, e27_8b37a0.txt, e27_733560.txt, e27_735360.txt,
+  e27_86c79b_ctx.txt, e27_152310.txt, e27_7778a0.txt, e27_72_74.txt,
+  e27_70_80.txt, e27_072_07a.txt. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-27 blocks appended (last line wins).
+
+- Concrete findings:
+
+  1. **SECOND PRODUCER FOUND: dispatch type-45 case in
+     `dispatch_game_to_logic_event 0x140790850` (G's name) enqueues into
+     the same host+0x140 ring.** Jump table 0x140794460 idx44 (type 45)
+     -> 0x140790f26. The case loops a script-VM container at
+     host+0x6398 (cap+0x63a0, off+0x63a4, size+0x63a8; divl
+     @0x140790f66), transforms a point through the body matrix
+     (0x140178d90 @0x140791215 + double mulsd chain
+     @0x14079121a-12a4), then appends a 48B record via the identical
+     inline pattern (lea host+0x140 @0x140791191, grow 0x1408e5280
+     @0x1407911b6, div by cap, lea (slot,slot,2)+shl4 @0x1407911d3-d7):
+     [+0]=r13d(body idx), [+0xc]=0.5f (0x3f000000 @0x1407911f8),
+     [+0x10]=1000.0f (0x447a0000 @0x1407911f1), [+0x14/18/1c]=world
+     floats @0x14079129a-a4, [+4]=[rsi+4], [+8]=[rsi+8] @0x1407912ac-b2,
+     [+0x2c]=r13b @0x1407911ed. Radius/damage here are CONSTANTS, unlike
+     the Lua path. So the ring is fed by both Lua addDamage (slot64)
+     and the logic-event dispatch type 45; any drain must handle both
+     record flavours (they share the layout but not the +0xc/+0x10
+     meaning proven identical beyond the float slots).
+
+  2. **Network damage event fully mapped (tag 0x35, NOT the queue).**
+     `c_server_to_client_event_add_vehicle_damage` (vt 0x140b83960,
+     COL 0x140bed6b8, slot0 serialize 0x1402224d0): payload 0x30 alloc,
+     tag 0x35 @+8. Serialize field order: +0x10 int, +0x14 int,
+     +0x18 double, +0x20 int, +0x24 int, +0x28 int, +0x2c byte(==1 test
+     @0x140222608). Alloc sites: factory 0x140228c00 @0x14022a5b4
+     (tag 0x35) and builder `0x14022ec40` @0x14022ec5e (callers
+     0x1405995c1 in 0x1405991e0, 0x14059afde in 0x14059a5f0 - Lua/install
+     lane). NOTE `0x14022ed40` is a DIFFERENT builder (tag 0x68, 0x40
+     alloc, qword copies) called from 855e20 @0x140859295 - do not
+     confuse. Dispatcher case 0x35 (jump table 0x1408682bc idx52 ->
+     0x140863bfb) resolves vehicle via 0x14054c8a0, gates via
+     0x1405493d0, builds a body ptr (0x1408bac00), optionally calls
+     0x1404a19d0 when [+0x2c]!=0, then calls applier `0x1404a1bf0`
+     @0x140863cd2 with (body, r14, &payload+0x18, host+0x40,
+     host+0x16a50, stack args from payload +0x10/+0x14/+0x24/+0x28/
+     +0x2c/+0x2d). 0x1404a1bf0 tail-calls register-damaged
+     0x1404a5410 @0x1404a2d31 (verified). This is the REMOTE damage
+     path; it does not read host+0x140 (no +0x140/+0x150 ring access
+     in the case block - verified full dump e27_case35.txt).
+
+  3. **Generic 48B container helpers decoded (supporting).**
+     `0x1408b37a0` = append-zeroed 48B elem to an e_hash_container-
+     shaped header {buckets@+0, cap@+8, off@+0xc, size@+0x10}:
+     grow 0x1408e5280 (min 0x20), slot=(off-1+newsize)%cap via div,
+     elem=base+(slot*3<<4), zeroes [+0]dword, [+0x14/+0x1c/+0x24]qwords,
+     [+0x2c]byte. Sole E8 caller @0x14085ca9c in 855e20 with
+     rcx=r15+0x12200 (STACK-LOCAL container, not host+0x140) - 855e20
+     builds a per-call local 48B queue and fills [+0x10]=[rsi+0x40],
+     [+0xc]=min(dmg/2000,4.0) shape, world via 0x140175530 chain.
+     `0x1408b3810` = remove-at-index for PTR containers (8B elems,
+     divl 0x8) - NOT this queue. `0x1408b38d0` = clear-loop helper;
+     its callers (5e8ad0/5e9820/732140/89b730/8b3950/928930) do not pass
+     host+0x140 in the windows checked.
+
+  4. **CONSUMER NOT FOUND (negative result, bounded).** Exhaustive
+     searches this session found NO function that reads host+0x140
+     as a 48B ring and applies damage:
+     - 417 fns touch both +0x140 and +0x150 disp32; 44 touch all four
+       header disps (140/148/14c/150) in-body (list in
+       e27_consumer_scan.txt); 20 also have div+stride;
+     - cap-divide proximity (mov [R+0x148] then div within 8 insns)
+       eliminates all but 3, all pointer-field uses;
+     - host-via-+0x10 filter ([X+0x10] load feeding a +0x140 user)
+       leaves only producer 7330e0, 0x140152310 (stack-local false
+       positive, verified e27_152310.txt), 855e20 (no ring walk);
+     - 0x4cb0/0x4cc0 (host vehicle container) intersection with the
+       44-set = {7330e0 producer, 790850 type45 producer} only;
+     - E8 callers of apply path 0x1404a2de0 = {repair branch
+       7334d2, repair event 77ae1f} only; callers of applier
+       0x1404a1bf0 = {case35 863cd2, internal 4a18d2} only;
+     - c_script_operators slots 60-65 neighbours checked
+       (733530/3540/3550 are host+0xbbb28/2c getters/setters;
+       733560 is string/event plumbing, no +0x140 use);
+       slot72 0x140735360 reads [rbx+0x148]/[rbx+0x150] as POINTERS
+       (cmp vs ptr regs @0x1407355a2/b7,679), not a ring;
+     - 851de0 r15+0x140 is the event-owner ptr field (s8 TYPES-E
+       e_event_owner_partial +0x140), written @0x140852816 - not the
+       queue;
+     - 855e20 has no divl by [.+0x148] (divs are r14d=stack-container
+       cap and 0xcd038=host-tile hash).
+     Either the drain walks the ring WITHOUT a cap-divide (e.g.
+     bucket-linear scan by size only, or via the generic clear helper
+     with a pre-loaded cap), or it is reached only via vtable dispatch
+     with the container passed indirectly. Do not re-run the disp32
+     census; next attempt needs Ghidra xref on host+0x140 field or
+     dynamic watchpoint.
+
+- Proposed fixes: none applied (read-only). No new patch proposed.
+  Perf note (no change without counts): two producers append to the
+  ring with no observed consumer in static analysis - if the drain
+  truly is missing/infrequent, the ring grows unboundedly under
+  Lua addDamage spam (grow doubles cap; no shrink on the producer
+  path). Flagged for a human to confirm with a runtime trace before
+  treating this as a leak; the helpers in finding 3 show the intended
+  append/clear discipline exists elsewhere.
+
+- Exact next steps for the following session:
+  1. Host+0x140 drain (continued): Ghidra-worker task - xref the
+     host+0x140 FIELD (not disp32 census) from [c_script_operators+0x10]
+     objects, or a Wine/watchpoint trace on host+0x150 size writes.
+     Candidates already excluded: 7330e0/790850 (producers),
+     851de0/855e20/85f6a0/85e920 (netcode, s26), 4a1bf0/4a2de0
+     applicators (remote/repair only), script-ops slots 60-65/72.
+  2. Local 48B queue in 855e20 @0x14085ca9c: find its drain (it must
+     feed tag-0x35 events or 4a1bf0 within the same fn) - may reveal
+     the generic drain pattern used for host+0x140 too.
+  3. Still open: 49bb80 containers (B lane); 4a50f0 remaining call
+     sites; bin format (G) and definition+0x58 (B); sea-floor fix
+     (s13) coordination with G; dims clamp (s17-20) and list0 alloc
+     (s24/25) still pending human review. Restore PROGRESS-E sessions
+     1-12 if transcripts surface; keep appending (do not overwrite).

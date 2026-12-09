@@ -1644,3 +1644,891 @@ EOF
 cat /root/stormworks-re/worker-J/PROGRESS-J.md.append_tmp >> /root/stormworks-re/worker-J/PROGRESS-J.md
 rm /root/stormworks-re/worker-J/PROGRESS-J.md.append_tmp
 tail -5 /root/stormworks-re/worker-J/PROGRESS-J.md
+## 2026-12-09 14:35 UTC
+- What I looked at: FOCUS.md, GOAL.md, prior J entries (through 02:10, whose tail had
+  leaked shell-heredoc residue lines after the 02:10 entry — left untouched, noted
+  here only), PROGRESS-B.md tail (01:38 + 02:14 entries: slot-3 probes are
+  creation-time, not per-tick; generic resize accepts explicit new_cap, definition
+  rings excepted), SYMBOLS-J/TYPES-J, REJECTED.txt (only B/K lines). No REA/Ghidra
+  (light worker); grouped slices by afl.json over session_20261209_0008/objdump_all.txt.
+  New scratch: worker-J/scratch/session_20261209_1435/ (slice.py, scan_gap_inline.py/txt,
+  obj_1401cb*/1401cf*/1401d0d90/14017d580/140398d00/1403e5fe0/140471f90).
+  Targets per 02:10 next steps: (1) cursor-buffer family owner, (2) inlined producers
+  for gap rings +0x48/+0xa8. Both addressed; (2) also triaged the 02:10 "producers".
+
+- Concrete findings:
+  1. CURSOR-BUFFER FAMILY OWNER SOLVED (02:10 next step 1): the 0x1401cbxxx helpers
+     are the JSON serialiser for the worker-I crash report. Top builder
+     @0x1401d0d90 (1044B, single caller = 17B thunk @0x1401d11b0 `sub rsp,0x28;
+     call; jmp` — a crash/exception-context callable, tail-jmp preserved) builds
+     {project:"stormworks" (0x140b91078), version:"v1.15.27" (0x140b90280),
+     summary/location/steam_id/geometa.co.uk} into a stack pw_j_cursor_text_buffer
+     (buf from TLS singleton getter 0x1401cc130 = lea 0x140d1c8d0; init
+     [rsp+0x70]=rsi+0x21bd10, cap@+0x78=0x1000 @0x1401d0dd5-de1) then hands off via
+     calls 0x140172fb0/0x1401c6780/0x1401d06e0/0x140932130. Members verified by
+     bytes: cf9a0 = callstack array (keys id/is_crashing_thread/is_truncated/
+     callstack/address/function_address/function_offset/is_reporter @0x140b881f8/
+     0690/0710/06e8/03c0/0730/0798/0778; '"' 0x140b8e398), cfda0 = 16x
+     append_json_member (0x1401cbe50) register dump, cffa0 = system block
+     (system/processor_count/memory_total_mb/memory_available_mb/
+     memory_load_percent/process_working_set_mb/process_private_mb/os_version
+     @0x140b84688...f10). The three are called from the gap region after
+     0x1401cf430 (@0x1401cf4b9 cfda0, @0x1401cf532 cf9a0, @0x1401cf6bd cffa0) —
+     afl has no function there (merged into neighbours), entry verified by window.
+     Cold-path diagnostic only: no ring invariant is involved (cursor monotonic,
+     cap-checked, NUL-terminated — TYPES-J pw_j_cursor_text_buffer unchanged),
+     no perf relevance. No new symbols appended (already named lines 182-187 by
+     the earlier session); types unchanged for this family.
+
+  2. GAP-RING PRODUCERS — INLINED CENSUS COMPLETE, 02:10 LIST PARTIALLY REJECTED:
+     scan_gap_inline.py (1471 lea [reg+{0x48,0xa8,0x108,0x168,0x1c8,0x228,0x2d0}]
+     hits, non-stack bases; 25-insn window for div / resize_8). Triage of every
+     +0x48/+0xa8 candidate:
+     (a) REJECTED key-arg leas: @0x14026637d, @0x1402e7287, @0x14059bcdb compute
+     lea rcx,[rbx+0xa8] as the KEY struct (rdx=0) for lookup helper 0x14017d580
+     (sets [key+0xb0]=1 @0x14017d59a, hashes key+0x38) — not a ring base; the
+     ring being popped is rsi/r14 (+0x28/+0x40 subobject rings). @0x1401d5a9d
+     lea rcx,[r15+0x48] is a UI context passed to 0x1401bb820, div is unrelated
+     chart math. @0x140471e43 lea rdx,[rbx+0x48] is arg2 of 0x14046e800.
+     (b) REJECTED foreign +0x48 rings (genuine inlined appends, wrong owner):
+     @0x14019f2bb physics event_create_box.virtual_8 appends to [rdx+0x48]
+     (rdx = physics scene, stores [this+8]-taken obj; resize8 @0x14019f2ea) —
+     verified append, not a manager gap ring. @0x1401d2f64 (UI composite
+     0x140b8a0e8, verified COL walk) appends to its OWN ring at subobj+0x48
+     (rsi+0x48). @0x14047250e/+66e etc in geom78_array_build_all_shapes append
+     0x130 surfaces to rings at obj+0x08/+0x68 (lea shown is definition-ring
+     +0x48 of another object — obj is the shape-library, offsets +0x48/+0x60
+     here are its surface rings, not manager blocks). @0x1403e608d winch
+     virtual_840 appends to [arg2+0x48] (event/ctx ring pair +0x18/+0x30/
+     +0x48 — verified inline append pattern, wrong owner).
+     (c) REJECTED 02:10 component producers: inventory virtual_960
+     @0x140398d00 (and the whole virtual_960 family @0x14034d6b5/0x140352d52/
+     0x14039a3d5/...): lea rsi,[rdi+0x168] @0x140398d23 is a SUBOBJECT init —
+     [rsi+0x10]=this @0x140398d36, byte[rsi+0x38]=0 — and the actual appends
+     go to rings at this+0x100 (rbx @0x140398d2f, append @0x140398d62-7d
+     storing rsi) and this+0xd0 (append @0x140398dbc-ce storing lea
+     [rdi+0x1b0]). rdi here is the component (rcx+0xb8 passed to 0x1402f13e0
+     @0x140398d17), NOT the resource manager. The +0x168/+0x1c8/+0x228 leas
+     in scan_gap.txt are these subobject inits, not manager gap-ring appends.
+     TYPES-J pw_j_resource_queue_block60 comment corrected accordingly.
+     (d) CONFIRMED genuine (controls): +0x108 physics events (already in
+     02:10: 0x14019f2a0/3e0/fea0) and the tile-editor +0x2d0 producer remain
+     the only verified gap-ring appends. CONCLUSION: gap rings at +0x48
+     (block+0x00 find-or-create cache) and +0xa8 (block+0x60 unused) have NO
+     producer of any form (resize_8-window or inlined) — consistent with
+     never being appended to in this build; flush/destroy-all freeing them
+     is dead-code-shaped cleanup. The flush stale-count quirk (01:27) is
+     therefore unreachable in practice for any future reuse unless a
+     producer is added.
+
+  3. B-LANE HANDOFF RECONCILIATION (no new J evidence; recorded so J's fix
+     notes are not misread downstream): B 01:38/02:14 established component
+     slot-3 (incl. modular_engine virtual_24 @0x140444080) runs at vehicle
+     creation (vehicle_component_create_from_definition @0x1404605a0, its sole
+     caller per B's census) — NOT per-tick. J entries 23:04/23:33/00:56 sized
+     the probe cost "per invocation of virtual_24" without that caller
+     restriction; the 01:05 entry's "dominant per-tick cost" wording is
+     SUPERSEDED by B's evidence. The fix shapes are unchanged (string-view
+     find / per-definition memo / div->mask for definition rings) but now
+     size against vehicle-load counts (#components x #probes), not steady-
+     state frames. J's ring invariants (heads==0, pow2 caps for definition
+     rings) are unaffected. B 02:14 finding 2 (generic resize_8 accepts an
+     explicit non-pow2 new_cap from 100+ callers; masking unsafe globally)
+     agrees with J 01:15/01:21 scoping — no conflict.
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix. Standing notes unchanged and now correctly scoped: definition-
+    ring masking (cap pow2 by construction), modular-engine probes are a
+    load-time cost (B 01:38/02:14). The gap-ring stale-count quirk is moot
+    (finding 2d: no producers).
+
+- Exact next step (J lane): FOCUS core questions are closed and both 02:10
+  optional items are now done. Remaining items are all out-of-lane or
+  low-value: (1) 0x1405e4b00 real boundary (menu tick) only if that path
+  becomes relevant — afl lists it as a 3.4MB merged function, entry verified
+  by window only; (2) record builders ceea0/cef60/cf1c0 per-record field
+  differences only if shape generation becomes relevant; (3) manager
+  identity for the ring at manager+0x240 is DONE (01:27). If continuing,
+  the only FOCUS-adjacent work left is a whole-binary census of ring-header
+  consumers beyond the definition (resize catalog of 53 exists; consumer
+  census does not) to settle whether any subsystem relies on nonzero head
+  outside the pop-front/prepend families already censused — expected
+  outcome is confirmation of the 01:21 census.
+  Scratch: worker-J/scratch/session_20261209_1435/ (slice.py, scan_gap_inline.py/
+  txt, obj_1401cb5b0/1401cb7b0/1401cba40/1401cbaa0/1401cbbe0/1401cbc80/1401cbd70/
+  1401cbe50/1401cbf70/1401cc130, obj_1401cf9a0/1401cfda0/1401cffa0,
+  obj_1401d0d90, obj_14017d580, obj_140398d00, obj_1403e5fe0, obj_140471f90;
+  windows @0x1401cf430-gap, @0x1401d11b0-thunk in entry text).
+  Symbols: symbols/SYMBOLS-J.txt (unchanged — cursor family already named);
+  types: types/TYPES-J.h (gap-ring producer comment corrected: virtual_960
+  subobject-init rejection).
+
+## 2026-12-09 14:42 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through the 14:35 entry; its
+  tail had leftover shell-heredoc residue lines after the 02:10 entry — left untouched,
+  noted only), PROGRESS-B.md tail (01:16-02:14 entries: slot-3 probes are creation-time,
+  generic resize accepts explicit new_cap, definition rings excepted — no J-lane
+  conflict), SYMBOLS-J/TYPES-J, REJECTED.txt (only B/K lines; no J rejection). No
+  REA/Ghidra (light worker). Method: objdump slices grouped by scratch/afl.json over
+  session_20261209_0008/objdump_all.txt (2,701,442 insns; no fresh `aaa` — afl_new.json
+  diff was zero in prior sessions); two NEW whole-binary scans this session
+  (scratch/session_20261209_1438/scan_consumers.py -> scan_consumers.txt and
+  scan_consumers2.py -> scan_consumers2.txt) attempted the pending whole-binary
+  ring-consumer census. Targets per 14:35 next steps: (1) 0x1405e4b00 real boundary,
+  (2)/(3) whole-binary consumer census / nonzero-head reliance beyond pop-front/
+  prepend families. (1) SOLVED; (2) attempted rigorously but the anchored-quadruple
+  signature degenerates (finding 3) — the only verified head-writer census remains the
+  cmov-fingerprint scan_popfront2 of 01:21. Do not cite the new scans' totals as a
+  census.
+
+- Concrete findings:
+  1. 0x1405e4b00 REAL BOUNDARY SOLVED (14:35 next step 1): afl.json lists
+     fcn.1405e4b00 as size 3,488,683 B (realsz 4,039, ninstrs 889, indegree 2) with
+     maxaddr 0x14095c... — a bogus merge swallowing ~3.4 MB through the
+     0x14095c65c-merged region. The real function is 0x1405e4b00..0x1405e5816
+     (0xd16 B, 738 insns): prologue at 0x1405e4b00 (`mov rax,rsp` ... `sub rsp,0x1a8`
+     @0x1405e4b22, frame rbp=rax-0xe8), epilogue pop r15..rbp @0x1405e580a-815 and
+     tail-jmp 0x140291c70 @0x1405e5816, then a 5x int3 pad @0x1405e581b-1f before the
+     next afl function 0x1405e5820 (2,101 B). First `ret` in the merged afl range is
+     not until 0x1405e6054 (1,141 insns past entry) — inside the NEXT real function
+     0x1405e6060 (1,657 B) — confirming the merge (do not slice by afl there). Exactly
+     2 call sites binary-wide (grep of objdump_all.txt): menu fcn.1405f6910
+     @0x1405f6be6 (rcx=rsi, the menu+0x33e0 subobject) immediately before
+     physics_wrapper_step_and_drain_deferred @0x1405f6bee, and
+     @0x1405ec52a (rcx threaded via r13-relative stack args: lea [r13+0xbb3a0]/
+     [r13+0xbaef0]/[r13+0xbade8] stores @0x1405ec4fc-51b, call @0x1405ec52a, result
+     dword read back from [r13+0xbaeb8] @0x1405ec52f). Both callers pass >=9 stack
+     args (the [rsp+0x20..0x80] block); the callee homes rcx/rdx/r8/r9/r10-r15 into
+     [rax+0x8..0x20] and [rax-0xe8..-0x58] (saved-XMM frame). Slice:
+     scratch/session_20261209_1438/obj_1405e4b00_real.txt.
+  2. MENU-HELPER BODY CHARACTERISED (no new ring invariant; confirms menu-scoping):
+     float/geometry work calling helpers 0x140296940 (837-xref singleton getter),
+     0x1405e4860 (669 B, 2 callers incl. this site @0x1405e4bfe),
+     0x1405e5820 (@0x1405e4e24, 3 call sites binary-wide), 0x14022e670,
+     0x14022f6a0, and 0x1405e6060 (@0x1405e573e, 6 call sites). Ring use inside is
+     READ-ONLY for heads plus inlined APPENDS: (a) T24 append pair — grow-if-full
+     via slot_array_resize_24 0x1408e1930 @0x1405e5183 (newcap=max(2cap,0x20) cmovb
+     @0x1405e517a) and @0x1405e5332, append slot=((head-1)+count)%cap with div
+     @0x1405e51aa (head from [rsp+0x74] r12d), 24-B entry stores @0x1405e51b1-bc;
+     (b) T8 append — grow via slot_array_resize_8 @0x1405627 region
+     (@0x1405e5627), append @0x1405e5638-48 (slot=((head[rbx+0x24]-1)+count)%cap,
+     div r8d @0x1405e5641, ptr store [rax+rdx*8] @0x1405e5648); (c) reads of a
+     definition-ring-shaped header at r13=[rbp+0x110]: head [r13+0x84] loaded
+     @0x1405e4e3b, div by cap [r13+0x80] @0x1405e4e42, entry stride 0xa0
+     (`lea rcx,[rdx+rdx*4]`+`shl 5` @0x1405e4e49-4d, [entry+0x44] read
+     @0x1405e4e55) — i.e. an embedded a0 subobject (cf. 01:01 finding 4), not a
+     definition slot64/named96 ring; and a second header at r13+0x08 with
+     count@+0x18/head@+0x14/cap@+0x10 (div [r13+0x10] @0x1405e5108) — a 0x1d0-stride
+     array (`imul rcx,rax,0x1d0` @0x1405e510e). Head stores in the whole slice: NONE
+     to any of [+0x84]/[+0x14]/[+0x9c-relative] except the stack-ring zero store
+     `mov DWORD PTR [rsp+0x74],0x0` @0x1405e5711 (temp-ring reset, cap/head both
+     zeroed with the [rsp+0x68] qword @0x1405e5707). This function is a menu/
+     background-world helper (its sole structured caller is the menu tick
+     fcn.1405f6910), not a per-tick vehicle path — consistent with 01:27 finding 3.
+  3. WHOLE-BINARY CONSUMER CENSUS ATTEMPTED — SIGNATURE DEGENERATES, TOTALS NOT
+     CITABLE (14:35 next step 3): scan_consumers.py (same-reg quadruple
+     buf@X/cap@X+8/head@X+c/count@X+0x10, cap+head loaded, no alias expansion)
+     reported 13,791 candidates / 3,281 funcs, 1,533 div-by-cap events / 608 funcs,
+     5,537 head stores. scan_consumers2.py (X anchored at buf+cap loads) reported
+     13,048 candidates / 3,182 funcs, 1,516 div-by-cap / 602 funcs, 4,643 head
+     stores. Both are dominated by the X-sliding-window degeneracy: any function
+     loading four consecutive dwords [reg+d .. reg+d+0xc] anchors EVERY X in
+     [d-0x10, d], producing ~13 phantom candidates per real ring (e.g. modular
+     engine @0x140444080 correctly yields base=rbx X=0x90 with ndiv=90, but also a
+     phantom base=rdi X=0x1 with ndiv=90 inherited from the same func-wide div
+     count). Validation targets ARE present with correct anchors (a70
+     base=rcx X=0x78, c80 base=rcx X=0x90, ring56 base=rcx X=0x240, append96
+     base=rbx X=0, resize24/8 base=rdi X=0 with the imm0 head store), but the
+     candidate/head-store totals are upper bounds polluted by unrelated structs
+     (same failure mode recorded at 01:15 finding 1 for scan_head/scan_head2).
+     Spot-checks of the top div-by-cap consumers confirm they are genuine generic
+     append/iterate sites, NOT new head writers: fcn.140499390 (2,411 B, 60 traced
+     divs) is an inlined ring-append with grow via slot_array_resize_48
+     0x1408e5280 @0x1404993d5 (newcap max(2cap,0x20) cmovb @0x1404993ce), head only
+     LOADED ([r14+0xc] @0x1404993e8), count incremented @0x1404993e4; its only
+     [.+0xc] store is an entry-field `mov [rax+0xc],-1` @0x140499476. Steam
+     virtual_1016 @0x14040b7d0 (11,653 B, 21 traced divs) repeatedly loads head
+     ([r14+0xc]/[rbx+0xc]) and divides by cap ([r14+0x8]) with NO cmov-to-head
+     store (its cmovs are all cmovb newcap clamps, e.g. @0x14040b83a) — an
+     iterate/append consumer, consistent with the 01:21 census. CONCLUSION:
+     this session found NO nonzero-head writer beyond the 01:21-verified families
+     (pop-front advance incl. 3 outlined helpers + ~28 inlined sites, prepend
+     incl. 3 outlined helpers + ~7 inlined sites); the definition-ring head==0 /
+     pow2-cap invariant and the wrap-once-everywhere guidance stand unchanged.
+     A definitive consumer census would need true dataflow (base-pointer
+     provenance through calls), which the objdump line scans cannot provide —
+     recorded as a method limit, not chased further.
+  4. NO NEW SYMBOLS (pop-front/prepend helpers already symbolled; the only new
+     name is the 0x1405e4b00 correction line appended to SYMBOLS-J.txt). TYPES-J.h
+     unchanged (no new struct evidence; the 0x1d0-stride array behind
+     [r13+0x08] in finding 2 is noted here only, not typed).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix. Standing guidance unchanged and now re-confirmed for the menu
+    helper: inlined appends at @0x1405e51aa/@0x1405e5641 use the same
+    ((head-1)+count)%cap div form; heads there are read, never written, so
+    wrap-once iteration remains valid. Definition-ring masking (pow2 caps,
+    head==0) is unaffected. B's load-time scoping of the modular probes stands;
+    the menu helper runs once per menu tick (fcn.1405f6910 virtual_40 caller
+    chain), not per vehicle.
+  - Sizing note for B/human (static only): the two traced div-by-cap hotspots
+    above (fcn.140499390 appends, steam virtual_1016 iterates) are generic-ring
+    sites whose caps come from explicit new_cap (cf. B 02:14) — do NOT mask
+    there; wrap-once only.
+
+- Exact next step (J lane): FOCUS core questions are closed, including the
+  0x1405e4b00 boundary (finding 1) and a third independent attempt at the
+  whole-binary consumer census (finding 3, negative on method). Remaining items
+  are all out-of-lane or cosmetic: (1) record builders ceea0/cef60/cf1c0
+  per-record field differences only if shape generation becomes relevant;
+  (2) manager identity already DONE (01:27); (3) a definitive nonzero-head
+  census would require REA/Ghidra dataflow (out of J lane) — recommend the
+  Ghidra workers confirm via xref on [.+0xc] stores if it ever gates a proposal.
+  Scratch: worker-J/scratch/session_20261209_1438/ (slice.py-equivalent inline,
+  obj_1405e4b00_real.txt (738 insns), win_1405e4b00_head.txt,
+  scan_consumers.py/txt, scan_consumers2.py/txt, entry_append.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+1 correction line: 0x1405e4b00);
+  types: types/TYPES-J.h (unchanged).
+
+## 2026-12-09 14:44 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 14:42 entry; note its
+  02:10-entry tail still contains leaked shell-heredoc residue lines from a prior session -
+  left untouched, noted only), PROGRESS-B.md tail (01:15/01:16 entries: physics_timestep
+  gate, holder+0xa68 toggle, thread-task helpers - no J-lane ring change), CONFLICTS.md
+  (full audit, ~220 rows), overrides.txt, REJECTED.txt (only B/K lines; no J rejection),
+  SYMBOLS-J.txt (186 lines), TYPES-J.h (439 lines). No REA/Ghidra (light worker).
+  Method: objdump slices from session_20261209_0008/objdump_all.txt (2.7M insns, grouped
+  by scratch/afl.json 13,469 funcs; no fresh `aaa` needed) + two validators
+  (scratch/session_20261209_1443/validate_symbols.py, check_gap.py, slice_conflicts.py
+  -> obj_*.txt). Targets per 14:42 next steps: (1) the deferred whole-binary nonzero-head
+  question - already closed by the 01:21 cmov-fingerprint census (pointers reconciled,
+  no rerun); (2) the J-lane share of CONFLICTS.md with fresh evidence; (3) a SYMBOLS-J
+  address validation (14:35 next step 4 was still open).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION (per 14:35 next step 4, now done): 182/186 lines land exactly
+     on afl.json function entries (verified address+size in afl). The 4 exceptions are
+     all real gap-function entries that r2 `aaa` merged into oversized bogus neighbours,
+     each verified by objdump prologue (scratch/session_20261209_1443/):
+     0x1408834f0/0x140883630 (`editor_preview_load_definition_name_a/b`, lines 126-127):
+     `rex push rbx; push rbp/rsi/rdi/r14; mov eax,0x2d70; call 0x1409d6c10` after 3x int3
+     pads; they sit inside afl's fcn.140877700 (size 45,592 B, next real func
+     0x140884610) - a merge, not a real containing function. 0x140083ef0
+     (`shape_template_table_init`, lines 147/149, duplicate correction line): present
+     in objdump_all.txt at line 106809 (`rex push rbp` prologue), absent from afl
+     entirely (nearest afl funcs 0x14008c3f0/0x14008c400/0x14008c460 are thousands of
+     bytes away) - r2 missed the entry; the stored correction line is correct. No
+     SYMBOLS-J line is at a wrong address or mid-function; no REJECTED fix needed.
+     The duplicate 0x140083ef0 line (147 vs 149) is harmless (last-wins), both agree.
+  2. CONFLICT RE-VERIFICATION (fresh slices, 18 helpers; SYMBOLS-J +17 CONFLICT
+     RE-VERIFY/correction lines appended this session, last-wins):
+     (a) J WRONG-NAME CORRECTIONS BY OTHERS CONFIRMED CORRECT, J adopts: none - every
+     checked J name holds. In particular B's 0x140318e30 adoption (vehicle_definition_
+     xml_load over E's write_data) and B's 0x140903f10/0x140318310 adoptions in SYMBOLS-B
+     lines 145-147 already align with J; no action.
+     (b) C WRONG on 0x1408e2360 (`ring_grow_48byte_entries`): re-verified this session -
+     `lea rcx,[rsi+rsi*8]` (9x cap) + `shl rcx,3` @0x1408e238b => T=72, NOT 48.
+     J `slot_array_resize_72` stands; correction line appended (do not adopt C name).
+     Call-site census also confirms C's 0x1408f1500 name is semantically identical to
+     J's (0x2630=9776 decimal): only 2 sites binary-wide, in one gap function (grow
+     @0x1401f738c max(2cap,0x20), shrink @0x1401f7404, append stride *0x2630 @0x1401f73ab,
+     vcall+0x28 on the appended entry).
+     (c) K WRONG on 0x1401b2530 (`deferred_task_queue_push`): body has NO deferred append -
+     it triple-copies the name str16 (reserve+memcpy @0x1401b2567/259e), builds a stack
+     key {type@-0x28, name@-0x20, ints@-0x10/-0x0c/-0x08}, calls find-or-create
+     0x1401b1510 @0x1401b25e4, frees temps, returns result. K's own ADDENDUM (SYMBOLS-K
+     line 100, session 6) already describes this correctly; the queued-push name should
+     be dropped in adjudication. H's `texture_resource_load_by_name` agrees with J on
+     semantics; J keeps `cached_texture_find_or_create`. For 0x1401b1510 itself: the
+     miss path's final vptr is 0x140baddb8 (H/K cite it as the texture type; verified
+     store @0x1401b1620 after the 0x140b5b2c8 base store @0x1401b1604) - all three names
+     describe the same body, J keeps `block0_resource_find_or_create_by_key`.
+     (d) H WRONG prototype on 0x1401b1880: H's `(ring, context)` is 2 args; the body is
+     `(ring, manager=rdx homed r10 @0x1401b18a6, ctx=r8 passthrough)`, vcall
+     [elem+0x20] @0x1401b18ac, pop via 0x1408d2320, grow+append to ring+0x18
+     (resize8 @0x1401b18db, div @0x1401b18f5). The 01:27 correction line already says
+     this; new re-verify line records H's prototype error explicitly.
+     (e) GENERIC-vs-SPECIFIC pairs where both sentences are true but J's generic name
+     is the safer adjudication (no body change): 0x1402e4360 J slot_entry64_init vs E
+     microprocessor_placed_record_construct (11 call sites incl. microprocessor inline
+     @0x14039227a AND definition loader @0x140904061 AND editor @0x1408758be - E's
+     heap-0x58 records share the init, its inline is a 64B ring copy); 0x1408caf70 J
+     slot_array60_append_init vs E hash_ring_append_3c_record (no hash in body; grow
+     resize60 @0x1408caf96, div-append @0x1408cafb0, *0x3c @0x1408cafb5); 0x1401763f0
+     J pack_4bytes_to_dword vs B pack4_bytes (22B body, 208 call sites - B counted only
+     the 59 in scene_render_traversal; vertex28 colour @0x1402dbe80->[r10+0xc] verified);
+     0x1408d2320 J generic vs D audio_ring_vec_pop_front (same cmovne advance body,
+     used by resource-manager + network drains); 0x1408d3fa0 J vs F
+     ring_queue_pop_front_free16 (F accurate, J generic); 0x14089da60 J/B/K all describe
+     the same [vtable+0](elem,1) clear; 0x1408cb010/1c0/370 (J T-sized vs B descriptive);
+     0x1408e2260 (J/H/B agree on body; B correct that explicit new_cap means pow2 is
+     caller policy); 0x1408e7fa0 (466 sites; F's int_code is caller-specific).
+     (f) Remaining J conflicts NOT re-sliced this session (no new evidence claimed):
+     VFS/blob family 0x140182900/d10/dd0/183600 (J vs G vs K - J's lines already carry
+     polarity/type detail G/K lack; left for adjudicator), 0x1401ad130/1a0 (J move-to-tail
+     correction already line 173), manager family 0x1401b1b60/1f60/20d0/2e90/20ff20 (J
+     bodies slice-verified in prior sessions), 0x14020ff20 J vs K.
+  3. TYPES-J vertex28 EXPANDED (was raw uint8_t[0x1c]): pw_j_vertex_entry28 now typed
+     {float pos_00[3], uint32 colour_0c, float normal_10[3]} from the already-verified
+     01:12/01:13 evidence (vec3_transform_point_mat4x4 output via get_by_index
+     0x1408cfcd0 @0x1402db262-275; packed colour via 0x1401763f0 @0x1402dbe70-87;
+     normal movss @0x1402dbe8b-97) - cosmetic completion, no new binary work.
+     No other TYPES-J change (resource-manager block64 comment already corrected at
+     14:35; cursor buffer, blob48, shape record all stand).
+  4. NONZERO-HEAD QUESTION REMAINS CLOSED (reconciliation only, no rerun): the 01:21
+     cmov-fingerprint census (31 pop-advance stores in 28 funcs + 10 prepend stores in
+     7 funcs, manually triaged) is still the only verified head-writer census; the
+     14:42 quadruple scans degenerating is a method limit (alias-blind line scans),
+     not counter-evidence. Definition rings (head==0, pow2 caps) vs generic pop/prepend
+     rings (nonzero head, pow2 caps) scoping stands. A definitive census needs REA/Ghidra
+     dataflow - out of J lane (see next step).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix. Adjudication recommendations for the human (evidence in finding 2):
+    adopt J names for 0x1401b2530 (cached_texture_find_or_create over K's
+    deferred_task_queue_push), 0x1401b1880 (J 3-arg prototype over H), 0x1408e2360
+    (slot_array_resize_72 over C's wrong 48), 0x1408caf70/0x1402e4360/0x1408d2320
+    (generic over E/D subsystem names); B's existing adoptions of J's definition-loader
+    names (SYMBOLS-B lines 145-147) already settle 0x140318e30/0x140903f10/0x140318310.
+  - Sizing unchanged: B's load-time scoping of modular probes stands; definition-ring
+    masking (pow2, head==0) safe, generic rings wrap-once only.
+
+- Exact next step (J lane): FOCUS core is closed. Remaining are adjudicator/human items,
+  not J binary work: (1) HUMAN/ADJUDICATOR: settle the ~20 J rows in CONFLICTS.md using
+  finding 2's evidence (J lines appended this session are the evidence record; overrides.txt
+  is the mechanism). (2) GHIDRA WORKERS (A/B): a definitive nonzero-head consumer census
+  via xref on [.+0xc] stores if it ever gates a proposal - out of J lane. (3) Optional
+  cosmetic: expand remaining raw-byte TYPES-J structs only if a consumer needs them.
+  No further J sessions needed unless new B-lane ring evidence appears.
+  Scratch: worker-J/scratch/session_20261209_1443/ (validate_symbols.py, check_gap.py,
+  slice_conflicts.py, obj_1402e4360/1408caf70/1401763f0/1408d2320/1408d3fa0/1401b1880/
+  1401b1920/1401b19f0/1401b1510/1401b2530/14089da60/1408cb010/1408cb1c0/1408cb370/
+  1408e2260/1408e7fa0/1408f1500/1408e2360.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+18 lines: 17 CONFLICT RE-VERIFY + 1 CORRECTION);
+  types: types/TYPES-J.h (pw_j_vertex_entry28 expanded).
+
+## 2026-12-09 14:49 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 14:44 entry; FOCUS core
+  questions were declared closed there with only adjudicator/human items left), PROGRESS-B.md
+  tail incl. the parallel 14:43 entry (per-vehicle tick helper `vehicle_body_water_terrain_tick`
+  @0x14048d5b0 with two per-vehicle pointer rings A/B and 14 DIV sites; its stated next steps
+  were (1) find the per-tick component dispatcher, (2) Ring A/B construction + capacity policy),
+  SYMBOLS-J.txt (186 lines, no J line in REJECTED.txt), TYPES-J.h (439 lines). No REA/Ghidra
+  (light worker). Method: objdump slices grouped by scratch/afl.json (13,469 funcs) over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`); one targeted whole-binary scan
+  (scratch/session_20261209_1446/scan_bodyrings.py -> scan_bodyrings.txt: functions touching
+  subobj offsets {0x830,0x838,0x83c,0x840,0x848,0x850,0x854,0x858,0xab8,0xac0,0xac4} or the
+  body-relative equivalents {+0x1568..}, manually triaged) plus a `[reg+0x18]` call census and
+  a pefile COL walk. Targets per B 14:43 next steps (1)-(2) — BOTH SOLVED. (a) is the J-lane
+  half; (b) closes B's per-tick dispatcher question from the ring side.
+
+- Concrete findings:
+  1. RING A/B CONSTRUCTION SOLVED (B 14:43 next step 2): both rings live in the subobject at
+     vehicle_body+0x738 and are built ONLY by `vehicle_body_subobj_build_rings` @0x140489520
+     (11,806 B, afl indegree 1; sole caller `vehicle_body_ctor_step` @0x1404aaa00 @0x1404aac40
+     with rcx=lea [rdi+0x738] @0x1404aac32, r9=lea [rdi+0x3a8] @0x1404aac39; builder homes
+     r15=rcx @0x140489593). Ring A (subobj+0x848): two append sites (lea r14=[r15+0x848]
+     @0x140489a39 and lea rsi=[r15+0x848] @0x14048bfeb); each allocs 0x128 via 0x14095ca68,
+     inits via `vehicle_body_ringA_elem_init128` @0x140492810 (zero qwords +0x00..0x60,
+     20.0f @+0x74/+0x108/+0x10c etc.), then inline-append: grow-if-full via slot_array_resize_8
+     0x1408e2260 @0x140489a80/@0x14048c02d to max(2cap,0x20) (cmovb @0x140489a7a), slot=
+     ((head-1)+count)%cap with div @0x140489a9d/@0x14048c047, store [rax+rdx*8]=elem
+     @0x140489aa3/@0x14048c04d. Ring B (subobj+0x830): one append site (lea r13=[r15+0x830]
+     @0x14048ab51); alloc 0xb8, zero fields +0x00..0x58, call 0x140175500 x4 on 12B subobjects
+     at elem+0x70 @0x14048abc0, grow resize8 @0x14048ac11, div-append @0x14048ac2e, store
+     @0x14048ac35; the source ring is popped immediately after (count-- @0x14048ac4c,
+     shrink via resize24 @0x14048ac7e when count<cap/2 && cap>0x20 — the standard rules).
+     Heads are only LOADED ([ring+0xc]) at every append; no nonzero head store exists in the
+     builder. Caps are therefore 0 or pow2>=32 by the same grow rule as definition rings
+     (h=0 by construction: ctor zeroing + resize head=0); masking (slot&(cap-1)) plus hoisting
+     the triple recompute is valid for these two rings — subject to the element-content caveat
+     in finding 3. The remaining builder-head loop (lea [r15+0x848] loads @0x1404895b0-618,
+     per-elem `slot_array128_field_clear8` @0x1408cea40 freeing 8 ptr slots) confirms Ring A
+     elems own the 8-slot fields the tick later mutates.
+  2. CLEAR/RESET SEMANTICS (completes the lifecycle): `vehicle_body_subobj_clear_rings`
+     @0x1404bca00 (735 B, indegree 3) zeroes both headers and frees both arrays:
+     Ring A lea [rbx+0x848] @0x1404bcb00, drain 0x1408c7c70, free [rdi] if cap!=0, then
+     [rdi]=0/cap=0/head=0 @0x1404bcb1b-29; Ring B lea [rbx+0x830] @0x1404bcb2d, drain
+     0x1408bdf20, same zeroing @0x1404bcb48-56; also clears rings at +0x860/+0x8a8/+0x920/
+     +0x7c0 and frees the output ring array [sub+0xab8] if [sub+0xac0]!=0 @0x1404bca11-2c.
+     Its destroy-path caller is `vehicle_body_destroy_subobj` @0x1404bce00 @0x1404bcff8-fff
+     (rcx=lea [rbx+0x738]; the 0x14f8-object destructor family B already noted — the subobj
+     ptr is embedded, not owned). `vehicle_body_subobj_reset` @0x14048ce90 (724 B, sole caller
+     @0x1404bd74d rcx=lea [rbx+0x738] @0x1404bd6f2) rewrites transform floats at
+     subobj+0x948/+0x958../+0x988/+0xa08 and frees ONLY the +0xab8 output array
+     ([rbx+0xac0] test @0x14048d090, free, [rbx+0xac4]=0 qword @0x14048d0b3) — it does NOT
+     touch Ring A/B headers, so a reset vehicle keeps its Ring A/B contents. No function in
+     the scan writes either head nonzero; the only head stores are the clear zeros above.
+  3. PER-TICK DISPATCHER QUESTION ANSWERED NEGATIVELY for slot-3, with one honest caveat
+     (B 14:43 next step 1): `threaded_tick_task::run` @0x14049a1f0 (vtable @0x140b4c7f0,
+     COL 0x140bd9680 -> TD ".?AUthreaded_tick_task@c_scene_vehicle_body@@" @0x140cd8e08,
+     pefile-verified this session; slot0 0x1404bc720, slot1 0x14049a1f0, exactly 2 slots)
+     calls only `vehicle_body_water_terrain_tick` @0x14048d5b0 plus, gated by byte
+     [rbx+0xc0] @0x14049a269, `0x1402fd4e0` (@0x14049a28e, rcx=body+0x5d0) and
+     `0x1402fbe90` (@0x14049a2c2, rcx=body+0x620). Neither conditional callee contains ANY
+     indirect call (call census: only direct CRT/helper calls — 0x1402fd4e0: 0x1409b379c/
+     0x140175500/0x1409d8b80 etc.; 0x1402fbe90: 0x1408e2470 resize56 x4 + CRT) and neither
+     reaches a component vtable. 0x1402fbe90's first loop is a T56 pop-if drain of the ring
+     at rcx+0 (head advance cmovne @0x1402fbf31, count-- @0x1402fbf34, free-if-empty/shrink)
+     — a genuine generic-ring consumer, already in the 01:21 census family. A fresh
+     whole-binary census of `call [reg+0x18]` (195 sites binary-wide; 12 in the vehicle range
+     0x140300000-0x140600000) finds NO per-tick component slot-3 dispatcher: the 12 sites are
+     (i) the factory sequence in `vehicle_component_create_from_definition` @0x1404605a0
+     @0x1404610b9 (slot1 @0x1404610b0 -> slot3 @0x1404610b9 -> 0x140327de0 -> slot2
+     @0x1404610d4 -> slot7 @0x1404610dd; 8 callers incl. editor 0x1407f8dc6/0x1407fb6ae —
+     B's "creation-time only" stands), (ii) two creation-family twins
+     `fcn.1404bab50` @0x1404bae6b / `fcn.1404bb330` @0x1404bb625 (same slot1-call_r10 ->
+     slot3 -> 0x140327de0 shape, sole caller each in the @0x1404b06b6/@0x1404b06d3 creation
+     dispatcher, gated on [rsi+0x20]==0/1 — a second creation path B's census may not have
+     listed; still creation-time, not per-tick), (iii) lua-script init sites @0x140338636/
+     0x14038ba0b/0x14038f2c9/0x1405d3577 (slot3 right after storing a callback ptr at
+     [obj+0xc0] — component/script init, not tick), (iv) tile-definition virtuals
+     @0x14056bf83/95 and lua spawnObject @0x1405a6b61 (B already classified). CONCLUSION:
+     there is no per-tick slot-3 component dispatcher reachable from `run`; steady-state
+     per-component work, if any, must come through a slot other than +0x18 or through direct
+     ring iteration like the tick's own Ring A/B loops. The one indirect call found in the
+     builder's callees (`[rax+0x120]` @0x140486e5c in `0x140486db0`, called from the builder
+     head @0x140489636) is a builder-time query on a subobject vtable, not a tick dispatch —
+     recorded so it is not mistaken for the missing dispatcher. CAVEAT: this census covers
+     `[reg+0x18]` only; a per-tick call through a different slot (e.g. +0x10/+0x20 loaded via
+     a computed vtable base) would not appear here — the negative is scoped to slot-3.
+  4. TICK RING READS RE-VERIFIED (B 14:43 finding 2, independently): in
+     `vehicle_body_water_terrain_tick` @0x14048d5b0 (rsi=rcx @0x14048d5db), Ring A slot is
+     recomputed 6x per entry ((head+i)%cap div [rsi+0x850] @0x14048dde6/dea7/ded0/def9/df49/
+     dffa) and Ring B 9x (gate loop @0x14048e14f/172/195 + tail @0x14048ebbb/f0d0/f117/
+     f290/f2c1/f419); Ring B additionally zeroes [elem+0xa0]/[elem+0xa4] @0x14048e162/185
+     before the [elem+0x58]->+0x7a gate @0x14048e1a6-1ae, and Ring A writes floats
+     [elem+0x24]/[elem+0x28] @0x14048dec2/ee3 — i.e. element CONTENTS are per-tick scratch
+     even though headers/caps are build-time constants. The tick never writes either header
+     (no store to [rsi+0x838/83c/840/850/854/858] in the slice; the +0xab8 append @0x14048d918
+     is the only ring-header write, count++ via the standard grow path).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix. B's per-tick DIV-hoist proposal is now SAFE to scope precisely: Ring A/B
+    caps are pow2>=32 (or 0) and heads==0 by construction (finding 1), so wrap-once
+    iteration or `slot & (cap-1)` with the head term retained is valid in
+    `vehicle_body_water_terrain_tick` — with a count==0 guard (tick already gates on
+    counts @0x14048dda3/@0x14048e129). The win is the 6x/9x recompute per entry, not
+    allocation. Element-content invalidation still applies: any caching of Ring A/B
+    element pointers must not assume the float fields at +0x18..+0x28 are stable per tick.
+  - Sizing unchanged: no per-tick slot-3 cost exists to remove (finding 3); the
+    modular-engine probe cost remains vehicle-load-time. The two extra creation paths
+    (finding 3ii) should be added to B's creation-site list for completeness when sizes
+    are next quoted.
+
+- Exact next step (J lane): FOCUS core remains closed; B 14:43 next steps (1)-(2) are now
+  answered (finding 3 scoped negative; finding 1 construction). Remaining items are
+  adjudicator/human (14:44 list stands) plus, only if the per-tick angle is pursued by
+  B: (1) a `[reg+0x10]`/`[reg+0x20]` census in the threaded-tick entry chain to close the
+  slot-3-only caveat in finding 3; (2) dynamic counts of `vehicle_body_water_terrain_tick`
+  calls/sec vs vehicle count (Wine) — out of J lane. No further J sessions needed unless
+  new B-lane ring evidence appears.
+  Scratch: worker-J/scratch/session_20261209_1446/ (slice.py, scan_bodyrings.py/txt,
+  obj_14048d5b0/140489520/14048ce90/1404bca00/1404bce00/1404aaa00/1404bd460/1404be600/
+  140492810/1408cea40/1404605a0/1402fbe90/1402fd4e0/140486db0/140488260/140488d20/
+  14049a1f0/140311f10/140311c90.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+6 lines: tick, builder, reset, clear, elem-init,
+  field-clear — all first-time names, no corrections to B's REA names);
+  types: types/TYPES-J.h (pw_j_vehicle_body_tick_subobj appended).
+
+## 2026-12-09 14:52 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 14:49; FOCUS core
+  closed there with only the slot-3-only caveat + adjudicator items left), PROGRESS-B.md
+  tail incl. the parallel 15:05 entry (per-component tree walkers dispatch_slot6/7/8 over
+  3 rings at node+0x98/+0xb0/+0xc8, roots at owner+0x1c0, claimed vtable @0x140b90df0 /
+  COL 0x140394840 unresolved; plus definition-tree flip/destroyer), REJECTED.txt (only
+  B/K lines; no J rejection), SYMBOLS-J (212 lines), TYPES-J.h (471 lines). No
+  REA/Ghidra (light worker). Method: objdump slices grouped by scratch/afl.json (13,469
+  funcs) over session_20261209_0008/objdump_all.txt (no fresh `aaa`), pefile COL/TD walks,
+  and one census scan (scratch/session_20261209_1450/scan_tree_census.py/txt: direct
+  call/jmp sites to the 5 tree functions + all `call [reg+0x30/0x38/0x40]` in
+  0x140200000-0x140700000 + lea [reg+0x258..0x290] refs). Targets per 14:49 next steps:
+  (b) B 15:05 tree walkers verified from the ring side + owner class resolved, (a) the
+  [reg+0x10]/[reg+0x20] slot-census caveat partially closed for the tree path.
+
+- Concrete findings:
+  1. CORRECTION to B 15:05 finding 3/4 — there is NO separate
+     c_vehicle_component_tree vtable/COL. B's "vtable @0x140b90df0, COL ptr
+     @0x140b90de8 = 0x140394840" is microprocessor vtable SLOT 120, not a vtable
+     start: the microprocessor vtable is @0x140b90a28 (COL 0x140bcd928 ->
+     TD ".?AUc_scene_vehicle_component_microprocessor@@" verified by pefile walk,
+     sizeOfThis 55592; COL ptr qword at 0x140b90a20). Slot 120 (byte 960) =
+     0x140394840 = microprocessor virtual_960 (1474B fn ptr, code bytes at that VA:
+     `push rbx/push rbp/...` @0x140394840). Slot 121 (byte 968, VA 0x140b90df0)
+     = 0x140395650 (B's slot6 root thunk), slot 134 (byte 1072, VA 0x140b90e58)
+     = 0x140394e60 (B's slot7/8 root). B's "slot 13" numbering was relative to the
+     wrong base. B's second DATA ref @0x140d365a8 is a .pdata unwind RVA pair
+     (0x394e60/0x394e9d @0x140d365a8), not a vtable slot. The tree walkers
+     themselves are real and correctly described by B; only the owner/vtable
+     binding was wrong. Owner = the microprocessor component object; tree node
+     at this+0x1c0 (roots add rcx,0x1c0 @0x140395650/@0x140394e6d).
+  2. TREE WALKERS VERIFIED (objdump slices): dispatch_slot6 @0x14038f470 (218B)
+     loops ring1 node+0x98 (cap+0xa0/head+0xa4/count+0xa8, div @0x14038f49a) and
+     ring2 node+0xb0 (cap+0xb8/head+0xbc/count+0xc0, div @0x14038f4da) calling
+     [elem vtable+0x30] @0x14038f4ae/4ee with NO args, then recurses ring3
+     node+0xc8 (cap+0xd0/head+0xd4/count+0xd8, div @0x14038f521, self-call
+     @0x14038f52b). Slot7 twin @0x14038f550 ([rax+0x38] @0x14038f58e/5ce) and
+     slot8 twin @0x14038f630 ([rax+0x40](elem,ctx=r14,arg3=ebp) @0x14038f684/6c4)
+     are byte-identical shape. Direct callers census: each walker has exactly
+     2 refs (itself + its root; roots have ZERO direct callers) — roots are
+     virtual-only. Sampled slot6/7/8 bodies on seat/modeng/micro vtables are
+     6B/4B/3B stubs (slot6: 0x14038a880 modeng / 0x1400e7cc0 seat, both 6B size
+     constants; slot7: 0x1400cb690 4B; slot8: 0x14008fcf0 3B) — confirming B's
+     "size/predicate query, not steady-state update" for the SAMPLED classes;
+     do not generalise to all components without sampling.
+  3. ROOT CALLERS FOUND (closes the "who dispatches virtual_968/1072" half):
+     indirect `call [reg+0x3c8]` (virtual_968 byte offset) has 8 sites:
+     vehicle-editor loops @0x1407d3b66/@0x1407d49d2/@0x1407d4e01 (always paired
+     immediately after [rax+0x3d0] on the same elem from the ring at
+     [rdi+0x408]/cap+0x410 — editor rebuild path, not per-tick);
+     fcn.140458f00 @0x140458f73/@0x140458fbf (dispatch on [this+0x328]
+     subobjects' +0x60/+0x68 children, unlinking them — a destroy/unlink path
+     that zeroes [child+0x490]/[child+0x4c8] before the call);
+     c_script_operators.virtual_976 @0x140733ae6 (rcx=rdi script object);
+     gap-region sites @0x1405b438a/@0x1405b4531 (rcx=[r13+8], args
+     edx=r15d/r8=&stack int3/r9=&stack float — a DIFFERENT virtual_968
+     signature, likely a different class's slot 968, NOT the micro tree root;
+     recorded so the 8-site count is not overclaimed: 6 sites match the
+     no-arg-ish root shape, 2 gap sites pass 3 args). `call [reg+0x428]`
+     (virtual_1072) has exactly ONE site @0x1405b7ff6 (rcx=[rbx+8], edx=esi
+     — also possibly a different class). CONCLUSION: the micro tree roots are
+     reached from editor/destroy paths, not from any per-tick dispatcher found
+     this session. The 14:49 slot-3 caveat caveat (a `[reg+0x10]`/`[reg+0x20]`
+     census) remains formally open for OTHER slots, but no new per-tick
+     dispatcher was found via the tree path.
+  4. DEFINITION-TREE FLIP/DESTROYER VERIFIED from the ring side (B 15:05
+     finding 4 confirmed, with J offsets): apply_flip_to_slot_entries
+     @0x140392ae0 (712B) collects elems of T8 rings self+0x1a0 (cap+0x1a8/
+     head+0x1ac/count+0x1b0, div @0x140392b3f) and self+0x1b8 (cap+0x1c0/head
+     +0x1c4/count+0x1c8, div @0x140392baf) into a stack T8 ring grown via
+     slot_array_resize_8 max(2cap,0x20) (cmovb @0x140392b5c/cc), then flips
+     int3@+0x00/04/08, remaps dir code@+0xc (switch table @0x140392da8), calls
+     0x140327630 for code@+0x10 @0x140392d15, rebuilds matrix @+0x14 via
+     0x1402fa0c0 @0x140392d5b. Sole caller 0x140392540 also flips T60 ring
+     self+0x1d0 (imul 0x3c @0x1403925b0) and slot64 ring self+0x188 (shl 6
+     @0x1403925fa, int3@+0x20) first, signs from (arg?+1:-1) @0x14039255c-589.
+     Destroyer @0x140394470 (319B) frees @+0x1d0 array, clears T8 rings
+     @+0x1b8/@+0x1a0 via slot_ptr130_array_clear_all 0x1408cb370, slot64 @+0x188
+     via slot_array64_clear_all 0x1408cb1c0, subtree @+0x78 via
+     0x140392e30 (332B: recursive clear freeing 0x110 elems via
+     0x1408c6500 @0x1408c653e and [elem+0x20](elem,1) dtors via 0x1408c6690
+     @0x1408c66ce), ring @+0x48 via slot_ptr58_array_clear_all 0x1408c6410
+     (0x58 elems, sized-free @0x1408c647b), ptrs @+0x60/+0x30/+0x20/+0x00.
+     Caps: only the flip-builder's STACK ring is pow2-proven here; source-ring
+     caps (tree rings, def-tree rings) are NOT proven pow2 by this evidence —
+     walkers/flip use div throughout. Do not mask tree rings.
+  5. MICROPROCESSOR virtual_960 @0x140394840 (1474B, the fn B mistook for a COL):
+     calls 0x140394f90(this) then 0x1402f13e0(this+0xb8); drains 10 source T8
+     rings (headers at this+0x358/+0x370/+0x388/+0x3a0/+0x3b8/+0x3d0/+0x3e8/
+     +0x400/+0x418/+0x430) appending each elem into the ring at this+0xb8
+     (grow resize8 max(2cap,0x20), 10 sites @0x1403948b5 et al), then a tail
+     loop over the ring at this+0x148 (add rdi,0x148 @0x140394cd3) calling
+     0x140392480 @0x140394d38 (189B: validates elem int3@+0x20/24/28 ranges +
+     [elem+0x24]==0 + scans ring @arg+0x48 matching type@+0x34 0/1 flip pair,
+     returns al) and dispatching [rax+0x70]/[rax+0x50] @0x140394da4/de7 on
+     children selected by [rbp+0x30]==1. This is microprocessor-internal
+     logic-node plumbing, not a definition loader. Its 10 grow sites use the
+     standard pow2 rule for the this+0xb8 dest ring.
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix. Corrections for B/human: (a) drop the c_vehicle_component_tree
+    vtable/COL framing — the walkers are microprocessor virtual_968/1072
+    overrides over rings at micro+0x258/+0x270/+0x288 (node+0x98/+0xb0/+0xc8);
+    B's SYMBOLS-B lines 180-187 should be corrected accordingly (J cannot edit
+    B's file; SYMBOLS-J appended the corrected bindings). (b) B's "tree-walk
+    DIV-mod hoist, do not mask" guidance stands and is unchanged: tree caps
+    are not pow2-proven (finding 4). (c) The steady-state per-component update
+    remains unlocated (14:49 caveat stands, scoped to slot-3 and now to the
+    tree slots 6/7/8 sampled here); finding 3's editor/destroy callers do not
+    fill that gap.
+
+- Exact next step (J lane): FOCUS core remains closed. Remaining items are
+  adjudicator/human (14:44 list stands, plus B's SYMBOLS-B lines 180-187
+  vtable correction in finding above) plus, only if pursued: (1) a
+  [reg+0x10]/[reg+0x20] indirect-call census in the threaded-tick entry chain
+  to close the 14:49 slot caveat — note finding 3 shows disp8 censuses DO
+  find the roots when the byte offset is known, so this is a bounded search;
+  (2) sample slot6/7/8 bodies beyond seat/modeng/micro before generalising
+  "size query" to all components. No further J sessions needed unless new
+  B-lane ring evidence appears.
+  Scratch: worker-J/scratch/session_20261209_1450/ (slice.py,
+  scan_tree_census.py/txt/full, obj_14038f470/550/630, obj_140394840/394f90/
+  392480/392540/392ae0/392e30/394470/394e60(+395650)/458f00/7d4610/7d4ac0,
+  obj_1408c6410/8c6500/8c6690).
+  Symbols: symbols/SYMBOLS-J.txt (+11 lines: 3 walkers, 2 roots with
+  correction evidence, virtual_960, flip pair, destroyer, subtree clear,
+  ptr58 clear); types: types/TYPES-J.h (pw_j_micro_tree_node appended).
+
+## 2026-12-09 14:55 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 14:52; FOCUS core
+  closed there with two scoped leftovers), PROGRESS-B.md tail (15:05 tree-walker entry,
+  already covered by J 14:49/14:52), SYMBOLS-J (223 lines), TYPES-J.h (496 lines),
+  REJECTED.txt (only B/K lines; no J rejection). No REA/Ghidra (light worker). Method:
+  objdump grouped by scratch/afl.json over session_20261209_0008/objdump_all.txt
+  (no fresh `aaa`); two whole-binary scans (scratch/session_20261209_1453/
+  scan_ticket2.py: indirect-call census + tick-chain closure; scan_slots.py/
+  scan_slots2.py: pefile COL/vtable walk over all component classes) plus slices
+  (slice2.py). Targets per 14:52 next steps: (a) `[reg+0x10]`/`[reg+0x20]` census in
+  the threaded-tick entry chain to close the 14:49 slot-3-only caveat, (b) slot6/7/8
+  bodies beyond seat/modeng/micro before generalising "size query". BOTH SOLVED.
+
+- Concrete findings:
+  1. TICK-CHAIN +0x10/+0x20 CAVEAT CLOSED (14:52 next step 1): depth-3 direct-callee
+     closure of `threaded_tick_task::run` @0x14049a1f0 + its two conditional callees
+     (`vehicle_body_particle_system_a/b_tick` @0x1402fd4e0/@0x1402fbe90) + the tick
+     helper `vehicle_body_water_terrain_tick` @0x14048d5b0 = 101 afl functions.
+     Indirect-call census inside the closure: ZERO `call [reg+0x10]`, ZERO
+     `call [reg+0x20]`, and also ZERO `+0x18/+0x30/+0x38/+0x40/+0x28/+0x8/+0x0`
+     (scan_ticket2.py output). So no per-tick component dispatch via slots
+     +0x10/+0x20 (+0x18/+0x30/+0x38/+0x40/+0x28) exists reachable from `run`
+     within 3 direct-call levels. Caveat honestly remaining: a dispatch through a
+     deeper-than-3 chain, a register-indexed vtable load (`call [rax+rcx*8]`
+     form), or a computed slot offset would not appear in this census — same
+     alias-blindness limit recorded for all objdump line scans. Vehicle-range
+     (0x1403xxxx-0x1406xxxx) census for context: `+0x10` 26 sites/24 funcs,
+     `+0x20` 31 sites (mostly `virtual_856` component bodies + ropes/render),
+     `+0x18` 12 sites (creation/Lua/tile, as before), `+0x30` 11, `+0x38` 20,
+     `+0x40` 6 — none inside the tick closure.
+  2. THE +0x10/+0x20 VEHICLE HITS ARE CREATION/EDITOR, NOT TICK (triage of the
+     only component-vtable-shaped ones): `call [rax+0x10]` @0x1404610d4 sits in
+     the factory sequence of `vehicle_component_create_from_definition`
+     @0x1404605a0 (+0x8 @0x1404610b0 -> +0x18 @0x1404610b9 -> 0x140327de0 ->
+     +0x10 @0x1404610d4 with edx=-1 -> +0x38 @0x1404610dd) — creation-time slot-2,
+     consistent with 14:49 finding 3. The remaining `+0x20`/`+0x10` pairs cluster
+     in three downstream helpers, none tick-reachable: (i) `fcn.14049be30`
+     (1591B, sole caller `fcn.1404bd8e0` @0x1404bdc13, itself called once from
+     `fcn.14054bb20` @0x14054c33b which zeroes `rbx+0x140..0x158` right after —
+     an editor/destroy-shaped caller, not `run`); its `+0x20` call
+     `call [rax+0x20]` @0x14049c3a9 has rcx = ring elem ([rdi+0x12c0] ring,
+     div by [rdi+0x12c8], gate `[rcx+0x8] < 1`) and its `+0x10` call
+     @0x14049c3df has rcx=rsi + r8=[ring elem]+0x18 — elem-hook shape, not a
+     component-vtable tick dispatch; (ii) `fcn.1404a1bf0` (4585B; callers
+     `fcn.1404a0c40` @0x1404a18d2 gated-float damage loop and the merged
+     `fcn.14085f6a0` @0x140863cd2, whose structured caller chain is
+     `game_state_fixed_step` @0x14086a4c0 / `network_session_tick` @0x14086cfa0
+     @0x14086ad53/@0x14086d343 iterating the ring at `[rbx+0xce2f0]` with
+     rcx=elem+0x18 — a per-pass scene pass, OUTSIDE the threaded-tick closure
+     but worth B's attention: it is the only `+0x20`/`+0x10` pair fed from the
+     fixed-step/network-tick callers; its `+0x288/+0x290` calls
+     @0x1404a255f/@0x1404a258f precede the pair, so the +0x20/+0x10 targets are
+     late virtuals ~slot 4/2 on a non-component object (rdi = caller `this`,
+     not `[this+0x58]` owner) — recorded as candidate, NOT claimed as the
+     steady-state component update); (iii) `fcn.1404a2de0` (1958B; callers
+     `c_script_operators.virtual_512` @0x1407334d2 and `fcn.14077ac70`
+     @0x14077ae1f, both script-operator entry points with ring-find preludes
+     div-by-`[r15+...]`/ptr-compare @0x140733450/@0x14077ad90) — same
+     `+0x288/+0x290 -> +0x20 -> +0x10 -> +0x58` shape as (ii). None of the three
+     is reachable from `run`; all three remain candidates for B's "steady-state
+     update still unlocated" item only via the fixed-step path in (ii).
+  3. SLOT 6/7/8 CENSUS COMPLETE — "size query" generalises to ALL components
+     (14:52 next step 2): pefile COL scan (signature-1 COLs, pSelf==COL VA)
+     found 98 `c_scene_vehicle_component_*`-matching TDs; restricting to the
+     69 core classes (`.?AUc_scene_vehicle_component_<name>@@`, no `$`
+     templates/UI wrappers) and resolving each vtable via its COL-ptr qword
+     (vstart = COL-ptr addr + 8) gives: slot6 (+0x30) = 6-byte
+     `mov eax,<type_id>; ret` constant in 64 classes (seat=1 @0x1400e7cc0,
+     modeng=0x34 @0x14038a880, engine=5 @0x14034d5e0, micro=0x25 @0x1403823e0,
+     lua=0x42 @0x140339da0, flag=0x41 @0x14045e580, ... full list in
+     scan_slots2.py output), `return_null_stub` @0x14008fcf0 (xor eax,eax;ret)
+     in 1 (block), and the 26B analytics stub `0x1409a09cc` in 4
+     (base/dynamic_base/extended_base/lua_base — verified body is a
+     `sub rsp,0x28; call 0x1409a09c0; ...` dtor-shaped thunk, NOT a type-id
+     getter; recorded so the 4 are not miscounted as null stubs). Slot7
+     (+0x38) = `return_this_stub` @0x1400cb690 (`mov rax,rcx; ret`) in 66
+     classes, `return_null_stub` in 3 (base/basic/block). Slot8 (+0x40) =
+     `return_null_stub` in 68 classes, `return_this_stub` only for block.
+     No slot6/7/8 body in any of the 69 classes does work beyond returning a
+     constant/this/null. Slices: scratch/session_20261209_1453/obj_1400cb690*,
+     obj_14008fcf0*, obj_1409a09cc*, obj_1403823e0*/14034d5e0*/1403831c0*/
+     14045a0d0*/140386700*/140352c50*/140367ae0*/140159b30* (all 6B consts).
+     This upgrades 14:52 finding 2's "sampled" claim to a full census: the
+     microprocessor tree walkers traverse type-id/identity queries for every
+     component class, confirming they are not a steady-state update path.
+     TYPES-J pw_j_micro_tree_node comment updated accordingly (census note
+     appended after the struct).
+  4. STUB NAMES ADOPTED (no conflict): SYMBOLS-J appended `return_this_stub`
+     @0x1400cb690 and `return_null_stub` @0x14008fcf0 with census evidence,
+     agreeing with SYMBOLS-E (E lines 218-219/320 already name both generically;
+     E's force_emitter-specific `get_self` name for 0x1400cb690 is superseded by
+     E's own addendum). One representative slot6 getter symbolled
+     (`c_scene_vehicle_component_microprocessor::get_component_type_id`
+     @0x1403823e0, eax=0x25); the other 63 const getters are listed in the
+     scan output for adjudication if wanted — not symbolled individually (same
+     6B shape; naming all 64 would add noise). Note afl names them after
+     unrelated `c_event_*` template instantiations sharing the bodies
+     (e.g. 0x1403823e0 = `c_event_logic_to_game_update_keypad_input.virtual_8`)
+     — the slot6 binding is by vtable position, not by afl name.
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix. Performance scoping unchanged and now fully closed from the
+    ring side: (a) no per-tick slot-3/+0x10/+0x20 component dispatch exists in
+    the threaded-tick chain (finding 1); the modular-engine probe cost remains
+    vehicle-load-time (B 01:38/02:14/15:05). (b) Slot6/7/8 tree walks are
+    type-id/identity queries in all 69 classes (finding 3) — no per-tick cost
+    to remove there either. (c) The ONE remaining candidate for a steady-state
+    per-component update is the fixed-step-fed `fcn.1404a1bf0` +0x20/+0x10 pair
+    (finding 2ii, called via `fcn.14085f6a0` from `game_state_fixed_step`/
+    `network_session_tick` per pass over the `[rbx+0xce2f0]` ring) — flagged
+    for B's lane; if its +0x20/+0x10 targets turn out to be component vtable
+    slots, the per-pass cost is #ring-elems x 2 indirect calls, but the
+    receiver there is the caller `this` parameter, not a `[comp+0x58]` owner,
+    so it is more likely a scene-object hook than a component update.
+    Definition-ring masking (pow2, head==0) and wrap-once guidance stand.
+
+- Exact next step (J lane): FOCUS core is closed with both 14:52 leftovers now
+  resolved (findings 1-3). No further J binary work is needed. Remaining items
+  are cross-lane/human: (1) B lane: resolve the `fcn.1404a1bf0` +0x20/+0x10
+  receiver class (fixed-step path, finding 2ii) if the steady-state update
+  hunt continues; (2) human/adjudicator: settle the ~20 J rows in CONFLICTS.md
+  (14:44 list stands) plus B's SYMBOLS-B lines 180-187 vtable correction
+  (14:52). The 63 remaining slot6 type-id constants are enumerated in
+  scratch/session_20261209_1453/scan_slots2.py output if naming them is ever
+  wanted. No further J sessions needed unless new B-lane ring evidence appears.
+  Scratch: worker-J/scratch/session_20261209_1453/ (scan_ticket.py, scan_ticket2.py,
+  scan_slots.py, scan_slots2.py, slice2.py, obj_14049be30/1404a1bf0/1404a2de0/
+  1404605a0/14049a1f0/1402fd4e0/1402fbe90/14048d5b0/1404bd8e0/1404a0c40/
+  14085f6a0/1407330e0/14077ac70.txt, obj_1400cb690/14008fcf0/1409a09cc/
+  1403823e0/14034d5e0/1403831c0/14045a0d0/140386700/140352c50/140367ae0/
+  140159b30.txt, win_14032d35a.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: 2 shared stubs + 1 slot6 getter);
+  types: types/TYPES-J.h (slot6/7/8 census + tick-chain caveat close-out note
+  appended after pw_j_micro_tree_node).
+
+## 2026-12-09 15:00 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 14:55; FOCUS core
+  closed there with two scoped leftovers), PROGRESS-B.md tail (15:05 tree-walker entry,
+  already covered by J 14:49/14:52/14:55), SYMBOLS-J (226 lines), TYPES-J.h (509 lines),
+  REJECTED.txt (only B/K lines; no J rejection), CONFLICTS.md (~30 J rows). No REA/Ghidra
+  (light worker). Method: objdump slices grouped by scratch/afl.json over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`), plus a pefile COL/vtable walk
+  in session_20261209_1500/ (col.py/vtables.txt: 1,841 signature-1 COLs, COL layout
+  {sig,off,?,tdRVA,chRVA,selfRVA} with self at +20 — note the +8 field reads 0 and must
+  NOT be read as sizeOfThis). Targets per 14:55 next steps: (a) resolve the
+  `fcn.1404a1bf0` +0x20/+0x10 receiver class (fixed-step path, finding 2ii), (b) micro
+  tree-ring cap provenance (14:52 "source-ring caps not proven pow2"). BOTH SOLVED.
+
+- Concrete findings:
+  1. `fcn.1404a1bf0` IS NOT A COMPONENT TICK — it is a physics-scene spatial-grid
+     collider builder, `physics_scene_collider_add_and_register` (4585B). Receiver
+     rcx (homed rdi @0x1404a1c83, saved [rbp+0x28]) is a scene/collider object, NOT a
+     `[comp+0x58]` component: it reads a transform ptr at [rdi+0x718] (9 doubles
+     +0x18..+0x88 @0x1404a1cec-5a), float3 at [rdi+0x720..0x728], counter dword at
+     [+0x13b0] (set 0xa @0x1404a1eb7), and later subobjects at lea [rdi+0x220]
+     (stack-T16 ring header rbx @0x1404a2013, grow resize8 @0x1404a2069),
+     [rdi+0x3a8] and [rdi+0xf98] (lea grids passed to 0x1408e15a0 @0x1404a21ff/
+     0x1404a2431), and an owner at [rdi+0x1178] (0x1408cdf80 @0x1404a276a, then
+     0x1408ce210 wiring @0x1404a27e7, call 0x1403050c0 @0x1404a2859). Its body ray/blob-
+     queries a voxel grid (0x14028b2e0, 0x1408e15a0 lookup), collects collided
+     objects into a stack T16 ring (header [rbp-0x30], div @0x1404a2266),
+     and for each collided object with [obj+0x8]<5: calls
+     `[obj+0x288](obj, &min3)` @0x1404a255f and `[obj+0x290](obj, &max3)`
+     @0x1404a258f (min/max int3 out params, dec/inc then add [obj+0x18..0x20]
+     origin), computes a clamped radius, calls `[obj+0x20](obj, type+idx)`
+     @0x1404a2698, then `[ctx+0x10](ctx, ...)` @0x1404a26ca where ctx =
+     r10=[rbp+0xa0] (saved stack-arg value from [rbp+0x8c890] @0x1404a1c98) —
+     i.e. the +0x10 call is on a caller-supplied context/grid object, NOT on the
+     collided element, and the +0x20 call is on the collided scene object with an
+     int arg. Neither is a component-vtable tick slot.
+  2. THE COLLIDED OBJECTS ARE VEHICLE COMPONENTS via their voxel bbox (slot81/82,
+     not tick slots): fresh pefile COL walk (session_20261209_1500/vtables.txt)
+     shows slot81 (+0x288) = shared `component_get_voxel_bbox_min` @0x14032b3e0 in
+     68/69 core component vtables and slot82 (+0x290) = `component_get_voxel_bbox_max`
+     @0x14032b400 (microprocessor overrides @0x140395ff0/0x140396050, instrument_data_ui
+     @0x1402e0950). Both shared bodies (29B) read
+     `rax=[rcx+0x58]` (owner definition) and copy the voxel_min/max int3s at
+     [rax+0xc0]/[rax+0xc8] resp. [rax+0xcc]/[rax+0xd4] to *rdx, returning rdx
+     (@0x14032b3e4-417). The collider gate in the grid second phase also proves
+     component identity: `rax=[rdi]; cmp [rax+0x8],0; jbe skip`
+     @0x1404a2a17-1e then `rax=[rax+0x58]; cmp [rax+0x2ac],0; jne skip`
+     @0x1404a2a24-2f (owner def type==0 required; twin @0x1404a2b9a/ba8) before
+     inserting the component ptr into a found node's T24 ring (rbx from
+     0x14049a2d0 find-or-insert @0x1404a2998, grow resize24 0x1408e1930
+     @0x1404a2a8a). So `fcn.1404a1bf0` is a one-shot collider REGISTRATION pass over
+     components in a volume (per scene-object event), and its only component-virtual
+     traffic is the two bbox getters — no per-tick update. This closes B's
+     "steady-state per-component update still unlocated" candidate (ii) from the
+     ring side: the fixed-step path dispatches scene events, not component ticks.
+  3. CALLER CHAIN CONFIRMED (scene events, per fixed-step/network pass):
+     `game_state_fixed_step` @0x14086a4c0 (B-named, override-aligned) and
+     `network_session_tick` @0x14086cfa0 each loop the T8 ring at scene+0xce2f0
+     (entries@[rbx+0xce2f0]/cap@+0xce2f8/head@+0xce2fc/count@+0xce300, div
+     @0x14086ad28/@0x14086d2e1; rcx=elem+0x18 @0x14086ad39/@0x14086d31d) calling
+     `scene_event_dispatch` fcn.14085f6a0 (@0x14086ad53/@0x14086d343; its sole
+     structured callers — both verified in slices, afl's fcn.14018c2b0 mega-merge
+     entry 0x14018c2b0 size 7,664,600 is bogus and covers these addresses, do not
+     slice by afl there). Inside 14085f6a0, events come from a ring48 header
+     ([rbp+0xf0], head @[rbp+0x1c40->+0x10]... consumed via 0x1408af670) switched
+     on [event+0x8]-1 (jump table @0x14085f802, 0xc4 cases). The collider case
+     @0x140863c58-ccc: find object by [event+0x14] via `scene_object_find_by_id4`
+     @0x14054c8a0 (T8 ring at scene+0x320, match [elem+0x4]==id) called with
+     rcx=lea [r13+0x16a50] @0x140863c02, gate `scene_object_is_live_node`
+     @0x1405493d0 (@0x140863c19), subobj = `slot_ptr_array_get_by_index`
+     @0x1408bac00(obj+0x8, [event+0x14]) @0x140863c53, optional 0x1404a19d0
+     @0x140863c6e, then `physics_scene_collider_add_and_register(rcx=subobj,
+     rdx=r14 (ctx arg4 homed @0x14085f72b), r8=lea [scene+0x16da8],
+     r9=lea [scene+0x133e0], stack floats/ints...)` @0x140863cd2. The second
+     caller fcn.1404a0c40 @0x1404a18d2 shares the shape (rcx=rdi loop obj,
+     gated on a float compare @0x1404a1886). The 14086a4c0/14086cfa0 outer
+     functions are themselves called once each from the merged region at
+     @0x14084cea0/@0x14084d0ee (rcx=r14 big scene object, stack arg
+     lea [r14+0xce558] @0x14084ce88) — scene tick entry, out of J lane.
+  4. MICRO TREE-RING CAPS NOW PROVEN (14:52 leftover): the ten source rings
+     (this+0x358..+0x448, stride 0x18) have exactly two writers, both standard:
+     (a) ctor `c_scene_vehicle_component_microprocessor_ctor` @0x140461230 (299B,
+     gap-verified entry; vptr store 0x140b90a28 @0x14046124a after base ctor
+     0x14033d820 @0x14046123d) zeroes each header {entries=0,cap=0,count=0
+     dword@+0x10} and calls 0x14038fcf0(this+0x148) @0x140461254 — heads never
+     written (0). (b) builder `...::build_tree_source_rings` @0x140394f90 (1715B,
+     sole caller virtual_960 @0x140394850) clears all ten (sized-free clears
+     0x1408bcf90/0x1408c61b0/0x1408c60f0/0x1408c6000/0x1408c5f40/... — frees elems
+     (0x20/0x38/0xa0/0xb8/0x238 sized frees), frees array, zeroes header, head
+     only on cap==0 branch), then scans the definition slot64 ring at
+     [this+0x2d0] (entries@+0x2d0/div by cap@+0x2d8 @0x14039507a) gated
+     type@[entry+0x34]==0 @0x14039508d, and appends fresh nodes by
+     mode@[entry+0x30] (mode 1: 0x38B alloc vptr 0x140b7f8e8 -> ring+0x358
+     @0x1403950c6; mode 0: 0x38B alloc vptr-final 0x140b5f458 -> ring+0x370
+     @0x140395162; 8 more case arms, 10 grow sites resize8 max(2cap,0x20)
+     e.g. @0x1403950ec). The `this+0xb8` dest ring in virtual_960 is a
+     separate stack-clear (0x1402f13e0 @0x14039485f) collecting the drained
+     source elems. CONSEQUENCE: tree source rings are pow2-or-0 caps with
+     head==0 under every observed mutation (ctor/grow/clear), so wrap-once
+     iteration is valid there; the subtree rings (node+0x98/+0xb0/+0xc8) remain
+     unproven (0x14038fcf0 builder not sliced this session — recorded, not
+     claimed). Do NOT extend pow2 to the node subtree rings.
+  5. SLOT81/82 SEMANTICS for B: the steady-state component update is NOT slots
+     81/82 either — they are const bbox getters (finding 2). Combined with
+     14:55 (slots 6/7/8 = type-id/identity in all 69 classes; no slot-3/+0x10/
+     +0x20 dispatch in the threaded-tick closure), every vtable slot B's
+     censuses have sampled is now accounted for as creation/query/bbox — the
+     per-tick component work, if it exists, is not reachable from
+     threaded_tick_task::run within 3 levels, and `fcn.1404a1bf0` is not it.
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix. Corrections for B/human: (a) drop `fcn.1404a1bf0` from the
+    steady-state-update candidate list — it is a per-event collider registration
+    pass (finding 1-3); its cost is #collided-components x 2 bbox-getter calls
+    + grid inserts, driven by scene-event frequency, not per frame per component.
+    (b) Micro tree walkers (dispatch_slot6/7/8) may now safely use wrap-once
+    iteration over the ten SOURCE rings (pow2, head==0, finding 4); keep div
+    for the node subtree rings until 0x14038fcf0 is sliced. (c) B's SYMBOLS-B
+    lines 180-187 vtable correction (14:52) stands; J's new symbol lines carry
+    the corrected bindings.
+  - Sizing unchanged: modular probes remain load-time; definition-ring masking
+    and wrap-once guidance stand.
+
+- Exact next step (J lane): FOCUS core is closed with both 14:55 leftovers now
+  resolved (findings 1-4). Remaining items are cross-lane/human: (1) human/
+  adjudicator: settle the ~30 J rows in CONFLICTS.md (14:44 list stands, plus
+  the new slot81/82 and collider symbols if they collide); (2) Ghidra workers:
+  slice 0x14038fcf0 (micro node subtree-ring builder) only if subtree pow2 ever
+  gates a proposal — out of J lane. No further J sessions needed unless new
+  B-lane ring evidence appears.
+  Scratch: worker-J/scratch/session_20261209_1500/ (slice.py, col.py, vtables.txt,
+  cols.txt, obj_1404a1bf0/14085f6a0/14086a4c0/14086cfa0/1404a0c40/140394840/
+  140394f90/140461230-window/14032b3e0/14032b400/140395ff0/140396050/
+  1408bac00/14054c8a0/1405493d0/1408bcf90/1408c61b0/1408c60f0/1408c6000/
+  1408c5f40.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+9 lines: micro ctor, build_tree_source_rings,
+  get_by_index, find_by_id4, is_live_node, collider_add_and_register,
+  scene_event_dispatch, bbox_min/max getters); types: types/TYPES-J.h
+  (pw_j_int3_double + micro source-ring note appended).

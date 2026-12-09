@@ -2558,3 +2558,126 @@ All 5 callers' arg3 (gate owner) now traced:
 2. (From 02:08) A/B slot bodies: A (splash) vt 0x140b6c900 slots; B (transition) slot1 0x14027d580 / slot2 0x14027d600 heads — what the persistent pair does per tick (their slot+0x28 loops in 8e08d0 are the manager's frame work; threading-cadence relevant). Low priority unless tick hitches correlate.
 3. Confirm the type48/49/57 lookup base identity: dump the 0x1401a4010 callee and its caller setup in 0x140790850 (what object is searched, and where [rbp-0x68] points) to decide whether those pushes can ever hit the core gate. Optional.
 4. P-I1 remains the primary actionable finding; if no further high-value items, next sessions can shift to corroborating P-I1 spin in r2 (already done) and writing up the Sleep(remaining) patch pseudocode already in P-I1.
+
+## 2026-12-09 14:40 UTC
+- What I looked at: sixteenth Worker-I session. Executed the open 01:28/02:08
+  "Exact next step" items 1, 2, 4, 5: transition-task slot1 forwarders (now
+  proven by raw dump), TD+0x10 names for manager/A/B/tasks, 790850 producer-case
+  rsi survival (resolved — prior session-15 conclusion narrowed), A/B slot
+  cadence sweeps, [mgr+0x9a50] mode stores, and the lookup object base
+  0x1401a4010. Method: Capstone/pefile scripts worker-I/session{54,55,56}.py +
+  dumps (session54 471 lines, session55 220, session56 382). SYMBOLS-I.txt
+  appended 7 lines (incl. 2 extensions of the session-14 forwarder lines);
+  TYPES-I.h gained the state-transition/A-B block.
+
+### 1. Transition-task forwarders PROVEN: game enter/exit run on state_transition thread
+- `thread_task_state_create_run` @0x1408ee9a0 (no .pdata, raw dump session54 B):
+  `mov r9,[rcx+0xc8]; test r9,r9; je ret; mov r8,[rcx+0xc0]; mov rdx,[rcx+0xb8];
+  mov rcx,r9; mov rax,[r9]; jmp [rax+0x10]` — tail-jmps [task+0xc8]->vtable+0x10
+  (slot 2 = virtual_16) with (rdx=[task+0xb8]=app, r8=[task+0xc0]=mgr+8).
+  `thread_task_state_destroy_run` @0x1408ee970 is identical with `jmp [rax+0x18]`
+  (slot 3 = virtual_24). Earlier session-14 SYMBOLS lines said "call" — corrected
+  here (tail-jmp, same threading conclusion). Shared slot0 @0x1408f2280:
+  wait_not_queued + free(0xd0) — standard task dtor.
+- Builder `state_manager_build_state_create_task` @0x1408ef6f0 (253 B, full dump
+  session54 C): B slot+8(app, mgr+8) @0x1408ef712; alloc 0xd0 task (interim vt
+  0x140b6d360 @0x1408ef73d, final vt 0x140b1e920 thread_task_state_create
+  @0x1408ef78d-794 — note: this is the BUILDER for the create task, despite the
+  01:22 "build_destroy" misnomer in earlier entries); [+0xb8]=app
+  @0x1408ef797, [+0xc0]=mgr+8 @0x1408ef79e, [+0xc8]=[mgr+0x9a28] (factory-created
+  state = game for type3) @0x1408ef7a5; slot0-delete (edx=1) old [mgr+0x9a48]
+  @0x1408ef7ac-c0; store [9a48]=new @0x1408ef7c2; thread_task_queue_push
+  0x14017d580(rcx=[mgr+0x9a38] state_transition queue, rdx=task) @0x1408ef7d3;
+  [mgr+0x9a50]=2 @0x1408ef7d8. Sole caller: tick case0 @0x1408e0e6b.
+- TD names at TD+0x10 (session54 A, COL sig=1 everywhere): mgr vt 0x140b18980 =
+  c_application (COL 0x140bcbd40); A vt 0x140b6c900 =
+  c_application_state_splash_screen (COL 0x140bcff80); B vt 0x140b15180 =
+  c_application_transition (COL 0x140be0a98); create task vt 0x140b1e920 =
+  thread_task_state_create (COL 0x140bf0010); destroy task vt 0x140afd820 =
+  thread_task_state_destroy (COL 0x140bcd748). Interim bases: splash interim
+  0x140afefd8 = mm_application_state<c_application_data>; B base 0x140b00550 =
+  mm_application_state_transition<c_application_data>.
+- Thread verdict (resolves the session-13 P-I19 hypothesis): game virtual_16
+  (enter, starts the update thread) AND game virtual_24 (exit, joins it via
+  cd90) both run on the state_transition QUEUE CONSUMER thread — a fresh
+  thread per transition (queue ctor @0x1408e1193 before the push @0x1408ef7d3).
+  The 02:12 session's downgrade ("virtual_24 effectively unreachable") is
+  superseded: it IS dispatched, once per transition, from destroy-task slot1.
+  The P-I9(a)/P-I19 join analysis therefore stands as: update thread CAN be
+  mid-tick on a ce240 turn when the transition thread issues cd90 — but
+  ce240 is balanced by v48-finish before ring_dispatch on the main thread
+  (session 4), and cd90's wait is bounded by tick+spin (~16 ms + tick body),
+  so latent-risk (not hang) remains the correct rating. No new fix proposed.
+
+### 2. Mode enum [mgr+0x9a50] stores + [mgr+0x10] setter negative
+- Stores (session55 E, binary-wide in 0x1408e0000-0x140900000): exactly 3 —
+  =2 in 8ef6f0 @0x1408ef7d8 (after create-task push), =4 in tick @0x1408e0c58
+  (after A slot+8 call), =3 in tick @0x1408e0d1c (after [9a28]/[9a20] swaps).
+- [mgr+0x10] factory-type setter: still 0 hits. Sessions 52/54 (lea+0x13d0
+  pattern) and session56 B (`mov [reg+0x10], imm 1..9` imm8 scan over
+  0x14089xxxx-0x14091xxxx) both empty — the setter uses a register value or
+  lives outside the window. Left open (low priority: the factory itself
+  @0x1408978c0 is fully mapped).
+
+### 3. GTL lookup + rsi survival RESOLVED (corrects session-15 reading)
+- Lookup `spatial_query_nearest_to_ray` @0x1401a4010 (403 B, session55 D):
+  rcx arg1 = [r15]+0x64d0 in the dispatcher (@0x1407910b2 `mov rcx,[r15]; add
+  rcx,0x64d0`; r15 = 790850 arg1 = game). It runs a btCollisionWorld closest-hit
+  query via [[rcx+0x20] vtable+0x38] @0x1401a4142 and stores `[hit+0x1f8]` to
+  *r9-out @0x1401a4160-167. So the "runtime-looked-up object's +0xc0 queue root"
+  (@0x1407910e9 `mov rsi,[rax+0xc0]` with rax=[rbp-0x68]=hit+0x1f8) is the hit
+  object's per-object queue — a data-dependent root, confirmed.
+- rsi census in 790850 (session56 A): rsi defs (mov/lea rsi,..) = exactly 4:
+  entry @0x1407908bb (rsi=r9=arg4), lookup @0x1407910e9, @0x140793a89 and
+  @0x140793bc2 (both AFTER every push site). All 16 lea[rsi+0x340] sites were
+  checked: ZERO have an rsi def between their jump-table case entry and the
+  site — so every push carries the ENTRY value (arg4) EXCEPT where CFG flows
+  through the lookup block @0x1407910e9. Case map (table @0x140794460): type48
+  entry @0x140791405 is BELOW the lookup block and its push @0x140791438
+  precedes any flow through it (case-local check: no lookup-def in
+  [791405,791438)) → entry value. Types 49 (@0x1407915bd) / 50 (@0x140791d65)
+  push blocks sit downstream of the lookup block (their case bodies fall
+  through/merge from the type48 region that feeds @0x1407910dd) — those two
+  remain lookup-fed candidates. CORRECTION to session-15 (§"rsi survival —
+  NOT always entry arg4"): that reading assumed fallthrough from case 48 into
+  the lookup block at 0x1407910e9; the block is reached from a different case
+  path (the @0x1407910b2 query setup), and type48/type61/type37 pushes are
+  entry-valued. Net: 14 of 16 pushes are provably arg4+0x340; at most the
+  type49/50 pushes are data-dependent. Threading impact: unchanged (P-I15
+  core-gate scope unaffected either way).
+
+### 4. A/B persistent-object cadence: no sync primitives (negative sweeps)
+- Sweeps (session55 B) for Sleep/time_ms/time_ns/queue_push/thread_object_start/
+  wait targets across A slots [1,2,3,5,7] and B slots [1,2]: ZERO hits except
+  B slot2's two time_ms stamps (@0x14027d636 -> [this+0x5bc], @0x14027def5).
+  A slot1 @0x140839af0 (38 B): profiler arm via app+0x1a0 (0x1401ac7e0/1aca10).
+  B slot1 @0x14027d580 (122 B): same app+0x1a0 subobject, arg=1 then 0 at
+  0x14027d58d; builds 'render' string @0x140b52778 into rbx (app+0x1a0) then
+  0x1401ac8c0(rbx, &str, 0). B slot2 @0x14027d600 (2501 B): graphics-layout init
+  (atlas_circle_icon.xml string @0x140b52618, [this+0x5b8]=-1, [this+0x5bc]=now).
+  A slot3 @0x14083a110: ring drain at this+0xaa8 (cap +0xab0) via 0x1408d7ef0.
+  Conclusion: A/B do no waiting/blocking in their slot bodies; their per-frame
+  cadence is entirely the state_manager_tick slot+0x28 loops on the main
+  thread. No new spin/wait candidates.
+
+### Proposed fixes (updates only)
+- P-I19 REVISED (was info-only after session-15 downgrade): virtual_24 IS
+  dispatched per transition on the state_transition thread (§1). The latent
+  join risk stands as rated in session 4 (balanced ce240 + bounded
+  tick+spin wait); optional hardening (ocean-style signal-before-join in
+  cd90 callers on the game object) remains theoretical. No change proposed.
+- No other fix changes. P-I1/P-I15/P-I16/P-I18 unchanged.
+
+### Exact next step
+1. [mgr+0x10] factory-type setter: try register-valued stores
+   (`mov [reg+0x10], rXX` where reg traces to a saved mgr pointer) or app+0x13e0
+   absolute addressing. Low priority — may drop if a session finds nothing new.
+2. Type49/50 CFG: prove/disprove that their case bodies flow through the
+   @0x1407910e9 lookup block (CFG walk on 790850 cases 49/50 entries
+   @0x1407915bd/@0x140791d65). Optional, F-lane crossover.
+3. The threading map is now essentially complete: 10 gameplay threads
+   (main + 6 queues + network + ocean_wave + update), all lifecycle paths
+   (queue ctor/shutdown, thread-object start/stop, ticket gates, fs gate
+   aliasing) pinned. Remaining high-value work is corroboration of P-I1
+   (the 16 ms spin) and any new perf angle from other workers' findings
+   (e.g. A/B tick hitches) rather than census completion.

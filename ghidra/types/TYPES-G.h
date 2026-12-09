@@ -860,3 +860,17 @@ struct storm_scene_microprocessor_comp_view {
    gate cmp [script+0x50],4 at 0x1402e7280) and drained in the same function
    when locked_flag [task+8]!=0 && [task+0xe0]!=0. The +0x28 ring is the
    unsubmitted pool. Destructor slot1 0x1402e71c0 waits on the +0x40 ring. */
+
+/* appended 2026-12-09 sess55: http task lifetime / pool-drain evidence.
+   Thread-task queue submit 0x14017d580 sets [task+0xb0]=1 (queued byte) then
+   state-set 0x14017d010(task, state=0): under mutex +0x10, xchg state into
+   [task+8], cond-signal +0x68. So POOL tasks (script+0x28 ring; never queued)
+   have [task+0xb0]==0 and no worker thread: deleting dtor slot0 0x1402665f0
+   (free str16 bufs +0xb8/+0xc8/+0xe8, destructor-body 0x14017cf50 whose
+   cond-wait on +0xb0 returns immediately, sized free 0xf8) is safe on them.
+   ACTIVE tasks (+0x40 ring, [task+0xb0]==1) must only be waited on (dtor spin),
+   never synchronously deleted. vtable 0x140b02390 = {slot0 0x1402665f0,
+   slot1 execute 0x140190180}; base mm_thread_task vtable 0x140b6d360.
+   Queue/task field notes (+0xb0 queued byte, +0x68 cond, +0x10 mutex) are
+   already in storm_http_manager_task above; this block only adds the
+   pool-vs-active delete safety distinction. */

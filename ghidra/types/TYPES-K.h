@@ -636,3 +636,241 @@ struct k_deferred_event_owner_30 {
    - MD5 helper 0x140184de0 signature: (src=rcx, len=rdx, digest16=r8).
    - deflate helpers 0x14017d880 (compress) / 0x14017dd50 (inflate) share
      the PNG deflate init/process cores (0x1401821b0 / 0x140181e80). */
+
+/* SESSION 19 additions:
+   - Dual-path dispatcher 0x140554680 (9010 B): type==4 (stack arg)
+     reads user folder via 0x1401f16f0(arg2+8); type!=4 reads VFS
+     via 0x140182dd0 + 0x140183bc0 copy-out (1=success via sete).
+     On success: sibling "bin" dir listed via 0x1401f0680 (literal
+     0x140b8596c), entries walked via 0x140317230, then two
+     0x1401f0f90 sidecar writes (whole vehicle @0x140554c96,
+     per-component @0x140555354), returns ignored at both.
+     Writer delete is user-folder based regardless of type branch.
+   - Spawn sidecar endpoints (F-lane functions, K records only):
+     0x140784e30 BranchB: 0x1404c39b0 builds data, 0x1401f0f90 at
+     0x14078543f sidecars under name from 0x1404c9060 ([obj+0xc4]).
+     0x1407857d0 per-component: 0x1404c39b0 at 0x140785f43,
+     0x1401f0f90 at 0x140785f5a (name from 0x1404c8b50). Load twin:
+     0x140783f30 reads via 0x1401f16f0 at 0x14078487c (mgr+8, name
+     from 0x1404c9060), then rapidxml parse 0x140190570/790.
+     Writer census (5): dispatcher x2, 0x1405f4c50@0x1405f53f6,
+     0x140784e30, 0x1407857d0. Reader census (5): dispatcher,
+     0x1405d9450, 0x1405dbe70, 0x140783f30, 0x140787fb0.
+   - 0x1405d0b00 descriptor (A-lane): string +0xd0/len+0xd8 ->
+     rcx+0x58; byte +0xe1 -> rcx+0x1a8; floats +0x04..+0x40 ->
+     stack double struct [rbp+0x90]; name +0x130/len+0x138 feeds
+     dispatcher 0x140554680 at 0x1405d1721; result [rax+0xc4] ->
+     [rdi+0x160]. Sole file endpoint is the dispatcher call. */
+
+/* SESSION 20 additions:
+   - .bin reader pipeline (closes session-19 remaining readers):
+     caller 0x1405d8960 (sole E8 0x14086b28b in 0x14086a4c0):
+     typed-XML write 0x1401f1320 at 0x1405d8c4a (UNCHECKED) ->
+     primary builder 0x1405d9450 if out-rings empty else
+     alternate 0x1405dbe70; both: 0x1401f16f0 read (name via
+     0x1404c8b50 edx=[entry+4]), recompress 0x14021ce40,
+     singleton+0x108-gated "bin" sibling listing (0x1401f0680,
+     0x1401f1900 flag=1, MD5 0x140188f40/0x140317310,
+     0x140911a10 serialize, 0x14017d880 deflate), task
+     0x1405499b0/0x14058c2e0, enqueue 0x140549660 (ignored).
+     Applier callees in 0x140855e20: subtype 0x15 block
+     0x140857778 -> 0x140783f30; subtype 0x1c block
+     0x1408578b6 -> 0x140787fb0 (jump table 0x14085e75c entries
+     20/27, python-read). Both: 0x1404c9060 name ([obj+0xc4]),
+     0x1401f16f0 read, aligned copy, 0x408 obj 0x1404be240,
+     doc 0x4a0 0x140190570/0x140190790 parse, "vehicle"
+     (0x140b858f8) 0x140911b90 x2, 0x1401f6ed0, 0x14021ce40.
+     Register helpers shared with 0x1407857d0 (session 19):
+     0x140783900, 0x140769590, 0x140522b40, 0x1405d48b0,
+     0x1404c8120. Wire subtype names NOT claimed (A/F lane). */
+
+/* SESSION 21 additions:
+   - Applier wire map (0x140855e20, jump table 0x14085e75c):
+     subtype 0x15 (entry 20 -> block 0x140857778) = c2s use_workbench
+     (seg1 idx21) -> 0x140783f30; subtype 0x1c (entry 27 -> block
+     0x1408578b6) = c2s edit_vehicle (seg1 idx28) -> 0x140787fb0.
+     Neighbours: 0x16 -> 0x140788d90, 0x1b -> 0x140787540.
+     Caution: seg0 names do not match wire subtypes in the tail;
+     the s2c use_workbench notification (seg0 0x10/wire 0xd, pushed
+     by 0x140787fb0) is a different namespace from c2s subtype 0x15.
+   - Vehicle-load enqueue latch: queue entries at ctx+0x320 ring
+     {items+0x320, cap+0x328, head+0x32c, count+0x330}; state dword
+     +0x10: 1 = pending (enqueue allowed, 0x140549660 flips to 2
+     and proceeds); !=1 = already enqueued (0x140549660 returns
+     without enqueueing). Builders (0x1405d9450/0x1405dbe70) set
+     own entry +0xc = 2 after their enqueue call; task construction
+     (0x1405499b0) has no latch pre-check.
+   - Menu slot+0x10 (0x14083a7b0) dispatch negative: inner vtable
+     0x140b18980 forwarders map inner slot N -> state slot N+0x40
+     (N=1..12, verified: +0x08->+0x48 ... +0x60->+0xa0); no inner
+     slot maps to state +0x10. Tick-body call *0x10(%rax) sites
+     (0x1408e0a21/a9c/c76/d7c/e84) dispatch on outer r14, not inner.
+   - Blend trigger (0x140824490): bl set by memcmp at 0x140825847
+     (equal -> 0); not-equal branch: 0x1401f2e60 read + dims==0x200
+     both -> bl=1 (512 fmt2 path); else placeholder_file.txtr
+     branch (128x128 fmt3, packed w/h at +13/+15) -> blend OOB.
+     0x840b50 site (0x140845a0b) ungated. Blend local desc always
+     512x512 (0x140603c93); caller desc is the OOB side. */
+
+/* session 22 block -------------------------------------------------- */
+/* 0x1401f2e60 flipping image loader:
+   signature (mgr, path, out_buf{buf+0,len u32+8}, out_w*, out_h*) -> al.
+   Resolve: type==4 user-folder concat else VFS 0x140182dd0; decode inner
+   stream via 0x1401710d0 (error-code return; w/h out dwords); alloc
+   w*h*4, memcpy, vertical u32 flip (div by w at 0x1401f314c, no zero guard).
+   Sole caller of 0x1401710d0 binary-wide. 10 E8 sites (blend 0x1406038a0
+   at 0x140603c2e is one).
+   Branch-2 blend texture (0x140824490): literal 0x140b13cd0
+   "graphics/ui/mission_thumbnail_d.txtr" -> 0x1401b2530 node ->
+   slot1 fills dims; shipped file 512x512 fmt2, 1 level. Branch 2 cannot
+   take the blend OOB; placeholder branch (128x128 fmt3) and 0x140840b50
+   site remain the OOB sides.
+   TXTR scalars are packed u16 at file +13 (w) / +15 (h) / +17 (levels).
+   Transition slot+0xc0 (0x1401413b0) = const-true stub.
+   0x1401b19f0 contexts: E8 tick sel1 only (0x1408e0e4b, 10ms budgeted),
+   E9 tail in 0x1401b20d0. No other unbudgeted-drain exception. */
+
+/* session 23 block -------------------------------------------------- */
+/* Workshop mod.xml scan: 0x140601630 (out_rcx, mgr_rdx, arg_r8, subdir_r9,
+   stack_holder, stack flags 1/0) -> user base + subdir narrow -> list via
+   0x1401f0680 (sort=1) -> per entry substring after '/' + append "/" +
+   subdir + basename -> 0x140601a10(rcx,rdx,r8,subdir&dir, type=4, gid,
+   flag=0) at 0x140601940. Sole caller 0x1406001a0 (0x140600363).
+   Tail: [holder+0x90] slot+0x128 notify, 0x14024c770 on [holder+0x98]. */
+/* 0x140601a10: type==4 -> user existence 0x1401f0220; type==1 -> VFS
+   existence 0x140183350 (0=exists, sete); else fopen "rb" direct.
+   Never parses mod.xml. On exists: dedup ring at [holder+0x90]
+   {items+0x58,cap+0x60,head+0x64,count+0x68}, match name[+0xa8/len+0xb0]
+   + type[+0xa0]; miss -> alloc 0x108 via 0x1405fd7d0, push rings at
+   holder+0x30/+0x58, entry+0xa0=type, entry+0xd8=gid [rbp+0x6f]. */
+
+/* session 24 block -------------------------------------------------- */
+/* Workshop entry 0x108 lifecycle (0x140601a10 caller chain):
+   ctor 0x1405fd7d0 (vptr chain 0x140b93570->0x140babb70->0x140b92b70
+   ->0x140b75520; floats +0x8/+0xc/+0x10/+0x14; 1.0f at +0x28; ring
+   +0x30; word=1 at +0x1c; byte at +0x88 from stack; string +0xa0
+   type=1 at ctor, overwritten by caller; "" init via 0x14017b550).
+   init 0x1405fe1d0(entry, holder, dir, arg4): locals 3x k_string16
+   at rbp-0x40/-0x30/-0x20; parse 0x140211de0(&-0x40, holder, dir,
+   flag byte [rbp+0x68]) at 0x1405fe240 [flag = [rbp+0x77] saved byte
+   at scan site, forwarded]; name [rdi+8] -> entry+0xa8 (len +0xb0);
+   type [rbp+0x60] -> entry+0xa0; entry+0x90 preset "[unknown mod]"
+   (literal 0x140ba5570); on al!=0 overwrite +0x90/+0xb8/+0xc8 from
+   the three parsed strings (name/author/desc order per 0x1402119b0
+   out slots +0x00/+0x10/+0x20 mapped onto holders -0x40/-0x30/-0x20
+   — slot-level mapping is the holder layout, field names from
+   0x1402119b0 literals); then 0x1405fdfc0(entry, holder).
+   parse 0x140211de0: "<dir>/mod.xml" -> 0x1401f1900 text read ->
+   rapidxml (0x140190570/0x140190790 or substring idiom) ->
+   0x1408f7620 (find "mod" node literal 0x140b0f3f8) -> tail
+   0x1402119b0 field extractor ("name"/"author"/"desc" strings with
+   defaults "Unknown mod"/"Unknown author"/"" , "workshop_id" numeric).
+   refresh 0x1405fdfc0: color consts ff20160f/ff27292a/ff55559b/
+   ff37c337/ff37a537/ff559b55/ff3c3c50 keyed on [entry+0x88] and
+   [entry+0xf0]; writes [entry+0x60/0x68]+0x68..0x70; slot+0x110. */
+
+/* session 25 block -------------------------------------------------- */
+/* mod.xml reader callers (parse 0x140211de0, 6 sites):
+   app-factory 0x14046ea00@0x14046ee72 flag=1 (full path),
+     0x14046fb20@0x14046fe0e flag=1: three holders rbp+0x88/+0x98/+0xa8
+     (ea00) / +0x70/+0x80/+0x90 (fb20); al tested via count field at
+     +0x48/+0x58 jbe skip-to-cleanup; on success derive two substrings
+     from holder[1] (after last '/' 0x140b851a4 at 0x14046ef2d, then
+     before '.' 0x140ae1f54 at 0x14046f026) with dedup walk, register
+     via 0x140471360 (ea00) / from-file register (fb20); failure
+     branches free temps, inc index, loop (silent).
+   menu 0x140840120@0x14084027f flag=0: test al; je skip writer;
+     on success load [mgr]+0x38 -> [rbp+0] then writer 0x140211b90.
+   menu 0x140840b50@0x140844e0a flag=0 (dir entry+0xa8, mgr+8):
+     test al; je to free/exit block; on success register via
+     0x1407062d0 (r9d 0x10/0x11 by [rbp+0x418]!=0).
+   menu 0x140840b50@0x140844f60 flag=0 (dir = holder entry +0xa8
+     via [r15+0xbdbb0]->+0x90->+0x128->+0x80): test al; je 0x140845f67
+     (error-icon block); on success copy holder[0] into
+     state+0xbdc48 (cap 0x14017ca10 + memcpy, len -> +0xbdc50),
+     temp-prefix build (0x1401f3e90 + "StormworksWorkshopVehicle/"
+     literal 0x140b92fd8) follows.
+   Entry names: holder order is name/author/desc per 0x1402119b0
+   out slots +0x00/+0x10/+0x20 (session 24); the factory callers
+   consume holder[1] as the mod *basename* (slash/dot trim) - the
+   author/desc fields are not installed on any registry entry by
+   the factory path (grep: no store to entry+0x90/+0xb8/+0xc8 in
+   either tail slice).
+   Slot42 (0x1401c3730/0x1401c37b0): result holder 0x48,
+   {vptr 0x140b718c8 @+0, destroys +0x8=0, id 0xd4b @+0xc,
+   handle +0x10, self +0x18, thunk 0x1401c36f0 @+0x20,
+   complete +0x28, failed +0x29, result 0x18B @+0x30};
+   creator 0x1401c36c0; sender 0x1401c3730 (2 sites:
+   0x140801cc4, 0x140845d5e); setter chain 0x1401c37b0 (7 sites).
+   Both menu callers of the sender (0x140801cc4 in mega-fn
+   0x1407fdf70-family, 0x140845d5e in 0x140840b50) jump away
+   immediately after (jmp 0x140801ea1 / 0x140845ea5) without
+   testing [obj+0x28] or copying +0x30 - result consumer is
+   the Steam callback dispatcher only, in identified flows. */
+
+/* Session 26 (2026-12-09) addendum: mod.xml flag-byte map.
+   0x140601a10 stack args (rbp = rsp+7 frame): [rbp+0x67] type dword
+   (4=user-folder existence via 0x1401f0220 "r", 1=VFS existence via
+   0x140183350, 3=menu-list VFS via resolver+fopen "rb" default branch,
+   else=default branch), [rbp+0x6f] gid qword -> entry+0xd8,
+   [rbp+0x77] flag byte -> 0x1405fe1d0 arg5 ([rsp+0x28]) -> fe1d0
+   [rbp+0x68] -> 0x140211de0 r9b (0x1401f1900 flag: 0=user-relative,
+   1=full-path).
+   Callers: scan 0x140601630 (type=4 [rsp+0x20]=4 at 0x140601927,
+   flag=0 [rsp+0x30]=0 at 0x14060191d); menu-list 0x140601fc0-family
+   (type=3 [rsp+0x20]=3 at 0x140602104, flag=1 [rsp+0x30]=1 at
+   0x1406020fa, gid r12 -> [rsp+0x28]).
+   0x140211de0 callers: factory 0x14046ea00/0x14046fb20 flag=1 (r9b=1
+   at 0x14046ee60/0x14046fdfe), menu 0x140840120/0x140840b50 flag=0,
+   scan via fe1d0 flag=0, menu-list via fe1d0 flag=1.
+   Audio/image loader census (session 26): .ogg literals (538 hits)
+   referenced only at 0x1401a9594 (0x1401a9550 .ogg/.wav dispatch),
+   0x140212100 (0x140212050 ext gate) and 0x14031edf9 (0x14031edc0
+   in-memory suffix filter over name ring - no file read);
+   .wav single hit at 0x1401a973f (same 0x1401a9550). LodePNG cluster
+   0x14016c6c0 has 4 E8 callers (0x14016dd20, 0x14016f9c0, 0x1401708e0,
+   0x1401710d0) - all inside the PNG wrapper, none reads files
+   independently. No uncovered audio/image file loader found. */
+
+/* Session 28 (2026-12-09) additions. */
+/* list_directory_wide 0x1401f0680 contract: mount-ready gate taken
+   BEFORE FindFirstFileW (lock/condvar on mgr+0x50, gen [mgr+0x98],
+   waiters [mgr+0x9c]); wide path len > 0x101 chars (cmpq $0x101,
+   0x10(%r14) at 0x1401f081f) -> silently empty listing; CWD saved
+   via CRT 0x1409b85d0(0,0) at 0x1401f07b5 and restored only on the
+   ERROR_NO_MORE_FILES exit (FindClose + SetCurrentDirectoryA-shaped
+   call at 0x1401f0d07/0x1401f0d10); other-error and invalid-handle
+   exits skip the restore. Pattern = dir + L"/*" (literal 0x140b92fb0).
+   43 E8/E9 sites / 30 caller fns (s29 census). */
+/* c_vehicle_local_thread_task_load (vtable 0x140b0e630, TD 0x140ce1ab0):
+   +0xc0 mgr ptr ([mgr+8] passed to loader), +0xc8 path string16
+   (len +0xd0), +0xd8 path string16 (len +0xe0), +0xe8 qword,
+   +0xf0/+0xf8/+0x100 qwords, +0x108 dword, +0x110 string start,
+   +0x120 dword, +0x124/+0x125 bytes; sized free 0x128. Execute
+   0x1405493f0 has 0 direct E8 sites (thread-queue dispatch);
+   loader 0x1404be600 has exactly 1 (the execute call). */
+
+/* Session 29 (2026-12-09) additions: file/directory delete + copy-data
+   writers in the 0x1401f cluster (previously uninventoried helpers).
+   write_file_copy_data_to_user_path_flag0 0x1401f0ee0 (169 B, pdata):
+   (mgr, rel_path*, data16*) -> al of 0x1401f1320. Copies the data
+   buffer (aligned alloc len+0x10, memcpy) into a stack temp, calls
+   flag=0 writer, frees temp iff len!=0, returns the writer byte
+   (preserved in ebx across the free; epilogue movzbl at 0x1401f0f71).
+   Sites: 0x1405d613e (0x1405d5e10 addon writer), 0x1405f54d9
+   (0x1405f4c50 save task, result ignored).
+   delete_file_at_user_path_by_rel_name 0x1401f37a0 (363 B):
+   (mgr, rel_path*, flag_byte) -> void (unchecked). Resolves
+   rel -> wide (0x14017b5c0), user base (0x1401f43e0), concat
+   (0x14093b400), copies to temp wstring (SSO or alloc+memcpy),
+   calls 0x1401f3c20(mgr,&temp,flag) at 0x1401f38c8, returns garbage
+   (free-path eax). Flag !=0 -> SHFileOperationW FO_DELETE silent
+   (word 0x654 at 0x1401f42be) else DeleteFileW. 11 sites.
+   delete_directory_tree_at_user_path_by_rel_name 0x1401f3910 (358 B):
+   (mgr, rel_path*) -> void (unchecked). Same build, calls
+   0x1401f3a80 (recursive delete) at 0x1401f3a32. 16 sites incl.
+   0x1401f232f (directory-copy mount-signal), save task 0x1405f5b28,
+   type-16 drain 0x1408471a3.
+   remove_directory_recursive_wide 0x1401f3a80 (415 B): (mgr, wide*)
+   mount-gated recursive delete; 13 sites. 257-char bail applies
+   (session-1). */

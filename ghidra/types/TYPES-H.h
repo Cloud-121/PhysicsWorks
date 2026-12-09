@@ -516,3 +516,312 @@ struct pw_h_mm_resource_program_partial {
     uint32_t uniform_holder_count; /* +0x458 count of glGetUniformLocation entries */
     uint32_t attrib_holder_count;  /* +0x4e0 count of attrib location entries */
 };
+
+/* mm_resource_geometry vtable + factory (2026-12-09, evidence: scratch/objdump_geom24.txt,
+   objdump_1b2d67.txt windows, PE qword scan). Vtable @0x140b16ac0 (COL 0x140bf5498,
+   TD ".?AUmm_resource_geometry@@" RVA 0xcd9048): 4 slots. Factory
+   mm_resource_geometry_factory_get_or_create @0x1401b2d10 (0x97b, pdata ..2da7) is the
+   sole store of this vtable (lea @0x1401b2d67); allocs 0x68 zeroed, [obj+8] refcount++,
+   pool push owner+0x180. Upload dispatch is virtual slot +0x18 ONLY (zero E8/E9 callers
+   of 0x1401afbf0; single qword ref is the vtable slot itself @0x140b16ad8). */
+struct pw_h_mm_resource_geometry_vtable {
+    void *scalar_deleting_dtor; /* +0x00 0x1401b1800: frees staging, base vtable 0x140b5b2c8 restore, free 0x68 if (flags&1) */
+    void *gen_buffers;          /* +0x08 0x1401afb40: glGenBuffers(1,&[this+0x60]/[this+0x64]) */
+    void *delete_buffers;       /* +0x10 0x1401afb80: glDeleteBuffers x2, zero [this+0x60] */
+    void *upload_if_changed;    /* +0x18 0x1401afbf0: dirty-checked glBufferData/glBufferSubData, usage 0x88e4 */
+};
+
+/* Resource-manager owner struct (2026-12-09, evidence: scratch/objdump_1b1b60.txt,
+   objdump_1b20d0.txt, objdump_1b1850.txt, frameloop windows). Two list families:
+   intrusive doubly-linked lists (head/tail ptrs + count dword) consumed by slot+0x8
+   callback drains, and stack lists (head ptr only + count dword) consumed by slot+0x10
+   release drains. Count is always the dword immediately after the head pair. */
+struct pw_h_intrusive_list {
+    void    *head;      /* +0x00 first elem (elem+0x10=prev, elem+0x18=next) */
+    void    *tail;      /* +0x08 last elem */
+    uint32_t count;     /* +0x10 entries drained (decl per pop) */
+    uint32_t pad_14;    /* +0x14 */
+};
+struct pw_h_stack_list {
+    void    *head;      /* +0x00 stack top (pop-front via 0x1401ad1a0) */
+    void    *pad_08;    /* +0x08 */
+    uint32_t count;     /* +0x10: proven by every drain site (head+0xf0<->count+0x100, head+0x30<->count+0x40, head+0x90<->count+0xa0, ... catch-up loop increments count field itself) */
+};
+/* Owner (manager) absolute offsets proven by drain bodies:
+   intrusive lists (slot+0x8 + unlink drains at 0x1401b1b60/0x1401b20d0):
+     head+0xc0 tail+0xc8 count+0xd0 | head+0x00 tail+0x08 count+0x10 |
+     head+0x60 tail+0x68 count+0x70 | head+0x120 tail+0x128 count+0x130 |
+     head+0x180 tail+0x188 count+0x190 | head+0x1e0 tail+0x1e8 count+0x1f0 |
+     head+0x288 tail+0x290 count+0x298 (only 1b1b60)
+   stack lists (slot+0x10 release drains):
+     head+0xf0 count+0x100 | head+0x30 count+0x40 | head+0x90 count+0xa0 |
+     head+0x150 count+0x160 | head+0x1b0 count+0x1c0 | head+0x210 count+0x220 |
+     head+0x2b8 count+0x2c8 (only pump 1b19f0)
+   promise ring @+0x240 (buckets+0x240 cap+0x248 start+0x24c count+0x250;
+     advance reads count+0x10 relative to ring base, step reads count+0x40).
+   pointer rings with slot+0x18 upload dispatch (only 1b20d0 tail):
+     buckets+0x228 cap+0x230 start+0x234 count+0x238 |
+     buckets+0x168 cap+0x170 start+0x174 count+0x178 |
+     buckets+0x1c8 cap+0x1d0 start+0x1d4 count+0x1d8.
+   Geometry objects pool at owner+0x180 (factory push) — inside intrusive list
+   head+0x180 family, consistent with slot+0x8 callback + slot+0x18 upload sharing
+   the same element type. */
+
+/* Resource-manager list helpers + promise/upload rings (2026-12-09, evidence:
+   scratch/objdump_1ad130.txt, objdump_261250.txt, objdump_1ba790.txt, objdump_1b1510.txt).
+   0x1401ad130 (98b, no pdata): splice-append elem (unlink from current list via
+   elem+0x10/+0x18, link at tail, elem+0x20=owner list ptr, count++).
+   0x1401ad1a0 (94b): unlink + zero links + count-- + tail-jmp slot+0x00(1).
+   Both take rcx=list head struct (head+0/tail+8/count+0x10), rdx=elem.
+   Sorted ptr rings (insert_unique 0x1408bce20 / erase 0x1408d7ef0):
+   {buckets+0, cap+8, start+0xc, count+0x10} with binary-search insert.
+   Upload rings in drain 0x1401b20d0 tail (+0x228/+0x168/+0x1c8): plain ptr rings
+   (no search), slot+0x18(rcx-only) dispatch, freed after drain.
+   GEOMETRY ring proven: owner+0x1c8 (sorted insert at 0x140261bf6/c4c in
+   geometry_resource_build_and_register_upload, owner=[r13+8]).
+   TEXTURE-consumer ring: 0x1401ba790 computes rsi=lea [rdx+0x180] (rdx=arg2
+   stored to rdi @0x1401ba7ab) then inserts into lea [rsi+0x48] = arg2+0x1c8,
+   and erases from set fields at [rsi+0x48..] via 0x1408d7ef0. Geometry
+   consumer 0x1402618e0 inserts into lea [[r13+8]+0x1c8]. Both are absolute
+   +0x1c8 from their respective holder objects; whether arg2-of-1ba790 and
+   [r13+8]-of-2618e0 are the same owner object is UNPROVEN (different call
+   clusters). Recorded as two sorted-ring sites sharing helper 0x1408bce20,
+   same-owner question open.
+   Promise ring @manager+0x240 elements: mm_resource_texture (vtable
+   0x140baddb8: slot0 0x1401add20, slot8 0x1401ad350 load, slot10 0x1401ad650
+   release, slot18 0x14008fce0 stub). Geometry promise participation unproven. */
+struct pw_h_sorted_ptr_ring {
+    void    *buckets;   /* +0x00 */
+    uint32_t cap;       /* +0x08 (pow2, min 0x20) */
+    uint32_t start;     /* +0x0c */
+    uint32_t count;     /* +0x10 */
+};
+struct pw_h_mm_resource_texture_partial {
+    uint32_t refcount;      /* +0x08 via global counter singleton */
+    uint32_t size_bytes;    /* +0x0c (counter - at release) */
+    void    *image_subobj;  /* +0x30 (0x28 bytes) */
+    int32_t  key_type;      /* +0x38 */
+    char    *name_buf;      /* +0x40 (str16 bytes) */
+    uint32_t name_len;      /* +0x48 */
+    uint32_t tex_id;        /* +0x28 glGenTextures/glDeleteTextures id */
+    uint32_t dim_w;         /* +0x60 */
+    uint32_t dim_h;         /* +0x64 */
+};
+
+/* Upload rings + promise-ring correction (2026-12-09 14:46, evidence:
+   scratch/scan_h33.txt, objdump_1ad6d0_upload.txt, objdump_1ad350_range.txt,
+   objdump_8d2320.txt, objdump_1b20d0_upload.txt).
+   Sorted-insert census (helper 0x1408bce20, 45 sites / 30 fns):
+     owner+0x1c8 (geometry, proven): 0x1402618e0 x2, 0x1401ba790 x2,
+       0x1401de740 x2, 0x1401e0f70 x2, 0x1401e3ac0 x2, 0x1401e3df0 x2,
+       0x140246fd0 x2, 0x140250ac0 x2, 0x14020f61a, 0x14020f68a,
+       0x140837da0 x2, 0x1408386d0 x2, 0x140838e30 x2.
+     owner+0x168 (sorted, NOT geometry): 0x1401d51b0, 0x1401d5c20,
+       0x1401d60c0, 0x140243d50, 0x140244640, 0x14024bbb0, 0x14063dac0,
+       0x140795745, 0x1405c1c90 x5, 0x1408d5b20, 0x14027dfd0.
+       All sites: rcx = [holder+8] + 0x168 (add $0x168), rdx = element
+       ([holder+0x60] or [rbx+0xc0] or texture field). Owner = dram
+       manager at arg2+8 (same owner object as drain rcx). Element type
+       unidentified: mm_resource_buffer vtable 0x140b10b30 slot+0x18 =
+       stub 0x14008fce0; c_resource_object_* deferred wrappers have 2-slot
+       vtables (slot+0x18 = string bytes, not dispatchable). +0x168
+       elements therefore have a derived/other vtable with real slot+0x18.
+     owner+0x228: NO sorted-insert site. Generic grow-push sites exist
+       (51 with owner+0x228 lea/add in preceding 0x120 bytes, e.g.
+       0x140352d00 building 0x228/0x248/0x288/0x2c0/0x2f8 sub-object
+       address pushes into a local ring - objdump_352d00_228grow.txt) but
+       none proven to write the DRAIN-STYLE header {buckets+0x228/
+       cap+0x230/start+0x234/count+0x238} of a drain owner. Bounded
+       negative: no producer for drain ring +0x228 located by lea/add,
+       sorted-insert, or grow-window scans.
+   Promise-ring correction: 0x1401ad4a0 texture_image_object_build_pixels
+   (12 E8 callers, zero qword/lea refs) is NOT slot+0x20. Promise elements
+   (advance 0x1401b1880 slot+0x20 / step 0x1401b1920 slot+0x28) remain a
+   derived type with >=6 slots; textures enter only via slot+0x08
+   intrusive callback + slot+0x10 release. 0x1408d2320 = generic
+   ptr_ring_pop_front (wrap-aware, shrink cap/2). */
+
+/* mm_resource_buffer family + c_resource_object_* containers (2026-12-09 14:50,
+   evidence: scratch/scan_h37.txt, objdump_8d8520_bufupload.txt,
+   objdump_8d80b0_cluster.txt, objdump_20f080_deferred.txt).
+   Base mm_resource_buffer vtable 0x140b10b30 (TD .?AUmm_resource_buffer@@):
+   slot+0x00 0x1401af8f0 scalar-deleting dtor (stores base vt 0x140b5b2c8, free 0x28),
+   slots +0x08/+0x10/+0x18 = stub 0x14008fce0 (PA prior negative was base-only).
+   Derived (all slot+0x08=gen, +0x10=release, +0x18=upload; gen/release bodies
+   0x1408d8600/0x1408d81e0/0x1408d83f0 and 0x1408d8190 shared):
+     vertex (vt 0x140b107f0, dtor 0x1401af9b0): upload 0x1408d8520 target 0x8892
+     type@$0IIJC@@ (vt 0x140ba7d80, dtor 0x1408de930): same upload 0x1408d8520
+     vertex_type<Umm_vf_pos/pos_clr/pos_uv/pos_uv_clr/pos_clr_normal>
+       (vt 0x140b95108/0x140b644a8/0x140b61548/0x140b0bf98/0x140b01b28,
+        dtor 0x1408de780): same upload 0x1408d8520
+     instance (vt 0x140b079f0, dtor 0x1401afad0): upload 0x1408d80b0 target 0x8a11
+     type@$0IKBB@@ (vt 0x140b6a688, dtor 0x1408de850): same 0x1408d80b0
+     index (vt 0x140b0a120, dtor 0x1401afa60): upload 0x1408d8310 target 0x8893
+     type@$0IIJD@@ (vt 0x140b79d40, dtor 0x1408de8c0): same 0x1408d8310
+   Object layout (from ctor 0x1401af930 + upload/gen/release bodies):
+     +0x00 vtable, +0x08 refcount, +0x0c size_bytes (counter sub at release),
+     +0x10/+0x18/+0x20 intrusive links (list owner +0x20 via 0x1401ad130 append),
+     +0x28 cached_count (dims-equal key), +0x2c GL buffer id,
+     +0x30 staging ptr, +0x38 count, +0x3c stride. Size 0x40 (vertex dtor free).
+   Upload shape (all three targets): bind target to [this+0x2c]; if
+   [this+0x28]!=[this+0x38] realloc path: [this+0x28]=[this+0x38],
+   glBufferData(target, [this+0x38]*[this+0x3c], [this+0x30], usage),
+   "buffer" @0x140b4fd70 heap string + 2-site glGetError drain loop, free string;
+   else (dims equal) glBufferSubData(target,0,size,[this+0x30]) only, jmp unbind
+   (no glGetError). Then unbind, counter incl [+0x30] (upload count) via
+   0x1401ad020. Gen bodies additionally set [this+0x28]=[this+0x38] and add
+   [+0x04]++/[+0x0c]+=size; release zeroes [this+0x2c], decs [+0x04], subs [+0x0c].
+   c_resource_object_* 2-slot containers (slot0 0x140210fc0/f00/d80 dtors by
+   family, slot1 release_refs):
+     texture vt 0x140b16b80 slot1 0x14020f0b0: erase(mgr, [c+8]) no-lea
+     atlas vt 0x140ba5508 slot1 0x14020f0e0: [c+0x20] field, erase(mgr, ...)
+     instance_buffer vt 0x140b724d8 slot1 0x14020f110: erase(mgr+0x120, [c+8])
+     geometry vt 0x140b772e8 slot1 0x14020f140: erase(mgr+0x180, [c+8])
+     target vt 0x140ba4a68 slot1 0x14020f170: erase(mgr+0xc0, [c+8])
+     target_multisample container unlocated (TD .? reducible).
+   Deferred events (2-slot, slot1=execute): geometry create 0x14020f4c0
+   (factory 0x1401b2d10), vertex update 0x14020f600 (insert mgr+0x1c8),
+   index update 0x14020f670 (insert mgr+0x1c8), target create 0x14020f4e0
+   (factory 0x1401b2630 -> mm_resource_target vt 0x140b0b6e8, intrusive list
+   manager+0xc0 -- NOTE: +0xc0 is an intrusive-list head, NOT the +0x228
+   upload ring), target_multisample create 0x14020f570 (factory 0x1401b2ad0
+   -> mm_resource_target_multisample vt 0x140b0dd98, slot+0x18 stub, list
+   lea 0xc0(%rcx) @0x1401b2af7).
+   Upload rings in drain 0x1401b20d0: +0x168 = mm_resource_buffer family
+   (this section, SOLVED); +0x1c8 = mm_resource_geometry (prior); +0x228 =
+   NO producer located (bounded negative; target family excluded -- their
+   slot+0x18 is stub and their factories append to intrusive list +0xc0). */
+struct pw_h_mm_resource_buffer_partial {
+    void    *vtable;        /* +0x00 */
+    uint32_t refcount;      /* +0x08 */
+    uint32_t size_bytes;    /* +0x0c (counter - at release) */
+    void    *link_next;     /* +0x10 intrusive */
+    void    *link_prev;     /* +0x18 intrusive */
+    void    *list_owner;    /* +0x20 (set by 0x1401ad130 append) */
+    uint32_t cached_count;  /* +0x28 dims-equal key */
+    uint32_t gl_id;         /* +0x2c */
+    void    *staging;       /* +0x30 */
+    uint32_t count;         /* +0x38 */
+    uint32_t stride;        /* +0x3c */
+};
+
+/* mm_resource_target family slot map + promise slot+0x20 resolution
+   (2026-12-09 14:53, evidence: scratch/scan_h38-40.txt,
+   objdump_{1ae700,1b2f31,7c3a90}.txt).
+   mm_resource_target vt 0x140b0b6e8 (TD .?AUmm_resource_target@@,
+   COL 0x140bed020 -- NOTE: COL+8 is NOT the vtable; COL ptr sits at
+   vtable-8): +0x00 0x1401ae7b0 dtor (frees [this+0x38], sized-free 0x58),
+   +0x08 0x1401ae530 gen (glGenFramebuffers [0x140ce96e0] +
+   glBindFramebuffer([0x140ce95d8], 0x8d40, [this+0x28])),
+   +0x10 0x1401ae680 release (glDeleteFramebuffers [0x140ce9628]),
+   +0x18 stub 0x14008fce0, +0x20 0x1401ae700 bind/blit (SHARED).
+   mm_resource_target_multisample vt 0x140b0dd98 (TD
+   .?AUmm_resource_target_multisample@@, COL 0x140bf0cf8):
+   +0x00 0x1401af390, +0x08 0x1401af2a0, +0x10 0x1401af340,
+   +0x18 stub, +0x20 0x1401ae700 (SAME body).
+   Slot+0x20 = glBindFramebuffer(0x8ca8=GL_READ_FRAMEBUFFER,[this+0x28])
+   then glBindFramebuffer(0x8ca9=GL_DRAW_FRAMEBUFFER,[other+0x28] or 0)
+   then glBlitFramebuffer([0x140ce95f8]).
+   CONSEQUENCE for promise advance (slot+0x20 dispatch @0x1401b18ac):
+   if a promise element were a target, "advance" binds/blits instead
+   of streaming; step slot+0x28 reads past both vtables (string bytes
+   at +0x28 in .rdata, verified qword dumps) -- targets therefore
+   CANNOT be promise elements. Promise element type remains a
+   derived >=6-slot class, unidentified; texture/geometry/buffer/
+   target families all positively excluded this session.
+   GLEW globals (loader fn 0x140987820, lea+store adjacency):
+     [0x140ce95d8] glBindFramebuffer   (store @0x14098783d)
+     [0x140ce95e0] glBindRenderbuffer  (store @0x14098784d)
+     [0x140ce95f8] glBlitFramebuffer   (store @0x14098786c, 4 call sites)
+     [0x140ce9620] glCheckFramebufferStatus (store @0x14098788b)
+     [0x140ce9628] glDeleteFramebuffers (store @0x1409878aa)
+     [0x140ce96e0] glGenFramebuffers   (store @0x140987983)
+   Upload ring +0x228 producer: bounded negative sharpened.
+   All-four-header touchers (disp32 census scan_h40: 20 fns + drain):
+   classified as color-table writes (0x1401d1e80), float constants
+   (0x1402b05e0), qword zeroing (0x14045a690), generic ptr-ring INDEX
+   readers divl [reg+0x230] (0x140569980/56a5d0/56adf0/56e049/56e890
+   family + 0x1406d3860 ctx988 prepare), stack-double spills
+   (0x1407425a0, 0x140761cc0, 0x140781df0/370), or the drain/teardown
+   themselves. Only genuine +0x228 ring-append: 0x1407c3a90 on a
+   mode-switch object (owner identity vs drain manager unproven).
+   279 [reg+0x228] sites binary-wide; 15 in resource cluster, all
+   classified; 21 SIB-form sites -- none in resource cluster with a
+   drain-shaped header. Target family positively excluded as element
+   type (slot+0x18 stub). HYPOTHESIS (dynamic-gated, not evidence):
+   ring +0x228 never receives elements (dead queue, cf. ring330). */
+struct pw_h_mm_resource_target_partial {
+    void    *vtable;        /* +0x00 */
+    uint32_t refcount;      /* +0x08 */
+    uint32_t size_bytes;    /* +0x0c */
+    void    *link_next;     /* +0x10 */
+    void    *link_prev;     /* +0x18 */
+    void    *list_owner;    /* +0x20 */
+    uint32_t fbo_id;        /* +0x28 glGenFramebuffers id */
+    uint32_t blit_w;        /* +0x2c (slot20 r8) */
+    uint32_t blit_h;        /* +0x30 (slot20 r9) */
+    void    *subobj38;      /* +0x38 (freed by dtor) */
+    uint32_t field_4c;      /* +0x4c (release branch gate) */
+    uint32_t field_54;      /* +0x54 (slot20 format bit10 gate, ==3) */
+};
+
+/* Promise-element hunt + full target slot map (2026-12-09 14:56,
+   evidence: scratch/scan_h41.txt, scan_h42.txt, scan_h43.txt,
+   scan_h44.txt, objdump_{blitcallers,af800,1aa300}.txt).
+   COL-anchored enumeration (sig dword==1 at COL+0, TD RVA at COL+12,
+   TD name at TD+0x10, vtable = COLptr-8 anchor): 1,851 vtables with
+   >=1 pdata-start slot; 411 have >=6 consecutive slots with slot+0x20
+   and slot+0x28 non-stub -- all UI-element (c_ui_*) / Bullet (bt*)
+   shared-stub families, NONE resource-named.
+   Complete mm_resource* vtable census (42 resource-named vtables):
+   base mm_resource (0x140b5b2c8) length 4 (slot+0x20 = string qword
+   0x6564757469746c61 "altitude"); texture (0x140baddb8) length 4
+   (+0x20 = 0); geometry/program/buffers length 4; target length 5
+   (+0x28 = string bytes); target_multisample length 5; 
+   target_mipmapped (0x140b079a0) length 5 (+0x20 = 0x1401af800,
+   +0x28 string bytes); target_multiple (0x140b5d438) length 5
+   (+0x20 = 0x1401aeef0, +0x28 = 0x140bc6060 non-code pointer).
+   Slot+0x20 blit bodies: target/multisample SHARED 0x1401ae700;
+   mipmapped 0x1401af800; multiple 0x1401aeef0. All zero E8/E9,
+   qword refs only at their vt+0x20 slots.
+   0x1401aefa0 (mask 0x400) is NOT a slot: sole caller render_submit_pass
+   @0x1406d6614, rcx=[r14], rdx=[r14+0x88]. Only directly-reached blit.
+   Promise rings at manager+0x240/+0x258: NO producer found. Disp32
+   census: 552 +0x240 sites/294 fns, 266 +0x250 sites; resource-cluster
+   fns touching +0x240 are ONLY the consumers (1b1b60, 1b1f60, teardown
+   1b2e90 head). No sorted-insert fn touches +0x240 (0 sites). The one
+   pop-front+append pair in a +0x240 fn (0x1401aa310 @0x1401aaa80/a67)
+   is input-poll code on a different owner (rings at +0x100/+0x18).
+   CONCLUSION: manager promise rings are dead queues (never fed);
+   advance/step never dispatch slot+0x20/+0x28 on any shipped element.
+   Falsifiable dynamically: hardware watchpoint on manager+0x250/+0x268
+   (counts) staying at 0. */
+
+/* --- 14:59 continuation: render_submit_pass tail + texture slot8 ---
+   render_submit_pass tail block @0x1406d65f8-6644 (r14 = 5th-arg inner
+   object loaded @0x1406d4e63 from [rbp+0x2a60]):
+     unbind 0x140678e60(lea [r13+0x130]) @0x1406d65ff
+     blit_resolve_direct(rcx=[r14] SRC, rdx=[r14+0x88] DST, mask 0x400)
+       @0x1406d6614  (rect [SRC+0x2c/+0x30])
+     slot20([r14+0x88], other=[r14+8], r8b=0, r9b=0, stack byte 1)
+       @0x1406d6632  (blit-with-format-word into DST)
+     bind_viewport([r14+0x88], flags 0,0,0) @0x1406d6644
+   Preceding ring-0x3a8 loop @0x1406d6538-65f2 consumes prepare flags
+   (cmpb [elem+0xc0] @0x1406d657c); draw helper 0x14092b380 with
+   descriptor lea [r13+0x130] (depth slot) @0x1406d65c9.
+   Mode==1 finalize chunk 0x1406d4b10 (sole site @0x1406d5cb5,
+   [r13+0x2e64]==1): bind FBO 0, viewport [app+0x8f0/+0x8f4], clear,
+   slot20 on inner (r9 arg), unbind FBO, 7x debug-quad loop with
+   descriptor lea [r15+0x1ea0] (render_state+0x1ea0) @0x1406d4d27.
+   0x1406ddba0 (render_state, app, ctx): bind [ [ctx+0x828]+8 ] or 0,
+   viewport from it or app, clear color 0xffaaaaaa.
+   texture slot8 (0x1401ad350) live load path:
+     get_or_create 0x1401b1510 walks manager lists [rcx] and
+     [rcx+0x18] (next elem+0x18); key = type+0x38/name len+0x48/
+     bytes+0x40/samplers+0x50..58; miss allocs 0x68, stamps
+     0x140baddb8 @0x1401b1619, appends via 0x1401ad130 @0x1401b1693.
+     loader 0x1401935c0(ctx=rdx forwarded) -> cache 0x140183600
+     (mutex 0x14095e8d0/8f4, count+0x9c/cap+0x98) -> TXTR magic
+     check ($0x52545854 @0x1401936ac) + type==3 -> 0x140193490.
+   Evidence: scratch/objdump_{6d4b10,1adee0,1ad350_fresh,1b1510_v2,
+   1935c0,183600,6ddba0}.txt, scan_h45.py (COL/TD recheck). */

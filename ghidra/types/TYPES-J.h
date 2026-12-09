@@ -207,7 +207,9 @@ typedef struct pw_j_bounds_entry60 {
    (@0x1402dbe70-87, bytes e.g. 0x28,0x28,0x28,0xff); +0x10 normal float3
    (movss xmm8/9/10 stores @0x1402dbe8b-97). Total exactly 0x1c. */
 typedef struct pw_j_vertex_entry28 {
-    uint8_t raw_00[0x1c]; /* +0x00..0x1b; fields decoded in header comment above */
+    float    pos_00[3];     /* +0x00 vec3_transform_point_mat4x4 output (@0x1401784d0, via get_by_index 0x1408cfcd0 @0x1402db262-275) */
+    uint32_t colour_0c;     /* +0x0c pack_4bytes_to_dword 0x1401763f0 result dword (@0x1402dbe70-87); init -1 (0xffffffff) */
+    float    normal_10[3];  /* +0x10 movss xmm8/9/10 stores @0x1402dbe8b-97 */
 } pw_j_vertex_entry28;     /* total 0x1c */
 
 /* 0x78-byte composite subobject inside each 0x130 surface element, at
@@ -377,11 +379,17 @@ typedef struct pw_j_intrusive_list {
    appears unused/reserved in this build. Final block at +0x288 receives
    mm_dev_ui_item_button_toggle elements (vptr 0x140b7c190, size 0xa8)
    constructed by 0x1401d46e0 (tile editor virtual_16 @0x140884d40
-   appends to its gap ring +0x2d0). Gap-ring (block+0x48 T8) producers
-   observed: +0x108 (render targets, e.g. 0x14018d8e0), +0x168
-   (inventory/steam component virtual_960), +0x1c8 (steam component
-   virtual_960), +0x228 (0x1407c3a90/0x1407e782c), +0x2d0 (tile editor);
-   gap rings at +0x48 and +0xa8 have no observed resize_8 producer. */
+   appends to its gap ring +0x2d0). Gap-ring (block+0x48 T8) producers:
+   02:10 resize_8-window census found +0x108 (render targets, e.g.
+   0x14018d8e0), +0x168/+0x1c8/+0x228 (component virtual_960 retire
+   appends), +0x2d0 (tile editor). 14:35 inlined-append census
+   (scan_gap_inline.txt): every +0x168/+0x1c8/+0x228 component hit is a
+   subobject-init pair (lea ring2 + [sub+0x10]=this @0x140398d2f+,
+   append into rings at sub+0x100/sub+0xd0 — NOT into a manager gap
+   ring), so those are REJECTED as manager producers; +0x108 physics
+   events verified genuine (0x14019f2bb). No producer of any form
+   (resize_8 or inlined) exists for gap rings +0x48 (block+0x00,
+   find-or-create cache) or +0xa8 (block+0x60, unused). */
 typedef struct pw_j_resource_queue_block60 {
     pw_j_intrusive_list list0_incoming;   /* +0x00 head/tail/count(+0x10) */
     pw_j_intrusive_list list1_live;       /* +0x18 */
@@ -431,3 +439,97 @@ typedef struct pw_j_cursor_text_buffer {
     uint32_t cursor;         /* +0x0c current write position (NUL at cursor) */
     uint32_t segment_count;  /* +0x10 indentation depth / repeat count */
 } pw_j_cursor_text_buffer; /* total >=0x14 */
+
+/* Vehicle-body tick subobject at body+0x738 (target of
+   threaded_tick_task::run @0x14049a1f0: rcx=*(self+0xb8)+0x738
+   @0x14049a1f9-200, homed rsi in vehicle_body_water_terrain_tick
+   @0x14048d5b0; builder vehicle_body_subobj_build_rings @0x140489520
+   rcx=lea [body+0x738] @0x1404aac32, homed r15 @0x140489593).
+   Two T8 pointer rings, built ONLY by 0x140489520 appends (grow
+   slot_array_resize_8 max(2cap,0x20)) and cleared ONLY by
+   vehicle_body_subobj_clear_rings @0x1404bca00 (which also clears the
+   FREE-ONLY output ring at +0xab8: cap@+0xac0, head qword@+0xac4).
+   Heads are loaded everywhere, stored ONLY as 0 (clear) or never
+   written nonzero in any examined builder/tick/reset path; caps are
+   0 or pow2>=32 by the standard grow rule (same caveat as generic
+   rings if a non-grow caller appears - none found this session).
+   Tick (0x14048d5b0) is read-only on both rings: Ring B gate
+   [elem+0x58]->owner byte+0x7a @0x14048e1a6-1ae zeroes
+   [elem+0xa0]/[elem+0xa4] per entry @0x14048e162/185; Ring A elems
+   are 0x128 objects (init vehicle_body_ringA_elem_init128
+   @0x140492810) whose float fields +0x18/+0x1c/+0x20/+0x24/+0x28 are
+   mutated per tick (@0x14048dec2/ee3, @0x14048e00f-019) - element
+   CONTENTS are per-tick state even though the ring headers are not.
+   The +0xab8 ring (T48, 0x30 entries) is appended once per tick
+   helper invocation when gated (@0x14048d918); reset
+   vehicle_body_subobj_reset @0x14048ce90 frees its array. */
+typedef struct pw_j_vehicle_body_tick_subobj {
+    pw_j_ring_array ringB_830;  /* +0x830 T8 ptr ring, 0xb8 elems (builder 0x14048ab51) */
+    pw_j_ring_array ringA_848;  /* +0x848 T8 ptr ring, 0x128 elems (builder 0x140489a39) */
+    uint8_t         pad_860[0x258]; /* +0x860..0xab7 incl. cleared-only rings @+0x860/+0x8a8/+0x920 (clear @0x1404bca00) and transform floats @+0x948..0xa88 (reset @0x14048ce90) - not expanded */
+    pw_j_ring_array output48_ab8; /* +0xab8 T48 output ring (entries, cap@+0xac0, head@+0xac4, count@+0xac8) */
+} pw_j_vehicle_body_tick_subobj;
+
+/* Microprocessor component's logic-node tree node (this+0x1c0 in
+   c_scene_vehicle_component_microprocessor; vtable @0x140b90a28,
+   COL 0x140bcd928 -> TD ".?AUc_scene_vehicle_component_microprocessor@@",
+   sizeOfThis 55592). Roots: virtual_968 @0x140395650 (slot121,
+   add rcx,0x1c0; jmp dispatch_slot6) and virtual_1072 @0x140394e60
+   (slot134; slot7 walk then slot8 broadcast with arg3=*(int*)(this+0x44c)
+   @0x140394e79). Walkers 0x14038f470/550/630 iterate T8 ptr rings
+   ring1@node+0x98 (cap@+0xa0/head@+0xa4/count@+0xa8), ring2@node+0xb0
+   (cap@+0xb8/head@+0xbc/count@+0xc0) calling [elem vtable+0x30/+0x38/+0x40]
+   (byte slots 6/7/8; sampled bodies are 6B/4B/3B stubs 0x14038a880/
+   0x1400cb690/0x14008fcf0 on seat/modeng/micro - size/predicate queries),
+   recursing into ring3@node+0xc8 (cap@+0xd0/head@+0xd4/count@+0xd8).
+   Caps are NOT proven pow2 (walkers use div; only the flip-builder's
+   stack ring grows max(2cap,0x20)). Indirect callers of the roots via
+   [reg+0x3c8] (virtual_968): 8 sites; via [reg+0x428] (virtual_1072):
+   ONE site @0x1405b7ff6. CORRECTION to B 15:05: there is no separate
+   c_vehicle_component_tree vtable @0x140b90df0/COL 0x140394840 - that
+   address is microprocessor vtable slot120 (virtual_960 fn ptr). */
+typedef struct pw_j_micro_tree_node {
+    uint8_t         pad_00[0x98];
+    pw_j_ring_array ring1_98;  /* +0x98 entries/cap@+0xa0/head@+0xa4/count@+0xa8 */
+    pw_j_ring_array ring2_b0;  /* +0xb0 entries/cap@+0xb8/head@+0xbc/count@+0xc0 */
+    pw_j_ring_array ring3_c8;  /* +0xc8 entries/cap@+0xd0/head@+0xd4/count@+0xd8 */
+} pw_j_micro_tree_node; /* node at microprocessor+0x1c0 */
+
+/* Slot 6/7/8 census close-out (2026-12-09 14:55): across all 69 core
+   c_scene_vehicle_component_* vtables (COL scan, scratch/session_20261209_1453/
+   scan_slots2.py), slot6 (+0x30) is a 6B `mov eax,type_id; ret` constant in
+   64 classes and a shared stub in 5 (return_null_stub 0x14008fcf0 x1,
+   analytics/dtor stub 0x1409a09cc x4); slot7 (+0x38) is return_this_stub
+   0x1400cb690 in 66 classes and return_null_stub in 3 (base/basic/block);
+   slot8 (+0x40) is return_null_stub in 68 classes and return_this_stub only
+   for block. No slot6/7/8 body does per-tick work; the microprocessor tree
+   walkers above therefore traverse type-id/identity queries only. The
+   14:49 slot-3-only caveat is likewise closed for the threaded-tick entry
+   chain: zero call [reg+0x10/0x20/0x18/0x30/0x38/0x40] sites in the
+   depth-3 direct-callee closure (101 funcs) of threaded_tick_task::run. */
+
+/* Slot 81/82 (+0x288/+0x290) shared component bodies (2026-12-09 15:00):
+   in 68 of 69 core c_scene_vehicle_component_* vtables slot81 =
+   component_get_voxel_bbox_min @0x14032b3e0 and slot82 =
+   component_get_voxel_bbox_max @0x14032b400 (both read [this+0x58]
+   owner def voxel int3s at +0xc0/+0xc8 and +0xcc/+0xd4). Microprocessor
+   overrides them (0x140395ff0/0x140396050, flip-aware via owner byte
+   +0x40); instrument_data_ui uses 0x1402e0950. Consumers in
+   physics_scene_collider_add_and_register @0x1404a1bf0 treat the
+   results as collider min/max corners. */
+typedef struct pw_j_int3_double {
+    double  x_00;   /* +0x00 voxel_min/max double */
+    double  y_08;   /* +0x08 */
+    int32_t z_10;   /* +0x10 int part (third component stored as dword pair by the getters) */
+} pw_j_int3_double; /* 0x14 wire shape written by 0x14032b3e0/0x14032b400 (movsd + dword) */
+
+/* Microprocessor source rings (this+0x358..+0x448, ten T8 ptr rings,
+   stride 0x18) and tree node (this+0x1c0). Ctor 0x140461230 zeroes all
+   ten headers ({0,0,head0,count0}); build func 0x140394f90 clears then
+   fills them from definition slot64 entries by mode@+0x30/type@+0x34
+   with grow resize8 max(2cap,0x20) (pow2 caps, heads 0). The tree
+   node's own subtree rings (+0x98/+0xb0/+0xc8 relative) are built by
+   0x14038fcf0 (called from ctor on this+0x148) and are NOT appended to
+   by 0x140394f90 — freshly built nodes have empty subtrees. Walkers
+   0x14038f470/550/630 therefore only traverse rings proven pow2 here;
+   no other writer of node+0x98/+0xb0/+0xc8 was found this session. */

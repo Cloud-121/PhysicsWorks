@@ -4093,3 +4093,2061 @@ download/validation (generic pipeline), save-file **read**, general disk I/O pat
 - Scratch: reused `scratch/s17_*.txt`; new slices
   `scratch/s18_573e60.txt`, `s18_5d0b00.txt`, `s18_726f30.txt`,
   `s18_727170.txt`.
+
+## 2026-12-09 14:36 UTC — session 19 (spawn-path .bin writers named via F/A corroboration, dispatcher write sites audited, 0x1405d0b00 pipeline settled as spawn dispatch)
+
+### What I looked at this session
+- Executed all three session-18 next steps. Methods: python PE/.pdata
+  censuses (`scratch/s19` reuse + fresh `bytes.find` E8/E9 rel32 scan with
+  pdata attribution) and objdump slices (`s20_784e30_full.txt` full
+  0x140784e30, `s20_7857d0_big.txt` full 0x1407857d0 to its int3 at
+  0x140787539, `s20_554680_full.txt` full dispatcher 0x140554680,
+  `s20_5d0b00_full.txt` full 0x1405d0b00, `s20_783f30.txt` head of
+  0x140783f30). Binary sha256 unchanged (`d854d698…c86e0`). Overlap:
+  F owns the spawn-apply identity of `0x140784e30`/`0x1407857d0`
+  (PROGRESS-F sessions 45–47, SYMBOLS-F lines 183–184/200) and A the
+  `0x1405d0b00` case-0xc analysis (PROGRESS-A 01:14) — K records only
+  the `.bin` disk endpoints and the dispatcher write-site audit;
+  CONFLICTS.md lists A-vs-F for both spawn functions (no K line added
+  for them this session; F's corrected names stand unopposed by K).
+  REJECTED.txt re-checked: only the pre-fixed K line and one B line.
+
+### Corrections to earlier sessions
+- **Session-18 finding 4's string evidence was misread.** The literal at
+  `0x140b7a9a8` is interior to a pointer table (python-read:
+  `…40 06 22 40 01 00 00 00` then `"active_research"` at +8,
+  `"06_pyramid_2"`, `"05_wedge_2"`, `"08_wedge_4"`,
+  `"07_invpyramid_2"`…). These are component-definition name literals
+  in `.rdata`, not references from `0x1407857d0` (no lea to
+  `0x140b7a9a8` exists in either spawn slice). Session-18's
+  "references active_research/pyramid/wedge names" is withdrawn;
+  the functions' identities are established by F's sole-caller/cost
+  evidence below, corroborated independently here.
+
+### Concrete findings
+1. **`0x140784e30` (2452 B) and `0x1407857d0` (7529 B) are the host
+   spawn-apply + spawn-register pair (F's corrected names adopted;
+   A's `save_scene_*` backfill superseded).** K census re-verified:
+   `0x140784e30` has exactly one E8 site (`0x14086abe8` in
+   `0x14086a4c0`, the ce338 subtype-0xe drain); `0x1407857d0` exactly
+   one (`0x1407854e7` in `0x140784e30` BranchB). The `.bin` endpoints
+   inside them (K lane):
+   - `0x140784e30` BranchB (after blob decompress via `0x14021cf70`
+     at `0x1407853bc`): builds a data buffer via `0x1404c39b0`
+     (`0x140785429`, rcx=`[rsp+0x58]`, rdx=`game+0x64d0`,
+     r8=`game+0xbb670`, r9=`&rsp+0x40`), then
+     `0x1401f0f90(rcx=[rsp+0x60]+8, rdx=rsi, r8=&rsp+0x40)` at
+     `0x14078543f` where rsi = name from `0x1404c9060`
+     (`0x1407853fa`, edx=`[rsi+0xc4]`) — i.e. the spawned vehicle's
+     serialized data is sidecarred to `<name>.bin` in the user folder
+     and the original deleted (session-17 writer semantics). Return
+     ignored (next instr is cleanup free at `0x14078544f`).
+   - `0x1407857d0` (per-component register loop): same shape —
+     `0x1404c39b0` at `0x140785f43` builds `&rbp-0x60`, then
+     `0x1401f0f90` at `0x140785f5a` (rcx=`[rdi+8]` mgr, rdx=rsi name
+     from `0x1404c8b50` at `0x140785f1f` with edx=`[r13+4]`,
+     r8=`&rbp-0x60`); return ignored. Followed by
+     `0x1404c8eb0`/`0x1404c3c50` re-lookup/register
+     (`0x140785f9f`/`0x140785fb5`).
+   - **Read-back: yes.** Reader `0x1401f16f0` census is exactly 5
+     sites: dispatcher `0x140554703`, `0x1405d9450`@`0x1405d9c31`,
+     `0x1405dbe70`@`0x1405dc620`, `0x140783f30`@`0x14078487c`,
+     `0x140787fb0`@`0x1407886f7`. The `0x140783f30` site (pdata
+     3840 B, immediately preceding the spawn apply) uses the same
+     name builder `0x1404c9060` (`0x140784866`, edx=`[r14+0xc4]`)
+     and mgr+8 (`0x140784870`), then XML-parses the result
+     (`0x140190570`/`0x140190790` at `0x14078494a`/`0x14078496d`) —
+     the load twin of the spawn write. Writer census is exactly 5
+     sites: dispatcher ×2, save-thread `0x1405f4c50`@`0x1405f53f6`,
+     `0x140784e30`@`0x14078543f`, `0x1407857d0`@`0x140785f5a`.
+     So the spawn sidecars are a persistent cache read back on
+     vehicle load, not a transient handoff.
+2. **Dispatcher `0x140554680` (9010 B) write sites audited
+   (session-18 step 2 closed).** Head read: type==4 →
+   `0x1401f16f0(rcx=arg2+8)` at `0x140554703`; type!=4 → path copy +
+   replace-helper `0x14017bcd0` + `0x140182dd0` resolve + copy-out
+   read `0x140183bc0` at `0x140554751` (`sete` on al==0). On success
+   it builds the resolved full path (type 4: user base `0x1401f43e0`
+   + concat at `0x1405547c9–0x140554902`; else VFS resolve at
+   `0x1405547a3`), lists the sibling `bin` directory via
+   `0x1401f0680` at `0x14055498d` (literal `"bin"` at
+   `0x140b8596c`), walks entries calling `0x140317230`
+   (`0x140554a6d`), then:
+   - Site 1 `0x140554c96`: `0x1401f0f90(rcx=r12, rdx=&rbp+0x170,
+     r8=&rbp+0xb8)` — data is the buffer loaded at function head;
+     name built by `0x1404c9060` (`0x140554c7f`) from
+     `[obj+0xc4]` of the object returned by `0x140556d90`
+     (`0x140554c63`). This is the whole-vehicle sidecar.
+   - Site 2 `0x140555354`: `0x1401f0f90(rcx=r12, rdx=rax-from-
+     0x1404c8b50, r8=&rbp-0x70)` inside the per-component loop
+     (`inc edi` at `0x1405553e9`); data is the component XML
+     serialized by `0x14093c3b0` (`0x1405552e7`) or the substring
+     copy (`0x140555337`); name from `0x1404c8b50`
+     (`0x140555344`, edx=`[rbx+4]`).
+   - **Safety verdict (session-18 step 2): NOT safe as written.**
+     Both sites ignore the writer's return (no test after either
+     call; site 1 falls into `movq $0,[rbp+0x148]`, site 2 into
+     buffer-free cleanup), and the writer itself deletes the
+     original unconditionally (session 17). A failed/short sidecar
+     write therefore still removes the source. Also note the
+     delete path inside the writer is always user-folder based
+     (`0x1401f43e0` + base_name, session 17) regardless of the
+     dispatcher's type branch — for type!=4 (VFS) loads the file
+     deleted is the user-folder path of that name, while the
+     `.bin` is written to the same user-folder namespace. Which
+     asset types get sidecarred is thus: every successful dual-path
+     load (whole vehicle at site 1) plus every component spawn
+     (site 2), with no per-type gate beyond the initial read
+     success (`test al; je` skip at `0x14055475e`).
+3. **`0x1405d0b00` pipeline settled: spawn/entity dispatch wrapper,
+   file endpoint is solely the dispatcher call.** Full-body slice
+   (`s20_5d0b00_full.txt`, 4756 B): head copies descriptor fields
+   from arg2 (rsi) into arg1 (rcx) — string at +0xd0/len+0xd8 →
+   rcx+0x58 (`0x1405d0c11–0x1405d0c3f`), byte +0xe1 → rcx+0x1a8,
+   sixteen floats +0x04…+0x40 float→double converted into a stack
+   struct at `[rbp+0x90]` (`0x1405d0c5d–0x1405d0d6c`). Exactly one
+   `0x140554680` call (`0x1405d1721`): name string built from
+   `[rsi+0x130/+0x138]` (`0x1405d16a7–0x1405d16d1`), stack args are
+   the saved `[rbp+0x230…]` holder set, result stored to
+   `[rsp+0x78]`, then `[rax+0xc4]` → `[rdi+0x160]` guarded by
+   `[r15+0x10]!=0` (`0x1405d172b–0x1405d1742`), followed by ring
+   walks registering the loaded object. Its 4 E8 callers:
+   `0x1405e8ad0`@`0x1405e94b6`, `0x1405e9820`@`0x1405ea469`,
+   `0x140731380`@`0x140731be7`, `0x140732140`@`0x140732cbe`
+   (census). Call-target list of the whole function contains no
+   other file helper — all disk I/O goes through the dispatcher.
+   This matches A's case-0xc spawn-dispatch reading (PROGRESS-A
+   01:14); K adds only that the descriptor's name string at
+   +0x130 is the file the dispatcher loads, so the descriptor is
+   externally-authored (level/save) data reaching the dual-path
+   reader. No K symbol line for `0x1405d0b00` (A-lane function).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Gate the sidecar original-delete inside the writer**
+   (sharpens sessions 17–18): in `0x1401f0f90`, skip the
+   `DeleteFileW` at `0x1401f124f` when the `0x1401f1320` write
+   result (`r13b`) is 0. This session proves both dispatcher sites
+   (`0x140554c96`/`0x140555354`) and both spawn sites
+   (`0x14078543f`/`0x140785f5a`) ignore the return, so the gate
+   must live in the writer itself. Why: today a disk-full/AV-lock
+   during vehicle/component sidecar writes deletes the only
+   original while leaving a truncated `.bin` that the reader's
+   MD5 check then rejects — falling back to a file that no longer
+   exists. Risk: low (successful writes byte-identical).
+2. Sessions 2–18 fixes stand unchanged.
+
+### Exact next step for the following session
+1. **Remaining reader pipelines:** name `0x1405d9450` /
+   `0x1405dbe70` (reader sites `0x1405d9c31`/`0x1405dc620`) and
+   `0x140787fb0` (site `0x1407886f7`) — spawn/script cluster;
+   coordinate A/G before naming. K endpoint only: confirm each
+   consumes the inflated buffer as vehicle XML (rapidxml parse
+   sites already visible in `0x140783f30`).
+2. **`0x140783f30` load-twin confirmation:** walk its tail to
+   confirm it registers the loaded vehicle the same way
+   `0x1407857d0` does (shared `0x1404c9060` name + `0x1404c8eb0`
+   lookup), closing the spawn-write/load-read loop.
+3. Slot42 family + `0x1401b19f0` one-step contexts: carried over,
+   low priority.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entry for `0x140554680`
+  (`load_file_dual_path_and_sidecar_vehicle_data`). Deliberately
+  no lines for `0x140784e30`/`0x1407857d0`/`0x1405d0b00`
+  (F/A-lane functions in CONFLICTS; K endpoints recorded in
+  PROGRESS only).
+- `types/TYPES-K.h`: session-19 block — dispatcher signature +
+  dual-path/sidecar structure, spawn BranchB sidecar args,
+  `0x1405d0b00` descriptor field notes (+0xd0 string, +0x130 name,
+  +0xc4 id propagation).
+- Scratch: `scratch/s20_*.txt` (full slices of `0x140784e30`,
+  `0x1407857d0`, `0x140554680`, `0x1405d0b00`, head of
+  `0x140783f30`).
+
+## 2026-12-09 14:39 UTC — session 20 (remaining .bin readers named: 5d9450/5dbe70 twin vehicle-load builders, 787fb0 workbench spawn, 783f30 load-twin closed)
+
+### What I looked at this session
+- Executed all three session-19 next steps (1: name the remaining
+  `0x1401f16f0` reader pipelines `0x1405d9450`/`0x1405dbe70`/
+  `0x140787fb0`; 2: walk `0x140783f30` tail to confirm the load twin;
+  3: slot42/`0x1401b19f0` carried over unchanged, low priority).
+- Methods: fresh full-body objdump slices
+  (`scratch/s21_5d9450_full.txt` 10772 B, `s21_5dbe70_full.txt`
+  7056 B, `s21_787fb0_full.txt` 3536 B, `s21_783f30_full.txt`
+  3837 B, `s21_5d8960_head.txt`, applier windows at
+  `0x140857778`/`0x1408578b6`, helper heads `0x140911b90`/
+  `0x140911a10`) plus python PE/.pdata censuses
+  (`scratch/s21_census.py`: `bytes.find` E8/E9 rel32 scan with
+  pdata attribution; RTTI COL/TD/literal reads). Binary sha256
+  unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap checked first: no K symbol existed for any
+  of the four functions; I records `0x1405d9450`/`0x1405dbe70` only
+  as `0x140549660` callers (PROGRESS-I session 39), J only as a
+  bbox-sentinel negative (PROGRESS-J), F names the workbench
+  applier callees at wire level but not these two spawn helpers,
+  and A/F own `0x140855e20`/`0x14086a4c0` (endpoints only here).
+  CONFLICTS.md: no K line for any of the four; the only K conflict
+  remains `0x1401f16f0` (I `fs_read_bin_file` vs K
+  `read_bin_sidecar_or_original` — K name stands, evidence in
+  session 17). REJECTED.txt: only the pre-fixed `0x140852a58` K
+  label and one B line; no new K rejections.
+
+### Corrections to earlier sessions
+- **Session-19's "reader census (5)" list was incomplete in one
+  respect:** `0x1405d9450` and `0x1405dbe70` are not independent
+  pipelines — they are the two successive per-vehicle builders of
+  a single caller, `0x1405d8960`, which first writes the pending
+  vehicle's typed XML and only then calls them (finding 1). The
+  session-19 TYPES-K note listing them as separate reader sites
+  is superseded by finding 1's single-pipeline description;
+  addresses are unchanged.
+- **Session-19 finding 1's spawn-pair framing refined:** the two
+  `0x140783f30`/`0x140787fb0` readers are both applier callees in
+  `0x140855e20` (subtypes `0x15`/`0x1c` by jump-table read this
+  session), not generic spawn-route helpers (finding 2). F's
+  wire identity for the workbench event vtable (`0x140b8fd68`,
+  `c_network_message_server_to_client_use_workbench`, serialize
+  `0x14023c390`, subtype 13) is corroborated here (COL
+  `0x140bc2540`, TD `0x140cd75b0`, python-read).
+
+### Concrete findings
+1. **Remaining readers `0x1405d9450`/`0x1405dbe70` are twin
+   per-vehicle builders of the single caller `0x1405d8960`
+   (sole E8 site `0x14086b28b` in `0x14086a4c0`).** Census
+   (this session): `0x1405d9450` has exactly 1 E8 site
+   (`0x1405d8ef7`); `0x1405dbe70` exactly 2, both in
+   `0x1405d8960` (`0x1405d8f48`, `0x1405d924e`).
+   - Caller head (`s21_5d8960_head.txt`): copies ~20 stack args
+     into a locals block, loops the vehicle ring at
+     `[ctx+0x320]` (count `+0x330`, type-slot filter
+     `[entry+0x10]!=5` skip at `0x1405d8ac0`), and for each
+     vehicle with `[entry+0xe0]!=0` and flags byte+1==0 /
+     byte+0xd4==0 writes a typed XML file under the user folder
+     via `0x1404c3b00` → `0x1401f1320` (text `"w"`, flag=0) at
+     `0x1405d8c4a`, or via `0x1401f37a0` at `0x1405d8cb5` in the
+     other flag branch. Return of the `0x1401f1320` write is
+     unchecked (no test after `0x1405d8c4a`).
+   - Builder `0x1405d9450` (10772 B): spatial pre-filter
+     (ring walk at `r8`+0x20/+0x28/+0x2c, distance compare
+     `comiss` at `0x1405d9be1`, flag byte+0xd5 gate), then the
+     `.bin` read: name via `0x1404c8b50` (edx=`[r12+4]`,
+     `0x1405d9c15`) → temp, `0x1401f16f0(mgr=[rbp+0xe8]+8,
+     &name, &out)` at `0x1405d9c31`, `test bl,bl; je 0x1405da596`
+     on failure. On success it re-compresses the inflated bytes
+     via `0x14021ce40` at `0x1405d9cb3`, then — gated on
+     singleton byte `[0x140296940()+0x108]!=0` (`0x1405d9cc4`) —
+     lists the sibling `"bin"` dir (`"bin"` literal
+     `0x140b8596c`, python-verified) via `0x1401f0680` at
+     `0x1405d9df8`, reads each entry with `0x1401f1900`
+     flag=1 (full path, text `"r"`) at `0x1405d9ec9`, MD5-hashes
+     via `0x140188f40` at `0x1405d9f71` + `0x140317310` at
+     `0x1405d9f82`, serialises the list via `0x140911a10` at
+     `0x1405da06e`, deflates via `0x14017d880` at `0x1405da0fa`,
+     builds a load task via `0x1405499b0` at `0x1405da326`
+     (+ `0x14058c2e0` at `0x1405da340`), and enqueues it via
+     `0x140549660` at `0x1405da3d5` (A/F's
+     `network_outgoing_enqueue_vehicle_load_task`). The
+     `0x140549660` result is ignored; the entry state is set to
+     2 and byte+0xd4 cleared after the call
+     (`0x1405da3da`/`0x1405da3e2`).
+   - Builder `0x1405dbe70` (7056 B) is the second builder in
+     the same caller: identical read shape (name
+     `0x1404c8b50` edx=`[r13+4]` at `0x1405dc60a`,
+     `0x1401f16f0(rcx=lea [r12+8])` at `0x1405dc620`,
+     `test bl,bl; je 0x1405dceb1`), recompress
+     `0x14021ce40` at `0x1405dc6a6`, same singleton+0x108 gate,
+     same `"bin"` listing (`0x1401f0680` at `0x1405dc7ec`),
+     `0x1401f1900` flag=1 at `0x1405dc8ce`, MD5
+     `0x140188f40`/`0x140317310` at `0x1405dc96e`/`0x1405dc97f`,
+     `0x140911a10` at `0x1405dca80`, deflate `0x14017d880` at
+     `0x1405dcb0d`, task `0x1405499b0` at `0x1405dcd30`,
+     enqueue `0x140549660` at `0x1405dcde6`. Pre-read spatial
+     filter differs: `0x140185020` bbox-resolve at
+     `0x1405dc56d` with six `comisd ja 0x1405dcec8` rejects
+     (`0x1405dc580–0x1405dc5e3`).
+   - The caller runs `0x1405d9450` **only when the typed-XML
+     block produced no output**: after the call it compares the
+     three out-ring counts (`[rsp+0x60]`, `[rsp+0x78]`,
+     `[rbp-0x70]`) against 0 and jumps to `0x1405d9255` if all
+     zero (`0x1405d8efc–0x1405d8f0b`); `0x1405dbe70` runs only
+     otherwise (`0x1405d8f48`, with a second site at
+     `0x1405d924e` in the tail loop). So the two builders are
+     primary/alternate load paths for the same vehicle, not
+     separate vehicle classes. Neither builder XML-parses the
+     inflated buffer — the bytes go to the load-task enqueue.
+2. **Reader `0x140787fb0` (3536 B) is the workbench spawn
+   applier; sole caller is `0x140855e20` subtype `0x1c`.**
+   Census: exactly 1 E8 site (`0x1408578e9`); jump table at
+   `0x14085e75c`: entry 27 → subtype `0x1c` (python table
+   read). Call args at `0x1408578e9`: rcx=`[0x140ce190]+0x38`
+   (session ctx), rdx=r14 (envelope), r8=rdi (peer/event),
+   r9d=movzwl `[r13+0x10]` (peer id), stack
+   `[rsp+0x20]`=session+0xce600, `[rsp+0x28]`=peer id u16,
+   `[rsp+0x30]`=rsi.
+   - Head: grid lookup over the ring at arg3+0x1c0 (id match
+     `[entry+0x80]==u16 [rbp+0xe8]` at `0x1407880d3`), then
+     per-element loop calling `0x140769590` at `0x14078869d`
+     and `0x140783900` at `0x140788683`.
+   - `.bin` read: whole-vehicle name via `0x1404c9060`
+     (edx=`[r14+0xc4]`, `0x1407886de`) → temp,
+     `0x1401f16f0(mgr=[rbp+0xc8]+8)` at `0x1407886f7`
+     (operands `mov 0xc8(%rbp),%rcx; add $8,%rcx` at
+     `0x1407886e4–eb`), `test bl,bl; je 0x140788d3d` on
+     failure (cleanup, no register).
+   - On success: copies inflated bytes to a fresh aligned
+     buffer (`0x1409b6adc` at `0x14078873f`), builds a 0x408
+     object via `0x1404be240` (rcx=alloc, rdx=`lea [r14+0x40]`
+     at `0x140788790`), document alloc 0x4a0 + `0x140190570`
+     at `0x1407887dc`, parse via `0x140190790` at
+     `0x140788802` (mode-0 branch; mode-1 branch is the
+     `dec ebx`/substring-copy idiom at `0x14078880e–0x14078885c`,
+     same shape as `0x140783f30` below), then
+     `0x140911b90` find-or-create `"vehicle"` (literal
+     `0x140b858f8` verified `"vehicle"`) at `0x140788885`
+     (r9=`0x140b858f8`, rdx=`lea 0x0(%rbp)` ctx struct,
+     stack `[rsp+0x20]`=r15 object). Second
+     `0x140911b90` on the serialised output at
+     `0x140788970`, then `0x1401f6ed0` at `0x14078897e`,
+     compress `0x14021ce40` at `0x140788993`.
+   - Registration tail: scans the ring at
+     `[rsi+0xf8]` (cap `+0x100`, count `+0x108`) for
+     `[entry+0x26c]==2` + id `[entry+0x248]==[rcx+0x118]` +
+     memcmp `[entry+0x240]` vs `[rcx+0x110]`
+     (`0x1407889d4–0x140788a08`), computes a spawn transform
+     (double math `0x140788a10–0x140788aa9`), then per matching
+     entry pushes a 0x48 record (vtable `0x140b8fd68` verified
+     as `c_network_message_server_to_client_use_workbench`,
+     dword+8=`0xd`, u16+0x10=key, doubles at +0x18/+0x20/+0x28,
+     int+0x30) into the ring at `[entry+0xf0]`
+     (`0x140788b47–0x140788c01`) and calls
+     `0x14022d780` at `0x140788c2c`. K endpoint: the inflated
+     bytes are consumed as vehicle XML (rapidxml
+     `0x140190570`/`0x140190790`) — confirmed.
+3. **`0x140783f30` load-twin confirmed (session-19 step 2
+   closed): tail registers the loaded vehicle the same way
+   `0x1407857d0` does.** Full-body slice `s21_783f30_full.txt`
+   (3837 B; sole E8 site `0x1408577ab` in `0x140855e20`,
+   subtype `0x15` by jump-table entry 20 → `0x140857778` block).
+   - Head: tile/grid resolve (ring walk at r8+0x1c0, id
+     `[entry+0x80]==bx` at `0x140783fcb`), transform math
+     (consts `0x140bb4260`/`0x140bb4580`/`0x140bb4938`, rounding
+     via `0x1409d9728` at `0x14078400f`/`0x140784042`).
+   - Per-element loop (`0x1407846e0`): `0x140769590` at
+     `0x14078483e`, `0x140783900(r15, r13, [rsi+0xe8]->+0x8)`
+     at `0x14078481e` — the same register-call pair as
+     `0x140787fb0` (`0x140788683`/`0x14078869d`).
+   - `.bin` read: whole-vehicle regenerate —
+     `0x1404c9060` (edx=`[r14+0xc4]`) at `0x140784866` →
+     `0x1401f16f0(mgr=[rbp-0x50]+8)` at `0x14078487c`,
+     `test bl,bl; je 0x140784cad` on failure (the tail
+     `0x140784cad` path: recompress + register-or-skip).
+   - Parse: aligned copy (`0x1409b6adc` at `0x1407848b5`),
+     0x408 object via `0x1404be240` (rdx=`lea [r14+0x40]`) at
+     `0x140784910`, doc 0x4a0 + `0x140190570` at
+     `0x14078494a`, parse `0x140190790` at `0x14078496d`
+     (mode-0; mode-1 substring idiom `dec ebx` at
+     `0x140784979`), `0x140911b90` `"vehicle"` at
+     `0x1407849e8`, serialize buffer (0xf00000 halving alloc
+     loop at `0x140784a09–0x140784a78`, 0x18 wrapper at
+     `0x140784a7d`), second `0x140911b90` at `0x140784ae3`,
+     `0x1401f6ed0` at `0x140784af1`.
+   - Registration tail (the twin check): gated branch
+     `cmp $1,%ebx; ja 0x140784cad` at `0x140784ba8` +
+     `[r14+8]` validity via `0x1404c8710` at `0x140784bc3`
+     (`test al; jne` skip), per-ring-element
+     `0x1404aa960` at `0x140784bf5`, then spawn registration:
+     `0x140522b40` at `0x140784c23`
+     (rcx=`[r15]+0x62c0`, r8=`[r15]+0xbb670`, rdx=`[r14+8]`,
+     r9d=`[rax+0x178]`), `0x1404c8120` at `0x140784c41`
+     (rcx=`[r14+8]`, rdx=`[r15]+0x64d0`, r8=`[r15]+0xbb670`,
+     r9=`lea -0x40(%rbp)`), `0x140783900` at `0x140784c56`,
+     `0x1405d48b0` at `0x140784c70`
+     (rcx=`[r15]+0x188`). Then the vehicle-index tail
+     (ring at `[r9+0x30]`, id match `[rdx+4]==r11d` sets
+     byte+0=1 at `0x140784ca8`), a final `0x14021ce40`
+     compress at `0x140784cc2`, and the per-entry notify loop
+     (`0x14023dae0` at `0x140784d59` for entries with
+     `[entry+0x80]==key`, `0x14022d250` queue at
+     `0x140784d2b` when byte+0xa0==0). Registration shape
+     matches `0x1407857d0`'s register tail (`0x1404c8eb0`
+     relookup + `0x1404c3c50` at `0x140785f9f`/`0x140785fb5`,
+     session 19) in the shared helpers
+     (`0x140783900`, `0x140769590`, `0x140522b40`,
+     `0x1405d48b0` all appear in both functions) — the spawn
+     write (`0x1401f0f90`) / load read (`0x1401f16f0`) loop is
+     closed on both ends.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Check the typed-XML write in caller `0x1405d8960`**
+   (`0x1401f1320` at `0x1405d8c4a`, return unchecked): the
+   null-output fallback to builder `0x1405d9450` at
+   `0x1405d8efc–0x1405d8f0b` only fires when the three out-ring
+   counts are all zero, so a failed/short write with a stale
+   count silently skips the alternate load path. Proposed:
+   test the `0x1401f1320` return and treat 0 as "no output"
+   (fall through to `0x1405d9450`) and log the path. Risk:
+   low — successful writes are byte-identical. Complements
+   session-12 fix 1 (`fwrite` checks in the writers
+   themselves); this is the caller-side half for this site.
+2. **Log `0x1401f16f0` read failures at the two spawn readers**
+   (`test bl,bl; je` at `0x1407848a0` → `0x140784cad` and
+   `0x14078871c–71e` → `0x140788d3d`): both silently recompress/
+   register whatever was already in the locals. Proposed:
+   log the whole-vehicle name (`0x1404c9060` result) on the
+   failure branch at both sites so a missing/corrupt sidecar
+   is diagnosable, pairing with session-9 fix 2 (log mesh
+   failures) and session-5 fix 2 (log dropped sender files).
+   Risk: none (log-only).
+3. Sessions 2–19 fixes stand unchanged.
+
+### Exact next step for the following session
+1. **Applier subtype identities for the two readers:**
+   confirm the wire names for subtypes `0x15`/`0x1c` in
+   `0x140855e20` against A/F's factory map (K verified only the
+   jump-table entries 20/27 → blocks `0x140857778`/
+   `0x1408578b6` and the `0x140b8fd68` workbench vtable).
+   Coordinate A/F before naming the two `0x140783f30`/
+   `0x140787fb0` symbols beyond the K-side
+   `read_bin_sidecar_and_parse_vehicle_xml` shape.
+2. **`0x1405d8960` tail loop:** the second `0x1405dbe70` site
+   at `0x1405d924e` and the `0x1405dda10` call at
+   `0x1405d91f9` — confirm the fallback ordering when both
+   builders produce output (duplicate task enqueue risk via
+   `0x140549660` dedup state at `+0x10`). K endpoint only;
+   A/F own the enqueue semantics.
+3. Slot42 family (`0x1401c37b0` slots +0x150/0x158/+0x160/
+   +0x178) + `0x1401b19f0` one-step contexts: carried over,
+   low priority.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1405d9450`
+  (`build_vehicle_load_task_from_bin_sidecar_primary`),
+  `0x1405dbe70`
+  (`build_vehicle_load_task_from_bin_sidecar_alternate`),
+  `0x1405d8960` (`write_pending_vehicle_xml_and_build_load_tasks`),
+  `0x140787fb0` (`apply_workbench_spawn_request_reading_bin_sidecar`),
+  `0x140783f30` (`apply_spawn_request_reading_bin_sidecar`).
+  Descriptors-name shapes only for the two applier callees
+  (step 1 caveat recorded in PROGRESS).
+- `types/TYPES-K.h`: session-20 block — the five-function
+  `.bin` reader pipeline (caller → twin builders → enqueue;
+  applier subtypes `0x15`/`0x1c` → spawn readers → register),
+  shared register-helper set, singleton+0x108 gate note.
+- Scratch: `scratch/s21_*.txt`, `scratch/s21_census.py`.
+
+## 2026-12-09 14:41 UTC — session 21 (applier wire subtypes 0x15/0x1c pinned, duplicate-enqueue guard proven, menu slot+0x10 dispatch negative, blend trigger proven reachable)
+
+### What I looked at this session
+- Executed all three session-20 next steps (1: applier subtype wire
+  names for `0x140783f30`/`0x140787fb0`; 2: `0x1405d8960` tail-loop
+  fallback ordering / duplicate-enqueue risk; 3: slot42 + `0x1401b19f0`
+  carried over unchanged) plus session-15 step 1 (menu slot+0x10
+  callers) and step 2 (blend trigger frequency).
+- Methods: python PE/jump-table/registry reads
+  (`scratch/s22_*.txt`, `s22_5d8960_tail.txt`, `s22_857778_8578b6.txt`,
+  `s22_824490_blend.txt`, `s22_840b50_blend.txt`, `s22_tick.txt`,
+  `s22_549660.txt`) + CSV read of `worker-F/registry_names.csv` +
+  objdump slices of the applier blocks, the `0x1405d8960` tail,
+  `0x140549660` head, `0x1405dda10` head, all 12 inner forwarder
+  stubs (`0x140b18980` vtable), and both blend caller windows.
+  Cross-checked the shipped asset
+  `game/rom/graphics/placeholder_file.txtr` header field by field.
+  Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: F owns the seg1 wire map and the
+  `0x140855e20` gate analysis (wire identities adopted below, not
+  re-derived beyond the two case blocks); A/F own the enqueue
+  semantics of `0x140549660` (K endpoint only); C owns the menu
+  vtable/tick mapping (slot+0x10 negative recorded as K endpoint).
+
+### Corrections to earlier sessions
+- **Session-20's wire-name caution is now resolved, and its two
+  K-side function names had the wire identities swapped.**
+  Applier subtype `0x15` → block `0x140857778` → `0x140783f30`;
+  subtype `0x1c` → block `0x1408578b6` → `0x140787fb0`
+  (finding 1). So `0x140783f30` is the `use_workbench` applier
+  callee and `0x140787fb0` is the `edit_vehicle` applier callee —
+  the reverse of session-20's `apply_workbench_spawn...`
+  (787fb0) / `apply_spawn...` (783f30) labels. Bodies, `.bin`
+  endpoints and register tails from session 20 are unaffected;
+  corrected SYMBOLS-K lines appended this session (last-wins).
+- **Session-15 finding 2 ("blend trigger not proven") is now
+  proven reachable** (finding 4): the placeholder-desc branch
+  gates are fully traced, and the `0x140840b50` blend site has
+  no 512 gate at all. Session-15 proposed fix 1 stands, now
+  with the trigger proven rather than candidate.
+
+### Concrete findings
+1. **Applier wire subtypes pinned (session-20 step 1 closed).**
+   Jump table `0x14085e75c` read by python this session: entry 20
+   → `0x140857778` (subtype `0x15`), entry 27 → `0x1408578b6`
+   (subtype `0x1c`). Both blocks have byte-identical preambles
+   (objdump `s22_857778_8578b6.txt`): `lea 0xce600(%r15),%rdx`,
+   `lea 0xce5d0(%r15),%r9`, `rcx=[r15+0xce190]+0x38`, stack args
+   `[rsp+0x20]`=session+0xce600, `[rsp+0x28]`=u16 peer id
+   (`movzwl [r13+0x10]`), `[rsp+0x30]`=rsi, `rdx=r14` (envelope),
+   `r8=rdi` (peer/event); calls `0x140783f30` at `0x1408577ab`
+   and `0x140787fb0` at `0x1408578e9` respectively, each ending
+   `jmp 0x14085d772` (common exit). Neighbours confirm the
+   neighbourhood: entry 21 (subtype `0x16`) → `0x1408577b5` →
+   `0x140788d90`; entry 26 (`0x1b`) → `0x140857891` →
+   `0x140787540` — distinct callees, consistent with registry
+   neighbours `use_wardrobe`/`get_vehicle_data`.
+   Registry (`worker-F/registry_names.csv`, F's seg1
+   ordinal==wire rule, independently spot-confirmed this
+   session): seg1 idx21 = `use_workbench` (seq 39,
+   `0x1402383b3`), idx28 = `edit_vehicle` (seq 46,
+   `0x14023852d`). Therefore subtype `0x15` = `use_workbench`
+   (c2s request) drives `0x140783f30`, and subtype `0x1c` =
+   `edit_vehicle` drives `0x140787fb0`. Caution carried from F:
+   seg0 seq names do NOT match wire subtypes for the tail
+   (seg0 `0xd`/`12`…), so the s2c notifications
+   (`use_workbench` seg0 `0x10`/wire `0xd`, vtable
+   `0x140b8fd68` pushed by `0x140787fb0`'s register tail) must
+   not be confused with these c2s request subtypes. K endpoint
+   only: both callees read the whole-vehicle `.bin` sidecar,
+   parse it as vehicle XML and register the spawn (session 20,
+   unchanged).
+2. **`0x1405d8960` tail: duplicate enqueue impossible; duplicate
+   construction still possible (session-20 step 2 closed).**
+   Full tail slice `s22_5d8960_tail.txt`
+   (`0x1405d8e80–0x1405d944f`):
+   - Primary `0x1405d9450` call at `0x1405d8ef7` with the three
+     out-rings (rsp+0x50, rsp+0x68, rbp−0x80) zeroed just before
+     (`0x1405d8e97–0x1405d8eb6`). After return, all-three-zero
+     (`cmp %edi` at `0x1405d8efc`/`0x1405d8f02`/`0x1405d8f08`)
+     → `je 0x1405d9255` (skip everything). Otherwise alternate
+     `0x1405dbe70` at `0x1405d8f48` — rings NOT re-zeroed, so it
+     appends after the primary's output.
+   - The three rings are then drained into r14 rings
+     (`0x1405d8f70` → r14+0x28, `0x1405d9050` → r14+0x40,
+     `0x1405d9130` → r14+0x58): each loop pops a pointer,
+     pushes it, decrements the source count slot to 0. Then
+     `0x1405dda10` ×3 (`0x1405d91f9`/`0x1405d9209`/`0x1405d9219`)
+     on the three r14 rings — head verified: div-index walk,
+     `comisd` AABB pair compares (+0x80/+0x98, +0x88/+0xa0,
+     +0x90/+0xa8), `[elem+0x60]>0` branch — a pairwise
+     bbox-overlap test. No file I/O.
+   - Second `0x1405dbe70` call at `0x1405d924e` (tail, after the
+     overlap trio): the three source rings' counts are all 0
+     by then (drained in the step above), so it receives fresh
+     empty rings. Enqueue dedup: `0x140549660` head verified
+     (`s22_549660.txt`): scans the ring at rcx+0x320
+     (items+0x320/cap+0x328/head+0x32c/count+0x330) for
+     `[entry+4]==target id`; if found and `[entry+0x10]!=1`
+     (`cmpl $1,0x10(%rbx)` at `0x1405496d0`) → return without
+     enqueueing (`jne 0x140549984`); if `==1` → set to 2
+     (`movl $2,0x10(%rbx)` at `0x1405496da`) and proceed. The
+     `+0x10` 1→2 latch is the once-only guard. Builders also
+     set their own entry `[entry+0xc]=2` after enqueue
+     (`0x1405da3e2` in `0x1405d9450`, `0x1405dcdeb` in
+     `0x1405dbe70`), but the latch in `0x140549660` is the
+     authoritative guard: primary and alternate share the same
+     per-vehicle entry, so whichever enqueues first flips the
+     latch and the other's enqueue call no-ops. Residual waste
+     (bounded, not a correctness bug): task *construction*
+     (`0x1405499b0` + `0x14058c2e0`) runs before the enqueue
+     call in both builders with no pre-check of the latch, so
+     a duplicate path builds (and discards) a task object.
+3. **Menu slot+0x10 (`0x14083a7b0`) has no identified dispatch
+   (session-15 step 1 negative).** Menu vtable `0x140b4da60`
+   dumped this session: slot+0x10 = `0x14083a7b0`, slot+0x18 =
+   `0x14083e2a0`, slot+0x20/+0x30 = `0x14083e3c0`, slot+0x28 =
+   `0x14083e420`, slot+0xb0 = `0x140840b50` (24 slots; beyond
+   +0xb0 is the `"meshes/survivor_female_western.anim"` string,
+   not code). Inner vtable `0x140b18980` dumped; all 12
+   forwarder stubs objdump-verified this session: inner slot N
+   forwards to state slot N+0x40 for N=1..12 (inner+0x08→state
+   +0x48 via `0x14089cb10`, inner+0x10 `0x14089cad0`→state
+   +0x50 `jmp *0x50(%rax)` at `0x14089caf2`, …, inner+0x60
+   `0x14089c730`→state +0xa0). Inner slot0 (`0x14089cbc0`)
+   is the transition body, not a plain forwarder. There is
+   **no inner slot mapping to state slot+0x10** (it would
+   require inner slot −0x30). The tick body's five
+   `call *0x10(%rax)` sites (`0x1408e0a21`/`0x1408e0a9c`/
+   `0x1408e0c76`/`0x1408e0d7c`/`0x1408e0e84`, FF5010 grep of
+   `s22_tick.txt`) all dispatch on `rcx=r14` (the outer
+   `c_application`, slot+0x10 = `0x1401be690` gamepad poll per
+   C) — verified at sel4 head (`0x1408e0a12–21`) and sel2 head
+   (`0x1408e0c67–76`): `mov (%r14),%rax; mov %r14,%rcx;
+   call *0x10(%rax)`. The queue drainer `0x1409495c0`
+   dispatches to inner slots (Q3→inner+0x10→state+0x50 =
+   `0x140840850` UI-root forwarder, not menu slot+0x10).
+   Conclusion (bounded): menu virtual_16 is reachable by none
+   of the identified dispatch forms (E8 census = 0, no inner
+   forwarder, tick slot+0x10 calls are on the outer object).
+   K consequence for the session-14/15 caveat: slot10 cannot
+   queue deferred mesh events in the identified flows because
+   slot10 itself never runs; the owner-ring events that do
+   exist are queued by ctor/slot+0x18 paths and drained by
+   slot+0x18/slot+0x20 before the dtor on transition paths
+   (session 15). The inner-dtor/staging-replacement loss
+   window remains theoretical only. Caveat: a computed
+   function-pointer dispatch not matching these forms is not
+   excluded by these censuses.
+4. **Blend OOB trigger proven reachable (session-15 step 2
+   closed).** In `0x140824490` (`s22_824490_blend.txt`):
+   memcmp at `0x140825847` (`[r12+0xf8]` name vs temp) sets
+   `bl`: names equal → `bl=0` (`xor %bl,%bl` at `0x14082585e`);
+   else `bl=dil` (1). `test %bl,%bl; je 0x140825c13` at
+   `0x140825884–886`: equal-names branch jumps to
+   `0x140825c13`, where desc dims come from the object at
+   `[-0x78(%rbp)]` (+0x60/+0x64 at `0x140825c17/1b`). The
+   not-equal branch falls through to the sub-branch: read via
+   `0x1401f2e60` at `0x1408259bb`; only if it succeeds AND
+   `[rbp+0x90]==0x200` AND `[rbp+0xb0]==0x200`
+   (`0x1408259c4`/`0x1408259d0`) is `bl=1`
+   (`mov $1,%bl` at `0x1408259dc`); else `bl=0`
+   (`0x1408259e4`). `test %bl,%bl; je 0x140825a9f` at
+   `0x140825a10`: `bl!=0` → 512² fmt2 desc
+   (`0x1401b2530`/`0x1401ad4a0` at `0x140825a6f`/`0x140825a98`);
+   `bl==0` → placeholder branch (`0x140825a9f`): texture from
+   `"graphics/placeholder_file.txtr"` (`0x140b19be8` lea at
+   `0x140825ac9`), slot1 `call *0x8(%rax)` at `0x140825b0e`,
+   desc dims from tex+0x60/+0x64 (`0x140825b11/15`). Shipped
+   file verified this session: 21,925 B, TXTR v3, fmt3, sel 0,
+   packed u16 w=128 @13, h=128 @15, levels=8 @17 (serializer
+   `0x140193490` reads packed u32/u8/u16/u16 — contrast
+   session-15's aligned reading, corrected here: the file
+   bytes at +14/+16 are the high halves, w/h are at +13/+15).
+   The 128² desc then goes through const-fill + GL upload and
+   into blend `0x1406038a0` at `0x140825d09`. So the OOB fires
+   whenever the not-equal-names flag is set AND (the `0x1401f2e60`
+   read fails OR its dims ≠512²) — i.e. whenever no valid 512²
+   screenshot exists for that workshop item. The `0x140840b50`
+   site (`s22_840b50_blend.txt`) has no gate at all: desc at
+   `rbp+0x398` gets fmt3 imm (`0x140845927`) and w/h from a
+   texture node after `call *%r8` slot1 (`0x140845918`,
+   dims `0x14084591b/921`), then blend at `0x140845a0b`. The
+   blend's own local desc is always 512² (`mov $0x200,%r9d` at
+   `0x140603c93`, verified this session); the destination
+   (caller desc) is the OOB side — get reads OOB, set writes
+   OOB. Only the `0x1407fdf70` caller gates (session 15).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Clamp the `0x1406038a0` blend loop to the caller desc size**
+   (session-15 fix 1, now with trigger proven): iterate
+   `min(512,desc_w)` × `min(512,desc_h)` or skip the blend when
+   the caller desc is not 512². This session adds: the
+   `0x140840b50` caller (`0x140845a0b`) has no upstream gate, so
+   the fix must live in the blend itself (or in get/set bounds
+   checks), not at callers. Why: the placeholder branch is the
+   common missing-screenshot path, so this fires on ordinary
+   workshop browsing, not an edge case. Risk: low (512² callers
+   byte-identical).
+2. **Skip task construction when the enqueue latch is already
+   flipped** (minor perf nit from finding 2): test
+   `[entry+0x10]!=1` in builders `0x1405d9450`/`0x1405dbe70`
+   before `0x1405499b0`, mirroring `0x140549660`'s guard.
+   Saves a task alloc+init per duplicate-path vehicle. Risk:
+   none (enqueue already no-ops).
+3. Sessions 2–20 fixes stand unchanged (session-15 fix 1 is
+   restated as fix 1 above; session-20 fix 2's log-read-failures
+   at the spawn readers stands).
+
+### Exact next step for the following session
+1. **Slot42 family** (`0x1401c37b0` slots +0x150/+0x158/+0x160/
+   +0x178): shapes closed unless a result consumer is named
+   upstream — low priority, optional.
+2. **`0x1401b19f0` one-step caller contexts:** the only
+   unbudgeted-drain exception remaining (coordinate C/H).
+3. **Branch-2 blend desc provenance** (`0x140825c13` object at
+   `[-0x78(%rbp)]`): which texture/object feeds it, and are
+   its dims always 512? Only if cheap; the fix in (1) covers
+   it regardless.
+4. **`0x1401f2e60`** (read at `0x1408259bb`): small helper —
+   identify mode/return convention if blend-gate work proceeds.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: correction lines for `0x140783f30`
+  (→ `apply_c2s_use_workbench_request_reading_bin_sidecar`,
+  wire subtype 0x15) and `0x140787fb0`
+  (→ `apply_c2s_edit_vehicle_request_reading_bin_sidecar`,
+  wire subtype 0x1c); new entry for `0x1405dda10`
+  (pairwise bbox-overlap test over pointer rings, endpoint).
+- `types/TYPES-K.h`: session-21 block — applier wire map
+  (0x15/0x1c → callees, seg1 rule + seg0 caution), enqueue
+  latch state machine (`+0x10`: 1→2 in `0x140549660`),
+  menu slot+0x10 dispatch negative + inner forwarder map,
+  blend trigger gates.
+- Scratch: `scratch/s22_*.txt` (applier blocks, tail loop,
+  enqueue head, tick slice, blend windows, menu/inner vtables).
+
+## 2026-12-09 14:43 UTC — session 22 (1f2e60 flipping image loader, branch-2 blend texture = 512x512 shipped, slot+0xc0 gate = const-true stub, 1b19f0 contexts closed)
+
+### What I looked at this session
+- Executed session-21 next steps 3 (`0x1401f2e60` mode/return),
+  2 (`0x1401b19f0` one-step caller contexts) and 4 (transition
+  slot+0xc0 `0x1401413b0`), plus session-21 step 3/15-step-2
+  remainder (branch-2 blend desc provenance: object at
+  `[-0x78(%rbp)]` in `0x140824490`). Step 1 (slot42) carried over.
+- Methods: full-body objdump (`scratch/s23_1f2e60.txt`
+  `0x1401f2e60` to its ret, `s23_1710d0.txt` `0x1401710d0`,
+  `s23_824490_head.txt` head of `0x140824490`, `s23_6038a0.txt`),
+  python PE/literal reads, shipped-asset header reads
+  (`rom/graphics/ui/mission_thumbnail_d.txtr`,
+  `rom/graphics/placeholder_file.txtr`), E8 rel32 censuses.
+  Binary sha256 unchanged (`d854d698…c86e0`, rechecked). Overlap:
+  session 21 already proved the blend trigger reachable (its
+  finding 4); this session closes the helper behind the
+  `bl!=0` 512-source gate and the branch-2 desc's texture.
+  C/H own transition slot+0xc0 semantics — K records only the
+  gate endpoint (finding 3). REJECTED.txt: only the pre-fixed K
+  line; CONFLICTS.md K lines re-checked (VFS/file helpers,
+  `0x140554680`, spawn pair) — K names stand on evidence, no
+  SYMBOLS-K change made for conflicts this session.
+
+### Corrections to earlier sessions
+- **Branch-2 blend desc IS always 512x512 in the shipped build**
+  (session-15/21 "dims unproven" closed for branch 2; finding 2):
+  the texture feeding `0x140824490` branch 2 is the shipped
+  `mission_thumbnail_d.txtr` (fmt2, 512x512, 1 level), so that
+  branch cannot take the blend OOB. The session-21 fix-1
+  recommendation (clamp inside the blend) stands unchanged —
+  it is now needed only for the placeholder branch
+  (`0x140825a9f`, 128x128) and the ungated `0x140840b50` site
+  (`0x140845a0b`, dims = whatever texture is live there).
+- **TXTR scalar layout corrected:** w/h are packed u16 at file
+  +13/+15 (session 21 already noted this for the placeholder;
+  re-confirmed here for both shipped files), not the aligned
+  offsets session 8/B read. No behavioural change (the loader's
+  own serializer `0x140193490` reads packed fields).
+- Session-21 step-3 item ("which texture/object feeds branch
+  2, are its dims always 512?") is answered by finding 2 —
+  the object's identity in registers is the get-or-create
+  texture node, and its shipped source file is 512x512.
+
+### Concrete findings
+1. **`0x1401f2e60` (741 B, 10 E8 sites) is a flipping RGBA image
+   loader: resolve by type, read whole file as text, decode the
+   inner stream via `0x1401710d0`, then vertically flip pixels
+   in place.** Signature `(mgr rcx→rdi, path rdx→r15,
+   out_buf r8→rsi {buf+0, len u32+8}, out_w r9→r12,
+   out_h stack→r13)`; returns `al` (1 = success). Census:
+   exactly 10 E8 sites (`0x1402477ba`, `0x140252dad`,
+   `0x140603c2e` inside blend `0x1406038a0` itself,
+   `0x1407c5466`, `0x1407c964c`, `0x14080188a`, `0x1408021c5`,
+   `0x1408259bb`, `0x14082aa21`, `0x1408457bd`).
+   - Mount-wait gate (lock `0x14095e8d0`, spin on condvar
+     mgr+0x50 while `[mgr+0x9c]!=[mgr+0x98]`), then gen++
+     broadcast on exit — identical protocol to sessions 2/12.
+   - Type resolution: stack type dword `[rbp+0x7f]`→ebx;
+     type==4 → user base `0x1401f43e0` + converted rel path
+     (`0x1401f2fc4`); else VFS `0x140182dd0(ecx=bl, …)` at
+     `0x1401f2f52`, narrow result converted to wide
+     (`0x14017b5c0` at `0x1401f2f60`) into the same wide temp.
+   - Decode: strlen scan of the wide path, `0x1408edbb0`
+     (wide→std::string), then `0x1401710d0(&out_desc_stdstring,
+     &rsp+0x34 /*w*/, &rsp+0x38 /*h*/, &rsp+0x60 /*path*/)`
+     at `0x1401f30ba` — **sole caller of `0x1401710d0`
+     binary-wide**. `0x1401710d0` (538 B head read): builds a
+     `std::ifstream`-shaped stream from the path
+     (`0x140170c10` then `0x1401708e0` open; failure state at
+     `[rsp+0xf0]` = 6/8 → error path via the iostream vtable
+     pair at `0x140ae79b0`/`0x140ae7980`, literal
+     `"iostream stream error"`), reads w/h (`(r15)`/`(r14)`
+     dwords via `0x14016c6c0`), returns the stream's eax
+     error code (`ebx` → caller `test eax; jne fail` at
+     `0x1401f30cb–d1`). Format name (PNG/TGA/other) not
+     claimed — error-code + w/h shape only.
+   - Pixel buffer: `ebx = w·h·4` (`imul`/`shl $2` at
+     `0x1401f30e3–e7`); if `ebx != [out+8]` free old buf,
+     aligned-alloc 0x10 of `ebx` into `out`, store len; then
+     `memcpy(out, stream_buf, ebx)` at `0x1401f3125`.
+   - **Vertical flip**: `shr ebx` (pixel count = bytes/4),
+     per-pixel loop (`0x1401f3140`): src index `r8d = off>>2`,
+     `div r14d` (w) → row = quotient, col = remainder edx;
+     dst index `r9d = (h−1−row)·w + col` (`sub`/`dec`/`imul`
+     at `0x1401f3152–5c`); swap the two u32s (`mov` at
+     `0x1401f316a–72`). Note: no bounds check on w/h —
+     `div %r14d` at `0x1401f314c` divides by w; w==0 (decode
+     failure with eax==0) would #DE. In practice the decode
+     error path (`al=0`) is taken first on failure, so this
+     needs a corrupt-but-"successful" decode to reach.
+   - On success stores w→`*r12`, h→`*r13` (`0x1401f317d/181`),
+     `bl=1`; always frees the stream buffer, destroys the
+     wide temp, gen++ broadcast, returns al=bl.
+   - Caller contract at the blend gate (`0x1408259bb`):
+     `test al; je` fail, then `cmp 0x200,[rbp+0x90]` and
+     `cmp 0x200,[rbp+0xb0]` (the out w/h slots — r9=&rbp+0x90,
+     stack=&rbp+0xb0) → `bl=1` only for an exact 512x512.
+     Path arg r8=&rbp+0x10 is the string built at
+     `0x14082590b–0x14082595c` (wide→narrow chain at
+     `0x1408258c0–0x1408258ec`: `0x14017b5c0` convert +
+     `0x1401f43e0` base + `0x1408f6d10` concat + `0x14017b6b0`).
+2. **Branch-2 blend texture identified and shipped-static:
+   `"graphics/ui/mission_thumbnail_d.txtr"` (512x512, fmt2).**
+   In `0x140824490` branch 2 (names-equal, `je 0x140825c13` at
+   `0x140825886`): desc dims are taken from `[-0x78(%rbp)]`
+   (`0x140825c17/1b`: u16 at +0x64/+0x60 — tex+0x60/+0x64 per
+   session 6). Provenance of that slot: `0x1401b2530` returns
+   the get-or-create texture node into `rax` at `0x140825790`;
+   stored to `[-0x78(%rbp)]` at `0x140825795`; slot1 invoked
+   (`mov (%rax),%rcx; mov 8(%rcx),%r8; call *%r8` at
+   `0x140825799–7a7`) which uploads and fills +0x60/+0x64.
+   The node was created from the string built at
+   `0x14082573a–0x14082576e`: capacity assignment of literal
+   **`0x140b13cd0` = `"graphics/ui/mission_thumbnail_d.txtr"`**
+   (python-read), passed as type-1 push arg (`mov $1,%edx` …
+   `call 0x1401b2530` at `0x140825790`).
+   Shipped file verified: 1,048,601 B, TXTR v3, fmt2, sel 0,
+   w=512 @+13, h=512 @+15, levels=1 @+17. After slot1 the
+   dims are 512/512, so the branch-2 desc reaches blend
+   `0x1406038a0` at `0x140825d09` at exactly the loop size —
+   no OOB from this branch in the shipped build. (Contrast
+   the placeholder branch `0x140825a9f`: 128x128 fmt3 — the
+   OOB side, session 21.)
+3. **Transition slot+0xc0 `0x1401413b0` is a constant-true
+   stub** (`mov $1,%al; ret`, 3 bytes at `0x1401413b0`,
+   followed by int3 pad to its neighbour at `0x1401413c0`;
+   sole E8 site `0x14095cdd9` is inside the CRT region —
+   address-region identification only). Session-21's sel1
+   reading stands refined: the slot+0xc0 gate on `[9a30]`
+   (`0x1408e0de9` region) always passes, so the sel1 loop is
+   governed solely by `0x1401b19f0`'s return + the 10 ms
+   wall budget. No further identity needed (C/H lane).
+4. **`0x1401b19f0` one-step budget contexts closed
+   (session-20 step 3 / session-14 step 4).** Census re-run:
+   E8 sites = exactly 1 (`0x1408e0e4b`, tick sel1); E9 tail
+   site = `0x1401b252a` in `0x1401b20d0` (session 8, unchanged).
+   So the only one-step caller contexts are: (a) the tick
+   sel1 loop (wall-budgeted 10 ms, `cmp $0xa` at
+   `0x1408e0e2f`/`0x1408e0e5b` — session 15 finding 3 stands),
+   and (b) the `0x1401b20d0` tail-jmp after its full drains.
+   No other unbudgeted-drain exception exists; the
+   "unbudgeted" concern of session 14 step 4 is closed as
+   negative (sel1 is the budgeted path, sel4/full-drain pair
+   `0x1401b1f60`+`0x1401b1b60` are the menu transitions).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Guard `w==0` before the flip divide in `0x1401f2e60`**
+   (`div %r14d` at `0x1401f314c`): skip the flip loop (or fail
+   with `al=0`) when decoded w or h is 0. Why: a decode that
+   returns 0 error with a zero dimension #DEs in the flip
+   instead of failing cleanly. Risk: none (valid images have
+   w,h > 0). Pairs with session-8 fix 1 (stream bounds) at
+   the TXTR sibling.
+2. **Session-21 fix 1 stands, narrowed:** the blend clamp is
+   needed for the placeholder branch (128x128) and the
+   ungated `0x140840b50` site only; branch 2 is shipped-static
+   512x512 (finding 2). Keeping the fix inside the blend (not
+   at callers) remains correct for both remaining sides.
+3. Sessions 2–21 fixes stand unchanged.
+
+### Exact next step for the following session
+1. **Slot42 family** (`0x1401c37b0` slots +0x150/+0x158/+0x160/
+   +0x178): shapes closed unless a result consumer is named
+   upstream — low priority, optional.
+2. **`0x1401710d0` format identity** (only if a K-relevant
+   endpoint appears): which image format the ifstream-shaped
+   decoder reads — other-image loaders at the remaining 9
+   `0x1401f2e60` sites (`0x1402477ba`, `0x140252dad`,
+   `0x1407c5466`, `0x1407c964c`, `0x14080188a`,
+   `0x1408021c5`, `0x14082aa21`, `0x1408457bd`) are workshop/
+   thumbnail paths; K needs only the file-read endpoint,
+   which is closed. Coordinate H if the format matters.
+3. K territory is otherwise exhausted at the depth of
+   sessions 1–21; remaining open items are cross-lane
+   (slot42 naming, `0x1401b2e90` teardown semantics, tick
+   selectors) — take the cheapest next concrete lead.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1401f2e60`
+  (`load_image_file_flip_pixels_by_type`),
+  `0x1401710d0` (`decode_image_stream_file_to_rgba_buffer`
+  — error-code/w/h shape only, format unnamed),
+  `0x1401413b0` (`return_true_stub`, gate endpoint),
+  `0x140b13cd0` (data label:
+  `mission_thumbnail_d_txtr_path`).
+- `types/TYPES-K.h`: session-22 block — flipping-loader
+  signature + w/h out slots, inner stream error-code shape,
+  branch-2 texture provenance (512x512 shipped), slot+0xc0
+  const-true note.
+- Scratch: `scratch/s23_1f2e60.txt`, `s23_1710d0.txt`,
+  `s23_824490_head.txt`, `s23_6038a0.txt`.
+## 2026-12-09 14:45 UTC — session 23 (workshop scan closed: 0x140601630/0x140601a10 register-if-mod.xml-exists, 0x140211b90 contrary write-back confirmed, LodePNG identity proven)
+
+### What I looked at this session
+- Executed session-22 next steps 2 (image format identity) and 3
+  (cheapest next concrete lead), plus 3r (the remaining 0x1401f2e60
+  sites are workshop/thumbnail loads) by closing the only
+  never-dissected K loaders the prior logs named: `0x140601630` /
+  `0x140601a10` (workshop mod.xml scan) and `0x140211b90`
+  (mod.xml workshop_id helper). Step 1 (slot42) carried over.
+- Methods: full-body objdump (`scratch/s24_601630.txt`
+  `0x140601630–0x140601a08`, `s24_601a10.txt` `0x140601a10–0x140601f92`,
+  `s24_211b90.txt` `0x140211b90–0x140211dd4`, `s24_1710d0_full.txt`
+  `0x1401710d0–0x140171274`, `s24_1708e0.txt` `0x1401708e0–0x140170a88`)
+  plus python PE/.pdata/E8 censuses (correct `off2va` mapping after a
+  failed provisional-base attempt returned 0 hits — recorded method bug)
+  and RTTI COL/TD/qword scans. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`).
+  Overlap: F/A own the workshop refresh/queue semantics around
+  `0x1406001a0` (this session adds only the scan/register file-I/O
+  endpoints); no other worker has SYMBOLS for these three functions.
+
+### Corrections to earlier sessions
+- **`0x140211b90` is a *writer*, confirmed against the live flow**
+  (session-1 hunch "may be a write-back" now proven): it builds
+  `<dir>/mod.xml` (`0x140b0f400` via `0x14017b9a0` at
+  `0x140211bfc`), handles the `"workshop_id"` field via `0x1408f7620`
+  (sole xref of literal `0x140b0f3a8` at `0x140211c6a`), then writes
+  the doc back via `0x1401f1320(mgr=[rsi+8], path=&<dir>/mod.xml,
+  flag=0)` at `0x140211d2e` with the return ignored (nop, no test).
+  It never reads the file. Session-8/9/10's reader search had already
+  excluded it; this session's full-body read is the proof.
+- **`0x140601630` prototype corrected** (supersedes
+  `scan_workshop_mod_directory(void *out_list, const std::wstring &dir)`):
+  five parameters — `(rcx→[rbp-0x28], rdx=mgr→r14/[rbp-0x30],
+  r8→[rbp-0x40], r9=subdir string→r12/[rbp-0x50], stack holder
+  [rbp+0xa8]→rsi/[rbp-0x48])` plus stack flag bytes
+  (`[rsp+0x28]=1`, `[rsp+0x20]=0` at `0x14060174b/750`).
+- **`0x1401710d0` is a PNG decoder (LodePNG), not generic "image
+  stream"** (supersedes session-22's format-open shape; finding 3).
+- **Session-1 finding 9's "lists a directory … then per entry builds
+  paths and calls `0x140601a10`" refined:** the scan never parses
+  `mod.xml`; `0x140601a10` only checks *existence* and registers the
+  directory (finding 1). The actual `workshop_id` handling is the
+  separate writer `0x140211b90` (finding 2).
+
+### Concrete findings
+1. **Workshop scan `0x140601630` (984 B; sole E8 site `0x140600363`
+   in `0x1406001a0`, census) → `0x140601a10` (1410 B; 2 sites:
+   `0x140601940` scan loop, `0x14060211a` in menu fn
+   `0x140601fc0`-family).**
+   - Scan (`s24_601630.txt`): converts subdir narrow→wide
+     (`0x14017b5c0` at `0x1406016d0`), wide→narrow (`0x1408dcc90` at
+     `0x140601700`), user base `0x1401f43e0` (`0x140601734`), join
+     `0x1408f6d50`, then lists via `0x1401f0680` at `0x140601764`
+     (stack sort flag = 1, `[rsp+0x20]=0`).
+     Per entry of ring {items `[rbp-0x68]`, cap `[rbp-0x60]`,
+     head `[rbp-0x5c]`, count `[rbp-0x58]`}: find `'/'`
+     (`0x140b92fc0` wide literal) via `0x1408dc8f0` at
+     `0x1406017ce`, substring from idx+1 via `0x1408dc720` (r9=-1)
+     at `0x1406017f7`, append `"/"` (`0x140b851a4`) + r12 subdir
+     string (`0x140601876–8a9`) → "dir" temp, append entry basename
+     (`0x1406018ea–f0f`), then `call 0x140601a10` at
+     `0x140601940` with stack type dword `4` (`[rsp+0x20]=4`) and
+     holder `[rbp-0x48]`. Tail: `[holder+0x90]` slot+0x128 notify
+     (`0x1406019be`), `0x14024c770` on `[holder+0x98]`
+     (`0x1406019d9`), ring clear `0x1408d4f30`.
+   - Register-or-skip `0x140601a10` (`s24_601a10.txt`): type dword
+     `[rbp+0x67]` (r15d). Type==4: build `<dir>/mod.xml`
+     (`0x140b0f400` three sites: `0x140601a7d`/`0x140601af6`/
+     `0x140601b54`), existence via `0x1401f0220` (`0x140601aa8`,
+     al=1 exists). Type==1: same build, existence via
+     `0x140183350` (`0x140601b25`, `test/sete` at
+     `0x140601b2a/2c` — 0=exists). Else (default): build
+     `<dir>/mod.xml`, temp-copy path, normalize `\\`→`/` in place
+     (`0x140601be0–bef`), direct `fopen` via wrapper
+     `0x1409afcac` mode `"rb"` (`0x140ae21a8`, python-verified
+     bytes `72 62 00`) at `0x140601bfb`, `fclose` on success
+     (`0x1409b0454` at `0x140601c08`), `r13b=1` iff open ok.
+     **No parse anywhere** — `mod.xml` content is never read here.
+     On exists (`test r13b; je` skip at `0x140601c2b`): dedup scan
+     of ring at `[holder+0x90]` ({items+0x58, cap+0x60, head+0x64,
+     count+0x68}) matching `[entry+0xa8]` name bytes/len `+0xb0`
+     (`memcmp` at `0x140601c79`) and type `[entry+0xa0]==r15d`;
+     miss → alloc `0x108` (`0x140601cd2`) via `0x1405fd7d0`
+     (rcx=alloc, rdx=ring, stack `[rsp+0x30]=0`,
+     `[rsp+0x38..48]` from `[arg5+0x13c..0x148]`, float const
+     `0x140bb3f10`), push into both rings at holder+0x30/+0x58
+     (`0x140601d68`/`0x140601dc7` grow+store), `entry+0xa0=type`
+     (`0x140601e06`), `entry+0xd8=gid` (`[rbp+0x6f]` at
+     `0x140601df6`), then `0x1405fe1d0` full init at
+     `0x140601e18`. Tail loop over `[holder+0x168]` stride-0x10
+     name entries (count `+0x170`): build temp, resolve
+     (type==4: raw copy at `0x140601ed3–efb`; else
+     `0x140182dd0` at `0x140601f0d`), `memcmp` vs entry name
+     (`0x140601f27`) → `entry+0xf0=al` (verified-match byte,
+     `0x140601f30`). Ends `0x1405fdfc0(entry, holder+0x57)`.
+2. **`0x140211b90` (580 B; sole site `0x1408402a5` in
+   `0x140840120`-family) — workshop-id write-back, never a read.**
+   Builds `<dir>/mod.xml` (literal `0x140b0f400`, python-verified
+   `"/mod.xml"`), allocs rapidxml doc `0x4a0` + `0x140190570`
+   (`0x140211c42`), handles `"workshop_id"` via `0x1408f7620`
+   (`0x140211c6a`, stack `[rsp+0x20]=out holder r14`), then by
+   `[rbp+0x4f]`: 0 → serialize current doc via `0x14093c3b0`
+   (`0x140211c9c`); ==1 → copy doc string `[doc+8]-[doc]` bytes
+   via `0x1409a1120` (`0x140211ce3`, NUL-appended); else empty
+   buffer. Writes back via `0x1401f1320` (text `"w"`, flag=0) at
+   `0x140211d2e` — **return ignored**. So the `workshop_id`
+   lifecycle is: scan registers the directory by existence only
+   (finding 1); a separate menu path rewrites `mod.xml` with the
+   id field stamped in. A stale/missing `mod.xml` is never
+   detected by the scan itself beyond existence.
+3. **LodePNG identity proven for the `0x1401f2e60` inner decoder.**
+   `0x1401710d0` (420 B pdata; sole caller `0x1401f30ba`) full body
+   (`s24_1710d0_full.txt`): stack stream desc zeroed, buffer init
+   `0x140170c10` (path r9 at `0x140171118`), open
+   `0x1401708e0` (`0x140171143`) with error-state dwords `6`/`8`
+   at `[rsp+0xf0/f4]` and vtable pair `0x140ae79b0` (slot
+   `0x140169f60`)/`0x140ae7980` (slot `0x140170ff0` — destructor
+   shape: frees `[rcx+0x98]`, restores vptr pair), literal
+   `"iostream stream error"` immediately after the
+   `0x140ae79b0` qword (python-verified). On success it calls
+   `0x14016c6c0` (return used as stride at `0x1401711ac`:
+   `lea rax+rdi` with rdi=stream) at `0x1401711a7`, then decode
+   `0x140173b20(data=*[rsi+8], stream, outbuf=rax+rdi)` at
+   `0x1401711ba`. `0x14016c6c0` (head `s24_16c6c0_full.txt`):
+   channels dispatch `1→1,2→3,3→2,4→4,else→0` bpp, formula
+   `(bpp * [r8+4] * w * h + 7) >> 3` — the classic LodePNG
+   `lodepng_maxof`-style size calc (channels × bitdepth × w × h).
+   RTTI: COL `0x140bc09d8` → TD `.?AULodePNGState@@` (python-read;
+   TD RVA `0xcc9498`), sibling COL `0x140bc0db8` →
+   `.?AV?$basic_istream@DU?$char_traits@D@std@@@std@@` — i.e. a
+   `LodePNGState` struct wrapped in an ifstream-shaped object.
+   Shipped `.png` assets verified PNG sig + IHDR
+   (`rom/graphics/template_vehicle.png` 512×512 depth8 colourtype6).
+   Conclusion: `0x1401f2e60` = resolve-by-type → LodePNG decode →
+   `w*h*4` RGBA buffer → vertical flip. The flip's `div w`
+   (session 22) now has a proven upstream: LodePNG returns error
+   codes, so `w==0` with eax==0 is unreachable for corrupt files
+   (decode fails first) — session-22 fix 1 stands as defensive
+   only. Note `0x1401708e0` open uses the same iostream error-state
+   machine (state 6/8), and its `0x14016c640` equality check
+   compares full desc structs — the "error-state vtable pair" of
+   session 22 is now identified as the LodePNG/istream pair.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Log + surface missing `mod.xml` in the scan** (`0x140601a10`
+   else-branch `je 0x140601f77` at `0x140601c2e`): today a missing
+   or unreadable `mod.xml` silently skips registration — a
+   workshop item whose files are present but whose descriptor is
+   absent/corrupt vanishes from the mod list with no diagnostic.
+   Proposed: log the dir path on the !exists branch (all three
+   type arms converge there) so "mod not found" is diagnosable.
+   Risk: none (log-only).
+2. **Check the `mod.xml` write-back return in `0x140211b90`**
+   (`0x1401f1320` at `0x140211d2e`, ignored): a failed write
+   (disk full, AV lock) leaves `workshop_id` unstamped while the
+   caller proceeds as if registered. Proposed: test the return
+   and log/propagate failure. Pairs with session-12 fix 1
+   (`fwrite` checks in the writers) — this is the caller-side
+   half for the last unchecked `0x1401f1320` site found this
+   session. Risk: low.
+3. Sessions 2–22 fixes stand unchanged.
+
+### Exact next step for the following session
+1. **Slot42 family** (`0x1401c37b0` slots +0x150/+0x158/+0x160/
+   +0x178): shapes closed unless a result consumer is named
+   upstream — low priority, optional.
+2. **Cheapest remaining K lead:** the `0x1405fe1d0` entry-init
+   call at `0x140601cc8`/`0x140601e18` (workshop entry full init
+   after register) — only if it touches files; endpoint is closed
+   (existence-only scan). K territory is otherwise exhausted at
+   the depth of sessions 1–23; take the cheapest concrete lead.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: correction lines for `0x140601630`
+  (five-arg proto), `0x140601a10` (register-if-exists, three type
+  arms), `0x140211b90` (writer, not reader), `0x1401710d0`
+  (LodePNG); data references in prose for `0x140b0f400`.
+- `types/TYPES-K.h`: session-23 block — scan/register signature,
+  three-arm existence dispatch, dedup ring offsets.
+- Scratch: `scratch/s24_*.txt`, `scratch/s24_16c6c0_full.txt`.
+
+
+## 2026-12-09 14:49 UTC — session 24 (mod.xml actually parsed: 0x140211de0 reader + 0x1402119b0 fields, entry init 0x1405fe1d0, refresh/ctor negatives)
+
+### What I looked at this session
+- Executed session-23 next step 2 (the `0x1405fe1d0` entry-init call
+  at `0x140601cc8`/`0x140601e18` — "only if it touches files").
+  It does, via its callee. Methods: full-body objdump
+  (`scratch/s25_fe1d0.txt` `0x1405fe1d0–0x1405fe3f6`,
+  `s25_fdfc0.txt` `0x1405fdfc0–0x1405fe11b`,
+  `s25_fd7d0.txt`+`s25_fd7d0_head.txt` `0x1405fd7d0`,
+  `s25_211de0.txt` `0x140211de0–0x14021204a`,
+  `s25_2119b0.txt` `0x1402119b0`, `s25_8f7620.txt`),
+  python PE/.pdata/E8 censuses (6 sites for `0x140211de0`,
+  2 for `0x1408f7620`) and literal reads. Binary sha256
+  unchanged (`d854d698…c86e0`, rechecked). Overlap: F/A own the
+  workshop refresh/queue semantics around `0x1406001a0` (this
+  session adds only the parse file-I/O endpoints); no other
+  worker has SYMBOLS for any of the five functions below
+  (grep of all SYMBOLS-*.txt + CONFLICTS/overrides this session).
+  REJECTED.txt: only the pre-fixed K line and the B line.
+
+### Corrections to earlier sessions
+- **Session-23 finding 1's closing sentence is wrong as stated.**
+  "`0x140601a10` only checks *existence* and registers the directory"
+  and "the scan never parses `mod.xml`" hold for `0x140601a10`
+  itself, but its `0x1405fe1d0` init call *does* read and parse
+  `<dir>/mod.xml` on every registration (finding 1). The scan
+  does not "skip parse entirely" — it registers by existence,
+  then parses for display fields. No session-23 address or
+  register-offset claim changes; only the "never parses" framing.
+- **Session-23 TYPES-K block** ("0x140601a10 … Never parses
+  mod.xml") likewise now carries the session-24 addendum below;
+  the `0x140211b90` writer twin is the same `<dir>/mod.xml` path
+  builder paired with the new reader `0x140211de0` (finding 2).
+
+### Concrete findings
+1. **Entry init `0x1405fe1d0` (550 B, pdata; 2 sites
+   `0x140601cc8`/`0x140601e18` in `0x140601a10`) reads+parses
+   `<dir>/mod.xml` via `0x140211de0`.** Locals: three
+   `k_string16` holders at `rbp-0x40`/`-0x30`/`-0x20` (init
+   `0x14017b550` at `0x1405fe203`/`215`/`227`). Call at
+   `0x1405fe240`: `0x140211de0(rcx=&-0x40, rdx=rbx-holder,
+   r8=rdi-dir, r9b=byte [rbp+0x68])`, `al` stored to
+   `[rbp+0x58]`. The caller's name string `[rdi+8]`/`[rdi]` is
+   copied into `entry+0xa8` (len `entry+0xb0`) at
+   `0x1405fe252`/`267`/`26e`; type dword `[rbp+0x60]` →
+   `entry+0xa0` at `0x1405fe27d-80`. `entry+0x90` (rsi =
+   `lea 0x90(entry)` at `0x1405fe287`) is preset to the literal
+   `"[unknown mod]"` (`0x140ba5570`, cap `0xe` at
+   `0x1405fe295`, memcpy `0x1405fe2b3`); `entry+0xb8` (r14) and
+   `entry+0xc8` (rdi) are preset to `""` (`0x140ae18ee`).
+   Only if `[rbp+0x58]!=0` (`cmpb` at `0x1405fe31c`, `je`
+   `0x1405fe399`) are the three parsed strings installed
+   slot-by-slot (`0x1405fe322-396`): `-0x40`→`+0x90`,
+   `-0x30`→`+0xb8`, `-0x20`→`+0xc8`. On parse failure the
+   `"[unknown mod]"`/empty defaults stand. Ends with
+   `0x1405fdfc0(entry=[rbp+0x40], holder=[rbp+0x48])` at
+   `0x1405fe3a1`. **No fopen/file helpers of its own** — all
+   disk I/O is `0x140211de0`→`0x1401f1900` (finding 2).
+2. **Reader `0x140211de0` (618 B; 6 E8 sites: `0x14046ee72`
+   in `0x14046ea00`, `0x14046fe0e` in `0x14046fb20`,
+   `0x1405fe240` above, `0x14084027f` in `0x140840120`,
+   `0x140844e0a`/`0x140844f60` in `0x140840b50`) — the
+   `mod.xml` counterpart of writer `0x140211b90`.**
+   Builds `"<dir>/mod.xml"` (literal `0x140b0f400` via
+   `0x14017b9a0` at `0x140211e56`), reads via
+   `0x1401f1900(mgr, &path, &buf, flag=r9b)` at
+   `0x140211e96` (text `"r"`; the flag byte is the scan's
+   `[rbp+0x77]` byte forwarded through `[rbp+0x68]` at the
+   `0x1405fe1d0` caller). Copies the buffer into the out
+   string (`-0x11` slot, NUL via `movb` at `0x140211eb9`).
+   On `al!=0` (`test %r14b` at `0x140211eea`): allocs
+   rapidxml doc `0x4a0` + `0x140190570` at `0x140211f20`;
+   mode dispatch on `[rbp+0x2f]`: 0 → `0x1408d4cd0` +
+   `0x140190790` parse at `0x140211f42`; 1 → substring-copy
+   idiom (`dec` len at `0x140211f4e`, realloc `0x10` at
+   `0x140211f82`) then `0x1408f7620` at `0x140211fb4` with
+   `r8 = cmove`-selected (`0x140211fa6`): parse-result
+   (`0x27(rbp)`) if eax==0 else 0. Returns `bl` (1 ok at
+   `0x140212001` / 0 read-fail). The `0x140840120` caller
+   uses it as the read-first twin of the `0x140211b90`
+   write-back at `0x1408402a5` (same function, `test %al`
+   at `0x140840284`, call `0x14084027f` with `r9b=0`).
+3. **Field extractor `0x1402119b0` (reached by tail-jmp
+   `jmp 0x1402119b0` at `0x1408f76d1` from `0x1408f7620`,
+   which itself finds node `"mod"` — literal `0x140b0f3f8`
+   compared at `0x1408f7694`):** reads fields via
+   `0x1408f7410`: `"name"` (`0x140ae2764` at `0x140211a1a`,
+   default `"Unknown mod"` `0x140b0f388`, 11 chars) →
+   out+0x00; `"author"` (`0x140b0f12c`, default
+   `"Unknown author"` `0x140b0f370`, 14 chars at
+   `0x140211aa7`) → out+0x10 (`lea 0x10(%rsi)` at
+   `0x140211a76`); `"desc"` (`0x140b0f3d4`, default `""`
+   `0x140ae18ee`) → out+0x20 (`lea 0x20(%rsi)` at
+   `0x140211adc`); `"workshop_id"` (`0x140b0f3a8` at
+   `0x140211b2a` via `0x1408f3b80` numeric, gated
+   `[rsi+0x30]!=0` at `0x140211b1a` / capacity `>=8` at
+   `0x140211b48`). All literals python-verified this
+   session. So the display name/author/desc on a workshop
+   entry come from here, not from the existence scan.
+4. **Refresh `0x1405fdfc0` (347 B) and ctor `0x1405fd7d0`
+   (525 B) do no file I/O (negatives, session-23 step 2
+   remainder).** Refresh: color consts `0xff20160f` /
+   `[entry+0x88]!=0`→`0xff27292a` (`0x1405fdfca-e8`) stored
+   to `[entry+0x60]+0x68` via `0x14024bbb0`
+   (`0x1405fdff4`); `[entry+0xf0]!=0` branch selects
+   `0xff55559b`/`0xff37c337`/`0xff37a537` +
+   `[rax+0x10]*const(0x140bb413c)` vs else-branch
+   `0xff559b55`/`0xff3c3c50` + `*(0x140bb3fa0)`
+   (`0x1405fe010-55`), writes `[entry+0x68]+0x68/6c/70`,
+   calls `0x14024bbb0` (`0x1405fe082`), `0x140246f00`
+   (`0x1405fe095`), sets `[rax+0x8]=0x3ccccccd` /
+   `[rax+0xc]=0xbccccccd` (`0x1405fe0b6`/`c1`), clamps
+   `[entry+0x14]` (`0x1405fe0e1`), slot+0x110 dispatch
+   (`0x1405fe0f0`) + tail-jmp slot+0x110 (`0x1405fe114`).
+   Ctor: vptr chain `0x140b93570`→`0x140babb70`→
+   `0x140b92b70`→`0x140b75520` (stores at `0x1405fd7ec`/
+   `82a`/`874`/`882`), floats from xmm1/2/3 + stack
+   `[rsp+0x70]` to +0x8/+0xc/+0x10/+0x14, `1.0f`
+   (`0x3f800000`) at +0x28, ring init at +0x30 (lea
+   `0x1405fd834`), word 1 at +0x1c, byte from stack `a0`
+   at +0x88 (`0x1405fd8a7-af`), `""` init via
+   `0x14017b550` at `0x1405fd8c3`, `entry+0xa0=1`
+   (`0x1405fd8c9`, overwritten by caller with type).
+   Neither references any file helper (call census of
+   both slices: string/ring/float/GL-adjacent only).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Log `mod.xml` parse failures at registration** —
+   today a corrupt/truncated `mod.xml` that still passes
+   the existence fopen (`0x140601a10`) silently installs
+   `"[unknown mod]"` (`0x1405fe295`) with no diagnostic,
+   indistinguishable from a genuinely unnamed mod.
+   Proposed: log `<dir>/mod.xml` at the `al==0` branch in
+   `0x140211de0` (`0x140211eed` `je 0x140212001`, `bl=0`
+   path) or at the `[rbp+0x58]==0` preset-keep in
+   `0x1405fe1d0` (`0x1405fe320`). Pairs with session-23
+   fix 1 (log missing `mod.xml` in the scan). Risk: none
+   (log-only).
+2. **Binary read for the `mod.xml` parse path** (extends
+   sessions 2–4 text-mode fixes): `0x140211de0` reads via
+   `0x1401f1900` text `"r"` at `0x140211e96`; a CRLF-bearing
+   `mod.xml` fails the `fread_s` exact-length check and
+   parses as `"[unknown mod]"` instead of its real fields.
+   Proposed: use the `"rb"` twin proposed in session-2
+   fix 3 at this site. Risk: low (rapidxml tolerates either
+   newline form).
+3. Sessions 2–23 fixes stand unchanged.
+
+### Exact next step for the following session
+1. **Cheapest remaining K lead:** the other five
+   `0x140211de0` callers (`0x14046ea00`/`0x14046fb20` —
+   app-factory chain J already walks; `0x140840120` —
+   verified read-first twin above; `0x140840b50` ×2) —
+   confirm each consumes name/author/desc the same way
+   (entry+0x90/+0xb8/+0xc8 shapes) or skip; K endpoint is
+   closed (read via `0x1401f1900`, text mode).
+2. Slot42 family (`0x1401c37b0` slots +0x150/+0x158/+0x160/
+   +0x178): shapes closed unless a result consumer is
+   named upstream — low priority, optional.
+3. K territory is otherwise exhausted at the depth of
+   sessions 1–24; take the cheapest concrete lead.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x140211de0`,
+  `0x1402119b0`, `0x1405fe1d0`, `0x1405fdfc0`, `0x1405fd7d0`,
+  and data label `0x140ba5570`.
+- `types/TYPES-K.h`: session-24 block — workshop entry
+  0x108 lifecycle (ctor → init → refresh), three-holder
+  parse layout, field-name/default map, writer/reader
+  pairing.
+- Scratch: `scratch/s25_*.txt`, `scratch/s25_caller*.txt`.
+
+## 2026-12-09 14:53 UTC — session 25 (mod.xml factory callers use holder[1] as basename, menu callers flag=0 vs factory flag=1, slot42 closure: thunk proven, result unconsumed, vtable is a template collision)
+
+### What I looked at this session
+- Executed session-24 next steps 1–2: the other five `0x140211de0`
+  callers (`0x14046ea00`@`0x14046ee72`, `0x14046fb20`@`0x14046fe0e`,
+  `0x140840120`@`0x14084027f`, `0x140840b50`@`0x140844e0a`/
+  `0x140844f60`) and the slot42 family (`0x1401c37b0` slots
+  +0x150/+0x158/+0x160/+0x178). Step 3 (cheapest lead) taken as the
+  slot42 completion-thunk closure.
+- Methods: reuse of the session-24 caller windows
+  (`scratch/s25_callerA–D.txt`) plus fresh aligned objdump
+  (`s26_46ea00_tail.txt` `0x14046ee72–0x140470700`,
+  `s26_46ea00_end.txt`/`s26_46fb20_end.txt` tails,
+  `s26_slot42.txt` `0x1401c3640–0x1401c3a20`,
+  `s26_slot42_caller1/2.txt` windows at `0x140801cc4`/
+  `0x140845d5e` + continuations `0x140801ea1`/`0x140845ea5`),
+  E8 rel32 censuses (sender 2 sites, setter chain 7 sites),
+  python COL/TD/qword reads. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: J owns the definition-registry
+  semantics of `0x14046ea00`/`0x14046fb20` (PROGRESS-J/
+  SYMBOLS-J — the `0x140211de0` call sites and their file
+  endpoints are the K delta here, corroborated independently);
+  F/A own UGC wire/queue semantics (slot42 shapes only).
+  REJECTED.txt: only the pre-fixed K line and the B line.
+
+### Corrections to earlier sessions
+- **Session-24 finding 2's framing "the `0x140840120` caller
+  uses it as the read-first twin" is incomplete:** the two
+  app-factory callers (`0x14046ea00`/`0x14046fb20`) pass
+  `r9b=1` (full-path flag) while the two menu callers pass
+  `r9b=0` (finding 1). The flag byte is therefore neither
+  constant nor caller-irrelevant — it selects the
+  `0x1401f1900` path convention at the read site
+  (`0x140211e96`). Session-24 SYMBOLS line for `0x140211de0`
+  already records the flag; this session pins its values.
+- **Session-22/24 slot42 "twin thunk 0x1401c3710" attribution
+  refined:** `0x1401c3710` (0x10-byte copy) is never stored by
+  `0x1401c3730` — the sender installs only `0x1401c36f0`
+  (`[obj+0x20]` at `0x1401c377e`). The twin's owner is
+  unidentified (finding 3).
+- **Session-3's `0x140b718c8` vtable attribution is a template
+  collision (new negative):** the COL at vtable−8 (`0x140be8a00`,
+  TD RVA `0xce22d0`) names
+  `c_ui_element_dropdown_list<e_tire_type>` by python read —
+  i.e. the ctor at `0x1401c36c9` (lea `0x140b718c8`, store
+  `[rcx]`) installs a vtable whose RTTI belongs to an unrelated
+  instantiated template. The holder's real class name is
+  **not** proven by this vtable; do not cite the dropdown
+  name for slot42 objects (finding 3).
+
+### Concrete findings
+1. **Factory callers (`0x14046ea00`/`0x14046fb20`, flag=1):
+   consume holder[1] as the mod basename, silently skip on
+   failure.** Both pass `mov $1,%r9b` (`0x14046ee60` /
+   `0x14046fdfe`) with three k_string16 holders — rbp+0x88/
+   +0x98/+0xa8 (ea00) and rbp+0x70/+0x80/+0x90 (fb20), each
+   zeroed+init (`0x14017b550`) — and store `al` to
+   `[rsp+0x48]`/`[rsp+0x34]`. Failure is tested via the ring
+   count dword at `[rbp+0x48]`/`[rbp+0x58]` (`jbe` to the
+   per-entry cleanup tail at `0x14046f70d` / `0x140470656`:
+   free temps, `inc` index, loop) — **no log**. On success
+   both derive two substrings from holder[1] (the middle
+   string): after-last-`'/'` (bytescan vs literal `0x140b851a4`
+   at `0x14046ef2d`, substring build at `0x14046ef87–0xa6`),
+   then before-`'.'` (literal `0x140ae1f54` = `"."` at
+   `0x14046f026`, substring at `0x14046f078–93`), dedup-walk
+   the ring (`memcmp 0x1409a1850` at `0x14046f0d0`), then
+   register via `0x140471360` (ea00, at `0x14046f118`) /
+   the from-file register (fb20). So holder[1] — the
+   *author* slot per session-24's `0x1402119b0` out-slot map
+   (+0x00 name / +0x10 author / +0x20 desc onto holders
+   −0x40/−0x30/−0x20 of `0x1405fe1d0`) — is consumed here as
+   a *path-derived basename*, not displayed text. The
+   factory path never installs name/author/desc strings on
+   a registry entry (no store to +0x90/+0xb8/+0xc8 shapes in
+   either tail slice); the display fields exist only on the
+   workshop-scan entry (`0x1405fe1d0`, session 24). A
+   `mod.xml` whose author field contains a `/` or `.`
+   therefore registers under a truncated name.
+2. **Menu callers (flag=0): tested, failures silent.**
+   `0x140840120`@`0x14084027f`: `xor %r9d,%r9d`, dir =
+   `state+0xbdc48`; `test %al; je 0x1408402aa` skips the
+   paired writer `0x140211b90` at `0x1408402a5` — on success
+   it first copies `[mgr]+0x38` into `[rbp+0]` (`0x140840288–
+   293`) as the writer's holder arg. `0x140840b50`@
+   `0x140844e0a` (dir = `entry+0xa8`, mgr+8):
+   `test %al; je` to the temp-free/exit block; on success
+   registers via `0x1407062d0` (`0x140844e3f`, r9d =
+   `0x10`/`0x11` by `[rbp+0x418]!=0`). `0x140840b50`@
+   `0x140844f60` (dir = holder entry at
+   `[r15+0xbdbb0]->+0x90->+0x128->+0x80` +0xa8): `test %al;
+   je 0x140845f67` (error-icon/long-string block); on
+   success copies holder[0] into `state+0xbdc48` (capacity
+   `0x14017ca10` + `memcpy 0x1409a1120`, len → `+0xbdc50`
+   at `0x140844f9b`), then builds the temp prefix
+   (`0x1401f3e90` + append literal `0x140b92fd8`
+   `"StormworksWorkshopVehicle/"` at `0x140844faf/ b5`).
+   None of the five callers logs a parse/read failure.
+   Note `0x140211de0`'s return is read-success only
+   (`mov $1,%bl` at `0x140211ffd` unconditionally after the
+   extract call; `xor %bl` at `0x140212001` only on the
+   `r14b==0` read-fail path) — a malformed-but-readable
+   `mod.xml` returns 1 with default-filled fields at every
+   site, so the al-tests above cannot detect corruption.
+3. **Slot42 closure (bounded): thunk proven, result
+   unconsumed, vtable unpinned.** Ctor `0x1401c36c0` (full
+   body): `[obj+8]=0`, vptr `0x140b718c8`, zeroes
+   +0x10/+0x18/+0x20, `0xd4b` at +0xc, complete/failed word
+   0 at +0x28. Sender `0x1401c3730` (full body): UGC slot
+   +0x148 handle → `[obj+0x10]` (old handle unregistered via
+   IAT `0x140a97bf0` at `0x1401c376d`), thunk `0x1401c36f0`
+   → `[obj+0x20]`, self → `[obj+0x18]`, register via IAT
+   `0x140a97bc8` at `0x1401c3791`. The query handler's COL
+   (`0x140bcd060`, TD `0x140cda330`
+   `CCallResult<c_steam_ugc_query_handler, SteamUGCQueryCompleted_t>`,
+   python-read) has **no vtable qword (COL−8) in the image**
+   and its CHD self-field is `0xbc2210` — the vtable found by
+   qword scan (`0x140b6bf98`→`0x140b6bfa0`, slots
+   `0x14061a580`/`0x140619890`) belongs to a different class
+   that merely shares the COL slot address space; recorded
+   here so nobody cites it for the query handler. Setter
+   chain `0x1401c37b0` census: 7 E8 sites (`0x1407c9f3a`,
+   `0x140803827`, `0x14082c68d`, `0x14083fee9`, `0x140840093`,
+   `0x14084043c`, `0x140840608`); the two read ones
+   (`0x140840093`/`0x14084043c`) are followed immediately by
+   holder cleanup with **no test of `[obj+0x28]` and no copy
+   of `[obj+0x30]`** — the 0x18-byte result is consumed only
+   by the Steam callback dispatcher in the identified
+   flows. Sender census: exactly 2 sites (`0x140801cc4`,
+   `0x140845d5e`), each `alloc 0x48` + ctor `0x1401c36c0` +
+   holder-store (`0x14089de00` at `0x140801cab` /
+   `0x140845d52`) then `jmp` away (`0x140801ea1` /
+   `0x140845ea5`) with no result read. Slot identities for
+   +0x148/+0x150/+0x160/+0x178/+0x180/+0x188/+0x190/+0x1f0
+   remain shapes-only (SteamAPI names not claimed); the
+   `+0x158` site is an indirect `call *%r9` at `0x1401c3821`,
+   not a UGC vtable slot (session-14 shape corrected).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Log `mod.xml` read failures at the five `0x140211de0`
+   sites** (extends session-24 fix 1): the factory callers
+   test only the ring count (`jbe 0x14046f70d` /
+   `0x140470656`) and the menu callers `test %al; je` —
+   all silent. A missing/corrupt `mod.xml` in a definition
+   or workshop folder therefore vanishes with no
+   diagnostic. Proposed: log `<dir>/mod.xml` on each failure
+   branch. Risk: none (log-only).
+2. **Propagate parse-validity from `0x140211de0`:** return
+   0 when the rapidxml parse/extract produced no `"mod"`
+   node (today `bl=1` unconditionally at `0x140211ffd`
+   after a successful text read), so the five al-tests
+   above actually detect malformed descriptors instead of
+   registering default-filled garbage. Risk: low — callers
+   already handle al==0 by skipping registration; well-formed
+   files are unaffected.
+3. **Factory basename uses the author slot:** `0x14046ea00`/
+   `0x14046fb20` derive the registry key from holder[1]
+   slash/dot-trimmed. If the intended key is the mod *name*
+   (holder[0]) or the directory basename, switch the index
+   — flagged as a correctness question for J (registry
+   owner), not asserted here. Evidence: finding 1.
+4. Sessions 2–24 fixes stand unchanged.
+
+### Exact next step for the following session
+1. **Slot42 retired** unless a +0x30 result consumer is
+   found upstream of the two menu callers — the identified
+   flows never read it (finding 3).
+2. **Cheapest remaining K lead:** the `0x1405fe1d0` scan
+   callers' flag byte (`[rbp+0x68]` at `0x1405fe240`,
+   sourced from `[rbp+0x77]` at the scan site) — pin its
+   value(s) at `0x140601cc8`/`0x140601e18` to complete the
+   flag map (factory=1, menu=0, scan=?).
+3. K territory otherwise exhausted at the depth of
+   sessions 1–25; take the cheapest concrete lead.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1401c3730`,
+  `0x1401c36f0`, `0x1401c36c0`, `0x1401c37b0` (shapes-only
+  slot identities, template-collision vtable note).
+- `types/TYPES-K.h`: session-25 block — five-caller flag
+  map + holder consumption, slot42 holder layout
+  {+0 handle, +0x18 self, +0x20 thunk, +0x28 complete/
+  failed, +0x30 result 0x18B}.
+- Scratch: `scratch/s26_46ea00_tail.txt`,
+  `s26_46ea00_end.txt`, `s26_46fb20_end.txt`,
+  `s26_slot42.txt`, `s26_slot42_caller1.txt`,
+  `s26_slot42_caller2.txt`.
+
+## 2026-12-09 14:57 UTC — session 26 (scan flag byte pinned: scan=0/menu-list=1, 1f0220 mode corrected to text "r", audio/image loader census negative, REJECTED stale)
+
+### What I looked at this session
+- Executed session-25 next step 2 (the `0x1405fe1d0` scan-caller flag
+  byte `[rbp+0x68]`, sourced from `[rbp+0x77]` at the scan site) and
+  the standing cheapest-lead instruction. Slot42 retired per
+  session-25 step 1 (no +0x30 consumer found; not re-opened).
+- Methods: reuse of session-23/24 slices
+  (`scratch/s24_601a10.txt`, `s24_601630.txt`, `s25_fe1d0.txt`)
+  plus fresh objdump (`s27_601fc0.txt` window around second
+  `0x140601a10` site `0x14060211a`, `s27_1f0220.txt`,
+  `s27_16dd20.txt`, `s27_16f9c0.txt`), python PE/.pdata/E8 censuses
+  (`.ogg`/`.wav` literal + lea censuses, `0x14016c6c0` caller
+  census, `0x1401708e0`/`0x140170c10` caller census), pefile import
+  read. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: F/A own workshop refresh/queue semantics
+  around `0x1406001a0` (flag map is the K file-I/O endpoint only);
+  I owns `0x1401f2e60` naming (conflict line stands, session 22).
+
+### Corrections to earlier sessions
+- **Session-1 finding 5 / SYMBOLS-K `0x1401f0220` mode was wrong:**
+  the existence check opens with narrow `"r"` (text), not `"rb"`.
+  Bytes at `0x140b8511c` are `72 00` (`"r\0"`, python-verified this
+  session; the genuine binary literal `"rb"` is at `0x140ae21a8`).
+  Call is `0x1409afc4c` (fopen_s) at `0x1401f0396` with
+  `lea 0x140b8511c,%r8` at `0x1401f038b`, then `0x1409b0454`
+  (fclose) at `0x1401f03a8`. Corrected SYMBOLS-K line appended
+  (`file_exists_via_open_r`, last-wins). Behavioural note: for an
+  existence probe the mode is immaterial (open+fclose, no read),
+  so no session-23 scan analysis changes — only the name/mode
+  record. The CONFLICTS.md pair (`fs_probe_file_open_read_close`
+  (I) vs K) is unaffected in substance.
+- **`0x140601a10` arg5 is not a holder alone:** session-23/24
+  recorded the stack arg as "holder `[rbp-0x48]`" plus type/gid;
+  this session pins the full stack layout (finding 1). The
+  session-24 SYMBOLS line for `0x1405fe1d0` ("flag=byte
+  `[rbp+0x68]`") is confirmed and now sourced.
+
+### Concrete findings
+1. **Scan flag byte pinned: workshop scan passes flag=0,
+   menu-list passes flag=1 (+type=3).** `0x140601a10` stack args
+   (frame `lea -7(%rsp),%rbp` at `0x140601a2f`): type dword
+   `[rbp+0x67]` → r15d at `0x140601a49` (branch selector: 4 →
+   `0x1401f0220` existence at `0x140601aa8`; 1 → `0x140183350`
+   existence at `0x140601b25` with `sete` at `0x140601b2c`;
+   else → direct fopen `"rb"` default branch), gid qword
+   `[rbp+0x6f]` → `entry+0xd8` (`0x140601df6`), flag byte
+   `[rbp+0x77]` loaded at `0x140601ca7` (existing-entry path) and
+   `0x140601ce7` (new-entry path, into r12b) and stored to
+   `0x28(%rsp)` at `0x140601cb1`/`0x140601e01` — i.e. stack arg5
+   of `0x1405fe1d0`, which reads it as `[rbp+0x68]` at
+   `0x1405fe231` (`movzbl 0x68(%rbp),%r9d`) and forwards as `r9b`
+   to `0x140211de0` at `0x1405fe240` (the `0x1401f1900` flag).
+   - Scan caller `0x140601630`: type=4 (`movl $4,0x20(%rsp)` at
+     `0x140601927`), flag=0 (`movb $0,0x30(%rsp)` at
+     `0x14060191d`), gid=`[entry+0x20]` → `0x28(%rsp)` at
+     `0x140601922`. So scan registrations read `mod.xml` with
+     flag=0 (user-relative).
+   - Menu-list caller (second `0x140601a10` site `0x14060211a`
+     in `0x140601fc0`-family, `s27_601fc0.txt`): type=3
+     (`movl $3,0x20(%rsp)` at `0x140602104`), flag=1
+     (`movb $1,0x30(%rsp)` at `0x1406020fa`), gid=r14→`0x28(%rsp)`
+     at `0x1406020ff`, holder from `[0x128(%rdi)]+0x98` →
+     `0x38(%rsp)` at `0x1406020ee/f5`. Type 3 takes the default
+     existence branch (resolver + fopen `"rb"`) and reads with
+     flag=1 (full-path).
+   - Complete `0x140211de0` flag map (all six call sites):
+     factory `0x14046ea00`/`0x14046fb20` flag=1 (session 25),
+     menu `0x140840120`/`0x140840b50` flag=0 (session 25),
+     scan chain flag=0, menu-list chain flag=1 (this session).
+     The flag selects the `0x1401f1900` path convention at
+     `0x140211e96` (0 = user-relative via `0x1401f43e0` base,
+     1 = verbatim full path) — session-25's correction stands
+     and is now exhaustive.
+2. **Audio/image loader census: no uncovered loader (bounded
+   negative).** `.rdata` literal census (python): `.ogg` 538 hits
+   (mostly a name table at `0x140b52951`+), `.wav` exactly 1 hit
+   (`0x140b87284`), `.mp3`/`.jpg`/`.jpeg`/`.tga`/`.bmp`/`.dds`
+   0 hits, `.png` 14 hits. RIP-lea census for `.ogg`/`.wav` VAs:
+   `.ogg` (0x140b87228) referenced only at `0x1401a9594`
+   (`0x1401a9550` audio dispatch, D lane), `0x140212100`
+   (`0x140212050` ext gate), `0x14031edf9` (`0x14031edc0`:
+   in-memory suffix compare over a name ring — `lea 0x140b87228`
+   at `0x14031edf9`, per-byte compare loop, no file helper in
+   head slice; a name filter, not a loader); `.wav`
+   (0x140b87284) only at `0x1401a973f` (same `0x1401a9550`).
+   LodePNG stride helper `0x14016c6c0` has exactly 4 E8 callers
+   (`0x14016dd20`@`0x14016dd71`, `0x14016f9c0`@`0x140170830`,
+   `0x1401708e0`@`0x1401709c1`, `0x1401710d0`@`0x1401711a7`) —
+   all inside the PNG wrapper cluster; heads of `0x14016dd20`/
+   `0x14016f9c0` contain no file helpers (calls are LodePNG
+   internals + CRT alloc/free). `0x1401708e0`/`0x140170c10`
+   each have exactly 1 E8 caller (`0x1401710d0`). Conclusion:
+   the `0x1401710d0` PNG path closed in session 23 is the only
+   image-stream loader; no second ifstream-style reader exists.
+3. **REJECTED.txt K line is stale-fixed.** `SYMBOLS-K.txt:92`
+   (`0x140852a58` function) is superseded by label lines at
+   lines 163 and 221 (sessions 12/16, last-wins). The checker
+   report was generated before the line-221 correction landed
+   or has not been re-run; no action needed from K beyond this
+   note. (Importer should re-run `scripts/symbols.py`.)
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Text-mode existence probe is harmless; no change proposed**
+   for `0x1401f0220` (finding/Corrections: open+fclose only).
+   Recorded so the mode correction is not mistaken for a bug.
+2. Sessions 2–25 fixes stand unchanged (session-25 fixes 1–3:
+   log `mod.xml` failures at five sites, propagate parse-validity
+   from `0x140211de0`, factory-basename question for J).
+
+### Exact next step for the following session
+1. K territory is exhausted at the depth of sessions 1–26:
+   every game-code synchronous file read/write is inventoried
+   (CRT fopen census closed session 12; audio/image census
+   closed this session), the workshop scan/parse/write-back
+   chain is closed (sessions 23–26), and slot42 is retired
+   (session 25). Take the cheapest concrete lead if one
+   appears upstream (e.g. a new PROGRESS entry from another
+   worker naming an uninventoried helper); otherwise this
+   lane needs no further sessions.
+2. If re-invoked with no new lead: re-check `REJECTED.txt`
+   regeneration and CONFLICTS.md K lines; do not re-dissect
+   closed helpers.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: addendum lines for `0x140601a10`
+  (full stack-arg layout + flag map) and `0x1401f0220`
+  (mode corrected to text `"r"`).
+- `types/TYPES-K.h`: session-26 block — `0x140601a10` stack-arg
+  layout, complete `0x140211de0` flag map, audio/image census
+  negative result.
+- Scratch: `scratch/s27_601fc0.txt`, `s27_1f0220.txt`,
+  `s27_16dd20.txt`, `s27_16f9c0.txt`.
+## 2026-12-09 14:56 UTC — session 27 (pdata audit: 8 worker-K function-kind entries converted to label kind; no other worker names a new loader; REJECTED/CONFLICTS stale)
+
+### What I looked at this session
+- Took session-26 next step 2 literally: re-check REJECTED regeneration
+  and CONFLICTS.md K lines, plus session-26 step 1's "new PROGRESS
+  entry naming an uninventoried helper" watcher. K territory itself
+  stays closed (sessions 1–26); this session spent itself on the
+  symbol-file audit below.
+- Methods: python PE audit (`scratch/s28_audit.py`: 26,482-entry .pdata
+  map vs all 256 lines of `symbols/SYMBOLS-K.txt` — kind field,
+  last-wins resolution, function-entry check); objdump heads of the
+  eight pdata-less addresses; E8 rel32 spot-census (`bytes.find`
+  pattern with file-offset→VA mapping `.text` 0x400↔RVA 0x1000);
+  tails of all ten other PROGRESS files. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: F/A/G/H/J/I own the name-conflict counterparts
+  in CONFLICTS (finding 3 records only the K-side staleness);
+  `symbols.py` itself was not run (read-only standing rule; the audit
+  above reproduces its entry-validation check for worker-K lines).
+
+### Corrections to earlier sessions
+- **Eight SYMBOLS-K `function` lines now read `label` (last-wins
+  correction notes appended this session).** The audit found 9
+  function-kind entry violations in SYMBOLS-K: line 92
+  (`0x140852a58`, already superseded by label lines 163/221 from
+  sessions 12/16 — unchanged by this session) plus eight pdata-less
+  leaves still recorded as `function`:
+  - `0x140193d50` `serialize_riff_header_to_stream`
+  - `0x140193f20` `serialize_wav_fmt_to_stream`
+  - `0x1401ad130` `mm_resource_list_move_append`
+  - `0x1401ad1a0` `mm_resource_list_remove_and_delete`
+  - `0x140193490` `txtr_decoded_hdr_stream_serialize_head`
+  - `0x1401937f0` `txtr_file_header_stream_serialize`
+  - `0x1401413b0` `return_true_stub`
+  - `0x1401c36f0` `steam_ugc_query_completion_copy_result_18`
+  None has a `RUNTIME_FUNCTION` entry in the 26,482-entry .pdata map
+  (audit `fn_at` = None for each), and each head is a prologue-less
+  leaf (objdump: mode-byte `cmpb $0,0x14(%rdx)` + register moves for
+  the serializers; `mov 0x10(%rdx),%r8` for 1ad130; `b0 01 c3` for
+  1413b0). `symbols.py` entry validation rejects `kind=function` for
+  addresses that are not function entries, so all eight would have
+  been rejected at the next checker run exactly as line 92 was.
+  Caller evidence is unaffected and was spot-reverified this session
+  (`0x140193490` E8=1, `0x1401935c0` E8=5, `0x1401ad130` E8=28 — the
+  29th recorded site is the indirect/tail forms of sessions 7/9).
+  This is the `0x140852a58`/`0x140297840` "label tolerance" precedent
+  applied consistently; names and evidence notes are unchanged.
+  Post-fix audit: last-wins function violations = [] (0).
+- **Procedural note (not a correction to findings):** the first E8
+  spot-census attempt this session used a VA-arithmetic form that
+  returned 0 for all three targets; the corrected `bytes.find`
+  re-run (counts above) supersedes it. Recorded so the next session
+  does not re-use the faulty form.
+
+### Concrete findings
+1. **Post-fix SYMBOLS-K is entry-clean.** Audit over all 256 lines
+   (226 function / 28 data / 2 label entries before the fix;
+   37 addresses carry >1 line, all last-wins resolutions land on
+   pdata starts except the two `data` globals `0x140cef64f` /
+   `0x140d04ad0`, which correctly have no pdata entry). Every
+   `function`-kind address is now a .pdata start. `0x140297840` is a
+   pdata start (session-12 ternary was wrong only for
+   `0x140852a58`, which sits inside `0x140851de0` — audit confirms
+   `fn_at(0x140852a58)` = the `0x140851de0` extent).
+2. **REJECTED.txt is still the stale pre-fix report** (3 lines total:
+   `SYMBOLS-B.txt:21` unusable name; `SYMBOLS-K.txt:92` 852a58
+   inside-function). The K line remains even though label lines
+   163/221 supersede it — the checker has not been re-run since
+   session 16. With this session's eight additional
+   function→label corrections appended, the next checker run should
+   report zero K rejections; recorded so a future
+   `REJECTED.txt` K line citing any of the eight addresses is
+   recognised immediately as a stale report, not a new failure.
+3. **CONFLICTS.md K staleness (bounded).** Several K-conflict rows
+   still display superseded K names, e.g. `0x1401f0220` shows
+   `file_exists_via_open_rb` (K) while session-26 appended the
+   corrected `file_exists_via_open_r` text-mode line; the same
+   generator lag presumably holds for other session-2/3 corrections
+   (`0x1401f1320`, `0x140183350`, `0x1401f4350`, `0x1401f1900` flag
+   lines). K's evidence-backed names stand in SYMBOLS-K (last-wins);
+   no K action is needed beyond this record — overrides.txt remains
+   the adjudicator's tool (GOAL.md). New collisions from this
+   session's kind conversions: none expected (kind is not a name).
+4. **No other worker names an uninventoried synchronous file helper
+   (session-26 step-1 watcher negative).** Latest tails re-read:
+   A (14:54 server64 cap/reason census, ticket removal — network lane),
+   B (vehicle-component tree dispatchers, serializer churn — Ghidra
+   checkpoint), C (UI pulse caching, workshop callee heads — noted
+   "save-list callees fully mapped", no new loader), D (audio voice
+   hash / tickmain single-flight, file-load refill only as a cited
+   stall risk in `0x1401ab2b5` — endpoint already inventoried via
+   `0x1401a9550`/session-26 census), E (slot93 damage queue
+   `0x14072ec10` host-relative correction, 86a4c0 caller reconfirm —
+   no file endpoint), F (ticket fetch / peer cap — corroborates A,
+   no loader), G (Lua spin/site patches, http chunk — script lane,
+   `0x140190180` already inventoried), H (resource teardown naming,
+   dead-candidate rings — resource lane already closed here),
+   I (threading cadence, rsi-survival CFG — no sync-primitive
+   findings, negative), J (microprocessor tree walkers — corrects
+   B's vtable framing, no loader). C's 14:55 workshop-callee note
+   (`0x140629340`/matcher `0x140257d40` heads) is a UI matcher, not a
+   file reader.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–26 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per session-26 step 1) is a
+   new PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. If neither
+   appears, K needs no further sessions: the loader inventory is
+   closed (CRT fopen census, sessions 12/26), slot42 is retired
+   (session 25), and the symbol audit is now entry-clean (this
+   session).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   eight function→label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: kind conversions
+  `function`→`label` (with appended CORRECTION notes) for
+  `0x140193d50`, `0x140193f20`, `0x1401ad130`, `0x1401ad1a0`,
+  `0x140193490`, `0x1401937f0`, `0x1401413b0`, `0x1401c36f0`.
+  No name or evidence text changed; addresses with no .pdata entry
+  are now recorded in the kind the checker accepts.
+- `types/TYPES-K.h`: no change (layouts unaffected by kind).
+- Scratch: `scratch/s28_audit.py` (pdata audit; rerun = the
+  step-2 verification), `scratch/s28_block.md` (this entry's source).
+
+## 2026-12-09 14:57 UTC — session 28 (directory-listing guard/CWD pinned byte-exact, UI pulse threading traced, vehicle-load thread-task execute re-confirmed, REJECTED/CONFLICTS unchanged)
+
+### What I looked at this session
+- Executed session-27 next steps 1–2: re-ran the pdata audit
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0),
+  re-read `REJECTED.txt` (still 3 lines: B:21 + stale K:92, unchanged
+  except for B's session-27 fix still unapplied until the next
+  `symbols.py` run) and the K rows of `CONFLICTS.md` (230 lines;
+  `0x1401f0220` still shows K's superseded `file_exists_via_open_rb`
+  against I — generator lag, as recorded in session 27), and re-read
+  all ten other workers' PROGRESS tails (A 14:54, B 14:49, C 14:53,
+  D 14:47, E 14:54, F 14:56, G 14:55, H 14:56, I 14:37, J 14:56).
+- Took the cheapest concrete K lead the watcher surfaced (no new
+  uninventoried helper in any tail; C's `0x1406214a0`/`0x140632530`
+  pulses and B's/others' UI entries all endpoint on the already-
+  inventoried listing helper): byte-exact re-verification of the two
+  oldest open K items — (1) the `0x1401f0680` path-length guard and
+  CWD restore, from fresh objdump (`scratch/s29_1f0680_head.txt`,
+  `s29_1f0680_tail.txt`) + a fresh E8/E9 rel32 census
+  (`scratch/s29_scan.py` → `s29_scan_out.txt`: 43 hits / 30 caller
+  fns for `0x1401f0680`, with pdata attribution); (2) the
+  vehicle-local thread task (`0x1405493f0`/`0x140549490`/`0x1404be600`)
+  threading contract, from fresh objdump
+  (`s29_5493f0.txt`, `s29_549490.txt`, `s29_4be600_head.txt`) + qword
+  census. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: C owns the two UI pulse bodies
+  (`c_ui_mission_editor_load_vehicle_view` / `..._load_microprocessor_view`,
+  PROGRESS-C pulse47/48) — findings here are only the listing-helper
+  endpoint and its threading; I/H own the resource-promise naming
+  (finding 3 records only the K-side execute endpoint).
+
+### Corrections to earlier sessions
+- **Session-1 finding 2's CWD wording refined (verified this
+  session):** the `SetCurrentDirectoryA` restore at `0x1401f0d10` is
+  taken **only** on the `ERROR_NO_MORE_FILES` (0x12) exit
+  (`je 0x1401f0d04` at `0x1401f0c3c` after the `GetLastError`-shaped
+  call at `0x1401f0c33`); the other-error exit
+  (`jne` fall-through at `0x1401f0c42`) and the
+  `FindFirstFileW`-invalid exit (`je 0x1401f0db3`) skip the restore
+  entirely and join the common gate release at `0x1401f0e49`. No code
+  in the loop changes CWD (loop head `0x1401f08b0`/tail
+  `0x1401f0c25` verified), so the skip is benign today — exactly as
+  session 1 recorded, now with the three exit sites pinned.
+- **Session-1's "~19 key strings" xref count for the listing helper
+  is superseded by the exact census:** `0x1401f0680` has exactly
+  **43 E8/E9 rel32 hits in 30 pdata caller functions** (this session),
+  not "43 xrefs / 30 callers" as an r2 estimate. The two UI pulse
+  sites are additional to session-1's named callers (finding 1).
+
+### Concrete findings
+1. **`0x1401f0680` guard and CWD, byte-exact (2102 B, pdata
+   `0x1401f0680–0x1401f0eb6`).** Head (fresh objdump): wide→narrow
+   convert of the dir (`0x1408dcc90` at `0x1401f06ed`, then
+   `0x14017b6b0` at `0x1401f06fb`), buffer free, empty-dir early exit
+   (`test [r14+0x10]; je 0x1401f0e56` at `0x1401f0715–1c`), trailing-
+   `/` check (`cmpw $0x2f` at `0x1401f0733`, append via wide helper
+   `0x1408dcb70` at `0x1401f074a` only if absent: literal
+   `0x140b92fc0` = `L"/"`), then the mount-ready gate *before* any
+   filesystem work (lock `0x14095e8d0` at `0x1401f0761`, condvar wait
+   on mgr+0x50 while `[mgr+0x9c]!=[mgr+0x98]` at
+   `0x1401f0790–7a2`, unlock `0x14095e8f4` at `0x1401f07a7`).
+   CWD save: CRT `0x1409b85d0(0,0)` at `0x1401f07b5`, strlen loop
+   `0x1401f07e7–eb`, copy via reserve+memcpy
+   (`0x14017ca10`/`0x1409a1120` at `0x1401f07f9`/`0x1401f0811`).
+   **Length guard: `cmpq $0x101,0x10(%r14)` at `0x1401f081f`,
+   `jbe 0x1401f087c` (proceed) — wide path length > 0x101 chars
+   (257) silently returns an empty listing** via the gate release at
+   `0x1401f0848`/`0x1401f086d` → `0x1401f0e56`. Pattern build:
+   `lea 0x140b92fb0` (wide L"/*", python-verified bytes
+   `2f 00 2a 00`), concat `0x1408f6ed0` at `0x1401f088a`,
+   `FindFirstFileW` IAT `0x140a970e0` call at `0x1401f08a2`, loop
+   `jne 0x1401f08b0` / `FindNextFileW` IAT `0x140a97100` at
+   `0x1401f0c25`. Invalid handle (`cmp $-1` at `0x1401f08b0`,
+   `je 0x1401f0db3`) and other-error exits skip the CWD restore
+   (Corrections); success exit restores via `FindClose`
+   (`0x1401f0d07`) then CWD (`0x1401f0d10`), then the optional sort
+   (`cmpb $0,0x310(%rbp)` at `0x1401f0d18`, comparator vtable
+   `0x140b6ab60` + `0x1401f0ec0` length-compare leaf, `std::sort`-like
+   call at `0x1401f0d59`). Gate release at every exit re-locks,
+   `incl [mgr+0x98]`, signals (`0x14095ebc4`), unlocks — the same
+   protocol as sessions 2/12.
+2. **Caller census (43 sites / 30 fns) and the two UI pulses.**
+   Fresh census (`s29_scan_out.txt`): sites include
+   recursive-collect self (`0x1401f0525` in `0x1401f04a0`),
+   dispatcher sibling-`bin` (`0x14055498d`), `.bin` builders'
+   singleton-gated sibling listings (`0x1405d9df8`/`0x1405dc7ec`),
+   workshop scan (`0x140601764`), thumbnail writer sites
+   (`0x140602e47`, `0x14060319d` in `0x140602cb0`), menu mega-init
+   (`0x14083aebd`/`0x14083b456`/`0x14083b876` in `0x14083a7b0`), and
+   the two UI pulses below. The pulses are 42 B pdata fragments
+   (`0x1406214a0` 42 B, `0x140632530` 42 B), each verified by
+   rel32 census to call base `0x140251370` then a worker fn
+   (`0x140625750` / `0x140634e80`), and the workers contain the
+   `0x1401f0680` sites `0x140621813` etc. / `0x140632786` etc.
+   (x4 / x3). At `0x140621813` (fresh objdump): dir built as user
+   base `0x1401f43e0` (`0x1406217db`) + join `0x1408f6d50` at
+   `0x1406217f2` with the wide literal `0x140ba7398` = L"data/vehicles/tmp"
+   (python-verified), flags `[rsp+0x20]=[rsp+0x28]=0` at
+   `0x1406217f8/fd`, call at `0x140621813`; the result is then
+   case-insensitively sorted via the `0x1408b3ed0` comparator at
+   `0x14062189f` and ring-walked. So the load-vehicle and
+   load-microprocessor list views enumerate
+   `<user>/data/vehicles/tmp/` (mission/tmp) **synchronously inside
+   the pulse call chain on the caller's thread** — the stack-flag
+   bytes are 0 (no sort inside the helper; the worker sorts after).
+   C's dup-check framing (helper used to test "already present"
+   before creating a row) is consistent with these sites; K adds
+   only the on-disk path and the threading endpoint. No caching
+   exists inside `0x1401f0680` (collect-then-return, verified above).
+3. **Vehicle-local load thread task re-confirmed (threading
+   endpoint closed).** Vtable `0x140b0e630` (qword census: exactly
+   1 hit each for slot0 `0x140549490` at `0x140b0e630` and slot1
+   `0x1405493f0` at `0x140b0e638`; COL `0x140be8220` → TD
+   `0x140ce1ab0` `.?AUc_vehicle_local_thread_task_load@@`,
+   python-read). Execute `0x1405493f0` (156 B to the int3 pad at
+   `0x14054948c`): packs task fields (path strings at +0xc8/+0xd8/
+   +0x110 lens at +0xd0/+0xe0, mgr at +0xc0→+8, bytes at +0x124/125,
+   dwords at +0x108/+0x120) into stack args and calls
+   `0x1404be600` at `0x140549482`. **Direct E8 census for
+   `0x1405493f0` = 0 hits** (virtual-only dispatch through the
+   thread queue — as expected for an `mm_thread_task` execute);
+   census for `0x1404be600` (2648 B pdata `0x1404be600–0x1404bf058`)
+   = exactly 1 hit, the execute call above. Loader body (fresh
+   call census over its pdata range): rapidxml parse
+   (`0x140190570`/`0x140190790` at `0x1404be895`/`0x1404be8ba`),
+   `"vehicle"` node find via `0x140911b90` ×2 (literal
+   `0x140b858f8` = `"vehicle"`, python-verified; sites
+   `0x1404be93e`/`0x1404bea4c`), plus definition-register helpers
+   (`0x1404710f0`/`0x1404714b0` — J's `vehicle_definition_load_and_register_from_file`
+   family) and aligned-copy helpers — **no file-read helper call
+   inside its own body**: the bytes arrive pre-loaded in the task
+   fields (the read happened at task construction, off this path).
+   Scalar-deleting dtor `0x140549490` frees the two path buffers
+   (lens at +0xe0/+0xd0) and the base subobject, sized-free 0x128
+   on flag bit0 — matching the session-1 vtable reading. K
+   consequence: vehicle XML *parsing+construction* runs on the
+   thread-queue worker thread via this two-slot task; only the
+   task's input buffer was read elsewhere (already inventoried).
+4. **Audit/watcher negative (session-27 step 2 executed).**
+   `s28_audit.py` re-run: `last-wins function violations: []`.
+   `REJECTED.txt` unchanged (B:21 still listed despite B's
+   session-27 fix line — checker not re-run; K:92 still stale).
+   `CONFLICTS.md` K rows unchanged from the session-27 snapshot
+   (generator lag). Other workers' tails (re-read this session):
+   B 15:05 (participant/dispatcher census, no loader), C 14:53
+   (UI pulses incl. the two load views above — no new loader),
+   F 14:56 / H 14:56 (resource lane closed, no loader), A 14:54
+   (server64 reason census — different binary, no stormworks64
+   helper), G 14:55 (script-lane patch specs; `0x140190180`
+   already inventoried), D 14:47 / E 14:54 / I 14:37 / J 14:56
+   (no uninventoried synchronous file helper named anywhere).
+   The session-26 step-1 trigger (a new PROGRESS entry naming an
+   uninventoried helper) has **not** fired.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Drop or raise the 257-char listing guard**
+   (`cmpq $0x101,0x10(%r14)` at `0x1401f081f`, session-1 fix 1,
+   restated with byte evidence): the wide path is a
+   `std::wstring` and `FindFirstFileW` handles long paths; the
+   bailout silently empties listings for deep Workshop paths
+   (`…\steamapps\workshop\content\<id>\…` + vehicle names). Raise
+   the cap to a generous sanity bound (e.g. 32767) or remove it.
+   Risk: callers with fixed `MAX_PATH` buffers downstream must be
+   checked first; the UI list views use wstrings (finding 2), so
+   they are safe. Why it matters now: finding 2 proves the two
+   load-view pulses hit this helper on plain `data/vehicles/tmp`
+   paths — any future deep path under that root silently shows an
+   empty list.
+2. **Restore CWD on all exits of `0x1401f0680`**
+   (collects session-1's CWD note with sites): the restore at
+   `0x1401f0d10` runs only on the `ERROR_NO_MORE_FILES` exit;
+   other-error (`0x1401f0c42`) and invalid-handle (`0x1401f0db3`)
+   exits skip it. Benign today (no `chdir` in the loop), but a
+   future edit adding one would leak a process-global CWD change.
+   Proposed: route all three exits through the restore. Risk:
+   none (restore call only).
+3. **Cache/offload the load-view listings** (session-1 fix 3,
+   restated with the pulse endpoints): the two pulses enumerate
+   `<user>/data/vehicles/tmp/` synchronously via `0x1401f0680`
+   on every pulse chain that reaches the worker, with no mtime
+   cache. Proposed (design-level): cache keyed by (resolved path,
+   directory mtime) or scan on a thread task like the vehicle
+   loader (finding 3). Risk: cache invalidation on workshop
+   downloads; the thread-task pattern is the safer template.
+4. Sessions 2–27 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–27) is a
+   new PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. If neither
+   appears, K needs no further sessions: the loader inventory is
+   closed (CRT fopen census, sessions 12/26), slot42 is retired
+   (session 25), the symbol audit is entry-clean (sessions 27–28),
+   and REJECTED/CONFLICTS are stale-generated (this session).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   eight function→label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: addendum lines for `0x1401f0680`
+  (byte-exact guard/CWD/exit sites, 43-site census), `0x1405493f0`/
+  `0x140549490` (vtable qword census, 0/1 direct-call census),
+  `0x1404be600` (sole E8 site, no in-body file read).
+- `types/TYPES-K.h`: session-28 block — listing-helper gate/CWD
+  contract, vehicle-local thread-task field offsets
+  (+0xc0 mgr, +0xc8/+0xd8 path strings, +0x108/+0x120 dwords,
+  +0x124/+0x125 bytes, sized free 0x128).
+- Scratch: `scratch/s29_scan.py`, `s29_scan_out.txt`,
+  `s29_1f0680_head.txt`, `s29_1f0680_tail.txt`,
+  `s29_5493f0.txt`, `s29_549490.txt`, `s29_4be600_head.txt`,
+  `s29_621580_win.txt`, `s29_6325f0_win.txt`.
+
+## 2026-12-09 15:00 UTC — session 29 (two uninventoried cluster helpers dissected: copy-data writer 1f0ee0 + file/tree delete wrappers 1f37a0/1f3910; audit/watcher re-run negative)
+
+### What I looked at this session
+- Executed session-28 next steps 1–2: re-ran the pdata audit
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0),
+  re-read `REJECTED.txt` (still 3 lines: B:21, B:174,
+  stale K:92 — unchanged) and `CONFLICTS.md` K rows (the
+  0x1401f0220 row now shows K's corrected `file_exists_via_open_r`
+  — generator refreshed; remaining K disputes are the standing
+  naming variants, K evidence stands), and re-read all ten other
+  workers' PROGRESS tails (A 14:55 server64 reason census, B
+  14:58 Bullet/tree, C 14:57 UI pulses, D/E/F/G/H/I/J — none names
+  an uninventoried synchronous file helper; the session-26 trigger
+  has **not** fired).
+- Took the cheapest concrete K lead left by the audit: the two
+  never-inventoried helpers in K's own 0x1401f cluster —
+  `0x1401f0ee0` (CONFLICTS row G `write_file_copy_data` vs I
+  `fs_write_file_from_buffer`, no K line existed) and `0x1401f37a0`
+  (called by the session-20 caller `0x1405d8960` at `0x1405d8cb5`
+  in its "other flag branch" but never dissected). Methods:
+  full-body objdump (`scratch/s30_1f0ee0.txt`, `s30_1f37a0.txt`
+  including the `0x1401f3910`/`0x1401f3a80` siblings in the same
+  window), head re-reads of callees (`0x1401f3c20`, `0x1401f4260`),
+  python PE/.pdata/E8 censuses (`scratch/s30_scan.py` → counts
+  below). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA needed. Overlap: G owns the addon-script
+  caller `0x1405d5e10`, A owns the save-thread caller
+  `0x1405f4c50` — findings here are only the helper endpoints.
+
+### Corrections to earlier sessions
+- **Session-28's "audit/watcher negative" closing claim ("loader
+  inventory is closed") was overstated for two helpers.** The CRT
+  fopen census (session 12) closes *readers/writers via the CRT
+  wrappers*, but the delete family and the copy-data writer were
+  only partly inventoried: session 1 recorded the bodies of
+  `0x1401f4770` (recursive delete) and `0x1401f4260` (SHFileOperation
+  delete) without their `0x1401f37a0`/`0x1401f3910` user-path
+  wrappers, and `0x1401f0ee0` had no K record at all. Findings
+  1–3 close those gaps; no session-1–28 load-bearing claim
+  changes (the session-20 description of the `0x1405d8cb5`
+  "other flag branch" is now named: it is the delete call,
+  finding 1).
+- **Session-20 framing refined:** in caller `0x1405d8960` the
+  two branches are not two write forms — branch A
+  (`0x1401f1320` at `0x1405d8c4a`) writes the typed XML, branch B
+  (`0x1401f37a0(r8d=0)` at `0x1405d8cb5`, verified `xor %r8d,%r8d`
+  at `0x1405d8caf` this session) **deletes** the file (flag=0 →
+  DeleteFileW path). So a pending vehicle with the branch-B flag
+  set has its typed-XML file removed, not rewritten.
+
+### Concrete findings
+1. **Copy-data writer `0x1401f0ee0` (169 B, pdata
+   `0x1401f0ee0–0x1401f0f89`; exactly 2 E8 sites).**
+   `(mgr rcx→rbp, rel_path rdx→rsi, data r8→rdi) -> al`.
+   Copies the data buffer into a stack temp `{buf@rsp+0x20,
+   len@rsp+0x28}` (aligned alloc `0x1409b6adc` of `len+0x10` at
+   `0x1401f0f15` iff len≠0; `memcpy` `0x1409a1120` at
+   `0x1401f0f2f`), then calls
+   `0x1401f1320(mgr, path, &temp, r9d=0)` at `0x1401f0f42`
+   (flag=0 user-relative, text `"w"` inherited). The result is
+   kept (`movzbl %al,%ebx` at `0x1401f0f47`, surviving the temp
+   free, returned via `movzbl %bl,%eax` at `0x1401f0f71`) —
+   unlike the session-12 writers this one **propagates** the
+   writer's byte. Sites (census): `0x1405d613e` in `0x1405d5e10`
+   (1275 B addon-script writer, G lane; args verified this
+   session: `r8=&[rbp+0x67]+0x58` data, `rdx=&-0x51(rbp)` name
+   temp, `rcx=r12` mgr) and `0x1405f54d9` in `0x1405f4c50`
+   (4079 B save thread task; per-scene-object loop over ring
+   `{items+0x100, cap+0x108, head+0x110}`: name via
+   `0x1404c8d00` at `0x1405f54c6`, data=`rbx` object, mgr=
+   `[r14+0x130]`; result **ignored** — nop then temp free at
+   `0x1405f54de–e8`). So one of two callers checks nothing:
+   the save task's per-object file writes are fire-and-forget.
+2. **File-delete wrapper `0x1401f37a0` (363 B; 11 E8 sites).**
+   `(mgr rcx→r14, rel_path rdx, flag_byte r8b→r15d) -> garbage`.
+   Builds the absolute user path (convert `0x14017b5c0` at
+   `0x1401f37e0` → base `0x1401f43e0` at `0x1401f37ed` → concat
+   `0x14093b400` at `0x1401f37fe`), copies it into a temp
+   wstring (SSO `movups` if len<8 else alloc `0x140173aa0` +
+   `memcpy (len*2+2)` at `0x1401f38ad`), then calls
+   `0x1401f3c20(mgr, &temp, r8d=flag&1)` at `0x1401f38c8`.
+   **Return ignored** (next insn `and $~1,%edi` at
+   `0x1401f38cd`); the function returns whatever the free path
+   leaves in eax. Callee chain (head re-read this session):
+   `0x1401f3c20` takes the mount-wait gate, wide→narrow
+   (`0x1408dcc90` at `0x1401f3cc3`), calls
+   `0x1401f4260(narrow, edx=flag)` at `0x1401f3cd0`;
+   `0x1401f4260`: flag≠0 (`test %dl` at `0x1401f4287`) →
+   `SHFileOperationW` (IAT `0x140a97850` at `0x1401f42ee`,
+   fFlags word `0x654` at `0x1401f42be` = FO_DELETE|silent|
+   noconfirm shapes, `sete` on zero), flag==0 → `DeleteFileW`
+   (IAT `0x140a971e8` at `0x1401f430f`, `setne`). Note the
+   wrapper itself does **no** type dispatch — every path is
+   user-folder based (unlike the `0x140554680` dual-path
+   dispatcher). Sites: `0x14025248d/49f` (70 B fn), `0x140252595`,
+   `0x140557679/7d9/869/8b7` (1030 B), `0x1405d8cb5`, `0x140789bf2`,
+   `0x1407c70ec/7100`.
+3. **Tree-delete wrapper `0x1401f3910` (358 B; 16 E8 sites) +
+   recursive body `0x1401f3a80` (415 B; 13 sites).** Identical
+   path build (convert at `0x1401f394e`, base at `0x1401f395b`,
+   concat at `0x1401f396c`, temp copy at `0x1401f3992–3a25`),
+   then `0x1401f3a80(mgr, &temp)` at `0x1401f3a32` — the
+   recursive-delete body session 1 recorded without an entry
+   name/caller set (mount gate at `0x1401f3b03`, trailing-slash
+   handling, `FindFirstFileW` recurse, 257-char bail). Return
+   ignored in the wrapper. Sites include the directory-copy
+   mount-signal path (`0x1401f232f` in `0x1401f1fa0`), the save
+   task (`0x1405f5b28`), the type-16 drain (`0x1408471a3` in
+   `0x140846630`), and menu/app-init bulk deletes.
+4. **Audit/watcher (session-27/28 step 2 executed).**
+   `s28_audit.py` re-run: `last-wins function violations: []`.
+   `REJECTED.txt` unchanged (B:21/B:174 + stale K:92 — checker
+   still not re-run; K's eight session-27 label conversions
+   predict zero K rejections on the next run). `CONFLICTS.md`:
+   K rows refreshed (`0x1401f0220` now shows the corrected K
+   name; rows for the three families above still show G/I
+   variants — adjudicator's tool, K names stand on evidence).
+   No other worker tail names a new loader (B 14:58 tree/Bullet,
+   C 14:57 pulses, F/H/J closed lanes, A server64-only).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Check the save task's `0x1401f0ee0` result** (`0x1405f54d9`,
+   ignored): the helper already returns the writer byte
+   (finding 1); the save-thread loop should test it and log the
+   scene-object name (`0x1404c8d00` result) on failure, pairing
+   with session-20 fix 1 (unchecked typed-XML write in
+   `0x1405d8960`). Risk: none (log-only at the caller).
+2. **Make the delete wrappers return the delete result**
+   (`0x1401f37a0`/`0x1401f3910`): both discard the callee byte
+   and return free-path garbage. Propagate `0x1401f3c20`'s /
+   `0x1401f3a80`'s result so callers (notably the
+   `0x1405d8960` branch-B delete, finding/Corrections) can log a
+   failed delete instead of proceeding as if the file were gone.
+   Risk: low (all current callers ignore it, so propagation is
+   behaviour-identical until a caller opts in).
+3. Sessions 2–28 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–28, now
+   with the cluster gaps closed this session) is a new PROGRESS
+   entry from another worker naming an uninventoried helper, or
+   a check-in that names new K addresses. If neither appears, K
+   needs no further sessions: the loader/deleter inventory is
+   closed (CRT fopen census sessions 12/26; delete family this
+   session), slot42 is retired (session 25), and the symbol
+   audit is entry-clean (sessions 27–29).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm
+   the eight function→label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1401f0ee0`,
+  `0x1401f37a0`, `0x1401f3910`, `0x1401f3a80` (all function kind,
+  pdata-verified entries; audit re-run clean).
+- `types/TYPES-K.h`: session-29 block — copy-data writer +
+  file/tree delete wrapper signatures and flag semantics
+  (SHFileOperation vs DeleteFileW), caller sets.
+- Scratch: `scratch/s30_1f0ee0.txt`, `s30_1f37a0.txt`,
+  `s30_scan.py` (pdata+E8 census output inline above).

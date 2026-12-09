@@ -1,101 +1,101 @@
 {
   "areas": {
     "A": {
-      "code_bytes": 1014824,
-      "functions": 394,
+      "code_bytes": 1056783,
+      "functions": 443,
       "label": "Steam integration, networking, save/load, app lifecycle",
-      "named": 200,
-      "sessions": 26
-    },
-    "B": {
-      "code_bytes": 870972,
-      "functions": 244,
-      "label": "Vehicle simulation, physics (Bullet), rendering, per-tick update loops",
-      "named": 95,
+      "named": 207,
       "sessions": 34
     },
+    "B": {
+      "code_bytes": 890642,
+      "functions": 290,
+      "label": "Vehicle simulation, physics (Bullet), rendering, per-tick update loops",
+      "named": 123,
+      "sessions": 37
+    },
     "C": {
-      "code_bytes": 793093,
-      "functions": 403,
+      "code_bytes": 878979,
+      "functions": 565,
       "label": "UI, menus, settings, input handling",
-      "named": 188,
-      "sessions": 20
-    },
-    "D": {
-      "code_bytes": 580076,
-      "functions": 289,
-      "label": "Audio engine",
-      "named": 118,
-      "sessions": 15
-    },
-    "E": {
-      "code_bytes": 304224,
-      "functions": 124,
-      "label": "Voxel/terrain generation and destruction",
-      "named": 210,
-      "sessions": 11
-    },
-    "F": {
-      "code_bytes": 869779,
-      "functions": 361,
-      "label": "Multiplayer netcode (deep dive beyond A's survey-level findings)",
-      "named": 107,
-      "sessions": 24
-    },
-    "G": {
-      "code_bytes": 439126,
-      "functions": 185,
-      "label": "Lua scripting (microcontrollers), workshop/mod loading",
-      "named": 204,
+      "named": 283,
       "sessions": 27
     },
-    "H": {
-      "code_bytes": 860181,
-      "functions": 319,
-      "label": "Rendering/graphics pipeline (deep dive beyond B's survey-level findings)",
-      "named": 100,
+    "D": {
+      "code_bytes": 684091,
+      "functions": 345,
+      "label": "Audio engine",
+      "named": 127,
+      "sessions": 18
+    },
+    "E": {
+      "code_bytes": 454424,
+      "functions": 189,
+      "label": "Voxel/terrain generation and destruction",
+      "named": 215,
       "sessions": 16
     },
+    "F": {
+      "code_bytes": 911011,
+      "functions": 435,
+      "label": "Multiplayer netcode (deep dive beyond A's survey-level findings)",
+      "named": 119,
+      "sessions": 32
+    },
+    "G": {
+      "code_bytes": 447907,
+      "functions": 214,
+      "label": "Lua scripting (microcontrollers), workshop/mod loading",
+      "named": 202,
+      "sessions": 35
+    },
+    "H": {
+      "code_bytes": 1072488,
+      "functions": 471,
+      "label": "Rendering/graphics pipeline (deep dive beyond B's survey-level findings)",
+      "named": 141,
+      "sessions": 24
+    },
     "I": {
-      "code_bytes": 923211,
-      "functions": 359,
+      "code_bytes": 925040,
+      "functions": 366,
       "label": "Threading/concurrency architecture, lock contention",
-      "named": 41,
-      "sessions": 17
+      "named": 43,
+      "sessions": 18
     },
     "J": {
-      "code_bytes": 915936,
-      "functions": 399,
+      "code_bytes": 1113335,
+      "functions": 525,
       "label": "Core entity/component system (the hash table B kept running into)",
       "named": 139,
-      "sessions": 17
+      "sessions": 24
     },
     "K": {
-      "code_bytes": 798846,
-      "functions": 448,
+      "code_bytes": 920519,
+      "functions": 556,
       "label": "Asset streaming/loading, disk I/O",
-      "named": 93,
-      "sessions": 18
+      "named": 98,
+      "sessions": 29
     }
   },
   "binary_sha256": "d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0",
   "code": {
-    "mapped_bytes": 3413348,
-    "percent": 30.76,
+    "mapped_bytes": 3760186,
+    "percent": 33.88,
     "text_bytes": 11096908
   },
   "functions": {
-    "mapped": 2284,
-    "percent": 9.9,
+    "mapped": 2772,
+    "percent": 12.01,
     "total": 23082,
     "total_source": "Ghidra procedure count"
   },
-  "last_session_utc": "2026-12-09 03:30",
+  "last_session_utc": "2026-12-09 15:09",
   "method": "functions cited in findings/, boundaries from the PE .pdata table",
   "named": {
-    "functions": 1501,
-    "percent": 6.5,
+    "functions": 1703,
+    "percent": 7.38,
     "source": "ghidra/symbols.txt"
   },
-  "sessions": 225
+  "sessions": 294
 }

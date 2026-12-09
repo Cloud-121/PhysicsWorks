@@ -659,3 +659,860 @@ struct c_gamepad_device_slot {
     int32_t xinput_index_90;   /* +0x90 XInput user index passed to [0x140cef3b8] */
     uint8_t opaque_94[0x14];   /* +0x94..+0xa7; sizeof = 0xa8 */
 };
+
+/* Debuff icon container child of hud_stats (build 0x1405c2ac0 zeroes
+   +0x58..+0xa8, creates icons alloc 0xb0 (8 named alloc sites in build pdc; 11 qword slots zeroed) "fire"/"oxygen"/"cold"/
+   "high_pressure"/"cold"/"heater"/"radiation"); pulse virtual_24
+   (0x1405c3000) calls generic update then lerps each icon +0x8 float
+   toward its ring index i. Ring at +0xb0 {buffer+0xb0, cap+0xb8,
+   head+0xbc, count+0xc0}; scale virtual_240 (0x1405c3080) iterates a
+   FIXED array this+0x58..+0xb0 step 8 (different storage than pulse ring). */
+struct c_ui_hud_debuff_container {
+    uint8_t opaque_00[0x58];
+    void *icons_58[11];          /* +0x58..+0xaf fixed array (build zeroes qwords +0x58..+0xa8); scale iterates this+0x58..+0xb0 step 8 */
+    void **ring_buf_b0;          /* +0xb0 pulse ring buffer */
+    int32_t ring_cap_b8;         /* +0xb8 divisor in div at 0x1405c303e */
+    int32_t ring_head_bc;        /* +0xbc head added to i before div */
+    int32_t ring_count_c0;       /* +0xc0 loop bound */
+};
+
+/* HUD stat bar (build 0x1405c2270, base 0x1402511c0, children
+   "main_ui_circle"). Pulse virtual_24 (0x1405c2750) decrements
+   dword+0xa8 countdown after base pulse; virtual_304 (0x1405c26e0)
+   forwards scale slot+0xf0 to children +0x88/+0x90 and +0x98 if nonnull. */
+struct c_ui_hud_stat_bar {
+    uint8_t opaque_00[0x88];
+    void *child_88;              /* +0x88 scaled unconditionally in virtual_304 */
+    void *child_90;              /* +0x90 scaled unconditionally */
+    void *child_98;              /* +0x98 scaled if nonnull */
+    uint8_t opaque_a0[8];
+    int32_t countdown_a8;        /* +0xa8 decremented per pulse while nonzero */
+};
+
+/* Main-menu default view (pulse 0x140700310): byte+0x5c fade target,
+   float+0x58 fade value, byte+0x68 clock/released gate (cmp at
+   0x14070038d), text element ptr at +0xc0 whose MSVC string is at
+   +0x58 with cached length dword at +0x60 (released branch compares
+   len 24 then string 0x1409a1850 before assigning; clock branch
+   assigns unconditionally via 0x140246f00). */
+struct c_ui_main_menu_default_view {
+    uint8_t opaque_00[0x58];
+    float fade_58;               /* +0x58 */
+    uint32_t fade_byte_5c;       /* +0x5c byte compared vs 0 */
+    uint8_t opaque_60[8];
+    uint32_t clock_gate_68;      /* +0x68 dword; byte cmp at 0x14070038d */
+    uint8_t opaque_6c[0x54];
+    void *text_elem_c0;          /* +0xc0 clock/label element; string at elem+0x58, len at elem+0x60 */
+};
+
+/* HUD debuff icon (alloc 0xb0, ctor 0x1405c2780 final vtable
+   0x140af0e30; build virtual_8 0x1405c28a0, scale virtual_304
+   0x1405c2a70). float+0x08 is the fade/position value written ONLY
+   by container pulse 0x1405c3000 (lerp toward ring index i) and by
+   ring insert in set-active 0x1405c30f0 (seed (count-1)*-0.14f);
+   NO slot in debuff vtable 0x140af0e30 reads +0x08/+0x0c (pulse
+   slot+0x18 = base 0x140251370) - generic update 0x1401df890 never
+   touches +0x08 (only +0x10/+0x14 inherit). */
+struct c_ui_hud_debuff_icon {
+    uint8_t opaque_00[8];
+    float fade_08;               /* +0x08 container-lerped value; unread by own slots */
+    uint8_t opaque_0c[0xa4];
+};
+
+/* Env-mod selector / mods selector filtered-search view state
+   (pulses 0x1405f8f10 env, 0x1405ff8d0 mods): dword+0x198/+0x19c
+   (env) state pair, filtered string at +0x1a0 len+0x1a8, pending
+   count +0x108 gates 0x1405fd380; mods uses +0x1a0/+0x1b0 pair
+   analogously (pulse reads [[this+0x128]+0xa0] / [[this+0x180]+0x78]). */
+struct c_ui_filtered_search_view {
+    uint8_t opaque_00[0x108];
+    int32_t pending_count_108;   /* +0x108 >0 gates tail callee (0x1405fd380 env) */
+    uint8_t opaque_10c[0x8c];
+    int32_t search_state_198;    /* +0x198 (env) */
+    int32_t search_state_prev_19c; /* +0x19c */
+    void *filtered_buf_1a0;      /* +0x1a0 filtered MSVC string buffer */
+    int32_t filtered_len_1a8;    /* +0x1a8 */
+};
+
+/* File-grid search view (pulse 0x140254060): state pair
+   +0x120/+0x124, filtered string +0x128 len+0x130, countdown
+   dword+0xd0 decremented per pulse, source [[this+0x100]+0x78]. */
+struct c_ui_file_grid_view {
+    uint8_t opaque_00[0xd0];
+    int32_t countdown_d0;        /* +0xd0 */
+    uint8_t opaque_d4[0x4c];
+    int32_t search_state_120;    /* +0x120 */
+    int32_t search_state_prev_124; /* +0x124 */
+    void *filtered_buf_128;      /* +0x128 */
+    int32_t filtered_len_130;    /* +0x130 */
+};
+
+/* Script-tab (microprocessor/playlist editors) pulse state
+   (0x140642870 / 0x14065ffc0 share the shape): base pulse
+   0x140251370, fade timer float+0xc4 decaying by 1/60
+   (0x140bb3e0c), colour bytes +0xc0..+0xc3, caret/position
+   label +0xb0 (compare-gated assign), total label +0xb8
+   (UNCONDITIONAL set via 0x140246f00 in both siblings). */
+struct c_ui_script_tab {
+    uint8_t opaque_00[0xb0];
+    void *caret_label_b0;        /* +0xb0 */
+    void *total_label_b8;        /* +0xb8 */
+    uint8_t colour_c0[4];        /* +0xc0..+0xc3 */
+    float fade_c4;               /* +0xc4 */
+};
+
+/* Vehicle-editor logic tooltip pulse state (0x140614cf0):
+   cadence counters +0xc8 (0..0x77=120 pulses), +0xcc
+   (0..8, skips state 2); label elems +0xb0/+0xb8 set
+   unconditionally via 0x140246f00 when counter wraps. */
+struct c_ui_logic_tool_tooltip {
+    uint8_t opaque_00[0xa0];
+    void *colour_elem_a0;        /* +0xa0 */
+    void *colour_elem_a8;        /* +0xa8 */
+    void *label_b0;              /* +0xb0 */
+    void *label_b8;              /* +0xb8 */
+    uint8_t opaque_c0[8];        /* +0xc0..+0xc7 */
+    int32_t cadence_c8;          /* +0xc8 */
+    int32_t cadence_cc;          /* +0xcc */
+};
+
+/* Map research view pulse state (0x140607080): progress bar
+   child +0xc0 -> +0x68 (float+0x78 fraction), research points
+   label +0xc0 -> +0x70 (string cache buf+0x58 len+0x60),
+   progress obj +0xa0 -> +0x20 (target +0x40), hidden when
+   target null (all three label blocks compare-gated). */
+struct c_ui_map_research_view {
+    uint8_t opaque_00[0x98];
+    void *progress_obj_98;       /* +0x98 */
+    void *research_obj_a0;       /* +0xa0 */
+    uint8_t opaque_a8[0x18];     /* +0xa8..+0xbf */
+    void *main_elem_c0;          /* +0xc0 */
+};
+
+/* Component hotbar slot pulse state (0x14060c0c0): anim floats
+   +0xa0/+0xa4 and +0xd0/+0xd4 pairs, visible/dirty byte +0x104,
+   pulse counter dword+0x100 (div 5.0f [0x140bb4960], x0.5f
+   [0x140bb413c], x255.0f [0x140bb4c74] -> slot+0xf0 arg),
+   item slot obj +0x78 (byte+0x88 state flips). */
+struct c_ui_component_hotbar_slot {
+    uint8_t opaque_00[0x78];
+    void *item_slot_78;          /* +0x78 */
+    uint8_t opaque_80[0x20];     /* +0x80..+0x9f */
+    float anim_a0;               /* +0xa0 */
+    float anim_a4;               /* +0xa4 */
+    uint8_t opaque_a8[0x28];     /* +0xa8..+0xcf */
+    float anim_d0;               /* +0xd0 */
+    float anim_d4;               /* +0xd4 */
+    uint8_t opaque_d8[0x28];     /* +0xd8..+0xff */
+    uint32_t pulse_counter_100;  /* +0x100 */
+    uint8_t visible_dirty_104;   /* +0x104 */
+    uint8_t opaque_105[3];       /* +0x105..+0x107 (sizeof 0x108) */
+};
+
+/* Debug graphics profiler pulse state (0x14066d120): gated on
+   byte+0x1c (shown); sample ring at +0x50 {buf+0x00,cap+0x08,
+   head+0x0c,count+0x10} qword samples +0x18 / display ring
+   +0x58; total label elem at +0x70 (string cache buf+0x78
+   len+0x80, compare-gated assign, then unconditional colour
+   set via 0x1401e0f70). Divisor 1e6 (0x140bb4ae0). */
+struct c_ui_debug_profiler {
+    uint8_t opaque_00[0x50];
+    void *ring_50;               /* +0x50 sample container */
+    uint8_t opaque_58[0x18];     /* includes display_ring ptr at +0x58 */
+    void *total_label_70;        /* +0x70 (offset from 0x50+8+0x18=0x70) */
+};
+
+/* Mission-editor load-vehicle view pulse state (0x1406214a0):
+   base pulse 0x140251370, then consumes source ring at +0xe8
+   {buf+0xe8,cap+0xf0,head+0xf4,count+0xf8} stride 0x60 (entry+0x00
+   name string, +0x20 install folder?, +0x40 timestamp?, +0x48 tags
+   ring); ALWAYS clears ring via 0x1408b3140 at tail even when empty;
+   relayout via 0x14024c770 + 0x140254b60 iff changed flag. */
+struct c_ui_mission_load_vehicle_view {
+    uint8_t opaque_00[0x98];
+    void *container_98;          /* +0x98 (rows container +0xa0 -> row lookup 0x140254990, create 0x140253c00) */
+    uint8_t opaque_a0[0x48];
+    void *source_ring_buf_e8;    /* +0xe8 source ring buffer */
+    int32_t source_ring_cap_f0;  /* +0xf0 */
+    int32_t source_ring_head_f4; /* +0xf4 */
+    int32_t source_ring_count_f8;/* +0xf8 */
+};
+
+/* Pause-menu interface pulse state (0x1407a1da0): fade float+0x120
+   toward 1.0f when dword+0x58 != 0 else 0.0f (lerp *0.2f
+   [0x140bb3ff0], own slot+0xf0); then if dword+0x58==9 sets timer
+   dword+0x11c=300 (0x12c) else decrements when nonzero, scales
+   child [this+0x68]+0x160 via slot+0xf0 with clamped*4.25f
+   [0x140bb4920 lo]. */
+struct c_ui_pause_menu_interface {
+    uint8_t opaque_00[0x58];
+    int32_t mode_58;             /* +0x58; 9 = timed state */
+    uint8_t opaque_5c[0xc0];     /* +0x5c..+0x11b */
+    int32_t timer_11c;           /* +0x11c countdown */
+    float fade_120;              /* +0x120 */
+};
+
+/* Pause-menu main panel pulse state (0x1407a0e80): child fade
+   via [this+0x168]+0x08 toward -0.05f/0.2f by byte+0x194, own
+   fade float+0x190 toward 1.0f/0.0f by same byte, own slot+0xf0;
+   followed by blob-identical generic update 0x1401df890. */
+struct c_ui_pause_menu_main_panel {
+    uint8_t opaque_00[0x168];
+    void *fade_child_168;        /* +0x168 (float+0x08) */
+    uint8_t opaque_170[0x20];    /* +0x170..+0x18f */
+    float fade_190;              /* +0x190 */
+    uint8_t fade_gate_194;       /* +0x194 */
+    uint8_t opaque_195[7];
+};
+
+/* Driving-controls pulse state (0x1407181e0): generic update,
+   rings +0x88/+0xb8 cleared via 0x1408d27c0, byte+0xf4 gate with
+   counter dword+0xe8 vs 600 (0x258), anim floats +0xc8/+0xcc
+   (0.1f [0x140bb3f50] epsilon, velocity pair +0xd0/+0xd4,
+   prev pair +0xd8/+0xdc), slot+0x110 on self with +0x9c/+0x10,
+   slot+0xf0 scale with trunc(+0xcc*255.0f [0x140bb4c74]). */
+struct c_ui_driving_controls {
+    uint8_t opaque_00[0x88];
+    void *ring_88;               /* +0x88 cleared per pulse */
+    uint8_t opaque_90[0x38];     /* +0x90..+0xc7 */
+    float anim_c8;               /* +0xc8 cur */
+    float anim_cc;               /* +0xcc target/source */
+    int32_t velocity_d0;         /* +0xd0 */
+    int32_t velocity_d4;         /* +0xd4 */
+    float prev_d8;               /* +0xd8 */
+    float prev_dc;               /* +0xdc */
+    uint8_t opaque_e0[8];        /* +0xe0..+0xe7 */
+    int32_t counter_e8;          /* +0xe8 vs 600 */
+    uint8_t opaque_ec[8];
+    uint8_t gate_f4;             /* +0xf4 */
+    uint8_t opaque_f5[3];
+};
+
+/* Color-picker pulse state (0x1407078c0): generic update, reads
+   3 slider values via 0x14024ea40 on [[this+0x80]+0x90],
+   [[this+0x88]+0x90], [[this+0x90]+0x90] (+0.5f [0x140bb413c]
+   bias then 0x1409d97d8 clamp), packs RGBA dword+0xc8, applies
+   via 0x140706c30 to elems +0x60/+0x68/+0x70/+0x78, then
+   compare-gated colour store on [this+0x98]+0x60. */
+struct c_ui_color_picker {
+    uint8_t opaque_00[0x60];
+    void *swatch_60;             /* +0x60 */
+    void *swatch_68;             /* +0x68 */
+    void *swatch_70;             /* +0x70 */
+    void *swatch_78;             /* +0x78 */
+    void *slider_80;             /* +0x80 */
+    void *slider_88;             /* +0x88 */
+    void *slider_90;             /* +0x90 */
+    void *colour_elem_98;        /* +0x98 (colour dword at +0x60) */
+    uint8_t opaque_c0[0x28]; /* +0xa0..+0xc7 */
+    uint32_t packed_colour_c8;   /* +0xc8 RGBA */
+};
+
+/* Component-chooser panel pulse state (0x140610af0): generic
+   update 0x1401df890, lowercase+alnum-filter rebuild on
+   [[this+0xa0]+0x78] text (ptr+0xb8/len+0xc0), cached filtered
+   string at [this+0xb0]+0xb0 len+0xb8, state dword [this+0xb0]+0x58
+   selects refresh loaders 0x14060e970/0xed20/f190/f6e0, relayout
+   via 0x14024c770 when [this+0xb0]+0x14 changes vs [this+0xc8]. */
+struct c_ui_component_chooser_panel {
+    uint8_t opaque_00[0xa0];
+    void *search_host_a0;        /* +0xa0 +0x78 sub-object */
+    uint8_t opaque_a8[8];
+    void *list_host_b0;          /* +0xb0 (+0x58 state, +0xb0 filtered, +0x14 count) */
+    uint8_t opaque_b8[0x10];
+    int32_t prev_count_c8;       /* +0xc8 last count */
+};
+
+/* Mission-editor load view pulse state (0x1406639e0): base pulse
+   0x140251370, lowercase+alnum-filter rebuild on
+   [[[this+0xe8]+0x78]] text (ptr+0xb8/len+0xc0), cached filtered
+   string at [this+0xf0]+0x00 len+0xf8, state dword+0xcc selects
+   container ([this+0x90]/[this+0x98]) +0xa0 relayout via
+   0x140257fd0. */
+struct c_ui_mission_load_view {
+    uint8_t opaque_00[0xcc];
+    int32_t mode_cc;             /* +0xcc (0/1/other container select) */
+    uint8_t opaque_d0[0x18];
+    void *search_host_e8;        /* +0xe8 -> +0x78 sub-object */
+    void *filtered_host_f0;      /* +0xf0 (string +0x00, len +0x08) */
+};
+
+/* Vehicle-editor save-microprocessor pulse state (0x140636740) /
+   mission-editor save pulse (0x140665920) - identical %llu-keyed
+   save-list rebuild: base 0x140251370, source ring {buf+0xc0,
+   cap+0xc8, head+0xcc, count+0xd0} stride 0x70 (mission: +0xb8/
+   +0xc0/+0xc4/+0xc8), key qword+0x48 formatted "%llu" [0x140b12364]
+   via 0x1400923b0, lookup 0x140258180 / create 0x140257a60 +
+   fields +0xe0/+0x100/+0x110 strings (+0x30/+0x50/+0x60 srcs),
+   ALWAYS clear via 0x1408b0d40 (34), relayout 0x14024c770 iff
+   changed. Mission save uses +0x98 container analogously. */
+struct c_ui_save_microprocessor_view {
+    uint8_t opaque_00[0xb0];
+    void *list_wrap_b0;          /* +0xb0 (+0x98 scroll, +0xa0 rows, +0xc8/+0xd0) */
+    uint8_t opaque_b8[8];
+    void *source_buf_c0;         /* +0xc0 */
+    int32_t source_cap_c8;       /* +0xc8 */
+    int32_t source_head_cc;      /* +0xcc */
+    int32_t source_count_d0;     /* +0xd0 */
+};
+
+/* Save-microprocessor list_tab pulse state (0x140635c90): base pulse
+   0x140251370, lowercase+alnum-filter rebuild (family of 6) on
+   [[this+0xc0]+0x78] text (ptr+0xb8/len+0xc0), cached filtered string
+   at this+0xc8 buf/len+0xd0 compare-gated (0x1409a1850); on change
+   refresh 0x140257fd0 on container [this+0xa0], relayout 0x14024c770
+   on [this+0x98], zero dword[[this+0x98]+0x78]. */
+struct c_ui_save_microprocessor_list_tab {
+    uint8_t opaque_00[0x98];
+    void *container_98;          /* +0x98 (relayout host, dword+0x78 cleared) */
+    void *rows_a0;               /* +0xa0 (refresh container for 0x140257fd0) */
+    uint8_t opaque_a8[0x18];     /* +0xa8..+0xbf */
+    void *search_host_c0;        /* +0xc0 -> +0x78 sub-object (text ptr+0xb8/len+0xc0) */
+    void *filtered_buf_c8;       /* +0xc8 cached filtered string buffer */
+    int32_t filtered_len_d0;     /* +0xd0 */
+};
+
+/* Workshop-chooser view pulse state (0x140629590): base pulse
+   0x140251370, lowercase+alnum-filter rebuild on [[this+0xc0]+0x78]
+   text, cached filtered string at this+0xc8 buf/len+0xd0
+   compare-gated; on change calls 0x140629340(this, ctx, filtered). */
+struct c_ui_workshop_chooser_view {
+    uint8_t opaque_00[0xc0];
+    void *search_host_c0;        /* +0xc0 -> +0x78 sub-object */
+    void *filtered_buf_c8;       /* +0xc8 */
+    int32_t filtered_len_d0;     /* +0xd0 */
+};
+
+/* Help-popup container pulse state (0x140265b50): generic update,
+   then while count+0x88>0 walks ring {buf+0x78,cap+0x80,head+0x84,
+   count+0x88}: per entry clear 0x1408d27c0(entry), anim pair
+   +0x10/+0x14 (0.1f eps), 3x slot+8 hit tests on child+0x30 elems
+   (+0x88/+0xb8/+0x58) gated byte[child+0xe8]==0; all-hit removes
+   entry (shift, count--, free buf at 0 via 0x1409b6ac0, shrink via
+   0x1408e2260), else accumulates float[entry+0x14]+0.01f. */
+struct c_ui_help_popup_container {
+    uint8_t opaque_00[0x78];
+    void *ring_buf_78;           /* +0x78 */
+    int32_t ring_cap_80;         /* +0x80 */
+    int32_t ring_head_84;        /* +0x84 */
+    int32_t ring_count_88;       /* +0x88 */
+};
+
+/* Pause-menu main panel scale state (0x1407a0f40, virtual_240):
+   slot+0xf0 forwards (r8d=arg3 byte) unconditionally (no null tests)
+   to children +0xa0..+0x140 step 8 (21 elems), then +0x148 tail-call,
+   plus +0x150/+0x158/+0x170/+0x178/+0x180/+0x188. */
+struct c_ui_pause_menu_main_panel_scale {
+    uint8_t opaque_00[0xa0];
+    void *child_a0;              /* +0xa0 */
+    void *child_a8;              /* +0xa8 */
+    void *child_b0;              /* +0xb0 */
+    void *child_b8;              /* +0xb8 */
+    void *child_c0;              /* +0xc0 */
+    void *child_c8;              /* +0xc8 */
+    void *child_d0;              /* +0xd0 */
+    void *child_d8;              /* +0xd8 */
+    void *child_e0;              /* +0xe0 */
+    void *child_e8;              /* +0xe8 */
+    void *child_f0;              /* +0xf0 */
+    void *child_f8;              /* +0xf8 */
+    void *child_100;             /* +0x100 */
+    void *child_108;             /* +0x108 */
+    void *child_110;             /* +0x110 */
+    void *child_118;             /* +0x118 */
+    void *child_120;             /* +0x120 */
+    void *child_128;             /* +0x128 */
+    void *child_130;             /* +0x130 */
+    void *child_138;             /* +0x138 */
+    void *child_140;             /* +0x140 */
+    void *child_148;             /* +0x148 tail-call slot+0xf0 */
+    void *child_150;             /* +0x150 */
+    void *child_158;             /* +0x158 */
+    uint8_t opaque_160[0x10];    /* +0x160..+0x16f not forwarded */
+    void *child_170;             /* +0x170 */
+    void *child_178;             /* +0x178 */
+    void *child_180;             /* +0x180 */
+    void *child_188;             /* +0x188 */
+};
+
+/* Incapacitated-menu pulse state (0x140699100): generic update;
+   dword+0x74==0 gates slot+0x110 on [this+0x58] with floats
+   0.84f [0x140bb4280]/0.14f [0x140bb3f94]; byte[elem_68+0x1c]=
+   (dword+0x74!=0); slot+0x128 on elem_68 with r8b=byte[global+0x3c]
+   (0x140296940()); lang1911/1912 (0x777/0x778 by same byte) copied
+   into elem_68 text+0x88/len+0x90 every pulse; source text at
+   [[elem_68+0x58]+0xb0] (ptr+0x58/len+0x60) compare-gated copy into
+   same text + assign via 0x1402495f0 on change only. */
+struct c_ui_element_incapacitated_menu {
+    uint8_t opaque_00[0x58];
+    void *elem_58;               /* +0x58 (slot+0x110 target) */
+    uint8_t opaque_60[8];
+    void *elem_68;               /* +0x68 (text buf+0x88, len+0x90) */
+    uint8_t opaque_70[4];
+    int32_t field_74;            /* +0x74 */
+};
+
+/* Component-dragged pulse state (0x14060d260): generic update,
+   pos lerps +0x08/+0x0c toward targets +0x78/+0x7c (*0.3f
+   [0x140bb4074]), rings +0x80/+0xb0 cleared via 0x1408d27c0,
+   anim pairs (sel/vel + prev/disp) for x (+0x90/+0x94, vel +0x98,
+   prev +0xa0, disp +0xa4) and y (+0xc0/+0xc4, vel +0xc8, prev +0xd0,
+   disp +0xd4) with 0.1f [0x140bb3f50] epsilon + abs mask [0x140bb6310],
+   gated by byte+0xe1 (target 1.0f vs 0.0f); slot+0x110 on child_68
+   with pos*0.21f [0x140bb4008], slot+0xf0 trunc(sel_x*255.0f
+   [0x140bb4c74]) on child_68/child_70. */
+struct c_ui_component_dragged {
+    uint8_t opaque_00[0x68];
+    void *child_68;              /* +0x68 */
+    void *child_70;              /* +0x70 */
+    float target_x_78;           /* +0x78 */
+    float target_y_7c;           /* +0x7c */
+    void *ring_80;               /* +0x80 */
+    uint8_t opaque_88[8];
+    float sel_x_90;              /* +0x90 */
+    float sel_x_vel_94;          /* +0x94 */
+    float vel_x_98;              /* +0x98 */
+    uint8_t opaque_9c[4];
+    float vel_x_prev_a0;         /* +0xa0 */
+    float vel_x_disp_a4;         /* +0xa4 */
+    uint8_t opaque_a8[0x18];     /* +0xa8..+0xbf */
+    float sel_y_c0;              /* +0xc0 */
+    float sel_y_vel_c4;          /* +0xc4 */
+    float vel_y_c8;              /* +0xc8 */
+    uint8_t opaque_cc[4];
+    float vel_y_prev_d0;         /* +0xd0 */
+    float vel_y_disp_d4;         /* +0xd4 */
+    uint8_t opaque_d8[9];        /* +0xd8..+0xe0 */
+    uint8_t gate_e1;             /* +0xe1 (1.0f vs 0.0f target select) */
+};
+
+/* Microprocessor-design view pulse state (0x14063ef30): base pulse
+   0x140251370, 0x140640020(this), 0x14063e4c0([this+0xb0],arg2,
+   [this+0xb8]); scans ring at [[this+0xb0]+0x70] {buf+0x60,cap+0x68,
+   head+0x6c,count+0x70} for byte+0xa0!=0 entries (clear byte, take
+   ptr=[entry+0x90], match qword+0xd0 in ring at [this+0xa0]+0x90);
+   on match dword[hit+0xd8]=30, dword[hit+0xdc]=1.0f, call
+   0x14024ca40; one-shot (dword+0x88) slot+0x128 visibility flips on
+   elems +0x98/+0xa0/+0xa8; marks ring at [this+0x90] byte+0x78=(i==0). */
+struct c_ui_microprocessor_design_view {
+    uint8_t opaque_00[0x88];
+    int32_t state_88;            /* +0x88 (1 = shown) */
+    uint8_t opaque_8c[4];
+    void *ring_host_90;          /* +0x90 */
+    void *elem_98;               /* +0x98 slot+0x128 dl=0 on activate */
+    void *elem_a0;               /* +0xa0 slot+0x128 dl=1 on activate */
+    void *elem_a8;               /* +0xa8 slot+0x128 dl=0 on activate */
+    void *host_b0;               /* +0xb0 (+0x70 ring host) */
+    void *elem_b8;               /* +0xb8 arg to 0x14063e4c0 */
+};
+
+/* Map-interface pulse state (0x14069d190): generic update;
+   visibility bytes from global 0x140296940() (+8 -> NOT -> elem_220
+   byte+0x1c; +0x31 -> elem_228/elem_90 byte+0x1c inverted); rings
+   +0xd0/+0x100/+0x130/+0x160/+0x190/+0x1f0 cleared via 0x1408d27c0
+   (+0x1c0 gated on globals 0x140cfe3ac&&0x140cfe3ad); 5+2 slot+0xf0
+   scale forwards trunc(float*255.0f [0x140bb4c74]) on elems
+   +0x98..+0xc8 (floats +0xe4+k*0x30); +0xc0 forward gated on same
+   globals. */
+struct c_ui_element_map_interface {
+    uint8_t opaque_00[0x90];
+    void *elem_90;               /* +0x90 byte+0x1c */
+    void *scale_elem_98;         /* +0x98 (float+0xe4) */
+    void *scale_elem_a0;         /* +0xa0 (float+0x114) */
+    void *scale_elem_a8;         /* +0xa8 (float+0x144) */
+    void *scale_elem_b0;         /* +0xb0 (float+0x174) */
+    void *scale_elem_b8;         /* +0xb8 (float+0x1a4) */
+    void *scale_elem_c0;         /* +0xc0 (float+0x1d4, gated) */
+    void *scale_elem_c8;         /* +0xc8 (float+0x204) */
+    uint8_t opaque_d0[0x14];     /* +0xd0..+0xe3 (ring at +0xd0) */
+    float scale_f_e4;            /* +0xe4 */
+    uint8_t opaque_e8[0x2c];
+    float scale_f_114;           /* +0x114 */
+    uint8_t opaque_118[0x2c];
+    float scale_f_144;           /* +0x144 */
+    uint8_t opaque_148[0x2c];
+    float scale_f_174;          /* +0x174 */
+    uint8_t opaque_178[0x2c];
+    float scale_f_1a4;           /* +0x1a4 */
+    uint8_t opaque_1a8[0x2c];
+    float scale_f_1d4;           /* +0x1d4 (gated) */
+    uint8_t opaque_1d8[0x2c];
+    float scale_f_204;           /* +0x204 */
+    uint8_t opaque_208[0x18];    /* +0x208..+0x21f */
+    void *elem_220;              /* +0x220 byte+0x1c */
+    void *elem_228;              /* +0x228 byte+0x1c */
+};
+
+/* Inventory-bar scale state (0x1405c7cb0, virtual_240):
+   ebp = trunc((byte+0x219/255.0f)*(arg3byte/255.0f)*255.0f
+   [0x140bb4c74]); byte+0x218=arg3byte; slot+0xf0 on child_58
+   (gated byte+0x1c), child_60, child_78; loop 10 slots at +0x88
+   step 8: slot+0xf0 each, nested (slot byte+0xf2 && [slot+0x90]
+   byte+0x1c && [slot+0x68] byte+0x1c) slot+0xf0 on [slot+0x68] and
+   [slot+0x90]+0x68 with factor trunc(byte+0x220/255*(ebp/255)*255);
+   tail: if any nested fired, dword+0x224++ and byte+0x220 =
+   trunc(((counter/100.0f [0x140bb4c18])+1.0f)*0.25f [0x140bb403c]
+   *255.0f)+0x80 else dword+0x224=0; byte+0x1c=(ebp!=0). */
+struct c_ui_element_inventory_bar {
+    uint8_t opaque_00[0x58];
+    void *child_58;              /* +0x58 */
+    void *child_60;              /* +0x60 */
+    uint8_t opaque_68[0x10];     /* +0x68..+0x77 */
+    void *child_78;              /* +0x78 */
+    uint8_t opaque_80[8];
+    void *slot_88[10];           /* +0x88..+0xd7 (10 slots) */
+    uint8_t opaque_d8[0x140];    /* +0xd8..+0x217 */
+    uint8_t arg3_prev_218;       /* +0x218 */
+    uint8_t field_219;           /* +0x219 */
+    uint8_t opaque_21a[6];
+    uint8_t pulse_byte_220;      /* +0x220 */
+    uint8_t opaque_221[3];
+    int32_t pulse_counter_224;   /* +0x224 */
+};
+
+/* Emote-wheel pulse state (0x140258b20): generic update; rings
+   cleared at +0x1f8 (0x1408d27c0) and sub-elems +0xb0+k*0x28
+   (+0xb0,+0xd8,+0x100,+0x128,+0x158,+0x180,+0x1a8,+0x1d0) via
+   0x1408d5440; flag bytes at elem+0x12 (sub-elems +0xb0..+0x128)
+   packed vs colour dword [elem_a0+0x4a] compare-gated; colour pack
+   0x64ffffff/0x00ffffff by byte+0x22c -> 0x1401e6d50 on [this+0x150]
+   (colour dword+0x178000 arg); self hide byte+0x1c=0 when
+   word+0x13a==0; tail loop i<min(count+0x230,9): byte-compare colour
+   vs [slot+0x68] *0x20c factor + 0x140246fd0 on change, pos floats
+   [slot+8/+0xc] = ((i+0.5)*0.6981317f [0x140bb41f8]) trig
+   (0x1409dac20/0x1409d8b80) *0.6f [0x140bb419c]. */
+struct c_ui_emote_wheel {
+    uint8_t opaque_00[0x58];
+    void *slot_ptr_array_58;     /* +0x58 stride 8, count+0x230 */
+    uint8_t opaque_60[0x40];     /* +0x60..+0x9f */
+    void *colour_target_a0;      /* +0xa0 (dword+0x4a) */
+    uint8_t opaque_a8[0x184];    /* +0xa8..+0x22b */
+    uint8_t gate_22c;            /* +0x22c */
+    uint8_t opaque_22d[3];
+    int32_t slot_count_230;      /* +0x230 */
+};
+
+/* Save-list row (finder 0x140258180 / creator 0x140257a60 /
+   refresh 0x140257fd0): key string +0xc0 len+0xc8 ("%llu" of entry
+   qword+0x48 per save pulses), secondary dword+0x94 matched vs
+   finder arg3, visibility/filter byte+0x120 set by refresh
+   (0x140257d40 result), position floats +0x08/+0x0c written by
+   refresh layout (origin from container+0x80 -> +0x14). */
+struct c_ui_save_list_row {
+    uint8_t opaque_00[0x94];
+    int32_t field_94;            /* +0x94 */
+    uint8_t opaque_98[0x28];     /* +0x98..+0xbf */
+    void *key_str_c0;            /* +0xc0 (len +0xc8) */
+    int32_t key_len_c8;          /* +0xc8 */
+    uint8_t opaque_cc[0x54];     /* +0xcc..+0x11f */
+    uint8_t visible_120;         /* +0x120 */
+};
+
+/* Mission tooltip pulse (0x1402483f0): anim runs while byte+0x70
+   set; counter dword+0x84 drives t=counter/max(1.0f,dword+0x80*0.5f)
+   [0x140bb413c=0.5f]; position float+0x74 / width float+0x90 from
+   easing branches (byte+0x72/+0x73 endpoints, 0x140bb50b0=-1.0f,
+   0x140bb4698=2.0f); mode dword+0x9c (0..3) picks offset source
+   (+0x14/+0x10/0) into float+0x08/+0x0c; ends when counter>=duration
+   dword+0x80. Children ring +0x30 {buf+0x30,cap+0x38,head+0x3c,
+   count+0x40} pulsed in a tail generic copy (0x1401df890 shape). */
+struct c_ui_element_mission_tooltip {
+    uint8_t opaque_00[0x70];
+    uint8_t anim_active_70;      /* +0x70 */
+    uint8_t opaque_71;
+    uint8_t ease_lo_72;          /* +0x72 */
+    uint8_t ease_hi_73;          /* +0x73 */
+    float pos_74;                /* +0x74 */
+    float pos_tgt_78;            /* +0x78 */
+    float pos_tgt2_7c;           /* +0x7c */
+    int32_t duration_80;         /* +0x80 */
+    int32_t counter_84;          /* +0x84 */
+    uint8_t opaque_88[0x14];     /* +0x88..+0x9b */
+    int32_t mode_9c;             /* +0x9c */
+};
+
+/* Editbox content pulse (0x1401e1250): byte+0x40 gate -> slot+0xe0
+   draw-dispatch tail with r8=this+0xb8; if float+0x10 * 0.9499999f
+   [0x140bb42e8] > float+0x80, per-line slot+0xe0 via ring getter
+   0x14017bc40 in a capped loop with frees; caret-blink counter
+   dword+0x34 (period 0x20 -> byte+0x38 flip); caret pos floats
+   +0x3c/+0x48 via 0x1401e17f0; byte+0x59 timeout counter dword+0x54
+   (period 0x1e). */
+struct c_ui_element_editbox_content {
+    uint8_t opaque_00[0x34];
+    int32_t blink_counter_34;    /* +0x34 */
+    uint8_t blink_38;            /* +0x38 */
+    uint8_t opaque_39[3];
+    float caret_x_3c;            /* +0x3c */
+    uint8_t opaque_40[8];
+    float caret_w_48;            /* +0x48 */
+    uint8_t opaque_4c[8];
+    int32_t timeout_counter_54;  /* +0x54 */
+    uint8_t opaque_58;
+    uint8_t timeout_59;          /* +0x59 */
+};
+
+/* Tab-button-group button pulse (0x14025a1e0): generic update;
+   pressed byte [[this+0x60]+0x1e] -> colour 0xffb49140 gated on
+   dword [this+0x68]+0x68 byte-compare chain, then text/colour swap
+   helper on [this+0x68] (+0xa8 fields, 0x1401ba990/0x1408d0120,
+   dual frees); else focused byte [[this+0x60]+0x1d] -> 0xff5678c0
+   same gate. Children elems +0x60/+0x68. */
+struct c_ui_element_tab_button {
+    uint8_t opaque_00[0x60];
+    void *child_60;              /* +0x60 */
+    void *child_68;              /* +0x68 */
+};
+
+/* Language warning icon pulse (0x1406f7bd0): generic update;
+   byte+0x80 set -> alpha byte from clock 0x140174e40 *
+   0.0049999999f [0x140bb3dac] via 0x1409dac20, *0.5f, +0.5f,
+   *255.0f [0x140bb4c74], alpha 0x3c base -> colour 0x??e2f4 with
+   byte+0x3c high byte (word 0xe2f4 store in pdc) compared/stored
+   on [[this+0x68]+0x58]; else 0xff3ce2f4. Focused byte
+   [[this+0x58]+0x1d] && ptr [this+0x60] -> 0xff5678c0 same gate. */
+struct c_ui_settings_warning_icon {
+    uint8_t opaque_00[0x58];
+    void *child_58;              /* +0x58 */
+    void *child_60;              /* +0x60 */
+    void *child_68;              /* +0x68 */
+    uint8_t opaque_70[0x10];
+    uint8_t gate_80;             /* +0x80 */
+};
+
+/* Checkbox pulse (0x14025cd20): generic update; anim floats on
+   child [this+0x68] +0x10/+0x14 lerp ((byte+0x70 ? val*1.5f
+   [0x140bb44b0] : 0) - cur) * 0.2f [0x140bb3ff0] + cur, applied
+   via child slot+0x110; colour on [this+0x60]+0x58 byte-compare
+   gated: checkbox [[this+0x58]+0x1e]&&byte+0x90 -> 0xff5678c0,
+   [[this+0x58]+0x1d]&&byte+0x90 -> 0xffb49140, else 0xff4f5152. */
+struct c_ui_element_checkbox {
+    uint8_t opaque_00[0x58];
+    void *child_58;              /* +0x58 */
+    void *child_60;              /* +0x60 */
+    void *child_68;              /* +0x68 */
+    uint8_t checked_70;          /* +0x70 */
+    uint8_t opaque_71[7];
+};
+
+/* Symmetry toolshelf pulse (0x140617270): generic update; dword
+   +0x68 (0..3) + byte+0x74 pick targets from floats +0x10/+0x14
+   (sign mask 0x140bb6380) lerped *0.2f [0x140bb3ff0] into
+   +0x6c/+0x70; tail-jmp own slot+0x128. */
+struct c_ui_symmetry_toolshelf {
+    uint8_t opaque_00[0x68];
+    int32_t state_68;            /* +0x68 */
+    float anim_x_6c;             /* +0x6c */
+    float anim_y_70;             /* +0x70 */
+    uint8_t gate_74;             /* +0x74 */
+    uint8_t opaque_75[3];
+};
+
+/* Highlight-arrow pulse (0x140249f70): generic update, then a
+   FIXED 3-iteration loop (ebp=3): per counter rdi=this+0x78+i*4,
+   clamps counter via cmove when == duration dword+0x88 (reset 0),
+   slot+0xf0 trunc(255.0f [0x140bb4c74] * counter/duration) on elem
+   [this+0x58+i*8], mode dword+0x8c 0..3 writes offset float
+   (+0x10 width: mode1 cur-off / mode2 off-cur; +0x14 height:
+   mode0/mode3) into child+8/+0xc. No null tests on elems. */
+struct c_ui_element_highlight_arrow {
+    uint8_t opaque_00[0x10];
+    float width_10;              /* +0x10 */
+    float height_14;             /* +0x14 */
+    uint8_t opaque_18[0x40];     /* +0x18..+0x57 */
+    void *elem_58;               /* +0x58 (array step 8) */
+    void *elem_60;               /* +0x60 */
+    void *elem_68;               /* +0x68 */
+    uint8_t opaque_70[8];
+    int32_t counter_78;          /* +0x78 (array step 4) */
+    int32_t counter_7c;          /* +0x7c */
+    int32_t counter_80;          /* +0x80 */
+    int32_t counter_84;          /* +0x84 */
+    int32_t duration_88;         /* +0x88 */
+    int32_t mode_8c;             /* +0x8c */
+};
+
+/* Logic-node list-entry pulse (0x14063b620): base pulse 0x140251370,
+   name lookup 0x1402f1630 by input kind (slot+0xa0 ring idx0),
+   icon selector string "logic_input"/"logic_output" (0x140b1bca8/
+   0x140b1bd28, byte-verified) via 0x14017b4a0, byte-compare colour
+   dword+0x58 on [this+0x90] (label child, no setter); fade timer
+   dword+0xd8/float+0xdc (0.1f [0x140bb3f50] decay), colour bytes
+   from scales 150.0f/79.0f/47.0f [0x140bb4c4c/04/bbc] + offsets
+   42/41/39 -> dword+0xa8 colour on [this+0x88]+0xa8 (bar-blend
+   helper 0x1408d3930, gated 0x1408bce20). Zero snprintf. */
+struct c_ui_logic_node_list_entry {
+    uint8_t opaque_00[0x88];
+    void *bar_88;                /* +0x88 */
+    void *label_90;              /* +0x90 */
+    uint8_t opaque_98[8];
+    void *input_slot_a0;         /* +0xa0 */
+    void *output_slot_a8;        /* +0xa8 */
+    uint8_t opaque_b0[0x28];     /* +0xb0..+0xd7 */
+    int32_t fade_timer_d8;       /* +0xd8 */
+    float fade_dc;               /* +0xdc */
+};
+
+/* Editbox-adv pulse (0x140262660): generic update; [this+0x68]+0x14
+   + 0.05f [0x140bb3ec0] -> [[this+0x70]+0x14], relayout 0x14024c770
+   on [this+0x60] UNCONDITIONALLY; visibility sync elem+0xa8->+0xa0
+   byte+0x1c; caret clamp block gated on dword+0x88 vs
+   [[this+0x68]+0x1dc] (0.5f [0x140bb413c], 0.02f [0x140bb3e30]);
+   tail-jmp own slot+0xf0 (r8b=0xff). No string calls. */
+struct c_ui_element_editbox_adv {
+    uint8_t opaque_00[0x60];
+    void *container_60;          /* +0x60 */
+    void *inner_68;              /* +0x68 */
+    void *inner_70;              /* +0x70 */
+    uint8_t opaque_78[0x10];     /* +0x78..+0x87 */
+    int32_t caret_88;            /* +0x88 */
+};
+
+/* Drag-label pulse (0x140616e20): gated byte+0x60; counter
+   dword+0x68 vs duration dword+0x64, byte endpoints +0x62/+0x63,
+   ease-in quad vs ease-out cubic (-1.0f [0x140bb50b0], 2.0f
+   [0x140bb4698]) -> alpha dword+0x70 (0.5f [0x140bb413c]), gated
+   slot+0xf0 on [this+0x50] + colour helper 0x1401e0f70 on
+   [this+0x58]; tail: slot+0x18 children walk (ring +0x30) +
+   parent-pos inherit +0x48 (generic 0x1401df890 copy). */
+struct c_ui_drag_label {
+    uint8_t opaque_00[0x30];
+    void *children_buf_30;       /* +0x30 */
+    int32_t child_cap_38;        /* +0x38 */
+    int32_t child_head_3c;       /* +0x3c */
+    int32_t child_count_40;      /* +0x40 */
+    uint8_t opaque_44[0x1c];     /* +0x44..+0x5f */
+    uint8_t gate_60;             /* +0x60 */
+    uint8_t opaque_61;
+    uint8_t from_62;             /* +0x62 */
+    uint8_t to_63;               /* +0x63 */
+    int32_t duration_64;         /* +0x64 */
+    int32_t counter_68;          /* +0x68 */
+    uint8_t prev_6c;             /* +0x6c */
+    uint8_t opaque_6d[3];
+    int32_t alpha_70;            /* +0x70 */
+};
+
+/* Map sun/moon scale (0x1405c1c90): gated byte+0x1f4 != arg3 byte;
+   writes arg3 to bytes +0x1eb/+0x1e7/+0x1e3/+0x1ef/+0x1f3, then for
+   5 elems ([this+0x180/+0xf0/+0x138/+0xa8/+0x60]) copies colour
+   dword [+0x1e8/+0x1e0/+0x1e4/+0x1ec/+0x1f0] into 4 dwords of
+   [elem+0x30] (+0xc/+0x24/+0x3c/+0x54) + gated 0x1408bce20 relayout;
+   byte+0x1c=(arg3!=0). Zero strings. */
+struct c_ui_element_map_sun_moon {
+    uint8_t opaque_00[0x60];
+    void *elem_60;               /* +0x60 (one of 5 elems) */
+    uint8_t opaque_68[0x40];     /* +0x68..+0xa7 */
+    void *elem_a8;               /* +0xa8 */
+    uint8_t opaque_b0[0x40];     /* +0xb0..+0xef */
+    void *elem_f0;               /* +0xf0 */
+    uint8_t opaque_f8[0x40];     /* +0xf8..+0x137 */
+    void *elem_138;              /* +0x138 */
+    uint8_t opaque_140[0x40];    /* +0x140..+0x17f */
+    void *elem_180;              /* +0x180 */
+    uint8_t opaque_188[0x58];    /* +0x188..+0x1df */
+    int32_t colour_1e0;          /* +0x1e0 */
+    int32_t colour_1e4;          /* +0x1e4 */
+    int32_t colour_1e8;          /* +0x1e8 */
+    int32_t colour_1ec;          /* +0x1ec */
+    int32_t colour_1f0;          /* +0x1f0 */
+    uint8_t shown_1f4;           /* +0x1f4 */
+};
+
+/* Point/rectangle button pulses (0x14024a730/0x14024b4a0): generic
+   update; focused byte+0x1d && child elem [this+0x88]/[this+0x78]
+   nonnull -> edge guard bytes +0xa1/+0xa2 (point) / +0x91/+0x92
+   (rect): on enter sets guard, projects via 0x1401e03d0, shows
+   child byte+0x1c=1, byte+0xa0=1 guarded, scale dword+0x9c clamp
+   (-1..2) -> bytes +0x70=1, +0x71/+0x72 from child bytes, qword
+   +0x80=-1, anim floats +0x74/+0x78 = clamped*0.1f [0x140bb3f50];
+   on leave symmetric (byte+0xa0=0, anim float+0x7c only). Rect
+   adds counter dword+0x8c++. Zero strings. Elem offsets: point
+   child+0x88, rect child+0x78; guards shifted 0x10. */
+struct c_ui_element_point_button_pulse {
+    uint8_t opaque_00[0x88];
+    void *child_88;              /* +0x88 */
+    uint8_t opaque_90[0x11];     /* +0x90..+0xa0 */
+    uint8_t focus_enter_a1;      /* +0xa1 */
+    uint8_t focus_leave_a2;      /* +0xa2 */
+    uint8_t opaque_a3;
+};
+
+/* Paint-button pulse (0x140617f40): generic update; clock
+   0x140174e40/500.0f [0x140bb4cb8] -> sin via 0x1409dac20
+   (3.1415927f [0x140bb4830]); byte+0x74 gated: per-channel
+   colour lerp toward dword+0x68 (0.5f base [0x140bb413c]);
+   byte-compare colour store on [[this+0x60]+0x60] (16-byte chain
+   +0x60..+0x63), setter helper on change. Zero strings. */
+struct c_ui_vehicle_editor_paint_button {
+    uint8_t opaque_00[0x60];
+    void *child_60;              /* +0x60 */
+    int32_t target_colour_68;    /* +0x68 */
+    uint8_t opaque_6c[8];
+    uint8_t gate_74;             /* +0x74 */
+    uint8_t opaque_75[3];
+};
+
+/* Chooser-panel scale (0x140610da0): unconditional slot+0xf0 on
+   10 elems +0x58..+0xa8 step 8 (order +0x58,+0x60,+0x68,+0x70,
+   +0x80,+0x88,+0x90,+0x98,+0xa0,+0xa8) then tail-jmp +0x78. */
+struct c_ui_component_chooser_panel_scale {
+    uint8_t opaque_00[0x58];
+    void *elem_58;               /* +0x58 */
+    void *elem_60;               /* +0x60 */
+    void *elem_68;               /* +0x68 */
+    void *elem_70;               /* +0x70 */
+    void *elem_78;               /* +0x78 (tail) */
+    void *elem_80;               /* +0x80 */
+    void *elem_88;               /* +0x88 */
+    void *elem_90;               /* +0x90 */
+    void *elem_98;               /* +0x98 */
+    void *elem_a0;               /* +0xa0 */
+    void *elem_a8;               /* +0xa8 */
+};
+
+/* Scroll-container virtual_248 (0x14024c590): gated on
+   r8==[this+0xa8] (own elem) && r9d==0; float+0x78 scroll-offset
+   damped toward float+0x74 target (1.0f [0x140bb434c] /
+   1e-5f [0x140bb3cf0] clamp, -1.0f [0x140bb50b0] scale,
+   0.1f [0x140bb3f50] factor), calls 0x1402469c0 on [this+0xa8];
+   else scroll-decay branch; handler50 slot+0xf8 forward gated
+   [this+0x50]!=0 && r9d!=0. Zero strings. */
+struct c_ui_element_scroll_container_v248 {
+    uint8_t opaque_00[0x50];
+    void *handler_50;            /* +0x50 */
+    uint8_t opaque_58[0x18];     /* +0x58..+0x6f */
+    float pos_70;                /* +0x70 */
+    float target_74;             /* +0x74 */
+    float offset_78;             /* +0x78 */
+    uint8_t opaque_7c[0x2c];     /* +0x7c..+0xa7 */
+    void *elem_a8;               /* +0xa8 */
+};
+
+/* Collapsible section pulse (0x1402e3cb0): slider clear via
+   0x1408d27c0(this+0x90); anim target byte+0xe0 (0.0f vs 1.0f
+   [0x140bb434c]) vs float+0xa0, epsilon 0.1f [0x140bb3f50] + abs
+   mask [0x140bb6310]; tail full-height accumulation over rows
+   ring +0xc8 {buf+0xc8,cap+0xd0,head+0xd4,count+0xd8} step
+   0.025f [0x140bb3e60], height float+0x14, visibility cl from
+   byte+0xe0 on [this+0xc0]+0x1c; 0x140bb51c4=-1.5707964f =
+   -pi/2 (cos easing factor). */
+struct c_ui_properties_collapsible_section {
+    uint8_t opaque_00[0x14];
+    float height_14;             /* +0x14 */
+    uint8_t opaque_18[0x88];     /* +0x18..+0x9f */
+    float anim_a0;               /* +0xa0 */
+    float anim_a4;               /* +0xa4 */
+    float vel_a8;                /* +0xa8 */
+    uint8_t opaque_ac[4];
+    float disp_b0;               /* +0xb0 */
+    float disp_b4;               /* +0xb4 */
+    uint8_t opaque_b8[8];
+    void *child_c0;              /* +0xc0 */
+    void *rows_buf_c8;           /* +0xc8 */
+    int32_t rows_cap_d0;         /* +0xd0 */
+    int32_t rows_head_d4;        /* +0xd4 */
+    int32_t row_count_d8;        /* +0xd8 */
+    uint8_t opaque_dc[4];
+    uint8_t expanded_e0;         /* +0xe0 */
+};

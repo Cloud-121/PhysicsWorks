@@ -68,12 +68,14 @@ struct audio_device_mgr {
        @0x1401a9d17; entries are 8-byte cells -> holder -> 0x30 playback chan
        {buf_holder*+0, slot*+8, pos f32 +0x10/14/18, range+0x1c, gain+0x20,
        loop byte+0x24, played offset+0x28, erase-flag byte+0x2c}; inserter
-       still not found session24 -- exhaustive alloc30/field-store censuses
-       negative, see PROGRESS-D session24 finding 5 (computed alloc size or
-       generic-API feeder taking ring ptr).
+       CONCLUSIVE negative session27 (PROGRESS-D session25/27): whole-text
+       lea+0x408 (44) + add reg,0x408 (13) all other structs; mega +0x408
+       leas are net-stream objs; no [reg+0x2c8] device-ptr loads in audio
+       ranges; count [mgr+0x418] never written outside ctor/dtor -- ring
+       stays empty, a9c40 skips @0x1401a9ce9; legacy/dead poolB.
        Consumption 0x1401a9c40 erases finished entries via ring-erase
        0x1408d8ed0 @0x1401a9efa (cell release 0x1408d91d0 frees 0x30 chan +
-       holder). */
+       holder) -- unreachable while ring empty. */
     float pool_c_gain;                   /* +0x420 P float, ctor 1.0f, no writer found */
     struct audio_source_slot pool_c[2];  /* +0x428 streaming sources */
     float pool_d_gain;                   /* +0x478 P float, ctor 1.0f, no writer found */
@@ -621,11 +623,104 @@ struct audio_game_state_ring_fields {
                                  (84e2b0 clears [[this+0xce150]+0x11c] for 1/2/4 unless
                                  [[[this+0xce150]+0x58]==1 @0x14084e379-398; nonzero
                                  current zeroes sounds+env in volumes enqueue). */
-    /* NOTE poolB feeder (session25): exhaustive negatives -- no lea +0x408/+0x3d8
-       in audio ranges except device init/ctor/dtor/update; no caller of generic
-       push 0x1408f4750 (1226 sites) with +0x408/+0x6d0/+0x6a0 in prior 80 insns;
-       no window sets BYTE [reg+0x24]+movss [reg+0x20] same reg whole-text;
-       alloc-0x30+float-store sites are net-event creators only. PoolB ring
-       (mgr+0x408) may be legacy/dead in this build (hypothesis, unproven) or fed
-       via computed base not matching searched patterns. */
+    /* State ring push order (session27, factory 0x14084b0d0 slot2, INLINE
+       ring pushes -- no 0x1408f4750 calls): idx0=[+0xce150] 0x128 pause-menu
+       iface (vt 0x140b08ca0, into +0xcdcd0 ring @0x14084ba35); idx1=sim
+       [+0xce190] ctor 0x1407a2a80 (into +0x338 ring @0x14084baf8); idx2=
+       [+0xce178] ctor 0x1407cbae0 @0x14084bb75; idx3=[+0xce180] ctor
+       0x140831e60 @0x14084bbf7; idx4=spawning [+0xce198] 0x500 vt
+       0x140bb1e48 @0x14084bcb2; idx5=[+0xce188] ctor 0x140815850
+       @0x14084bd51. slot+8 called on all ring states @0x14084bdd2.
+       next_idx writers map to ring offsets: =4 -> idx4 spawning (via
+       0x140851780 from 84f550 cases 25/26); =3 -> idx3 (dispatcher type6
+       @0x140860206). Tiny 0x90 workforce objs (UI finals) go to +0xcdca0
+       ring, not +0x338. NOTE poolB feeder (session27 CONCLUSIVE negative):
+       whole-text lea +0x408 (44 sites) + add reg,0x408 (13) + mega
+       +0x408 net-stream objs + no [reg+0x2c8] device loads in audio ranges;
+       poolB ring count [mgr+0x418] never written outside ctor/dtor --
+       poolB ring stays empty (a9c40 skip @0x1401a9ce9), legacy/dead. */
 };
+
+/* session28 additions: stop/start lifecycle + ticket protocol + stamp ring.
+   Game-root [331] = update-thread-running flag (ctor word 0x01 @0x1408996b3
+   => [330]=1,[331]=0). Writers: stop 0x14084df30 clears @0x14084df5f AFTER
+   join; start 0x14084e0f0 sets @0x14084e284 BEFORE spawn tail-jmp; dtor fn
+   0x14084c850 clears @0x14084c88a after inline stop. Worker live iff
+   current==sim && byte[[sim]+0x3010]!=0 && [330]!=0 (reconcile @0x14084d6e6).
+   Tickmain single-flight: main fallthrough only when ![331] or !sim-current. */
+struct timestamp_ring_owner {
+    uint8_t pad_00[0x18];
+    void *entries_18;          /* +0x18 array ptr, entry stride 0x58 */
+    uint32_t count_20;         /* +0x20 */
+    uint8_t pad_24[4];
+    uint8_t lock_28[0xa0];     /* +0x28 ticket lock: +0x48 owner TID, +0x4c recursion,
+                                  +0x50 condvar obj, +0x98 serving, +0x9c next */
+};
+/* Device ticket lock @mgr+0x580 (helpers 0x14095e8d0 acquire->0x14095e6d0,
+   0x14095e8f4 release, 0x14095ec38 cv-wait, 0x14095ebc4 serving-advance+signal):
+   audio callers release the underlying lock before their bodies and only
+   advance serving after (ac6a0 @0x1401ac727/763, ac120 @0x1401ac197/2af,
+   a610 @0x14028a6a7/a931). Ticket order is preserved; mutual exclusion of
+   hash bodies is NOT provided by this lock. */
+
+/* session29 additions: voice-hash capacity (fix #51) + state identities.
+   Voice hash @poolC+0x100 (mgr+0x520): ctor 0x1401bbdb zeroes {arr+0x100,
+   mod+0x108 (qword), count+0x110 (dword)} @0x1401bbedb-e9; device init
+   0x1401abbd0 touches NO hash field (sources/filters/effects only) -- hash
+   starts empty, first insert grows 0->0x20 @0x1401aa2b2-b9. aa200 grow is
+   the ONLY 0x1408e2260 call on this header (aa310's 4 grows are chan rings
+   /vec0x10, not the hash). aa310 DOES shrink/realloc the hash (see CORRECTION below) (shift-remove
+   @0x1401aa480-b6 + count-- only, no realloc call on +0x100). Count is
+   dword [poolC+0x110]; aa310 reads it into r15d at 5 sites
+   (@0x1401aa360/4ed/661/70b/f3c) without re-reading under any lock. So the
+   cross-thread realloc hazard is two-sided (grow+shrink; see CORRECTION below)
+   creations (startup); after that inserts never realloc. Remaining hazard
+   is count/bucket mutation mid-scan (shift-remove/shrink vs a610/aa310 scans),
+   not allocator tearing. Preallocating 0x20 in ctor closes even that.
+   State ring (game root +0x338, RTTI session29): idx0 pause-menu iface
+   [+0xce150], idx1 c_game_state_simulation [+0xce190] (vt 0x140b1b778,
+   TD .?AUc_game_state_simulation@@ 0x140ccad90), idx2
+   c_game_state_vehicle_editor [+0xce178] (vt 0x140b524f8, TD 0x140ccaea0),
+   idx3 c_game_state_character_editor [+0xce180] (session28), idx4
+   c_game_state_spawning [+0xce198], idx5 c_game_state_mission_editor
+   [+0xce188] (vt 0x140af1010, TD 0x140ce5b88). Mediator volume gate:
+   current_idx!=0 zeroes sounds+env (idx2/idx4/idx5 + idx0-pause when
+   entered) -- only idx3 joiner and boot idx0 hear ambience. sim+0x3010:
+   28 whole-text refs, 0 displacement stores, 0 stores in sim/game clusters
+   ([+0x300c..0x300f] overlap = 0 hits); sim ctor 0x1407a2a80 initializes
+   ranges +0x1a10..+0x3c88 only (no +0x3010 write, no bulk memset in ctor
+   head/mid) -- byte is most likely set via computed base or struct copy
+   (same caveat class as gameobj+0x4930 / menu listener doubles), NOT
+   proven always-zero. Do not claim [331] never sets on this alone. */
+
+/* session29 CORRECTION (same session, post-verification): aa310 DOES realloc
+   the voice hash on shrink: after shift-remove @0x1401aa480-b6, if count==0
+   teardown frees buckets (@0x1401aa4c5, arr=0/mod=0 @0x1401aa4ca-d1); elif
+   count<mod/2 && mod>0x20 halve via 0x1408e2260(rcx=hash,edx=mod>>1)
+   @0x1401aa4e0-e3. 0x1408e2260 is generic resize (alloc/memcpy/free).
+   So realloc hazard is two-sided (insert-grow worker vs cleanup-shrink
+   main); prealloc alone insufficient -- snapshot/hold-lock needed. */
+
+/* session30 additions:
+   - c_application_state_game int-ring at +0xce130 {arr+0xce130, mod+0x138,
+     base+0x13c, count+0x140} (drained by 0x140869530 @0x14086965f-6a4 into
+     0x14084f550 r9d). ONLY immediate pusher into this ring with game-root
+     displacement is imm10 in game slot15 0x14084f230 @0x14084f40a (grow
+     0x1408e7fa0 inline). Values 25/26 (spawning requests via 0x140851780)
+     are register stores (not immediates) -- push sites still unfound;
+     whole-text *4-immediate census in 14084-14086 = imm10 @0x14084f40a +
+     imm30 @0x140840b31 (different ring: game+0xbdb90 ctx).
+   - Voice-chan queue note: F's request_code_context pattern (byte+0x199,
+     qword+0x1a0, ring+0x440) for game ctx game+0xcdcf0 -> ring game+0xce130
+     matches the same gates in 0x14084f399-3aa (byte+0xcde89==0 =
+     ctx+0x199, qword+0xcde90==0 = ctx+0x1a0) -- do not re-derive.
+   - Settings snapshot identity RESOLVED (session30): the r8 snapshot arg to
+     0x14086a260 is the inner-app+8 object (same embed as c_application+0x58
+     settings via [r8+0x64..74] = settings+0x14..0x24 with settings at +0x50).
+     869530's volumes ORIGINATE from UI getters (0x14024ea40/div100/clamp01),
+     wrapper stores them into the snapshot -- so snapshot is a write-back
+     cache of the settings struct, not an independent volumes source.
+   - sim+0x3010: enter (0x1407ac830) and exit (0x1407ac920) dumps contain
+     NO +0x3010 write; ctor callees contain only string memcpy calls
+     (0x1409a1120 with small string lens). Setter remains unfound
+     (computed-base/struct-copy not excluded). */

@@ -355,3 +355,27 @@ typedef struct i_fs_ticket_gate {
 /* thread via thread_task_state_create slot1; it stores tickmain args at */
 /* game+0xce228 (game), +0xce230 (app), +0xce238 (mgr+8) and starts the */
 /* update thread (mm_thread_object at game+0xce1a0). */
+
+/* --- session 16 (threading): state-transition task forwarder + A/B persistent objects --- */
+/* thread_task_state_create vt 0x140b1e920: slot0@0x1408f2280 wait-not-queued+free(0xd0),
+   slot1@0x1408ee9a0: tail-jmp [task+0xc8] vtable+0x10 (game virtual_16). TD via COL
+   0x140bf0010 = .?AUthread_task_state_create@?$mm_application@Uc_application_data@@@@.
+   thread_task_state_destroy vt 0x140afd820: slot0 shared, slot1@0x1408ee970:
+   tail-jmp [task+0xc8] vtable+0x18 (game virtual_24); COL 0x140bcd748. Both forward
+   (rdx=[task+0xb8]=app, r8=[task+0xc0]=mgr+8) from state_transition consumer thread.
+   0x1408ef6f0 builds create task: [+0xc8]=[mgr+0x9a28] (factory game), pushes to
+   [mgr+0x9a38], sets [mgr+0x9a50]=2. Mode stores: 8ef7d8=2, 8e0c58=4, 8e0d1c=3.
+   A = c_application_state_splash_screen (vt 0x140b6c900, COL 0x140bcff80; slots
+   [0]=0x1408980b0, [1]=0x140839af0, [2]=0x140839b20, [3]=0x14083a110, [4]=ret,
+   [5]=0x14083a230, [6]=ret, [7]=0x14083a410); B = c_application_transition
+   (vt 0x140b15180, COL 0x140be0a98; [1]=0x14027d580 profiler-arm 'render',
+   [2]=0x14027d600 2501B graphics-layout init w/ 2 time_ms stamps, no Sleep/push).
+   A/B slot cadence: NO Sleep/CV/push/wait in any swept A/B slot body (session55) —
+   per-frame work runs on main thread inside state_manager_tick slot+0x28 loops.
+   GTL48/49/57 lookup (0x1401a4010): spatial nearest-hit query on
+   [rcx]+0x64d0 subobject (r15=dispatcher arg1); hit*+0xc0 = per-hit queue root.
+   rsi in 790850: entry r9 @7908bb, redefined ONLY @7910e9 (lookup) + @793a89/93bc2
+   (post-site); all 16 lea[rsi+0x340] sites carry entry value except the three
+   lookup-fed pushes (type48 @791438 flows around it; type49/50 blocks downstream).
+   mgr+0x10 factory-type: ZERO mov[reg+0x10],imm1..9 stores in 0x14089xxxx-0x14091xxxx
+   (sessions52/54/56) — setter uses a non-imm form or lives outside window. */

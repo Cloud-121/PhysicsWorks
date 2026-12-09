@@ -1205,3 +1205,137 @@ struct e_component_queue_148_record {
     void*   ptr_20;              /* +0x20 (owning component+0x78) */
     void*   ptr_28;              /* +0x28 (owning component+0x80) */
 };                               /* size 0x30 */
+
+/* --- session 23 additions: 0x140397d70 output lists (micro grid) ---
+   The 6 {ptr,count} pairs at out+0x00..+0x58 (0x10 stride) are filled by
+   microprocessor_grid_build_placement_matrices 0x140397d70 and consumed by
+   slot66 0x140396160 / slot87 0x140396590. Each elem is a 0x80-byte
+   record: 16 doubles = one placement matrix (converted to floats by
+   0x140179da0 in consumers). Alloc counts use W1=clamp1..32(sub+0x40),
+   H1=clamp1..32(sub+0x44) computed INSIDE 397d70 (mirrors slot65 0x1403960d0):
+     list0 corners:      4 records @[out+0x00]  (alloc call edx=4 @0x140397f4f)
+     list1 short_edges:  2*(W1+H1-2)  @[out+0x10]  alloc edx=2*(W1+H1)-4 @0x140397e32
+     list2 long_edges:   2*(W1+H1-2)  @[out+0x20]  same alloc
+     list3 corners_alt:  4 records @[out+0x30]
+     list4 interiors:    (W1-1)*(H1-1) @[out+0x40] alloc (W1-1)*(H1-1) @0x140397e64
+     list5 centres:      W1*H1 @[out+0x50] alloc W1*H1 @0x140397e96
+   (list2/list5 names from allocation pattern only; rotation assignment
+   per 0x140397f4c index pattern unproven - see PROGRESS-E s23.) */
+struct e_micro_placement_lists {
+    void*    corners_ptr;       /* +0x00 */
+    int32_t  corners_cnt;       /* +0x08 */
+    uint32_t _pad_0c;
+    void*    short_edges_ptr;   /* +0x10 */
+    int32_t  short_edges_cnt;   /* +0x18 */
+    uint32_t _pad_1c;
+    void*    long_edges_ptr;    /* +0x20 */
+    int32_t  long_edges_cnt;    /* +0x28 */
+    uint32_t _pad_2c;
+    void*    corners_alt_ptr;   /* +0x30 */
+    int32_t  corners_alt_cnt;   /* +0x38 */
+    uint32_t _pad_3c;
+    void*    interiors_ptr;     /* +0x40 */
+    int32_t  interiors_cnt;     /* +0x48 */
+    uint32_t _pad_4c;
+    void*    centres_ptr;       /* +0x50 */
+    int32_t  centres_cnt;       /* +0x58 */
+    uint32_t _pad_5c;
+};                               /* size 0x60 */
+
+/* CORRECTION to s23 e_micro_placement_lists comment (frame arithmetic
+   re-derived; consumers slot66 0x140396160 / slot87 0x140396590):
+   list0 out+0x00 cnt 2*(W1+H1)-4 -> tmpl def+0x1430 (only 4 records filled:
+   corner recs 0..3; alloc larger than fill - see PROGRESS s23);
+   list1 out+0x10 cnt 2*(W1+H1)-4 -> tmpl def+0x14d0;
+   list2 out+0x20 cnt (W1-1)*(H1-1) -> tmpl def+0x16b0;
+   list3 out+0x30 cnt 4 -> tmpl def+0x1610 (corner recs 0..3);
+   list4 out+0x40 cnt 2*(W1+H1)-4 -> tmpl def+0x1570;
+   list5 out+0x50 cnt W1*H1 -> slot87 sixth-loop nodes only (0x120 nodes,
+   matrix copy @+8, ints @+0x110/114/118, byte +0x11d=1, +0x11e flip,
+   word +0x11f=0x0101); slot66 does not consume list5.
+   Field names short_edges/long_edges/interiors/centres in the s23 struct
+   are allocation-pattern labels only - do not rely on them. */
+
+/* --- session 24 CORRECTION to s23 e_micro_placement_lists ---
+   Segment accounting for 0x140397d70 (verified e24_397d70_full.txt):
+     Segment A @0x140398360: outer edi in [0,W1-1), r13d=W1-1 inner
+       bound @0x140398385; 2 recs/iter -> list1(out+0x10) + list4(out+0x40).
+       Total 2*(W1-1).
+     Segment B @0x1403985cc: r13d=H1-1 @0x1403985c7, edi=H1-1 counter
+       @0x1403985fc; 2 recs/iter -> same lists. Total 2*(H1-1).
+       A+B = 2*(W1+H1)-4 = allocs of list1/list4. No OOB (refutes s23).
+     list2(out+0x20) alloc (W1-1)*(H1-1): filled by loop @0x140398890
+       (esi<W1-1 @0x140398930, ebx<r13d=H1-1 @0x140398929) - nested,
+       exactly fills alloc. CORRECT true-nested loop (contrast segment A/B).
+     list0(out+0x00) alloc 2*(W1+H1)-4: only recs 0..3 filled (corners);
+       recs 4+ = diag-identity (fresh) or STALE (reuse path in
+       0x1408c6290 @0x1408c629f je 0x1408c6344 skips init). Consumed in
+       full by slot66/slot87 list0 loops. Field name corners_ptr is
+       accurate for fill; alloc count is the anomaly.
+     list5(out+0x50) alloc W1*H1: filled by loop @0x140398990
+       (edi<W1 @0x140398b04, ebx<H1 @0x140398af9) - exact.
+   Suggested (not applied): alloc list0 with count 4. */
+
+/* --- session 25 additions: microprocessor definition mesh templates ---
+   Embedded a0 subobjects at def+0x1430..+0x16b0 (stride 0xa0) hold the 5
+   microprocessor meshes loaded by 0x14031b0e0 (gated def byte +0x40==0):
+     def+0x1430 = corner      (meshes/component_microprocessor_corner.mesh, .mesh verts u16@8=32, 8 tris in DAE)
+     def+0x14d0 = edge        (meshes/component_microprocessor_edge.mesh, verts 16, 4 tris)
+     def+0x1570 = top_edge    (meshes/component_microprocessor_top_edge.mesh, verts 4, 2 tris)
+     def+0x1610 = top_corner  (meshes/component_microprocessor_top_corner.mesh, verts 4, 2 tris)
+     def+0x16b0 = top         (meshes/component_microprocessor_top.mesh, verts 4, 2 tris)
+   Vert counts in slot65 0x1403960d0 are [tmpl+0x10] (def+0x1440 etc.).
+   def+0x1430 is corner-only: 4 placements in 0x140397d70 list0/list3.
+   Tail records 4.. (alloc 2*(W1+H1)-4) emit duplicate corner geometry
+   at identity (fresh) / stale (reuse) placements; slot65 counts x4.
+   Proposed fix (s24): alloc list0 count 4. SAFE on template evidence
+   (corner mesh has no centre/edge role); still needs B/J eyeball. */
+
+/* --- session 26 additions: slot92 (+0x2e0) physics-shape vslot; c_script_operators layout ---
+   slot92 is NOT voxel damage. Two text call sites image-wide (raw byte
+   census ff90e0020000 + 14 REX variants, all decode to the 2 sites):
+     (a) vehicle_body_build_physics_shapes 0x1404ab490 tail @0x1404ac1f2:
+         slot92(comp, saved_arg2, [body+0x718] compound_shape, &body+0x720)
+         guarded by def+0x2b8 bit0 OR slot45(+0x168)!=0 OR slot22(+0xb0)!=0
+         OR slot52(+0x1a0)!=0 (fall-through to call).
+     (b) c_lua_state_get_dial_impl 0x1405b45d0 @0x1405b48cd:
+         slot92([obj+8], lua_state_rbx, field1_edx, &packed_triple_r9)
+         where obj=[lua arg1 object] in rsi, triple from table fields 2/3/4.
+   Factory census (65 vtables, e4_factory_map2): slot92 = stub 0x14008fce0
+   (47), overrides: doorfam 0x1403d9880/0x1403db420, seat 0x140348170 (frag),
+   force_emitter 0x14033e5b0, wheel 0x1403a7730, wheel_adv 0x1403abcf0,
+   jet 0x1403566a0, logic_gate 0x1403c6800 (frag, shape cmp $0x3a @+0xe70),
+   magall 0x1403e02b0, train 0x140405ad0 (frag), ski 0x140423740,
+   rx 0x140435840, solid_rocket 0x14043cf90, steam 0x1404146a0.
+   Truncated-vt artefacts (NOT real slots): block(id0) vt 0x140b684f8 ends
+   at slot87 (slot88+=0, slot93+=0x100000001 packed ints); basic(id9) vt
+   0x140b09a60 ends at slot87 (slot88+ = "Anchovy..." string bytes).
+   Bodies call matrix helpers 0x14017a9a0/0x14017a260/0x1401773a0, physics
+   ctors 0x1401a4d30/0x1401a6b20/0x1401a5b10, import thunk [0x140cc36d8]
+   (Bullet, B lane). Slot93 (+0x2e8) sibling: same guard shape, call sites
+   @0x14049ba43 (door-audio pass) + @0x1405b4772 (getDial 2-arg path).
+   c_script_operators: vt 0x140b1d128 (151 slots), COL 0x140bd4cd8,
+   TD 0x140cd4b48. slot31 (+0xf8) = 0x14072ec10 enqueue; slot80 (+0x280) =
+   0x140734440 shim to 0x140311960 (host+0xbaef0); slot81 (+0x288) =
+   0x140734470 shim to 0x140312a90 (host+0xbb3f0, terrain_heightfield_get). */
+
+/* --- session 27 additions: host+0x140 damage queue (producers) + local variant ---
+   Host object = [c_script_operators+0x10] (producer 7330e0 @0x1407330f3).
+   Ring header at host+0x140: buckets@+0x140 cap@+0x148 off@+0x14c size@+0x150,
+   48B elems (slot*3<<4). Producers: (a) Lua slot64 7330e0 (s9 layout:
+   +0xc radius f, +0x10 damage f, +0x14/18/1c world f); (b) dispatch
+   type45 790850 @0x140791191 (same slots, +0xc=0.5f, +0x10=1000.0f
+   constants). Drain NOT FOUND by bounded disp32 census (s27) - do not
+   re-run; needs Ghidra field-xref or dynamic watchpoint.
+   Network event (distinct): c_server_to_client_event_add_vehicle_damage
+   vt 0x140b83960, alloc 0x30, tag 0x35: +0x10 int, +0x14 int, +0x18 double,
+   +0x20 int, +0x24 int, +0x28 int, +0x2c byte. Builder 0x14022ec40
+   (NOT 22ed40 which is tag 0x68). Dispatcher case -> 0x140863bfb ->
+   applier 0x1404a1bf0 -> register-damaged 0x1404a5410. */
+struct e_host_damage_queue_140 {
+    void*    buckets;          /* +0x140 */
+    uint32_t capacity;         /* +0x148 modulo divisor */
+    uint32_t hash_offset;      /* +0x14c */
+    uint32_t size;             /* +0x150 live count */
+    uint32_t _pad_154;
+};                             /* size 0x18 at host+0x140 */

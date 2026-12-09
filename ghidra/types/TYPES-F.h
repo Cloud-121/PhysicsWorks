@@ -339,7 +339,7 @@ struct pw_f_s2c_id_blob_event {
     uint64_t subtype;         /* +0x08: wire subtype field (0x2e delta, 0x2f sync) */
     int32_t  id;              /* +0x10: vehicle/entity id */
     uint32_t _pad_14;         /* +0x14 */
-    struct pw_f_blob_ptr_len blob; /* +0x18 */
+    struct struct pw_f_blob_ptr_len blob; /* +0x18 */
 };                            /* size 0x28 */
 
 /* Worker F session 2026-12-08 23:30 UTC: delta RLE wire format, sync compressed
@@ -447,7 +447,7 @@ struct pw_f_s2c_handshake_msg {
     int32_t  field_1c;        /* +0x1c: producer = [r14+0x174] */
     int32_t  app_mask;        /* +0x20: bits 1/2/4 for apps 1542360/2124750/2383250, built from raw&&effective pairs */
     uint32_t _pad_24;         /* +0x24 */
-    struct pw_f_blob_ptr_len blob; /* +0x28: via blob assign 0x14017b3c0 / transfer 0x140188f40 */
+    struct struct pw_f_blob_ptr_len blob; /* +0x28: via blob assign 0x14017b3c0 / transfer 0x140188f40 */
     uint8_t  flag_38;         /* +0x38: default 0 (word 0x0100 pre-stored); producer overwrites from [rbp+0x128] */
     uint8_t  flag_39;         /* +0x39: default 1 */
     uint8_t  _pad_3a[6];      /* +0x3a */
@@ -688,3 +688,309 @@ struct pw_f_component_definition_partial {
     uint8_t  _pad_2c0[0x2e0 - 0x2c0];
     int32_t  id_2e0;                 /* +0x2e0: copied from registry entry [entry+0x38] at 0x140471576 */
 };                            /* size not proven; fields above are offset-verified only */
+
+/* Worker F session 2026-12-09 14:36 UTC (session58) corrections:
+   1. pw_f_c2s_request_spawn_vehicle.field_e8 is the embedded cost ring
+      {items+0xe8,cap+0xf0,head+0xf4,count+0xf8} stride 0x18 (already noted in
+      SESSION45/46 blocks above); entries {string16 key+0x00, int32 qty+0x10}
+      per pw_f_spawn_vehicle_cost_ring_entry_v2.
+   2. pw_f_c2s_spawn_creature_request.template_id (+0x90) flow CONFIRMED in
+      spawn_creature_from_request 0x1405467c0: ebp = r8d template id stored to
+      the request at 0x1405468?? no -- ebp is the helper's r8 arg (applier case
+      0x26 passes [node+0x90]); helper calls creature_template_lookup_by_index
+      0x14050eda0 with ecx=ebp at 0x14054686b AFTER ring insert at 0x140546865,
+      then reads entry+0x38 float (*100*scale -> obj+0x3f4/f8/fc, scale from
+      xmm6 = helper r9 arg) and entry+0x48 flags (obj+0x3d0 type 0x1d/0x1c/0x1b);
+      template_id stored verbatim at obj+0x580, scale at obj+0x584, no finite/
+      range check. Global gates 0x140cfe3aa/ab are RAW bytes (a8/aa pair per
+      00:57: aa raw = app-owned 2124750) -- helper tests aa/ab raw copies, not
+      the effective a9/ab/ad mask (corrects earlier "raw&&effective" phrasing
+      for this helper only; effective semantics elsewhere unchanged).
+   3. delta_blob_apply_rle_runs 0x14021d260: pos(32-bit) advance is bounded by
+      the unsigned count<=out_len-pos check at 0x14021d302 on EVERY run
+      (flag0 and flag1 alike), so pos can never exceed out_len and the
+      32-bit wrap claimed 02:30 is unreachable; remaining defect is the
+      semantic silent-skip+reparse at 0x14021d311/0x14021d32d (see F-P2).
+   4. blob_decompress_payload core chain: 0x14017dd50 -> inflate_process_stream
+      0x14017de70 (sole 2 callers, both inside decompress path); inner fn's
+      only (%r14) store zeroes *out_len_io on the failure epilogue
+      (0x14017f4f8); the compressed src passed to the wrapper is read-only as
+      traced (all buffer writes go through the 0xab10 stream struct).
+   5. mm_network_api vtable at 0x140ba2e90 (COL 0x140bca910, TD
+      .?AUmm_network_api@@ at 0x140ce3838): exactly 3 slots --
+      slot0 empty 0x14008fce0, slot1 tick_process_peer_rings 0x14018c650,
+      slot2 teardown 0x14018cab0; following qwords are string data. */
+
+/* Worker F session 2026-12-09 14:44 UTC (session59-64): mm_network_api embedding,
+   app-data callback, peer state machines, frame-loop placement of tick.
+   mm_network_api (ctor 0x14023e580, entry after int3 pad 0x14023e575-7f, ret
+   0x14023ea18): base vtable 0x140b115d8 at +0x00 then derived 0x140ba2e90
+   (.?AUmm_network_api@@) at 0x14023e606; "network" string16 @0x140b857d8 at
+   +0x78 (0x14017b4a0 at 0x14023e600); mutex at +0x68 (spin rule edx=2) and
+   +0xb8 (ring_guard_maker via 0x14095e8a0 edx=2); peer rings +0x88/+0xa0;
+   server-config subobject at +0x210 (ctor 0x140241d10 at 0x14023e776,
+   defaults: name "Stormworks-Server" port 25564 maxplayers 30 per Worker A);
+   scratch 0xa00000 buf at +0x158/+0x160 (0x14023e99b); WSAStartup(0x101)
+   once at 0x14023e9be (on 0x1/0x1 version match calls 0x14017ccc0, else
+   WSACleanup); message registry 0x140237a90(rcx=this) at 0x14023e961.
+   Embedded at c_application_data+0x280 (ctor 0x14027a4e0, sole caller
+   mm_platform init 0x14089c411 with rcx=platform+0x13d0; vtables
+   0x140affe68 mm_application_data then 0x140b18bf0 c_application_data, each
+   exactly 1 text slot + string data). App-data callback subobject at
+   +0x4fe8 (owner at +0x10, fn 0x14027bd10 at +0x18, SteamAPI id 0x151):
+   0x14027bd10 parses C-string arg, requires "+connect " prefix
+   (@0x140b52288 via 0x14099f958 at 0x14027bd9c), strips 9 bytes, calls
+   0x1409ae920(data,&str,10) -> stored qword at data+0x3e8, byte 1 at
+   data+0x22f. Session object embedded at game? (not proven; +0x280 in
+   game tick handlers is session ctx, NOT this api object).
+   Peer entries: state dword+0x00 (server 0/1/2, client 0/1/2/3), tick
+   fields +0x04/+0x08/+0x0c/+0x10(stale-load)+0x14(conn-since)/+0x18(slot
+   stamp); slot ring {items+0x10,cap+0x18,head+0x1c,count+0x20} stride
+   0x200 (u16 id at +0x00, conn ptr at +0x08, flag byte+0x20); server
+   u16-id ring {items+0x28,cap+0x30,head+0x34,count+0x38}; server rx ring
+   at peer+0x98 {items+0x98,cap+0xa0,head+0xa4,count+0xa8} popped by
+   peer_ring_pop_front_refcounted 0x140189150 (mutex peer+0x68); client
+   poll ring at peer+0x268 (0x140189020), send ring at peer+0xd8
+   (0x140189d80), guards +0x210 (fail record) / +0x1c8 (server rx push).
+   Timeouts (ms vs time_ms_since_start 0x140174e40): 0x3e8 keepalive/poll,
+   0xea60 conn-liveness, both unsigned. Tick dispatch for mm_network_api
+   slot1 remains unlocated (zero direct calls; vtable-only; candidate
+   callers ruled out: game ce5d0/ce5a0 ring slot+8 pair, session-ctx
+   +0x280 leas in game tick, UI-framework reg-form hits) -- thread claim
+   for F-P23 stays conditional. Frame thread proven for the NETWORK UI
+   path: application_frame_loop_and_present 0x1408e08d0 (thunk 0x14089c620
+   from WinMain loop per Workers H/I) calls network-section update
+   0x1401dd770 at 0x1408e0918 every frame (charts throttled 1000ms).
+   Timer helper 0x140174d60 (TLS guard 0x140d06950, 545 direct callers)
+   feeds frame pacing at 0x1408e08e7 -- exact QPC semantics not proven. */
+struct pw_f_mm_network_api_embedded { /* embedded at c_application_data+0x280; size >= 0x4800 (scratched field +0x47f0 at 0x14023e958) */
+    void*    vtable;            /* +0x00: 0x140ba2e90, 3 slots (0 empty 0x14008fce0, 1 tick_process_peer_rings, 2 teardown) */
+    uint8_t  _pad_008[0x60];
+    void*    mutex_68[0x18/8];  /* +0x68: CRITICAL_SECTION-ish (init 0x14095e8a0 edx=2) */
+    uint8_t  state_70;          /* +0x70: byte 0 at ctor 0x14023e5f1 */
+    uint8_t  _pad_71[7];
+    struct pw_f_net_string16 name_78; /* +0x78: "network" */
+    struct pw_f_ptr_ring ring_peers_in;  /* +0x88 (see pw_f_mm_network_api) */
+    struct pw_f_ptr_ring ring_peers_out; /* +0xa0 */
+    uint8_t  mutex_b8[0x18];    /* +0xb8 */
+    uint8_t  _pad_d0[0x80];
+    void*    scratch_buf_158;   /* +0x158: 0xa00000 alloc */
+    uint32_t scratch_len_160;   /* +0x160 */
+    uint32_t _pad_164;          /* +0x164 */
+    uint8_t  _pad_168[0xa8];
+    uint8_t  server_config_210[0x128]; /* +0x210: subobject via 0x140241d10 (bounds inferred from +0x338 word store) */
+    uint16_t flag_338;          /* +0x338: bp word store at 0x14023e77c */
+    int32_t  field_33c;         /* +0x33c */
+    /* ... rings/buffers +0x340..+0x47f0 (registry tables built by 0x140237a90 at this+0) ... */
+};
+struct pw_f_c_application_data { /* alloc size >= 0x4ff8; ctor 0x14027a4e0 */
+    void*    vtable;            /* +0x00: 0x140b18bf0 */
+    uint8_t  _pad_008[0x224];
+    uint8_t  connect_ok_22f;    /* +0x22f: set 1 by connect-command callback 0x14027bd53 */
+    uint8_t  _pad_230[0x4c];
+    uint8_t  mm_network_api_280[0x4c88]; /* +0x280 embedded mm_network_api (size bound from data+0x4fe8 callback - 0x280) */
+    void*    callback_owner_4ff8; /* +0x4ff8 (= +0x4fe8+0x10): owner==this at 0x14027a7d8 */
+    void*    callback_fn_5000;    /* +0x5000 (= +0x4fe8+0x18): 0x14027bd10 */
+    /* NOTE CORRECTED session64: no field at data+0x3e8 in this struct -- that offset is inside mm_network_api_280 (api+0x168). The rich-presence callback stores rax at data+0x3e8 (i.e. into the api subobject) and byte 1 at data+0x22f (connect_ok_22f above, a genuine app-data field). */
+};
+
+/* Worker F session 2026-12-09 14:44+ UTC (session65, appended after session59-64
+   entry; date in PROGRESS-F): mm_network_api thread dispatch + poll/reassembly.
+   mm_thread_object_thread_proc 0x14017ce20 (entry after int3 pad
+   0x14017ce1c-1f): rbx=obj(rcx); slot0 call *(%rbx) at 0x14017ce41 locks? no --
+   calls 0x14017cb00([obj+0x78]) first at 0x14017ce36, then slot0; loop locks
+   mutex at obj+0x20 (0x14095e8d0 at 0x14017ce60), checks stop byte obj+0x70
+   (cmpb at 0x14017ce89, jne -> slot2 tail-jmp *0x10(%rax) at 0x14017cedf),
+   unlocks (0x14095e8f4), calls slot1 *0x8(%rax) at 0x14017ce9d. For
+   mm_network_api (vtable 0x140ba2e90 pefile-verified: slot0 0x14008fce0 empty,
+   slot1 0x14018c650 tick_process_peer_rings, slot2 0x14018cab0 teardown;
+   following qwords are string bytes) this is the ONLY dispatch: zero direct
+   calls to 0x14018c650 or 0x14017ce20 image-wide. Start:
+   mm_thread_object_start_thread 0x14017ccc0 (3 call sites: api ctor
+   0x14023e9df rcx=rdi, 0x1402bd672 rcx=lea [rsi+0x7f920], tail-jmp 0x14084e29f)
+   clears stop byte +0x70, allocs 0x10 closure {obj, proc} (proc lea
+   0x14017cce7), spawns via 0x1409b771c at 0x14017cd1c (start fn 0x140956750),
+   stores handle at +8/+0x10, sets started byte +0x18=1. Base class default
+   tick mm_thread_object_default_tick 0x14017ce10 = {mov $1,%ecx; jmp *Sleep}
+   (vtable 0x140b115d8 slot1) -- the api tick's Sleep(1) tail at 0x14018ca6a
+   mirrors base cadence but runs on this dedicated thread, NOT the frame/main
+   thread: F-P23 re-scoped to "dedicated network thread spins ~1kHz even idle"
+   (poll early-out at 0x14018c3ea-f8 skips Steam poll when both ring counts
+   [api+0x98]/[api+0xb0] are zero, then tick still Sleeps).
+   Poll mm_network_api_poll_steam_messages 0x14018c370: locks api mutex +0xb8,
+   Steam ctx 0x140cc5728 slot1 with (channel 0xf default / arg2-1, msgs
+   rsp+0x80, max 0x40), credits [msg+8] to stats +0x60, routes by steam-id
+   ([msg] vs client [elem+0x10] scan -> client intake 0x14018a0a0 at
+   0x14018c62c; else host scan -> host intake 0x14018b460 at 0x14018c560;
+   sole callers). Reassembly network_message_reassembly_append 0x1401898f0
+   CORRECTION: on seq mismatch it resets state and DROPS the chunk unless
+   seq==0 (test ebp at 0x140189977 jne 0x140189a17 ret al=0) -- a single lost
+   chunk therefore also loses the resync chunk that follows it (it becomes the
+   new expected-0 mismatch and is dropped too); recovery requires a fresh
+   seq==0 chunk from the sender's next message. Sender flush
+   mm_network_channel_queues_flush 0x140189d80 numbers chunks seq=0,1,2...
+   per message (incl 0x4 at 0x140189f23) with chunk<=0x7fc00, prio 9/8.
+   Lobby: NO Steam lobby API in this binary -- pefile imports from
+   steam_api64.dll are only the 11 generic Init/Context/Callback exports;
+   string search finds 0 hits for CreateLobby/JoinLobby/LobbyCreated/
+   SteamNetworkingSockets (SteamMatchmakingServers002 at 0x140cd2c3d is an
+   RTTI/interface name only; SteamNetworkingMessages002 at 0x140b857a8 is the
+   P2P path; GameRichPresenceJoinRequested is the invite-join callback). */
+
+/* session66: Steam poll intake / control-channel layout (offsets verified in objdump) */
+typedef struct pw_f_client_poll_object {
+    uint32_t state;        /* +0x00: 1=pre-establishment(buffer), 2=established */
+    int32_t  param5;       /* +0x04: stored from poll stack20 at intake entry */
+    /* +0x08..+0x17 unused by intake */
+    /* inbound reassembly states: slot(channel) = +0x30 + channel*0x18, channel 0..7 (8 slots) */
+    uint8_t  pad_18[0x18]; /* +0x18 slot -1 base (client+0x18+(ch+1)*0x18) */
+    /* pre-establishment fragment queue at +0x1f0: stride 0x18 {ptr+0, len+8, channel_byte+0x10} */
+    uint8_t  pad_1f0;      /* marker: queue header +0x1f0 {items+0x1f0, cap+0x1f8, head+0x1fc, count+0x200} */
+    // total bytes stored at +0x208 (cap check (total+len)<=0x2000000)
+    // packet ring at +0x268 {items,cap,head,count}, mutex at +0x280 (ring+0x18); elements 0x20 type0/type1 cmds
+    // fail-record: mutex +0x210, once-flag byte+0x262, reason dword+0x264 (0x14018a010)
+} pw_f_client_poll_object;
+typedef struct pw_f_host_session_entry {
+    uint16_t key;          /* +0x00: (u16)++host+4 assigned at create */
+    uint64_t steam_id;     /* +0x08 */
+    uint32_t param6;       /* +0x10: last poll param6 (channel/len echo), also +0x14 at create */
+    uint32_t param6b;      /* +0x14 */
+    uint32_t last_tick;    /* +0x18 */
+    uint8_t  disconnected; /* +0x20 */
+    /* inbound reassembly slots at +0x28 + channel*0x18 (8 slots to +0xe8); outbound channel queues at +0xe8 stride 0x20 */
+} pw_f_host_session_entry;
+
+/* session67: SteamNetworkingMessages002 message descriptor (poll array element).
+   Poll array at rsp+0x80 holds POINTERS (mov 0x80(%rsp,%rbp,8) at 0x14018c460);
+   each message struct fields read in poll body 0x14018c370:
+   +0x00 data ptr (r15=[msg], forwarded as r8/r9 to intakes; NOT copied by poll)
+   +0x08 size/len i32 (esi=[msg+8] credited to stats+0x60; r14d re-read as len arg)
+   +0x10 identity kind u32 (==0x10 => id form, else id treated as 0)
+   +0x18 identity id u64 (rsi, compared vs client elem+0x10 / host entry+8)
+   +0xb8 free vfn ptr (rax=[msg+0xb8]; call *%rax at 0x14018c582 releases msg)
+   Poll channel order per pass: 0xf (control) then 0..7 (counter 0..8,
+   channel = counter==0 ? 0xf : counter-1); per-channel drain cap 0x40 ptrs,
+   one refill poll if count==0x40 (replaces count). msg+0x08 len is TRUSTED
+   by intakes (memcpy lengths) -- poll itself never validates vs any bound. */
+struct pw_f_steam_poll_msg {
+    void*    data;        /* +0x00 */
+    int32_t  size;        /* +0x08 */
+    uint32_t _pad_0c;
+    uint32_t id_kind;     /* +0x10: 0x10 = steamid form */
+    uint32_t _pad_14;
+    uint64_t id;          /* +0x18 */
+    uint8_t  _pad_20[0x98];
+    void*    free_fn;     /* +0xb8: called after routing (call *%rax) */
+};
+/* session67: identity descriptor built by control-send 0x140189a70 (rsp+0x50)
+   and poll-identity 0x140189b80 (rsp+0x20). Steam CSteamID-ish wrapper:
+   {u32 0x10, u32 8, u64 id}. Mark-send passes channel 0xf, nLen 1,
+   nFlags 9 ([rsp+0x20]=9), data=&mark byte (1 byte at pre-prologue rsp+0x10);
+   success iff slot0 result eax==1 (then stats+0x5c++ under lock). */
+struct pw_f_steam_identity_desc {
+    uint32_t kind;   /* +0x00: 0x10 */
+    uint32_t size;   /* +0x04: 8 */
+    uint64_t id;     /* +0x08 */
+};
+
+/* session68 (2026-12-09): handshake ticket + peer-limit adoption.
+   Client handshake (seg0 wire1, alloc 0x58): {name+0x10, version+0x20
+   "v1.15.27", server+0x30, ticket+0x40, compat+0x50}; string16s
+   {buf+0, len+8, cap+0xc}. Ticket fetched via 0x14023d320 (5s
+   Sleep(10) poll, no RunCallbacks pump in loop; flag set by
+   0x14023d310) when enqueuer auth arg ([rsp+0x90]) non-null -- all
+   three enqueuer callers pass non-null (0x14023ef12/0x14023f5db/
+   0x140844566 lea stores). Listen-host drain 0x140851de0 case1:
+   reads compat+0x50, version+0x20, server+0x30, peer cap -- ZERO
+   reads of ticket buf+0x40/len+0x48 in case region (F-verified
+   scan); empty/garbage/missing ticket accepted identically.
+   Dedicated server64 (Worker A) hex-decodes +0x40 and validates
+   via gameserver interface -> reason 9 on failure: fix must NOT
+   globally skip ticket fetch.
+   Peer limit api+0x174: ctor default 10 (0x14023e6d5 movl $0xa).
+   Host gate: active < [api+0x174]+1 unsigned (inc at 0x1408520fc,
+   cmp/jb pass at 0x140852105, fail reason3 at 0x14085210e);
+   stamp verbatim to type7 msg+0x1c (r15d=[api+0x174] at
+   0x1408526ae). Client accept 0x140846630: mov eax,[r15+0x1c] at
+   0x140846e3a; mov [rdi+0x174],eax at 0x140846e3e -- NO clamp in
+   surrounding window (F-verified). 0xFFFFFFFF wraps cap test to
+   active<0 (reject-all when later listen-hosting); persists in
+   process-lifetime api object. Tick epoch game+0xccf7c: exactly
+   2 disp32 sites (write 0x14085ecb0 applier case9, read
+   0x140853123 set_loaded handler) -- echoed, never consumed.
+   Poll-identity 0x140189b80 al==1/*out==0 benign at both callers:
+   client 0x14018a960 tests al only (false->teardown edx=6;
+   true->60s liveness, *out unused), server 0x14018bf3f tests al
+   only (false->teardown-by-id 0x14018b050; true->stores *out==0
+   to slot+0x1c and enqueues type3 keepalive event). */
+
+/* session69 voice/chat replication (offsets verified in serializers/factories) */
+struct pw_f_c2s_send_chat_message { /* alloc 0x18, subtype qword 2, vtable 0x140b7c3a0 */
+  void *vtable;              /* +0x00 */
+  uint64_t subtype;          /* +0x08 = 2 */
+  struct pw_f_net_cstring16 text;           /* +0x10 string16 */
+};
+struct pw_f_c2s_send_voice_message { /* alloc 0x28, subtype qword 3, vtable 0x140b61de8 */
+  void *vtable;              /* +0x00 */
+  uint64_t subtype;          /* +0x08 = 3 */
+  struct pw_f_blob_ptr_len blob;    /* +0x10 peer audio bytes (ptr+0x10,len+0x18) */
+  int32_t field_20;          /* +0x20 int32 (peer-controlled, silent-skip if short) */
+};
+struct pw_f_c2s_update_voice_state { /* alloc 0x18, subtype qword 4, vtable 0x140b61670 */
+  void *vtable;              /* +0x00 */
+  uint64_t subtype;          /* +0x08 = 4 */
+  uint8_t flag;              /* +0x10 bool, sete-normalized */
+};
+struct pw_f_s2c_chat_message { /* alloc 0x30, subtype qword 1, vtable 0x140b4d678 */
+  void *vtable;              /* +0x00 */
+  uint64_t subtype;          /* +0x08 = 1 */
+  struct pw_f_net_cstring16 str_a;          /* +0x10 string16 */
+  struct pw_f_net_cstring16 str_b;          /* +0x20 string16 */
+};
+struct pw_f_s2c_voice_message { /* alloc 0x50, subtype qword 2, vtable 0x140b51ac0 */
+  void *vtable;              /* +0x00 */
+  uint64_t subtype;          /* +0x08 = 2 */
+  struct pw_f_blob_ptr_len blob;    /* +0x10 audio bytes */
+  struct pw_f_net_cstring16 name;           /* +0x20 string16 */
+  int32_t field_30;          /* +0x30 */
+  int32_t field_34;          /* +0x34 peer id u16 used by consumer */
+  float field_38;            /* +0x38 */
+  double field_3c;           /* +0x3c */
+  int32_t field_44;          /* +0x44 */
+  int32_t field_48;          /* +0x48 */
+  uint8_t flag_4c;           /* +0x4c bool, sete-normalized */
+};
+
+/* session70: '?' chat interpreter (process_incoming_session_events subtype2,
+   0x140855fb0). Keywords are INLINE NUL-terminated ASCII in .rdata (NOT a
+   pointer table -- 0x140b16ab0 region is interleaved string storage):
+   ?ban@0x140b16ab0 (memcmp len5), ?kick@0x140b16af8 (memcmp len6),
+   ?remove_admin@0x140b16b18, ?add_admin@0x140b16b40,
+   ?remove_auth@0x140b16b68, ?add_auth@0x140b16ba8 (strcmp 0x1409db4a0),
+   ?reload_scripts@0x140ba97b8 (single-token path).
+   Tokenizer 0x14017c6e0(text, sep=" "@0x140b87cec, out_vec) -> vec
+   {items@+0x80, cap@+0x88, count@+0x90} string16s. count==2: six admin
+   cmds, each gated ONLY on sender peer byte+0xa2!=0 (8 hits in
+   0x140855fb0..0x140856380; 0 hits on singleton byte+0x32; 0 calls to
+   0x140296910) then strtol(token1,0,10) via 0x1409ae86c -> handler.
+   count==1 token0==?reload_scripts: gate byte+0xa2!=0 at 0x14085630f ->
+   0x14086dd80(game,rbx,r14,0) sets byte [game+0xcdc69]=1 at 0x140856317.
+   Other counts (0,>=3 and unknown single tokens): fallthrough
+   0x14085633a -> 0x1405d3b40(peer_ring=game+0x12248, msg, vec,
+   peer_id=[sender+0x80], flags={a2,a3}) -> per-peer 0x1405bafc0
+   (onCustomCommand) -- Lua/custom-command dispatch, ungated by design
+   (handlers re-gate commands that touch host state).
+   Peer flags: +0xa2 admin, +0xa3 auth (set/cleared by add/remove handlers). */
+/* session70 SteamUser021 slot census (ctx 0x140cc56c8, 29 lea refs):
+   slot +0x58 (idx11) appears ONLY in voice consumer subtype2
+   (mov 0x58(%rax),%r10 at 0x14085fd30/82, call *%r10 at
+   0x14085fd5b/ad) -- zero other near-ctx sites. Shape = DecompressVoice:
+   (this, data=MOV rdx=[node+0x10] blob ptr (NOT steam-id), len r8d,
+   outbuf r9, rate edi-from-dispatcher-head (xor edi,edi at
+   0x14085f755; inner edi provenance not walked -- do not cite a value),
+   &outlen stack28, [node+0x30] stack30); eax==0 ok, eax==4 buffer-too-
+   small (retry loop), else drop. Exact Steam name NOT proven from binary
+   alone (no ISteamUser RTTI/vtable in exe) -- cite as
+   steamuser_voice_decompress_shape. Other ctx slots: +0x10 GetSteamID
+   shape (16 sites), +0x68 GetAuthSessionTicket shape (ticket fn),
+   +0x70 InitiateGameConnectionRcvTicket-shaped (sign-in). */

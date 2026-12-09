@@ -533,3 +533,206 @@ typedef struct pw_b_app_game_update_thread_touched {
     void    *arg2_obj_090;       /* +0x090 (app+0xce230): factory arg2 (RBX); scene_frame_update arg2 */
     void    *app_data_098;       /* +0x098 (app+0xce238): factory arg3 (R13) = c_application_data*; scene_frame_update arg3, +0x280 passed as arg4 */
 } pw_b_app_game_update_thread_touched;
+
+/* Vehicle-body tick object (param of vehicle_body_water_terrain_tick
+   @0x14048d5b0, reached as *(threaded_tick_task+0xb8)+0x738 =
+   c_scene_vehicle_body+0x738 from c_scene_vehicle_body::
+   threaded_tick_task::run @0x14049a1f0). Only the two per-vehicle pointer
+   rings indexed in that body are named; everything else is opaque.
+   Ring A: array@[RSI+0x848], cap@[RSI+0x850], start@[RSI+0x854] (dword;
+   compared as int32 loop counter), count@[RSI+0x858]. Loop @0x14048ddd0:
+   R14D (entry index) from 0 while R14D < count; per entry the slot
+   (start+R14D)%cap is recomputed with DIV at 0x14048dde6 (+5 more DIVs
+   for field writes: 0x14048dea7, 0x14048ded0, 0x14048def9, 0x14048df49,
+   0x14048dffa). Entries are pointers; fields +0x00..+0x14 are int32s
+   read as floats (x0.?? scale at [0x140bb403c]), outputs written at
+   entry+0x24/+0x28/+0x30.
+   Ring B: array@[RSI+0x830], cap@[RSI+0x838], start@[RSI+0x83c] (dword),
+   count@[RSI+0x840]. Outer loop head @0x14048e144 recomputes
+   (start+R15D)%cap with DIV three times per entry (0x14048e14f,
+   0x14048e172, 0x14048e195) to fetch fields +0xa0/+0xa4/+entry,
+   then two more DIVs in the tail (0x14048ebbb, 0x14048f419).
+   Back-edge: CMP R15D,[RSI+0x840] / JC 0x14048e144 @0x14048f847-84e.
+   Entry objects deref *(entry+0x58) then byte [obj+0x7a] gates the body.
+   Output ring: array@[RSI+0xab8] header (array+0, cap+8, start+0xc,
+   count+0x10), 0x30-byte entries (LEA [RDX+RDX*2] SHL 4).
+   Heightfield object (terrain_heightfield_get/add @0x140312a90/
+   0x140312ca0): mutex at param1+0x78 bytes (uint idx 0x1e), count at
+   uint idx 0 (+0x00), current-index dword at uint idx 0x18 (+0x60),
+   previous-index at uint idx 0x19 (+0x64), layer ptr table at
+   uint idx+1 (*(param1 + ((idx+1)*4))), 256x256 float layer
+   (idx = y*0x100+x, cells 1000 m, bounds |x|,|z| <= 128000,
+   y in [-10000,10000]), entry ring at uint idx 0x32 (+0xc8 array,
+   0x34 cap, 0x35 start, 0x36 count), 0x14-byte dirty entries. */
+typedef struct pw_b_vehicle_body_tick_rings_touched {
+    uint8_t  pad_000[0x830];
+    void    *ring_b_array_830;   /* +0x830 pointer-ring array (entries = pointers) */
+    uint32_t ring_b_cap_838;     /* +0x838 ring B capacity (DIV modulus) */
+    uint32_t ring_b_start_83c;   /* +0x83c ring B start (dword) */
+    uint32_t ring_b_count_840;   /* +0x840 outer-loop bound */
+    uint8_t  pad_844[0x848 - 0x844];
+    void    *ring_a_array_848;   /* +0x848 pointer-ring array */
+    uint32_t ring_a_cap_850;     /* +0x850 ring A capacity (DIV modulus) */
+    uint32_t ring_a_start_854;   /* +0x854 ring A start (dword) */
+    uint32_t ring_a_count_858;   /* +0x858 ring A loop bound (CMP R14D,[RSI+0x858]) */
+} pw_b_vehicle_body_tick_rings_touched;
+
+/* Per-vehicle tick task (c_scene_vehicle_body::threaded_tick_task nested
+   struct, size 0x110, TD ".?AUthreaded_tick_task@c_scene_vehicle_body@@"
+   @0x140cd8e18, vtable @0x140b4c7f0: slot0 = 0x1404bc720, slot1 = run
+   @0x14049a1f0; slot bytes ev_cd3ae3dd...). Allocated 0x110 per vehicle per
+   serializer pass by vehicle_body_tick_submit_all @0x1404bd460 (creates via
+   mm_thread_task base init @+0x00, mutex @+0x10, signal@+0x60, submitted
+   byte +0xb0 = 0, then assigns this vtable). Previous task at body+0x14b0
+   is destroyed via vcall+0 before assignment; new task submitted via
+   thread_task_queue_submit. Run passes (body+0x738, task+0xd0, +0xd8,
+   +0xc8?? see asm) -- exact arg register map in PROGRESS-B (asm ev_45797ccd...).
+   Fields touched by run: +0xb8 body ptr (set by submitter @+0xb8 slot =
+   puVar4[0x17]), +0xc0 particle-enable byte (=1 set by submitter, puVar4+0x18
+   byte), +0xc8/+0xd0/+0xd8/+0xe0/+0xe8/+0xf0/+0xf8/+0x100/+0x108 stack args
+   for vehicle_body_water_terrain_tick (submitter stores its own stack args
+   in_stack_30/38/40/48/50/58/60/68/70/78 into +0xc8..+0x108... mapping is
+   decompiler-shifted; treat offsets as approximate past +0xc0). */
+typedef struct pw_b_threaded_tick_task_touched {
+    uint8_t  pad_000[0x10];
+    uint8_t  mutex_010[0x68 - 0x10];   /* +0x010 mm_thread_task mutex */
+    uint8_t  cond_068[0xb0 - 0x68];    /* +0x068 cond var */
+    uint8_t  submitted_flag_0b0;       /* +0x0b0 mm_thread_task submitted flag */
+    uint8_t  pad_0b1[0xb8 - 0xb1];
+    void    *vehicle_body_0b8;         /* +0x0b8 c_scene_vehicle_body* (submitter puVar4[0x17]) */
+    uint8_t  particle_enable_0c0;      /* +0x0c0: submitter sets 1; run gates FUN_1402fd4e0/FUN_1402fbe90 on !=0 */
+    uint8_t  pad_0c1[0x110 - 0xc1];    /* +0x0c1..0x10f tick args (decompiler mapping approximate) */
+} pw_b_threaded_tick_task_touched;
+
+/* Vehicle component tree node (c_vehicle_component_tree, embedded at
+   owner+0x1c0; root wrappers dispatch_slot6_query_root @0x140395650 /
+   dispatch_slot7_and_broadcast_root @0x140394e60 live in vtable
+   @0x140b90df0 slots 0/13). Three ptr rings (array/cap/start/count at
+   +0x00/+0x08/+0x0c/+0x10 relative): ring1 @+0x98 (cap +0xa0, start +0xa4,
+   count +0xa8), ring2 @+0xb0 (cap +0xb8, start +0xbc, count +0xc0),
+   ring3 @+0xc8 (cap +0xd0, start +0xd4, count +0xd8). dispatch_slot6_query
+   @0x14038f470 calls vtable+0x30 (slot 6) on rings 1+2, recurses into ring3;
+   dispatch_slot7_query @0x14038f550 same with +0x38 (slot 7);
+   dispatch_slot8_broadcast @0x14038f630 same with +0x40 (slot 8, args
+   arg2/arg3). Slot-6 sampled bodies are 6-byte size constants (modular
+   0x14038a880 returns 0x34; seat 0x1400e7cc0 returns 1) -- slot 6 is a
+   size query, NOT a per-tick update. Owner class at +0x1c0 unresolved
+   (COL ptr 0x140394840 bytes not yet decoded as data). */
+typedef struct pw_b_vehicle_component_tree_touched {
+    uint8_t  pad_000[0x98];
+    void    *ring1_array_098;    /* +0x098 ptr ring 1 */
+    uint32_t ring1_cap_0a0;      /* +0x0a0 */
+    int32_t  ring1_start_0a4;    /* +0x0a4 */
+    uint32_t ring1_count_0a8;    /* +0x0a8 */
+    uint8_t  pad_0ac[0xb0 - 0xac];
+    void    *ring2_array_0b0;    /* +0x0b0 ptr ring 2 */
+    uint32_t ring2_cap_0b8;      /* +0x0b8 */
+    int32_t  ring2_start_0bc;    /* +0x0bc */
+    uint32_t ring2_count_0c0;    /* +0x0c0 */
+    uint8_t  pad_0c4[0xc8 - 0xc4];
+    void    *ring3_array_0c8;    /* +0x0c8 ptr ring 3 (recursion targets) */
+    uint32_t ring3_cap_0d0;      /* +0x0d0 */
+    int32_t  ring3_start_0d4;    /* +0x0d4 */
+    uint32_t ring3_count_0d8;    /* +0x0d8 */
+} pw_b_vehicle_component_tree_touched;
+
+/* Vehicle definition tree region (definition object at def; touched by
+   c_vehicle_definition::destroy_all_rings_and_tables @0x140394470 and by
+   apply_flip_to_slot_entries @0x140392ae0). slot ring (T64) @+0x188
+   (array +0x188, cap +0x190, start +0x194, count +0x198; header base for
+   slot_ring_destroy @0x1408cb1c0), ptr ring @+0x1a0 (array +0x1a0, cap
+   +0x1a8, start +0x1ac, count +0x1b0), ptr ring @+0x1b8 (array +0x1b8,
+   cap +0x1c0, start +0x1c4, count +0x1c8), trailing array @+0x1d0 (count
+   +0x1d8, start +0x1dc). NOTE: these are definition-side rings and are
+   SEPARATE from the per-vehicle tick rings A/B (+0x830/+0x848 on the
+   tick object) and from pw_b_vehicle_definition_touched's +0x78/+0x90
+   rings (different object view; offsets here are def-relative per the
+   destroyer/flip pseudocode). Slot entries in the flip walk carry:
+   position ints [0..2] @+0x00..+0x08, direction code [3] @+0x0c,
+   recomputed code [4] @+0x10, direction matrix @+0x14 (FUN_1402fa0c0). */
+typedef struct pw_b_vehicle_definition_tree_touched {
+    uint8_t  pad_000[0x188];
+    void    *slot_ring_array_188;   /* +0x188 T64 slot ring */
+    uint32_t slot_ring_cap_190;     /* +0x190 */
+    int32_t  slot_ring_start_194;   /* +0x194 */
+    uint32_t slot_ring_count_198;   /* +0x198 */
+    uint8_t  pad_19c[0x1a0 - 0x19c];
+    void    *ptr_ring1_array_1a0;   /* +0x1a0 */
+    uint32_t ptr_ring1_cap_1a8;     /* +0x1a8 */
+    int32_t  ptr_ring1_start_1ac;   /* +0x1ac */
+    uint32_t ptr_ring1_count_1b0;   /* +0x1b0 */
+    uint8_t  pad_1b4[0x1b8 - 0x1b4];
+    void    *ptr_ring2_array_1b8;   /* +0x1b8 */
+    uint32_t ptr_ring2_cap_1c0;     /* +0x1c0 */
+    int32_t  ptr_ring2_start_1c4;   /* +0x1c4 */
+    uint32_t ptr_ring2_count_1c8;   /* +0x1c8 */
+    uint8_t  pad_1cc[0x1d0 - 0x1cc];
+    void    *tail_array_1d0;        /* +0x1d0 */
+    uint32_t tail_count_1d8;        /* +0x1d8 */
+    int32_t  tail_start_1dc;        /* +0x1dc */
+} pw_b_vehicle_definition_tree_touched;
+
+/* Vehicle logic-slot object (owner of the logic-node ring at +0x2d0 and the
+   per-type slot rings at +0x358..+0x430; touched by
+   c_vehicle_logic_slot_builder @0x140394f90 and
+   c_vehicle_logic_slot_rebuild_and_collect @0x140394840) and the slot objects
+   it allocates. Only touched fields/rings named; owner class name and full
+   layout unresolved (tree vtable @0x140b90df0, owner TD not yet decoded).
+   Logic-node source ring: array +0x2d0, cap +0x2d8, start +0x2dc,
+   count +0x2e0, 0x40-byte entries (key_a@+0x30 mode, key_b@+0x34 type).
+   Per-type slot rings (0x18-byte headers {array, cap, start, count}):
+   +0x358 bool-in (count +0x368), +0x370 bool-out (+0x380),
+   +0x388 f32-in (+0x398), +0x3a0 f32-out (+0x3b0), +0x3b8 composite-in
+   (+0x3c8), +0x3d0 composite-out (+0x3e0), +0x3e8 (+0x3f8),
+   +0x400 (+0x410), +0x418 (+0x428), +0x430 (+0x440). Flat collected ring
+   at +0xb8 (array +0xb8, cap +0xc0, start +0xc4, count +0xc8/200).
+   Slot objects: vftable +0x00, entry backptr +0x10 (logic-node entry),
+   value fields +0x20/+0x28 (zeroed by clear/update slots; f32 ring also
+   +0x30/+0x38/+0x40/+0x44 with +0x40/+0x44 set 1.0f on update),
+   counter +0x28 decremented per tick on composite slots. */
+typedef struct pw_b_vehicle_logic_slot_owner_touched {
+    uint8_t  pad_000[0xb8];
+    void    *flat_ring_array_0b8;    /* +0xb8 collected slot-object ring */
+    uint32_t flat_ring_cap_0c0;      /* +0xc0 */
+    int32_t  flat_ring_start_0c4;    /* +0xc4 */
+    uint32_t flat_ring_count_0c8;    /* +0xc8 (param+200) */
+    uint8_t  pad_0cc[0x2d0 - 0xcc];
+    void    *logic_nodes_array_2d0;  /* +0x2d0 0x40-byte logic-node entries */
+    uint32_t logic_nodes_cap_2d8;    /* +0x2d8 */
+    int32_t  logic_nodes_start_2dc;  /* +0x2dc */
+    uint32_t logic_nodes_count_2e0;  /* +0x2e0 */
+    uint8_t  pad_2e4[0x358 - 0x2e4];
+    void    *bool_in_array_358;      /* +0x358 */
+    uint32_t bool_in_cap_360;        /* +0x360 */
+    int32_t  bool_in_start_364;      /* +0x364 */
+    uint32_t bool_in_count_368;      /* +0x368 */
+    void    *bool_out_array_370;     /* +0x370 */
+    uint32_t bool_out_cap_378;       /* +0x378 */
+    int32_t  bool_out_start_37c;     /* +0x37c */
+    uint32_t bool_out_count_380;     /* +0x380 */
+    void    *f32_in_array_388;       /* +0x388 */
+    uint32_t f32_in_cap_390;         /* +0x390 */
+    int32_t  f32_in_start_394;       /* +0x394 */
+    uint32_t f32_in_count_398;       /* +0x398 */
+    void    *f32_out_array_3a0;      /* +0x3a0 */
+    uint32_t f32_out_cap_3a8;        /* +0x3a8 */
+    int32_t  f32_out_start_3ac;      /* +0x3ac */
+    uint32_t f32_out_count_3b0;      /* +0x3b0 */
+    void    *composite_in_array_3b8; /* +0x3b8 */
+    uint32_t composite_in_cap_3c0;   /* +0x3c0 */
+    int32_t  composite_in_start_3c4; /* +0x3c4 */
+    uint32_t composite_in_count_3c8; /* +0x3c8 */
+    void    *composite_out_array_3d0;/* +0x3d0 (plVar1 = obj+0x3d0 in collector) */
+    uint32_t composite_out_cap_3d8;  /* +0x3d8 */
+    int32_t  composite_out_start_3dc;/* +0x3dc */
+    uint32_t composite_out_count_3e0;/* +0x3e0 */
+} pw_b_vehicle_logic_slot_owner_touched;
+
+typedef struct pw_b_vehicle_logic_slot_touched {
+    void    *vftable_000;           /* +0x000 c_vehicle_logic_slot_* (input/output bool/f32/composite) */
+    uint8_t  pad_008[8];            /* +0x008 zeroed at alloc */
+    void    *logic_entry_010;        /* +0x010 backptr to 0x40-byte logic-node entry (puVar8[2] = entry) */
+    uint8_t  pad_018[8];
+    uint64_t value_020;              /* +0x020 value payload (zeroed by slot3 clear; bool 0x3f800000=1.0f on slot1 update) */
+    uint64_t value_028;              /* +0x028 second value/counter (zeroed on clear; decremented on slot4 for composite ring) */
+} pw_b_vehicle_logic_slot_touched;
