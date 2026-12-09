@@ -981,3 +981,893 @@ typedef struct swa_anim_bone_name_node {
     uint32_t unknown_0x0c;    /* 0x0c padding */
     uint32_t bone_index;      /* 0x10 resolved by 0x140299c00; 0 = miss or bone 0 */
 } swa_anim_bone_name_node; /* 0x18 */
+
+/* Relpath deny-mask for the mod-download consumer (0x140846630 case 0x10;
+ * asm 0x1408467a7-0x1408467d6, r9 = 0xd4000404ffffffff loaded earlier in the
+ * function). A byte c is rejected iff (c < 0x40 && bit c of the mask) or
+ * c == 0x7c '|'. Decoded rejection set (bits set): 0x00-0x1f (all C0
+ * controls incl. NUL, TAB, LF, CR), 0x22 '"', 0x2a '*', 0x3a ':', 0x3c '<',
+ * 0x3e '>', 0x3f '?', plus '|' 0x7c. Bytes 0x40-0xff (except '|') are
+ * accepted unconditionally, including 0x80-0xff and DEL 0x7f. Notable
+ * ALLOWED under 0x40: space 0x20, '#' 0x23, '$' 0x24, '%' 0x25, '&' 0x26,
+ * '\'' 0x27, '(' 0x28, ')' 0x29, '+' 0x2b, ',' 0x2c, '-' 0x2d, '.' 0x2e,
+ * '/' 0x2f. Combined with the leading '/'-or-'\' requirement and the
+ * ".." strstr rejection, traversal needs a ".." substring (blocked) --
+ * see PROGRESS-A 15:02 entry for the full chain and residuals. */
+
+/* c_game_save_thread_task (mm_thread_task subclass, alloc 0x170).
+ * Ctor c_game_save_thread_task_ctor 0x140794ef0 (ev_c45d68f7): base
+ * mm_thread_task (mutex +0x10, condvar +0x60), then c_game_save_thread_task::
+ * vftable; zeroed payload fields to +0x148; four string-ish slots (FUN_14017ca10
+ * inits at +0x140 etc.) and name string "autosave" (len 8) at +0x140/+0x148
+ * (param_1[0x29]=8 -- note overlap: scheduler writes the save-name string at
+ * +0x140 and its len at +0x148, executor reads *(task+0x148) as the name len).
+ * Execute body c_game_save_thread_task::execute 0x1405f4c50 (ev_ab9215ca):
+ * writes working/scene.xml (+0xb8 blob), working/tree_state.bin (param_1+200
+ * blob), working/oil_spill_state.bin (param_1+0xd8 blob), per-vehicle rings
+ * at +0xe8/+0x100/+0x118/+0x150 (each {buf,cap,head,count} of ptr entries),
+ * then FUN_1401f3910(delete tree) + copy_directory_tree_by_source_types(
+ * "working" -> "saves/"+name+"/", type 4) with result byte at +0x168.
+ * Task completed state int32 at +0x08 (push sets 0 via thread_task_set_state_
+ * and_signal, worker sets 1), mutex at +0x10 -- same shape as every
+ * mm_thread_task. Scheduler game_save_schedule_task 0x140777700 waits on the
+ * PREVIOUS task (FUN_14017d0a0 locked state!=0, Sleep(1) spin) before
+ * deleting it and only optionally (param_4) waits for the new task. */
+typedef struct swa_game_save_thread_task {
+    void *vftable;            /* 0x00 c_game_save_thread_task::vftable (execute = slot1 0x1405f4c50) */
+    int32_t done_state;       /* 0x08 mm_thread_task state (0 queued / 1 done / 2 shutdown) */
+    uint8_t unknown_0x0c[4];
+    uint8_t mutex_0x10[0x50]; /* 0x10 _Mtx_init_in_situ (locked by FUN_14017d0a0 predicate) */
+    uint8_t signal_0x60[0xb0];/* 0x60 mm_signal condvar block (broadcast on completion) */
+    uint8_t payload_0x110[0x30]; /* 0x110..0x13f snapshot pointers (scene/vehicle rings) */
+    char *save_name_buf;      /* 0x140 save-name string buf (scheduler copies the name here; ctor inits "autosave") */
+    uint32_t save_name_len;   /* 0x148 len (ctor preset 8) */
+    uint8_t unknown_0x14c[4];
+    uint8_t tail_0x150[0x18]; /* 0x150 wait-flag byte zeroed by ctor (+0x2d qword slot) */
+    uint8_t save_ok;          /* 0x168 copy_directory_tree result bool (executor) */
+    uint8_t unknown_0x169[7];
+} swa_game_save_thread_task; /* 0x170 */
+
+/* Blocking HTTP client context (mm_http_manager_task vtable+8 target
+ * http_client_request_and_wait 0x140190180, ev_6c1c800c). Fields touched by
+ * the request/poll/send helpers: host string slot +0x28 (buf/len/cap,
+ * FUN_14017b550/FUN_14017ca10), port u16 +0x48 (htons at connect), socket
+ * int +0x4c (-1 = unconnected), header-line vector +0x50 (buf+0x50/end+0x58/
+ * cap+0x60, 0x20-stride lines), connection-table +0x68..+0x88 (hash buckets
+ * +0x70, cap +0x78, count +0x80, active +0x88), timeout-ms int +0xdc,
+ * state int +0xe0 (0 idle / 2 timeout), error string slot +0xe8
+ * (len int +0xf0), req-state int +0x20 (0 idle / 1 headers / 2 sending).
+ * select() timeout is 1 s (local_a38[0]=1) in the poll; overall deadline is
+ * *(ctx+0xdc) + start_ms compared against time_ms_since_start. */
+typedef struct swa_network_http_client {
+    uint8_t unknown_0x00[0x20];
+    int32_t request_state;    /* 0x20 0=idle, 1=headers-open, 2=sending (put_header requires 1) */
+    uint8_t unknown_0x24[4];
+    char *host_buf;           /* 0x28 host string buf (resolve target for connect_and_send) */
+    uint32_t host_len;        /* 0x30 */
+    uint32_t host_cap;        /* 0x34 */
+    uint8_t unknown_0x38[0x10];
+    uint16_t port;            /* 0x48 htons()ed at connect */
+    uint8_t unknown_0x4a[2];
+    int32_t socket_fd;        /* 0x4c -1 = not connected */
+    uint8_t unknown_0x50[0x38];/* 0x50 header vector {buf+0x50,end+0x58,cap+0x60} + conn table head */
+    uint8_t conn_table_0x88[0x50]; /* 0x88 active-connection count qword at +0x88 */
+    uint8_t unknown_0xd8[4];
+    int32_t timeout_ms;       /* 0xdc deadline budget (added to start time_ms) */
+    int32_t state_e0;         /* 0xe0 0=pending, 2=timed-out */
+    uint8_t unknown_0xe4[4];
+    char *error_buf;          /* 0xe8 error string ("timeout") buf */
+    int32_t error_len;        /* 0xf0 (7 for "timeout") */
+    uint32_t error_cap;       /* 0xf4 (string slot tail, medium) */
+} swa_network_http_client;
+
+/* Per-connection HTTP response object (alloc 0xe0, created by
+ * network_http_client_request_init; freed by network_http_client_poll
+ * teardown 0x14018e980). State int32 at +0x00:
+ * 0=status line, 1=headers, 2=body-stream, 3=chunked-size parse,
+ * 4=trailers, 5=body-complete-pending, 6=done. Remaining fields are
+ * string slots at +0x10/+0x30/+0x58/+0xa0/+0xc0 (status line, current
+ * header name/value, body buffer) freed in that order by the dtor;
+ * handler callback pair at +0x10 (vtable+8 = data, +0x10 = complete)
+ * stored at conn+0x10/+0x18 from the request ctx; content-length int32
+ * at +0x94 (-1 = unknown/chunked), chunked-remaining at +0x90,
+ * body-received count at +0x88, chunked flag byte at +0x8c. */
+typedef struct swa_network_http_connection {
+    int32_t state;            /* 0x00 response state (see above) */
+    uint8_t unknown_0x04[0x0c];
+    void *handler_obj;        /* 0x10 owner ctx (param_1+2 in feed: callbacks *(handler+8)/+0x10) */
+    uint8_t unknown_0x18[0x38];
+    uint8_t line_buf_0x50[0x10]; /* 0x50 current line string slot (+0x58 len) */
+    uint8_t unknown_0x60[0x28];
+    uint32_t body_received;   /* 0x88 bytes delivered to handler so far */
+    uint8_t chunked_flag;     /* 0x8c nonzero = chunked-encoding mode */
+    uint8_t unknown_0x8d[3];
+    uint32_t chunk_remaining; /* 0x90 remaining bytes in current chunk (0x14018f790 param_1[0x24]) */
+    int32_t content_length;   /* 0x94 -1 unknown (param_1[0x25]) */
+    uint8_t unknown_0x98[0x48];
+} swa_network_http_connection;
+
+/* Crash reporter TLS state (accessor crash_reporter_state_accessor
+ * 0x1401cc130 returns &DAT_140d1c8d0; block alloc 0x21dcc0 by
+ * crash_reporter_init 0x1401cc1d0, ev_409ab882). Fields attested:
+ * +0x00 module buffer ptr (from VirtualAlloc), +0x08 worker thread handle,
+ * +0x10 signal event (crash_report_trigger sets), +0x18 ack event
+ * (worker sets after dump write), +0x20 done event (worker sets after send),
+ * +0x28 critical section (InitializeCriticalSection at puVar4+5 qwords),
+ * +0x38 module path string area (GetModuleFileNameW at +0x27a narrow),
+ * +0x68 lock dword (cmpxchg guard; qword index 0xd), +0x6c in-progress int
+ * (must be 0 for trigger), +0x70 enabled byte, +0x72 crashes-dir wide path,
+ * +0x21d740 captured CONTEXT (RtlCaptureContext target / caller copy),
+ * +0x21dca8 context-valid byte, +0x21dcb0 reason-string ptr,
+ * +0x21dcb8 faulting thread id, +0x21bd10 JSON scratch buffer.
+ * The 60 s Sleep in crash_report_trigger is the CONTENDED single-flight
+ * loser path (guard already held), not a poll loop. */
+typedef struct swa_crash_reporter_state {
+    void *module_buf;         /* 0x00 VirtualAlloc(0x21dcc0) base */
+    HANDLE worker_thread;     /* 0x08 crash_reporter_worker_thread handle */
+    HANDLE signal_event;      /* 0x10 set by trigger, waited by worker */
+    HANDLE ack_event;         /* 0x18 set by worker after dump write */
+    HANDLE done_event;        /* 0x20 set by worker after send completes */
+    uint8_t critsec_0x28[0x28]; /* 0x28 CRITICAL_SECTION (InitializeCriticalSection puVar4+5) */
+    uint8_t paths_0x50[0x18]; /* 0x50 user-folder/crashes paths (wide), module narrow at +0x27a */
+    int32_t lock_dword;       /* 0x68 single-flight cmpxchg guard (0->1) */
+    int32_t in_progress;      /* 0x6c must be 0 for a new trigger to run */
+    uint8_t enabled;          /* 0x70 set 1 by init at end */
+    uint8_t unknown_0x71[0x21bd10 - 0x71]; /* 0x71..0x21bd0f JSON scratch at +0x21bd10 */
+    uint8_t json_buf_0x21bd10[0x500]; /* 0x21bd10 JSON build scratch (medium extent) */
+    uint8_t unknown_0x21c210[0x530];
+    uint8_t context_0x21d740[0x568]; /* 0x21d740 captured CONTEXT (1456 B+) */
+    uint8_t tail_0x21dca8[0x18]; /* 0xa8 valid byte, 0xb0 reason ptr, 0xb8 tid, 0xc0.. tail */
+} swa_crash_reporter_state;
+
+/* Crash notes store + transition log ring (update 2026-12-09 ~15:30 session,
+ * pseudos ev_1189d22e crash_note_set, ev_87d00816 log_state_name_transition).
+ * The crash_reporter_state_accessor block (swa_crash_reporter_state above)
+ * carries three bounded collections used during normal play, all guarded by
+ * the state critsec at +0x28, all cleared/only meaningful before a trigger:
+ * - notes: count int32 at state+0xffa08 (cap 0x20), entry stride 0x100 at
+ *   state+0xfda00 (key char[0x3f] at +0x00, value char[0xbf] at +0x40);
+ *   crash_note_set 0x1401cc590 does replace-on-key-match else append.
+ *   Callers write gameplay/config facts (state/opengl/graphics/network/...)
+ *   that ride along into the crash JSON "notes" object.
+ * - transition ring: count int32 at state+0x10ba0c, entry stride 0xc0 at
+ *   state+0xffa0c+... (entry text = tick delta + free text); appended by
+ *   log_state_name_transition 0x140836bd0 ("state: <name>") and read back
+ *   ONLY as the .log file body in file_io_helper_create_or_open
+ *   0x1401ccbe0 (@0x1401cce6c writability gate) -- no other in-process
+ *   reader found (own RIP-ref census over ".log" wide literal
+ *   0x140b90fa8 = writers 0x1401ccbe0 + uploader 0x1401d0d90 only).
+ * - thread slots: count at state+0xffa00 (cap 32), stride 0x7650 at state+0;
+ *   module slots: count at state+0xffa04 (cap 256), stride 0x110 at
+ *   state+0xeca00. JSON builders: crash_build_registers_json 0x1401cfda0,
+ *   crash_build_thread_json 0x1401cf9a0, crash_build_json_closeout
+ *   0x1401cffa0 ("system"). */
+
+/* Crash-note writers (update 2026-12-09 ~15:32 session; pseudos
+ * ev_2c1d933b 0x140836410, ev_0b6af508 0x1408367b0, ev_75556611
+ * 0x140836ed0, ev_a68af92e 0x140837540, ev_89792022 0x14027a3d0).
+ * NOTE keys written (all via crash_note_set, replace-on-match, cap 0x20
+ * entries / 0xbf value chars -- so a long "mods" list truncates silently):
+ * boot (inner-init 0x140897330): cpu/gpu/opengl/ram/os (sysinfo string
+ *   pairs {ptr@+0,len@+8} at +0x00/+0x08/+0x18/+0x20/+0x28/+0x30/+0x38/
+ *   +0x48/+0x50 in the inner+0x4ee0 sub-object; ram_mb u32 at +0x40 via
+ *   format_ram_mb_string) and graphics "<w>x<h> fullscreen|windowed
+ *   [ vsync] view_distance <u32>" (settings at inner+0x1d0: w u32@+0x2c,
+ *   h u32@+0x30, mode int@+0x34 (1=fullscreen), flags byte@+0x00 bit1=
+ *   vsync, view_distance u32@+0x1c).
+ * in-game ~1/s (game slot6 0x14084d380, (uint)(now-last)>999 vs
+ *   _DAT_140cfe394, now=time_ms_since_start 0x140174e40): save (char*@
+ *   ctx+0x218), seed (u32@+0x228), base_tile (char*@+0x270), network
+ *   (DAT_140cef64e/4f -> singleplayer/client/host), players
+ *   "<u32@+0x420> / <u32@+0x3f4>", dlc bitmask 0..7 (globals
+ *   0x140cfe3a8..ad pairs), playlist_count (u32@+0x250), mod_count +
+ *   mods (TLS ring DAT_140cfed30/cap 38/head 3c/count 40, stride 0x10,
+ *   basenames comma-joined), vehicles "<u32@world+0x4cc0> active /
+ *   <u32@+0x40> inactive", objects "<u32@+0x63a8> active / <u32@+0x63c0>
+ *   inactive", tiles "<idx> world / <idx> moon" (ring buf@+0x64b8,
+ *   cap@+0x64c0, head@+0x64c4, stride 0x270, field@+0x68; head and
+ *   head+1 mod cap -- no zero-cap guard, documentation-class only).
+ * Total distinct keys across all writers + "state" (log_state_name_
+ * transition): 19 (cpu,gpu,opengl,ram,os,graphics,state,save,seed,
+ * base_tile,network,players,dlc,playlist_count,mod_count,mods,
+ * vehicles,objects,tiles), under the 0x20 cap. Corrected 2026-12-09
+ * ~15:34 session (15:32 session undercounted as 17). */
+
+/* Session container benchmark-mode flag + neighbours (update
+ * 2026-12-09 ~15:45 session; pseudos ev_50cee7a0 game_session_host_start
+ * 0x140846300 L121-133, ev_ff78271f menu virtual_176 0x140840b50,
+ * objdump disp32 census over .text). The appdata/session container
+ * (param_2/param_3 of the host-start chain; save name char* @+0x218,
+ * len @+0x220, seed u32 @+0x228) carries at +0x233 a single byte:
+ *   +0x22c bool: save-load path selector (set elsewhere; read in
+ *     main_menu_init tail: autosave path when set)
+ *   +0x22d bool: same cluster (OR-term of the same gate)
+ *   +0x232 u16: benchmark marker -- 0x100 written by main_menu_init
+ *     when the save string resolves to "benchmark" (asm movw $0x100,
+ *     0x232(%r12) @0x14083dc29); byte reads test !=0
+ *   +0x233 u8 : BENCHMARK_MODE flag. Sole writer image-wide is
+ *     game_session_host_start param_4 -> container+0x233 (pseudo
+ *     L126); main_menu_init zeroes it @0x14083dbc0 before its own
+ *     host-start call. Value 1 iff the session was started from
+ *     menu virtual_176 case 0x37 (55) with save name "benchmark"
+ *     (the only param_4=1 call site, asm @0x140841e50).
+ * Readers of +0x233 (all cmpb $0): sim virtual_24 0x1407ac920
+ *   @0x1407aca36 -> sim_enter_render_diagnostics 0x1407acc30;
+ *   sim virtual_32 0x1407aca70 @0x1407aca84 -> 0x1407ae5d0 teardown;
+ *   sim_drain_request_code_rings 0x1407aec00 @0x1407aec50 ->
+ *   0x1407adf10 + @0x1407af21c skip 0x1407af9d0; dispatchers
+ *   0x1407b2110 @0x1407b2199 / 0x1407b2470 @0x1407b2538 (skip paths);
+ *   scene_load_thread_task 0x140741cf0 @0x14074244f -> byte +0xbce=1;
+ *   game virtual_72 0x14084e6f0 @0x14084e88d (skip detach block);
+ *   game_reset_teardown 0x140851860 @0x140851a73 (sets +8=2/+0x4ea8=2/
+ *   +0x4eac=1 when clear... i.e. inverted sense there);
+ *   factory_prepare_working_scene 0x1405eac20 @0x1405eacc4.
+ * So +0x233 is the benchmark/headless-session discriminator for
+ * the whole sim/game tick cluster, not a diagnostics opt-in. */
+/* 2026-12-09 session: game->logic event ring at game_ctx+0xce6b8
+ * (queue_owner block; push = logic_event_queue_push 0x140236ed0 SYMBOLS-G:99,
+ * pop = logic_event_queue_pop 0x140694230 SYMBOLS-A new):
+ *   +0x00 ptr array buf; +0x08 u32 cap; +0x0c u32 head; +0x10 u32 count
+ *   +0x18 sync block {mutex +0x00 rel, condvar +0x50 rel (=owner+0x68),
+ *     target ticket +0x98 rel (=owner+0xb0), submitted ticket +0x9c rel
+ *     (=owner+0xb4)} -- relative to owner base game+0xce6b8.
+ * FIFO semantics: pop waits (condvar) until submitted==target snapshot,
+ * returns 0 if count==0 at pop time (drain loops in fixed_step/session_tick/
+ * update_dispatch treat 0 as ring-empty exit), else dequeues head%cap,
+ * destroys previous *out via vtable slot0 (flags=1) before installing.
+ * Consumers call dispatch_game_to_logic_event 0x140790850 (67-case switch
+ * on event vtable slot1 code; own asm @drain sites 0x14086aad7, 0x14086d0a8,
+ * 0x14084d5xx-region per SYMBOLS-E:401). Type 3 (save_scene, 8B object,
+ * vtable 0x140b08398) -> empty-string game_save_schedule_task wait_flag=0.
+ * Producer flag0 path: game_to_logic_event_submit 0x14086dd80 allocs the
+ * 8B event then pushes; ?reload_scripts chat (applier case2 count==1
+ * branch @0x14085632b) is the only chat-reachable flag0 producer; the
+ * pre-call store movb $1,game+0xcdc69 @0x140856317 has NO reader image-wide
+ * (own objdump census: 1 hit total) -- dead/vestigial flag, see PROGRESS-A.
+ * No new persisted struct -- layout documented here only. */
+
+/* Settings singleton block (update 2026-12-09 16:06 session):
+ * global_singleton_d06810_accessor 0x140296940 returns &DAT_140d06810;
+ * the settings fields live at +0x48 (FUN_1402968f0 adds 0x48). Serializer
+ * FUN_1402947f0(param_1=settings block) fields (offsets rel to block):
+ *   +0x00 third_person, +0x01 third_person_vehicle, +0x02 vehicle_damage,
+ *   +0x03 player_damage, +0x04 npc_damage, +0x05 sharks, +0x0a rogue_mode
+ *   (=abs singleton+0x52), +0x0c starting_currency u32 (default 0x4e20).
+ * Ctor dword @0x140d06860=0x1000101 => abs+0x60=1,+0x61=1,+0x52=0,+0x63=1.
+ * Scene save-name string (scene = *scene_ctx): buf@+0xbbb48, len@+0xbbb50,
+ * cap@+0xbbb54 -- NO direct store image-wide (client twin of server64
+ * scene+0xba9d0); scheduler 0x140777700 early-outs when rogue!=0 and the
+ * first byte is 0. Save-task name: buf@+0x140, len@+0x148, ctor "autosave"
+ * len 8 (client) vs "autosave_server" len 0xf (server64). */
+
+/* Manual-save dialog -> code-3 chain (update 2026-12-09 16:10 session;
+ * game_state_request_dispatch 0x14084f550 jump table @0x140851710,
+ * 27 entries idx=code-1; pause slot1 0x1407a1230; save-dialog slot1
+ * 0x14079e330; own asm + pefile):
+ *   Request code 3 (NOT 8; code 8 -> 0x140850b69 photo-mode) is the
+ *   named manual-save arm. Code-3 name source chain:
+ *   game+0xce150 = c_ui_pause_menu_interface (0x128 alloc @0x14084b823,
+ *   vt 0x140b08ca0; mode word +0x58 written only by 0x1407a1ea0).
+ *   pause+0x78 = c_ui_element_save_game_dialog (0xa0, vt 0x140b0a678,
+ *   installed @0x1407a15f0; distinct from pause+0x88 load_game_view).
+ *   dialog+0x58 = c_ui_element_editbox child (0x80 alloc @0x14079e60e,
+ *   ctor 0x140250680, init text "my save" @0x140b08208 @0x14079e643,
+ *   stored @0x14079e6ac). editbox+0x78 = traversal ptr; its
+ *   +0xb8 buf / +0xc0 len are the editable text (code-3 source).
+ *   The dialog class itself has NO +0xb8/+0xc0 string (census 0 hits
+ *   over 0x14079e330 body) -- 16:06's "dialog string" is the editbox
+ *   child's text through this 3-hop chain.
+ *   Code-3 filter allowlist @0x140b169c0 =
+ *   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ "
+ *   (65 chars). Code 21 (@0x140850cf0) reads a DIFFERENT string
+ *   [[ce150+0x68]+0x160+0x70]+0x78 chat editbox (strips 0x20-space
+ *   glyph @0x140b87cec), then ring-pushes a 0x20 record (name copy)
+ *   into game+0xce350.
+ *   Drain: game_state_tick_update 0x140869530 loop @0x140869670-6a4
+ *   over int ring game+0xce130 {buf+0x0,cap+0x8,head+0xc,count+0x10},
+ *   call 0x14084f550 @0x140869696; ring freed+zeroed after.
+ *   Known ring pushers of code 3 into ce130: NONE located by
+ *   imm/reg censuses (see PROGRESS-A 16:10) -- code enters via
+ *   computed dispatch ([cde80 vtable+0x98/+0xa0/+0xb8] with r8=&ce130,
+ *   game slots 0x14084e670/0x14084e72d/0x14084ea00) or via UI callback
+ *   tables; the exact tick/cross button -> code-3 edge is unwitnessed
+ *   statically and left open.
+ */
+
+/* Code-21 chat record + code-3 tick-arming layout (update 2026-12-09
+ * 16:12 session; own asm @0x140850cf0 producer, @0x140869148-276 and
+ * @0x140869934-946 consumer/arming in game_state_tick_update):
+ *   Ring game+0xce350 {buf+0x00,cap+0x08,head+0x0c,count+0x10}, stride
+ *   0x20. Element = two str16 slots: +0x00 stripped chat text (buf/len
+ *   @+0x00/+0x08), +0x10 sender name copied from game+0xce560/+0xce568
+ *   (buf @+0x10, len @+0x18). Producer = dispatch code 21; consumer =
+ *   game_state_tick_update drains it by enqueueing ONLY the name string
+ *   via chat_error_enqueue 0x140237000 (the +0x00 text is freed by
+ *   ring_0x20_string_pair_clear 0x14089d2f0 without being sent) -- i.e.
+ *   the typed chat text never leaves the producer on this path.
+ *   Ce368 voice ring {buf+0x00,cap+0x08,head+0x0c,count+0x10}, stride
+ *   0x28: elems serialized as c_client_to_server_request_send_voice_
+ *   message (vt 0x140b61de8, type 3, +0x20 u32 from elem+0x20; str16 at
+ *   elem+0x00 copied into the 0x28 request via FUN_14017b3c0 @0x14086924b).
+ *   Tick button second id at [button+0x90] is set to 3 by the pause-menu
+ *   arming blocks (@0x14084f952 dispatch code-2 arm, @0x140869946 tick);
+ *   point_button virtual_144 0x14024aa20 then pushes ids [this+0x98]
+ *   (primary, = dialog+0x90 at build) and [this+0x90] into the ce130 int
+ *   ring; code 3 here = the manual named-save arm. The button's
+ *   callback pair [+0xd8]/[+0xe0] stays zero (ctor), so no callback edge
+ *   exists. */
+
+/* Voice-ring producer + chat-clear helper (update 2026-12-09 16:12
+ * follow-up session; own asm @0x14084d380 producer, @0x1401e24c0
+ * helper, REA infos ev_523c0959/ev_4c564405):
+ *   Owner 0x14084d380 = c_application_state_game::game_state_update_dispatch
+ *   (vtable 0x140b104a0 slot6; SYMBOLS-A:180/B/D/F names agree except F's
+ *   frame_tick_... variant -- no A rename needed). Voice producer
+ *   @0x14084d929-db92 gated [sim+0x1afd]==0 fallthrough + [sim]==[game+0x350]:
+ *   SteamUser ctx 0x140cc56c8 (initializer 0x1401893d0) slot+0x48
+ *   out-len poll *(rbp+0x67) (0=skip, >0x100 required @0x14084d954); TLS
+ *   static pair g_voice_buf@0x140d06770/g_voice_len@0x140d06778 (guard
+ *   0x140cff574, atexit dtor 0x140a961a0) resized to len (@0x14084d9e5-f9);
+ *   slot+0x50 send(buf,len,dl=1) @0x14084da45; slot+0x60 -> r13d
+ *   (seq/owner id) @0x14084da5b; stability cmp len vs *(rbp+0x6f) else
+ *   drop @0x14084da64; ticket lock [sim+0x1a58], ce368 push (grow
+ *   0x1408e1290 @0x14084daf6, div-index stride 0x28), elem blob copy from
+ *   global pair (@0x14084db41-db8d: grow-to-len + FUN_1409a1120 copy),
+ *   elem+0x20=r13d @0x14084db92, broadcast @0x14084dbb2. Consumer
+ *   unchanged (tick ce368 drain -> 0x28 send_voice_message).
+ *   Editbox setter 0x1401e24c0 = chat_editbox_clear_text (worker-F
+ *   SYMBOLS-F:394 adopted): str16 at this+0xb8 (buf)/this+0xc0 (len),
+ *   memcmp-equal early-out @0x1401e2510, copy-in, cursor clamp via
+ *   [this+0xcc] (0xffffffff=>len), notify [vtable+0xe0] @0x1401e25f7,
+ *   cursor sync [this+0x30]=len @0x1401e2604. Callers exactly
+ *   {0x140250a30 (editbox ctor/init 137B), code21 @0x140850ff0} (ev_b28e6dd6;
+ *   own E8 census 2 sites). Chat chain owner rbx = [[game+0xce150]+0x68]
+ *   +0x160 +0x70 +0x78 (editbox traversal ptr, 16:10 -- buf/len at
+ *   traversal+0xb8/+0xc0, same offsets the setter writes). */
+
+/* SteamUser voice slots + voice sample-rate field (update 2026-12-09
+ * 16:27 session; steam_api64.dll thunks [rax+SLOT] + own asm producer
+ * @0x14084d929-db92, tick drain @0x140869212-250, receiver @0x14085fd05-
+ * 1408600cb; retained scratch/steamuser_voice_slots.asm):
+ *   ISteamUser023 (ctx 0x140cc56c8, init 0x1401893d0) slots:
+ *     +0x38 StartVoiceRecording (call *0x38 @0x14084d78d, no args)
+ *     +0x40 StopVoiceRecording (@0x14084d83a)
+ *     +0x48 GetAvailableVoice(outLen*,0,0) (@0x14084d949; 0=OK poll,
+ *           >0x100 required @0x14084d954)
+ *     +0x50 GetVoice(dl=1 decompressed-flag, buf, len, outLen*)
+ *           (@0x14084da45; dl=1 from mov $1,%dl @0x14084da43)
+ *     +0x58 DecompressVoice(compressed,len,dest,destCap,&outLen,
+ *           sampleRate) (receiver @0x14085fd30/5b via r10 load; ret
+ *           0=OK, 4=buffer-too-small retry)
+ *     +0x60 GetVoiceOptimalSampleRate() -> int32 sample rate
+ *           (@0x14084da5b -> r13d -> elem+0x20 @0x14084db92)
+ *     +0x68 GetAuthSessionTicket(buf,cap,&len) (SYMBOLS-F:239 corroborates)
+ *     +0x10 GetSteamID-shape (out-ptr -> [rax], SYMBOLS-K cc56c8 note)
+ *   ISteamFriends017 (ctx 0x140cc56b0, init 0x140189420 @0x140b85220):
+ *     slot +0xd8 loaded (mov 0xd8(%rax),%rbx @0x14084d7a3/7fb) and called
+ *     with (friends=self, rdx=own SteamID [rax from SteamUser+0x10
+ *     @0x14084d7c1/819], r8b=1/0) -- SetInGameVoiceSpeaking shape.
+ *   Voice int32 +0x20 (ce368 elem / c_client_to_server_request_send_
+ *   voice_message obj / s2c event +0x30) == sample rate, NOT seq/owner:
+ *     producer slot+0x60 -> elem+0x20; tick drain esi=[elem+0x20]
+ *     @0x140869212 -> obj+0x20 @0x140869250 (zeroed @0x140869244 first);
+ *     host forwarder r8d=[rsi+0x20] @0x14085679c/848/8e6 -> s2c+0x30
+ *     @0x14022bc62; receiver r9d=[r12+0x30] -> DecompressVoice stack+0x30
+ *     @0x14085fd39 and audio upload 0x1401aa090 r9d @0x1408600bb.
+ *   Ce598 voice-recording latch at game+0xce598 (cmp/clear/set
+ *     @0x14084d76d/7e1/7cf; read @0x1408693ff, write @0x1408999c0).
+ *   Receiver buffer: blob realloc to 0x5000 via 0x14017b360 (unchecked
+ *     alloc store, SYMBOLS-F:252/269) before EVERY DecompressVoice call;
+ *     ret==4 loops back to 0x14085fd63 and reallocs 0x5000 again with NO
+ *     counter/size increase -- unbounded spin if dest cap can never fit
+ *     (or if ret 4 means something the retry cannot fix). See P57.
+ * No new persisted struct -- layout documented in comment only. */
+
+/* Friends speaking-flag slot pin (update 2026-12-09 16:31 session;
+ * steam_api64.dll thunk + own asm producer @0x14084d790-adjacent):
+ *   steam_api64.dll (imagebase 0x13b400000) export
+ *     SteamAPI_ISteamFriends_SetInGameVoiceSpeaking @0x13b401880 =
+ *     mov rax,[rcx]; jmp [rax+0xd8]  (own objdump). So ISteamFriends017
+ *     slot +0xd8 == SetInGameVoiceSpeaking(steamID, speaking).
+ *   stormworks64 producer (game_state_update_dispatch 0x14084d380,
+ *     ctx 0x140cc56b0 init 0x140189420): mov 0xd8(%rax),%rbx @0x14084d7a3
+ *     (start) / @0x14084d7fb (stop) -- the ONLY two such vcall loads
+ *     image-wide; calls @0x14084d7cd (r8b=1 @0x14084d7c4) /
+ *     @0x14084d825 (r8b=0 @0x14084d81c) with rcx=friends iface,
+ *     rdx=own SteamID from SteamUser slot+0x10 @0x14084d7c1/819 ([rax]).
+ *     Start order: StartVoiceRecording slot+0x38 @0x14084d78d, then
+ *     speaking=1, latch [game+0xce598]=1 @0x14084d7cf. Stop order:
+ *     latch clear @0x14084d7e1, speaking=0, then StopVoiceRecording
+ *     slot+0x40 @0x14084d83a. Supersedes the 16:27 TYPES-A "shape only"
+ *     note for this slot. No new persisted struct. */
+
+/* Steam context descriptor table + chat-send closure (update 2026-12-09 16:39).
+ * Descriptor globals {initializer+0x00, iface+0x08} (stride 0x18), .data
+ * (own pefile qwords):
+ *   0x140cc5660 Utils010      init 0x140189470 (user=0, FindOrCreate)
+ *   0x140cc5678 Client020     init 0x1401893b0 (CreateInterface, only one)
+ *   0x140cc5690 UGC017        init 0x1401895d0 (K/G-owned, 45 lea sites)
+ *   0x140cc56b0 Friends017    init 0x140189420 (pinned 16:31)
+ *   0x140cc56c8 User023       init 0x1401893d0 (voice slots pinned 16:27)
+ *   0x140cc56e0 Apps008       init 0x140189570 (F-owned ownership flags)
+ *   0x140cc56f8 MatchMaking002 init 0x140189540 (browser query slots
+ *                             +0x30/+0x38/+0x40 by interface+offset only)
+ *   0x140cc5710 Controller008 init 0x1401895a0 (sole consumer: shutdown
+ *                             sequence slot+0x8 @0x1401c36a9)
+ *   0x140cc5728 NetworkingMsgs002 init 0x140189600 (sessions pinned 15:22)
+ * Chat send objects (own asm): c_client_to_server_request_send_chat_message
+ *   alloc 0x20, [obj+8]=2, vt 0x140b7c3a0, str16 @obj+0x10(+0x18 len);
+ *   serialize 0x1402319f0 tail-jmps net_stream_exchange_string16
+ *   0x1401889c0(stream,obj+0x10). Producers: chat_error_enqueue 0x140237000
+ *   (2 E8 sites: lua stub @0x1405b9ab7, tick ce350 drain @0x1408691b9);
+ *   factory type-2 decode 0x140234dd0 is a RECEIVE arm (stream->obj), not a
+ *   sender -- chat-send completeness rests on the 2-site enqueue census.
+ * Editbox path correction: 0x140250a30 is editbox_set_text_from_string
+ *   (traversal [owner+0x78], temp-copy then setter 0x1401e24c0), NOT a ctor;
+ *   the ctor is 0x140250680 (vt 0x140b08e98, text @+0x58/+0x60).
+ */
+
+/* MatchMakingServers slot pins + User shutdown ticket (update 2026-12-09 16:50;
+ * steam_api64.dll thunks (imagebase 0x13b400000, own objdump) + stormworks
+ * browser cluster @0x1406e9da0-0x1406ea49d; retained
+ * scratch/f_1406e9d80.asm + scratch/steamuser_voice_slots.asm addendum):
+ *   WARNING: flat thunks are 16-byte slots shared across interfaces. A thunk
+ *     address alone proves nothing (e.g. @0x13b401820 serves 31 exports incl.
+ *     Controller_Shutdown AND RequestLANServerList). A pin is the triple
+ *     (ctx global, slot offset, thunk bytes). Collisions verified by own
+ *     pefile export census.
+ *   ISteamMatchmakingServers002 (ctx 0x140cc56f8, init 0x140189540):
+ *     +0x00 RequestInternetServerList @0x13b402230 jmp *(%rax) [by interface
+ *           elimination at @0x1406ea492; thunk shared with 4 others]
+ *     +0x08 RequestLANServerList      @0x13b401820 jmp *[rax+8]  (unused here)
+ *     +0x10 RequestFriendsServerList  @0x13b4021d0 (unused here)
+ *     +0x18 RequestFavoritesServerList @0x13b402210 (unused)
+ *     +0x20 RequestHistoryServerList  @0x13b402220 (unused)
+ *     +0x28 RequestSpectatorServerList @0x13b402240 (unused)
+ *     +0x30 ReleaseRequest            @0x13b401870 jmp *[rax+0x30]
+ *           sites @0x1406e9de8/@0x1406ea410/@0x1406ea457 (rdx=handle [this+8])
+ *     +0x38 GetServerDetails          @0x13b401860 jmp *[rax+0x38]
+ *           sites @0x1406e9e75/@0x1406ea346 (rdx=filter, r8d=index -> handle)
+ *     +0x40 CancelQuery               @0x13b401930 jmp *[rax+0x40]
+ *           site @0x1406e9dce (query dtor, before ReleaseRequest)
+ *     +0x48 RefreshQuery @0x13b401890, +0x50 IsRefreshing @0x13b401910,
+ *     +0x58 GetServerCount @0x13b401a10, +0x60 RefreshServer @0x13b401980,
+ *     +0x68 PingServer @0x13b4019d0, +0x70 PlayerDetails @0x13b4019b0,
+ *     +0x78 ServerRules @0x13b401900, +0x80 CancelServerQuery @0x13b401990
+ *           (all unused by stormworks in windows read; table for future use)
+ *   ISteamUser023 (ctx 0x140cc56c8):
+ *     +0x68 GetAuthSessionTicket @0x13b401af0 (SYMBOLS-F:239 corroborates)
+ *     +0x70 UNPINNED (returns handle stored to 0x140cefab8 @
+ *           0x14089c269/0x14027c171; NOT GetAuthSessionTicket)
+ *     +0x88 CancelAuthTicket @0x13b401950 jmp *[rax+0x88]
+ *           sites @0x1401c3686 (shutdown, edx=[0x140cefab8]) and
+ *           @0x14027c10d (signin refresh; new handle @0x14027c174)
+ *   ISteamController008 (ctx 0x140cc5710):
+ *     +0x08 Shutdown @0x13b401820 jmp *[rax+8] (site @0x1401c36a9)
+ *   ISteamUtils010 (ctx 0x140cc5660):
+ *     +0x48 GetAppID @0x13b401890 jmp *[rax+0x48]
+ *           (WinMain @0x14089c24a cmp eax,0x8bea2 -> then User +0x70)
+ *   Server-details record (output of GetServerDetails consumers
+ *     0x1406e9e20 / 0x1406ea310; stormworks copy, NOT Steam struct):
+ *     +0x00 u64 detail+0x16c, +0x08 name/addr str16 buf, +0x10 len,
+ *     +0x18 u32 detail+0x9c (0x1406e9e20) / +0x94 (0x1406ea310),
+ *     +0x1c u32 detail+0x98, +0x20 tag0 result, +0x26 u8 detail+0xa0,
+ *     +0x28 u32 detail+0x8 (0x1406e9e20) / 0 (0x1406ea310),
+ *     +0x2c tag result, +0x30 state (2/3). Address string built by
+ *     0x1401894a0 "%u.%u.%u.%u:%i" @0x140b85250 (ring @0x140d1cca0).
+ *   Ticket shutdown order (preserve): CancelAuthTicket(edx=handle)
+ *     @0x1401c3686 THEN zero [0x140cefab8] @0x1401c368c; reversing leaks.
+ * No new persisted struct -- layout documented in comment only. */
+
+/* Utils/User/UGC slot pins (update 2026-12-09 16:55; steam_api64.dll
+ * imagebase 0x13b400000, own objdump; stormworks windows
+ * scratch/f_1401e18e0.asm, scratch/f_1401e2280.asm, scratch/f_1401f7560.asm;
+ * retained text_dump.txt censuses):
+ *   WARNING (16:50 rule stands): a thunk address alone proves nothing.
+ *   A pin is the triple (ctx global, slot offset, thunk bytes). Collisions
+ *   counted by own pefile export census at the thunk address.
+ *   ISteamUtils010 (ctx 0x140cc5660, init 0x140189470):
+ *     +0x48 GetAppID @0x13b401890 (WinMain + UGC submit x2)
+ *     +0xa0 ShowGamepadTextInput @0x13b402350 (editbox show @0x1401e22fd;
+ *           3 exports share the thunk, pin clean)
+ *     +0xa8 GetEnteredGamepadTextLength @0x13b401970 (18 collisions)
+ *     +0xb0 GetEnteredGamepadTextInput @0x13b401920 (13 collisions)
+ *     UNUSED here: ShowFloating +0x118, DismissFloating +0x128.
+ *   ISteamUser023 (ctx 0x140cc56c8, init 0x1401893d0 "SteamUser023"
+ *   @0x140b851b8):
+ *     +0x10 GetSteamID @0x13b402990 (UNIQUE export; wrapper calls
+ *           [rax+0x10] with rdx=&out then derefs [rax]; ~15 sites)
+ *     +0x38 StartVoiceRecording / +0x40 StopVoiceRecording (@0x14084d78d/83a)
+ *     +0x58 DecompressVoice (@0x14085fd30, P57 receiver)
+ *     +0x68 GetAuthSessionTicket @0x13b401af0 (0x14023d3f7: rdx=buf
+ *           0x400 bytes, r9=&len -- the real session-ticket call)
+ *     +0x70 GetAuthTicketForWebApi @0x13b4019b0 (18 collisions)
+ *           sites @0x14089c269/@0x14027c171, both (edx=0, dead r8/r9/stack);
+ *           return stored to [0x140cefab8]. The modern SDK
+ *           (identity,buf,cb,out-len) shape does NOT fit (0,dead,dead);
+ *           legacy identity-only overload is the favored reading --
+ *           caller-side handle use NOT traced (bounded).
+ *     +0x88 CancelAuthTicket @0x13b401950 (shutdown + signin refresh)
+ *   ISteamUGC017 (ctx 0x140cc5690; submit body 0x1401f7560, completion 0x1401f7320; worker-K session-57 pin verified, do not
+ *   re-derive -- CONFLICTS.md:110-111):
+ *     +0x00 CreateQueryUserUGCRequest @0x13b402230 (5 collisions)
+ *     +0x20 SendQueryUGCRequest @0x13b4017f0
+ *     +0x28 GetQueryUGCResult @0x13b4018f0 (in 0x1401f7320)
+ *     +0x98 ReleaseQueryUGCRequest @0x13b401850 (15 collisions)
+ *     +0xa0 AddRequiredTag @0x13b401c60
+ *     NEGATIVE: +0x148 CreateItem / +0x188 SetItemContent /
+ *     +0x190 SetItemPreview / +0x1b8 AddItemPreviewFile /
+ *     +0x1f0 SubmitItemUpdate thunks exist in steam_api64.dll but
+ *     stormworks never calls them here (query-only path).
+ *   Derivation caveat (transparency): initial (wrong) readings of
+ *   +0x148/+0x188/+0x190/+0x1b8/+0x1f0 at these sites came from
+ *   reading neighboring objdump lines past a 0x10-byte window; the
+ *   strict 8-byte re-read corrected them to the K pins above. Always
+ *   disassemble exactly one thunk (8 bytes) per export.
+ * No new persisted struct -- layout documented in comment only. */
+/* ---- 2026-12-09 17:04 session addendum: ticket downstream + UGC publishing ----
+ * User +0x70 web-ticket handle ([0x140cefab8]) CLOSED (supersedes the
+ * 16:57 "caller-side handle use NOT traced" caveat above):
+ *   - Image-wide consumers (own census, 14 hits): cancels via
+ *     CancelAuthTicket +0x88 at shutdown @0x1401c3686 + signin refresh
+ *     @0x14027c10d; zero-polls @0x1401c3664/@0x14027c0f1/@0x14027c17f/
+ *     @0x14027c1b3; stores @0x14089c26c/@0x14027c174/+re-zero @0x14027c119/
+ *     @0x1401c368c; 4 CRT lea-thunks @0x1409e7250/726c/7280/7290 (string16
+ *     atexit of the global header at 0x140cefab8, not a consumer).
+ *   - NEVER BeginAuthSession-validated: User +0x78/+0x80 and
+ *     ISteamGameServer +0xc8/+0xd0/+0xd8 (strict-8B thunks
+ *     @0x13b401900/1990/1f10/1960/1880) have NO stormworks call site with
+ *     the User/GS ctx as rcx source (full-image call [reg+disp] census;
+ *     every hit is a non-Steam vtable). The handle is a browser round-trip
+ *     gate only: signin 0x14027be90 polls [0x140cefab8]==0 with
+ *     RunCallbacks+Sleep(100) under a 0x7530 (30000 ms) wall-clock bound.
+ *   - App-id gate: both mints are guarded by Utils GetAppID==0x8bea2
+ *     (WinMain @0x14089c24d cmp $0x8bea2; signin @0x14027bf04 +0x10 call
+ *     shape) -- ticket only minted for the real game app id.
+ * ISteamUGC017 publishing slots CONFIRMED present (supersedes the 16:57
+ * "stormworks never calls them here" note -- that note was scoped to the
+ * QUERY body 0x1401f7560 only; publishing lives in separate procedures):
+ *   +0x148 CreateItem @0x13b401ee0 (proc 0x1401c3730; inlined copies
+ *        @0x1407c5f79/@0x140825ffb)
+ *   +0x150 StartItemUpdate (0x1401c37b0 @0x1401c37ed)
+ *   +0x158 SetItemTitle (indirect *r9 @0x1401c3821)
+ *   +0x160 SetItemDescription (gated @0x1401c38b8)
+ *   +0x168 SetItemUpdateLanguage [thunk pin; not called in 0x1401c37b0]
+ *   +0x170 SetItemMetadata [thunk pin; not called in 0x1401c37b0]
+ *   +0x178 SetItemVisibility @0x1401c38e4
+ *   +0x180 SetItemTags @0x1401c396f
+ *   +0x188 SetItemContent @0x1401c3997
+ *   +0x190 SetItemPreview @0x1401c39c4
+ *   +0x1b8 AddItemPreviewFile @0x1405a7b79 (only census hit; owner
+ *        procedure not pinned this session)
+ *   +0x1f0 SubmitItemUpdate @0x1401c39f0 (+ @0x1405b1790 in a second proc)
+ * UGC ctx-derivation census: lea 0x140cc5690 followed within 12 lines by
+ * a publish-family call = exactly 6 sites (4 in 0x1401c3730/0x1401c37b0
+ * + 2 CreateItem inlines). Remaining raw +0x148/+0x188/+0x190/+0x1b8/
+ * +0x1f0 call sites (12/9/11/1/8 total) all derive rcx from non-UGC
+ * vtables -- not publishing. */
+/* ---- 2026-12-09 17:10 session addendum: browser tag-string internals ----
+ * Closes 16:50/16:57/17:04 next-step (i). The "tag MAP" framing in the
+ * 16:50 note is WRONG -- the parse is POSITIONAL, not keyed:
+ * src = server-detail 'm_szServerTags' byte string at detail+0xec
+ *       (Steam serverdetails_t tag buffer; copied NUL-bounded into frame
+ *        @0x1406e9eff-1c, then wrapped as {buf,len} str16).
+ * delim = '-' (single char, C-string @0x140ae3274; pefile bytes 2d 00).
+ * out ring @rsp+0x38 {items+0x38, cap+0x40, head+0x44, count+0x48},
+ * entries 16B {buf+0, len+8}; slot_k = ring + 16*((head+k) % cap)
+ *       (div-modulo @0x1406e9f87/02b/106/1e9; token0 uses the equivalent
+ *        doubled-index form @0x1406e9f8e [rsi+r12*8+8]).
+ * token0 == "v1.15.27" (len 8, @0x140b90280 pefile exact) else
+ *       record+0x30 = 2 (version-mismatch class); twin fn uses 3.
+ * token1/token2: empty-compare vs "" @0x140ae18ee; nonempty ->
+ *       strtol_base10(next_token) result COMPUTED THEN DISCARDED
+ *       (xor ecx,ecx @0x1406ea0ba/@0x1406ea197 before the store) ->
+ *       record+0x20 / record+0x2c are ALWAYS 0 from this producer.
+ * token3: empty-compare vs ""; nonempty -> strtol == 1 ? 1 : 0 kept ->
+ *       record+0x24 (byte). count<=3 -> 0. Tokens 4+ never read here.
+ * Why the xor matters (bounded claim): the discard is unconditional on
+ * BOTH the parse-success and parse-fail paths (even the empty-token
+ * branch lands on ecx=0 @0x1406ea0c8/@0x1406ea19b) -- there is no path
+ * where +0x20/+0x2c receive a nonzero value from this fn. Whether a
+ * different producer writes them, or they are reserved/dead fields,
+ * was NOT resolved (0x140702ea0 consumer windows read +0x26/+0x30 only).
+ * str16_split_by_substring (0x14017c6e0, generic body; worker-F
+ * chat_tokenize_by_space is the ' '-delim call-site name):
+ *   - delim is a C-string SUBSTRING searched via strstr, not a char set.
+ *   - Empty pieces are preserved (leading/trailing/adjacent delims;
+ *     empty input -> one empty token via the always-append tail
+ *     @0x14017c854). No trim.
+ *   - Ring append: grow 0x1408e14a0 when count==cap, slot =
+ *     ring + 16*((count+cap-1)%cap), init 0x14017b550, reserve
+ *     0x14017ca10, memcpy 0x1409a1120, len store; temp freed 0x1409b6ac0.
+ * strtol_base10 (0x1409ae86c; core 0x1409ada50): MSVC CRT strtol wrapper.
+ *   All 39 game call sites pass edx=0, r8d=10 (browser: lea 0xa(%rdx)
+ *   with edx=0 @0x1406ea0ad). Non-numeric/empty -> 0 (core invalid path
+ *   sets *endptr=start, stores 0x16 to ctx+0x2c, reports 0x1409b73f4).
+ *   Sibling strtoll 0x1409ae920 (core 0x1409ae4dc) is the 64-bit twin;
+ *   browser +connect tail uses it for the target parse @0x1407033b5.
+ * Downstream (0x140702ea0, refresh_and_connect_dispatch): NOT the same
+ * string -- reads a command tail: split by ' ' @0x140b87cec, requires
+ * strstr '+connect ' @0x140b52288 at offset 0, extracts target after the
+ * 9-byte prefix, strtol's tokens 0..5 (ints to [-0x64]/[-0x68], bools
+ * (v!=0) to [rbp+0xa0]/[rbp+0x90]/r14b, int tok3 to [rbp+0xa8]) and
+ * strtoll's the target, then calls 0x1407015d0 (head stores r8->[rcx+0xa8],
+ * calls 0x140246f00). Record sort in the same fn keys on +0x26 (byte)
+ * and +0x30 (dword, the version class above) only.
+ * No new persisted struct -- layout documented in comment only. */
+
+/* ---- 2026-12-09 17:18 session addendum: Friends +0x38 pin + stray UGC-slot negatives ----
+ * ISteamFriends017 (ctx 0x140cc56b0, init 0x140189420) slot +0x38 PINNED:
+ *   GetFriendPersonaName @0x13b401860 = mov rax,[rcx]; jmp [rax+0x38] (own
+ *   objdump steam_api64.dll). Own pefile slot census: +0x38 is UNIQUE among
+ *   ISteamFriends exports (no collision) -- pin is (ctx 0x140cc56b0, +0x38).
+ *   Site @0x140703422 in mm_server_browser_refresh_and_connect_dispatch
+ *   (0x140702ea0): rcx=Friends iface, rdx=CSteamID from slot+0x20
+ *   GetFriendByIndex @0x140702f41 (out qword at [rbp-0x10]), returns char*
+ *   copied to display str16 -> join setup 0x1407015d0 r9 @0x1407034d1.
+ *   Earlier calls in same fn (bounded shape reads): +0x18 @0x140702ef7
+ *   GetFriendCount(4) (edx=4, eax->count, jle skip); +0x168 @0x140702f62/
+ *   @0x140702fdd GetFriendRichPresence(steamid, "server_data" @0x140b173f8 /
+ *   "connect" @0x140b7a5e8) -- slot 0x168 census-unique in Friends table.
+ * closes 17:10 next-step (iv).
+ * STRAY UGC-SLOT NEGATIVES (close 17:10 next-step (ii)): the two non-publishing
+ *   call [reg+0x1b8]/[reg+0x1f0] sites from the 17:04 census are NOT UGC:
+ *   - @0x1405a7b79 in lua_server_server_spawn_meteor 0x1405a7a30 (worker-G
+ *     SYMBOLS-G:476; string "spawnMeteor" @0x140b9dd08): rcx=[rdi+8] (Lua
+ *     upvalue-or-ctx+0x28), rax=[rcx], call [rax+0x1b8]; NO lea 0x140cc5690
+ *     in body (511B own asm). Game-internal slot, not AddItemPreviewFile.
+ *   - @0x1405b1790 in lua_server_server_set_currency 0x1405b1640 (worker-G
+ *     SYMBOLS-G:526; string "setCurrency" @0x140b9c2a0): rcx=[r15+8],
+ *     rax=[rcx], call [rax+0x1f0] (plus [rax+0x1e0]/[rax+0x1f8]/[rdx+0x1e8]
+ *     game slots); NO UGC ctx lea in body (588B own asm). Not SubmitItemUpdate.
+ *   The 17:04 "exactly 6 true publishing sites" census therefore stands
+ *   unchanged -- these two were already excluded by ctx-derivation; this
+ *   session names their owners so they are not re-cited as publishing.
+ * CreateItem inlined owners (close 17:10 next-step (iii)): 0x1407c4720
+ *   (sole caller 0x1407fdf70; job stored [r15+0x74d8]) and 0x140824490
+ *   (sole caller 0x1408200b0; job stored [r14+0x90], fallthrough calls
+ *   0x14082c4a0 SubmitItemUpdate wrapper @0x140826043) -- both inlined
+ *   copies of ugc_create_item_and_register_result (0x1401c3730, slot+0x148,
+ *   appid 0x8bea2, filetype 0, completion 0x1401c36f0). UI role beyond
+ *   publish-create NOT pinned.
+ * No new persisted struct -- layout documented in comment only. */
+
+/* 2026-12-09 17:24 session (Friends head slots + census; closes 17:18
+ * next-step (i)+(iii)). ISteamFriends (ctx 0x140cc56b0, "SteamFriends017")
+ * slots stormworks64 calls directly (pin = (ctx, offset, thunk) triple;
+ * thunk addrs in steam_api64.dll are shared across interfaces -- never
+ * cite the thunk address alone):
+ *   +0x00 GetPersonaName          thunk @0x13b401830 (28 coll.) -- sites
+ *        @0x14023ef02/@14023f5c6 handshake name, @0x14027bf74 sign-in
+ *        persona, @0x14083c263, @0x14084454d, @0x14084b36b
+ *   +0x10 GetSteamID (User ctx)   pinned 16:27 (unique thunk)
+ *   +0x18 GetFriendCount          thunk @0x13b401800 (27 coll.) --
+ *        @0x140702ef7 edx=4 (source-flags constant 4)
+ *   +0x20 GetFriendByIndex        wrapper @0x13b401cf0 (UNIQUE thunk;
+ *        sret shim) -- @0x140702f41 (sret=&[rbp-0x10], index=ebx, flags=4)
+ *   +0x38 GetFriendPersonaName    pinned 17:18 (unique at slot)
+ *   +0xf0 ActivateGameOverlayToWebPage  thunk @0x13b401a20 (10 coll.) --
+ *        menu/dispatch sites @0x1408449f0/4a7f/4afc/4b60/4bc7 (fn ptr
+ *        loaded to r9 then call *%r9), @0x140851352/3d3 direct
+ *   +0x158 SetRichPresence        thunk @0x13b401ed0 (disp 344) --
+ *        load @0x14084b1b3 (stored, used later), call @0x14086dd3c
+ *        (key "server_data" @0x140b173f8)
+ *   +0x160 ClearRichPresence      thunk @0x13b401bc0 (disp 352) --
+ *        calls @0x14084cae0/@0x14084cf31 (no-arg)
+ *   +0x168 GetFriendRichPresence  thunk @0x13b401d60 (disp 360, 5 coll.) --
+ *        @0x140702f62 "server_data", @0x140702fdd "connect" @0x140b7a5e8
+ *   +0xd8 SetInGameVoiceSpeaking  pinned 16:31
+ * Census: 25 lea 0x140cc56b0 sites in .text; classified above (11 direct
+ * [rax+disp] calls within 22 lines + offset-0 forms + accessor stub
+ * @0x140189454). No other Friends slot is called by direct slot load
+ * (bounded: computed-slot calls would evade the lea census; none found
+ * in the windows read). flags=4 enum name NOT pinned (no SDK header in
+ * tree) -- recorded as the constant stormworks passes to both
+ * GetFriendCount and GetFriendByIndex. */
+
+/* 2026-12-09 17:34 session (CreateItem owner identities + UGC job layout;
+ * closes 17:24 next-step (i)+(iii)). RTTI-verified owner classes (own pefile
+ * COL walks, sig1/off0/cd0):
+ *   - 0x1407c4720 vehicle_editor_command_big_switch: controller sub-object
+ *     rcx=self+0x2760 of c_game_state_vehicle_editor (vtable 0x140b524f8,
+ *     COL 0x140bc6cb8 -> TD .?AUc_game_state_vehicle_editor@@ @0x140ccaea0);
+ *     editor alloc 0x9cf8 @0x14084bafc, ctor 0x1407cbae0 @0x14084bb21,
+ *     stored [game+0xce178]. CreateItem case = command 0x7b (123).
+ *   - 0x1407c4720's caller 0x1407fdf70 = c_game_state_vehicle_editor::virtual_160
+ *     (vtable slot20 qword @0x140b52598), gate [self+0xe7c]==9.
+ *   - 0x140824490 mission_editor_command_big_switch: self = c_game_state_mission_editor
+ *     (vtable 0x140af1010, COL 0x140be6a60 -> TD .?AUc_game_state_mission_editor@@
+ *     @0x140ce5b88); editor alloc 0xb92c0 @0x14084bcbb, ctor 0x140815850
+ *     @0x14084bcea, stored [game+0xce188]. CreateItem case = command 0xe (14),
+ *     gated byte [self+0x50]!=0 (create) / ==0 (submit via 0x14082c4a0).
+ *     Caller 0x1408200b0 = c_game_state_mission_editor::virtual_6 (slot6
+ *     qword @0x140af1040).
+ *   - Game-state factory app class: vtable 0x140b104a0 (COL 0x140bf4210 ->
+ *     TD .?AUc_application_state_game@@ @0x140cdcc60); slot2 = 0x14084b0d0
+ *     (game_state_save_load_entry / c_application_state_game::virtual_16 /
+ *     ::slot_2_init_entry -- CONFLICTS.md:209, unsettled; A name kept).
+ * UGC workshop-create job objects (0x48 bytes, all three CreateItem sites):
+ *   +0x00 vtable 0x140b718c8 = CCallResult<workshop_create_item_request,
+ *        CreateItemResult_t> (COL 0x140be8a00 -> TD 0x140ce22d0
+ *        .?AV?$CCallResult@Uworkshop_create_item_request@mm_api_steam@@UCreateItemResult_t@@@@)
+ *   +0x08 byte = 0 (init @0x1407c5ef9 / @0x140825f7b)
+ *   +0x0c dword = 0xd4b (3403) -- client-tag, meaning NOT pinned
+ *   +0x10 qword = Steam API call handle (slot+0x148 CreateItem result)
+ *   +0x18 qword = self pointer
+ *   +0x20 qword = completion fn 0x1401c36f0 (no .pdata; copies 0x18B payload)
+ *   +0x28 word = 0 at create (completion sets +0x28=1 done, +0x29=failed)
+ *   +0x30..+0x48 = CreateItemResult payload copy (0x18 bytes)
+ *   Holders: vehicle-editor controller+0x74d8 (self+0x9c38 in alloc),
+ *        mission-editor self+0x90; standalone helper 0x1401c3730 job = rdx arg.
+ * Rich presence (0x14084b0d0 online path, closes 17:24 (iii)):
+ *   SetRichPresence("connect", "+connect " + %llu([ctx+0x3e8])) via the fn-ptr
+ *   loaded @0x14084b1b3 stored [rbp-0x70], called @0x14084b2ce. The "server_data"
+ *   SetRichPresence remains sole-sited @0x14086dd3c. */
+
+/* 2026-12-09 17:44 session (c_application_data connect-target lifecycle +
+ * UGC CreateItem completion consumers; closes 17:34 next-steps (i)+(iv)).
+ * c_application_data (holding mm_network_api at +0x280, alloc 0x5008):
+ *   +0x22c byte = "-continue" seen (0x14027bbe1)
+ *   +0x22d byte = "-new_game" seen (0x14027bc04)
+ *   +0x22f byte = connect-pending flag (set by BOTH +0x3e8 writers below;
+ *        consumed+cleared ONLY in menu virtual_40 @0x14083f243 path:
+ *        cmp [ctx+0x22f],0 @0x14083f1c9 jne -> begin_client_connect(
+ *        api+0x280, [ctx+0x3e8]) @0x14083f243, then [ctx+0x22f]=0 @0x14083f248.
+ *        NOTE: [ctx+0x22f] also read in game_state_update_dispatch
+ *        @0x14084d3e4 (cmp [r14+0x22f] -- r14=ctx there; jne -> set
+ *        [ctx+8]=2/[ctx+0x4ea8]=2/[ctx+0x4eac]=1 @0x14084d3f6-fe:
+ *        c_application_state_game mode words, ctx-shared flag) -- the flag
+ *        is SHARED between the menu tick consumer and the game-state
+ *        dispatch gate; do not treat the menu clear as the only reader.)
+ *   +0x230 byte = adjacent flag (cleared @0x14083f278 after its own
+ *        set_active_view block; meaning NOT pinned this session)
+ *   +0x232 byte = "-benchmark" seen (0x14027bcc2)
+ *   +0x3e8 u64 = JOIN TARGET (SteamID64 / server id) -- writers:
+ *        application_data_parse_command_line 0x14027bb20 (+connect <n>
+ *        argv pair -> strtoull 0x1409ae920 base-10 @0x14027bc80) and
+ *        c_application_data::on_game_rich_presence_join_requested
+ *        0x14027bd10 ("+connect " prefix, tail byte-9 -> strtoull
+ *        @0x14027be4c). Readers: SetRichPresence("connect",...) in
+ *        game_state_save_load_entry @0x14084b1fa; handshake ticket desc
+ *        {len=0x10,field=8,target} @0x140844479-48d -> enqueue_client_
+ *        handshake; begin_client_connect target arg (menu virtual_40
+ *        @0x14083f233, menu switch @0x1408442a5 browser-row walk,
+ *        @0x140844383 manual path via own SteamID).
+ * UGC CreateItem completion consumers (job layout as in 17:34 block):
+ *   Mission editor (virtual_6 0x1408200b0, mode [this+0xbc]==0x12 gate
+ *   @0x14082118b): create job [this+0x90] polled @0x140821194-41a --
+ *   success ([job+0x29]==0 && [job+0x30]==1) copies [job+0x38] (published
+ *   item id u64) -> [this+0x48] @0x1408213b5 then calls SubmitItemUpdate
+ *   wrapper 0x14082c4a0; failure -> event 0xe via 0x140829550; consumed
+ *   job unregistered (IAT 0x140a97bf0) + freed (0x14095c65c) + nulled
+ *   @0x1408213d9-41a. Submit job [this+0x98] same shape (event 0xf/0x11).
+ *   Vehicle editor (properties_update_slot37 0x1407be7b0, called from
+ *   virtual_48 slot when mode==9 per worker-D): state word [this+0x108]
+ *   selects job: 0x11 -> create [this+0x74d8] @0x1407be8e9 (success ->
+ *   state 0x12 via vehicle_editor_publish_state_apply 0x1407c9760; fail ->
+ *   0xf); 0x12 -> submit [this+0x74e0] @0x1407be923 (str16 fields
+ *   this+0x74e8/0x7508 loaded, state in {0xd,0xe,0xf,0x10} by
+ *   [job+0x29]/[job+0x30]/[this+0x78]). Publish-state-apply reads
+ *   [create-job+0x38] as the item id for SubmitItemUpdate 0x1401c37b0
+ *   @0x1407c9da2 then unregisters+frees+nulls the create job
+ *   @0x1407c9f3f-7c. Net: [job+0x38] is the published-item-id field of
+ *   CreateItemResult (payload dword at +0x30 is result-code/EW... 1=OK). */
+
+/* 2026-12-09 17:47 session (SubmitItemUpdate wrapper + completion twin;
+ * closes 17:44 next-step (iii) remainder). Mission wrapper
+ * mission_editor_submit_item_update_wrapper 0x14082c4a0 (514B, REA
+ * ev_172d4824): the submit-job lifecycle is create-then-replace -- a NEW
+ * 0x48 job is allocated+initialised FIRST (vtable 0x140bafb20 =
+ * CCallResult<workshop_upload_item_request,SubmitItemUpdateResult_t>,
+ * COL 0x140bc7170 -> TD 0x140ce1430, own pefile; +0xc tag 0xd4c =
+ * CreateItem's 0xd4b+1 sibling tag, meaning NOT pinned), then the PREVIOUS
+ * job at [editor+0x98] is retired (vtable re-stamp, Unregister IAT
+ * 0x140a97bf0, free 0x48 0x14095c65c), then [editor+0x98]=new job stored
+ * BEFORE the chain call. Five str16s copied from app_state (desc pair
+ * [+0x40]/[+0x48], [+0x68]/[+0x70], [+0x58]/[+0x60], [+0x10]/[+0x18],
+ * [0]/[+8]) + visibility byte [app+0x50]; item-id qword [app+0x30] -> r8;
+ * title = the wrapper's r8 arg (editor+0x18 str16) -> via stack. Chain =
+ * ugc_submit_item_update_and_register_result 0x1401c37b0 (17:04 pins).
+ * Vehicle editor does the same job create/replace inline @0x1407c9c22-69
+ * (tag 0xd4c, [controller+0x74e0]) and calls 0x1401c37b0 @0x1407c9f3a
+ * directly -- no wrapper proc.
+ * Submit completion twin 0x1401c3710 (label-kind; no .pdata entry, own
+ * parse): [job+0x28]=1 done, [job+0x29]=r8b failed, payload copy 0x10
+ * bytes [rdx..+0x10) -> [job+0x30..+0x40) @0x1401c371d-20 (CreateItem
+ * twin 0x1401c36f0 copies 0x18). Rest of the 0x48 job layout as in the
+ * 17:34 block (handle +0x10, self +0x18, completion +0x20; submit job
+ * leaves [job+0x40] = StartItemUpdate handle per 17:04 chain -- the
+ * completion does NOT overwrite +0x40).
+ * Submit consumers read ONLY [job+0x28] done, [job+0x29] failed,
+ * [job+0x30] dword (==1): mission virtual_6 poll @0x1408212e4-397 ->
+ * event 0xf/0x11 (ok/fail by [this+0x50]); vehicle slot37 @0x1407be98e-9c4
+ * -> states {0xd,0xe} ok / {0xf,0x10} fail by [this+0x78]. No consumer
+ * reads payload bytes [job+0x34..+0x40) -- the 0x10-byte copy is
+ * result-code + one qword nobody phase-reads (bounded to the two polls).
+ * HAZARD NOTE (documentation-class, realised by the code as written):
+ * [job+0x40] is BOTH the completion's untouched tail and the chain's
+ * [job+0x40]=StartItemUpdate-handle store @0x1401c3a44 -- read in the
+ * completion-copy context it is NOT payload; the create twin's 0x18 copy
+ * WOULD clobber it as payload+0x10. Do not phase-read [job+0x40] as
+ * payload on submit jobs. */
+
+/* 2026-12-09 17:55 session: the three remaining UGC-chain callers of
+ * ugc_submit_item_update_and_register_result 0x1401c37b0 (closes 17:47
+ * next-step (iv)). All three follow the SAME create-then-replace submit-job
+ * shape as mission_editor_submit_item_update_wrapper 0x14082c4a0 (17:47):
+ * alloc 0x48 (0x14095ca68), stamp vtable 0x140bafb20
+ * (CCallResult<workshop_upload_item_request,SubmitItemUpdateResult_t>,
+ * own pefile COL 0x140bc7170 -> TD @0x140ce1430), [job+0xc]=0xd4c, retire
+ * the previous submit job held in the editor/menu object (re-stamp,
+ * UnregisterCallResult IAT 0x140a97bf0 if [old+0x10]!=0, zero, free via
+ * 0x14095c65c), store the new job, copy five str16s (+ the
+ * [rsp+0x28]=tag-pair slot) and a visibility byte, then call 0x1401c37b0
+ * with rdx = the new submit job. Job-holder fields:
+ *   0x14083fa00 (menu_workshop_submit_item_update): submit job
+ *     [menu+0xbdc60], create job [menu+0xbdc58] (own pefile COL walk for
+ *     the create-job vt 0x140b718c8 -> TD
+ *     CCallResult<workshop_create_item_request,CreateItemResult_t>
+ *     @0x140ce22d0, this session).
+ *   0x140840120 (menu_workshop_submit_item_update_with_modxml): submit job
+ *     [menu+0xbdc70], create job [menu+0xbdc68]. TAIL order is REVERSED
+ *     vs 0x14083fa00: the mod.xml round-trip (0x140211de0 read ->
+ *     0x140211b90 rewrite, both worker-K pinned) happens BEFORE the
+ *     chain call in the set-branch only; the create job is retired in
+ *     the tail AFTER the chain call.
+ *   0x140802e50 (vehicle_editor_workshop_submit_item_update): submit job
+ *     [editor+0x9ca8], create job [editor+0x9ca0]. Two arms on
+ *     [editor+0x50]: arm A reads item-id r8=[createjob+0x38] with NO
+ *     null test on [editor+0x9ca0] (@0x140803693); arm B reads
+ *     r8=[editor+0x48] directly. Create job retired+nullified in the
+ *     tail after the shared call @0x140803827.
+ * HOLDER-RCX CAUTION (all three): in every arm read, rcx at the
+ * 0x1401c37b0 call is NOT reloaded from the job store -- it is the
+ * stack temp left by the last 0x14017ca10/0x1409a1120 copy-sequence call
+ * (e.g. @0x140803803-822, @0x14083fec5-ee9). The chain's own first use
+ * of rcx is a store (mov %rbx,0x8(%rsp) @0x1401c37b0) + UGC ctx re-init,
+ * so no holder-field read is required before the call; a future session
+ * MUST re-verify the chain prologue before assuming rcx = the job
+ * pointer. Bounded to the arms read this session.
+ * UNWRITTEN-TEMP NOTE: 0x140840120's clear-branch (@0x140840481) consumes
+ * the uninitialized stack temp at [rbp-0x68] (no store to it on that
+ * path in the window read) as one of the five str16 args -- recorded as
+ * a latent uninitialized-read shape; the set-branch initializes it via
+ * 0x140211de0 @0x14084027f. Bounded to the branch body read. */
+
+/* 2026-12-09 18:01 session: menu workshop publish -- TWO independent
+ * chains in c_application_state_menu (closes 17:57 next-step (iii)).
+ * The menu object holds FOUR 0x48 CCallResult job pointers (all
+ * zero-initialised in the ctor @0x14089853a-54f, all cleared in the
+ * dtor @0x14089a633-661 via the holder helpers below):
+ *   +0xbdc58  create job, flow A ("new item", sets +0xbdc28=1)
+ *   +0xbdc60  submit job, flow A (consumed by 0x14083fa00)
+ *   +0xbdc68  create job, flow B ("update existing", +0xbdc28=0)
+ *   +0xbdc70  submit job, flow B (consumed by 0x140840120)
+ * Flow selector byte +0xbdc28 (1=A/new, 0=B/update); cached
+ * published id for update arms +0xbdc20; visibility byte +0xbdc40
+ * (cleared 0 at both flow entries). Create jobs: vtable 0x140b718c8
+ * tag 0xd4b, results copied 0x18 by completion 0x1401c36f0
+ * (worker-K construct_steam_result_holder_48 0x1401c36c0 stamps the
+ * fresh job on flow B; flow A inlines the same stamps). Submit
+ * jobs: vtable 0x140bafb20 tag 0xd4c.
+ * Poll driver: slot5 virtual_40 0x14083e420 tail @0x14083f281-f9f4
+ * (scratch/win_14083e420_pollfull.asm): stage order A-create ->
+ * A-submit -> B-create -> B-submit, ONE stage per call (done-je
+ * skips to the NEXT create poll, never falls through). Tails that
+ * consume create jobs: 0x14083fa00 @0x140840098-d5 (A) and
+ * 0x140840120 @0x14084060d-64a (B) -- each is the create job's
+ * single consumer; both submit jobs are retired+nullified by the
+ * slot5 poll itself (@0x14083f61a-640 / @0x14083f971-997).
+ * Holder helpers (all: rcx=&field, re-stamp old vt, Unregister
+ * IAT 0x140a97bf0 if [old+0x10]!=0, zero [old+0x10], free 0x48
+ * via 0x14095c65c):
+ *   ugc_submit_job_holder_replace  0x14089dd10  *holder = rdx
+ *   ugc_create_job_holder_replace  0x14089de00  *holder = rdx
+ *   ugc_submit_job_holder_clear    0x14089dd90  *holder = 0
+ *   ugc_create_job_holder_clear    0x14089de80  *holder = 0
+ * NOTE (documentation-class): 0x14083fa00's tail DOES retire the
+ * create job (contrary to the 17:55 "only frees temps" note --
+ * window @0x140840098-d5 this session); the slot5 poll retiring the
+ * create job AGAIN would double-free, and it does not (its fail
+ * path @0x14083f3c3-401 is the only poll-side create retire, taken
+ * only when the submit is never invoked). */

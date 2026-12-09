@@ -462,7 +462,13 @@ typedef struct pw_j_cursor_text_buffer {
    CONTENTS are per-tick state even though the ring headers are not.
    The +0xab8 ring (T48, 0x30 entries) is appended once per tick
    helper invocation when gated (@0x14048d918); reset
-   vehicle_body_subobj_reset @0x14048ce90 frees its array. */
+   vehicle_body_subobj_reset @0x14048ce90 frees its array.
+   2026-12-09 17:10: both tick appends grow via slot_array_resize_48
+   max(2cap,0x20) (@0x14048d918/@0x14048e0bd), heads only loaded;
+   ctor @0x14049b070/reset @0x14048d090/clear @0x1404bca00 zero
+   cap+head; reader vehicle_body_output_ring_accumulate
+   @0x14048d170 recomputes (head+i)%cap 2x/entry (@0x14048d30b/376).
+   Caps pow2-or-0, heads==0; masking extends to append+reader divs. */
 typedef struct pw_j_vehicle_body_tick_subobj {
     pw_j_ring_array ringB_830;  /* +0x830 T8 ptr ring, 0xb8 elems (builder 0x14048ab51) */
     pw_j_ring_array ringA_848;  /* +0x848 T8 ptr ring, 0x128 elems (builder 0x140489a39) */
@@ -482,8 +488,11 @@ typedef struct pw_j_vehicle_body_tick_subobj {
    (byte slots 6/7/8; sampled bodies are 6B/4B/3B stubs 0x14038a880/
    0x1400cb690/0x14008fcf0 on seat/modeng/micro - size/predicate queries),
    recursing into ring3@node+0xc8 (cap@+0xd0/head@+0xd4/count@+0xd8).
-   Caps are NOT proven pow2 (walkers use div; only the flip-builder's
-   stack ring grows max(2cap,0x20)). Indirect callers of the roots via
+   Caps are pow2-or-0 with head==0 under every observed mutation (CORRECTED
+   2026-12-09 15:03/15:04: subtree rings ARE appended by
+   microprocessor_subobj_factory @0x1403919b0 via resize8 max(2cap,0x20) and
+   consumed by reinit/clear/remove helpers; only the flip-builder's stack ring
+   was proven here before that correction). Indirect callers of the roots via
    [reg+0x3c8] (virtual_968): 8 sites; via [reg+0x428] (virtual_1072):
    ONE site @0x1405b7ff6. CORRECTION to B 15:05: there is no separate
    c_vehicle_component_tree vtable @0x140b90df0/COL 0x140394840 - that
@@ -530,6 +539,296 @@ typedef struct pw_j_int3_double {
    with grow resize8 max(2cap,0x20) (pow2 caps, heads 0). The tree
    node's own subtree rings (+0x98/+0xb0/+0xc8 relative) are built by
    0x14038fcf0 (called from ctor on this+0x148) and are NOT appended to
-   by 0x140394f90 — freshly built nodes have empty subtrees. Walkers
-   0x14038f470/550/630 therefore only traverse rings proven pow2 here;
-   no other writer of node+0x98/+0xb0/+0xc8 was found this session. */
+   by 0x140394f90; they ARE appended later by microprocessor_subobj_factory
+   @0x1403919b0 (resize8 grow, see pw_j_micro_tree_root note below) — so
+   walkers do traverse populated subtree rings in steady state. */
+
+/* Microprocessor tree root + subtree node (2026-12-09 15:01 session, slices
+   0x14038fcf0/0x14038fea0/0x14038ff40/0x14038ffb0, see PROGRESS-J).
+   root at microprocessor+0x148, ctor microprocessor_tree_root_ctor
+   (callers: micro ctor 0x140461230, builders 0x140393b10/0x140393c80
+   (0x230 heap roots), editor). The +0x60/+0x68 fields are NOT a ring
+   header: root_ctor inits them to a 16-dword zero array (alloc 0x40,
+   per-dword zero loop @0x14038fe71-8e) and reinit zeroes the same
+   16 dwords via [rax] stores @0x140390039-0xa1. Ring headers at
+   +0x48/+0x1a0/+0x1b8 and subtree node at +0x78 (see pw_j_micro_tree_node,
+   whose +0x98/+0xb0/+0xc8 subtree rings are zeroed by
+   microprocessor_tree_node_ctor @0x14038fed7-0x14038ff0a — CORRECTED
+   2026-12-09 15:03/15:04: they ARE appended by
+   microprocessor_subobj_factory @0x1403919b0 via resize8 max(2cap,0x20)
+   @0x14039196b/@0x140391de4; caps pow2-or-0, heads 0, so walkers may use
+   wrap-once/masking with the head term retained).
+   Rings at root+0x110/+0x128 are T8 ptr rings consumed by reinit/build
+   helpers (0x1408c6690 clear, 0x1408c65d0 remove_at) - their ELEMENTS are
+   created by microprocessor_subobj_factory 0x1403919b0 (allocs
+   0xb8/0x108/0x1b8/0x4e8) and are appended via standard resize8 at
+   0x14039196b/0x140391de4. */
+typedef struct pw_j_micro_tree_root {
+    uint8_t         pad_00[0x48];
+    pw_j_ring_array ring_48;      /* +0x48 T8 ptr ring (0x58 elems, clear 0x1408c6410) */
+    uint8_t         pad_60[0x18]; /* +0x60..0x77: 16-dword zero array at +0x60 (NOT a ring header) */
+    pw_j_micro_tree_node subtree_78; /* +0x78 size 0x98; its embedded rings ring1@+0x98/ring2@+0xb0/ring3@+0xc8 (rel) are root+0x110/+0x128/+0x140 - do not redeclare here */
+} pw_j_micro_tree_root;
+
+/* Vehicle load-request ring entries (PROGRESS-J 15:32/15:33/15:40; ring T8
+   ptr ring at owner+0x320 {entries@+0x320, cap@+0x328, head@+0x32c,
+   count@+0x330}). Entry 0x98B allocated by vehicle_load_request_alloc
+   @0x1405499b0 (636B).
+   State machine on dword state_10 (15:40 CORRECTION: every value 1..5 has a
+   verified writer -- the earlier "state 3 writer NOT located" note is
+   superseded by PROGRESS-J 15:33; do not re-hunt it):
+     1 fresh (alloc @0x140549bbd) -> 2 enqueue (network_outgoing_enqueue_
+     vehicle_load_task @0x140549660, gate @0x1405496d0, store @0x1405496da)
+     -> 4 poll-done (vehicle_load_request_poll_task_done @0x14054ba40,
+     gate [state]==2 @0x14054baa4 + task done 0x14017d0a0, store
+     @0x14054bab7; emits atype-0x29 event to queue+0x340)
+     -> 5 finalize (scene_event type45 -> @0x140549e00 store @0x14054a053).
+   State 5 handlers republish (type46 @0x14054a120, type47 @0x14054a300).
+   Sidecar builders @0x1405d9450/@0x1405dbe70 also do 5->3 on the SAME
+   ring entries (stores @0x1405da8c5/@0x1405dd1da, gates ==5) -- retry/
+   requeue path; no consumer of state 3 found in ring context. */
+typedef struct pw_j_vehicle_load_request_entry {
+    uint8_t  flag_00;         /* +0x00 byte (alloc zeroed) */
+    uint8_t  pad_01[3];
+    int32_t  id_04;           /* +0x04 request id (alloc r12d @0x140549a78; matched [entry+0x4] in enqueue/45/46/47 handlers) */
+    void    *body_408_08;     /* +0x08 ptr to 0x408 body object (0x1404be240 @0x140549a91); +0x1f0/+0x190 transform reads in builders */
+    int32_t  state_10;        /* +0x10 state (see above) */
+    uint8_t  pad_14[4];
+    void    *task_18;         /* +0x18 load task ptr (0x128 c_vehicle_local_thread_task_load, vptr 0x140b0e630; set null in 45-handler @0x140549f47, polled by 0x14054ba40) */
+    pw_j_str16 name_20;       /* +0x20 str16 (buf reused @0x140549f4b copy; swapped with enqueue arg @0x140549703-716) */
+    int32_t  name_len_28;     /* +0x28 name length dword (=[name_20+8] mirror; compared @0x14054a00d) */
+    uint8_t  pad_2c[4];
+    int32_t  field_30;        /* +0x30 int (stack arg @0x140549b49) */
+    uint8_t  pad_314[0x0C];   /* +0x34..0x3f (flags bytes at +0x44/+0x45/+0x47/+0x48 below; +0x38 mask arg read in drain) */
+    uint32_t flags_40;        /* +0x40 dword (alloc r13d @0x140549bab) */
+    uint8_t  flag_44;         /* +0x44 byte (stack arg @0x140549b54; builders test [rsi+0x46]==0 separately) */
+    uint8_t  flag_45;         /* +0x45 byte (stack arg @0x140549b5f; state45 reads [rbx+0x45] @0x140549e7b) */
+    uint8_t  flag_46;         /* +0x46 byte (alloc 0 @0x140549a15; tested @0x1405da838/@0x1405dd108) */
+    uint8_t  flag_47;         /* +0x47 byte (stack arg @0x140549b9d) */
+    uint8_t  flag_48;         /* +0x48 byte (stack arg @0x140549ba8) */
+    uint8_t  flag_49;         /* +0x49 byte (alloc 1 @0x140549a19) */
+    uint8_t  pad_4a[6];
+    pw_j_str16 str_58;        /* +0x58 str16 (alloc "" via pw_str_reserve @0x140549a30; overwritten from caller str @0x140549b71-b92) */
+    uint32_t len_68;          /* +0x68 dword (alloc str16 @0x140549a55; = [str_58 len]) */
+    uint8_t  pad_6c[4];
+    void    *field_70;        /* +0x70 qword (called on in alloc @0x140549a51) */
+    void    *field_78_88[4];  /* +0x78..0x97 qwords (stack-arg copies @0x140549b28-3b; triples at +0x78/+0x80/+0x88) */
+    uint8_t  flag_90;         /* +0x90 byte (stack arg @0x140549bb7) */
+    uint8_t  pad_91[7];
+} pw_j_vehicle_load_request_entry; /* total 0x98 */
+
+
+/* Network packet queue (client_to_server_request side; appended 2026-12-09 15:35).
+   Queue header is pw_j_ring_array shape {entries@+0, cap@+8, head@+0xc, count@+0x10}
+   with T=8 ptr elements; the [owner+0x340] instance is GENERIC pop-front (heads
+   advance nonzero, caps pow2-or-0). Packet objects: vptr@+0 (1-slot vtable),
+   type dword@+0x8, payload from +0x10. Stream: {+0x8 cursor ptr, +0x10 remaining
+   bytes, +0x14 mode byte (0=read,1=write)} -- the slot0 body signature is
+   void packet(void *self, void *stream). Poller event (0x18):
+   get_vehicle_state {vptr 0x140b66be0, type 0x29@+0x8, id@+0x10 dword}; its
+   slot0 0x14021de90 is the shared dword io. Type-space gotcha: 0x29 in the
+   server_to_client space (@0x140228c00 table) is play_equipment_sfx (0x38,
+   vptr 0x140b93350), a DIFFERENT class with the same numeric type. */
+typedef struct pw_j_packet_stream {
+    uint8_t  pad_00[8];
+    uint8_t *cursor_08;       /* +0x08 stream cursor (advanced by field size) */
+    int32_t  remaining_10;    /* +0x10 remaining bytes (decremented) */
+    uint8_t  mode_14;         /* +0x14 0=read, 1=write */
+    uint8_t  pad_15[3];
+} pw_j_packet_stream; /* >=0x18 */
+
+typedef struct pw_j_client_to_server_get_vehicle_state {
+    void    *vptr_00;         /* +0x00 = 0x140b66be0 (COL 0x140bd34a8) */
+    int32_t  type_08;         /* +0x08 = 0x29 (client_to_server space) */
+    uint32_t pad_0c;
+    int32_t  id_10;           /* +0x10 vehicle id (poller stores [entry+0x4]) */
+    uint32_t pad_14;          /* 0x18 total */
+} pw_j_client_to_server_get_vehicle_state;
+
+/* Vehicle-editor preview subobject (editor+0x2760) and its embedded micro
+   tree root (sub+0x118), 2026-12-09 15:56. Ctor vehicle_editor_preview_
+   subobj_ctor @0x1407ba570 (sole caller editor ctor path, rcx=lea
+   [editor+0x2760]) zeroes +0x00.. headers, sets mode dwords +0x108/+0x10c/
+   +0x110=1, and calls root ctor 0x14038fcf0 on lea [sub+0x118]. The slot7
+   mode-9 pass @0x1407beb70 (rcx=subobj via wrapper [self+0xe7c]==9) therefore
+   walks root rings at sub-relative offsets: root+0x48 -> sub+0x160,
+   node ring1 (root+0x110/node+0x98) -> sub+0x228, ring2 (root+0x128/
+   node+0xb0) -> sub+0x240, ring3 (root+0x140/node+0xc8) -> sub+0x258
+   (not walked by mode-9; 0 hits for [r13+0x258]). Elements are factory objs
+   (0x1403919b0 family; ctors e.g. 0x14038daf0 zero elem rings at +0x20 and
+   +0x38 incl heads) appended via resize8 grow max(2cap,0x20) / generic
+   append helper 0x1408f4750; link/prune funcs 0x1403916f0/0x140391b10 use
+   remove_at 0x1408c65d0 and shrink cap/2. Caps pow2-or-0, heads==0 under
+   every observed mutation; mode-9 DIVs can use wrap-once/masking there. */
+typedef struct pw_j_vehicle_editor_preview_subobj {
+    uint8_t pad_000[0x118];
+    pw_j_micro_tree_root tree_root_118; /* +0x118 (0x230 heap-root shape) */
+    uint8_t pad_rest[0x7380 - 0x118 - 0x230];
+} pw_j_vehicle_editor_preview_subobj; /* >=0x7538, opaque tail */
+
+/* pw_j_timing_entry98 -- 152B (0x98) timing/profiler entry in the app-level
+   T152 ring at app+0x1a0 {entries@+0x1a0, cap@+0x1a8, head@+0x1ac, count@+0x1b0}
+   (mode-9 tail @0x1407c0cab imul 0x98; consumers 0x1401db170/0x1401ddbb0/
+   0x1407adf10). Fields observed: str16-ish name (buf read @[entry+0x00],
+   len compared @[entry+0xc] in 0x1401ddc72; len mirror @+0x08),
+   qword timestamps t0@+0x10, t1@+0x18,... pair-diffs in 0x1401db291/2ca,
+   count dword @+0x90 (max 8 qword slots, gate cmp [entry+0x90],8
+   @0x1407c0ce3). Layout beyond +0x20 not fully decoded; do not assume.
+   Ring grower SOLVED (J 16:10): timing152_ring_append_init_batch
+   @0x1401ac7e0 (209B) grows via slot_array_resize_152 max(2cap,0x20);
+   all 4 callers pass lea [reg+0x1a0] (@14027d58d/@140839af6/@1408497e2/
+   @14086e1e2). Caps pow2-or-min-0x20, heads only loaded; no nonzero-head
+   writer found. J 2026-12-09 16:00, corrected 16:10. */
+
+/* Route-graph ring headers + text-layout rings (J 2026-12-09 16:31, ring side
+   of B 16:35 static steps (a)-(c)). Route graph object: octree/gather tree at
+   +0xa0 (gather_ring_entries_in_aabb @0x1408e2ca0 arg; leaf node ring
+   {entries@node+0x38,cap@node+0x40,head@node+0x44,count@node+0x48}, children
+   at node+0x18 stride 8), source point ptr ring at +0x108 {entries@+0x108,
+   cap@+0x110,head@+0x114,count@+0x118} walked read-only by
+   route_graph_build_points_aabb @0x14057bae0 (div @0x14057bb4c); scalars
+   radius@+0x268, radius_sq@+0x26c. Nearest-in-radius @0x14057b640 is
+   FIRST-HIT (not nearest): AABB = point +/- [graph+0x268], returns first
+   gathered entry with dist2 < [graph+0x26c]^2 gate @0x14057b71e. Contrast
+   nearest_point_in_aabb20000 @0x14057c210 (true min-distance over +-10000
+   box const @0x140bb4d44). Gather out-rings are stack T8 rings zeroed by
+   callers; leaf append @0x1408e2bc0 uses standard ((head-1)+count)%cap
+   append (head READ, never stored in body) -- keep (head+i) term, caps
+   pow2-or-0 via resize8 max(2cap,0x20). Text layout: T16 line ring
+   {entries@+0,cap@+8,head@+0xc,count@+0x10} grown via resize16 in
+   text_layout_line_split @0x1401ba420 (3 sites @0x1401ba46e/6b7/77e);
+   heads only loaded. Geometry object from create @0x1401b2d10 stored at
+   draw_obj+0x28 in text_rebuild_from_utf8 @0x1401ba790. Sorted ptr set
+   @0x1408bce20 is a T8 ring kept sorted by binary-search insert + bubble-up
+   (grow resize8); heads only loaded. No new pw_j_ struct body: existing
+   pw_j_ring_array shape covers all of the above. */
+
+/* Route-graph build helpers (J 16:34): the graph object carries T16 rings at
+   graph+0x8 (edge list via route_graph_add_edge @0x1405769d0: entries@+0x8,
+   cap@+0x10, head@+0x14, count@+0x18; entries are {pt@+0x00, dist@+0x08}
+   16B) and per-point T16 rings at point+0x28 (name tags via
+   route_graph_attach_name_to_entry @0x14057b8f0 + "ocean_path" lattice
+   appends in route_graph_build_links_from_entries @0x14057bae0; ring
+   {entries@+0x28,cap@+0x30,head@+0x34,count@+0x38} relative to point).
+   Grow is resize16 @0x1408e14a0 max(2cap,0x20) everywhere; heads only
+   loaded. No new pw_j_ struct body: pw_j_ring_array covers the headers. */
+/* text_geometry_buffer_init @0x1408d0120 buffer object (NOT a ring):
+   {buf1@+0x00, cap1_bytes@+0x08, buf2@+0x10, cap2_bytes@+0x18,
+    vertex_count@+0x20, index_count@+0x24} -- 0x28 bytes. The init zeroes
+   buf/cap fields BEFORE the size compares, so its realloc fast path is
+   dead (always free+realloc when size!=0). Recorded in findings only. */
+
+/* J 17:12 notes (no new struct body; pw_j_ring_array covers the headers):
+   overlay-head rings -- world+0x64b8 T624 {entries@+0x64b8,cap@+0x64c0,
+   head@+0x64c4,count} (grower settled J 17:05); world+0x30 T8 ptr ring
+   {entries@+0x30,cap@+0x38,head@+0x3c,count@+0x40} read by
+   world_debug_nearby_entry_draw @0x140557310 (grower NOT located);
+   entry+0x58 T8 ring in world_graph_debug_draw_entry @0x14057a150.
+   Sibling tick @0x14048fd50 appends T56 records (0x38 stride) to rings on
+   [obj+0xa0]/[obj+0xb0]/[obj+0xa8] subobjects and one T48 record to [obj]
+   deref ring -- all grow max(2cap,0x20), heads only loaded. */
+/* J 17:18 notes (no new struct body; pw_j_ring_array covers the headers):
+   tick node slot arrays -- weights floats @node+0x98 (58 slots, idx*4) and
+   positions float3 @node+0x188 (idx*12, i.e. +0x180/+0x184/+0x188 from the
+   array base lea) are built ONCE at vehicle build by
+   vehicle_body_slot_weights_build @0x140486db0 (+ twin @0x140488260), called
+   from vehicle_body_subobj_build_rings @0x140489636/643 with rcx=self
+   (= body+0x738 subobj). fa90/air only READ them per tick; the per-tick
+   builder question (B 17:10 step (2b)) reduces to lookup
+   vehicle_body_slot_axis_matrix_lookup @0x1402f1ce0 (58-entry axis table). */
+/* J 17:34 notes (no new struct body; pw_j_ring_array covers the headers):
+   sim render-core rings (B 17:31 camera trio + marker + crosshair, ring side):
+   sim+0x3028 T8 ptr ring {entries@+0x3028,cap@+0x3030,head@+0x3034,
+   count@+0x3038} walked (head+i)%cap by simulation_render_submit_core
+   @0x1407b01a0 @0x1407b0810-850 into camera_marker_project_entry
+   @0x14069ef90 (cap pow2 NOT proven -- do not mask); crosshair header via
+   [self+0xf8]->[+0x78] {entries@+0x60,cap@+0x68,head@+0x6c} + field@+0x94
+   read once by camera_crosshair_layout_update @0x140712710 @0x140712788-793
+   (grower not located -- do not mask). Camera trio @0x1407b0421/441/450
+   (rcx=self+0xce8) touch no ring headers: freefly @0x14071b630 / orbit
+   @0x14071a170 are O(1) integrators; status @0x14071be90 allocs one 0x58
+   event/frame enqueued via network_event_queue_enqueue @0x140236ed0. */
+
+/* J 17:38 notes (no new struct body; pw_j_ring_array covers the headers):
+   map pending ring (map+0xfe0 {entries@[+0xfe0],cap@[+0xfe8],head@[+0xfec],
+   count@[+0xff0]}, T4 dwords, drained per camera_map_update_pass
+   @0x1406a7a50 then freed-to-empty -- grower not located, do not mask);
+   [map+0x88] T8 ptr ring {entries@[+0x98],cap@[+0xa0],head@[+0xa4],
+   count@[+0xa8]} walked by map_pending_entry_dispatch @0x1406b0d50 (grower
+   not located, do not mask); sim+0x3028 T8 ptr ring {entries@[+0x3028],
+   cap@[+0x3030],head@[+0x3034],count@[+0x3038]} grown ONLY by inline append
+   in simulation_marker_update_items @0x1407b6060 @0x1407b8baa (resize8
+   max(2cap,0x20)) with inline shrink cap/2 @0x1407b8d38 -- pow2/head==0,
+   masking valid (supersedes J 17:34 unproven note for this ring);
+   crosshair T4 ring via [self+0xf8]->[+0x78] {entries@[+0x60],cap@[+0x68],
+   head@[+0x6c]} + cursor dword @+0x94 (grower still not located -- do not
+   mask). */
+
+/* J 17:45 notes (no new struct body; pw_j_ring_array covers the headers):
+   crosshair selector rings SOLVED -- the named-selector layout sub-object
+   ([owner+0xf8]->[+0x78] on c_ui_photo_mode, and [elem+0x78] on every
+   selector child) carries TWO rings: a T8 ptr ring of child items at
+   +0x78 {entries@[+0x78],cap@[+0x80],head@[+0x84],count@[+0x88]}, a T4
+   value ring at +0x60 {entries@[+0x60],cap@[+0x68],head@[+0x6c],
+   count@[+0x70]} (ints via selector_ring_append_item_and_value
+   @0x1408a9850, float bits via twin @0x1408a9260; both grow max(2cap,0x20)
+   via resize8/resize4, count++ on both, livecount++ @+0x90), cursor
+   dword @+0x94 + float offset @+0x98 (setters @0x1408acc60/@0x1408cf800/
+   @0x1408cf900/@0x1408b57a0). Photo-mode owner child table @owner+0x78..
+   0x140 (named_selector instances, final vptr 0x140b79498
+   c_ui_element_named_selector<uint>, mid 0x140b92b70
+   c_ui_element_composite_ext; photo virtual_8 @0x14070fb80 stores the
+   +0xf8 child @0x140710b75). Caps pow2-or-0, heads==0 under observed
+   mutation -- masking valid on the crosshair div @0x140712793 and the
+   photo sync divs (ctor-zero not sliced, recorded).
+   [map+0x88] show ring SOLVED -- same shapes, different object: the
+   show-owner (map+0x88 deref) carries a T8 ptr ring at +0x98
+   {entries@[+0x98],cap@[+0xa0],head@[+0xa4],count@[+0xa8]} appended ONLY
+   by c_ui_element_map_context_menu::virtual_8 @0x140697790 (7 inline
+   appends, resize8 max(2cap,0x20), head loaded only) and read-only
+   walked by the 19 reader divs (prompt dispatch x11 + handlers/helpers
+   x8). Caps pow2-or-0, heads==0 under observed mutation -- masking valid
+   (ctor-zero not sliced, recorded). Supersedes J 17:38/17:39 unproven
+   notes for both rings. */
+
+/* 2026-12-09 17:53 addendum (comment only, no new struct body):
+   - pw_j_vehicle_body_tick_subobj Ring-B elem (0xb8): the embedded ring
+     at elem+0x18 is a T24 ring {entries@[+0x18],cap@[+0x20],head@[+0x24],
+     count@[+0x28]} (tick div @0x14048eca2 over head=[rbx+0x24]/cap=[rbx+0x20],
+     stride 24 via lea [rdx+rdx*2] @0x14048eca9 then [rax+rdx*8+0x8] =
+     slot*3*8; CORRECTED 18:01 -- was misread as T12; +0x8 is the entry
+     int field, not a second component). Builder zeroes the header
+     inline @0x14048ab7f-87 AND grows it inline @0x14048ac86-add
+     (resize24 @0x1408e1930 max(2cap,0x20), head loaded only) -- masking
+     @eca2 NOW VALID (supersedes the 17:53 "needs elem-local grower /
+     do not mask" note; the slot-weight builder's stack T12 ring
+     @0x1404914c0 is a different ring -- do not conflate).
+     Gate ptr [elem+0x58] (tick byte [gate+0x7a] @0x14048e1aa): builder stores
+     the MATCHED node ptr on the match-loop hit (@0x14048ad36 je -> 0x14048b066
+     rcx=[rdx+rax*8] -> jmp @0x14048ad47) and NULL on the miss fallthrough
+     (@0x14048ad44 rcx=r13d=0) -- see PROGRESS-J 17:53 finding 5 (corrected).
+   - c_ui_element_named_selector<uint> (final vptr 0x140b79498): ctor
+     @0x1408aceb0 zeroes ONLY the +0x30 sub-ring; the selector T4 ring @+0x60
+     and T8 ring @+0x78 headers are NOT zeroed there (alloc-zero reliance).
+   - [map+0x88] show-owner: the ptr is stored by the map-object builder
+     @0x1406a65a0 ([rsi+0x88]=rbx @0x1406a78d8, rsi=map rcx); the show-owner's
+     +0x98 ring header IS zeroed inline at its 0xe0 alloc
+     ([rbx+0x98]=0/[rbx+0xa0]=0/[rbx+0xa8]=0 @0x1406a781b-2d). */
+
+/* 2026-12-09 18:01 addendum (comment only, no new struct body):
+   - Traversal app rings (scene_render_traversal @0x1406be1b0, ctx r15=rbx
+     @0x1406beb67): the four ctx rings @+0xb4d58 (T8 ptr), @+0xb49b0 (T0x1d0),
+     @+0xb49c8 (T8), @+0xb4d20 (T8 ptr) have exactly ONE binary-wide ref each
+     (the traversal reader load/div) and ZERO stores -- construction is
+     alloc-zero (ctx is a large embedded object zeroed by its ctor family
+     @0x140899440 incl. lea [rdi+0xb4d20] @0x1408994c3). No grower located;
+     the 9 traversal DIVs stay div (do not mask on this evidence). The
+     elem-local T0x1d0 ring {entries@[elem+0],cap@+8,head@+0xc,count@+0x10}
+     uses resize_464 @0x1408f10e0 (imul 0x1d0 @0x1408f1102) -- explicit-cap
+     helper, pow2 is caller policy; no mask claim from the helper alone.
+   - Push family complete: all eight pushes (17:55 five + type-0 @0x140671b40
+     @+0x168 + type-1 @0x140674370 @+0x228 + type-3 @0x140674870 @+0x270)
+     supply max(2cap,0x20) at their own sites via resize232 @0x1408e4d00;
+     the two non-standard resize232 sites are a shrink (cap/2, gated
+     count<cap/2 && cap>0x20 @0x1405712dc-ec) and a next-pow2 round-up
+     (shr/or/inc @0x14066fcdc-0b) -- both pow2-preserving. */

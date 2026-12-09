@@ -724,3 +724,1486 @@ struct timestamp_ring_owner {
      NO +0x3010 write; ctor callees contain only string memcpy calls
      (0x1409a1120 with small string lens). Setter remains unfound
      (computed-base/struct-copy not excluded). */
+
+/* session31 additions: dual-holder emitter object walked by
+   0x14055a880 (stride 0xc8; entry arrays below). Audio-relevant
+   fields proven by holder-chain + gain writes:
+     +0x08 positional mgr ptr (rcx for 0x140289870 @0x14055b231/42d)
+     +0x10 holder* channel A (sound 0x53 play @0x14055b235, stop @0x14055b2af)
+     +0x18 holder* channel B (sound 0x55 play @0x14055b431, stop @0x14055b4aa)
+     +0x20 float dist-gain clamp01 result (0x14055ca60 -> [rbx+0x20] @0x14055b1de)
+     +0x24 float dist-factor (1-x)^2 * scale @0x14055b3e2, else 0 @0x14055b48a)
+     +0x28 ptr to sub-object with pos doubles +0xa8/0xb0/0xb8 (copied to stack pos @0x14055b15d/361)
+     +0x58/+0x5c/+0x60/+0x64 smoothed float pos (lerp toward +0x70/78/80 target, 0.99 snap @0x14055b5be-c6)
+     +0x68 float smooth alpha (+0.01 step [0x140bb3dd8], clamp [0,1] @0x14055b5ef-606)
+     +0x70/+0x78/+0x80 double target pos (written @0x14055b61f-628)
+   Holder object (r15=[rbp+0x90] in 55a880): float gain scale +0x08,
+   byte mute gate +0x180 (0x14055b30f/401/50b) -- identity unresolved.
+   Restart object for 0x1402ded20: byte +0xa0 latch, ptr +0x98 ->
+   byte +0x1e, float ptrs +0x70/+0x78 (derefs else 1.0), ptr +0x68
+   sound-obj arg, holder field +0xa8. No merge with 55a880 object. */
+
+/* session32 additions:
+   - 55a880 ring headers PROVEN (session32 full dumps):
+     rcx game root: ringA @+0xc8 {arr+0xc8,mod+0xd0,base+0xd4,count+0xd8}
+       (lea rdi,[rcx+0xc8] @0x14055a8ff; count cmp [rcx+0xd8] @0x14055a8f2;
+       walk @0x14055a920-94a) -- holds ctor/dtor-queue objs (vtable chain
+       0x140bb02b0/0x140b83b98 overwritten in ctor @0x14055a976-79; entries
+       gate dword[entry+0x114]>0 @0x14055a94a, fields +0x120/+0x128 queue,
+       +0x130/+0x150 zeroed). NOT plain emitters.
+     rcx game root: ringB @+0xe0 {arr+0xe0,mod+0xe8,base+0xec,count+0xf0}
+       (count [rbx+0xf0] @0x14055ae89; walk @0x14055aebc-ed8).
+     rcx menu holder @+0xb9f40 (game frame: [r13+0xbaca0]=+0xbaca0 top-level
+       array +0xbaca0, env mgr arg r13+0x1458 @0x1405ec443; menu frame:
+       [rsi+0xb9f40] = wrapper @+0xb8620):
+       ringC @+0xf8 {arr+0xf8,mod+0x100,base+0x104,count+0x108} stride 0xc8
+       (@0x14055abb0-bf8, @0x14055aff5-b024; entry gate byte[entry+0x88] @0x14055b02b).
+     rcx: ringD @+0x130 {arr+0x130,mod+0x138,base+0x13c,count+0x140} (entries
+       passed to 0x14055e770 @0x14055ad85-c9, ring freed if count==0 @0x14055adec-f4).
+     +0x110: rotation counter (%30 @0x14055ae6e-7d), gates a 39-call/value sub-walk.
+     rcx: byte@+0x128 = (byte DAT_140cef64f==0) @0x14055a8dc-e6.
+     Entry fields proven: +0x04 float (10.0*0.2 scale, [0x140bb4ad4]=10.0,
+       [0x140bb3ff0]=0.2 pefile), +0x68/70/78... doubles smoothed.
+   - c_ui_properties_element_audio_play_once (vtable 0x140b7a468, COL
+     0x140bc27c0, TD .?AUc_ui_properties_element_audio_play_once@@ -- single
+     inheritance, CHD numBase=0 @0x140be0c70; slots 0..37, slot37=0x1402ded20
+     RESTART @0x140b7a590, slot0=0x1402deeb0, slot1=0x1402deb10 clone-156).
+     Ctor 0x1402de9f0 (object size 0xb0, sole caller factory 0x1408ca6e0
+     @0x1408ca76e; vtable chain mm_ui_element 0x140b93570 -> 0x140babb70 ->
+     c_ui_element_composite_ext 0x140b92b70 -> c_ui_properties_element
+     0x140aff558 -> audio_play_once @0x1402dea91-98; fields +0x58=0.28f
+     [0x3e8f5c29], +0x5c=0.1f [0x3ccccccd], +0x60=0x80ffffff, +0x68=r8,
+     +0x70=r9, +0x78=stack, string clone @+0x80, byte+0xa0=0 @0x1402deadd).
+     Factory 0x1408ca6e0 (3 callers @0x1403ee85f/995/@0x1403fbe24 -- all in
+     0x1403exxxx/0x1403fxxxx UI builders, NOT dispatched via vtable slots).
+     Restart obj == this element (0x2ded20 this+0x98/+0xa8/+0x68/+0x70/78/
+     +0xa0 fields all set in ctor 2de9f0 @0x1402dea9b-dd).
+   - 0x1405e80d0 remainder: two-loop stride-0x270 ring walk (@0x1405e81ac,
+     reset-helper calls @0x1405e8244), ring @+0x64b8 {arr@+0x64b8,...} push
+     (@0x1405e8264-96ff4750), holder queue (+0xbb420/+0xbb430/+0xbb440 cells ->
+     free via list @0x1405e85f1-60 @0x1408f4750-style), ring @+0x62a8 batch
+     clear @0x1405e86b9-d9; ret @0x1405e8704 (size 0x640, spans 0x5e80d0-0x5e8704). */
+
+/* session33 additions (slot37 census):
+   - [vtbl+0x128] census (session33_out.txt): 792 indirect call [reg+0x128] sites
+     whole-text (rax 776, r9 11, rdx 4, r8 1); 0 sites in factory UI ranges
+     0x1402d-0x14030/0x1403e-0x14040; 0 sites with factory/vtable-0x140b7a468 ref
+     in prior 60 insns. Bucketed by MB: 0x1406xxxxx 451, 0x1407xxxxx 119,
+     0x1405xxxxx 95, 0x1408xxxxx 81. In tick-relevant ranges: frame tick 1
+     (@0x1408e2163, on [rdx+0x98] obj via mov rax,[rcx] then [rax+0x128], r8b=1 +
+     dl=(byte[rcx+0x81]==0) -- a DIFFERENT object's slot37, not element dispatch);
+     tickmain area 2 (@0x14084fe21/ffee, rcx=[r14+0xce150]+0x88 UI-root object,
+     rdx=&game+0xcdcf0 -- slot37 on the pause-UI subobject, not audio_play_once);
+     mega790850 30; mega85f6a0 area 6 (@0x14086996b rcx=[[ce150]+0x78]+0x80,
+     @0x14086a082/a3 rcx=[[ce150]+0x68]+0xb0/+0xb8 gated current==[ce178]
+     vehicle-editor, @0x14086a1c4/e9/218 sibling paths). NONE proven to dispatch
+     to c_ui_properties_element_audio_play_once::slot37 (0x1402ded20): every site's
+     receiver derivation differs from the factory ring (owner+0x8). Base slot37
+     mm_ui_element::slot37 = 0x14032e3d0 (head @session33_out: builds handler
+     table, stores [rcx+8]-8=rcx -- generic element event handler, NOT a no-op
+     stub 0x14008fce0). c_ui_properties_element slot37 = stub 0x14008fce0, so
+     audio_play_once's override is the ONLY non-stub slot37 in its ctor chain --
+     reachability requires a vcall [vtbl+0x128] on a factory-built element from
+     code not isolated this session. Factory pushes into owner+0x8 ring
+     (@0x1408ca786-c9: grow 0x1408e2260 on [r14+0x8], idx=((count-1)+base)%mod --
+     layout {arr+0x8,mod+0x10,base+0x14,count+0x18} relative owner save), owner
+     r14 = rcx arg; callers pass rcx=r15 (@0x1403ee85f/995) / r14 (@0x1403fbe24),
+     identity unresolved. */
+/* session34 additions:
+   - 55a880 ringB walk @0x14055aeb0-0x14055aff5: entries rsi=[[rbx+0xe0]+idx*8],
+     gate dword[rsi+0x48]>0; per sub-entry: byte->float/255.0 ([0x140bb4c74]=255.0
+     pefile) @0x14055afb6-c6, pos via nested ring rsi+0x00 ({arr,mod+8,base+0xc})
+     + doubles rsi+0xb8/c0/c8, call 0x1403049a0(rcx=[[r8+r9*8+8]] if !=0 &&
+     [rcx]!=0, rdx=&pos[rsp+0x50], r8=&[rsp+0x40], xmm3=4.0 [0x140bb4908],
+     stack float=byte/255) @0x14055afdd. Same call shape in ringC walk
+     @0x14055b13a (rcx=[entry+0x90] deref, byte[entry+0x88] gate @0x14055b02b,
+     float=edx/255.0).
+   - 55a880 ringC walk #1 @0x14055abd0-0x14055ad60: idx div [rbx+0x100] +
+     imul 0xc8 @0x14055abea; matrix copy (32B) from [r11+0x98]+0x18 into
+     entry+0x08 @0x14055ac08-45; doubles smoothed:
+     [r11+0x68/70/78] -=/+= combinations of [r11+4]*10.0*0.2 *
+     [r10+0x20/28/30] and [r10+0/8/10]*xmm9 @0x14055ac47-f4; then [r10] *=
+     [r11+4] scale @0x14055acfa-d53.
+   - 55a880 ringD drain @0x14055ad6d-dc: gated byte DAT_140cef64f!=0; entries
+     16B stride in [rbx+0x130] ring (arr+0x130,mod+0x138,base+0x13c,count+0x140;
+     idx*2 bytes); per entry calls 0x14055e770(rcx=[rdx+rcx*8],
+     rdx=[rdx+rax*8+0x8], r8d=[...+0xc], r9d, stack r13) @0x14055adc9; then
+     frees arr via 0x1409b6ac0 @0x14055adec (ring emptied every call).
+     0x14055e770 itself: gated same DAT byte; walks ring at [rsp+0x70]+0x1c0
+     ({arr+0x1c0,mod+0x1c8,base+0x1cc,count+0x1d0}), for entries with
+     byte[entry+0xa0]==0 calls 0x14022e170(rcx=[entry+0x108]+0x18,
+     r8=[r15+0x50], r9d=r14d, stack {word 0, ebx}) @0x14055e7fb.
+   - 55b146 audio section re-verified: 0x14055f330(rcx=rbx) @0x14055b149,
+     listener doubles [[rbx+0x28]+0xa8] -> stack, 0x1402c3d40 @0x14055b18f,
+     dist-gain 0x14055ca60(rcx=rbx,rdx=&pos) @0x14055b1c2, squared clamp01
+     -> [rbx+0x20] @0x14055b1c7-de. Floats: [0x140bb4c74]=255.0,
+     [0x140bb4908]=4.0, [0x140bb4558]=0.4 (f64), [0x140bb4490]=0.1 (f64). */
+/* session35 additions:
+   - 0x1403049a0 is a lazy-init particle-spawn REGISTRAR, not a position
+     updater (CORRECTS session34 provisional typing): if [rcx+8]==0 it
+     allocs 0x60 (zeroed + dword+0x34=1.0f + dword+0x58=0x50) into [rcx+8],
+     ring-pushes rcx into the new object's ring @+0x00 (grow 0x1408e2260)
+     and pushes [rcx+8] (r14) into ring [[rcx+0x10]]; then falls through
+     (rcx=[rdi+8], stack float*=0.1f [0x140bb3f50]) tail-jmp 0x140302050.
+     Sibling 0x140304af0 same shape with 0x98 alloc (extra zeroed +0x58..0x88,
+     float stack arg movzx-normalized, tail at 0x140304cxx unread).
+   - 0x140302050 = particle-emitter spawn loop (entry after int3 pad to
+     0x14030204f; direct callers: NONE -- reached only by tail-jmp from
+     3049a0/304af0-family): rcx obj fields +0x38/40/48 = pos doubles,
+     +0x50 = stack float, +0x54 = xmm3, count = clamp01-ish
+     (int)(stackfloat*0.5 [0x140bb413c] + [rcx+0x30]) capped 0x1000-[rcx+0x28];
+     per particle: ring push 0x38-byte entry into rcx+0x18 vec (grow
+     0x1408e2470), then 10x CRT rand 0x1409b379c (~9 in loop body + tail
+     cdq/idiv [rcx+0x58]=0x50) computing random pos doubles
+     (rand/32767.0 [0x140bb4d94] * spread - spread/2 sign mask [0x140bb6380]
+     + center [r14]), random vel floats (rand/32767*0.1 [0x140bb3f50]
+     -0.05 [0x140bb3ec0] + [r15+0/4/8]), life floats (rand/32767 + 0).
+     Cost scales with spawn count (up to 0x1000 particles/call).
+   - Factory owner (0x1408ca6e0 rcx): ring at owner+0x08 {arr+0x08,mod+0x10,
+     base+0x14,count+0x18} inline-pushed (grow 0x1408e2260 @0x1408ca7a5,
+     idx=((count-1)+base)%mod @0x1408ca7b8-c2) + subobject [owner+0x28]
+     slot0 vcall @0x1408ca776-783. Callers: fn 0x1403ed870 (r15=r8 arg,
+     r14=rdx, rsi=rcx; gates [rsi+0x58]+0xe78==3/0xb) and fn 0x1403fafc0
+     (r14=r8, rdi=rdx, rsi=rcx; gates [rsi+0x58]+0xecc 0x15/0x16/0x1d).
+     Owner class unresolved (do not name). Sibling factory 0x1408ca7f0
+     (0x90 alloc, ctor 0x1402e19f0) has identical owner-ring push. */
+
+/* session36 additions:
+   - Registrar/spawner stack-arg PINNED (0x1403049a0 -> 0x140302050): registrar
+     writes 0.1f [0x140bb3f50] to [rsp+0x88] (its frame) = spawner arg6; spawner
+     count reads arg5 [rsp+0xf0] = caller byte/255 slot, untouched. Count =
+     trunc(arg5*0.5[0x140bb413c] + [rcx+0x30] frac) capped 0x1000-[rcx+0x28],
+     frac remainder stored back; count==0 exits before any rand. From 55a880
+     callers (byte<=255 => arg5<=1.0): <=1 particle/call/site/frame under the
+     frac<1 invariant (init 0 @alloc). The 0x1000 cap / 10-rand loop is NOT
+     reachable at volume from 55a880 -- fix #61 downgraded for this family.
+     Sibling 304af0->302620: byte arg5 normalized (movzx/store byte), arg6 =
+     clamp01 float -> [rcx+0x94]; count=trunc(arg6*0.2[0x140bb3ff0]+frac)
+     capped 0x400-[rdi+0x28]; color path RGB bytes/255*0.2, scale 50/400 by
+     [rcx+0x91]==arg5-byte. Callers: 304af0 x3 (@0x14030d592 byte0,
+     @0x14030d602, @0x1404f1a85 byte1).
+   - RingB byte source (55a880 @0x14055afb6): eax=BYTE[rax+r10*2] where rax=
+     [rsi+0x18] 16B-entry array (div [rsi+8] @0x14055af02, shl 4 @0x14055af07),
+     r10d = dword[[rsi+0x38] + r9*8] (r9 = idx*2 from div [rsi+0x40] @0x14055af02-0f
+     chain)... precise: r9d=remainder of ([rsi+0x44]+edi)/[rsi+0x40] doubled
+     @0x14055aee2-ef; r10d=[ [rsi+0x38] + r9*8 ] @0x14055aef6; byte =
+     BYTE[ [rsi+0x18] + r10*2 ] @0x14055afb6. So ringB sub-entry intensity is a
+     byte from a per-rsi byte array indexed by a dword from a per-rsi dword
+     array -- bounded [0,255] by construction.
+   - Builder RTTI (supersedes "owner unresolved"): 0x1403ed870 =
+     c_scene_vehicle_component_indicator::virtual_536 (vtable 0x140b50450
+     slot67/+0x218, COL 0x140bc2d60, TD 0x140ce48c8); 0x1403fafc0 =
+     c_scene_vehicle_component_water::virtual_536 (vtable 0x140b148b0
+     slot67, COL 0x140be70b0, TD 0x140ce2048). Both zero direct callers;
+     [vtbl+0x218] census = 4 sites (@0x1405b2131 inventory/UI dispatch,
+     @0x1407fa1e0 + x2 @0x14080255e/63a state-enter dispatch) -- none proven
+     to reach the builders (receivers are [r14+0x1550]/[rbx+0x8] state
+     objects, not indicator/water components). [this+0x58] mode sub-object
+     class still open. Slot37 (audio_play_once) walk: 0 computed-offset
+     [reg+reg*8+0x128] call forms whole-text; 57 jmp [rax+0x128] tail sites
+     exist (mostly save/load serializer tails) -- none isolated as the
+     element update walk. */
+
+/* session37 additions:
+   - OWNER-RING SLOT37 WALK FOUND (closes session33-36 hunt, partially):
+     0x1408cacf0 ui_element_owner_ring_slot37_broadcast iterates owner ring
+     {arr+0x08,mod+0x10,base+0x14,count+0x18} (div @0x1408cad2e) and calls
+     [vtbl+0x128] per element @0x1408cad42 with forwarded rdx/r8/r9 saved at
+     entry (r15/r14/rbp). Same ring the factories push into (0x1408ca6e0
+     @0x1408ca7a5-c9) -- so slot37 restarts via this broadcast, not a computed
+     offset. Whole-text censuses this session: call/jmp [reg+0x128] = 849
+     (792 call + 57 jmp), 0 in TRUE UI ranges 0x1402d-0x14031/0x1403e-0x14041,
+     22 call sites in factory TU 0x1408b-0x1408e; call/jmp [reg+reg*8] indexed
+     forms = 1 total whole-text, 0 in UI/factory ranges; mov reg,[reg+0x128]
+     loads = 431 (3 in TRUE UI ranges, all stack slots, none followed by a
+     call) -- the broadcast shape above is the only ring-walk form found.
+     Two other sampled factory-TU slot128 sites (@0x1408b1900, @0x1408c05f0)
+     are attach-time init vcalls (r8b=1, rdx=0, rcx=rbx just pushed into a
+     +0x30 ring and stored [rdi+0x98]) -- NOT the broadcast; do not confuse.
+   - BUILDER CONTROL FLOW CORRECTED: in both slot67 builders the factory
+     call 0x1408ca6e0 executes BEFORE the mode compare (@0x1403ee85f then
+     cmp [rax+0xe78],0xb @0x1403ee87f; @0x1403fbe24 then cmp [.+0xecc],0x1d
+     @0x1403fbe40). Prior "gated by" framing was backwards. deref of
+     [this+0x58] has NO null check in either builder -- installer of the
+     +0x58 pointee still unresolved (see below).
+   - [this+0x58] MODE SUB-OBJECT: indicator ctor 0x1403e79c0 and water ctor
+     0x1403f0a30 both call extended_base ctor chain 0x14033d820 ->
+     0x14033d8a0 (c_scene_vehicle_component_dynamic_base, vtable 0x140b70138)
+     which ZEROES [this+0x58] @0x14033d8f3. Neither derived ctor stores to
+     [reg+0x58] (only [rsp+0x58] stack locals; whole-TU census of
+     mov [reg+0x58],reg in 0x1403e-0x140400000 = 48, all stack/zero/other-obj
+     shaped in windows checked). So mode fields +0xe78 (indicator) /
+     +0xecc (water) live on a pointee installed post-ctor (deserialize/load
+     path, candidate store @0x1403403f0 mov [rcx+0x58],rdx unchecked) --
+     class still unresolved; ctors have 2 direct callers (indicator:
+     @0x140460ade/0x1404bbe13).
+   - Embedded slot-object vtables in indicator ctor (COL-walked): +0x158/
+     +0x178 = 0x140b51918 c_vehicle_logic_slot_input_f32@@, +0x198 =
+     0x140b7f8e8 c_vehicle_logic_slot_input_bool@@, +0x1b8 = 0x140b894d8
+     c_vehicle_electric_slot@@; water adds +0x140b72620
+     c_vehicle_fluid_slot@@. Base chain: 0x14033d820 = c_scene_vehicle_
+     component_extended_base (vtbl 0x140b17ca8), 0x14033d8a0 = dynamic_base.
+   - BASE SLOT37 0x14032e3d0 (mm_ui_element::virtual_296) body pinned:
+     handler-table builder (dozens of lea fn-pair stores to stack table
+     @0x14032e409-6xx), calls 0x14017ca10/0x1409a1120/0x1401e6330 string
+     builds + 0x1409b6ac0 frees, ret @0x14032ee41; next fn at 0x14032ee60.
+     It is a generic UI handler installer, NOT an update tick -- reinforces
+     that audio_play_once slot37 override runs only via the 0x1408cacf0
+     broadcast (cadence = broadcast callers, still to census).
+   - SPAWNER 302620 LOOP TAIL: 10 rand/particle exact (census @0x140302890..
+     0x140302aa4); entry stride 0x68; floats pefile: [0x140bb3ef0]=0.06f,
+     [0x140bb3e80]=0.03f, [0x140bb4b50]=20.0f. Fix #61/#62 unchanged. */
+
+/* session44 additions:
+   - OWNER-RING SLOT37 BROADCAST CLOSED (supersedes session37 "cadence unmeasured"):
+     whole-text direct call/jmp census for 0x1408cacf0 = exactly 2 E8 calls,
+     0 jmp (session44.py->session44_out.txt):
+       (i) @0x1407be830 in vehicle_editor_properties_update (0x1407be7b0, ret
+           @0x1407be9d8): rcx=&[rdi+0xa8] owner, rdx=arg2(rbx), r8=[rdi+0x98]+0x50,
+           r9=[rdi+0x74a0]+0x17c8. rdi=rcx this; head calls 0x1407c2b10, gated
+           0x140390ca0 when [this+0x108]==0x13, then 0x1401e4100([this+0x98]).
+           Sole direct caller: veh-editor slot6 @0x1407d67fa (rcx=[rsi+0x2760],
+           gated dword[this+0xe7c]==9 -- editor mode 9 only).
+       (ii) @0x1407d702b in veh-editor virtual_48 (0x1407d6740, ret @0x1407da860):
+           rcx=&[rsi+0x8f0] owner, rdx=r13 arg2, r8=&[rsi+0x448], r9=[rsi+0x70]
+           +0x17c8. Virtual-only (sole abs-ptr @0x140b52528 = vehicle_editor
+           vtable 0x140b524f8 slot6/+0x30, COL 0x140bc6cb8).
+     Both sit in the vehicle-editor update path and fire unconditionally once
+     per virtual_48 call (plus once per mode-9 sub-update) -- cadence is
+     "whenever the vehicle editor is the active state", not global per-frame.
+     Fix #64 throttle candidate therefore only matters inside the editor UI;
+     in-game/menu cost is zero (no other callers).
+   - SLOT37 LATCH SEMANTICS (0x1402ded20, full dump session45): the early-out
+     is NOT "already playing": head cmp BYTE[this+0xa0],0 jne latch @0x1402ded47
+     ; cmp BYTE[[this+0x98]+0x1e],0 je latch @0x1402ded5b; latch @0x1402dee79-84:
+     BYTE[this+0xa0] = BYTE[[this+0x98]+0x1e] (mirror write every call).
+     So +0xa0 is a level-mirror of the trigger byte at [[this+0x98]+0x1e]:
+     while trigger==1, every broadcast after the first takes jne -> latch
+     (cheap: 2 loads + mirror, NO OpenAL). OpenAL work (alGetSourcei poll,
+     conditional alSourceStop, 0x140289bb0 play, holder release) runs only
+     on the rising edge (trigger 0->1 with +0xa0==0), plus replays when the
+     previous source is not AL_PLAYING. Fix #64's proposed latch-dirty-check
+     is ALREADY the implementation -- withdraw the poll-skip part; remaining
+     cost is the broadcast div/mod per element per virtual_48 call.
+   - [this+0x58] MODE SUB-OBJECT INSTALLER: census (session44/45/46):
+     setter-shaped store @0x1403403f0 (mov [rcx+0x58],rdx + [rcx+0x268]=
+     [rdx+0x85c]) is virtual_8 of c_scene_vehicle_component_force_emitter
+     (sole abs-ptr @0x140b7c950, vtable 0x140b7c948 slot1, COL 0x140bc5930),
+     ZERO direct call/jmp callers -- generic scene-component setter, NOT
+     proven on indicator/water vtables (their slot1s are their own fns).
+     Indicator ctor 0x1403e79c0 + water ctor 0x1403f0a30 are called ONLY from
+     the two type-switch factory fns @0x140460ade (switch A, jmp common tail
+     @0x140461084) and @0x1404bbe13 (switch B, ret-per-case): common tail
+     @0x140461084-122 writes [obj+0x18]=root128, [obj+0x28]=dword qword,
+     [obj+0x80]=r15d, vcalls slots +0x8/+0x18/+0x10/+0x38/+0x3c0/+0x3f8 --
+     NO [reg+0x58] store anywhere in switch+tail dumps. Whole-range
+     non-stack mov [reg+0x58],reg in 0x1403e-0x14040 = 3 sites (fresh-obj
+     zero @0x1403e0559 rcx=0, stack [rbp+0x58] float @0x1403e9e15, stack
+     [rbp+0x58] rax @0x1403ee201) -- none installs the mode pointee.
+     Mode-field stores whole-text: [reg+0xe78] mov/movss = 2 sites
+     (@0x140215f10 r14+0xe78=esi in a string-init block, @0x14074130e
+     movss [rbp+0xe78] stack frame) -- neither is the indicator [+0x58]
+     pointee by any base evidence; [reg+0xecc] = 1 site (@0x14073f5d3
+     [rbp+0xecc] stack vec init). So +0xe78/+0xecc are written only via
+     computed bases / deserialization struct copys (or never in this build:
+     if the +0x58 pointee is never installed, virtual_536's first
+     cmp [rax+0xe78] @0x1403ed8b2 null-derefs -- fix #65 exposure stands,
+     now with factory-switch evidence that construction alone never
+     installs it). Reads: [reg+0xe78] x15 in 0x1403e range (all cmp/mov
+     reads incl. builder ==3/==5-via-ecx/==6/==0xa/==0xb chain),
+     [reg+0xecc] x34 in 0x1403f range. */
+
+/* session49 additions:
+   - [+0x58] INSTALLER RESOLVED (supersedes sessions 40-46 "unresolved" framing):
+     indicator vt 0x140b50450 and water vt 0x140b148b0 SHARE slot1 (+0x8) =
+     0x140327dd0 (5 bytes: mov [rcx+0x58],rdx; ret), the plain setter on
+     dynamic_base/extended_base too. Switch-A factory 0x1404605a0 (entry
+     after int3 pad @0x140460591-9f; type=dword[rcx+0x2ac], cmp 0x42, jt
+     idx*4+0x461124) common tail @0x140461084 dispatches [rax+0x8] with
+     rdx=rsi=factory arg1 @0x140460aaa-b0 -- so switch-A-built components get
+     [+0x58]=arg1 (callers: @0x1404c001c rcx=rax from 0x140471180(r15,...),
+     @0x1407f8dc2 rcx=[r13+0x18] -- arg1 identity varies, do not name class).
+     Switch-B factory 0x1404bb890 (type=edx) NEVER dispatches slot1 (census
+     0x1404bb890..0x1404bc420 call [reg+0x8]=0, no direct 0x140327dd0 calls;
+     indicator case ctor @0x1404bbe13 then bare ret) -- switch-B-built
+     components keep [+0x58]=0 (base ctor zero @0x14033d8f3). Force-emitter
+     slot1 0x1403403f0 (+0x268 cache) is a different class's override.
+   - UNCHECKED [+0x58] DEREFS (same null exposure, broader than virtual_536):
+     indicator slot3 virtual_24 0x1403e7d80 (rbx=[rcx+0x58] @0x1403e7d8f, no
+     test, 4x 0x140324a70(rcx=rbx)); indicator slot5 0x1403e9270
+     (edx=[rcx+0x58] @0x1403e9271 then [rdx+0x2b8]/[rdx+0xe78], recon entry
+     mid-insn @0x1403e926b-71 in dump -- head offset approximate, body logic
+     sound); water slot5 0x1403fafa0 (rax=[rcx+0x58], [rax+0xecc] bt mask);
+     shared slot65 0x140328040 ([rax] then [rcx+0x3b0]), slot66 0x14033a2d0
+     (rcx=[rcx+0x58] -> 0x140323270), slot71 0x140328050 ([rax+0x88...] ring
+     probe, zero test on mode dword not on ptr). Loaded-before-test is the
+     pattern everywhere; a switch-B component hitting any of these faults.
+   - EDITOR neighbours (step b): 0x1407be9e0 full body = 6x slot128
+     ([vtbl+0x128]) fan-out to [[this+0xa0]+0x60] sub-objects +0xf0/f8/b8/
+     100/110/108 with rdx=[this+0x98]+0x50; 0x1407c2b10 head = byte-flag
+     OR-reductions from [rdx+0xd88..0xd8f] into [rcx+0x3b1/3b2...];
+     0x1407c28d0 head = float lerp on [rcx+0x7380/7384/7388/738c] with
+     consts [0x140bb413c]=0.5f/[0x140bb403c]; 0x1407c1b10 = large prologue
+     (11 pushes, sub 0xe0) body not dumped. No audio/OpenAL in any head
+     window -- editor-UI plumbing only, low priority stands. */
+
+/* session50 additions (CORRECTS session49 [+0x58] switch-B claim):
+   - Switch-B components DO get [+0x58] installed. Session49's census
+     searched only INSIDE factory 0x1404bb890 (call [reg+0x8]=0 there).
+     Both factory callers dispatch slot1 on the return value immediately,
+     in REGISTER-indirect form invisible to displacement censuses:
+       wrapper B1 0x1404bab50 (entry after pad @0x1404bab44-4f):
+         r10=[[r14]+0x8] @0x1404bae3d; call r10 @0x1404bae47 (rcx=r14 new
+         obj, rdx=rdi def); then +0x260 vcall @0x1404bae62, slot3 @0x1404bae6b,
+         0x140327de0 @0x1404bae71, attach 0x1404bc540 @0x1404bae7f.
+       wrapper B2 0x1404bb330 (entry after pad @0x1404bb32e-2f):
+         r9=[[rsi]+0x8] @0x1404bb5f7; call r9 @0x1404bb601 (rcx=rsi, rdx=rdi);
+         same +0x260/slot3/helper/attach tail @0x1404bb61c-639.
+     Each wrapper fn contains exactly ONE load+call-reg slot1 site
+     (session51 census). Ctor direct callers stay exactly 2/ctor
+     (indicator 0x1403e79c0: @0x140460ade A, @0x1404bbe13 B; water
+     0x1403f0a30: @0x140460b71 A, @0x1404bbeb1 B) -- both paths install.
+     Switch-A remains: tail [rax+0x8] @0x1404610b0 with rdx=rsi=arg1
+     (rcx saved @0x1404605b9; type=[rcx+0x2ac] @0x1404605be). Pointee
+     identity differs by path (A: arg1 object w/ mode fields; B: rdi def
+     entry from hash find) -- flag, do not merge classes.
+   - CONSEQUENCE: fix #65/#67/#68 null-deref exposure is WITHDRAWN for
+     indicator/water on both factory paths. Unchecked [+0x58] derefs
+     (session49 census) remain a code smell but are unreachable-with-null
+     via construction; only a future path that skips both wrappers
+     would re-expose them. Do not add null guards blind. */
+
+/* session53 additions (cheap objdump censuses, base 0x140000000):
+   - dist_scale2_131 PROVEN (supersedes "candidate only" framing above):
+     writer @0x1405ec1ce `mov BYTE [r13+0x1451],al` in fn 0x1405ebd20
+     (r13=rcx this @0x1405ebd9f); chain rax=[r13+0xbb9f8] guarded
+     dword[rax]==4, rcx=[rax+0x90], rcx=[rcx], al=BYTE[rcx+0x274]
+     (fallback al=0 via xor eax,eax @0x1405ec1c5 when chain empty);
+     gameobj positional embed +0x1320 proven in same fn:
+     lea [r13+0x1320] @0x1405ebe72/stack @0x1405ec013, so +0x1451 =
+     positional+0x131 (embed_relative 0x131). Companion +0x1450 write
+     (positional+0x130, source gameobj+0x4930) is in mega 0x1407425a0
+     @0x1407467b2-b9 immediately before positional update 0x14028b5c0
+     @0x1407467c9 -- separate fn, do not merge the two writers.
+     Sole direct caller of 0x1405ebd20 = mega 0x1407425a0 @0x1407462cb
+     (rcx=[r15] gameobj). NOTE 0x1405ebd20 itself never calls
+     0x14028b5c0/0x14028bdd0 (80 direct-call census, session57).
+   - Case-28 gain trio (gameobj-relative): float scales +0xbacc0/
+     +0xbacc4/+0xbb3c0 and holder ptrs +0xbacb0/+0xbacb8 each have
+     EXACTLY ONE whole-text displacement reference -- the case-28
+     handler reads @0x140793547/5a5/602/54f/5ad. NO store, NO lea/add
+     imm form exists (session54/56 censuses). +0xbb3b8 holder differs:
+     5 refs in fn 0x1405e80d0 @0x1405e8564-b4 (reads) + 1 zero-store
+     @0x1405e85e0 `mov [rsi+0xbb3b8],r15` (r15=0 per session55 head
+     movzx path -- this-session dump shows r15d zeroed via xor r13d
+     @0x1405e81ac; do not claim the register value beyond that dump).
+     Same computed-base caveat as sim+0x3010/gameobj+0x4930 applies to
+     the other five fields; +0xbb3b8's setter beyond the zero-store
+     is likewise unfound. Holder chain shape in case 28: field ->
+     holder{chan*,ref} -> chan{holder*@+0x10 -> pool gain float},
+     AL_GAIN=0x100a written unconditionally (IAT 0x140a977f8).
+   - Stream channel +0x3c (init 5 @0x1401ab67f, write via holder
+     chain rcx=[[rsi]] after 0x1408d8c30 holder alloc @0x1401ab66a-b2):
+     read as BYTE at tile-load time @0x1401ab2a6 `movzx r8d,BYTE
+     [rdi+0x3c]` (rdi=chan) and passed as arg3 flag to
+     0x1401a9940 -> 0x1401a9550 decode-mode decoders 0x140183600
+     (ext @0x140b87228 match) / 0x140193960. Value 5 is the
+     stream-tile decode mode; voice path passes 0. NOT AL_LOOPING
+     (looping set in 0x1401a9aa0 alSourcei 0x1007). No other
+     chan+0x3c reader/writer found in 0x1401a-0x1401b census beyond
+     the init write and this read (46 hits total, rest stack/other
+     structs -- see session53_out.txt).
+   - Attach helper 0x1404bc540 (both switchB wrappers call it last):
+     pure loader plumbing -- def-ring (stride 0x3c @[r8+0xa8]) matrix
+     transform probe into owner hash [r15+0x3a8] via 0x1408e15a0,
+     register-or-destroy; fallback 0x1404ac270. No audio calls. */
+
+/* session58 (2026-12-09): case-28 gain trio WRITERS RESOLVED + mood fix
+   insertion points re-verified raw. Supersedes the session53 (15:38)
+   "trio never written by displacement / fix #71" framing for TWO of
+   three floats; the third is now also resolved (see below). All
+   offsets are game-object relative unless stated (game = [r15] in
+   mega 0x140790850, r13 in 0x1405ebd20 @0x1405ebd9f).
+
+   - Dual-holder updater 0x14055a880 writes the FIRST TWO scales:
+     game caller passes rcx = game+0xbaca0 (lea rcx,[r13+0xbaca0]
+     @0x1405ec43c, call @0x1405ec486); callee rbx=rcx @0x14055a8d9.
+     Channel A: gain clamp01(dist^2) -> [rbx+0x20] @0x14055b1de
+     (= game+0xbacc0); holder [rbx+0x10] (= game+0xbacb0) plays
+     sound 0x53 (0x140289870 @0x14055b235) / stops @0x14055b2af.
+     Channel B: factor (([rbp+0x90]-5.0)/45.0) -> [rbx+0x24]
+     @0x14055b3e2 (= game+0xbacc4); holder [rbx+0x18]
+     (= game+0xbacb8) plays sound 0x55 LOOP @0x14055b431 / stops
+     @0x14055b4aa; zero-store [rbx+0x24]=0 @0x14055b48a.
+     Positional mgr ptr = [rbx+0x8] (= game+0xbaca8); listener
+     doubles from [[rbx+0x28]+0xa8] (positional mgr via holder);
+     scale/mute from r15=[rbp+0x90] (env-mgr holder object passed
+     as stack arg: [r15+8]=scale float, byte[r15+0x180]=mute gate
+     @0x14055b1ff/308/3fa/504). Menu caller uses a DIFFERENT
+     receiver (rcx=[rsi+0xb9f40] @0x1405f6ae5) -- its writes do
+     NOT touch the game trio; do not merge receivers.
+   - Single-holder ring updater 0x140563f40 writes the THIRD scale:
+     sole caller @0x1405ec5a8 (rcx=rbx=game+0xbb3a0, lea
+     @0x1405ec4fc). Ring header at game+0xbb3a0 {arr+0xbb3a0,
+     mod+0xbb3a8, base+0xbb3ac, count+0xbb3b0 (cmp @0x1405ec5b2),
+     holder+0xbb3b8 (=ring+0x18), gain_float+0xbb3c0 (=ring+0x20)}.
+     Walks 0x110-stride entries (div [rbx+8] @0x140563fa4..002
+     pre-pass 0x1405618d0; dist-max 0x140562a40 @0x140564048),
+     writes clamp01(max^2) -> [rbx+0x20] @0x140564070
+     (= game+0xbb3c0, the case-28 third multiplier read @0x140793602);
+     holder [rbx+0x18] plays sound 0x86 via 0x140289870
+     @0x1405640d1 (mute/scale via rdi=[rsp+0x108]: byte+0x180 /
+     float+8 @0x140564099-bb) / stop 0x140564146 + release
+     0x1401a9b40 @0x140564156; gain write @0x14056419e.
+     DISPLACEMENT CAVEAT (why session53 missed it): whole-text
+     [reg+0xbb3c0] has exactly ONE ref (the case-28 read); the
+     writer uses [rbx+0x20] with rbx=lea[game+0xbb3a0] -- same
+     computed-base class as the register-indirect slot1 dispatch
+     (session50). [reg+0xbacc0/+0xbacc4] likewise each have only
+     the case-28 read whole-text; writers use [rbx+0x20/+0x24]
+     with rbx=lea[game+0xbaca0]. Future "never written" claims
+     must census lea-derived receiver writes, not only game-base
+     displacements.
+   - Fix #71 WITHDRAWN: all three scales have live per-frame
+     writers (55a880 x2 via baca0, 563f40 x1 via bb3a0; both
+     reached every 0x1405ebd20 frame, sole caller mega
+     0x1407425a0 @0x1407462cb). Case-28 therefore multiplies
+     env master by LIVE distance gains (not ctor zeros). Holder
+     identities now: +0xbacb0=sound 0x53 holder, +0xbacb8=sound
+     0x55 loop holder, +0xbb3b8=sound 0x86 holder. +0xbb3b8
+     teardown reads/zero-store in 0x1405e80d0 unchanged.
+   - Mood=0 guard insertion (fix #30, re-verified raw session58):
+     in 0x1402895e0, fade setup ends @0x14028964c (byte[chan+0x54]=1),
+     then [rbp+0x5c]=0 @0x140289650; resume block @0x140289657-6db
+     (byte [rsp+0xf0] gate) then theme copy @0x1402896fa-720.
+     Guard: cmp r15d,4; jae after @0x140289650 (before resume
+     block), release via 0x1408d8cf0(rcx=lea[rbp+0x50]
+     @0x140289768-shape), jump to epilogue @0x14028977f. Keeps
+     [mgr+0x4c]=5 set @0x14028961a (correct sentinel); skips
+     resume-sum div [rax+0x28] @0x140289695 (also #DE-safe when
+     old chan dead) and the memcpy-from-1 @0x140289720.
+   - Empty-playlist bail (fix #43, re-verified raw session58):
+     playlist load call 0x14093c5c0 @0x1401ab70f, return ignored
+     (next @0x1401ab715 frees temp, no eax test). Bail check
+     insertion: test eax,eax @0x1401ab714 (nop slot) -- on false
+     jump to tail @0x1401aba26-area epilogue ONLY after also
+     guarding the unconditional div [rcx+0x28] @0x1401ab833
+     (test [chan+0x28],0; je bail) since load-success with zero
+     tiles leaves modulo 0 too. ab5e0 always returns al=0
+     (xor al,al @0x1401aba26); caller 0x1401ac4f0 *out=0
+     @0x1401ac584, ignores return @0x1401ac622, LINK via
+     0x1408d8b90 handles null (session16) -- bail is null-safe.
+     Also free the 0x58 chan + holder on bail (alloc @0x1401ab61e)
+     to avoid leak (holder assigned early @0x1401ab66a). */
+
+/* session59 (2026-12-09): [veh+0x274] / +0x131 source chain RESOLVED to
+   c_scene current-character holder. Supersedes session58 "still open"
+   step (a); no change to fix #70 (+0x131 half closed in session53).
+   All offsets game/scene-relative unless stated (game r13 in
+   0x1405ebd20 @0x1405ebd9f; scene embed game+0x120c0 per ctor
+   0x140899721, so game+0xbb9f8 = scene+0xa9d38 by embed arithmetic
+   ONLY if the r13 object == game-root+0x120c0 scene -- r13 is the
+   game object passed to per-frame mega (rcx=[r15] @0x14074625b);
+   scene-relative value recorded as arithmetic, not asserted as a
+   live alias).
+
+   - bb9f8 chain (ebd20 @0x1405ec0de-e1/c7, re-verified raw):
+     rax=[game+0xbb9f8]; require rax!=0 && dword[rax]==4;
+     rax=[rax+0x90]; rax=[rax]; byte = [rax+0x274];
+     fallback eax=0 when any link null/non-4.
+     Parallel reads in same block: int grid [rcx+0x108]/[rcx+0x10c]
+     (rcx=[[bb9f8]+0x90] deref) scaled by 1000.0 ([0x140bb4938] f64,
+     pefile-verified) + virtual [vt+0x130](rcx, &out3) doubles
+     [rax+0/+8/+0x10] -> game+0xbba90/98/a0; dword [deref+0x28c]
+     -> game+0xbbaa8 (fallback: absolute dword [0x28c] @0x1405ec199 --
+     unguarded ds read, flagged not fixed).
+   - bb9f8 class: c_scene (vtable 0x140b6a1f8, COL 0x140be5ae0,
+     TD .?AUc_scene@@ @0x140cd7bc0, pefile). Scene ctor 0x1405e6940
+     stores bb9f8=0 (r14=0 sentinel @0x1405e6978/@0x1405e759c);
+     scene-init 0x1405e7b20 stores bb9f8=0 @0x1405e7b6c (rdi=0).
+     Live stores (2, both WORD[state+0x338]-gated):
+     @0x1405f284b [rbx+0xbb9f8]=rdi (fn entry 0x1405f2640,
+     rbx=rcx @0x1405f2668) and @0x1405f2cd2 [r14+0xbb9f8]=rbx
+     (same fn family, r14 base @0x1405f2cd2 ctx; receivers NOT
+     merged -- different registers, do not assume same object).
+     Byte[rdi/rbx+0x4d8]=1 accompanies both stores.
+   - Accessors at c_scene tail (after pad @0x1405f2e1b):
+     0x1405f2e20 get_current_character_deref90 (bb9f8->+0x90->deref
+     with dword==4 gate, else 0) and 0x1405f2e50 raw [rcx+0xbb9f8].
+     Both have ZERO abs-ptrs in image (pefile scan); reach is
+     virtual/computed. 0x1405f2e60 (add rcx,0xbd8; jmp 0x14058f920)
+     is c_scene vtable slot0 (sole abs ptr @0x140b6a1f8).
+   - +0x130 dispatch: rcx = deref obj (bb9f8->+0x90->deref);
+     rax=[rcx]; call [rax+0x130](rcx, &out3) @0x1405ec124.
+     Deref object's class/vtable NOT identified (runtime obj;
+     grid-int shape +0x108/+0x10c matches the +0x130 caller shape
+     at 0x1407652f1 but class remains open -- do not name).
+   - byte+0x274 (on deref obj): readers = ebd20 only (movzx
+     @0x1405ec1c7); writers (whole-text BYTE [reg+0x274], 4):
+     init-zero @0x1404d32f9 (rsi+0x274=r15b, ctor block
+     +0x260=1/+0x288=edi), clear @0x14053de48 (rbx+0x274=r13b,
+     beside [rbx+0x28c]=r13d/@0x14053de5f), set-1 @0x140769d60
+     (rbx+0x274=1 in 0x140769c90 when [rdi+0xf70] live-chain &&
+     [rdi+0x1610]!=0; fn gates [rbx+0x288]==0 @0x140769cdb &&
+     byte[rbx+0x2448]!=0 @0x140769ce8), clear-0 @0x14076a00d...
+     @0x140769ffd (r8+0x274=0 when [r8+0x288]==0 &&
+     byte[r8+0x2448]!=0). Semantics = character skin/avatar
+     active flag (writer fn 0x140769c90); exact gameplay meaning
+     (which skin state) NOT claimed beyond live set/clear.
+   - Grid const: [0x140bb4938]=1000.0 (f64) scales both grid
+     ints in ebd20 AND in 0x1402a732d/354 (same pair shape);
+     0x1407652d0/e2 uses xmm11 load (value at that site not
+     re-verified this session -- do not assume 1000.0 there). */
+
+/* session60 (2026-12-09): deref-object class + fix #74 sharpened +
+   emitter distance helpers. VA base 0x140000000.
+
+   - Deref object at [[c_scene+0xbb9f8]+0x90] = c_scene_object_character
+     (pefile COL 0x140be4ef8, TD .?AUc_scene_object_character@@;
+     vtable 0x140b77470, 60+ slots). Chain re-verified raw ebd20:
+     rax=[game+0xbb9f8] @0x1405ec0c1, dword==4 gate, rcx=[rax+0x90]
+     @0x1405ec0e7, rcx=[rcx] @0x1405ec0f7 (deref), grid ints
+     [rcx+0x108]/[rcx+0x10c] @0x1405ec103/114, call [vt+0x130]
+     @0x1405ec124 (rax=[rcx] @0x1405ec11a, rdx=&[rbp+0xf0]).
+     Slot38 (+0x130) = 0x1402a7130: copies doubles [obj+0x68/70/78]
+     (movups [rcx+0x68] + movsd [rcx+0x78]) to out [rbp+0xf0]; caller
+     then adds grid*1000.0 (f64 [0x140bb4938]=1000.0) to each ->
+     game+0xbba90/98/a0 listener doubles @0x1405ec14a-5c. So +0x108/
+     +0x10c are grid/cell indices (1000-unit cells), NOT serializer
+     fields. 0x1407652c3/d5 site is the SAME shape (r14=deref,
+     xmm11=f64 1000.0 @0x14076513e) -- NOT a serializer: rdi there is
+     a ring object with [rdi+0x718] entries; call 0x140493960
+     @0x14076534e consumes the position. 0x1402a7321 site reads
+     [rdi+0x108/10c] inside a cfg writer (byte[rbx+0x498]==1 gate
+     @0x1402a7306) -- serializer-shaped but receiver is rdi (caller
+     object), NOT proven same class; do not merge.
+     Ctor 0x1404d31b0 (entry after pad @0x1404d31a1-ac): writes
+     [rsi]=0x140b77470 @0x1404d3278-7f, byte[+0x274]=0, dword[+0x28c]=0,
+     [+0x260]=1, qword[+0x26c]=3, embedded blend_vt 0x140b9fbd8 at
+     +0x290+0x178 (=obj+0x408) @0x1404d3448-4f, qword[+0x194]=15.0f
+     bits @0x1404d3464, dword[+0x1a0]=1.7f, byte[+0x1a4]=2.
+     c_scene vtable 0x140b6a1f8 is 1-slot (slot0 0x1405f2e60 only;
+     qwords after are string bytes) -- scene itself has no +0x130.
+     +0x90 holder-pointer store sites: no displacement store found
+     in character-create ranges this session (computed-base suspected,
+     same caveat class); bb9f8 pointee creation not isolated.
+
+   - Fix #74 SHARPENED (supersedes session59 "absolute dword [0x28c]"):
+     ebd20 @0x1405ec199 bytes 8b 04 25 8c 02 00 00 = mov eax,[0x28c]
+     absolute. It is the FALLBACK for dword[game+0xbbaa8] when the
+     bb9f8 chain is null/non-4 (je/jne @0x1405ec16f/174/180/188 ->
+     0x1405ec199), taken on EVERY frame the chain is broken (scene
+     ctor/init store bb9f8=0 @0x1405e759c/@0x1405e7b6c; chain live
+     only after 0x1405f284b/0x1405f2cd2 stores). If reached, it
+     faults (process addr 0x28c). Second walk @0x1405ecfe7 is
+     PROTECTED (xor edi,edi @0x1405ec00c + ring walk consumes rdi as
+     stack arg) -- no absolute read there. Reachability: HIGH in any
+     session where current-character chain is absent during
+     0x1405ebd20 frames (menu/loading/editor?). Still verify-first
+     (dynamic).
+
+   - Emitter distance helpers (55a880 ring walks + 563f40):
+     0x14055ca60 = spatial-hash best-gain search (floorf grid
+     0x1409d9728, query 0x1408e2570, per-hit 0x140557cb0);
+     returns float max-keep falloff. 0x14055f980 = same search
+     tracking MIN dist2, returns sqrt(min) to [r13+0] + al flag.
+     0x140562a40 = per-entry angular score (byte[rcx+0x61] gate,
+     NOT byte+0x88; atan2 via 0x1409d7f8c, pi [0x140bb4830],
+     byte-table [rcx+0xe0] interp, pow 0x1409bdfc0). 0x14055f330 =
+     ring@+0xe0 prune (dword+0x48==0 erase + [0x50]/[0x54] dedup via
+     0x1408ba040). 0x1405618d0 head = sound-id setup (0x21/0x22/
+     0x23/0x24/0x25 by bytes +0x48/+0x61 + holder-chain gates).
+     Consts pefile: f64 0.002 [0x140bb4290], 0.5 [0x140bb4580],
+     500.0 [0x140bb48f8], 1.0 [0x140bb4640], 1000.0 [0x140bb4938],
+     10.0 [0x140bb47b0]; f32 255.0 [0x140bb4c74], 16.0 [0x140bb4b30],
+     60.0 [0x140bb4be8], pi [0x140bb4830], 2.0 [0x140bb4698],
+     0.5 [0x140bb413c], 10.0 [0x140bb4ad4], 0.7 [0x140bb41fc],
+     0.3 [0x140bb4074], 100.0 [0x140bb4c18], 0.25 [0x140bb403c],
+     5.0 [0x140bb4960], 50.0 [0x140bb4bc8], -10.0 [0x140bb541c],
+     500.0 [0x140bb4cb8]. */
+
+
+/* session61 (2026-12-09): bb9f8 install timing vs ebd20 first frame +
+   0x1405618d0 full body. VA base 0x140000000.
+
+   - bb9f8 INSTALL (answers session60 step (a); decides fix #75 gate):
+     c_scene+0xbb9f8 current-character ptr: ctor zero @0x1405e759c,
+     scene-init zero @0x1405e7b6c (live defaults). TWO installers,
+     both dispatcher-driven (mega 0x14085f6a0), both CONDITIONAL:
+     (i) 0x1405f2640 (sole call @0x140860256 type6/join, rcx=
+     [r13+0x120c0] scene, r9=r15, r8=r14, rdx=rbx): ring scan
+     word[entry+0x80]==r14w @0x1405f269b -> binary search over
+     [scene+0x6390] ring (div [rcx+0x6388] @0x1405f2705) ->
+     dword[entry+0x98]==r11d @0x1405f270d; miss/family-empty ->
+     hash fallback 0x140547320(rcx=&[rbx+0x6378], edx=r11d)
+     @0x1405f274a; found-null -> ret 0 @0x1405f2935 (bb9f8 UNTOUCHED).
+     Install guard: cmp word[rsi+0x338],r14w @0x1405f2841; jne skip
+     @0x1405f2849 -- store [rbx+0xbb9f8]=rdi @0x1405f284b ONLY on
+     match; also [[rsi+0x1f0]+0x98]=rdi @0x1405f2859,
+     byte[rdi+0x4d8]=1 @0x1405f2860. Caller then tests word[
+     r15+0x338]==word[r12+0x10] @0x140860263 before set-state-3
+     @0x140860273 (same session27 type6 join) -- install and state
+     switch co-fire, but a null/family-mismatch return leaves
+     bb9f8 at its prior (possibly 0) value.
+     (ii) 0x1405f2950 (sole call @0x140853071, rcx=[r15+0x120c0],
+     r9w=word[r13+0x80]): ring scan word[entry+0x80]==r15w
+     @0x1405f29b5 (rdi=0 on empty/exhausted @0x1405f29c4), then
+     filter [rcx+0x6388] ring by [rbx+0x8]==1 + [rbx+0x128] vs
+     [rbx+0x430] @0x1405f2a53-7d (DAT_140cef64e gate); miss ->
+     alloc 0x1405464e0(rcx+0x6378) @0x1405f2aad + 0x140266a40
+     @0x1405f2abc. Install guard identical:
+     cmp word[rsi+0x338],r15w @0x1405f2cc8; jne skip; store
+     [r14+0xbb9f8]=rbx @0x1405f2cd2, [[rsi+0x1f0]+0x98]=rbx,
+     byte[rbx+0x4d8]=1 @0x1405f2ce7. Caller stores ret to player
+     [r13+0x98] @0x140853076 regardless.
+     Consequence: nothing installs bb9f8 before the first
+     0x1405ebd20 frame in a fresh scene -- installers run only on
+     dispatcher type6 (join) and the @0x140853071 player path,
+     i.e. AFTER scene load begins ticking. ebd20's absolute
+     fallback @0x1405ec199 therefore fires on every pre-install
+     frame. NO gate before the ebd20 call in mega 0x1407425a0
+     (sole caller @0x1407462cb inside fn 0x1407425a0, entry
+     @0x1407425a0; callers @0x14086adff/b044/d3fe tick paths):
+     the call is unconditional within its block (preceded only by
+     stack-arg setup @0x14074629b-c8; cl-byte @0x140746283 is an
+     ARG, not a skip). Second walk @0x1405ecfe7 lowercase: xor
+     edi,edi fallback @0x1405ed00c -- protected, as session60 said.
+     Fix #75: static reachability now PROVEN (pre-install frames
+     exist by construction); remaining doubt is only whether the
+     game actually runs ebd20 before any install in live sessions
+     (load order: scene ctor -> tickmain/mega could precede the
+     first type6 dispatch). Dynamic confirmation still advised
+     before applying, but the static "always installed first"
+     escape hatch is closed. Keep #75 as one-instruction fix.
+
+   - 0x1405618d0 FULL BODY (answers session60 step (b); ret
+     @0x140562a3d, next fn 0x1405618d0's tail 0x140562a40):
+     entry r12d=0 (zero reg), rdi=rcx entry, head sound-id select
+     0x21/0x22/0x23 @0x140561926-961 (session60), then THREE
+     near-identical particle-spawn blocks (gated tail
+     @0x140561a10+): each does get-or-create via 0x1408cdf80(
+     rcx=&[rsi+0x1178]) @0x140561c24/d78/ec4 -> rbx, alloc 0x90
+     (0x14095ca68) @0x140561c31/d85/ed1, zero-fill obj with r12
+     (ALL qwords 0, dword[+0x48]=0, dword[+0x50]=1.0f 0x3f800000,
+     byte[+0x54]=0, dword[+0x58]=0), attach 0x1408ce210(rcx=rbx,
+     rdx=obj) @0x140561c94/de8/f34, backptr write:
+     [[rbx]+0]=&[rsi+0x8f0] @0x140561ca6 / &[rsi+0x9c0]
+     @0x140561dfa / &[rsi+0xa28] @0x140561f46, then spawner
+     0x1403050c0 @0x140561d01/e55/fa1 (rcx=deref [[rbx]] chain
+     null-guarded @0x140561cb1/cb9,e05/e0d,f51/f59; rdx=&[rdi+8];
+     r8=&[rbp-0x68]; r9=&[rbp-0x5c]; stack float pairs
+     {[rsp+0x50/48]=xmm7=[rdi+0x20]*xmm10,
+     [rsp+0x40..20]=&{1.0f-structs}}). Third block tail:
+     0x140308780(rcx=rsi, rdx=&[rdi+8], xmm3=xmm6, xmm2=50.0
+     [0x140bb4bc8], stack dword[rsp+0x20]=1) @0x140561fc0-fb5
+     then jmp 0x140562083. Post-spawn tail @0x140561fca+:
+     cmp byte[rdi+0x61],0 @0x140561fca; if set: smoothing
+     xmm0=[rdi+0x68]*0.001[0x140bb3d78]+[rdi+0x6c]->[rdi+0x6c],
+     [rdi+0x64]=[rdi+0x68], xmm0=0.05[0x140bb41d0]/[rdi+0x44]
+     @0x140561ff3-fb; then clamp [rdi+0x70] to [xmm8=0,xmm6=1]
+     @0x140562083-91. Channel A: gain=[rdi+0x70]; if >0 and
+     [rdi+0x100] holder empty -> positional create 0x14028b2e0(
+     rcx=r15=[rbp+0xa0], rdx=&[rsp+0x70], r8=&[r13+0xc98],
+     r9=&[rdi+8], stack {float [rsp+0x20]=[rdi+0x20]*5.0
+     [0x140bb4960], [rsp+0x28]=[0x140bb4d44], [rsp+0x30/38]=1.0,
+     [rsp+0x40]=[0x140bb4250], bytes +0x48/50=1}) @0x140562118,
+     assign holder [rdi+0x100] via 0x1408ec420 @0x140562130 +
+     [rdi+0x108]=[rbx+8] @0x140562139, release temp @0x140562144;
+     elif live holder: [chan+0x38]=gain @0x140562168 +
+     pos doubles [rdi+8/10/18]->[chan+0x18/20/28] @0x140562181-91;
+     else (gain<=0, live): slot0 vcall stop @0x1405621b4 +
+     release 0x1408ec420 @0x1405621bb. Distance gate:
+     listener [ [r13+0x8]+0x538 ] @0x1405621c8 vs entry pos
+     [rdi+8/10/18] -> dist2 @0x140562214-24; range=[rdi+0x20]
+     +50.0 [0x140bb4bc8] @0x140562230, squared vs dist2
+     @0x140562242-49. Channel B holder [rdi+0xf0]: if dist<
+     range and empty -> b2e0(r8=&[r13+0xc80], stack gain
+     [rdi+0x20], const [0x140bb40d4], range) @0x1405622a4,
+     assign @0x1405622bc; if dist>=range and live -> stop
+     vcall @0x1405622f4 + release @0x1405622fb. Tail C holder
+     [rdi+0x98]: gain smoothed [rdi+0x6c] @0x140562304-17;
+     empty -> alloc 0x20 holder-cell @0x140562335 (1.0f @+0x18);
+     else dec refcount / free-0x20+0x10 inline path
+     @0x14056247d-a3, store [rdi+0x98]=r12; then [chan+0x18]=
+     [rdi+0x6c]^2 @0x1405624b9-c5. Byte[rdi+0x61] branches
+     @0x14056252d/ @0x1405626b2 (je) add two more 0x1403050c0
+     spawns (@0x1405625ee / @0x140562752) with pos offsets
+     -[0x140bb47b0]f64 @0x14056257a; byte!=0 tail computes
+     xmm5=[rdi+0x20]*1.5[0x140bb44b0] @0x14056260a and second
+     spawner via rcx=[rdi+0x88] @0x14056266f. Byte[rdi+0x48]==0
+     TRUE tail @0x1405627f5: [rdi+0x6c]=0.2f (0x3e4ccccd)
+     @0x1405627f5, spawner 0x1403050c0 x2 (@0x140562900 holder
+     [rdi+0x80]; @0x140562a04 holder [rdi+0xa0] gated
+     dword[rdi+0xa8]!=0 @0x140562905, pos=[rdi+8/10/18]+
+     [rdi+0xac/b0/b4] @0x140562961-9b, gain 15.0 [0x140bb4b24]
+     @0x1405629b4).
+     Perf note: per entry per call this fn does up to 5 spawner
+     calls (0x1403050c0) + up to 2 b2e0 creates + holder churn;
+     563f40 calls it once per ring entry per frame (pre-pass).
+     No direct OpenAL (all via b2e0->poolA). Entry fields now
+     complete: +0x08/10/18 pos doubles, +0x20 range/scale float,
+     +0x44 divisor, +0x48 byte, +0x61 byte, +0x64/68/6c/70 floats,
+     +0x78 latch byte, +0x80/+0x88/+0x98/+0xa0 holders,
+     +0xa8 dword, +0xac/b0/b4 pos-offset floats, +0xf0/+0x100
+     channels B/A. */
+
+/* session62 (2026-12-09): voice gain carrier [rbp+0xc8] resolved +
+   tickmain rdx identity. VA base 0x140000000.
+   - Voice playback gain: rsi=[rbp+0xc8] @0x1408600a2;
+     xmm1=[rsi+0x74]*[rsi+0x64] @0x1408600a9-ae -> aa1b0 @0x1408600b6.
+     Carrier chain: mega head [rbp+0xc8]=[rbp+0x1c48] @0x14085f747-74e
+     (stack arg); dispatchers pass [rsp+0x28]: heavy 86a4c0 r15=r8-arg
+     @0x14086a515, light &event+0x18 @0x14086d326. Offsets +0x64/+0x74
+     on the +0x8 carrier = settings+0x14/+0x24 (app+0x58 embed proven
+     @0x140897508) = volume_master*volume_voice. ONLY volume_voice
+     consumer in binary. PoolC float device+0x420 stays 1.0 by design
+     (aa1b0 identity multiply) -- fix #46 voice half withdrawn (#78).
+   - [rbp-0x80]=rdx (app root; lock base rcx=[rbp-0x80] @0x1408601ce)
+     is a DIFFERENT object from [rbp+0xc8] (volumes carrier). Tickmain
+     rdx = frame-tick r14 outer app via dispatch (slot+0x30 @0x1408e0b09,
+     r8=&[rsi+0x8] inner+8); worker mirror rdx=[update_task+0x90]
+     (install site unfound, computed-base caveat). Heavy r8 beyond
+     tickmain entry (worker [task+0x98]) + light event+0x18 layout:
+     open, net-lane F territory; recorded, not chased. */
+
+/* session63 (2026-12-09): tickmain r8 carrier chain CLOSED both paths;
+   session62 light-carrier claim CORRECTED. VA base 0x140000000.
+   - Frame math (verified by arithmetic on dumps): tickmain entry R,
+     homes [R+0x10]=rdx, [R+0x18]=r8, [R+0x20]=rbx written pre-publish;
+     7 pushes (0x38) + mov rbp,rsp => [rbp+0x48]=R+0x10 (rdx-home; read
+     @0x14084d054 mov rsi,[rbp+0x48] BEFORE lock-local reuse @0x14084d16b+),
+     [rbp+0x50]=R+0x18 (r8-home; sole read @0x14084d0e4). Tickmain
+     r12=r8 @0x14084cca9, r13=r9 @0x14084cca6, rsi=rdx @0x14084ccac.
+   - Light: tickmain r8=r12 @0x14084ce97 -> 86cfa0 r13=r8 @0x14086cfbc ->
+     [rsp+0x28]=r13 @0x14086d321 -> mega [rbp+0x1c48]=caller[rsp+0x28]
+     (mega rbp=R-0x1c18 after 8 pushes + lea [rsp-0x1bd8]) -> [rbp+0xc8].
+     The [rsp+0x20]=&[rbx+0x18] @0x14086d326 is mega arg5 -> [rbp+0x1c40]
+     stored [rbp+0xf0] @0x14085f75e-761 (event+0x18 queue ptr, net lane),
+     r9=&[game+0xce5d0] @0x14086d32b, r8=rbp @0x14086d332. Session62's
+     "light carrier = &event+0x18" conflated arg5/arg6; corrected here.
+   - Heavy: tickmain r8=[rbp+0x50] @0x14084d0e4 -> 86a4c0 r15=r8
+     @0x14086a512, saved [rbp-0x48] @0x14086a515, reloaded @0x14086a7c4/
+     @0x14086ad0d/@0x14086afc5, forwarded [rsp+0x28]=r15 @0x14086ad3d.
+     Early r15 reads are carrier-relative ([r15+0x4fe0] @0x14086a55d,
+     [r15+0x58] @0x14086adb9); late r15=[rbp-0x70]=game @0x14086b1f6
+     (leas [r15+0xce5d0] @0x14086b279+) -- two lives, do not merge.
+   - Dispatch side certain: frame tick lea r8,[rsi+8] @0x1408e0b02
+     (also @0x1408e0ada/@0x1408e0a6a slot+0x28 arms) -> dispatch
+     r14=r8 @0x14084d39e -> tickmain r8=r14 @0x14084d4a6, r9=&[r14+0x280]
+     @0x14084d49f, rdx=r15 @0x14084d4a9. Carrier = inner-app+8;
+     +0x50 = settings embed (app+0x58); +0x64/+0x74 = volume_master/
+     volume_voice. Voice gain = master*voice on BOTH paths (fix #78 holds).
+   - Worker mirror: update_task @game+0xce1a0 (vtable 0x140b581b8,
+     slot1 tick @0x1408496c0 @0x14084975f reads [task+0x88/+0x90/+0x98];
+     r9=&[[task+0x98]+0x280] @0x14084974a). Ctor zeroes +0x88/+0x90/+0x98
+     @0x1408997b1-bf + queue-head [task+0xa0]+0x98=0 @0x1408997ed.
+     Dtor/free @0x140849640 frees [task+0x88] + zeroes +0x88/+0x90/+0x94.
+     NO live install of the three fields found by displacement in
+     ctor/start-wrapper/thread-start ranges (computed-base caveat, same
+     class as sim+0x3010). Trampoline 0x14017ce20: slot0 init
+     @0x14017ce41, slot1 loop @0x14017ce9d, slot2 tail-jmp @0x14017cedf.
+   - Voice event creator 0x14022bbe0 re-verified: alloc 0x50, type qword
+     [ev+8]=2 @0x14022bc14, vtable 0x140b51ac0 @0x14022bc26, fields
+     [ev+0x30]=r8d(rate) @0x14022bc62, [ev+0x34]=ebp(speaker) @0x14022bc66,
+     [ev+0x38]=stack float @0x14022bc6a-70, dwords [ev+0x3c/40/44] from
+     ptr @0x14022bc76-8b, [ev+0x48]=stack float @0x14022bc8f-98,
+     byte[ev+0x4c] @0x14022bc9e-a6; ring push @0x14022bcaa-cb. */
+/* session70 additions (2026-12-09 16:14 UTC):
+   - positional +0xe4 (master_gain_e4) seeding: ctor 0x14028b0c0 never writes it.
+     Game: scene-init 0x1405e7b20 [r13+0x1404]=1.0f @0x1405e7bd3 (+0x1408/+0x140c=1.0f
+     blend head @0x1405e7bde/e9, +0x1418=device ptr @0x1405e7bf4); r13+0x1320=positional
+     embed, so +0x1404=+0xe4, +0x1418=+0xf8 (af80 lock-owner ptr writer found).
+     Menu: menu-init 0x1405f5c40 [r15+0xb9eec/f0/f4]=1.0f @0x1405f5cc8/d3/de
+     (wrapper frame; root+0xbd2cc/d0/d4; positional wrapper+0xb9e08 -> +0xe4).
+     Whole-text [reg+0x1404] stores = 3 (seed, case-28 @0x1407934ba, unrelated).
+     Menu v16 stores r15d -> +0xe4 @0x14083db64 before bdd0; menu v40 stores 0 @0x14083e6ff.
+   - device-init 0x1401abbd0 null sequence: alcOpenDevice @0x1401abc79 -> [r14] untested
+     @0x1401abc7f; alcCreateContext @0x1401abca8 -> [r14+8] untested @0x1401abcae;
+     alcMakeContextCurrent @0x1401abcbc unchecked; alcGetIntegerv(0x20003) @0x1401abcdf
+     discarded. Fix #80.
+   - abaf0 (0x1401abaf0) 18 sites closed: a610 loop2 x5 @0x14028a7d9..83d (slot @+0x570,
+     params {1,2}=clamp([chan+0x68],0.015,0.5), {3}=8000.0 [0x140bb4d30], {4,5}=3600.0
+     [0x140bb4d18]); 0x14028a9a0 x3 @0x14028aa69/86/b0 (@+0x550); EQ 0x14028ab50 x10
+     @0x14028abeb..ace4 (@+0x564, consts incl param7=3000.0 [0x140bb4d0c] @0x14028ac85,
+     param10=6000.0 [0x140bb4d28] @0x14028acd7, param2=200.0 [0x140bb4c60], param4=500.0 [0x140bb4cb8]).
+   - poolD voice distance triple (aa310 @0x1401aae68-aa8): MAX_DISTANCE=chan+0x50 (15.0
+     default), REFERENCE=MAX*0.2 (xmm7=[0x140bb3ff0]=0.2 loaded @0x1401aa72d),
+     ROLLOFF=1.0 (xmm9=[0x140bb434c] @0x1401aa504); LINEAR model 0xd003.
+   - raw-PCM library path: 0x14031edc0 sole caller of 0x14027e6e0; 0x1401a9890 callers
+     closed at 2 (@0x1401aa156, @0x14027e82d). rom/audio = 881 ogg + 5 xml + attributes.txt,
+     no .wav shipped.
+   - NOTE: worker-D/TYPES-D.h (54 lines) is stale; live file is /root/stormworks-re/types/TYPES-D.h. */
+
+/* session73 additions (2026-12-09 16:22 UTC):
+   - menu v16 (0x14083a7b0) +0xe4 provenance CLOSED: r15d @stores 0x14083db2b/32/39/40/64
+     is 0 on ALL paths. Sole r15 write in tail [0x14083c40e..0x14083db6b] = xor r15d,r15d
+     @0x14083c40e (after holder free @0x14083c401-411); all other tail r15 refs are STORES
+     r15->stack ([rsp+0x40]/[rsp+0x48]/[rsp+0x60]=r15 null-holder inits). Jumps into tail
+     from <0x14083c416 = only je @0x14083c404->0x14083c416 (post-xor fallthrough).
+     Gate @0x14083d5c3: cmp BYTE [0x140cfe3aa],0; je ->0x14083da6b feeds db2b with 0;
+     nonzero path (string builds) converges to da6b still 0. => menu v16 zeroes sounds+env
+     +positional gains every call, like v40; [rbp-0x60] reload @0x14083b8fd dead-end here.
+   - raw-PCM caller chain: 0x14031edc0 sole direct caller = vehicle_definition_postinit
+     0x14031e330 tail @0x14031ec68-74 (rcx=rdi def, rdx=r14 caller-rdx, r8=r13 caller-r9,
+     r9=r15=&[rbp+0x7f] flag byte from caller [rsp+0x20]). edc0 body (dumped @edc0..ef41):
+     rbx=rcx, r15=rdx, r14=r8, rsi=r9; gates r9!=0 @ede3 + [r9+0x10]>0 @edef; ring walk
+     div [rsi+8] @ee07 stride 0x30; ".ogg" @0x140b87228 cmp @ee27; on match calls
+     0x14027e6e0(rcx=r14,rdx=&[rsp+0x40],r8=elem+0x10,r9=&[rsp+0x30]) @eeb0 then registers
+     result into [rbx+0x258] via 0x1408d1f50 @eebf + copies @eec7-efc. Post-loop tails
+     @ef4a/e73/9c/bc/e5/0e.. call 0x14031a980(rdx=[rbx+0x178..0x220] vecs, r8=[rbx+0x148..],
+     r9=r15, stack r14/rsi) gated on [rbx+0x150..0x1e8]!=0 -- audio per-def dispatch.
+     Caveat: edc0 r9 FLAG-POINTER semantics: [rbp+0x7f] is the address of the CALLER's
+     [rsp+0x20] byte (frame-relative), never dereferenced in edc0 head; do not claim the
+     flag's meaning. The 5 postinit callers (XML paths x2 + editor/game x3) pass
+     rcx=def, rdx=ctx, r8=[def+0x95f0], r9=[def+0x4680] -- edc0 r8/r15 therefore def+0x95f0/
+     ctx-derived. Worker-D/TYPES-D.h stale stub untouched. */
+
+/* session78 additions (2026-12-09 16:25 UTC):
+   - edc0 (0x14031edc0) tail CLOSED: ret @0x14031f20f. [rbx+0x250] walk (outer ebp<
+     count@+0x250; ring hdr arr@+0x240/mod@+0x248/base@+0x24c; entry stride 0x38;
+     inner edi<[entry+0x30], next=([entry+0x2c]+edi)%[entry+0x28]; subarr=[entry+0x20]
+     stride 0x30) has THREE 0x14031a980 sites gated sub+0x08 @0x14031f0c9 (r8=subarr),
+     sub+0x20 @0x14031f123 (r8=subarr+0x18), sub+0x38 @0x14031f185 (r8=subarr+0x30);
+     each reloads ring hdr after call (a980 clobbers). Plus 6 fixed arms = 9 sites,
+     census-exact (sole callers of a980).
+   - 0x14031a980 audio_register_library_entry: register/resolve only, ZERO OpenAL.
+     Dual probe (own hash @a9bd-aa10 then 27e4b0 @e510) + mm_string copies both paths;
+     found/miss differ only in len source (r14d vs [r15+0x8]).
+   - library split: 0x14027e4b0 = by-filename get-or-create (miss -> 0x1401a9940 @e5ac,
+     flag5; 524 sites incl bulk preload 0x14027e9d5..0x140288efe); 0x14027e6e0 =
+     by-decoded-buffer (miss -> decoder 0x1400cb460 @e7f9 + raw fill 0x1401a9890 @e82d;
+     1 site edc0 @eeb0). Same [mgr+0x2f70] hash. Load-time only; do not profile edc0/a980
+     expecting frame cost. Fix #83. */
+
+/* session81 additions (2026-12-09 16:30 UTC):
+   - bulk preload fn 0x14027e980 (entry after int3 pad, ret @0x140288f2a):
+     rdi=rcx holder (volumes-state+0x20), rbx=rdx device-arg; stack frame
+     ~0x5ee0+0x1c18 (lea rbp,[rsp-0x5de0] + call 0x1409d6c10 probe + sub rsp,rax;
+     rbp+0x00..0x5e18 locals, 1490 distinct offsets). 506 generated blocks,
+     deltas 0x54(x458)/0x51(x34)/0x52(x9)/0x4f(x3)/0x50(x1), span 0xa529.
+     Per block: 0x14017b4a0(&stack_mmstring at [rbp+0x5e00+n*8]-style slot,
+     nameVA) builds mm_string from .rdata C-string; r9=rax(result),
+     r8=rbx (CONSTANT after single add rbx,8 @0x14027e9c1 -- r8 is NOT
+     per-entry incremented; do not model r8 as a walk cursor);
+     0x14027e4b0(rcx=rdi, rdx=&stack_out[rbp+0x2e70+n*0x18], r8=rbx, r9);
+     copy 0x140289030(rcx=[rdi+idx*0x18], rdx=out) where idx*0x18 runs
+     0x00,0x18,0x30,...,0x2ec8 (dest stride 0x18 over holder+0x00..0x2ec8);
+     dtor 0x140288f80(&out). Stack-out stride 0x18 ([rbp+0x2e70] first,
+     [rbp+0x5dc8] last).
+   - names: 506 lea-rdx refs, 505 unique strings (manual PE parse):
+     audio/ui/sfx_gen_interact.ogg @0x140b52938 x2 (block idx0 dest+0x00
+     and idx5 dest+0x90 -- duplicate registration, copy is idempotent
+     on same name), audio/misc/sfx_hud_examine_2, audio/ui/...,
+     audio/fx/servo_small_*, audio/fx2/stormworks_*, audio/fx4/*,
+     audio/creature/{cat,deer,largedog,sheep,zombie,crocodile,tortoise}_*
+     ending tortoise_alert_07 @0x140b5aee0. All .ogg; 881 oggs on disk
+     (session78 census) vs 505 bulk names -- remainder are music tiles
+     (61) + per-def library inserts (edc0/27e6e0) + 289pp play path.
+     Load cost: each MISS in 27e4b0 full-file decodes via 0x1401a9940
+     (flag5) synchronously on the init call stack; bulk runs ONCE per
+     game-init AND once per menu-init (could double-decode if both
+     inits run in one process -- holder identity differs: game
+     [scene+0x17c8]+0x20 vs menu wrapper+0xb6ae8+0x20, do not merge).
+   - 0x140289030 audio_library_entry_copy: dst{mm_string@+0, holder@+0x10}
+     stride-0x18 array copy (alloc via [src+0xc] cap, memcpy len+1,
+     [dst+8]=[src+8], 0x1408ecde0 holder assign). 506 sites, bulk-only.
+     Distinct from 0x140288fc0 copy-ctor (sole caller 0x14028b2e0).
+   - callers: game scene-init 0x1405e7b20 @0x1405e7b8a (sole caller
+     @0x14084b5c6) and menu-init 0x1405f5c40 @0x1405f5c78 (sole caller
+     @0x14083ac48); both BEFORE alDistanceModel/env-ctor in their init
+     tails. No OpenAL in bulk fn itself (decode goes through 27e4b0).
+     Fix #84 (load-time only, verify-first). */
+
+/* session85 (2026-12-09 16:38): MENU-vs-GAME HOLDER IDENTITY ANSWERED --
+   two DISTINCT embedded holders, two DISTINCT [mgr+0x2f70] hashes;
+   the ONLY shared state is the TLS-singleton music global block.
+   Holder-init 0x1402897b0 (entry @0x1402897b0, ret @0x14028986f):
+   rdi=rcx holder; TLS guard [0x140d06928] (cmp/jle @0x1402897d6,
+   one-time 0x140289090 @0x1402897f3 + atexit @0x1402897f8); then
+   UNCONDITIONALLY per call: [holder+0x18]=0x140d066c0 @0x140289811-18
+   (music global base -- SHARED) and map ctor 0x14095c9f8(holder+0x20,
+   keysize 0x18, buckets 0x1fa=506, hash 0x140288f40, elem-dtor
+   0x140288f80) @0x14028981c-846, zero [map+0x2f70/+2f78/+2f80]
+   @0x14028984e-62. So each embedded holder gets its OWN hash map
+   whose header lands at holder+0x20+0x2f70. Whole-text direct-call
+   census for 0x1402897b0 = exactly 2 sites: scene ctor 0x1405e6940
+   @0x1405e6ddc (rcx=[rsi+0x17c8], rsi=scene rcx, right after the 3x
+   0x14028dca0 env sub-arrays @0x1405e6db1/dc2/cf) and menu wrapper
+   ctor 0x140899440 @0x1408995d9 (rcx=[rdi+0xb6ae8], rdi=menu wrapper,
+   beside env 0x14028dca0 x3 @0x1408995f9/606/613). Bulk preload
+   0x14027e980 census also exactly 2 (game @0x1405e7b8a rcx=[rsi+0x20]
+   rsi=[r13+0x17c8]; menu @0x1405f5c78 rcx=[r14+0x20] r14=[rcx+0xb6ae8]):
+   i.e. each init passes ITS OWN holder+0x20 as rcx. 27e4b0's hash lives
+   at [rcx+0x2f70] (probe: count [rcx+0x2f80] @0x14027e4e3, mod
+   [rcx+0x2f78], base [rcx+0x2f7c], buckets [rcx+0x2f70]) -- holder-
+   relative, NOT global. CONCLUSION for fix #84: if menu-init and
+   game-init both run in one process, each does a FULL 506-miss
+   decode into ITS OWN hash (no cross-init hit possible). Remaining
+   unknown is only whether menu->game transition re-runs game-init
+   (dynamic/lifecycle, out of lane) -- the static answer is: the
+   hashes are distinct objects, full stop. Case-28 master call
+   re-verified raw: rcx=[r15]+0x17c8 @0x140793499-9c -> 0x140289de0
+   (game volumes-state = the scene holder above); positional embed
+   [r15]+0x1320 @0x1407934c0-c3. Do NOT merge menu/game holders. */
+
+/* session86 (2026-12-09 16:42): ASSET CENSUS + PROVISIONAL-BODY CLOSES.
+   Asset refs (strings scan over exe): 542 audio/... path-like strings,
+   0 referenced-but-missing .ogg/.wav on disk; 344 on-disk oggs not
+   string-referenced (footsteps def-resource loads via J-lane defs,
+   equipment/propulsion by computed names -- do NOT claim dead).
+   Music XMLs: all 61 tiles present, sizes present (see PROGRESS).
+   0x140327de0 virtual_24_helper full body decoded session86 (see
+   SYMBOLS-D refined line; int-array resize/merge, callers=4).
+   0x140327f60 slot2 = mode-set + resize setter (supersedes
+   "likely unregister" gloss; [this+0x60..6c]=mode, [this+0x70] array).
+   0x1403050c0 spawner head+cont decoded ([rcx+0x60/68/70] pos copy,
+   byte+0x61 gate, 0x60-stride ring, counter [rcx+0x58]++); full ret
+   not isolated -- provisional, do not merge with 302050/302620. */
+
+/* session87 (2026-12-09 16:50): BUFFER-LOAD FAILURE PATHS (a9550 leak + decode gates).
+   audio_buffer_obj (0x14): +0 u32 buffer_id (alGenBuffers out @0x1401a9588 FIRST),
+   +4 u32 frames, +8 u32 freq, +0xc u32 size_bytes, +0x10 u8 valid.
+   a9550 (.ogg via 183600 then 0x1400cb460 fallback; .wav via 193960):
+     - SUCCESS: [obj+0xc]=size, [obj+4]=frames (shr1 mono / shr2 stereo ONLY --
+       channels==1 ->0x1101, ==2 ->0x1103, else [obj+4] NEVER WRITTEN (stale/zero
+       from wrapper alloc) and format stays MONO16 0x1101), [obj+8]=freq,
+       alBufferData, valid=1; alGetError!=0 -> alDeleteBuffers+valid=0 (clean).
+     - NO-SUFFIX EXIT @0x1401a9856: frees ONLY the name mm_string; the pre-gen'd
+       buffer id is NEVER deleted and valid stays 0 -- LEAK per failed load
+       (fix #6 left half-open in session1; now proven with addresses).
+       Same leak shape on OGG-decode-fail fallback success? No -- fallback
+       @0x1401a96ff still reaches alBufferData+valid path (buffer consumed).
+       OGG 183600 al==0 (mode>5/invalid) -> buffers built from empty path
+       @0x14018382d return 0 -> a9550 fallback uses [rbp-0x29] frame out
+       (zeroed) -> size 0 alBufferData (no-op), valid=1 (silent garbage buffer).
+   WAV parser 193960 gates: RIFF/WAVE magic @0x140193a1f-69, fmt word==1 &&
+     channels-1<=1 (ja @0x140193bc9) && sample_rate-22000<=27000 (0x6978 @0x140193bd8)
+     && bits==16 @0x140193bdf -- channels>2 REJECTED here (contrast OGG above).
+     data chunk: [r14+8]=r9d size @0x140193c7b, alloc+memcpy guarded cmp eax,ebx
+     @0x140193cb7/c0 (size vs remaining file bytes, no underflow).
+   a9890 raw fill: always MONO16, frames=size>>1, valid=1, error->delete (clean);
+     callers exactly 2 (voice aa090 + library 27e6e0).
+   183600 is io/cache (ticket lock + "rom/" path build + "rb" fread via 182d10),
+   NOT a vorbis decoder -- vorbis decode lives behind 0x1400cb460/a9940 chain.
+   flag byte (r8b) values: 5=stream-tiles (chan+0x3c), 0=raw/library; 183600
+   switch jt [rdx+r15*4+0x1838c0] with ja>5 default-fail. */
+
+/* session88 (2026-12-09 16:53): VORBIS DECODE CHAIN + POSITIONAL PLAY SIBLINGS.
+   OGG decode (embedded stb_vorbis-style, NOT a library import):
+     0x1400cb460 audio_ogg_decode_to_pcm16(data_bytes, offset, &channels_u32,
+       &rate_u32, &pcm_out): stack stream-info 0x770B memset 0x1409a0e90 @0x1400cb4ac;
+       0x1400c7940 stream-open @0x1400cb4e8 (fail -> -1 @0x1400cb687);
+       0x1400c7730 channel-info @0x1400cb565: [rbx+0]=rate -> *r9out @0x1400cb57c-7e,
+       [rbx+4]=channels -> *r8out @0x1400cb56a-74; initial cap = channels<<12<<1
+       bytes (0x1400cb570-88, alloc 0x1409b6ab8); loop 0x1400cb3b0 blocks, grow x2
+       via 0x1409ada48 @0x1400cb5e1 on overflow; *stack-pcm-out = decoded s16 buffer
+       @0x1400cb60f; RET = total frames (ebp), NOT a status code (fail=-1/-2).
+     0x1400cb3b0 audio_ogg_decode_block(stream, channels, out, capacity_frames):
+       channels==1 (edx==1): 0x140ca400 next-block @0x1400cb3e5 -> 0x140cae80 mono
+       float->s16 @0x1400cb411; else 0x140ca400 @0x1400cb418 -> 0x140cb140
+       interleave @0x1400cb445. Capacity clamp both paths (cmovg / imul+idiv).
+     0x1400ca400 decode-next: byte[rcx+0x5c]!=0 -> [rcx+0x9c]=2, ret 0 @0x1400ca417-29;
+       else 0x1400c66a0 @0x140ca455 + 0x1400c68b0 @0x1400ca4a5 + 0x1400c7440 @0x1400ca4bd,
+       channel ptr array rebuild @0x140ca4cc-f6 ([rbx+0x764]=frames_this_block).
+     0x140cae80 audio_ogg_mono_to_s16 / 0x140cb140 interleave: gate
+       (src==dst && src<=2 && dst<=6) -> per-channel 0x140ca540/0x140ca950 decode;
+       else min(src,dst) downmix: float + 384.0f [0x140bb4c98 f32=384.0] -> s16
+       clamp (add 0x8000 / cmp 0xffff / sar-and clamp idiom), zero-fill missing
+       dst channels (rep stos @0x140cb37b / memset @0x140cb119). So >2ch decodes
+       are downmixed to min(src,dst) <= ... -- cb460 reports RAW channels from
+       [rbx+4] regardless, a9550 then labels >2 as MONO16 with frames unset
+       (session87 #3 stands; the downmix does not fix the a9550 label).
+   Callers of cb460 = exactly 2: a9550 @0x1401a966b (size=chan*frames*2) and
+   27e6e0 @0x14027e7f9 (size=chan*frames*2 -> a9890 MONO16 raw fill; a9890
+   ignores channel count entirely, frames=size>>1). 27e6e0 miss path:
+   cell 0x1408d1f50 @0x14027e788 -> 0x14 wrapper -> holder 0x1408d93b0 @0x14027e7bc
+   -> cb460 -> a9890 @0x14027e82d. 27e4b0 (file path) uses a9940->a9550->cb460.
+   Positional play siblings (all -> ac300 poolA, NO alGetError in any of the three):
+     - 289870 (id-indexed, 40 callers): entry=(id+2)*0x18 into holder array;
+       NO live-holder gate; pitch=clamp(arg,[0,4.0f]) @0x140289964 -> AL_PITCH
+       @0x140289976; DIRECT_FILTER 0 @0x140289989; AUX_SEND 0 @0x1402899a3.
+     - 289a10 (holder-indexed, 3 callers @0x1402c8bc7/1e/64): gates [r8]/[[r8]]
+       @0x140289a3e-4d (the only sibling WITH a live gate); pitch=1.0f constant
+       @0x140289afb; same filter-zeroing @0x140289b1d/b38.
+     - 289bb0 (name-indexed, 1 caller 2ded20): string copy @0x140289c0e-21 ->
+       27e4b0(rcx=[mgr+0x20]) @0x140289c37; gain=clamp01 @0x140289c70,
+       pitch=clamp [0,4.0f] @0x140289c5f; ac300 loop=0 @0x140289c88; filter-zeroing
+       @0x140289d1d/d30/d4b. All three wrap pitch/filter writes in the
+       [dev+0x580] ticket lock (enter/release @...906/947 style) and release
+       BEFORE the AL writes in 289870 (acquire @0x140289906, release @0x140289947,
+       then alSourcef) -- lock does not cover the AL calls.
+   ac300 poolA play (6 callers): ticket-lock released BEFORE scan @0x1401ac387;
+   scan1 first-free active @0x1401ac397, scan2 same-holder cmp @0x1401ac3b9,
+   else slot0 steal @0x1401ac3c9; alSourceStop+err @0x1401ac3d9/df, assign
+   0x1408ecde0 @0x1401ac3ec+err, AL_BUFFER @0x1401ac416+err, active=1 @0x1401ac422,
+   8B cell link 0x1408d92c0 @0x1401ac44f, a9aa0 play-write @0x1401ac469
+   (gain*[[slot+0x10 pool float]] @0x1401a9ac1, LOOPING @0x1401a9aea, Play
+   @0x1401a9af8, tail-jmp alGetError @0x1401a9b08 -- 3 flushes, 3rd is tail-jmp),
+   holder assign 0x1408d9250 @0x1401ac47a; tail relock no-op @0x1401ac48d-ae. */
+
+/* session89 (2026-12-09 16:57): ac300 6TH CALLER + OGG CHANNEL CENSUS (fix #88 CONFIRMED).
+   0x1401e3660 audio_object_play_sound_from_field: entry after int3 pad
+   @0x1401e365b-5f, ret @0x1401e36cb. rcx=this(obj), rdx=holder-or-null
+   (+0x188/+0xf0/+0xf8 fields of caller), r8=[caller-rsi] device.
+   Gates rdx!=0 (@0x1401e3663 je) and r8!=0 (@0x1401e366d je epilogue);
+   then ac300(rcx=r8=[rsi], rdx=&[rsp+0x48] zero holder slot,
+   xmm2=[rcx+0x28] this-gain float @0x1401e3685, r9d=0 loop=0) @0x1401e368d;
+   tail releases returned holder ([rbx+0x8]-- @0x1401e369d, free 8B+0x10B
+   via 0x14095c65c @0x1401e36ab/b8). Census: 1 direct ac300 site (the
+   6th), 11 direct callers of itself (3 in 0x1401e38/39 on [rbx+0x188],
+   8 in 0x14024a/0x14024b/0x14024d/0x14024e on [rbx+0xf0/+0xf8] --
+   twin trigger fns 0x1401e37xx / 0x14024a9xx shape: state-2 write,
+   ring push div idiom, then r8=[rsi], rdx=[rbx+off], call 3660;
+   both gate byte[this+off] (@0x1401e37ff byte+0x170 / @0x14024a94f
+   byte+0xa0). 0 abs-ptrs (direct-only). No pitch/filter tail (unlike
+   289870/289a10/289bb0) -- play-only, gain from this+0x28.
+   OGG channel census (881 files under rom/, ffprobe; full table in
+   worker-D/session89_ogg_channels.tsv): 95 mono (ALL audio/fx4) +
+   786 stereo; 0 files >2ch; 0 probe fails; ALL under audio/ (top dir).
+   By subdir: creature 351stereo, fx 56st, fx2 91st, fx3 56st, fx4
+   95mono+26st, fx5 93st, fx6 14st, footsteps 20st, elevator 3st,
+   misc 7st, music 61st, ui 8st.
+   Exe string refs: 537 unique audio/*.ogg strings, ALL present on
+   disk (74 mono fx4 + 463 stereo). Bulk preload 0x14027e980 (506 lea
+   refs / 505 unique): 74 mono + 431 stereo -- bulk goes through
+   27e4b0->a9940->a9550 (format-correct), NOT 27e6e0.
+   27e6e0 (raw path, sole caller edc0 @0x14031eeb0, edc0 sole caller
+   postinit @0x14031ec74): decodes via cb460 then a9890 MONO16 always.
+   Since 786/881 shipped oggs are stereo, ANY stereo sound reaching
+   edc0 plays wrong (mono relabel, double frames, half pitch). Whether
+   edc0-path sounds include stereo is STILL unproven (vec source is
+   def-embedded bytes [rbp]/[rbp+8] @0x14027e7f9, not filenames --
+   cannot stat without def parsing). Fix #88 CONFIRMED as a real
+   exposure class (stereo is the overwhelming shipped norm), fix
+   trigger still verify-first per edc0-source census. */
+
+/* session90 (2026-12-09 17:00): OPENAL FUNCTION-COMPLETENESS CENSUS (289 sites).
+   Method (session90.py/session90b.py): session31 IAT method (32 slots
+   0x140a97748..0x140a97840, call/jmp sites) = 289 sites; containing-fn =
+   nearest entry below site among (all direct-call targets UNION all
+   int3-followers UNION SYMBOLS-D entries). 47 containing entries:
+   42 KNOWN (in SYMBOLS-D at session start; incl. 0x1408ecd40 shared tail),
+   5 FLAGs resolved below. NOTE the method caveat: int3-followers include
+   mid-instruction garbage decodes in data pads (e.g. @0x14031ed80-edc0) --
+   containing() picks the nearest BELOW, so a garbage follower inside a fn
+   range only mis-attributes if it is the greatest candidate below a site;
+   verified below that none of the 5 FLAGs is such an artifact (all 5 have
+   clean ret+int3 precedents and real callers/vtable slots).
+   FLAG 0x140289590 audio_env_holder_set_gain (NEW audio fn): entry after
+   ret+int3 @0x14028958f; [rcx+0x48]=gain; chain [rcx+0x50]->[.]...->
+   [chan+0x18] (3 null gates); [chan+4]=gain; alSourcef(AL_GAIN 0x100a,
+   [chan], gain*[[chan+0x10]]) + tail-jmp alGetError. Sole caller menu
+   v16 @0x14083dbb4 (rcx=[r13+0xb9ee0], gain=clamp01(xmm8*xmm9)).
+   Session31 nearest-symbol attributed its AL site to 0x140289280
+   (nearest D symbol below) -- the "+0x310 tail" mis-attribution.
+   FLAG 0x14028a9a0 audio_effect_slot0_apply_params (NEW audio fn):
+   entry after int3 @0x14028a991-9f; ticket-lock on [[rcx+0x10]+0x580];
+   clamp01(xmm1)->[+0], clamp01(xmm2)->[+4]; slot0=[rcx+0x10]+0x550:
+   abaf0 p3=[+4], p4=0.2f [0x140bb3ff0], p5=[+0]*10.0+0.1f
+   ([0x140bb4ad4] / [0x140bb3f50]); alAuxiliaryEffectSloti(slot_id
+   from [dev+0x550], 1, [dev+0x554]) + alGetError; tail relock.
+   Sole caller @0x14075a93b (fn 0x14075a490, rcx=[rsi]+0x1408).
+   SYMBOLS-D line 19 already named it in prose (abaf0 caller list)
+   but never as an entry.
+   FLAG 0x1407425a0 (A/B network_outgoing_state_serializer_b; D adopts
+   A/B, adds audio datum only): ONLY AL sites are listener block
+   @0x140748461-82 (alListener3f 0x1004 + alListenerfv 0x100f on
+   0x140175690-normalized triples, x/z negated via signmask
+   [0x140bb6380]=0x80000000). Callers fixed_step/session_tick.
+   FLAG 0x140790850 (A/G dispatch_game_to_logic_event; D adopts):
+   ONLY 8 AL sites = case-28 tail 4 gain chains @0x140793529-6b7.
+   FLAG 0x14083e420 (C/H menu virtual_40 slot5; D aligns): ONLY 2
+   AL sites = inline gain @0x14083e73f-82 (twin of 289590, holder
+   [r13+0xb9ee0]). Menu span census: v16 has ZERO direct AL.
+   Result: every OpenAL IAT site is now in a named fn (47/47);
+   0 unattributed audio functions remain by this method. */
+
+/* session92 (2026-12-09 17:05): VOICE-PACKET + STREAMING-REFILL BUFFER LIFECYCLE
+   (fresh angle per session90/91 step (e); objdump+pefile, no r2. Note:
+   session91 left NO files/symbols -- its dumps were redone here as
+   session92/92b and renumbered to avoid colliding with an empty
+   session91 slot; do not cite a session91 artifact.)
+   Voice producer (worker thread): dispatcher mega85f6a0 @0x1408600cb
+   (sole caller of aa090, census=1) -> aa090 per packet: 8B ring cell +
+   0x14 wrapper + holder (0x1408d93b0) + a9890 (alGenBuffers @0x1401a98bf
+   IAT 0x140a97820 + alBufferData MONO16 @0x1401a98ed IAT 0x140a97790 +
+   3x alGetError incl. a discarded no-gen guard @0x1401a98b1); ring@+0x00
+   grows doubles (min 0x20, 0x1408e2260 @0x1401aa0fe) with NO
+   eviction/drop -- unbounded while aa310 is stopped.
+   Voice consumer (main thread, ac120 -> aa310): hash@+0x100 count gate
+   [rcx+0x110] @0x1401aa360; cleanup for dword[entry+8]==1 releases BOTH
+   rings via a9a10 (alDeleteBuffers IAT 0x140a977a0 @0x1401a9a52 when
+   valid) then shift-removes; sort by [chan+0x54] desc (bubble, swap via
+   0x1408eca40); per channel: alGetSourcei AL_BUFFER poll @0x1401aa7a5,
+   unqueue loop while unqueued-id != current-buffer-id (alSourceUnqueue-
+   Buffers IAT 0x140a977d8 @0x1401aa811 + a9a10 release per buffer, jam-
+   prone while playing), then ONE queue per frame of ring head
+   (alSourceQueueBuffers IAT 0x140a97818 @0x1401aaa52), processed-push
+   via 0x1408d2320 ring@+0x18, alSourcei PLAYING @0x1401aaa1f.
+   Stream refill (same aa310, poolC/D tiles): history check via
+   cmp [rax+r13*8+0x10] vs byte-gap [rsp+0x34] @0x1401ab300-313; when
+   gap < 0x1aeaa0 (1764000 B = 10.0s stereo44.1k / 20.0s mono44.1k)
+   full-tile decode a9940 @0x1401ab2b5 INLINE (census=22 callers total:
+   aa310 refill, ab5e0, 27e4b0, 0x1402c8370-cluster x17, 0x140839bd3)
+   + queue + alGetError. a9940 single-caller-of-a9550 shape unchanged
+   (session87). Fix #92 speculative queue-drain: a9890 reuses buffers
+   from a free-list keyed by rate/size-class (drop the per-packet
+   alGenBuffers+alBufferData), drop stale >N queued packets in aa090
+   ring instead of growing -- verify-first (measure voice packet rate
+   and aa090/aa310 thread split before proposing; no code proposal
+   until the 32-cap propagation in aa310 is pinned). Buffer census:
+   alGenBuffers=2 sites (a9550, a9890 -- the ONLY two generators in the
+   binary), alBufferData=3, alDeleteBuffers=7, alGetError=128 total
+   IAT sites (objdump grep '# 0x140a977b0'). */
+
+/* session93 (2026-12-09 17:08): VOICE PACKET PROVENANCE CLOSED (objdump only).
+   Dispatcher mega85f6a0 type-2 case @0x14085fd05 (jump-table index 1,
+   pefile-verified): event r12=[rbp-0x48] via peek 0x1408af670 @0x14085f7db,
+   type dword[event+8]=2. Per packet: holder [rbp-0x10] = 0x5000-byte buf
+   via 0x14017b360 @0x14085fd15 (grow-or-reuse, frees old when size differs);
+   size dword [rbp-0x40]=0 init @0x14085fd1a, then Steam voice fetch:
+   rcx=[0x140cc56c8 singleton]->[rax]->vtable+0x58 r10 @0x14085fd24-30,
+   args rcx=singleton, rdx=qword[event+0x10], r8d=dword[event+0x18],
+   r9=[rbp-0x10] buffer, stack {[rbp-0x8]=count0, &[rbp-0x40]=size_out,
+   dword[event+0x30]=rate} @0x14085fd34-5b; ret 4 -> clear+retry loop
+   @0x14085fd63-b3 (bounded by ret!=4), last ret!=0 -> abort to
+   0x14086016f (no upload). So size+rate are EVENT-supplied (net payload),
+   unclamped in the case body; rate dword[event+0x30] -> aa090 r9d.
+   DSP before upload: per-sample <<2 clamp @0x14085fe80-a6 (only when
+   dword[chan+0x64]==1 gate @0x14085feb2) + pitch-normalize loop
+   @0x14085ff60-f7 (xmm6=clamp(( [event+0x38]-15.0f [0x140bb4b24])/
+   500.0f[0x140bb4cb8],0,2.0f[0x140bb4698])+1.0f)*1.5f[0x140bb44b0]
+   @0x14085febc-edf; pitch int = cvttss2si([chan+0x68]*1920.0[0x140bb4cf8]+
+   128.0[0x140bb4c40]) @0x14085fee7-f27). Then per packet: aa1b0 gain
+   @0x1408600b6 (AL_GAIN unconditional), aa090 upload @0x1408600cb
+   (r8d=[rbp-0x40] steam size, r9d=[event+0x30] rate, rdx=&[rbp-0x10]),
+   aa180 pos @0x14086011c, [chan+0x50]=[event+0x38] @0x140860138,
+   aa070 @0x14086014d (byte[event+0x4c]->chan+0x64, [event+0x48]->
+   chan+0x68) -- the a610 distortion-flag pair.
+   Voice chan (0x70, aa200): +0x00 ring_hdr{arr,mod,base,count}
+   (pending packets, unbounded), +0x18 ring_hdr (processed),
+   +0x30 volume_obj* (= slot chain target of aa1b0/aa310 queue),
+   +0x38/40/48 pos doubles, +0x50 float init 15.0f @0x1401aa267
+   (overwritten per packet from [event+0x38]), +0x58/5c/60 floats
+   (pos triplet addends @0x1408600d6), +0x64 byte positional,
+   +0x68 float (gain-like; a610 clamps [0.015,0.5] for distortion).
+   aa310 queue tail @0x1401aaa50-b90: alSourceQueueBuffers @0x1401aaa52
+   + alGetError, processed-push via 0x1408d2320 ring@+0x18, then
+   alSource3f(POSITION=0x1004, pos@+0x38/40/48) @0x1401aab13,
+   alSourcef(MAX_DISTANCE=0x1023, [chan+0x50]) @0x1401aab51,
+   alSourcef(REF_DISTANCE=0x1020, [chan+0x50]*xmm7) @0x1401aab6b,
+   alSourcef(ROLLOFF=0x1021, xmm9) @0x1401aab82 -- pos/distance writes
+   EVERY queued packet (not per frame). Voice-join case @0x140860180:
+   ac6a0 create @0x1408601e0 (rcx=[rbp-0x80]+0x2c8) + link
+   0x1408eca40 @0x1408601ed -- channel alloc on join, not per packet.
+   Fix #92(b) buffer-reuse candidate remains verify-first; packet
+   rate now bounded by Steam fetch (size<=0x5000 holder cap =
+   10240 frames mono16 @ rate). */
+
+/* session94 (2026-12-09 17:10): TRIGGER IDENTITIES + MUSIC TILE CHECK.
+   Trigger A (SYMBOLS 0x1401e37f0, sound field +0x188) = slot17/+0x88 of
+   mm_ui_element_button_push vtable 0x140b1dcf0 (COL 0x140be0ae8,
+   TD 0x140ce1f70 .?AUmm_ui_element_button_push@@; sole lea ctor-store
+   @0x1401e2a5b). Slot18=0x1401e38b0 (state 0, sound +0x190, id +0x16c);
+   slot13=0x1401e3970 (state 1, sound +0x180, gate byte+0x1e==0);
+   slot14=0x1401e39d0 (state 0, no sound) -- all gate byte+0x170,
+   state [obj+0x174], forward [vt+0x110]. Ctor region 0x1401e2xxx.
+   Trigger B (SYMBOLS 0x14024a940, sound field +0xf0) = slot17 shared by
+   THREE vtables, all sig=1 mdisp=0 cdOff=0: c_ui_element_point_button
+   0x140af39b8 (COL 0x140be1188 TD 0x140cd0548, lea @0x14024a3bf),
+   c_ui_element_point_button_toggle 0x140b95d30 (COL 0x140bdde60
+   TD 0x140cdfba8, lea @0x14024d595) and c_ui_element_drag_button
+   0x140b9af30 (COL 0x140bea450 TD 0x140cd8468, lea @0x14024e398).
+   Slot18 differs: B1/B3 0x14024aa20 (id +0x98, cap +0x9c<30, state
+   [obj+0xa4]=1 @0x14024aac5) vs B2 0x14024da20 (aff0 call, ids
+   +0x90/+0x120 sub-objects). aff0 0x14024aff0 = colour-state applier
+   (modes [obj+0xa4]-1: 0->(+0xb8,+0xac,+0xc4), 1->(+0xbc,+0xb0,+0xc8),
+   else (+0xb4,+0xa8,+0xc0); byte-compare to [obj+0x58]+0x60 dword,
+   write-if-differ @0x14024b076; then [obj+0x68]+0x60 dword compare).
+   Sound-holder fields +0x188/+0x190/+0x180 (A) and +0xf0 (B) have no
+   isolable writer (whole-text stores 167/308/249 all other structs;
+   ctor stores unproven) -- holders installed by computed-base path.
+   Object sizes >=0x198 (A, +0x190 field) / >=0xf8 (B, +0xf0 field) --
+   do NOT claim alloc sizes.
+   Music tiles: ALL 61 data_size == decoded PCM bytes (ffprobe frames*
+   ch*2): main 11x2646000 (15.0s 44.1k stereo) + 188996 (1.071s);
+   space 9x2880000 (15.0s 48k stereo) + 576000 (3.0s); mood_low/mid/
+   high 12x2646000 + 1x2116800 (12.0s) each. Shipped data consistent;
+   fix #25 (validate data_size) stays robustness-only for mods. */
+
+
+/* session95 (2026-12-09 17:14): DIVISION-BY-ZERO AUDIT of the audio update
+   paths (scripts session95/95b/95c; full dumps session95b_out.txt +
+   session95c_out.txt). Census: 65 div-class in 0x1401a9-0x1401ac, 23 in
+   0x14028a-0x14028e, 1 in 0x140289xxx (resume), 6 in 0x1401e3xxx (ring
+   pushes in triggers). Verdicts:
+   - INTEGER ring divs: every site is inside a loop whose head tests the
+     ring count ([+0x110]/[+0x20]/[+0x40] count dword) == 0 -> exit, and the
+     ring invariant count>0 => modulo>0 holds (grow sets modulo>=0x20 on the
+     push paths aa090 @0x1401aa0e1-f8 / aa200 @0x1401aa2ae-b9 / b2e0
+     @0x14028b52d-53f; ctor-zeroed headers only reach divs under count>0,
+     which is unreachable while modulo==0). Sites verified individually:
+     a9c40 @0x1401a9d17 (count gate cmp [rsi+0x40] jbe @0x1401a9ce9-ec),
+     aa310 cleanup/sort/queue/refill (gates @0x1401aa360-36a, @0x1401aa50d-510),
+     a610 loop1 @0x14028a6cf / loop2 @0x14028a778 (gates cmp ebp,r15d je
+     @0x14028a6c0-c3 / @0x14028a765-768 with r15d=[rsi+0x110]),
+     b5c0 @0x14028b62b/@0x14028bcf9 (cmp [r14+0x20] jbe),
+     bfd0 @0x14028c0b4 (test eax je @0x14028c064-066),
+     v0 @0x14028b298 (cmp [r14+0x20] jbe @0x14028b27e-282),
+     b2e0 @0x14028b559 (push-path grow, same as aa090).
+     The ONLY unguarded integer div in the lane remains ab5e0 @0x1401ab833
+     (fix #43) + its sibling skip-loop @0x1401ab78a is count-guarded.
+   - FLOAT divss: benign by construction except three config-shaped spots:
+     (a) c390 @0x14028c432 denom ([chan+0x34]-[chan+0x30]) unguarded ->
+         inf/NaN (see SYMBOLS-D c390 line; fix #12 extension);
+     (b) bfd0 @0x14028c059/@0x14028c147 denom [chan+0x34]^2 unguarded ->
+         same shape;
+     (c) d410 @0x14028d4f6 denom ([+0x28]-[+0x2c]) UNGUARDED (sibling terms
+         at @0x14028d47d/@0x14028d53a/@0x14028d599 all add eps
+         [0x140bb3d18]=1e-4 -- the diff term is the odd one out; gated only
+         by byte[+0x24]!=0 @0x14028d4cc-d3). Result flows through clamp01
+         @0x14028d4fa-509 (comiss ja unordered-false on NaN) into gain_4c --
+         silent wrong gain, no crash (float div never traps).
+     All other float divs: guarded (fade-out @0x1401ab3f0-f9 comiss>0),
+     eps'd, const-denominator (300.0 @0x140bb4c80 ad80, 27000.0 d410,
+     1e9 ac120), or inf-clamped (fade-in @0x1401ab460, sortkey
+     @0x1401aa621).
+   - 2895e0 resume div @0x140289695: guarded by played-count!=0 +
+     slot!=0, NOT modulo!=0 -- but unreachable with modulo==0 (see SYMBOLS-D
+     2895e0 line). NOT a second #43.
+   Fix #96 (human review): add eps [0x140bb3d18] to the d410 diff denom
+   @0x14028d4f6 (one addss, mirrors the other three terms); optionally
+   explicit min==max guards in c390/bfd0. No behavior change on any
+   non-degenerate config. */
+
+/* session96 (2026-12-09 ~17:17): NUMERIC-RANGE AUDIT of AL gain/pitch/filter
+   writes (scripts session96.py/session96b.py -> session96_out.txt/
+   session96b_out.txt; pefile float consts). Question: which AL float writes
+   can exceed their documented range, and do the values reaching them already
+   guarantee the range? Answer splits into CLAMPED-BY-CONSTRUCTION and
+   UNCLAMPED, below. No new crash found; two verify-first items (fix #97).
+   - CLAMPED (positive controls, do not re-claim as bugs):
+     * bdd0 gain: c390 returns clamp01 @0x14028c448-470 (two comiss clamps),
+       then * [mgr+0xe4] @0x14028be9a. NOTE [mgr+0xe4] is NOT clamped by bdd0
+       itself -- the clamp lives in the case-28 store @0x1407934ba (raw sounds)
+       and menu stores @0x14083db64/@0x14083e6ff; range of +0xe4 depends on
+       those writers (unverified here -- value-tracked taint needed).
+     * c1b0 gain: c390 clamp01 @0x14028c23f * [mgr+0xe4] @0x14028c244 ->
+       ac300 -> a9aa0 (gains through pool float; a9aa0 itself unclamped, see
+       below). Same +0xe4 caveat.
+     * 563f40 playback: clamp01 scratch @0x140564060-070 stored [rbx+0x20];
+       steady product knob*[rbx+0x20] @0x140564169 bounded [0,knob].
+     * 289870 pitch: clamp01-arg [0,4.0] @0x140289954-64 (maxss xmm0=0 +
+       minss [0x140bb4908]=4.0 pefile).
+     * 289bb0 pitch+gain: both clamp01 @0x140289c53-70 (pitch [0,4.0], gain
+       [0,1.0]).
+     * a610 loop2 distortion EDGE/GAIN: clamp [chan+0x68] to [0.015,0.5]
+       maxss [0x140bb3df4]=0.015 / minss [0x140bb413c]=0.5 @0x14028a7b5-be
+       (pefile-verified; xmm7/xmm8 loads @0x14028a743/74b).
+     * ad80 factor: clamp(1-dist/300.0, 0.1, 1.0) @0x14028ae70-8f
+       (consts [0x140bb4c80]=300.0, [0x140bb3f50]=0.1, 1.0 [0x140bb434c],
+       all pefile-verified).
+     * case-28 music gain: clamp01(music*master) @0x140793659-65d.
+     * 28a9a0 params: clamp01 both inputs @0x14028aa31-51.
+     * voice DSP gain (85febc): maxss/minss clamp around ([ev+0x38]-15.0)/500
+       -- bounded by construction (xmm14/xmm15/xmm9 are loop-invariant
+       register-held values set earlier in the dispatch; not re-derived here).
+   - UNCLAMPED (fix #97 candidates):
+     * a9aa0 / aa1b0 / 289590 gain product: [slot+4]=gain, AL_GAIN=
+       gain*[[slot+0x10] pool float] with NO clamp in any of the three
+       writers (a9aa0 @0x1401a9ac1/ac8, aa1b0 @0x1401aa1d6/e4, 289590
+       @0x1402895bc/c7). Safety depends entirely on callers: 289590's sole
+       caller clamps (menu v16 @0x14083db9a-9e); aa1b0's sole caller does NOT
+       (dispatcher @0x1408600a9-ae: [rsi+0x74]*[rsi+0x64] raw). Pool floats are
+       ctor 1.0 (only poolA moves, via 289de0 @0x140289e74 -- master from
+       settings event, itself unclamped at the event store). OpenAL AL_GAIN
+       accepts any float (negative = phase-invert, >1 = boost; not UB), so
+       this is a robustness asymmetry, not a crash. Voice path is the only
+       unclamped-by-construction per-packet writer.
+     * a9c40 poolB gain: [rdi+0x20] raw @0x1401a9dcb -> AL_GAIN @0x1401a9dea,
+       no clamp; unreachable while poolB ring empty (session27). Record only.
+     * aa310 stream gains: fade_level[+0x44]*base_gain[+0x48]*pool @0x1401ab363-
+       37c and ab5e0 @0x1401ab9b4/9d7 -- base_gain = arg70 from switch (2895e0
+       xmm3 = 0/5/10/15/20/30.0 fade durations, NOT gains -- wait: base_gain
+       [+0x48] = arg70h float from ac4f0 stack; the 2895e0 xmm3 is fade), no
+       clamp in fn. Values are code constants; no player-controlled input.
+     * aa310 MAX/REF/ROLLOFF: [chan+0x50] (event+0x38 per packet, 15.0 default
+       @0x1401aa267) -> AL_MAX_DISTANCE @0x1401aab51, *xmm7 -> REF @0x1401aab6b,
+       xmm9 -> ROLLOFF @0x1401aab82 (and twin block @0x1401aae77/e91/ea8) --
+       NO clamp in fn; negative [chan+0x50] (malformed sender) -> negative
+       distances (OpenAL linear model: driver-dependent, typically no audible
+       crash). Sender-side clamp is net-lane F (event creator @0x140856xxx).
+     * Lowpass GAINHF (ad80/af80): factor clamp01 in ad80, then *(byte? 
+       [blend+0x2c]:1.0) @0x14028ae97-a2 -> alFilterf @0x14028aeb1; af80 reads
+       [blend+0x2c] directly @0x14028b007 -> alFilterf @0x14028b017 (xmm2 arg
+       from d360 IGNORED for the value -- correction to prior af80 gloss).
+       [blend+0x2c] = positional+0x114, ctor 1.0 (double-dword store
+       0x3f800000 @0x14028b17c), NO writer found in .text by displacement.
+       If it ever exceeded 1.0, GAINHF>1 on the shared filter (still legal
+       OpenAL float). No evidence it moves; recorded, not claimed live.
+     * Voice pitch divisor (85ff12): edi = 2*(int16)([chan+0x68]*1920.0+128.0)
+       via movzx/neg/movsx/sub @0x14085ff37-48; zero requires
+       (uint16)(x*1920+128)==0 i.e. x*1920+128 in {0,-65536,...} mod 65536 --
+       NOT reachable for x in [0.015,0.5] (a610 clamp) where edi in [~316,2176]
+       and for the pre-clamp raw values x in {0} gives edi=512. idiv edi
+       @0x14085ffac therefore cannot #DE on any clamped value; unclamped
+       adversarial x (sender-supplied ev+0x48 float) would need cvttss2si
+       truncation to hit the window -- verified only, no fix proposed.
+   Net: no new crash-class finding. The range table above is the deliverable;
+   fix #97 (human review) = optionally clamp01 the aa1b0 product at the
+   dispatcher store @0x1408600a9-ae (mirrors case-28/289bb0 idiom) OR clamp
+   [chan+0x50] at the aa310 queue head -- both robustness-only, measure
+   first (settings UIs already clamp sliders 0..100 -> 0..1 at the wrapper
+   @0x14086a2d9-f1, so shipped values are in-range). */
+
+/* session97 additions:
+   - positional+0xe4 (master_gain_e4) lifecycle CLOSED: ctor 0x14028b0c0
+     never writes it (blend block @0x14028b148-18c: +0x110=1.0f qword@0x14028b17c
+     covers +0x110/+0x114, +0x118/+0x11c partially -- +0xe4 untouched, +0x114
+     ctor 1.0 via qword). Game seed: scene-init 0x1405e7b20 [r13+0x1404]=1.0f
+     @0x1405e7bd3 (game+0x1320 embed -> +0xe4), then case-28
+     [rcx+0x1404]=eax(ev+0xc=sounds) @0x1407934ba. Menu: init 0x1405f5c40
+     [r15+0xb9eec]=1.0f @0x1405f5cc8 (wrapper+0xb9e08 -> +0xe4), then v16
+     [rcx+0xe4]=r15d(==0, xor @0x14083c40e) @0x14083db64 / v40
+     [rcx+0xe4]=r14d(==0, xor @0x14083e6af) @0x14083e6ff, both before bdd0.
+     Readers: bdd0 mulss [r15+0xe4] @0x14028be9a, c1b0 mulss [rsi+0xe4]
+     @0x14028c244 -- the ONLY two +0xe4 reads in audio ranges; NO clamp on
+     the mulss (range = whatever the store carried). Whole-text
+     [reg+0x1404] stores = 3 (seed, case-28, unrelated int-table
+     @0x14036eeac); [reg+0xb9eec] = 1 (menu seed); root+0xbd2cc = 0
+     (menu e4 stores go through rcx=lea[root+0xbd1e8] then [rcx+0xe4]).
+     Lea census: game +0x1320 = 68 sites (none store +0xe4/+0x114 in 26-insn
+     window -- all pass positional ptr to callees), menu-root +0xbd1e8 = 3
+     (2 store e4), menu-wrapper +0xb9e08 = 6 (none store).
+   - blend+0x2c (positional+0x114): ctor 1.0f only. Whole-text
+     [reg+0x1434]/[reg+0xbd2fc]/[reg+0xb9f1c] stores = 0 each; [reg+0x114]
+     stores (84) all other structs; audio-range [reg+0x2c] stores (58)
+     classified other-struct/stack except ctor @0x14028b17c [rax+0x2c]=1.0f
+     qword and env-layer @0x14028dade/db66/dbe6 (different objects).
+     Readers in audio: af80 movss [rbp+0x2c] @0x14028b007 -> alFilterf
+     GAINHF @0x14028b017 (d360 xmm2 forwarding dead for value); ad80
+     [rbp+0x2c] byte[chan+0x58] branch @0x14028ae9d; a610 tail
+     [r14+0x2c]->[r14+0x38] @0x14028a8fa-900 (positional+0x120 copy -- a610
+     blend tail, [r14+0x28] itself written there @0x14028a8f4). So
+     GAINHF>1 unreachable by displacement; computed-base installer STILL
+     not excluded. Range ownership for e4: game = case-28 sounds verbatim
+     (settings-sourced, UI-clamped upstream); menu = 0 (mute-on-init).
+     */
+
+/* session99 (worker-D TYPES-D.h append): Lua sfxPlay* chain.
+   Lua C funcs (G sess61): 0x140333300 sfxPlayOnce (1054B), 0x140333720 sfxPlayLoop (1054B),
+   0x140333b40 sfxUpdate (914B), 0x140333ee0 sfxStop (407B). Registration in
+   c_component_lua_script::install_api_globals (G name; D line 217 old mm_ui_element::
+   virtual_296 superseded by G sess82) handler pairs at [rbp+0x1c0..0x1f8]:
+   sfxPlayOnce@0x140b6a088->333300, sfxPlayLoop@0x140b6a0c8->333720,
+   sfxUpdate@0x140b6a0b8->333b40, sfxStop@0x140b6a0f8->333ee0.
+   Handlers 333300/333720 are byte-twins except name string + vcall slot (0x530 vs 0x538);
+   both: argc gate ==10 (cmp ecx,0xa @3333d8/3337f8, jne Wrong-number-of-args),
+   arg1 int (tag 0x13 fastpath else 0x1400be590 tonumber, edx=r14d) -> slot idx gate edx<4 in receiver,
+   arg2 int id (rsi, tag 0x13 else tonumber) -> receiver r8d library index,
+   arg3/4/5 doubles -> relpos floats in r9 struct {xmm13,xmm12,xmm11} @[rbp-0x49],
+   arg6..10 doubles -> xmm10,xmm9,xmm8,xmm7,xmm0 stack floats to receiver
+   [rsp+0x20..0x40] = dist_min, dist_max, gain, pitch, field40 (b2e0 arg5..9).
+   Receiver class c_scene_vehicle_component_lua (vtable 0x140b65110, COL 0x140be3ad0):
+   slot166 byte+0x530 = 0x14033b7a0 (PlayOnce), slot167 byte+0x538 = 0x14033b970 (PlayLoop,
+   twin except byte[rsp+0x48]=1 loop vs 0), slot168 byte+0x540 = 0x14033bb40 (Update),
+   slot169 byte+0x548 = 0x14033bd20 (Stop), slot165 byte+0x528 = 0x14033b700 (get-volume?:
+   returns float capped: if byte[accessor+0x33]!=0 -> 1.0 else max(0,(300-dist)/300)*[entry+0x3c];
+   caller unidentified this session -- do not name beyond shape).
+   Base vtable 0x140b91d00 slots 165-169 = 0x1409a09cc stub (pure-virtual). Derived-only.
+   Component sfx state: ctx=[comp+0x58] (slot1 setter), library ring {@ctx+0x258 arr, +0x260 mod,
+   +0x264 base, +0x268 count} 0x18 entries; positional mgr=[comp+0x1d0]; matrix doubles
+   [comp+0x1e8..0x258] (4x3? 3 rows x 4 cols); holders [comp+0x678 + idx*0x10] (4 slots),
+   mgr backptr [comp+0x680 + idx*0x10]. Slot166/167 gate edx<4 + r8d<count, world pos =
+   M*relpos(r9 floats), div (base+r8d)%mod @0x14033b895 guard-counted, b2e0 create @911/bae1,
+   install holder via 0x1408ec420 @92a/bafa + store mgr [rdi+8]->[comp+0x680+..] @933/bb03.
+   Slot168 update mutates live chan ([holder]->chan): dist_min=xmm3(arg5), dist_max=[rsp+0x50](arg6),
+   pos doubles, gain clamp01([rsp+0x58])(arg7)->+0x38, pitch clamp([rsp+0x60],0.1..4.0)(arg8)->+0x3c recompute.
+   Slot169 stop: vcall [mgr] slot0 @0x14033bd57, 0x1408ec420 release holder @bd62, zero mgr @bd67.
+   Fix #96 reachability UPGRADE: Lua sfxPlayOnce/Loop/Update pass dist_min/max + gain/pitch
+   raw (only b2e0 clamps gain; dist pair unchecked) -> degenerate Lua args feed c390/bfd0
+   NaN path. Still verify-first (Lua script authors can already crash via other means), but
+   no longer misconfiguration-only-in-defs; priority bump for #96(b) guard noted, no new number.
+   Handler ret shape: push bool result (al!=0) + type 1 (mov [r8+8],1; add [rbx+0x10],0x10), ret 1.
+   Body also does dead name-string alloc/free (0x14017ca10+0x1409a1120 "sfxPlayOnce", time_qpc
+   0x140174d60 discard) x2 per call -- G-lane perf nit, recorded not claimed.
+*/
+
+/* session100: EFX spatial classifier (0x14075a490) + slot165 correction.
+ * Classifier caller: mega 0x1407425a0 @0x1407480be (rcx=r15 wrapper, rdx=&[rbp+0xe0] pos from [r15+0xa70/a78/a80] doubles).
+ * Grid: gx=floorf(x*0.001+0.5)*1000 etc; cell ints [rsp+0xf0/f4]; combined vs 156000.0 [0x140bb4de0];
+ * ring header at gameobj+0x64b8 {arr, mod+0x64c0, base+0x64c4}; lookup 0x140578f80 (cell finder, bounds [rcx+0x28..0x34], returns cell via 0x1408e2770 or 0).
+ * Cell: ring at [cell+0x20] {arr+0x1a8, mod+0x1b0, base+0x1b4, count+0x1b8}; entry rdx >= 0x310.
+ * Entry fields: +0x200 u32 gate (==0 required), matrix doubles +0x230..0x280 (3x3), translations +0x298/+0x2a0/+0x2b0,
+ *   bounds +0x2b8/+0x2c0/+0x2c8/+0x2d0/+0x2d8 (doubles), spans +0x2e0/+0x2e8/+0x2f0/+0x2f8/+0x300/+0x308 (doubles),
+ *   weights +0x228/+0x22c (floats).
+ * Accumulators: xmm15 (max factor), xmm8 (weight228 max), xmm9 (weight22c max); init 0 (cell) / 1.0 (no-cell arm @0x14075a8e0).
+ * Tail stores: [game+0x1478]=xmm15 (envmgr embed+0x20), [[wrapper]+0x1598]=xmm15 (layer1+0x10), [[wrapper]+0x16b8]=xmm15 (layer3+0x10).
+ * Effect tail: 28a9a0(rcx=wrapper+0x1408 blend base, xmm1=xmm9, xmm2=xmm8) then tail-jmp ab50(rcx=wrapper+0x1408).
+ * slot165 (0x14033b700): c_scene_vehicle_component_lua vtable 0x140b65110 slot165 = charge-factor query;
+ *   Lua handler 0x140333150 "slotElectricGetChargeFactor" (G sess61); NOT audio. Session99 sfx reading withdrawn.
+ */
+
+/* session101: a610 tail blend smoothing + device-update lock scope + classifier tail consumers.
+ * a610 rcx = positional+0xe8 blend base (r14 @0x14028a63f mov r14,rcx). Tail @0x14028a8a8:
+ *   target = (bytes[blend+0x48]==0 && [blend+0x49]==0) ? 1.0f [0x140bb434c] : 0.025f [0x140bb3e60];
+ *   [blend+0x28]=target @0x14028a8f4 (positional+0x110) when |target-prev|>0.1f [0x140bb3f50]
+ *     (or prev unchanged -- store still runs: @0x14028a8f4 is past jbe @0x14028a8ee);
+ *   [blend+0x38]=[blend+0x2c] @0x14028a8fa-900; [blend+0x3c]=target-[blend+0x2c] @0x14028a906-90a.
+ *   Early-out je @0x14028a8d7 (target==prev, ucomiss) skips BOTH mirrors.
+ *   Readers of blend+0x28/+0x38: none by displacement in audio game-frame
+ *   ([reg+0x1430]=66 hits all other-struct/rsp lea; [reg+0xb9f18]=0; [reg+0x110]=2336
+ *   all-struct noise). blend+0x3c (positional+0x124) read by virtual_8
+ *   0x1408d2880 movss [rcx+0x24] @0x1408d2880 (vfptr-rel) and game+0x1444 (4 hits:
+ *   [rcx+0x1444] @0x1407d445d, [r14+0x1444] x3 @0x1407f1fbc/fe2/270e -- consumers
+ *   outside audio lane, not traced). So only blend+0x3c has a proven consumer;
+ *   blend+0x28/+0x38 mirrors are write-only by every found path (ctor + a610).
+ * Device update 0x1401ac120: ticket-lock acquire/release pair @0x1401ac155/197
+ *   RELEASED before poolA scan; tail re-acquire @0x1401ac2a1 after aa310 call
+ *   @0x1401ac28e. So aa310 (incl. refill load @0x1401ab2b5) runs UNLOCKED.
+ *   aa310 body has ZERO ticket-lock calls (session15_aa310.txt census).
+ *   Callers of ac120 = 6 sites (28a160 @0x14028a27f + tick x5).
+ * Classifier stores: [game+0x1478] (envmgr+0x20) 72 hits other-struct/rsp;
+ *   [game+0x1598]=layer1+0x10 read by d410 @0x14028d5fb/6d7/763 (crossfade t);
+ *   [game+0x16b8]=layer3+0x10 same reads. Layer2+0x10 never written by classifier.
+ */
+
+/* session102: failed-load wrapper zero-state + bdd0 0/0 NaN pitch reachability.
+ * audio_buffer_obj (0x14) factory 0x1401a9940 zero-inits {id=0, frames=0, freq=0,
+ *   size=0, valid=0} @0x1401a9973-7c, installs holder immediately, then calls
+ *   0x1401a9550 WITHOUT testing the result. Failed loads therefore leave a live
+ *   holder whose wrapper freq==0 (a9550 no-suffix exit @0x1401a9856; OGG-fallback
+ *   cb460 -1/-2 returns @0x1400cb687/676 flow raw into size math @0x1401a9677).
+ * Positional create 0x14028b2e0: [chan+0x3c]=(int)((float)freq*pitch_mult)
+ *   @0x14028b3cd via the same [entry+0x10] chain -- freq==0 => numerator 0.
+ *   Lua Update 0x14033bb40 recomputes identically @0x14033bcfd (edx default 0).
+ * bdd0 pitch block @0x14028bee2-bf30: divss [chan+0x3c]/(float)freq @0x14028bf24
+ *   unguarded => 0/0=NaN -> alSourcef(AL_PITCH,NaN) @0x14028bf30 (NOT +inf --
+ *   session101 gloss corrected). Gate is live-slot only (r9 test @0x14028bef2).
+ * a9890 @0x1401a98d0/dc: frames=size>>1, MONO16 unconditional (fix #88 stands);
+ *   cb460 negative-frame guard absent at BOTH callers (a9550 @0x1401a9677,
+ *   27e6e0 @0x14027e808).
+ */
+
+/* session103 (2026-12-09): MUSIC VOLUME -> STREAM GAIN CHAIN.
+ * [0x140d06708] (music_mgr+0x48, float) init 1.0f @0x140289246 (sole
+ * absolute ref whole-text). Runtime writers (via mgr ptr): menu v16
+ * 0x140289590 ([holder+0x48]=xmm2 @0x140289594, sole caller
+ * @0x14083dbb4, xmm2=clamp01(xmm8*xmm9) UI getters /100 @0x14083db8e-9e);
+ * menu v40 inline @0x14083e746 ([rax+0x48]=clamp01(xmm7*xmm8), UI
+ * getters via 0x14024ea40 /100.0 [0x140bb4c18] @0x14083e56c/5ee);
+ * case28 volumes @0x14079366c ([rax+0x48]=clamp01([r12+0x14]*[r12+0x8])
+ * = music*master, event layout ev+8=master,+0xc=sounds,+0x10=env,
+ * +0x14=music,+0x18=voice per creator 0x140695dd0). All three also
+ * write [slot+4] + alSourcef(AL_GAIN) immediately (audible at once).
+ * Stream channel base_gain [chan+0x48] is seeded ONLY at create:
+ * 2895e0 xmm6=[mgr+0x48] @0x1402896db -> ac4f0 -> ab5e0 [chan+0x48]
+ * @0x1401ab752. aa310 re-reads [chan+0x48] only in fade states 0/2
+ * (@0x1401ab363/@0x1401ab48b mulss) and refill gain @0x1401ab2b5 path;
+ * state1 steady @0x1401ab3e6 je-skip writes no gain. No writer of
+ * [chan+0x48] found outside ab5e0 creation (displacement census:
+ * chan-frame +0x48 stores in aa310/ab5e0 ranges = creation only).
+ * => slider change after stream start is immediate via slot+4 but
+ * NOT persisted into base_gain; next fade/refill frame recomputes
+ * from stale creation-time gain (fix #105, verify-first).
+ */

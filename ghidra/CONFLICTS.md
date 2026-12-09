@@ -8,11 +8,16 @@ right line to `ghidra/overrides.txt`.
 | Address | In symbols.txt | Other names |
 | --- | --- | --- |
 | 0x14008fcf0 | `return_null_stub` (E) | `event_base_get_code_zero` (F) |
+| 0x140099260 | `luaL_msghandler` (G) | `crt_fprintf_wrapper` (K) |
+| 0x1400cb460 | `audio_ogg_decode_to_pcm16` (D) | `ogg_vorbis_decode_in_memory_buffer` (K) |
+| 0x1400cee90 | `return_zero_stub` (B) | `return_false_stub` (G) |
 | 0x1400e7cc0 | `c_scene_vehicle_component_seat::slot_6_size_query` (B) | `c_event_game_to_logic_set_is_simulation_paused::get_event_code` (F) |
 | 0x1401413b0 | `return_one_stub` (G) | `return_true_stub` (K) |
 | 0x1401763f0 | `pack4_bytes` (B) | `pack_4bytes_to_dword` (J) |
-| 0x14017b360 | `byte_buffer_resize` (D) | `blob_ptr_len_realloc_to_len` (F) |
+| 0x14017a260 | `matrix4_mul_compose` (B) | `double_mat4x4_multiply_out` (J) |
+| 0x14017b360 | `byte_buffer_resize` (D) | `blob_ptr_len_realloc_to_len` (F), `blob_resize_checked_alloc` (I) |
 | 0x14017b3b0 | `ptr_value_get` (B) | `deref_first_qword` (E) |
+| 0x14017c6e0 | `str16_split_by_substring` (A) | `chat_tokenize_by_space` (F) |
 | 0x14017ca90 | `mm_thread_object_join_thread` (A) | `thread_object_join` (I) |
 | 0x14017cb00 | `mm_thread_object_set_thread_description` (A) | `set_current_thread_description` (I) |
 | 0x14017cc60 | `mm_thread_object_dtor` (A) | `mm_thread_object_base_destructor` (I) |
@@ -20,252 +25,527 @@ right line to `ghidra/overrides.txt`.
 | 0x14017cd90 | `mm_thread_object_stop_thread` (A) | `mm_thread_object_stop_and_join` (I) |
 | 0x14017ce10 | `mm_thread_object_default_tick` (A) | `sleep_1ms_thunk` (I) |
 | 0x14017cf50 | `mm_thread_task::destructor_body` (B) | `thread_task_wait_not_queued` (I) |
-| 0x14017d0a0 | `locked_ptr_nonnull_check` (G) | `locked_flag_test` (I) |
+| 0x14017d0a0 | `thread_task_is_done_locked` (A) | `locked_ptr_nonnull_check` (G), `locked_flag_test` (I) |
 | 0x14017d120 | `thread_task_queue_wait` (B) | `thread_task_wait_complete_cv` (I) |
 | 0x14017d1c0 | `mm_thread_task::deleting_destructor` (G) | `mm_thread_task::virtual_0` (I) |
 | 0x14017d580 | `thread_task_queue_push` (A) | `thread_task_queue_submit` (B), `thread_task_queue_submit` (B/ghidra) |
 | 0x14017d880 | `blob_compress_payload` (F) | `deflate_compress_bytes` (K) |
 | 0x14017dd50 | `blob_decompress_payload` (F) | `inflate_decompress_bytes` (K) |
 | 0x140182900 | `get_mount_registry_singleton` (G) | `blob_mod_roots_ring_get` (J), `get_vfs_mount_ring_singleton` (K) |
-| 0x140182d10 | `read_entire_file_to_string16` (G) | `named_blob_read_file_all` (J), `read_entire_file_rb` (K) |
-| 0x140182dd0 | `vfs_resolve_path_by_type` (G) | `named_blob_build_path_for_type` (J), `resolve_vfs_path` (K) |
-| 0x140183600 | `read_file_via_resolved_path` (G) | `texture_file_cache_lookup_or_load` (H), `named_blob_load_by_type_locked` (J), `read_entire_file_by_vfs_type` (K) |
-| 0x1401838e0 | `write_file_via_resolved_path` (G) | `write_file_vfs_binary` (K) |
+| 0x140182b90 | `get_user_stormworks_folder` (G) | `get_user_stormworks_folder_narrow` (K) |
+| 0x140182d10 | `vfs_read_file_bytes_into_string` (F) | `read_entire_file_to_string16` (G), `named_blob_read_file_all` (J), `read_entire_file_rb` (K) |
+| 0x140182dd0 | `vfs_resolve_path_by_kind` (F) | `vfs_resolve_path_by_type` (G), `named_blob_build_path_for_type` (J), `resolve_vfs_path` (K) |
+| 0x140183600 | `audio_file_load_with_lock_cache` (D) | `vfs_named_blob_try_load_by_kind` (F), `read_file_via_resolved_path` (G), `texture_file_cache_lookup_or_load` (H), `vfs_named_blob_try_load_by_kind` (I), `named_blob_load_by_type_locked` (J), `vfs_read_whole_file_dispatch` (K) |
+| 0x1401838e0 | `write_file_via_resolved_path` (G) | `write_file_via_fopen_wb_no_parent_creation` (K) |
 | 0x140183bc0 | `fs_resolve_path_string` (G) | `read_entire_file_by_vfs_type_copy_out` (K) |
 | 0x140183cf0 | `write_file_via_resolved_path_checked` (G) | `write_file_vfs_binary_copyout` (K) |
+| 0x140183e00 | `vfs_ensure_parent_directory` (G) | `vfs_ensure_parent_directory_converged` (K) |
+| 0x140185d80 | `vec3_color_init_001` (B) | `plane_vec4_init_default` (H) |
 | 0x140186ab0 | `aabb_plane_separated_test` (B) | `plane_vs_aabb_outside_test` (H) |
 | 0x1401889c0 | `net_stream_exchange_string16` (F) | `stream_read_length_prefixed_string16` (K) |
 | 0x140188f40 | `net_buffer_transfer_blob_ptr_len` (F) | `stream_serialize_data16_blob` (K) |
-| 0x140189150 | `mm_network_object_cmd_queue_pop` (A) | `peer_ring_pop_front_refcounted` (F) |
+| 0x1401895d0 | `steam_ugc_find_or_create_interface` (G) | `steam_ugc_context_initializer` (K) |
+| 0x140189600 | `steam_networking_messages_context_ctor` (A) | `steam_networking_messages_context_fill` (F) |
 | 0x140189630 | `mm_network_global_stats_accessor` (A) | `network_global_stats_get` (F) |
 | 0x1401896e0 | `mm_network_stats_add_received_bytes` (A) | `network_global_stats_add_counter_54` (F) |
 | 0x140189760 | `mm_network_stats_add_overflow_bytes` (A) | `network_global_stats_add_counter_58` (F) |
 | 0x1401897e0 | `mm_network_stats_add_sent_bytes` (A) | `network_global_stats_add_bytes_sent` (F) |
-| 0x140189860 | `mm_network_session_failed_queue_accessor` (A) | `network_global_failed_session_queue_get` (F) |
+| 0x140189860 | `mm_network_session_failed_queue_accessor` (A) | `failed_session_queue_singleton_accessor` (F) |
 | 0x1401898f0 | `mm_network_reassembly_buffer_feed` (A) | `network_message_reassembly_append` (F) |
 | 0x140189a70 | `mm_network_steam_send_control_message` (A) | `steam_networking_send_mark_message` (F) |
 | 0x140189b80 | `mm_network_steam_session_query` (A) | `steam_networking_messages_poll_identity` (F) |
 | 0x140189c50 | `mm_network_channel_queue_enqueue` (A) | `steam_networking_channel_message_enqueue` (F) |
 | 0x14018a010 | `mm_network_object_client_mark_session_failed` (A) | `mm_network_object_client::record_session_failure` (F) |
 | 0x14018a580 | `mm_network_object_client_teardown_notify` (A) | `mm_network_peer_entry_client_remove` (F) |
-| 0x14018a7a0 | `mm_network_object_client_tick` (A) | `mm_network_peer_entry_client_process` (F) |
 | 0x14018ac20 | `mm_network_object_client_on_session_request` (A) | `mm_network_object_client::on_callback_session_request` (F) |
 | 0x14018ac70 | `mm_network_object_client_on_session_failed` (A) | `mm_network_object_client::on_callback_session_failed` (F) |
 | 0x14018ae40 | `mm_network_object_host_create_session_entry` (A) | `mm_network_peer_entry_process_incl_peers` (F) |
-| 0x14018afc0 | `mm_network_object_host_session_entry_close_notify` (A) | `mm_network_peer_entry_mark_disconnected` (F) |
-| 0x14018b050 | `mm_network_object_host_remove_session_entry` (A) | `mm_network_peer_entry_server_teardown_by_id` (F) |
-| 0x14018b930 | `mm_network_object_host_teardown` (A) | `mm_network_server_peer_teardown` (F) |
-| 0x14018bbc0 | `mm_network_object_host_tick` (A) | `mm_network_peer_entry_server_process` (F) |
+| 0x14018afc0 | `mm_network_object_host_session_entry_close_notify` (A) | `mm_network_session_entry_mark_disconnected` (F) |
 | 0x14018c180 | `mm_network_object_host_on_session_request` (A) | `mm_network_object_host::on_callback_session_request` (F) |
 | 0x14018c1b0 | `mm_network_object_host_on_session_failed` (A) | `mm_network_object_host::on_callback_session_failed` (F) |
-| 0x14018c650 | `mm_network_api_tick_session_objects` (A) | `mm_network_api::tick_process_peer_rings` (F) |
-| 0x14018cab0 | `mm_network_api_shutdown_session_objects` (A) | `mm_network_api::clear_teardown_peer_rings` (F) |
-| 0x14018cc10 | `mm_network_api_remove_host_object` (A) | `mm_network_api::find_and_remove_peer_by_ptr` (F) |
-| 0x140190180 | `mm_http_manager_task::execute` (G) | `mm_http_manager_task::run_with_timeout_poll` (I) |
+| 0x14018c650 | `mm_network_api::tick_process_peer_rings` (A) | `mm_network_api::virtual_8` (I) |
+| 0x14018cab0 | `mm_network_api::shutdown_session_objects` (A) | `mm_network_api::clear_teardown_peer_rings` (F) |
+| 0x14018d680 | `mm_network_host_enqueue_data_cmd` (A) | `mm_network_host_object_enqueue_data_cmd` (F) |
+| 0x140190180 | `mm_http_manager_task::execute` (A) | `mm_http_manager_task::run_with_timeout_poll` (I) |
+| 0x140193490 | `texture_stream_block_decode` (H) | `txtr_decoded_hdr_stream_serialize_head` (K) |
 | 0x1401935c0 | `texture_image_file_load` (H) | `load_txtr_texture_file` (K) |
+| 0x140193960 | `wav_file_load_via_ticket_read` (I) | `load_wav_file` (K) |
+| 0x14019dd90 | `ring_count_accessor` (F) | `ring_array_get_count` (J) |
+| 0x1401a9550 | `audio_buffer_decode_and_upload` (D) | `audio_buffer_load_file_dispatch` (K) |
+| 0x1401a9890 | `audio_buffer_set_pcm_data` (D) | `fill_audio_buffer_from_decoded_pcm` (K) |
+| 0x1401a9940 | `audio_buffer_load_from_string_with_flag` (D) | `audio_buffer_load_file_by_name_miss_wrapper` (K) |
 | 0x1401aa070 | `audio_voice_set_positional_flags` (D) | `voice_peer_set_flag_and_gain` (F) |
-| 0x1401aa090 | `audio_voice_upload_pcm_packet` (D) | `voice_peer_audio_enqueue_buffer` (F) |
+| 0x1401aa090 | `audio_voice_upload_pcm_packet` (D) | `voice_peer_audio_enqueue_buffer` (F), `audio_voice_packet_enqueue` (I) |
 | 0x1401aa180 | `audio_voice_set_position` (D) | `voice_peer_set_position` (F) |
 | 0x1401aa1b0 | `audio_voice_set_gain_through_slot` (D) | `voice_peer_set_volume_from_float` (F) |
-| 0x1401ac120 | `audio_sources_update` (C) | `audio_device_update` (D), `input_poll_slots_update` (H) |
+| 0x1401aa200 | `audio_voice_channel_create_and_hash_insert` (D) | `audio_voice_channel_create_unlocked` (I) |
+| 0x1401aa310 | `audio_streaming_pools_update` (D) | `audio_voice_packet_consumer` (I) |
+| 0x1401ac120 | `audio_sources_update` (C) | `audio_device_update` (D), `input_poll_slots_update` (H), `audio_device_update` (I) |
+| 0x1401ac7e0 | `timed_section_ring_init_entries` (H) | `timing152_ring_append_init_batch` (J) |
+| 0x1401ac940 | `timestamp_ring_mark_phase` (B) | `timed_section_stack_push` (H), `timing_ring_push_stamp` (J) |
 | 0x1401ad130 | `intrusive_list_append_and_unlink` (H) | `intrusive_list_move_to_tail` (J), `mm_resource_list_move_append` (K) |
 | 0x1401ad1a0 | `intrusive_list_unlink_and_destroy` (H) | `intrusive_list_remove_and_scalar_delete_node` (J), `mm_resource_list_remove_and_delete` (K) |
-| 0x1401ad350 | `mm_resource_texture::slot8_callback_load` (H) | `mm_resource_texture::ensure_texture_loaded_and_uploaded` (K) |
-| 0x1401ad4a0 | `texture_image_object_build_pixels` (H) | `texture_set_raw_data_descriptor` (K) |
-| 0x1401ad6d0 | `texture_upload_to_gl` (H) | `mm_resource_texture::upload_decoded_texture_to_gl` (K) |
+| 0x1401ad4a0 | `texture_set_raw_data_descriptor` (H) | `mm_resource_texture::texture_set_raw_data_descriptor` (I) |
+| 0x1401ad6d0 | `texture_upload_to_gl` (H) | `mm_resource_texture::texture_upload_to_gl` (I) |
+| 0x1401b0250 | `mm_resource_program::create_and_link` (H) | `mm_resource_program::load_and_compile_shaders` (K) |
 | 0x1401b0740 | `shader_prepend_version_and_compile` (H) | `load_shader_source_with_includes` (K) |
-| 0x1401b1510 | `texture_resource_get_or_create` (H) | `block0_resource_find_or_create_by_key` (J), `deferred_resource_node_get_or_create` (K) |
+| 0x1401b1510 | `texture_resource_get_or_create` (H) | `block0_resource_find_or_create_by_key` (J) |
 | 0x1401b1880 | `resource_promise_advance_ring` (H) | `ring8_pop_execute_move` (J), `mm_resource_deferred_ring_process_one_move_to_result_ring` (K) |
 | 0x1401b1920 | `resource_promise_step_ring` (H) | `ring8_pop_execute_destroy` (J), `mm_resource_deferred_ring_process_one_slot28_and_delete` (K) |
 | 0x1401b19f0 | `resource_manager_pump_one_stack` (H) | `resource_manager_pop_one_destroy` (J), `process_one_mm_resource_unit` (K) |
 | 0x1401b1b60 | `resource_manager_drain_with_callback` (H) | `resource_manager_advance_all_queues` (J), `process_mm_resource_pending_lists` (K) |
 | 0x1401b1f60 | `resource_manager_drain_release_only` (H) | `resource_manager_destroy_all_pending` (J), `mm_resource_unload_all_lists_and_drain_deferred_ring` (K) |
-| 0x1401b20d0 | `resource_manager_drain_with_upload` (H) | `resource_manager_flush_blocks_c0_120_180_1e0` (J), `process_and_release_mm_resource_lists` (K) |
+| 0x1401b20d0 | `resource_manager_drain_with_upload` (H) | `three_ring_slot3_drain` (I), `resource_manager_flush_blocks_c0_120_180_1e0` (J), `process_and_release_mm_resource_lists` (K) |
 | 0x1401b2530 | `texture_resource_load_by_name` (H) | `cached_texture_find_or_create` (J), `deferred_task_queue_push` (K) |
 | 0x1401b2e90 | `resource_manager_teardown_and_clear` (H) | `resource_manager_destroy_all` (J), `mm_resource_manager_teardown_and_move_completed_deferred` (K) |
+| 0x1401ba080 | `text_layout_utf8_glyph_scan` (B) | `text_layout_utf8_decode` (J) |
+| 0x1401ba420 | `text_layout_line_break_and_measure` (B) | `text_layout_line_split` (J) |
+| 0x1401ba790 | `text_rebuild_geometry_from_str16` (B) | `text_rebuild_from_utf8` (J) |
+| 0x1401bab30 | `text_layout_build_glyph_quads` (B) | `text_layout_measure_and_place` (J) |
+| 0x1401bb320 | `gl_texture_array_unbind_loop` (B) | `ui_draw_batch_execute_a` (C) |
+| 0x1401bb820 | `ui_draw_batch_execute_b` (C) | `ui_draw_batch_execute_b_render` (H) |
 | 0x1401bbdd0 | `audio_device_mgr_ctor` (D) | `mm_platform_subobject_2c8_ctor` (I) |
+| 0x1401c36f0 | `ugc_create_item_result_completion` (A) | `steam_ugc_query_completion_copy_result_18` (K) |
+| 0x1401c3730 | `ugc_create_item_and_register_result` (A) | `steam_ugc_create_query_with_appid_and_register_result` (K) |
+| 0x1401c37b0 | `ugc_submit_item_update_and_register_result` (A) | `steam_ugc_submit_item_update_setters_chain` (K) |
+| 0x1401cc130 | `crash_reporter_state_accessor` (A) | `get_crash_singleton` (K) |
+| 0x1401cc1d0 | `crash_reporter_init` (A) | `init_crash_reporter` (K) |
+| 0x1401cc8b0 | `crash_report_trigger` (A) | `crash_handler_request_dump` (I) |
+| 0x1401ccb20 | `crash_reporter_worker_thread` (A) | `crash_dump_supervisor_proc` (I) |
 | 0x1401ccbe0 | `file_io_helper_create_or_open` (A) | `crash_minidump_write_and_log` (I), `write_crash_dump_and_log` (K) |
-| 0x1401ced70 | `file_io_helper_read_write` (A) | `build_crash_report_json` (K) |
-| 0x1401d0d90 | `crash_report_json_build` (I) | `send_crash_report` (K) |
-| 0x1401e74e0 | `math_value_noise_eval` (D) | `value_noise_2d` (E) |
-| 0x1401f0220 | `fs_probe_file_open_read_close` (I) | `file_exists_via_open_r` (K) |
-| 0x1401f0680 | `fs_list_directory` (I) | `list_directory_wide` (K) |
+| 0x1401ced70 | `crash_build_json_payload` (A) | `build_crash_report_json` (K) |
+| 0x1401d0d90 | `crash_report_json_send` (A) | `crash_report_json_build` (I), `send_crash_report` (K) |
+| 0x1401d11b0 | `crash_report_send_thread` (A) | `crash_report_thread_proc` (I) |
+| 0x1401df7a0 | `mm_ui_element_composite::slot2_detach_children` (B) | `mm_ui_widget_container::remove_child_and_clear` (F) |
+| 0x1401df890 | `ui_element_update_children_slot24` (C) | `mm_ui_widget_container::broadcast_update_to_children` (F) |
+| 0x1401df950 | `mm_ui_element_composite::slot4_children_draw` (B) | `ui_element_draw_children_slot32` (C), `mm_ui_widget_container::layout_and_render_children` (F) |
+| 0x1401dfb20 | `mm_ui_element_composite::slot5_children_update` (B) | `ui_element_dispatch_children_slot40` (C) |
+| 0x1401dfd90 | `mm_ui_element_composite::slot6_hit_test_reverse` (B) | `ui_element_find_capture_target_slot48` (C) |
+| 0x1401dfe60 | `mm_ui_element_composite::slot7_hit_test_reverse_b` (B) | `ui_element_find_target_slot56` (C) |
+| 0x1401dff30 | `mm_ui_element_composite::slot8_drag_bounds_update` (B) | `ui_element_search_slot64` (C) |
+| 0x1401e03d0 | `ui_element_project_child_position` (B) | `mm_ui_widget_container::measure_child_layout` (F) |
+| 0x1401e2280 | `editbox_show_gamepad_text_input` (A) | `c_ui_element_editbox::editbox_content::virtual_120` (C) |
+| 0x1401e3660 | `audio_object_play_sound_from_field` (D) | `audio_ui_sound_play` (I) |
+| 0x1401e5190 | `ui_keyboard_capture_dispatch` (B) | `ui_navigation_other_device_step` (C) |
+| 0x1401e55d0 | `ui_pointer_hit_and_dispatch` (B) | `ui_navigation_pointer_focus_step` (C) |
+| 0x1401e74e0 | `math_value_noise_eval` (D) | `value_noise_2d` (E), `value_noise_2d_voice_receiver_use` (F) |
+| 0x1401f0220 | `fs_probe_file_open_read_close` (I) | `file_exists_via_wfopen_rb_text_correction` (K) |
+| 0x1401f0680 | `list_directory_wide` (A) | `fs_list_directory` (I) |
 | 0x1401f0ee0 | `write_file_copy_data` (G) | `fs_write_file_from_buffer` (I), `write_file_copy_data_to_user_path_flag0` (K) |
 | 0x1401f0f90 | `fs_write_bin_file` (I) | `write_encoded_bin_and_delete_original` (K) |
-| 0x1401f1320 | `file_write_helper_wb` (A) | `write_file_at_virtual_path` (G), `fs_write_file` (I), `write_file_wb_resolved` (K) |
+| 0x1401f1320 | `file_write_helper_wb` (A) | `write_file_at_virtual_path` (G), `fs_write_file` (I), `write_user_file_via_wfopen_wb_text_correction` (K) |
 | 0x1401f1650 | `vfs_resolve_path_to_string` (G) | `fs_read_file_to_string` (I), `read_entire_file_at_user_path_copy_out` (K) |
 | 0x1401f16f0 | `fs_read_bin_file` (I) | `read_bin_sidecar_or_original` (K) |
-| 0x1401f1900 | `fs_read_file` (I) | `read_entire_file_at_user_path` (K) |
-| 0x1401f1ce0 | `fs_write_string_temp_file_gated` (I) | `write_file_to_temp_workshop_vehicle_folder` (K) |
-| 0x1401f1fa0 | `copy_directory_tree` (I) | `copy_directory_tree_by_source_types` (K) |
+| 0x1401f1900 | `read_entire_file_at_user_path` (A) | `fs_read_file` (I), `read_user_file_via_wfopen_rb_text_correction` (K) |
+| 0x1401f1ce0 | `fs_write_string_temp_file_gated` (I) | `write_data_to_temp_workshop_vehicle_path` (K) |
+| 0x1401f1fa0 | `copy_directory_tree_by_source_types` (A) | `copy_directory_tree` (I) |
 | 0x1401f2e60 | `fs_load_image_gated` (I) | `load_image_file_flip_pixels_by_type` (K) |
-| 0x1401f3300 | `fs_write_string_file_gated` (I) | `write_encoded_blob_to_user_path` (K) |
+| 0x1401f3300 | `fs_write_string_file_gated` (I) | `write_generated_blob_to_user_folder_path` (K) |
 | 0x1401f3570 | `fs_write_temp_file_gated` (I) | `write_encoded_blob_to_temp_path_with_out_path` (K) |
-| 0x1401f3910 | `vfs_delete_path_recursive` (G) | `delete_directory_tree_at_user_path_by_rel_name` (K) |
-| 0x1401f3a80 | `fs_delete_directory_tree_gated` (I) | `remove_directory_recursive_wide` (K) |
+| 0x1401f3910 | `vfs_delete_path_recursive` (A) | `delete_directory_tree_at_user_path_by_rel_name` (K) |
+| 0x1401f3a80 | `fs_delete_directory_tree_gated` (A) | `remove_directory_recursive_wide` (K) |
 | 0x1401f3c20 | `fs_delete_path_gated` (I) | `delete_file_at_resolved_path` (K) |
 | 0x1401f3e90 | `fs_get_temp_path` (I) | `get_temp_path_wide` (K) |
 | 0x1401f4260 | `fs_delete_or_shfileop` (I) | `delete_path_via_shfileoperation` (K) |
-| 0x1401f4770 | `recursive_delete_directory_wide` (G) | `fs_recursive_delete_tree` (I), `remove_directory_recursive` (K) |
-| 0x1401f7320 | `steam_callresult_job_on_complete` (H) | `steam_ugc_query_completed_callback_dispatch` (K) |
-| 0x1401f7560 | `async_directory_enumeration_start` (C) | `steam_callresult_job_submit` (H), `ugc_query_create_and_send` (K) |
+| 0x1401f4770 | `fs_recursive_delete_tree` (A) | `recursive_delete_directory_wide` (G), `remove_directory_recursive` (K) |
+| 0x1401f7050 | `stream_ctx_transfer_blob_field` (F) | `publish_named_resource_descriptor_session46_save_scene_mode0` (K) |
+| 0x1401f7160 | `enumeration_descriptor_copy_string_ring` (C) | `copy_filter_ring_into_job` (G) |
+| 0x1401f7320 | `steam_callresult_job_on_complete` (A) | `steam_callresult_trampoline` (G), `steam_ugc_query_completed_callback_dispatch` (K) |
+| 0x1401f7560 | `ugc_query_create_and_send` (A) | `async_directory_enumeration_start` (C), `steam_callresult_job_submit` (H), `steam_ugc_create_query_user_request_then_send_and_add_required_tags` (K) |
 | 0x14020c2b0 | `language_file_parse_check` (C) | `read_entire_file_by_source_type_dual` (K) |
-| 0x14020ff20 | `deferred_enqueue_create_geometry_lazy` (J) | `deferred_queue_create_geometry_event_get_or_create` (K) |
+| 0x14020e550 | `localized_string_by_id` (F) | `static_string_lookup_or_copy` (H) |
+| 0x14020f760 | `c_resource_manager_deferred_event_update_object_texture_execute` (H) | `c_resource_manager_deferred::event_update_object_texture::execute` (I) |
+| 0x14020f7d0 | `c_resource_object_cooldown_texture_update` (H) | `c_resource_manager_deferred::event_update_object_texture_region::execute` (I) |
+| 0x14020ff20 | `ensure_cell_mesh_holder` (E) | `deferred_enqueue_create_geometry_lazy` (J), `deferred_queue_create_geometry_event_get_or_create` (K) |
+| 0x1402104f0 | `deferred_field_queue_remove_and_drain` (J) | `queue_deferred_release_events_for_named_holder` (K) |
 | 0x14021abb0 | `get_global_key_table` (C) | `get_keybind_table_singleton` (K) |
 | 0x14021dc30 | `s2c_chat_message_serialize` (F) | `c_server_to_client_event_chat_message::serialize_to_stream` (G) |
-| 0x14021e380 | `c_server_to_client_event_voice_message::virtual_0` (D) | `s2c_voice_message_serialize` (F) |
+| 0x14021e380 | `c_server_to_client_event_voice_message::virtual_0` (D) | `c_server_to_client_event_voice_message::serialize` (F) |
 | 0x14021fde0 | `net_stream_exchange_two_int32_shared` (A) | `c_server_to_client_event_purchase_island::exchange_grid_pair` (E) |
 | 0x140220640 | `c_client_to_server_request_update_voice_state::virtual_0` (D) | `c2s_update_voice_state_serialize` (F) |
+| 0x140221470 | `c_server_to_client_event_set_peer_transform::exchange` (E) | `c_server_to_client_event_set_peer_transform::serialize` (F) |
 | 0x1402224d0 | `c_server_to_client_event_add_vehicle_damage_serialize` (A) | `c_server_to_client_event_add_vehicle_damage::exchange_fields` (E) |
-| 0x14022b6e0 | `s2c_chat_message_make_and_enqueue` (F) | `enqueue_server_chat_message` (G) |
+| 0x140225020 | `c_server_to_client_event_set_inventory_item::exchange` (E) | `c_server_to_client_event_set_unlocked_research::serialize` (F) |
+| 0x140228c00 | `network_event_ring_serialize` (E) | `server_to_client_queue_serialize_batch` (J) |
+| 0x14022b6e0 | `s2c_chat_message_make_and_enqueue` (E) | `enqueue_server_chat_message` (G) |
 | 0x14022bbe0 | `enqueue_voice_message_event` (D) | `s2c_voice_message_make_and_enqueue` (F) |
-| 0x14022d250 | `queue_event_tag62_pair` (E) | `s2c_event_set_currency_make_and_push` (F) |
+| 0x14022bd10 | `s2c_set_input_make_and_enqueue` (F) | `enqueue_server_event_type7` (G) |
+| 0x14022f9c0 | `s2c_purchase_fuel_make_and_push` (E) | `tile_marker_peer_queue_maker` (I) |
+| 0x1402319f0 | `c_client_to_server_request_send_chat_message::serialize` (A) | `c2s_send_chat_message_serialize` (F) |
 | 0x1402323a0 | `c_client_to_server_request_debug_spawn_vehicle_ctor` (A) | `c_client_to_server_request_debug_spawn_vehicle::ctor` (F) |
+| 0x140234dd0 | `network_message_factory_create` (A) | `client_to_server_queue_serialize_batch` (J) |
 | 0x140236ed0 | `network_event_queue_enqueue` (F) | `logic_event_queue_push` (G), `logic_event_queue_push` (I) |
+| 0x140237000 | `chat_error_enqueue_to_game_queue` (A) | `chat_message_enqueue_from_str16` (F) |
 | 0x14023c1e0 | `c_network_message_server_to_client_update::virtual_0` (F) | `c_network_message_server_to_client_update::serialize_to_stream` (G) |
-| 0x14023cc80 | `network_message_outer_collection_serialize` (A) | `network_message_ring_serialize` (G) |
-| 0x14023ea20 | `mm_network_api_dtor` (A) | `mm_network_api_stop_and_wsacleanup` (I) |
+| 0x14023ca90 | `c_network_message_client_to_server_request::serialize` (A) | `c_network_message_client_to_server_request::virtual_0` (J) |
+| 0x14023cc80 | `network_message_outer_collection_serialize` (A) | `network_message_ring_serialize` (G), `network_packet_type_factory` (I) |
+| 0x14023de40 | `enqueue_mod_file_download_message` (A) | `network_enqueue_mod_file_download_message` (F) |
+| 0x14023ea20 | `mm_network_api_dtor` (A) | `mm_network_api_stop_and_wsacleanup` (F), `mm_network_api_stop_and_wsacleanup` (I) |
+| 0x14023ed20 | `mm_network_api_disconnect_cleanup` (A) | `mm_network_api_begin_as_host` (F) |
 | 0x14023f040 | `network_session_drain_client_packet_queue` (A) | `network_client_drain_incoming_packets` (G) |
-| 0x14023f1c0 | `network_session_host_packet_handler` (A) | `network_host_dispatch_incoming_packet` (G) |
+| 0x14023f1c0 | `network_session_host_packet_handler` (A) | `host_transport_event_handler` (F), `network_host_dispatch_incoming_packet` (G), `network_host_packet_handler` (I) |
 | 0x14023f3a0 | `network_session_client_packet_handler` (A) | `network_client_packet_cmd_handler` (F), `dispatch_client_session_packet` (G) |
 | 0x14023f610 | `network_player_lookup_by_peer_id` (A) | `lookup_peer_by_id_ring1` (G) |
 | 0x14023f660 | `network_remote_player_lookup_by_peer_id` (A) | `lookup_peer_by_id_ring2` (G) |
+| 0x14023f6b0 | `network_session_create_self_peer_record` (A) | `network_session_create_channel` (I) |
 | 0x14023f930 | `network_peer_record_create_and_insert` (A) | `peer_create_on_join_request` (G) |
-| 0x14023ff80 | `network_session_teardown` (A) | `network_session_teardown_flush` (G) |
+| 0x14023ff80 | `network_session_teardown` (A) | `network_session_teardown_flush` (G), `network_session_flush_or_enqueue_type5` (I) |
 | 0x140240640 | `network_session_client_send_flush` (A) | `network_session_flush_a` (G) |
 | 0x140240a70 | `network_session_host_send_flush` (A) | `network_session_flush_b` (G) |
-| 0x140240e80 | `network_kick_player_by_peer_id` (A) | `chat_command_kick_player` (G) |
-| 0x1402410a0 | `network_ban_player_by_peer_id` (A) | `chat_command_ban_player` (G) |
+| 0x140240e80 | `network_kick_player_by_peer_id` (A) | `network_kick_by_peer_id` (F), `chat_command_kick_player` (G) |
+| 0x1402410a0 | `network_ban_player_by_peer_id` (A) | `network_ban_by_peer_id` (F), `chat_command_ban_player` (G) |
 | 0x140241310 | `network_add_admin_by_peer_id` (A) | `chat_command_add_admin` (G) |
 | 0x140241500 | `network_remove_admin_by_peer_id` (A) | `chat_command_remove_admin` (G) |
 | 0x140241790 | `network_add_auth_by_peer_id` (A) | `chat_command_add_auth` (G) |
 | 0x140241a00 | `network_remove_auth_by_peer_id` (A) | `chat_command_remove_auth` (G) |
+| 0x140242ce0 | `ui_element_cleanup_slot16` (C) | `ui_element_dropdown_enum_slot16` (I) |
+| 0x140245430 | `c_ui_element_icon_rectangle::virtual_240` (C) | `c_ui_element_rectangle_vtable` (H) |
+| 0x1402465e0 | `c_ui_element_background::virtual_8` (C) | `c_ui_element_background::slot1_build_background` (H) |
+| 0x140246700 | `c_ui_element_background::virtual_24` (C) | `c_ui_element_background::slot3_pulse_step` (H) |
+| 0x140246760 | `c_ui_element_scrollbar::virtual_240` (C) | `c_ui_element_scrollbar::slot30_scale_propagate` (H) |
+| 0x140249a40 | `text_quad_draw_with_color` (B) | `c_ui_element_rotation_image::virtual_32` (C) |
+| 0x14024bd10 | `c_ui_element_scroll_container::c_ui_element_empty_scroll_receiver::virtual_240` (C) | `c_ui_element_empty_scroll_receiver::slot30_scale_flag_store` (H) |
+| 0x14024be20 | `c_ui_element_scroll_container::virtual_8` (C) | `c_ui_element_scroll_container::slot1_build_scrollbars` (H) |
+| 0x14024c6a0 | `c_ui_element_scroll_container::virtual_240` (C) | `c_ui_element_scroll_container::slot30_scale_propagate` (H) |
+| 0x14024f0d0 | `mm_ui_element_editbox_ctor` (A) | `c_ui_element_editbox::editbox_content_ctor` (H) |
+| 0x1402507b0 | `c_ui_element_editbox::virtual_8` (C) | `c_ui_element_editbox::slot1_build_content` (H) |
+| 0x1402508f0 | `c_ui_element_editbox::virtual_240` (C) | `c_ui_element_editbox::slot30_scale_propagate` (H) |
+| 0x140250fd0 | `c_ui_vehicle_component_data_table::virtual_240` (C) | `c_ui_element_tool_shelf::slot30_scale_propagate` (H) |
+| 0x140251490 | `scene_object_slot76_tail_transform_dispatch` (F) | `mm_ui_element::slot30_scale_to_child` (H) |
+| 0x140253490 | `c_ui_element_file_grid::virtual_8` (C) | `c_ui_element_file_grid::slot1_build_children` (H) |
+| 0x140253f20 | `c_ui_element_file_grid::virtual_264` (C) | `c_ui_element_file_grid::slot33_on_row_click_dispatch` (H) |
+| 0x140254060 | `c_ui_element_file_grid::virtual_24` (C) | `c_ui_element_file_grid::slot3_on_child_event` (H) |
+| 0x140254420 | `c_ui_element_file_grid::virtual_240` (C) | `c_ui_element_file_grid::slot30_scale_propagate` (H) |
+| 0x140255830 | `c_ui_element_file_grid::refresh_filtered_results` (C) | `file_grid_show_and_layout_dispatch` (H) |
+| 0x140263820 | `c_ui_main_menu_load_game_view::slot1_child60_builder` (H) | `ui_element_alloc_256_create` (I) |
 | 0x140277eb0 | `save_xml_path_helper` (C) | `settings_save_to_xml` (D), `write_settings_save_xml` (K) |
 | 0x140278050 | `settings_load_from_xml` (D) | `read_settings_save_xml` (K) |
 | 0x140278840 | `settings_reset_defaults` (D) | `settings_save_xml_defaults_init` (K) |
+| 0x14027a3a0 | `window_quit_key_poll` (C) | `winmain_fps_limit_divisor` (I) |
+| 0x14027a3d0 | `format_ram_mb_string` (A) | `note_writer_no_file_io_27a3d0` (K) |
 | 0x14027d2f0 | `c_application_data_dtor` (A) | `piracy_searcher_destructor` (I) |
+| 0x14027e6e0 | `audio_library_get_or_create_raw` (D) | `ogg_decode_name_keyed_cached_buffer_consumer` (K) |
+| 0x14028a610 | `audio_positional_routing_update` (D) | `audio_positional_apply_send_routing` (I) |
+| 0x140298210 | `anim_blob_stream_parse_to_temp` (F) | `anim_blob_phase_parser` (I), `stream_parse_anim_phys_blob` (K) |
+| 0x140298a70 | `anim_block_file_load_try_parse` (F) | `load_named_blob_type5_and_parse` (K) |
+| 0x140298b50 | `parse_anim_blob_into_block` (F) | `parse_anim_phys_blob_into_out_obj` (K) |
+| 0x140299b20 | `anim_bone_name_intern_entry_append` (A) | `anim_block_bone_ring_push` (F) |
+| 0x140299c00 | `anim_bone_name_table_resolve_indices` (A) | `anim_block_bone_index_pass` (F) |
+| 0x14029a110 | `anim_skeleton_pose_blend` (A) | `anim_block_combine_pair` (F), `anim_block_combine_pair` (I) |
+| 0x1402b9070 | `world_clock_tick_accumulate` (G) | `date_clock_advance_and_wrap` (J) |
+| 0x1402c7350 | `sky_sun_moon_setup` (B) | `sky_sun_texture_builder` (J) |
+| 0x1402ded20 | `c_ui_properties_element_audio_play_once::virtual_296` (C) | `sound_restart_if_playing_no_direct_caller` (K) |
 | 0x1402e4360 | `microprocessor_placed_record_construct` (E) | `slot_entry64_init` (J) |
+| 0x1402f1ce0 | `slot_index_normal_lookup` (B) | `vehicle_body_slot_axis_matrix_lookup` (J) |
 | 0x1402fa570 | `camera_frustum_planes_build` (B) | `camera_compute_frustum_planes` (H) |
 | 0x140318e30 | `vehicle_definition_xml_load` (B) | `vehicle_component_definition_write_data` (E) |
+| 0x140327dd0 | `c_scene_vehicle_component_base::set_definition` (B) | `c_scene_vehicle_component_dynamic_base::virtual_8_set_parent` (D), `c_scene_vehicle_component_microprocessor::slot_1_set_definition` (J) |
+| 0x140327de0 | `c_scene_vehicle_component_dynamic_base::virtual_24_helper` (D) | `vehicle_component_resize_int_array_to_definition_count` (E) |
+| 0x140327f60 | `c_scene_vehicle_component_base::allocate_slot_array` (B) | `c_scene_vehicle_component_dynamic_base::virtual_16_set_mode_and_resize` (D) |
+| 0x140328030 | `c_scene_vehicle_component_base::slot_4_set_count_clamped` (B) | `c_scene_vehicle_component_base::set_damage_int` (E) |
+| 0x140328750 | `c_scene_vehicle_component_base::write_data_fields` (E) | `vehicle_component_base_slot76_ctx_dispatch` (F) |
 | 0x14032b3e0 | `c_scene_vehicle_component_base::get_voxel_min` (E) | `component_get_voxel_bbox_min` (J) |
 | 0x14032b400 | `c_scene_vehicle_component_base::get_voxel_max` (E) | `component_get_voxel_bbox_max` (J) |
-| 0x14032d140 | `c_vehicle_component_tree_slot4_decrement_counters` (B) | `c_scene_vehicle_component_base::tick_countdown_entries` (E) |
+| 0x14032d140 | `c_vehicle_component_tree_slot4_decrement_counters` (B) | `c_scene_vehicle_component_base::tick_countdown_entries` (E), `c_scene_vehicle_component_base::slot_4_decrement_counters` (J) |
+| 0x14032d2c0 | `c_vehicle_component_tree_slot7_count_query` (B) | `c_scene_vehicle_component_base::slot_7_get_count` (J) |
+| 0x14032d2d0 | `c_vehicle_component_tree_slot8_get_at` (B) | `c_scene_vehicle_component_base::slot_8_get_at` (J) |
+| 0x14032d490 | `c_vehicle_component_tree_slot3_clear_values` (B) | `c_scene_vehicle_component_base::slot_3_clear_values` (J) |
+| 0x14032d590 | `component_custom_name_and_children_load` (B) | `vehicle_component_write_data_propagating` (E) |
+| 0x14032d700 | `microprocessor_logic_slots_xml_transfer` (B) | `vehicle_component_write_logic_slot_data` (E) |
+| 0x14032e3d0 | `mm_ui_element::virtual_296` (D) | `c_component_lua_script::install_api_globals` (G) |
+| 0x14033d820 | `c_scene_vehicle_component_extended_base::ctor` (B) | `c_scene_vehicle_component_extended_base::c_scene_vehicle_component_extended_base` (D) |
+| 0x14034bad0 | `build_character_axis_label` (E) | `c_ui_keybind_label_format` (I) |
+| 0x14038daf0 | `c_microprocessor_component_bridge_audio_input::ctor` (G) | `microprocessor_logic_elem_ctor_108` (J) |
 | 0x14038f470 | `c_vehicle_component_tree::dispatch_slot6_query` (B) | `microprocessor_tree_dispatch_slot6` (J) |
 | 0x14038f550 | `c_vehicle_component_tree::dispatch_slot7_query` (B) | `microprocessor_tree_dispatch_slot7` (J) |
 | 0x14038f630 | `c_vehicle_component_tree::dispatch_slot8_broadcast` (B) | `microprocessor_tree_dispatch_slot8` (J) |
+| 0x14038fcf0 | `c_vehicle_logic_slot_owner_ctor` (B) | `microprocessor_grid_subobject_construct` (E) |
+| 0x140390850 | `microprocessor_xml_load` (J) | `microprocessor_xml_load_dual_path_read` (K) |
 | 0x140391620 | `microprocessor_grid_relink_placed_records` (E) | `vehicle_microprocessor_resolve_descriptors_and_collect` (G) |
-| 0x1403916f0 | `microprocessor_grid_ensure_placed_record_child` (E) | `vehicle_component_replace_by_id` (G) |
-| 0x1403919b0 | `microprocessor_grid_child_factory` (E) | `create_vehicle_component_by_type` (G) |
+| 0x1403916f0 | `microprocessor_grid_ensure_placed_record_child` (E) | `vehicle_component_replace_by_id` (G), `microprocessor_logic_link_and_prune` (J) |
+| 0x1403919b0 | `microprocessor_grid_child_factory` (E) | `create_vehicle_component_by_type` (G), `microprocessor_subobj_factory` (J) |
+| 0x140391b10 | `vehicle_component_lookup_and_remove_by_id` (G) | `microprocessor_logic_find_and_unlink` (J) |
 | 0x140392540 | `microprocessor_grid_apply_flip_signs` (E) | `definition_tree_flip_all_slots` (J) |
 | 0x140392ae0 | `c_vehicle_component_tree::apply_flip_to_slot_entries` (B) | `microprocessor_grid_flip_surfaces` (E), `definition_tree_apply_flip_to_slot_entries` (J) |
+| 0x140392f80 | `microprocessor_logic_scan_and_register` (B) | `microprocessor_logic_scan_and_register_listdir_only` (K) |
+| 0x1403934e0 | `microprocessor_logic_scan_and_register_rescan` (B) | `microprocessor_logic_scan_and_register_rescan_listdir_only` (K) |
+| 0x140393b10 | `microprocessor_logic_file_register` (B) | `microprocessor_logic_file_register_no_file_io` (K) |
+| 0x140393c80 | `microprocessor_logic_csv_register` (B) | `microprocessor_logic_csv_register_no_file_io` (K) |
+| 0x140393ea0 | `microprocessor_logic_rebuild_notify` (B) | `microprocessor_logic_rebuild_notify_dual_path_read` (K) |
+| 0x140394140 | `microprocessor_logic_file_refresh_callback` (B) | `microprocessor_logic_file_refresh_callback_listdir_only` (K) |
 | 0x140394470 | `c_vehicle_definition::destroy_all_rings_and_tables` (B) | `definition_tree_destroy_all` (J) |
-| 0x140394840 | `c_vehicle_logic_slot_rebuild_and_collect` (B) | `c_scene_vehicle_component_microprocessor::dispatch_placed_records` (E), `c_scene_vehicle_component_microprocessor::virtual_960` (J) |
-| 0x140394e60 | `c_vehicle_component_tree::dispatch_slot7_and_broadcast_root` (B) | `c_scene_vehicle_component_microprocessor::virtual_1072` (J) |
+| 0x140394840 | `c_scene_vehicle_component_microprocessor::rebuild_logic_slots_and_collect` (B) | `c_scene_vehicle_component_microprocessor::dispatch_placed_records` (E), `c_scene_vehicle_component_microprocessor::collect_and_link_graph_entries` (G) |
+| 0x140394e60 | `c_vehicle_component_tree::dispatch_slot7_and_broadcast_root` (B) | `c_scene_vehicle_component_microprocessor::virtual_1072` (G), `c_scene_vehicle_component_microprocessor::virtual_1072` (J) |
+| 0x140394eb0 | `microprocessor_logic_finalize_flags` (B) | `microprocessor_refresh_grid_state` (E) |
 | 0x140394f90 | `c_vehicle_logic_slot_builder` (B) | `c_scene_vehicle_component_microprocessor::build_tree_source_rings` (J) |
 | 0x140395650 | `c_vehicle_component_tree::dispatch_slot6_query_root` (B) | `c_scene_vehicle_component_microprocessor::virtual_968` (J) |
-| 0x140461230 | `c_scene_vehicle_component_microprocessor::construct` (E) | `c_scene_vehicle_component_microprocessor_ctor` (J) |
+| 0x1403f1fa0 | `c_water_component_virtual_856` (E) | `water_heightfield_slot107_no_file_io` (K) |
+| 0x1404605a0 | `vehicle_component_create_from_definition` (B) | `scene_component_type_switch_factory_a` (D) |
+| 0x140461230 | `c_scene_vehicle_component_microprocessor::c_scene_vehicle_component_microprocessor` (B) | `c_scene_vehicle_component_microprocessor::construct` (E), `c_scene_vehicle_component_microprocessor_ctor` (J) |
+| 0x14046e640 | `research_definition_registry_find_by_name` (F) | `vehicle_definition_registry_find_by_name` (J) |
+| 0x140471180 | `component_definition_lookup_by_name` (F) | `definition_ring_find_definition_by_name_ci` (J) |
+| 0x140489520 | `vehicle_body_rings_grow_and_populate` (B) | `vehicle_body_subobj_build_rings` (J) |
 | 0x14048ce90 | `vehicle_body_tick_prepare` (B) | `vehicle_body_subobj_reset` (J) |
+| 0x14048d170 | `vehicle_body_component_register` (B) | `vehicle_body_water_terrain_tick` (I), `vehicle_body_output_ring_accumulate` (J) |
+| 0x14048fa90 | `vehicle_body_water_contact_apply_all_58` (B) | `vehicle_body_tick_sibling_driver_loop` (J) |
+| 0x1404914c0 | `vehicle_body_slot_weights_build_helper` (B) | `vehicle_body_slot_weight_builder_a` (J) |
+| 0x14049a2d0 | `tick_list_push_entry` (B) | `slot_array8_find_or_insert_by_key18` (J) |
+| 0x1404a1bf0 | `vehicle_body_apply_remote_voxel_damage` (E) | `physics_scene_collider_add_and_register` (J) |
+| 0x1404a2de0 | `vehicle_body_apply_voxel_damage` (E) | `vehicle_body_apply_local_voxel_damage_cosmetic` (I) |
+| 0x1404bab50 | `scene_component_load_wrap_b1` (D) | `vehicle_components_serialize_map_mode` (E), `vehicle_components_serialize_map_mode` (G) |
+| 0x1404bb330 | `scene_component_load_wrap_b2` (D) | `vehicle_components_serialize_list_mode` (E), `vehicle_components_serialize_list_mode` (G) |
+| 0x1404bb890 | `scene_component_type_switch_factory_b` (D) | `vehicle_component_factory_create` (E) |
+| 0x1404bc540 | `scene_component_attach_to_owner` (D) | `vehicle_body_register_component_dispatch` (E) |
 | 0x1404bd460 | `vehicle_body_tick_submit_all` (B) | `enqueue_vehicle_threaded_tick_task` (I) |
+| 0x1404be600 | `vehicle_world_finalize_and_populate_bodies` (B) | `vehicle_local_load_from_xml` (K) |
+| 0x1404c7990 | `populate_vehicle_state_named_fields` (G) | `named_resource_desc_consume_vehicle_census_correction` (K) |
+| 0x1404d31b0 | `c_scene_object_character::ctor` (D) | `c_scene_object_character_ctor_full_walk` (F) |
+| 0x140535940 | `character_creature_subobj_teardown` (F) | `release_entry_subobjects_to_owner_and_state_rings` (K) |
+| 0x140536a80 | `character_creature_object_ctor` (A) | `character_creature_object_ctor_id98` (F) |
+| 0x140545bf0 | `character_creature_container_insert` (A) | `game_object_register_spatial_node` (F) |
+| 0x1405464e0 | `spawn_character_from_request` (A) | `game_object_spawn_character_from_request_ring` (F) |
+| 0x1405467c0 | `spawn_creature_from_request` (A) | `game_object_spawn_creature_ring_append` (F) |
+| 0x1405493f0 | `c_vehicle_local_thread_task_load::execute` (B) | `c_vehicle_local_thread_task_load::virtual_1_forward_to_finalize` (J) |
+| 0x140549490 | `c_vehicle_local_thread_task_load::scalar_deleting_destructor` (B) | `c_vehicle_local_thread_task_load::virtual_0` (J) |
+| 0x14054a120 | `vehicle_load_request_state5_republish` (B) | `vehicle_delta_update_apply_blob` (F) |
+| 0x14054a300 | `vehicle_sync_physics_apply_blob` (F) | `vehicle_load_request_state5_handler_b` (J) |
 | 0x140554680 | `spawn_vehicle_from_name_and_transform` (A) | `load_file_dual_path_and_sidecar_vehicle_data` (K) |
-| 0x140564a10 | `map_geometry_data_load_file` (E) | `load_tile_named_resource_type5` (K) |
+| 0x140557310 | `world_markers_debug_draw` (B) | `world_debug_nearby_entry_draw` (J) |
+| 0x140563f40 | `audio_emitter_object_update` (D) | `audio_ring_emitter_update` (I) |
+| 0x140564a10 | `map_geometry_data_load_file` (B) | `load_tile_named_resource_type5` (K) |
 | 0x140566920 | `c_scene_tile_definition::reset` (E) | `clear_pseudo_data_tile_buffers` (K) |
 | 0x140566ac0 | `c_pseudo_data_tile_load_body` (I) | `load_pseudo_data_tile_file` (K) |
-| 0x140570800 | `large_tile_construct` (E) | `pseudo_data_context_ctor_930` (I) |
+| 0x14056b3a0 | `tile_definition_assign_entry_ids` (B) | `tile_workbench_obj_assign_keys_120` (F) |
+| 0x140570380 | `c_scene_tile_definition::broadcast_exchange_to_all_containers` (E) | `tiledef_broadcast_exchange_leaf` (I) |
+| 0x140570800 | `large_tile_construct` (E) | `tile_context_ctor_930` (I) |
+| 0x1405709a0 | `large_tile_sample_height_from_patches` (E) | `tile_height_sampler` (I) |
+| 0x140571690 | `tile_grid_seed_noise_value` (E) | `tile_blend_noise_sampler` (I) |
 | 0x140571f30 | `pseudo_data_tile_task_construct` (E) | `c_pseudo_data_tile::thread_task_load_file_to_simulating_ctor` (I) |
 | 0x140572130 | `pseudo_data_tile_task_build_height_patches` (E) | `c_pseudo_data_tile::thread_task_load_file_to_simulating_run` (I), `c_pseudo_data_tile::thread_task_load_file_to_simulating::execute` (K) |
+| 0x1405723a0 | `tile_holder_init_height_points_from_definition` (E) | `tile_holder_height_copy` (I) |
 | 0x140573e60 | `pseudo_tile_holder_process_direct` (E) | `enqueue_pseudo_tile_load_task_a` (I) |
+| 0x140575340 | `tile_marker_scan_and_queue_height_events` (E) | `tile_marker_height_scan_and_queue` (I) |
 | 0x140575680 | `pseudo_tile_holder_process_threaded` (E) | `enqueue_pseudo_tile_load_task_b` (I) |
+| 0x140575c50 | `load_tile_definition_and_map_geometry` (B) | `route_graph_build_source_stream` (J), `route_graph_seed_loads_tile_xml_files` (K) |
+| 0x1405776a0 | `tile_entry_register_grid_pair` (E) | `tile_entry_register_committed_island_key` (F) |
 | 0x140578f80 | `spatial_grid_cell_lookup` (A) | `tile_entry_lookup_by_coords` (E) |
 | 0x1405797b0 | `pseudo_tile_entry_process_holders` (E) | `scene_build_pseudo_tile_dispatch` (I) |
+| 0x14057b640 | `route_graph_nearest_point_in_radius` (B) | `route_graph_nearest_in_radius` (J) |
+| 0x14057b780 | `route_graph_ensure_point_in_tree` (B) | `route_graph_new_point_or_find` (J) |
+| 0x14057b8f0 | `route_graph_attach_name_tags` (B) | `route_graph_attach_name_to_entry` (J) |
+| 0x14057c410 | `route_point_gather_astar` (B) | `debug_timed_gather_with_head` (J) |
+| 0x14057da40 | `build_tile_placement_table` (B) | `route_graph_build_heavy_variant` (J), `route_graph_heavy_build_existence_probes` (K) |
 | 0x1405891f0 | `pseudo_tile_process_two_entries` (E) | `pseudo_tile_build_pass_through` (I) |
+| 0x14059e180 | `load_addon_script_data_xml` (G) | `save_scene_type5_path_orchestrator_read_parse` (K) |
+| 0x1405a7a30 | `lua_server_server_spawn_meteor` (A) | `ugc_publish_create_item_inlined_owner_a` (I) |
+| 0x1405b1640 | `lua_server_server_set_currency` (A) | `ugc_publish_create_item_inlined_owner_b` (I) |
+| 0x1405b2200 | `lua_server_server_press_vehicle_button` (G) | `lua_press_button_component_dispatch` (J) |
 | 0x1405bafc0 | `playlist_custom_command_dispatch` (F) | `dispatch_on_custom_command_to_playlist_script` (G) |
 | 0x1405d2850 | `mission_autosave_ctor` (A) | `addon_script_holder_ctor_c0` (G) |
 | 0x1405d6ab0 | `addon_registry_seed_and_scan_data_missions` (G) | `scene_mission_data_ring_populate` (H) |
 | 0x1405d6f10 | `register_async_addon_directory_scan` (G) | `scene_mission_environment_async_kickoff` (H) |
 | 0x1405d7100 | `addon_scan_callback_collect_paths` (G) | `mission_async_completion_callback` (H) |
 | 0x1405d73b0 | `scan_directory_for_addon_holders` (G) | `mission_list_populate_by_mode` (H) |
+| 0x1405d8960 | `vehicle_load_sidecar_scan` (B) | `write_pending_vehicle_xml_and_build_load_tasks` (K) |
 | 0x1405ddc50 | `emit_entry38_load_unload_entries` (G) | `vehicle_load_and_validate` (B/ghidra) |
-| 0x1405f4c50 | `c_game_save_thread_task::virtual_8` (G) | `c_game_save_thread_task::execute` (K) |
+| 0x1405e6940 | `c_scene::c_scene` (B) | `c_scene_ctor_audio_part` (D), `world_ctx_ctor_and_seed_tile_ring` (J) |
+| 0x1405e7b20 | `c_scene::scene_init` (B) | `c_scene::audio_scene_init_tail` (D) |
+| 0x1405e80d0 | `world_teardown_clear` (B) | `audio_game_state_init_teardown_holders` (D), `scene_teardown_dispatch_on_destroy_and_clear` (G) |
+| 0x1405e8ad0 | `world_addon_holder_instantiate_from_packet` (B) | `instantiate_addon_holder_from_event` (G) |
+| 0x1405eac20 | `factory_prepare_working_scene` (G) | `factory_prepare_working_scene_factory_io_endpoint` (K) |
+| 0x1405eb350 | `scene_load_xml_document` (F) | `sync_world_existing_working_scene` (G) |
+| 0x1405eba00 | `scene_top_level_serialize_fields` (F) | `settings_section_apply_dispatcher` (H), `settings_section_apply_dispatcher` (I) |
+| 0x1405ebd20 | `game_state_per_frame_update_mega` (D) | `world_tick_all_systems` (E), `world_tick_all_systems` (G) |
+| 0x1405f2950 | `c_scene::get_or_create_character_by_id` (D) | `network_peer_record_get_or_create` (F) |
+| 0x140605520 | `c_ui_map_research_view::research_information::virtual_8` (C) | `c_ui_map_research_view_research_information::slot1_build_child` (H) |
+| 0x1406055a0 | `c_ui_pause_menu_interface::virtual_240` (C) | `c_ui_pause_menu_interface::slot30_forward_to_main_panel` (H) |
+| 0x1406168c0 | `c_ui_vehicle_editor_logic_tooltip_content::virtual_240` (C) | `shared_ui_slot30_scale_fanout_7` (H) |
+| 0x140621580 | `c_ui_mission_editor_load_vehicle_view::virtual_312` (C) | `load_vehicle_view_virtual_312_per_step_listing_refresh_v2` (K) |
+| 0x1406260e0 | `c_ui_element_set_group_dialog::virtual_312` (C) | `set_group_dialog_virtual_312_no_file_io` (K) |
+| 0x1406325f0 | `c_ui_vehicle_editor_load_microprocessor_view::virtual_312` (C) | `load_microprocessor_view_virtual_312_per_step_listing_refresh_v2` (K) |
+| 0x14064b580 | `default_game_commands_help_builder` (A) | `c_ui_playlist_script_editor::general_tab::virtual_8` (C) |
+| 0x14066cbb0 | `sim_timing_overlay_build` (B) | `c_ui_debug_graphics_profiler::virtual_8` (C) |
+| 0x14066d120 | `c_ui_debug_graphics_profiler::slot3_text_rebuild` (B) | `c_ui_debug_graphics_profiler::virtual_24` (C) |
+| 0x140673080 | `render_ring_c8_push_element` (B) | `render_ring318_push_element` (H) |
+| 0x1406732a0 | `render_ring348_push_element` (H) | `render_submit_ring_entry_create_348` (J) |
+| 0x1406734e0 | `render_ring378_push_element` (H) | `render_submit_ring_entry_create_378` (J) |
+| 0x140673750 | `render_ring390_push_element` (H) | `render_submit_ring_entry_create_390` (J) |
+| 0x140673920 | `render_ring_c8_push_element_b` (B) | `render_ring360_push_element` (H), `render_submit_ring_entry_create_360` (J) |
+| 0x1406755a0 | `render_quad85_push_element` (B) | `render_ring_quad85_push_element` (J) |
+| 0x1406796c0 | `render_draw_mesh_indexed` (B) | `mesh_draw_depth_anim` (H) |
+| 0x140694230 | `logic_event_queue_pop` (A) | `logic_event_queue_try_pop` (G) |
 | 0x1406945b0 | `logic_to_game_chat_event_enqueue` (F) | `enqueue_logic_chat_message_event` (G) |
 | 0x140695ed0 | `c_event_game_to_logic_debug_spawn_vehicle::scalar_deleting_destructor` (F) | `c_event_game_to_logic_spawn_test_location::deleting_destructor` (G) |
+| 0x1406af760 | `map_input_mode_branch_apply` (B) | `map_mode_event_handler` (J) |
+| 0x1406af960 | `map_input_click_place_apply` (B) | `map_mode_set_with_effect` (J) |
+| 0x1406afa70 | `map_input_mouse_move_apply` (B) | `map_mode_click_handler` (J) |
+| 0x1406b0080 | `map_input_key_dispatch` (B) | `map_mode_click_or_drag_handler` (J) |
+| 0x1406b04e0 | `obj_b30_state_push_int_code_to_ring_fe0` (B) | `map_pending_code_push` (J) |
+| 0x1406b0d50 | `map_pending_code_prompt_dispatch` (B) | `map_pending_entry_dispatch` (J) |
+| 0x1406bccd0 | `world_deferred_teardown_drain` (B) | `move_owned_ptr_fields_to_list` (H), `flush_all_pending_holders_to_deferred_owner` (K) |
+| 0x1406d3860 | `simulation_camera_render_prepare` (B) | `render_context_cull_prepass` (J) |
+| 0x1406de000 | `render_submit_pass_per_element_submit` (B) | `render_submit_draw_with_program_state` (H) |
 | 0x1406e19e0 | `ui_draw_batch_build_from_ring` (C) | `tile_build_context_frustum_gated` (H) |
 | 0x1406e8bc0 | `render_subcontext_init` (B) | `ui_draw_batch_ctor` (C), `render_context988_ctor` (H) |
 | 0x1406f3d40 | `graphics_tab_apply_window_mode` (C) | `video_settings_apply_block_alt` (H) |
+| 0x1406fbc60 | `ui_key_table_rows_slot138_dispatch` (C) | `dispatch_virtual_312_to_settings_children` (K) |
+| 0x1406fd470 | `c_ui_main_menu_settings_view::virtual_240` (C) | `c_ui_main_menu_settings_view::slot30_scale_propagate` (H) |
 | 0x1406fe940 | `c_ui_main_menu_settings_view::apply_or_reset_tab` (C) | `video_settings_dispatch_by_mode_alt` (H) |
-| 0x140741cf0 | `scene_load_thread_task` (A) | `scene_load_world_tiles` (E), `scene_load_init_addons_and_state` (G), `scene_load_build_and_finalize` (H), `scene_load_synchronous` (I) |
+| 0x140735c90 | `route_point_gather_via_ring0x10` (B) | `c_script_operators::route_point_gather_via_ring0x10` (J) |
+| 0x140741cf0 | `scene_load_thread_task` (A) | `scene_world_build_and_finalize` (B), `scene_load_world_tiles` (E), `scene_load_init_addons_and_state` (G), `scene_load_build_and_finalize` (H), `scene_load_synchronous` (I), `route_graph_build_from_source` (J), `scene_load_thread_task_benchmark_probe_endpoint` (K), `scene_world_build_and_finalize` (B/ghidra) |
 | 0x1407425a0 | `network_outgoing_state_serializer_b` (A) | `world_simulation_step_dispatch` (G) |
-| 0x140777700 | `scene_scripts_reload_request` (F) | `execute_save_scene_event` (G), `scene_load_ensure_streaming_task` (I) |
+| 0x14074e020 | `render_context_mode_b_init` (B) | `dispatch_on_draw_callback` (G) |
+| 0x140777700 | `game_save_schedule_task` (A) | `scene_scripts_reload_request` (F), `execute_save_scene_event` (G), `scene_load_ensure_streaming_task` (I) |
+| 0x140783450 | `apply_begin_research_request` (E) | `host_apply_request_begin_research` (F) |
+| 0x140783f30 | `host_apply_request_use_workbench` (F) | `apply_c2s_use_workbench_request_reading_bin_sidecar` (K) |
 | 0x140784e30 | `save_scene_with_network_sync` (A) | `network_host_apply_request_spawn_vehicle` (F) |
 | 0x1407857d0 | `save_scene_vehicles_multi` (A) | `spawn_vehicle_register_components` (F) |
-| 0x140790850 | `network_event_dispatcher` (A) | `simulation_render_holder_apply_packet` (B), `dispatch_game_to_logic_event` (G), `simulation_render_holder_apply_packet` (B/ghidra) |
+| 0x140787fb0 | `host_apply_request_edit_vehicle` (F) | `apply_c2s_edit_vehicle_request_reading_bin_sidecar` (K) |
+| 0x140790850 | `dispatch_game_to_logic_event` (A) | `simulation_render_holder_apply_packet` (B), `network_event_dispatcher` (F), `simulation_render_holder_apply_packet` (B/ghidra) |
+| 0x140796b40 | `network_peer_set_desynced_label` (F) | `simulation_marker_subholder_place_and_draw` (J) |
+| 0x14079e330 | `c_ui_element_save_game_dialog::slot1_build_children` (A) | `c_ui_element_save_game_dialog::virtual_8` (C) |
+| 0x14079edf0 | `c_ui_element_chat_box::virtual_8` (C) | `c_ui_element_chat_box::slot1_build_children` (H) |
+| 0x14079f0a0 | `c_ui_element_chat_box::virtual_240` (C) | `c_ui_element_chat_box::slot30_scale_propagate` (H) |
+| 0x14079f410 | `c_ui_pause_menu_main_panel::virtual_8` (C) | `c_ui_pause_menu_main_panel::slot1_build_children` (H) |
+| 0x1407a0f40 | `c_ui_pause_menu_main_panel::virtual_240` (C) | `c_ui_pause_menu_main_panel::slot30_scale_propagate` (H) |
+| 0x1407a1230 | `c_ui_pause_menu_interface::virtual_8` (C) | `c_ui_pause_menu_interface::slot1_build_children` (H) |
+| 0x1407a1da0 | `c_ui_pause_menu_interface::virtual_24` (C) | `c_ui_pause_menu_interface::slot3_alpha_fade_tick` (H) |
 | 0x1407a2e40 | `c_game_state_simulation::virtual_8` (G) | `game_state_simulation_update` (B/ghidra) |
+| 0x1407b1fc0 | `c_game_state_simulation::render_slot_7` (B) | `c_game_state_simulation::virtual_56` (I) |
 | 0x1407b3100 | `c_game_state_simulation::slot_20_input_action_dispatch` (B) | `c_game_state_simulation::translate_request_to_game_event` (F) |
-| 0x1407b6060 | `c_event_logic_to_game_executor` (F) | `dispatch_logic_to_game_event` (G) |
+| 0x1407b6060 | `c_event_logic_to_game_executor` (B) | `dispatch_logic_to_game_event` (G), `simulation_marker_update_items` (J) |
+| 0x1407ba570 | `vehicle_editor_mode9_subobject_ctor` (B) | `serialize_ctx_container_ctor` (F) |
+| 0x1407c3a90 | `vehicle_editor_slot12_mode9_helper` (B) | `mode_switch_ring228_append_builder` (H) |
+| 0x1407cca80 | `c_game_state_vehicle_editor::slot_1_build_ui_objects` (B) | `vehicle_editor_slot1_ui_build` (J) |
+| 0x1407f6c10 | `c_game_state_vehicle_editor::slot_12_large_dispatch` (B) | `c_game_state_vehicle_editor::virtual_96` (G), `c_game_state_vehicle_editor::virtual_96` (J) |
+| 0x1407fc5c0 | `vehicle_editor_create_from_selection` (B) | `vehicle_editor_ply_export_fragment` (K) |
 | 0x14080e700 | `autosave_manager` (A) | `save_autosave_png_file` (I) |
-| 0x14083a7b0 | `c_application_state_menu::main_menu_init` (A) | `c_application_state_menu::virtual_16` (C) |
+| 0x140821660 | `c_game_state_mission_editor::render_slot_11` (B) | `mission_editor_build_and_render` (H) |
+| 0x140829190 | `c_game_state_mission_editor::slot13_key_dispatch` (B) | `c_game_state_mission_editor::virtual_72` (J) |
+| 0x140831e60 | `c_game_state_character_editor::c_game_state_character_editor` (B) | `c_game_state_character_editor::ctor` (H) |
+| 0x140836410 | `crash_note_record_system_info` (A) | `note_writer_no_file_io_836410` (K) |
+| 0x1408367b0 | `crash_note_record_graphics_settings` (A) | `build_video_settings_summary_string` (H), `note_writer_no_file_io_8367b0` (K) |
+| 0x140836ed0 | `crash_note_record_save_and_mods` (A) | `note_writer_no_file_io_836ed0` (K) |
+| 0x140837540 | `crash_note_record_world_counts` (A) | `note_writer_no_file_io_837540` (K) |
+| 0x14083a7b0 | `c_application_state_menu::main_menu_init` (A) | `c_application_state_menu::virtual_16` (C), `menu_state_init_mega_md5_steam_dll_verify` (K) |
 | 0x14083e3c0 | `c_application_state_menu::virtual_32` (C) | `menu_state_drain_deferred_owner_ring_and_clear` (K) |
+| 0x140840690 | `c_application_state_menu::menu_background_render` (B) | `c_application_state_menu::virtual_56` (C), `c_application_state_menu::virtual_56` (H) |
+| 0x140840800 | `c_application_state_menu::slot9_key_dispatch` (B) | `c_application_state_menu::virtual_72` (C), `c_application_state_menu::slot48_a0_dispatch` (H) |
+| 0x140840850 | `c_application_state_menu::slot10_focused_dispatch` (B) | `c_application_state_menu::virtual_80` (C), `c_application_state_menu::slot50_noop` (H) |
+| 0x140840880 | `c_application_state_menu::slot8_focused_dispatch` (B) | `c_application_state_menu::virtual_64` (C) |
+| 0x1408408b0 | `c_application_state_menu::slot11_ungated_forward` (B) | `c_application_state_menu::virtual_88` (J) |
+| 0x1408408c0 | `c_application_state_menu::slot12_ungated_forward` (B) | `c_application_state_menu::virtual_96` (J) |
 | 0x140846630 | `network_client_session_accept_apply` (A) | `c_application_state_menu::process_pending_messages` (C) |
-| 0x1408496c0 | `update_thread::tick` (A) | `c_application_state_game::update_thread::tick` (B), `c_application_state_game::update_thread::tick` (D), `c_application_state_game::update_thread` (I) |
+| 0x1408496c0 | `update_thread::tick` (A) | `c_application_state_game::update_thread::tick` (B), `c_application_state_game::update_thread::tick` (D), `c_application_state_game::update_thread::tick` (F), `c_application_state_game::update_thread` (I) |
 | 0x14084b0d0 | `game_state_save_load_entry` (A) | `c_application_state_game::slot_2_init_entry` (B), `c_application_state_game::virtual_16` (D), `c_application_state_game::virtual_16` (G), `c_application_state_game::update_thread_context_set` (I) |
-| 0x14084c850 | `network_session_teardown_and_restart_host` (A) | `c_application_state_game::virtual_24` (G), `c_application_state_game::element_activate` (I), `scene_render_flag_set` (B/ghidra) |
+| 0x14084c850 | `network_session_teardown_and_restart_host` (A) | `c_application_state_game::virtual_24` (E), `c_application_state_game::virtual_24` (G), `c_application_state_game::element_activate` (I), `scene_render_flag_set` (B/ghidra) |
 | 0x14084d380 | `c_application_state_game::game_state_update_dispatch` (A) | `c_application_state_game::frame_tick_drain_events_and_sim_codes` (F), `c_application_state_game::virtual_48_or_update_dispatch` (H) |
 | 0x14084df30 | `simulation_context_switch_stop_update_thread` (A) | `c_application_state_game::simulation_pending_context_discard` (B), `c_application_state_game::stop_update_thread` (I), `c_application_state_game::stop_worker_thread_and_drain_deferred_rings` (K), `c_application_state_game::simulation_pending_context_discard` (B/ghidra) |
 | 0x14084e0f0 | `simulation_context_switch_start_update_thread` (A) | `c_application_state_game::simulation_pending_context_cleanup` (B), `c_application_state_game::update_thread_start_wrapper` (I), `c_application_state_game::drain_deferred_rings_and_start_worker_thread` (K), `c_application_state_game::simulation_pending_context_cleanup` (B/ghidra) |
-| 0x14084e2b0 | `c_application_state_game::rotate_active_context_ring` (C) | `audio_settings_save_and_enqueue_volumes` (D), `state_ring_dispatch_switch` (I) |
+| 0x14084e2b0 | `c_application_state_game::rotate_active_context_ring` (C) | `audio_settings_save_and_enqueue_volumes` (D), `c_application_state_game::rotate_current_state` (H), `state_ring_dispatch_switch` (I) |
 | 0x14084e6f0 | `c_application_state_game::virtual_72` (C) | `c_application_state_game::dispatch_via_cde80_object` (F) |
+| 0x14084ea00 | `c_application_state_game::dispatch_slot10_via_cde80_or_current_state` (F) | `c_application_state_game::slot50_dispatch` (H) |
 | 0x14084f230 | `c_application_state_game::virtual_120` (C) | `c_application_state_game::dispatch_slot15_settings_pair_then_forward` (D), `c_application_state_game::dispatch_slot15_settings_pair_then_forward` (F) |
+| 0x140851860 | `game_reset_teardown_alternate_apply` (B) | `game_subobjects_detach_and_clear` (H) |
 | 0x140851de0 | `network_host_peer_drain` (A) | `build_owner_events_from_containers` (E), `dispatch_connection_queue_entries` (K) |
 | 0x140852eb0 | `network_host_set_loaded_handler` (A) | `build_all_owner_events` (E), `connection_queue_type2_processing_helper` (K) |
-| 0x140855e20 | `network_client_request_applier` (A) | `build_outbound_events_for_owners` (E), `process_incoming_session_events` (F), `process_incoming_session_events` (G) |
-| 0x14085f6a0 | `network_outgoing_state_serializer_a` (A) | `network_event_ring_dispatcher` (D), `dispatch_event_record_list_by_type` (E), `network_event_ring_dispatcher` (F), `network_event_ring_dispatcher` (G), `network_event_ring_dispatcher` (I), `scene_event_dispatch` (J) |
+| 0x140855e20 | `network_client_request_applier` (A) | `process_incoming_session_events` (F), `process_incoming_session_events` (G), `process_incoming_session_events` (I) |
+| 0x14085f6a0 | `network_outgoing_state_serializer_a` (A) | `c_application_state_game_packet_dispatch` (B), `network_event_ring_dispatcher` (D), `dispatch_event_record_list_by_type` (E), `network_event_ring_dispatcher` (F), `network_event_ring_dispatcher` (G), `network_event_ring_dispatcher` (I), `c_application_state_game_packet_dispatch` (J), `c_application_state_game_packet_dispatch` (B/ghidra) |
+| 0x1408682bc | `event_dispatch_jump_table_85f6a0` (E) | `network_event_dispatch_table_196` (I) |
+| 0x140868620 | `network_queue_drain` (A) | `vehicle_load_request_drain` (B), `network_step_process_pending_outgoing_events` (E), `network_queue_drain_ce320` (F), `vehicle_load_request_drain` (J), `vehicle_load_request_drain` (B/ghidra) |
 | 0x140868780 | `network_build_outgoing_requests` (A) | `build_c2s_request_batch_into_ring` (G) |
-| 0x14086dd80 | `reload_scripts_command_wrapper` (F) | `game_to_logic_event_submit` (G) |
+| 0x14086dd80 | `game_to_logic_event_submit` (A) | `reload_scripts_command_wrapper` (F) |
+| 0x14088a4f0 | `c_world_editor_render_pass` (B) | `c_application_state_tile_editor::virtual_56` (I), `c_application_state_tile_editor::virtual_56_render` (J) |
+| 0x14088ba90 | `c_application_state_tile_editor::virtual_176` (A) | `contains_file_open_dialog_cwd_pair_88ba90` (K) |
 | 0x140897290 | `c_application::create_transition` (F) | `state_manager_create_state_b_0xa80` (I) |
 | 0x140897330 | `c_application_inner_begin_frame` (C) | `c_application::replace_substates_from_data` (F), `app_inner_init_and_first_swap` (H), `state_manager_recreate_states` (I) |
 | 0x1408974f0 | `c_application::create_splash_screen_state` (F) | `state_manager_create_state_a_0xb20` (I) |
 | 0x140897570 | `c_application_state_splash_screen::ctor` (F) | `state_a_ctor_0xb20` (I) |
 | 0x1408978c0 | `c_application::create_state_by_id` (C) | `state_manager_create_state_by_type` (I) |
-| 0x140899650 | `c_application_state_game_ctor` (A) | `c_application_state_game::c_application_state_game` (B), `c_application_state_game::ctor` (D), `c_application_state_game::c_application_state_game` (H), `c_application_state_game::c_application_state_game` (B/ghidra) |
-| 0x14089bf90 | `stormworks_winmain` (A) | `winmain_steam_init_and_main_loop` (C) |
-| 0x14089c3d0 | `c_application_ctor` (A) | `c_application_inner_ctor` (C) |
+| 0x140899650 | `c_application_state_game_ctor` (A) | `c_application_state_game::c_application_state_game` (B), `c_application_state_game::ctor` (D), `c_application_state_game::ctor` (H), `c_application_state_game::c_application_state_game` (B/ghidra) |
+| 0x14089bf90 | `stormworks_winmain` (A) | `winmain_steam_init_and_main_loop` (C), `winmain_open_log_txt_and_install_debug_logger_global` (K) |
+| 0x14089c3d0 | `c_application_ctor` (A) | `c_application_inner_ctor` (C), `state_manager_ctor` (I) |
 | 0x14089c620 | `c_application::frame_tick_thunk` (C) | `application_frame_loop_thunk` (H) |
-| 0x14089c690 | `mm_platform::ensure_application_substates` (F) | `state_manager_maybe_recreate_states` (I) |
+| 0x14089c690 | `mm_platform::ensure_application_substates` (F) | `graphics_and_app_inner_init_wrapper` (H), `state_manager_maybe_recreate_states` (I) |
 | 0x14089c920 | `c_application::forward_slot15_to_substate_by_state` (F) | `c_application::forward_slot78_by_mode` (H) |
 | 0x14089c9c0 | `c_application_inner::virtual_40_forward` (C) | `c_application::forward_slot68_by_mode` (H) |
 | 0x14089cad0 | `c_application::forward_slot10_to_substate_by_state` (G) | `c_application::forward_slot50_by_mode` (H) |
 | 0x14089cb10 | `c_application::virtual_8` (C) | `c_application::forward_slot48_by_mode` (H) |
-| 0x14089ce60 | `c_application_dtor` (A) | `c_application_inner_dtor` (C) |
+| 0x14089cc00 | `c_application_inner_state_transition` (C) | `state_manager_teardown_states` (I) |
+| 0x14089ce60 | `c_application_dtor` (A) | `c_application_inner_dtor` (C), `c_application_member_dtor` (I) |
+| 0x14089d240 | `ring_0x28_pair_clear` (A) | `session_string_pair_ring_clear_28` (F) |
+| 0x14089d2f0 | `ring_0x20_string_pair_clear` (A) | `session_string_pair_ring_clear_20` (F) |
+| 0x14089d3a0 | `hash_container_clear_and_free_ptr_elems_v2` (E) | `ring_clear_free_objects` (F) |
 | 0x14089da60 | `ptr_ring_destroy_elements_and_free` (B) | `slot_ptr_array_clear_all_dtors` (J), `pointer_ring_clear_and_delete_elements` (K) |
-| 0x1408bce20 | `sorted_ptr_ring_insert_unique` (H) | `sorted_pointer_ring_insert_unique` (K) |
+| 0x1408b24c0 | `c_ui_element_list_clear` (C) | `ring_sort_by_fnptr_comparator` (H) |
+| 0x1408ba040 | `ptr_ring_shift_erase_at` (D) | `ring_queue_remove_at_shift` (F) |
+| 0x1408bce20 | `sorted_ptr_ring_insert_unique` (H) | `ptr_sorted_set_insert` (J), `sorted_pointer_ring_insert_unique` (K) |
 | 0x1408caf70 | `hash_ring_append_3c_record` (E) | `slot_array60_append_init` (J) |
 | 0x1408cb010 | `name_pair_ring_destroy` (B) | `slot_array96_clear_all` (J) |
 | 0x1408cb1c0 | `slot_ring_destroy` (B) | `slot_array64_clear_all` (J) |
 | 0x1408cb370 | `ptr_ring_destroy_objects` (B) | `slot_ptr130_array_clear_all` (J) |
+| 0x1408d1070 | `string_array_resize_count` (F) | `resize_anim_string_array_20_b` (K) |
 | 0x1408d2320 | `audio_ring_vec_pop_front` (D) | `ring_ptr_pop_front` (G), `ptr_ring_pop_front` (H), `slot_ptr_array_pop_front` (J) |
+| 0x1408d3080 | `c_ui_element_dropdown_list_unsigned_int_::virtual_8` (C) | `c_ui_element_dropdown_list::slot1_build_items` (H) |
 | 0x1408d3fa0 | `ring_queue_pop_front_free16` (F) | `slot_ptr_array_pop_front_destroy` (J) |
 | 0x1408d7ef0 | `sorted_ptr_ring_erase` (H) | `resource_node_release_ref_and_move_list` (K) |
 | 0x1408db390 | `ring_queue_0x10_ptr_len_clear` (A) | `ptr_ring_clear_and_free` (F) |
-| 0x1408db930 | `lua_string_ring::clear` (G) | `k_string16_ring_clear` (K) |
+| 0x1408db930 | `lua_string_ring::clear` (G) | `string16_ring_clear_and_free` (H), `slot_array16_clear_all` (J), `k_string16_ring_clear` (K) |
+| 0x1408e0250 | `c_ui_element_dropdown_list_enum_e_trouser_style_::list_item::virtual_240` (C) | `c_ui_element_dropdown_list::list_item::slot30_scale_propagate` (H) |
+| 0x1408e02c0 | `c_ui_element_dropdown_list_enum_e_trouser_style_::list_item::virtual_8` (C) | `c_ui_element_dropdown_list::list_item::slot1_build_children` (H) |
+| 0x1408e0750 | `c_ui_element_dropdown_list_enum_e_face_lower_mesh_::list_box::virtual_8` (C) | `mm_ui_element_label_make_and_attach` (F), `c_ui_element_dropdown_list::list_box_slot1_build` (H) |
 | 0x1408e08d0 | `application_frame_loop_and_present` (H) | `state_manager_tick` (I) |
+| 0x1408e1290 | `hash_ring40_grow` (E) | `slot_array_resize_40` (J) |
 | 0x1408e14a0 | `audio_ring_vec_0x10_grow` (D) | `slot_array_resize_16` (J) |
+| 0x1408e1930 | `hash_ring24_grow` (E) | `slot_array_resize_24` (J) |
 | 0x1408e2260 | `ring_realloc_capacity` (B) | `ring_vec_resize` (D), `ptr_ring_resize` (H), `slot_array_resize_8` (J) |
 | 0x1408e2360 | `ring_grow_48byte_entries` (C) | `slot_array_resize_72` (J) |
+| 0x1408e2470 | `ring38_realloc_capacity` (B) | `slot_array_resize_56` (J) |
+| 0x1408e2570 | `quadtree_range_collect` (B) | `tile_grid_quadtree_range_collect` (E), `tile_grid_quadtree_range_collect` (J) |
+| 0x1408e2770 | `octree_cell_lookup_recursive` (B) | `tile_grid_octree_point_lookup` (E), `octree_depth1_child_probe` (J) |
+| 0x1408e4d00 | `ring_realloc_capacity_e8` (B) | `slot_array_resize_232` (J) |
+| 0x1408e5170 | `ring_grow_12byte_entries` (C) | `slot_array_resize_12` (J) |
+| 0x1408e5280 | `ring30_realloc_capacity` (B) | `slot_array_resize_48` (J) |
 | 0x1408e7fa0 | `int_code_ring_grow` (F) | `slot_array_resize_4` (J) |
 | 0x1408ef6f0 | `application_mode2_transition` (H) | `state_manager_build_state_create_task` (I) |
 | 0x1408f1500 | `ring_grow_2630byte_entries` (C) | `slot_array_resize_9776` (J) |
-| 0x1408f4750 | `ui_element_container_push` (C) | `pointer_ring_push_back` (D), `pointer_ring_push_back` (K) |
+| 0x1408f4750 | `ui_element_container_push` (C) | `pointer_ring_push_back` (D), `deferred_event_ring_append_ptr` (E), `slot_ptr_array_append_init` (J), `pointer_ring_push_back` (K) |
+| 0x1408f74b0 | `resource_manager_register_temp_mesh` (E) | `deferred_queue_geometry_vertex_index_events` (K) |
+| 0x1408f75c0 | `resource_manager_unregister_holder` (E) | `queue_deferred_release_event_for_holder_ptr` (K) |
+| 0x1408fa500 | `set_audio_mood_event_factory_deserialize` (D) | `factory_make_set_audio_mood` (E) |
 | 0x1408fd210 | `settings_load_or_create_save_data_section` (D) | `xml_find_or_create_save_data_node` (K) |
+| 0x140919a10 | `map_geometry_top_exchange_wrapper` (E) | `named_resource_desc_consume_publish` (K) |
 | 0x14092dc10 | `dispatch_keyboard_bindings` (C) | `enqueue_paused_photo_mode_events_a` (G) |
 | 0x14092e000 | `dispatch_other_device_bindings` (C) | `enqueue_paused_photo_mode_events_b` (G) |
 | 0x14092e3f0 | `dispatch_secondary_bindings` (C) | `game_slot15_tail_settings_applier` (F), `enqueue_paused_photo_mode_events_c` (G) |
+| 0x14095c9f8 | `construct_array_with_ctor` (C) | `array_ctor_with_placement_fn` (F), `array_construct_with_ctor` (H) |
+| 0x1409b379c | `crt_rand` (D) | `msvcrt_rand_lcg` (H) |
 | 0x1409d97d8 | `math_floor_from_float_bits` (D) | `floor_float` (E) |
+| 0x140b0e658 | `c_scene_vehicle_component_ladder_vtable` (B) | `vt_c_scene_vehicle_component_ladder` (E) |
+| 0x140b13308 | `vt_c_event_logic_to_game` (E) | `c_event_logic_to_game_vtable` (G) |
 | 0x140b1d128 | `vt_c_script_operators` (E) | `c_script_operators_vtable` (G) |
 | 0x140b65110 | `vt_c_scene_vehicle_component_lua` (E) | `c_scene_vehicle_component_lua_vtable` (G) |
-| 0x140b90a28 | `vt_c_scene_vehicle_component_microprocessor` (E) | `c_scene_vehicle_component_microprocessor_vtable` (G) |
+| 0x140b90a28 | `c_scene_vehicle_component_microprocessor_vtable` (B) | `vt_c_scene_vehicle_component_microprocessor` (E) |
 | 0x140ba9210 | `c_scene_vehicle_component_modular_engine_vtable` (B) | `vt_c_scene_vehicle_component_modular_engine` (E) |
+| 0x140cc5690 | `steam_ugc_context_global` (G) | `steam_ugc_context` (K) |
 | 0x140ce6da0 | `glEnableVertexAttribArray_fnptr` (C) | `__glewEnableVertexAttribArray` (H) |
 | 0x140ce7030 | `glUniform1i_fnptr` (C) | `__glewUniform1i` (H) |
 | 0x140ce71b8 | `glUniformMatrix4fv_fnptr` (C) | `__glewUniformMatrix4fv` (H) |
 | 0x140ce71d0 | `glUseProgram_fnptr` (C) | `__glewUseProgram` (H) |
 | 0x140cec600 | `glDisableVertexAttribArray_fnptr` (C) | `__glewDisableVertexAttribArray` (H) |
 | 0x140cef64f | `g_app_flag_cef64f_tile_thread_gate` (E) | `g_fixed_step_mode_flag` (G), `game_session_active_flag` (K) |
+
+## Same name at more than one address
+
+Ghidra accepts this, but source code can't have two functions with one name. Rename one of them.
+
+| Name | Addresses |
+| --- | --- |
+| `handler_forwarder_virtual_248` | 0x140242e20 (C), 0x140243130 (C) |
+| `luaC_separate_weak_tables` | 0x1400a4c00 (G), 0x1400a5e00 (G) |
+| `luaO_pushvfstring` | 0x1400ae200 (G), 0x1400ae350 (G) |
+| `luaO_tostring` | 0x14009ab90 (G), 0x1400ae280 (G) |
+| `luaY_parser_exprlist` | 0x1400b2590 (G), 0x1400b3980 (G) |
+| `luaY_parser_recfield` | 0x1400b0d10 (G), 0x1400b0e10 (G) |
+| `lua_io_close` | 0x1400a65e0 (G), 0x1400a8480 (G) |
+| `lua_io_read` | 0x1400a77a0 (G), 0x1400a7a30 (G) |

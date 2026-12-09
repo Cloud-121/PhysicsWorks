@@ -994,3 +994,1276 @@ struct pw_f_s2c_voice_message { /* alloc 0x50, subtype qword 2, vtable 0x140b51a
    steamuser_voice_decompress_shape. Other ctx slots: +0x10 GetSteamID
    shape (16 sites), +0x68 GetAuthSessionTicket shape (ticket fn),
    +0x70 InitiateGameConnectionRcvTicket-shaped (sign-in). */
+
+/* session71: desync label + tick estimate + packet logger store + thread objects */
+struct pw_f_desynced_label_target { /* peer subobject at [rbx+0x88] in 0x140796b40 (<50 gate) */
+  uint8_t pad_00[0x58];
+  struct pw_f_net_cstring16 label;   /* +0x58 string16 (len at +0x60, compared vs r14d at 0x140797269); "desynced" assigned when counter<50 */
+  uint32_t colour;                   /* +0x68 packed RGBA bytes compared/stored (0x1407972f4..) */
+};
+struct pw_f_packet_logger_store { /* embedded at mm_network_api+0x430 (rbx in ctor), alloc-size free 0x47f8 */
+  void *vtable;              /* +0x00 vtable 0x140af9830 (COL 0x140bd7cc0, TD .?AUc_network_packet_logger@@) */
+  uint8_t pad_08[0x48];
+  uint8_t slots[0x47d8];     /* 6 string16 slots at +0x50/+0x3b0/+0x710/+0xa70/+0xdd0/+0x2300 (ctor idx via 0x14095c9f8; dtor via 0x14095c928 + 0x14023c1b0) */
+  /* +0x47f0 dword zeroed in ctor (0x14023e958) */
+};
+struct pw_f_game_thread_object { /* embedded update thread at game+0xce1a0 (vtable 0x140b581b8) */
+  void *vtable;              /* +0x00 [empty, tick 0x1408496c0, empty] */
+  uint8_t pad_08[0x80];
+  void *field_088;           /* +0x88 -> tickmain arg1 at 0x140849758 */
+  void *field_090;           /* +0x90 -> tickmain arg2 */
+  void *field_098;           /* +0x98 -> tickmain arg3; r9 = field_098+0x280 (api) */
+  uint8_t pad_a0[0x18];
+  uint8_t ticket_mutex[0x98];/* +0xa0 mutex (spin) + CV +0xf0 through +0x137; tickets at +0x138/+0x13c are done/requested counters used by tick 0x1408496c0 (mutex-relative +0x98/+0x9c locks in tick body) */
+  /* name string16 at +0x78 = "update" (ctor 0x14089979a, str @0x140b15ab8) */
+};
+struct pw_f_ocean_wave_thread_object { /* embedded at wrapper+0x7f920 (vtable 0x140b65cd0) */
+  void *vtable;              /* +0x00 slots [0x1402ba640, 0x1402ba880 tick, 0x1402ba710] */
+  /* name string16 at +0x78 = "ocean_wave" (@0x140b5ff70); mutex +0x34180, CV +0x341d8; handles +0x280a0.. */
+};
+/* Tick estimate: game+0xce3b0 float init 16.0 (0x41800000 @ ctor 0x14089988d);
+   writer applier type8 trimmed-mean (0x14085f076); readers: session_tick
+   budget cvttss2si at 0x14086d237 (clamped >=1, cmova) ONLY disp32 consumer;
+   game+0xce55c int init 60 (ctor 0x14089994b), writer computed rate 1000/avg
+   at fixed_step 0x14084d1d5 ([sim+0xcb8] mirror), reader 0x14086be4a (config
+   object alloc size? in 0x14086a4c0 fixed_step -- context head only). */
+/* Desync event path: executor case58 (0x1407b8ef1) -> label fn 0x140796b40
+   -> on <50 assigns "desynced" to [+0x58] slot of peer subobject; then
+   [world+0x3c43]=event byte+8 (0x1407b8f0d). 3c43 census = 3 sites:
+   clear (label path), read at gate 0x14084d235 (refresh_player_list_ui
+   enqueue gated by 0x140cef64e && 3c43 at 0x14084d221/235), set=1 at
+   refresh handler 0x14086301f. No simulation reset in label fn. */
+
+/* session72: packet-logger widget + ocean tick buffers.
+   Logger vtable 0x140af9830 slots 2-4 = SHARED mm_ui_widget_container fns
+   (0x1401df7a0 in 12 vtables, 0x1401df890 in 172, 0x1401df950 in 344 --
+   qword census). All three touch ONLY the small header fields:
+     +0x10/+0x14 floats (positions), +0x20 parent ptr, +0x30 items,
+     +0x38 cap, +0x3c head, +0x40 count, child byte +0x1c enabled,
+     +0x48/+0x49 dirty flags, +0x4a int, +0x4d layout gate.
+   ZERO refs to the logger store fields +0x50..+0x47f0 (6 string16 slots)
+   in any of the three bodies. Conclusion: c_network_packet_logger derives
+   from the generic widget container; slots 2-4 are inherited UI layout/
+   broadcast, NOT packet logging. The 6-slot store at +0x50.. has NO writer
+   traced this session (ctor zero-inits via 0x14095c9f8 idx
+   0x12/0x12/0x12/0x12/0x71/0xc5; dtor via 0x14095c928; embedded destroy at
+   stop 0x14023ea20+0x430). Logger ctor also runs base-init vtable stores
+   0x140b93570 then 0x140babb70 then derived 0x140af9830 (0x14023e831-88f),
+   header dword+0x18=4, word+0x1c=1, float+0x28=1.0f, then calls the message
+   registry fn 0x140237a90(this) at 0x14023e961 (same registration routine
+   Worker A decompiled -- embedded logger is the registry owner).
+   Ocean tick buffers (embedded wave thread object):
+     +0x8c float dt (written by wake 0x1402ba830, read by tick work call),
+     +0x88 byte ready-flag (POLARITY: wake stores 0, tick CV-waits while==0,
+       tick sets 1 after buffer copy -- inverted vs +0x28178 same polarity),
+     +0x28168 src base ptr (copied FROM), +0x28170 dst buf ptr (0x73870 =
+       472432 B; aligned_malloc unchecked store at tick 0x1402ba955),
+     +0x28178 byte done-flag (tick sets 1; readers at work fn 0x1402bb964/
+       0x1402bbd98 cmpb $0),
+     +0x34270 wake arg ptr (r8 stored by wake), +0x34278 helper ctx ptr
+     (ctor store 0x1402ba591, tick rbp load -- tick helpers
+     0x1401acca0/acee0/acf80/ace40 take [ctx+0x1a0]),
+     +0x34180 mutex, +0x341d8 CV (wake signal), +0x34228 CV (tick signals
+       after copy), +0x280e0..+0x28160 FFT buffer ptrs freed by slot2. */
+
+/* session73: full 112-case head-gate audit of process_incoming_session_events
+   @0x140855e20 (see PROGRESS-F 2026-12-09 session73 for evidence).
+   Gate = call singleton accessor 0x140296910; cmpb $0,0x32(rax) [+master
+   pass]; cmpb $0,0xa2(r12) [sender peer at head 0x140855edd]. HEAD-GATED
+   (both compares in contiguous case head): 0x1e,0x21,0x25,0x2a,0x2b,0x2c,
+   0x31,0x32,0x3a,0x3b,0x3c,0x3d,0x3e,0x3f,0x40,0x48,reversed,0x49,0x4a,0x4b.
+   Boundary conditional (singleton+0x08 only, NO sender check):
+   0x19 purchase_islands_all, 0x1a purchase_island (sets singleton+0x09=1
+   at 0x14085746b; +0x09 read only in 0x48 pack at 0x14085a36b as data).
+   Ungated privileged-looking: 0x47 ban_steam_id, 0x18 teleport,
+   0x1f update_time_of_day (host-state broadcast, no request field read),
+   0x27 spawn_fish, spawn trio 0x22/0x23/0x24/0x26 (F-P1 sites).
+   Thin-head helpers gate-free (no 0x32/0xa2 cmp): 0x140783f30 (0x15),
+   0x140788d90 (0x16), 0x140788e00 (0x17), 0x140787540 (0x1b),
+   0x140787fb0 (0x1c), 0x140789180 (0x1d), 0x140589390 (0x28),
+   0x140783450 (0x46 begin_research). */
+
+/* session75: mm_network_api admission rings (embedded api object; arg3 of
+   process_incoming_session_events 0x140855e20). Ring header shape for all:
+   {void *items+0, int32 cap+8, int32 head+0xc, int32 count+0x10}.
+   ctor 0x14023e580 zeroed: mov %rbp(0),0x1c0(%rdi) @0x14023e727,
+   mov %rbp,0x1f8(%rdi) @0x14023e75b; 0x2b8 items ptr zeroed by %rbp stores
+   in ctor region (ring is zero-init; growers allocate on first push).
+     +0x1c0 peer object ring (elem = peer ptr, 8B stride).
+       peer fields: +0x80 u16 peer id, +0x140 qword steam_id,
+       +0xa0 byte local flag, +0xa2/+0xa3 privilege, +0x108 subobj ptr.
+     +0x1f8 pending-close u32 ring (elem = peer id, 4B stride).
+       Writers (all inline push, min cap 0x20 via 0x1408e7fa0):
+         ?kick 0x140240e80 @0x140240f70, ?ban 0x1402410a0 @0x140241194,
+         0x47 case @0x140858cb0 (via reserve 0x1408da5e0),
+         host-drain rejoin @0x140851f0e / @0x140852333,
+         transport handler 0x14023f1c0 type1 @0x14023f373.
+       NO reader found this session (see PROGRESS-F session75 finding 5).
+     +0x2a0 admin u64 ring (immunity list; scanned @0x140240f18/0x14024113c).
+     +0x2b8 ban steam-id u64 ring (elem = steam_id, 8B stride).
+       Writers: ?ban @0x1402411dd, 0x47 case @0x140858ce3 (reserve
+       0x1408b8fa0). Reader: host-drain case1 @0x1408521f2 (fail reason 6).
+     +0x2d0 allow u64 ring (count +0x2e0; reader @0x140852183, reason 5).
+   Sibling global ring (NOT api): singleton 0x140d00fa0 +0x18, elem 0x10
+   {host@+0, remote@+8}; writer host-failed 0x14018c1b0 only; tick phase3
+   drain 0x14018c8f3 -> mark_disconnected 0x14018afc0 @0x14018ca09. */
+
+/* session76: transport envelope queue + peer-object factory.
+   Envelope queue (popped by 0x140189280, drained loop in fixed_step
+   0x14086a4c0 at 0x14086a5a5/0x14086a5d1): header at queue base
+   {void *items+0, int32 cap+8, int32 head+0xc, int32 count+0x10,
+   mutex +0x18}. Queue base = [[api+0x138]] + 0x98 in fixed_step
+   (api+0x138 = transport/session-object ptr; +0x98 = queue offset).
+   Elements: 0x30-byte heap records {uint32 type+0, uint16 peer_id+4,
+   uint64 steam_id+8, ... type-specific payload}. Pop frees the stale
+   *out record (payload ptr at +0x18 gated by dword+0x20, then the
+   record itself) before overwriting *out.
+   Handler 0x14023f1c0 dispatch on [env]+0 type:
+     0 -> peer create (0x14023f930, edx=u16[env+4], r8=[env+8]).
+     1 -> push u16[env+4] into api+0x1f8 (no reader; see findings).
+     2 -> [peer+0x138]=[env+0x28] after api+0x190-ring scan by [peer+0x80].
+     3 -> [peer+0x11c]+=[env+0x20], [peer+0x120]=[env+0x20],
+          [api+0x14c]+=[env+0x20], peer+0xc0 ring append via 0x14023cc80.
+   Peer object (0x1a8, ctor 0x14023f780 -> base 0x14023f880):
+     +0x80 uint16 peer_id, +0x88 pw_msvc_string name (ptr; len dword+0x90),
+     +0xa0 byte local/self flag, +0xa1/+0xa2/+0xa3 privilege bytes
+     (remote-player 0xc0 variant only), +0xc0 out-ring {items,cap,head,count},
+     +0x118 dword state (0 fresh / 2 self-host), +0x138 dword,
+     +0x140 uint64 steam_id, +0x168 dword 0x101,
+     +0x1a0 byte (self-peer marker, set by 0x14023f6b0).
+   api+0x1f8 pending-close ring (session76: ZERO readers in lea/add/load
+   forms; only ctor zero-init 0x14023e75b and stop-path free+clear
+   0x14023eb97 (gated cmp dword[api+0x200]!=0 at 0x14023eb8e) touch it
+   besides the six push sites -- see PROGRESS-F session76 finding 2). */
+
+/* session77: transport envelope queue PRODUCERS + holder/creator chain.
+   Closes session76 finding 6 (enqueuer unknown). Two DISTINCT host queues:
+     Ring A (envelope queue, popped by 0x140189280 in fixed_step):
+       header at [host+0x98] {items,cap,head,count}, mutex [host+0xb0],
+       elem = 0x30 heap record {u32 type+0, u16 key/peer_id+4, u64 steam_id+8,
+       payload ptr+0x18, u32 flag+0x20, u32 pending+0x28}.
+       Producers (all alloc 0x30 via 0x14095ca68 + inline push grow
+       0x1408e2260 min 0x20, div-index store, under +0xb0 mutex):
+         type0: host intake 0x14018b460 byte0-new-session path
+           (alloc at 0x14018b517, type store 0x14018b53b movl $0,(%r14),
+            key=[entry] u16 at 0x14018b53e, steam_id at 0x14018b543,
+            push at 0x14018b5c2) -- peer-join record for handler.
+         type1: remove-by-key 0x14018b050 tail (alloc at 0x14018b362,
+           type=1 store 0x14018b38e, key at 0x14018b394, push
+           0x14018b41f) -- ONLY producer (image-wide alloc30+type1 scan);
+           handler type1 pushes key into api+0x1f8 (no reader).
+         type2: host intake data-complete path (alloc at 0x14018b6be,
+           type=2 store 0x14018b6e7, key at 0x14018b6ee,
+           data ptr/len at +0x18/+0x20, push 0x14018b789).
+         type3: host tick 0x14018bbc0 per-entry maintenance (alloc at
+           0x14018bf64, type=3 store 0x14018bf8b, key at 0x14018bf93,
+           session_query pending u32 at +0x28, push 0x14018c027) --
+           self-enqueued deferred close; next tick type3 case calls
+           mark_disconnected 0x14018afc0 at 0x14018bcfe. Corroborates
+           Worker A SYMBOLS-A:194.
+         type4: host teardown 0x14018b930 (alloc at 0x14018ba81,
+           type=4 store 0x14018baa7, edx arg at +0x10, push 0x14018bb2b);
+           handler 0x14023f1c0 has NO type4 case (falls through to
+           epilogue ret at 0x14023f2b4) -- type4 records are consumed
+           and silently dropped by the handler after pop frees them.
+       Consumer: fixed_step pop loop 0x140189280 (queue
+       [[api+0x138]]+0x98) -> host_transport_event_handler 0x14023f1c0.
+     Ring B (host cmd queue, popped by host tick 0x14018bbc0 via
+     0x140189150): header at [host+0x100] {items,cap,head,count},
+     mutex [host+0x118]. Sole producer found: creator 0x14018d8e0
+     type0 cmd (alloc 0x20 at 0x14018d982, key 0 at +4, steam_id slot 0
+     at +8, push 0x14018da24). tick state0 type0 -> counter++ state=1;
+     state0 type1 -> dead. Do NOT merge rings A/B (different offsets,
+     mutexes, pop helpers, element sizes 0x30 vs 0x20).
+     Client mirror: packet ring at [client+0x268] (header mutex +0x18),
+     sole producer deliver helper 0x14018a3f0 type1 packet (0x20);
+     consumer drain 0x14023f040 -> handler 0x14023f3a0.
+   Holder pattern (api+0x138 host / api+0x140 client): 0x10 holder
+   {obj ptr+0, refcount dword+8}. Creators alloc obj (host 0x188 /
+   client 0x358), wrap via 0x1408daea0/0x1408dace0, push holder into
+   api rings +0x108/+0x120 and raw obj into api lists +0x88/+0xa0
+   under api mutex +0xb8, return holder copy. Release paths
+   (decl holder+8, at zero run dtor 0x14018e320/0x14018e1a0 + free
+   obj/holder) at begin wrappers 0x14023ed56/0x14023ef90 and in
+   teardown 0x1402400f9/0x14024014f. Queue access always derefs the
+   holder: [[api+0x138]]+0x98 (host envelopes), *([api+0x140])+0x268
+   (client packets). */
+
+/* session78 CORRECTION to the session77 block above: the "Ring A"/"Ring B"
+   split is ONE host queue read at two bases. Pop helper 0x140189150 adds
+   +0x68 internally (lea 0x68(%rcx) at 0x140189165), so tick calls with
+   rcx=lea host+0x98 resolve to header host+0x100 (mutex host+0x118) --
+   the SAME queue creator 0x14018d8e0 (add $0x100 at 0x14018d9a9), stop
+   enqueuer 0x14018ced0 (add $0x100 at 0x14018cf1c) and data enqueuer
+   0x14018d680 (add $0x100 at 0x14018d708) write (0x20 cmds). Fixed_step
+   pop 0x140189280 takes the header directly (mutex +0xb0 at 0x140189298,
+   rcx=[[api+0x138]]+0x98) -- header host+0x98 (0x30 envelopes). Net:
+   host+0x98 (0x30, mutex +0xb0, game-thread consumer 0x14023f1c0) and
+   host+0x100 (0x20, mutex +0x118, api-thread consumer host tick) are two
+   ADJACENT headers in one object, consumed on different threads; there
+   is no second 0x20 queue. Client mirror: packet ring client+0x268
+   (0x20 elements, mutex +0x280, drain consumer) and cmd queue
+   client+0x2d0 (0x28 elements, mutex +0x2e8, client-tick consumer via
+   0x140189020 base client+0x268 + internal +0x68). Supersedes session77
+   finding 2's two-queue framing; session77 finding 1's five 0x30
+   envelope producers (host+0x98) stand. */
+
+/* session79: api send-flush path (closes session78's open enqueuer-caller item).
+   Host flush network_session_host_send_flush @0x140240a70 (adopt Worker A name):
+   per peer in api+0x190 ring. Remote ([peer+0xa0]==0): serialize peer out-queues
+   (+0xd8 chan0, +0xf0 chan1; nonzero-count fields +0xe8/+0x100) via
+   0x14023cc80 mode=1 into api+0x158 scratch stream, copy out, stats
+   [peer+0x124]+=[api+0x148]+=len / [peer+0x128]=len, enqueue via
+   mm_network_host_object_enqueue_data_cmd @0x14018d680 (holder api+0x138,
+   key=(u16)[peer+0x80], chan byte r9b 0/1) -> host cmd queue host+0x100,
+   then clear source queue (0x1408d3f20 + conditional free). Self/local
+   ([peer+0xa0]!=0): pump both queues element-by-element (0x1408d2320) into
+   self record [api+0x188]+0xc0 ring; no serialize/enqueue.
+   Client mirror: network_session_client_send_flush @0x140240640 serializes
+   SELF queues [api+0x188]+0xd8/+0xf0 the same way and enqueues via NEW
+   mm_network_client_enqueue_data_cmd @0x14018d7c0 (0x28 type=1 cmd
+   {ptr@+0x10,len@+0x18,chan byte@+0x20}, holder api+0x140 -> client+0x2d0,
+   mutex +0x2e8; r8b=0 at 0x140240879, r8b=1 at 0x1402409ea).
+   Keepalive network_session_keepalive_enqueue @0x140240510: 5s throttle vs
+   [api+0x418], 0x28 type=3 cmd into client+0x2d0. Teardown
+   network_session_teardown @0x14023ff80: [api+0x150] gate, cef64f branch
+   (host-flush-only online; type5 disconnect + both flushes offline), drain,
+   ring clears @0x140240056/06c. Host flag ritual: byte[host+0x90] ctor-zero
+   (0x14018b844), GC 0->1 set (0x14018d1c1, sole writer), GC read+stop;
+   byte[host+0x91] teardown-only set (0x14018bb6a under host+0x40 mutex,
+   sole writer), GC read-gated removal (0x14018d36e). Client mirror:
+   byte[client+0x260] ctor-zero (0x14018dea2), GC set (0x14018d2d9);
+   byte[client+0x261] client teardown sets (0x14018a746 under client+0x210
+   mutex, sole writer), GC read (0x14018d4f7). Corroborates Worker A
+   SYMBOLS-A:62/63/82/101/176/177 + CONFLICTS A-vs-G rows (A names adopted). */
+
+/* session80: outer collection + wire14 lifecycle (closes session79
+   flush-stream note and session45/58 F-P15 sizing question).
+   Outer collection network_message_outer_collection_serialize
+   @0x14023cc80 (adopt Worker A name; CONFLICTS A-vs-G stands):
+   queue {items+0, cap+8, head+0xc, count+0x10} of 8-byte object
+   pointers; stream {buf+8, cursor+8 rel, remaining+0x10, mode+0x14
+   (0=read,1=write)} -- flush builds a STACK COPY of the api+0x158
+   scratch stream (zero-init at 0x140240c1e-c40: buf base from
+   [api+0x158], len field -0x10(%rbp)=stream+8 minus dequeue offset,
+   mode byte 1 at -0xc(%rbp); scratch itself untouched here).
+   Read mode: count u32 (silent 0 if remaining<4), per item type u32
+   (silent 0), (type-1)<=0x10 else ABORT remaining items (0x14023cdd1-d4);
+   jump table 0x14023d2c8 decoded pefile: 1=ctor0x14023c770/0x58,
+   2=0x10/subtype2/vt0x140b12468(empty), 3=0xd0/envelope(inline-push),
+   4=0x10/subtype4/vt0x140b091f0(empty), 5=0x10/subtype5/vt0x140b8d430(empty),
+   6=0x28/subtype6, 7=0x40/subtype7(word0x100@+0x38),
+   8=0x30/subtype8 server_to_client_update vt0x140b0f860 slot0 0x14023c1e0,
+   9=0x18/subtype9 set_network_tick, 10=0x28/subtype0xa,
+   11=0x18/subtype0xb, 12=0x50/subtype0xc, 13=0x48/subtype0xd,
+   14=0x118/subtype0xe request_spawn_vehicle ctor0x14023c460,
+   15=0x18/subtype0xf request_mod_file, 16=0x40/subtype0x10
+   mod_file_download, 17=0x10/subtype0x11 vt0x140b0d100(empty).
+   ebp is zeroed once (0x14023cd85) and NEVER incremented in the body
+   (415-line regscan): every rbp-zeroed inherited field stays 0
+   regardless of item index. Case-3 inline push (0x14023cf41-7b) grows
+   only on its own full-check then jmp 0x14023d293 (r15d--) skipping
+   the shared 0x14023d255 full-check -- still correct (both paths grow
+   iff count==cap before ++; no gap). Write-mode sender quirk:
+   remaining<4 stamps remaining itself into obj+8 (0x14023ccf0/f6)
+   instead of leaving the object's type -- desync-only, do not cite as
+   a sender-spoof primitive without the dynamic harness.
+   Wire14 ctor 0x14023c460 (subtype 0xe, vtable 0x140b608c0 slot0
+   serialize 0x14023c5a0): identity block +0x10..0x90 (1.0 at
+   +0x10/+0x38/+0x60/+0x88), str_b0 flex-init at +0xb0, str_c0 name
+   len5@+0xc8 reserve+memcpy from 0x140b17290 (literal unread -- do
+   not cite contents), tag field +0xc8=5, zeroes +0xd0..+0xf8 and
+   +0x100/+0x104/+0x10c with GAP +0x108 unwritten (allocator garbage
+   until serialize-exchange at 0x14023c6cd). Alloc 0x118 exact.
+   Constructor has exactly 2 refs (outer case14 + builder 0x14023dbd0).
+   Host staging ring game+0xce338 {items+0xce338, cap+0xce340,
+   head+0xce344, count+0xce348} holds 8-byte POINTERS to full 0x118
+   wire14 objects: push mov %rdi,(%rax,%rdx,8) at 0x140852a14 after
+   remove_at 0x1408bb260 at 0x140852a24; drain pop mov (%rax,%rdx,8),%rdx
+   at 0x14086abc5, subtype cmp 0x8(%rdx)==0xe at 0x14086abc9 else silent
+   pop (BOTH paths pop via 0x1408d3fa0 at 0x14086abf4 -- non-0xe staged
+   objects are freed with the same wrong size/no-cleanup, not retained).
+   Apply network_host_apply_request_spawn_vehicle @0x140784e30:
+   singleton+0x31 head gate (0x140784e9f/a4, jne skip loop2/entry),
+   loop1 eligibility (singleton+0x31 skip, def+0x2ac==0x25 exempt),
+   loop2 negative-qty mint (F-P16, unchanged); body has zero
+   0x14089dc50 clears and zero req-field stores/frees.
+   Free sized_delete_thunk @0x14095c65c -> 0x14015a780 -> 0x1409aa8a4
+   (CRT): ring_queue_pop_front_free16 @0x1408d3fa0 passes edx=0x10 for
+   the 0x118 req (wrong size; correct on ce320 0x10-class elems) with
+   NO vtable dtor call and NO member cleanup (F-P15 sizing/layout now
+   closed statically; leak consequence still needs the harness).
+   Mirror for the fix: ce308 clear 0x14089d3a0 per-element cleanup.
+   Corroborates Worker A SYMBOLS-A:58/227/251 (outer cases) by
+   independent F body read; F-P15/F-P16 unchanged. */
+/* session81: ce320 staging ring + outer wire 0xc/0xd + host-drain case1.
+   Ring game+0xce320 {items+0xce320,cap+0xce328,head+0xce32c,count+0xce330}
+   holds POINTERS to outer wire objects (0x50 type0xc / 0x48 type0xd):
+   sole lea-displacement pusher is applier type11-peer block
+   (lea 0xce320(%r12) at 0x14085f5d4, remove_at 0x1408bb260 at
+   0x14085f5cc, grow 0x1408e2260, div-index store at 0x14085f61a);
+   drainer network_queue_drain_ce320 @0x140868620 pops via
+   ring_queue_pop_front_free16 (edx=0x10 CORRECT here -- elems are
+   0x50/0x48-class, unlike ce338 wire14 0x118 where F-P15 applies;
+   no blobs leaked by the pop itself as both callees swap blobs out).
+   Wire 0xc c_network_message_server_to_client_set_vehicle_data
+   (vt 0x140b73c50, serialize 0x14023c270): {vt+0, subtype+8=0xc,
+   id int32+0x10, bool+0x48, bool+0x49, blob+0x18, blob+0x28,
+   blob+0x38} alloc 0x50. Consumed host-side by
+   network_outgoing_enqueue_vehicle_load_task @0x140549660 via
+   ce320 subtype 0xc (blobs at +0x18->blob1 wrapper decompress,
+   +0x28->blob2 core decompress; id at [obj+0x10] selects ring entry).
+   Wire 0xd c_network_message_server_to_client_use_workbench
+   (vt 0x140b8fd68, serialize 0x14023c390): {vt+0, subtype+8=0xd,
+   peer u16+0x10, transform 0x18@[obj+0x18] (doubles), field
+   int32+0x30, blob+0x38} alloc 0x48. Consumed host-side by
+   network_outgoing_spatial_state_update @0x14077dc80 via ce320
+   subtype 0xd (peer u16 selects peer ring entry; transform grid-
+   mapped *0.001+0.5 round *1000/1000 to tile; blob decompressed
+   swapped into ctx+0xeec8; field->[subobj] lookup).
+   Host drain (network_host_peer_drain @0x140851de0) outer switch
+   ([obj+8]-1)<=14 table 0x140852e74: 1=handshake @0x140851f16,
+   2->0x1408528fa, 3->0x1408529c2 (stages game+0xce308),
+   4/6-13->0x1408528b3 shared next-item tail, 5->0x140851ec5
+   (push u16 id to api+0x1f8 ring), 14->0x140852a1f (stages
+   game+0xce338), 15->0x140852a58 (global string-ring dump).
+   Case1 fail codes via network_enqueue_fail_handshake
+   0x14023d820: 0 compat-len, 1 compat-str, 2 version-str,
+   3 peer-count, 4 offline id>1, 5 allowlist api+0x2d0,
+   6 ban api+0x2b8, 7 DLC-mask, 8 duplicate-SteamID (+api+0x1f8 push).
+   Workbench self-match stub workbench_peer_self_match_set_mode2
+   @0x14077df40 (after ret 0x14077df3f, sole caller 0x140861100):
+   cmp %r9w,0x338(%rdx) -> movl $2,0x4(%r8). */
+
+/* session82: host-drain type2 (set_loaded) callee + type15 mod-dump + case1 blob.
+   network_host_set_loaded_handler @0x140852eb0 (sole caller wire2 @0x140852903;
+   12131 B per E; F walked 3099 insns targeted from entry -- the objdump_all.txt
+   linear sweep desyncs over jump table 0x140852e74 so this entry has no line
+   there; use targeted objdump from 0x140852eb0 instead):
+     head: dword[peer+0x118]=2 @0x140852ef9; push peer ptr into api+0x1c0 ring
+     {items+0x1c0,cap+0x1c8,head+0x1cc,count+0x1d0} grow 0x1408e2260 min 0x20,
+     div-index store @0x140852f4b.
+     presence: steam-id qword [peer+0x140] vs api+0x2a0 ring {items+0x2a0,
+     cap+0x2a8,head+0x2ac,count+0x2b0} -> byte[peer+0xa2]=1 @0x140852f98;
+     vs api+0x318 ring {items+0x318,cap+0x320,head+0x324,count+0x328} ->
+     byte[peer+0xa3]=1 @0x140853028. (Second loop tests SAME ring twice in
+     binary -- rbx reloads +0x2a0 then +0x318 with same count regs reused;
+     verified two distinct rings, not a copy-paste artifact.)
+     record: 0x1405f2950(rcx=ctx+0x120c0, rdx=lea ctx+0xce5d0, r8=api,
+     r9w=[peer+0x80], stack20=&ctx-ce580-copy, stack28=[peer+0x140]) ->
+     [peer+0x98] @0x140853076; name string [peer+0x88] copied into [rec+0x4c8]
+     via 0x14017ca10/0x1409a1120 @0x140853091/a9; [rec+0x70/+0x78/+0x80] ->
+     peer+0x18/+0x20/+0x28 AND peer+0x40/+0x48/+0x50 @0x1408530bb-f4.
+     event: 0x1406944f0(rcx=lea ctx+0xce600, rdx=peername, r8w=[peer+0x80],
+     r9b=([peer+0x80]!=[api+0x338])) @0x140853117.
+     tick: alloc 0x18 subtype 9 vt 0x140b7df70 @0x140853145, +0x10=[api+0x33c]-1
+     @0x14085312a/15a, +0x14=[ctx+0xccf7c], push peer+0xd8.
+     broadcast: 0x14023da30(peer+0xd8, edx=[api+0x33c]-1?, r8d=[ctx+0xccf7c])
+     alloc 0x30 subtype 8 vt 0x140b0f860 fields +0x10/+0x14 @0x14023da86/8a;
+     0x14022d250 type62 @0x1408531e5; then type-10 connected_players.
+     tail gated [peer+0xa0]==0 (cmpb @0x140853577/94a/f0a/f9e/41de/4f87):
+     local peer (+0xa0!=0) SKIPS island-position/notify block entirely.
+     chat: keys %u @0x140b915f8, fish_uid @0x140b995a0, authorize-suffix
+     @0x140b16a38, "[Server]" @0x140b19360; live block reuses chat send
+     0x14022b6e0 @0x1408559d5 gated cmpb 0xa2(rsi) @0x14085580d.
+   Type15 case block @0x140852a58 (INSIDE host drain 0x140851de0, label kind
+   only -- Worker K SYMBOLS-K:92 REJECTED as function, lines 163/221/328
+   label corrections stand; F does not re-file as function):
+     mount ring global {items 0x140cfed30, cap 0x140cfed38, head 0x140cfed3c,
+     count 0x140cfed40} (TLS-guarded static init @0x140852a70-aab);
+     per mount: collect 0x1401f04a0(lea rdi+8,root, out ring) ret-count gate
+     @0x140852c03 (jbe skip-mount @0x140852da2); per file: path build
+     0x1408dcc90 + prefix-strip 0x14017bc40(r9=-1 @0x140852c4e) + copy
+     0x14017c4b0; ext gate 0x140212050 @0x140852ca1 (al==0 -> skip
+     @0x140852d65); read 0x1401f1900 flag=1 @0x140852cc3 (al==0 or len==0 ->
+     skip @0x140852d46); compress 0x14021ce40 @0x140852ce4; mount-idx "%u"
+     string 0x140b915f8 via 0x14017c450; enqueue
+     network_enqueue_mod_file_download_message @0x140852d0f (peer+0xf0,
+     idx, relpath, blob-desc). After last mount: alloc 0x10 subtype 0x11
+     vt 0x140b0d100 @0x140852dd7/de6 push peer+0xf0 @0x140852e3c, jmp shared
+     exit 0x14085289a. ZERO +0x32/+0xa2 compares in block (only lea 0xa0(%rbp)
+     frame slots) -- request payload ignored, any peer triggers full dump
+     (Worker A P48/P49 family; F corroborates from own walk).
+   Case1 blob setup @0x140852368-0x1408526ae (pre-success-build):
+     stack ctx {buf@+0x40,len@+0x48,cap/flag bytes +0x50/+0x58, mode dword
+     +0x60=r12d compat, byte +0x64=1}; scratch alloc 0xf00000 halving-retry
+     (shr @0x1408523be, floor 0x100000 @0x1408523b6, grow-helper 0x1409b6adc
+     align 0x10 @0x1408523a1/e9); wrapper alloc 0x18 {lea ctx->+0, buf->+8,
+     len->+0x10, modebyte->+0x14} @0x140852408-42c, sized-delete old via
+     0x14095c65c(0x18) @0x14085243e when present.
+     Applies: named-field roots via singleton 0x140296940()+0x48 ->
+     0x1408fded0 @0x140852479 (r9="" @0x140ae18ee empty -- pefile-verified
+     empty literal this session, do not cite a key name) and
+     0x1408fe110 @0x1408524a2 (same empty r9); int32 exchange vs singleton
+     +0x104 (cmp je @0x1408524be / exchange 0x1408f36c0 @0x1408524e5 /
+     in-stream @0x140852502-08); byte exchange vs singleton +0x108
+     (cmp @0x140852544, sete @0x14085257d, exchange 0x140192ce0
+     @0x14085256b); finalize 0x1401f6ed0 @0x1408525ec into frame desc;
+     mount-count bool -> frame+0x128 @0x140852662 (seta on count!=0);
+     compat mask build: r12b bit1 (cmovne @0x140852680 when globals a8!=0
+     && a9!=0), bit2 or when aa!=0 && ab!=0 @0x140852696, bit4 or when
+     ac!=0 && ad!=0 @0x1408526ab -> ebx (success-build mask at +0x20,
+     session81). All exchanges are singleton-config fields (no key strings
+     in blob path -- keys live in the serializer descriptors, not here).
+   ce308 staging ring {items+0xce308,cap+0xce310,head+0xce314,count+0xce318}:
+   sole producer host-drain type3 staged push; sole consumer fixed_step loop
+   @0x14086ab40-79 (div-index elem load @0x14086ab5d, call c2s applier
+   0x140855e20 @0x14086ab6a) then clear 0x14089d3a0 @0x14086ab82 (correct
+   per-element cleanup -- F-P15 mirror), immediately before ce320 drain
+   0x140868620 @0x14086ab9a. NOTE correction to session81 wording: ce308
+   elems go to 0x140855e20, ce320 elems go to 0x140868620; do not merge. */
+
+/* session83: peer record get-or-create + lookups (closes session82 fresh angles).
+   network_peer_record_get_or_create @0x1405f2950 (sole caller set_loaded
+   handler @0x140853071; entry after int3 pad, ret 0x1405f2d75, 211 insns
+   targeted):
+     args (MSVC): rcx=scene+0x120c0, rdx=scene+0xce5d0 (deferred ring owner),
+     r8=api, r9w=peer_id u16, stack20=&16B copy {ctx+0xce580,qword+0xce590}
+     (=[rbp+0x77]), stack28=steamid qword (=[rbp+0x7f]).
+     (1) div-scan api+0x1c0 ring {items+0x1c0,cap+0x1c8,head+0x1cc,count+0x1d0}
+     for [elem+0x80]==peer_id -> peer rdi (miss -> rdi=0).
+     (2) reuse scan scene+0x6380 ring {items+0x6380,cap+0x6388,head+0x638c,
+     count+0x6390}: [elem+8]==1 && key match ([elem+0x128]==steamid when
+     global cef64e!=0 else ==0) -> existing rec rbx; miss -> spawn_character
+     0x1405464e0(scene+0x6378,&local-transform,a3=0,r9d=0,stack20=2,stack28=0)
+     + init 0x140266a40(rec+0x240) + [rec+0x430]=steamid.
+     (3) [rec+0x42c]=peer_id (u16).
+     (4) cef64e!=0 branch: zero rec+0x438..+0x4c4 transform/string block;
+     teardown 0x140545070(scene+0x64d0, [rec+0x90]-owner) chain-guarded;
+     if [[rec+0x90]+0x288]==1: [obj+0x23a8]=peer_id, install
+     0x1404d75b0(obj,scene+0x1320,scene+0x17c8), if id!=0xffff enqueue
+     0x14020fff0(ce5d0,0x100,0x100,0,cell=obj+0x278); then [rec+0x128]=0,
+     [obj+0x288]=0 if present.
+     (5) self: if peer_id==[api+0x338]: [scene+0xbb9f8]=rec,
+     [[api+0x1f0]+0x98]=rec, byte[rec+0x4d8]=1.
+     (6) [peer+0x98]=rec; name str16 peer+0x88(len+0x90) -> rec+0x4c8;
+     if byte[peer+0xa1]!=0: dword[rec+0x4e8]=0. Returns rec.
+     Local transform: [0x140bb5630]={1.0,0,1.6,0}, [0x140bb60c0]={0,1.0,0.3,1.0},
+     16B copy from stack20 copyptr, tail double 1.0 @0x140bb4640.
+     Zero 0x32/0xa2/0xa3 compares (host builder).
+   Lookups (same file, immediately following):
+     0x1405f2d80 host-ring (+0x1c0) by-id -> [elem+0x98] (1 caller 0x1408595ef).
+     0x1405f2dd0 client-ring (+0x1d8) by-id -> [elem+0x98] (3 callers in
+     applier cluster). 0x1405f2e20 current-char deref (worker-D name kept).
+     0x1405f2e50 scene current record = [scene+0xbb9f8] (1 caller 0x1406bef36).
+   Peer-record offsets used here: +0x80 peer_id u16, +0x88 name str16 ptr,
+   +0x90 name len, +0x98 record ptr, +0xa1 init flag byte, +0xa2/+0xa3
+   privilege bytes (NOT read/written in 0x1405f2950); record: +0x128 reuse key
+   (steamid/0), +0x240 init block, +0x288 obj flag (on [[rec+0x90]]),
+   +0x42c peer_id, +0x430 steamid, +0x438..+0x4c4 zero block, +0x4c8 name
+   str16, +0x4d8 self byte, +0x4e8 clear-on-init dword. */
+
+/* session84: snapshot/motion-state event layouts + history ring helpers
+   (closes session74 finding-2 detail; wire identities by TD, NOT csv ordinal).
+   Wire 0x2f sync case @0x14086315f (dispatcher 0x14085f6a0):
+     event obj: +0x10 vehicle id (int32), +0x18 blob {ptr,len} (via 0x14054a300).
+     This-record match uses [rec+0x2438] (primary), [rec+0x243c] (alt),
+     [rec+0x258] holder {+0x468,+0x46c,+0x450,+0x454} member words; flags at
+     rbp-0x60 (mirror-valid), -0x5d/+0x2438-match, -0x5e/+0x450-match,
+     -0x5f/+0x468-match. Mirrors via [game+0x16a50] vtable slot0 may replace esi.
+   Wire 0x82 set_dynamic_motion_state (vt 0x140b70810, serialize 0x140224c50,
+   alloc 0x40): +0x10 id int32, +0x14 seq int32, +0x18 transform 24B,
+   +0x30 block 16B, +0x38 dword (0 float 1.0 pre-stored), +0x3c = 0x3f800000.
+   Wire 0x83 set_dynamic_motion_state_grounded_vehicle (vt 0x140b87118,
+   serialize 0x140224d40, alloc 0x58): same prefix + +0x40/+0x44 int32s,
+   +0x48 double, +0x50 dword (12B tail guarded as a whole).
+   History ring element (0xA0, stride from 0x1408d0d80 lea/shl $5):
+     {seq+0, q24@+8 (from temp+0xd8), copy12@+0x90 (0x83 tail / 0 for 0x82),
+      saved_ints +0x88/+0x8c (0x83 +0x40/+0x44; 0x82 = edi default),
+      copy24@+0x60 (from event transform via 0x140175e60 into +0x60 getter)}.
+   Ring helpers: 0x1408af410 ring_queue_is_empty (count+0x10==0);
+   0x1408d0d80 ring_queue_last_element_addr ((head+count-1)%cap * 0xA0);
+   0x1408d0cc0 ring_queue_push_back_init_a0 (grow x2 min 0x20, 1.0 doubles
+   at +8/+0x30/+0x58/+0x80). Lookup 0x140547050 binary-searches ring
+   {items+8,cap+0x10,head+0x14,count+0x18} on key [elem+0x98]. */
+
+/* session85: 0x2f BranchA/B callees + lookup ring + dispatcher exits.
+   Binary-search lookup 0x140547050 ring (owner): {items+8, cap+0x10,
+   head+0x14, count+0x18}; probe key [elem+0x98]. r8b ignored.
+   Character apply bodies (rec = peer record rbx):
+     rec+0x68/+0x78 vec3 store (BranchB finite-gated copy / sibling-add
+     unconditional add), rec+0x478 ctx ptr, rec+0x480/+0x488/+0x490/
+     +0x498/+0x4a0 accumulator slots, rec+0x41c blend float,
+     rec+0x448/+0x450/+0x458 anim-id triple (deref or 0), rec+0xe70
+     skeleton subobj (rest stride 0x188, count +0x10, tracks +0x28/+0x30),
+     rec+0x20e8 peer-ring base, +0x20f0 cap, +0x20f4 head, +0x20f8 count,
+     rec+0x2448 skip-byte (nonzero -> skip peer tail).
+   BranchB transform24: {double x,y,z} 24B at r8 (finite-gated).
+   BranchA transform136: 16 doubles + tail at r8 (16-double finite gate
+   0x1401e7d70; +0x60/+0x70 sub-vec3 funneled to BranchB).
+   Helpers: 0x1401e7ce0 vec3 finite (3 doubles + isnan), 0x1401e7d70
+   mat/16-double finite (4x4), 0x1401a6b20 copy-push (alloc 0x90),
+   0x1401a6e10 sibling copy-push variant, 0x1401a6c40/0x1401a6f30
+   add-push (alloc 0x28, adds vec3 into slot+0x78/+0x80/+0x88).
+   Dispatcher exits: 0x14085f978 advance, 0x14085f96c case-exit,
+   0x14085f974 tail-restore, 0x14086824e null-drop, 0x140868257 loop-end. */
+
+/* session86: game+0x18438 object ring {counter+0x00, items+0x08, cap+0x10,
+   head+0x14, count+0x18} + second ring {items+0x20, cap+0x28, head+0x2c,
+   count+0x30} sharing owner+0x00. Elements are 0x5e8 character/creature
+   objects (ctors 0x140536a80 id-stamping / 0x140536fc0 zero-id): key
+   [elem+0x98] int32, type/category [elem+0x08] ([elem+0x00]=state word,
+   [elem+0x90]=subobj ptr). Spawners (0x140546360/0x140546680/0x1405464e0/
+   0x1405467c0) incl counter then tail-append with NO sort (sortedness =
+   counter monotonicity). Get-or-create 0x140547320 tail-appends a zero-id
+   elem then bubble-sorts the whole ring ascending by +0x98. Removal
+   0x140547880 + helper 0x1408ba040 shift-remove (order-preserving, no
+   renumber). Serializer 0x140537690 exchanges +0x98 post-create (read-mode
+   store at 0x1405377ba) -- the only traced +0x98 rewrite besides ctors;
+   sortedness after deserialize is NOT re-established by tail-append paths. */
+
+/* session87: network_event_ring_dispatcher @0x14085f6a0 loop invariants.
+   Anchors at loop entry (0x14085f7ad): r14=arg4(r9) saved [rbp-0x78],
+   r15=arg3(r8) saved [rbp-0x70], rbx=arg2(rdx) saved [rbp-0x80],
+   r13=arg1(rcx)/game saved [rbp-0x28] (restored only at 0x14085f968).
+   Loop head (0x14085f7ad-0x14085f80f) writes r12 only (pop 0x1408af670).
+   Exit restores: advance 0x14085f978 (none, jumps), case-exit 0x14085f96c
+   (r15+r14 then rbx @0x14085f974), tail 0x14085f974 (rbx), null-drop
+   0x14086824e (r15, jmp tail: rbx restored, r14 NOT restored).
+   Null-drop predecessors: 0x82/0x83 @0x140864fbb (r14 written @0x140864fc1),
+   0x95 @0x140865a53 (r14 written @0x140865a59), 0xac @0x140865ebf/ee0
+   (no r14 write -- leaves stale r14 for the next event).
+   12 r14-input cases (read r14 before write, linear walk): 0x06,0x2c,0x35,
+   0x43,0x46,0x49,0x4f,0x5c,0x6f,0xb6,0xb7,0xbb. rbx/r15 input-reads are
+   restored on every exit path and are safe by construction. */
+
+/* session88: game_object_register_spatial_node @0x140545bf0(owner,obj).
+   Owner layout used: +0x00 id counter, +0x08/+0x10/+0x14/+0x18 ring1
+   (id98 binary-search, session85/86), +0x20/+0x28/+0x2c/+0x30 ring2
+   (id98 linear-scan, session86), +0x38/+0x40/+0x44/+0x48 ring3
+   (spatial member ring appended by this fn only -- no id search traced),
+   +0x50 spatial index object (passed as rcx to 0x1408ba970; its +0x98
+   lea'd as key arg, +0xa4/+0xa8 float scale/clamp fields).
+   Obj layout used: +0x70/+0x78/+0x80 transform translation doubles
+   (box = pos +/- 10.0), +0xa8 spatial handle (rax return of
+   0x1408ba970/0x1408e70f0 stored at 0x140545ccf). Node = 8B {obj*}.
+   Remove path 0x140547880 does NOT call this fn or unlink ring3;
+   teardown of ring3/spatial node on remove was not traced (freed via
+   [elem+0x90] teardown 0x140535940 path instead -- do not cite ring3
+   as cleaned unless verified). */
+
+/* session89: ring3/spatial cleanup on remove -- OWNER + SPATIAL HANDLE MODEL.
+   Owner (game+0x18438 / scene+0x6378): +0x38/+0x40/+0x44/+0x48 ring3
+   (ptr ring of spawned objs, appended by register 0x140545bf0),
+   +0x50 spatial root/index object (0x98-byte nodes, octree).
+   Register 0x140545bf0: ring3 append + 8B node {obj*} alloc
+   (0x14095ca68 retry allocator) + spatial_register_box 0x1408ba970
+   (packs center/bounds, tail spatial_insert 0x1408e70f0) ->
+   [obj+0xa8] = rax (insert leftover, NOT a stable handle -- see
+   SYMBOLS-F 0x1408e70f0 note; stable identity is node ptr).
+   Unregister 0x140545cf0(owner,obj): linear scan ring3 for obj;
+   miss = no-op ret; hit: if [obj+0xa8]!=0 spatial_remove_handle
+   0x1408bac60(handle) then [obj+0xa8]=0, shift-remove ring3 elem.
+   spatial_remove_handle(handle_entry): leaf=[entry+0x30]; scan
+   leaf items ring {+0x78/+0x80/+0x84/+0x88} for entry ptr; free
+   [entry+0x38] node (edx=8) + entry (edx=0x40); shift-remove;
+   rebuild leaf (0x1408e73a0), prune empty parents upward
+   (free leaf edx=0x98, rebuild parent via 0x1408f0920).
+   2nd caller 0x140735ded: reposition (remove old, fresh node +
+   register). Remove_by_id98 0x140547880 calls unregister ONLY
+   when [elem+0x00]!=4 (@0x1405478f3 jne 0x140547a91); ==4 path
+   skips it (ring3/spatial entry persists -- see PROGRESS-F
+   session89 finding 3 caveat; do not cite as proven leak).
+   Teardown 0x140535940([elem+0x90] subobj chain) has ZERO ring3/
+   spatial refs -- spatial cleanup is unregister-only. */
+
+/* session90: ring2 lifecycle completion.
+   0x140545e00 bulk-invalidate(owner): for each ring2 elem, for subfields
+   [elem+0x90]+{0x18,0x00,0x08,0x10} (skips nulls): sub+0x1f0=0, sub+0x1f8=-1.
+   Sole caller 0x140749185 rcx=scene+0x6378. Consumer: scene_objects_holder_tick
+   @0x140535d40 slot loop sets +0x1f0=1/+0x1f8=hit per tick (vtable+0x130 getter,
+   ring arg6+0x60, test 0x140491090). Clear-then-set cycle per tick.
+   0x140546400 ring2-append(owner,obj,...): forwards to 0x14053a0a0 (builds
+   [obj+0x90] 0x38 wrapper, switch [obj+0x08] 1/0x3a/0x39/0x3e), tail-appends
+   ring2 {+0x20/+0x28/+0x2c/+0x30}, stamps [obj+0x00]=4. NO register (0x140545bf0),
+   NO +0x98 write -- explains session89 [elem+0x00]==4 unregister skip:
+   ring2-created elems are born state-4 and (as traced) never ring3-registered.
+   0x140546910 deserialize pseudo_data into ring1: mode0 read path walks holder
+   rb-tree ([holder+0x30] 0x60 nodes keyed by strings @0x140b91c40/50 @0x140b91c08),
+   allocs 0x5e8 + zero-id ctor 0x140536fc0 + serializer 0x140537690, tail-appends
+   ring1 {+8/+0x10/+0x14/+0x18}, loops via 0x1408daa40. NO re-sort. Write path
+   appends tree nodes + serializes ring1 elems (skip [obj+0x4]!=0 / type 0x3d).
+   2 callers 0x140927edb/927fa0 (+ tail-jmp 0x140928043). */
+
+/* session91 (Worker F): pseudo_data stream-source chain + ring2 apply callees.
+   0x140927400 keyed "scene"@0x140ba4a44 (4 callers: 0x1405eb2b0 factory
+   working/scene.xml probe, 0x1405f4d5c/dc2, 0x140777a5d)
+   -> 0x1405eba00 (gate [scene+0x8]==4)
+   -> 0x140927c00 "vehicles"@0x140b92498 (scene+0x10 -> 0x1405571f0)
+   -> 0x140927e30 "dynamics"@0x140ba4d38 (scene+0x6378 -> 0x140546910)
+   -> 0x140546910 pseudo_data@0x140b91c50 / object@0x140b91c40 read loop.
+   Stream ctx: {mode+0x20 (0=named-field XML, 1=binary stream), root ptr +0x18,
+   byte +0x24 (0=read existing tree, !=0=create), stream {cursor +0x8,
+   remaining +0x10, modeflag +0x14} via [ctx+0x10] when mode==1}.
+   Load entry: 0x1405eb350 <- 0x140741e2b (scene_load_thread_task, disk
+   working/scene.xml probe). Mode-1 binary twin: 0x1409164c0 (same append,
+   byte[ctx+0x24]!=0 creates empty-name nodes; read consumes [ctx+0x30] tree).
+   Ring2 apply callees: 0x140544870 (vehicle, ring scan [entry+0x147c]==key,
+   [entry+0x718] matrix) + 0x140544ca0 (character, subobj +0x18/+0x478/+0x230
+   chains); each 2 callers (ring2-apply 0x1405460bf/0x14054613e + dispatcher
+   0x14085c033/0x14085c077). Dispatcher 0x140544ca0 gate is binary-search
+   0x140547050 hit -- sortedness-dependent (sessions85/86). */
+
+/* session92 (Worker F): ce350/ce368 chat+voice send rings + dispatch code21.
+   game+0xce350 ring {items+0x00,cap+0x08,head+0x0c,count+0x10} stride 0x20:
+   elem {+0x00 stripped typed text str16, +0x10 sender-name str16 copy}.
+   Written ONLY by dispatch code21 @0x140850cf0 (strip 0x20 chars, name from
+   [game+0xce560]/[game+0xce568]); drained by game_state_tick_update
+   @0x140869148 which forwards elem+0x00 ONLY via 0x140237000 (subtype2 chat,
+   vt 0x140b7c3a0, serializer string16 at +0x10) and frees elem+0x10 unread
+   in clear 0x14089d2f0. game+0xce368 ring stride 0x28:
+   elem {+0x00 blob desc, +0x10 zeroed, +0x20 u32}; drained @0x1408691f0 to
+   subtype3 voice (vt 0x140b61de8) with +0x20 forwarded verbatim. */
+
+/* session93 (Worker F): ce350 producer defect + ce368 voice producer.
+   Correction to session92 block above (supersedes its producer half):
+   code21 record elem+0x00 is filled from rsi = RAW unfiltered buffer
+   (rbp-0x51 str16, memcpy @0x140850f49), NOT from the stripped temp
+   (rbp-0x41 str16, buffer r15 freed unused @0x140850dfd). elem+0x08 =
+   unfiltered len r13d. Consumer forwards elem+0x00 (session92 correct
+   vs Worker A 16:12), so spaces survive on the wire as traced; the
+   strip loop output is discarded. Name str16 elem+0x10 from
+   [game+0xce560]/[game+0xce568] (ctor init "Player"@0x140bb2088;
+   slot2 builder @0x14084b379 rewrites from SteamUser slot0 shape).
+   Voice: producer inside game slot6 0x14084d380 @0x14084d929-db92;
+   globals g_voice_buf@0x140d06770 / g_voice_len@0x140d06778
+   (TLS-guarded, guard 0x140cff574, atexit 0x140a961a0); slot+0x48
+   out-len, >0x100 gate, slot+0x50 send chatter, slot+0x60 -> elem+0x20;
+   elem+0x00 blob copy from globals, +0x20 verbatim. Voice serializer
+   0x140231a00: blob+0x10 then int32+0x20 silent-skip if remaining<4. */
+
+/* session94 (Worker F): slot6 tail 0x14084dbd6-df19 + emote setter.
+   Emote gate (all must hold to call setter dl=1 @0x14084dc83):
+   byte[sim+0x1afa]!=0; p=[[sim+0x38]+0xbb9f8] nonnull && dword[p+0]==4;
+   rax=[p+0x90] deref nonnull; [rax+0x458]==0; float[rax+0x60c]==0.0f
+   (ucomiss jp also exits); byte[rax+0x709]!=0; bytes[rax+0x261]==0 &&
+   [rax+0x260]==0; !(byte[rax+0x23b0]&0x40); edx=[rax+0x28c]<=7 &&
+   (0xad>>edx)&1; byte[[sim+0x2ad8]+0x1c]==0. Else-exit @0x14084dc8d calls
+   setter dl=0 when byte[[sim+0x2ad8]+0x1c]!=0.
+   Emote setter 0x140259450(player, dl): dl!=0 -> byte+0x1c=1, stack
+   dword 0x64000000, call 0x1401e6d50(player+0xa8,&stack), target 1.0f;
+   dl==0 -> stack dword 0, same call, target 0.0. Fade: if |target-
+   [+0x208]|>0.1f [+0x210]=0; [+0x218]=[+0x20c]; [+0x208]=target;
+   [+0x21c]=target-[old +0x20c]. dl!=0 tail: [+0x230]=-1,[+0x22c]=0,
+   [+0x228]=0. Consts pefile: 0x140bb434c=1.0f, 0x140bb3f50=0.1f,
+   0x140bb6310 abs-mask.
+   Wire send (only in dl=0 exit path @0x14084dcbc-dcf3): if
+   byte[[sim+0x2ad8]+0x22c]!=0 alloc 0x18, subtype qword 0x2d (=45) @+8,
+   vtable 0x140b07558 (TD c_client_to_server_request_play_emote_index,
+   slot0 0x14021de90 shared dword codec -- J SYMBOLS-J:295), dword+0x10=
+   [obj+0x230], enqueue to [r14+0x5c0]. NOTE: seg1 registry seq63 is
+   ALSO play_emote_index (registry_names.csv) -- wire value 0x2d vs
+   seq 63 discrepancy is the standing seg1 note (23:27 finding 8);
+   factory imm 0x2d here is authoritative for this producer.
+   Post-send float block @0x14084dcff-dd71 mirrors setter fade with
+   target 0.0. Rest of tail dd71-df19 NOT semantically claimed
+   (field-write shapes in session94_out only). */
+
+/* session95 (Worker F): play_emote_index full wire path (c2s 0x2d -> s2c 0x5f).
+   C2S obj (0x18B): +0x00 vt 0x140b07558 (TD c_client_to_server_request_play_
+   emote_index @0x140cd48f0, COL 0x140bd90e0, slot0 0x14021de90), +0x08 subtype
+   qword 0x2d, +0x10 int32 emote index (serializer dword codec, silent skip
+   if remaining<4 -- J SYMBOLS-J:295 shared body).
+   S2C obj (0x18B): +0x00 vt 0x140b6a450 (TD c_server_to_client_event_play_
+   emote_index @0x140cdf660, COL 0x140beb5b0, slot0 0x14021f310 shared with
+   player-disconnected vt 0x140b691b0), +0x08 subtype qword 0x5f (=95),
+   +0x10 u16 sender peer id, +0x14 int32 emote index verbatim.
+   Host case 0x2d @0x140858b8a: per-recipient maker 0x14022df80, index
+   [node+0x10] forwarded RAW, sender id from envelope [env+0x10]; no gate.
+   Client case 0x5f @0x14086186c: -> 0x14077e3d0(world=[game+0xce190]+0x38
+   ignored, api=r15 arg3, peer=u16[obj+0x10], index=[obj+0x14]):
+   ring api+0x1d8 scan [entry+0x80]==peer; chain [entry+0x98]->[+0x90]->
+   deref->+0x290 subobj; JT 0x14077e4c0 idx=index (0:+0x20,1:+0x38,2:+0x40,
+   3:+0x50,4:+0x30,5:+0x58,6:+0x48,7:+0x18,8:+0x60, >8:+0x20 default) ->
+   0x14029e0c0(sub, field): [sub+0x1c8]=field, word[field+0x18]=0,
+   lane-compare vs [sub+0x100/108/110/118] (+[0x1b8/1c0]=[0x70] on miss).
+   Subobj fade 0x1401e6d50(sub, uint8_t bytes[4]): 4 blocks targets
+   +0x18/+0x40/+0x68/+0x90 with {cur,prev,delta} at +0/+2/+0xe.. (16-bit);
+   |arg-target|>0.1f zeroes timer +0x1c/+0x44/+0x6c/+0x94.
+   Picker: character-editor slot20 0x140833700 case7 (input 7):
+   rand 0x1409b379c %7, 3->7 remap, alloc 0x11 subtype 0x2d. */
+
+/* session95 CORRECTION to block above: picker alloc is 0x18B (lea 0x11(%rax)
+   with rax=7 @0x140833779 -> 24), not 0x11B. Fade byte order: arg bytes
+   {b0,b1,b2,b3} -> targets +0x18/+0x40/+0x68/+0x90; setter dword 0x64000000
+   drives ONLY +0x90 to 100. */
+
+/* session96 (Worker F): s2c voice_message receiver (dispatcher subtype 2).
+   Wire obj 0x50B (vt 0x140b51ac0 slot0 0x14021e380, TD c_server_to_client_
+   event_voice_message): +0x00 vt, +0x08 subtype qword 2, +0x10 blob
+   {ptr,len@+0x18} compressed voice (0x140188f40), +0x20 second struct/blob
+   (0x1401889c0; maker zero-inits +0x20..+0x2f), +0x30 int32 sample rate,
+   +0x34 u16 sender peer id (zero-extended), +0x38 float (dist/gain),
+   +0x3c double +0x44 int32 coord-ish pair, +0x48 float, +0x4c bool byte.
+   Serializer: all fields silent-skip on short remaining (F-P2 family).
+   Receiver case @0x14085fd05: DecompressVoice(slot+0x58) into stack blob
+   {-0x10} realloc'd to 0x5000 by 0x14017b360; out-len slot {-0x40} is
+   seeded from edi (loop index) and never stored-to in case (reads at
+   fd63/fe6d/fe9c/ffef/600c0) -- retry realloc edx=[-0x40] is therefore
+   the index value, and with the equal-size early-out @0x14017b372 the
+   ret-4 retry loop @0x14085fd63/fdb3 never grows (F-P25).
+   Success upload: 0x1401aa090(peer_field, &blob, len=[-0x40], rate=[obj+0x30]). */
+
+/* session97 (Worker F): 0x1401e74e0 value-noise -- voice-receiver use walked.
+   Signature: float f(const int32_t* desc /*[scaleX,scaleY]*/, float x, float y,
+   int32_t unused /*r9d: spilled @entry, never read*/).
+   int32 desc[2] at [rcx+0]/[rcx+4] = lattice scales; call sites:
+   terrain fill {32,32}/{16,16}/{4,4}, render {8,8}, 0x14077353e {0x80,0x80},
+   voice receiver {4,4} @rbp+0xe8 (x=float(sample_idx), y=1.0f).
+   Callees: 0x1409d97d8 floorf (D SYMBOLS-D:145), 0x1409dac20 sinf-shape (8x),
+   0x1409d9b34 fmodf (8x, divisor xmm1=1.0f -- fract(), NOT smoothstep).
+   Hash dots: (78.233@0x140bb4c00, 12.9898@0x140bb4b08),
+   (137.315@0x140bb4c48, 7.693@0x140bb4a58); *43758.546875@0x140bb4da4 -> fract.
+   Falloff: (6.0@0x140bb49c0*u-15.0@0x140bb4b24+10.0@0x140bb4ad4) shape.
+   Voice gate: comiss xmm7(=const 0.1f? xmm7 loaded @0x14085fee7 from xmm13
+   chain -- value not pinned this session, call-shape only) vs xmm0 @0x14085ffd1;
+   jbe skip crackle divide @0x14085ffd6-ffe8 (sample /3 via magic 0x2aaaaaab).
+   Name dispute CONFLICTS.md:90 D math_value_noise_eval vs E value_noise_2d --
+   F line uses voice_receiver_use suffix, does not settle the dispute. */
+/* session97 CORRECTION to block above: voice gate threshold xmm7 is
+   (1.0f - gain_field)*10.0f @0x14085fee7-ff0 (gain = s2c obj+0x48 -> [holder+0x68]
+   verbatim @0x14085fe01), not a pinned constant; comiss @0x14085ffd1, jbe skip
+   divide iff noise <= threshold. 0x1409d9b34 is fmodf (fract), not smoothstep. */
+
+/* session98 (Worker F): s2c voice spatial-DSP + crackle warp divisor (dispatcher subtype 2).
+   Head consts (.pdata owner 0x14085f6a0-0x1408685cc; pefile this session):
+   xmm13=1.0f @0x14085f778 [0x140bb434c], xmm14=500.0f @0x14085f781 [0x140bb4cb8],
+   xmm15=0.0f xorps @0x14085f78a, xmm9=2.0f @0x14085f78e [0x140bb4698],
+   xmm12=1000.0f @0x14085f797 [0x140bb4ce4]; save @0x14085f708 / restore @0x140868299.
+   Distance gain (only when holder byte+0x64==1, @0x14085feb2 gate;
+   holder+0x64 = s2c [obj+0x4c] byte stored verbatim @0x14085fdf5-fe):
+     gain_dist = (clamp(([obj+0x38]-15.0f)/500.0f, 0.0f, 2.0f) + 1.0f) * 1.5f
+     float consts: 15.0 [0x140bb4b24], 1.5 [0x140bb44b0]; maxss @0x14085fed0,
+     minss @0x14085fed5, addss xmm13 @0x14085feda, mulss @0x14085fedf.
+     [obj+0x38] is the HOST-computed distance float (maker stack arg ->
+     obj+0x38 @0x14022bc70), NOT a c2s wire field (c2s has no distance field;
+     host subtype-3 computes it from peer positions, session98).
+   Crackle (per sample, loop @0x14085ff60, bound [-0x40]>>1):
+     threshold xmm7 = (1.0f - holder+0x68) * 10.0f [0x140bb4ad4] @0x14085fee7-ff0,
+     holder+0x68 = s2c [obj+0x48] gain stored verbatim @0x14085fe01-0e;
+     noise 0x1401e74e0 @0x14085ffcc, comiss/jbe @0x14085ffd1-d4 (session97).
+     depth ecx = cvttss2si(holder+0x68*1920.0f[0x140bb4cf8] + 128.0f[0x140bb4c40])
+       @0x14085ff12-27; r15w = -ecx(u16) @0x14085ff37-3b;
+       edi = sext16(cx) - sext16(r15w) @0x14085ff43-48 (== 2*sext16(cx));
+       rand 0x1409b379c @0x14085ffa6; idiv %edi @0x14085ffac (edx:eax/edi, dx=rem;
+       dx += r15w @0x14085ffae-b2 -> sample[esi] += dx).
+     F-P26: edi==0 iff low16(cvttss2si(...))==0 (gain ~ -1/15 band, NaN, +/-Inf)
+       -> #DE divide fault on first spatial sample. NOT cosmetic (corrects
+       session97 finding 3's "sample divided by 3, no other effect" for the
+       random-add term; the /3 divide itself has no fault path).
+   Host-relay provenance (process_incoming_session_events subtype 3 @0x14085646e):
+     [obj+0x48] gain (maker stack @0x14022bc98) = xmm5 = 15.0f const
+     [0x140bb4b24] reloaded @0x14085651b/@0x14085666d (movss stack20 @0x140856796/
+     e0 @0x140856842 for the self case) -- a constant, never a peer field.
+     [obj+0x4c] flag (maker stack @0x14022bca6) = 0/1 per-recipient literals
+     @0x14085677f/@0x140856825/@0x1408568c9 (not c2s-transferred either).
+     [obj+0x38] distance = clamp-derived host float (xmm0/xmm4 paths, session98).
+     => all three receiver-trusted voice floats are host-authored today; F-P26
+     reachability needs a forged s2c frame (host-spoof) or a future relay change. */
+/* session98 (Worker F): character-editor slot20 @0x140833700 full census.
+   .pdata 0x140833700-0x140834f68; input stack [rsp+0x78] @0x140833723,
+   dec+cmp $0x24 @0x140833727-72c, JT 0x140834ed4 (37 targets pefile-decoded).
+   Only inputs 1,2,7 emit wire objects (alloc 0x14095ca68 + subtype qword @+8
+   + enqueue 0x140236ed0(session+0x5c0)): 1/2 subtype 0x17 (23) vt 0x140b4d3e8
+   TD c_client_to_server_request_leave_wardrobe (COL 0x140bda3e8), alloc 0x20;
+   7 subtype 0x2d emote (session95). Inputs 3,4,5,6,8-37 are local editor
+   applies (0x1404dxxxx/0x140707xxx/0x140834f70-family helpers, zero alloc/enqueue).
+   No 0x140296910 call and no 0x32(/0xa2( compare in the whole function. */
+
+/* Worker F session99 (2026-12-09 16:39 UTC): c2s/s2c input-replication family.
+   Wire subtypes are FACTORY/Maker-proven (not csv ordinals): c2s set_input=1
+   (factory 0x140234f49, vt 0x140b58de8 TD .?AUc_client_to_server_request_set_input@@
+   @0x140cd75f8, ser 0x1402319a0 = inputblock 0x14021b0d0 at +0x10 then int32 +0x58);
+   buttons=0x64 (0x14023692c, vt 0x140b5fd48, ser 0x140234870: qword+0x10,qword+0x18);
+   axis=0x65 (0x14023696a, vt 0x140b64618, ser 0x1402348e0: byte+0x10,int32+0x14);
+   move=0x66 (0x1402369a7, vt 0x140b0f618, ser SHARES 0x140234870 qwords @+0x10/+0x18);
+   auth_transform=0x2f (factory 0x140235abf producer sel, vt 0x140af19f8, ser
+   0x140232680: quat24+0x10, quat24+0x28, int32+0x40,+0x44; alloc 0x48).
+   Host-relay s2c makers (0x14022bd10 etc.): set_input subtype 7 0x14022bd40
+   vt 0x140b07dc0 (TD s2c set_input @0x140cd7e88, ser 0x14021e720 tail-jmp
+   inputblock-ad20 at +0x18); buttons subtype 0xa7 0x14022bea0; axis 0xa8
+   0x14022bf69 (vt 0x140ba83c8 TD s2c set_input_axis @0x140ccd058, ser
+   0x140226820: u16+0x10,byte+0x12,int32+0x14); move 0xa9 0x14022c02a;
+   auth/peertr subtype 0xb 0x14022a0bb vt 0x140b4b478 (TD s2c set_peer_transform
+   @0x140ce1e00, ser 0x140221470: u16+0x28, quat+0x10, int32+0x2c,+0x30).
+   Input-block (0x14021b0d0 at obj+0x10 / 0x14021ad20 at obj+0x18): byte flags
+   bit0-5 + 8-byte lanes + int32 fields, all silent-skip on short stream.
+   Client producers in fixed_step build_outgoing region (0x140868916 buttons
+   0x64 from sim+0x1a10, 0x14086899c axis 0x65 gated byte[sim+0x1a52] bitmask
+   shr per axis, 0x140868a0c move 0x66 from sim+0x1a40, 0x140868a9c set_input 1
+   from sim+0x1a10/1a20/1a30/1a40 broadcast, 0x140868e32 auth 0x2f from
+   stack-frame transform); host 0x2f apply @0x1408592c6 self-checks
+   [r12+0x118]==2 && [r12+0x98]!=0 && [r12+0x38]==0 then 0x1401e7ce0 finite
+   (fpclass 0x1409cc2c4==1 -> drop) + ucomisd NaN check per lane, copies to
+   peer+0x10/+0x28, ints +0x30/+0x34, byte[peer+0x58]=1 (session73 finding6
+   re-verified verbatim). Client s2c subtype-7 receiver @0x140860333:
+   lookup 0x14023f660 by u16+0x10, [peer+0x98] chain 0x14017b3b0 null-drop,
+   self-id cmp [r15+0x338] vs [obj+0x10] selects sub-id block, applies
+   0x140231920(obj+0x23b0, obj+0x18) + 0x1401751b0(obj+0x2400, obj+0x50).
+   S2c subtype-0xb peertr receiver @0x1408634f4: lookup by u16+0x28, chain
+   null-drop, 0x1401e7ce0 finite check on obj+0x10 quat -> drop if fail,
+   else 0x140739e90/0x140175e60 copy to subobj+0x238, ints +0x250/+0x254,
+   tick stamps +0x2428/+0x242c (edi, [game+0xce574]). Peertr producer
+   0x14086bfb0: alloc 0x38 subtype 0xb vt 0x140b4b478 from r14 fields
+   (+0x80 u16, +0x00/+0x08/+0x10 qwords, +0x30/+0x34 ints), push ring
+   [r12+0x18] -- NO finite check producer-side. NOTE 0x1401e7ce0 checks
+   fpclass==1 (zero?) OR NaN-unordered -> al=0; zero-lane quats are DROPPED
+   (fail-closed for zero, host-spoofed truncation -> drop, not stealth move). */
+struct pw_f_input_block_b0d0 {
+    uint64_t lane_00;          /* +0x00 verbose lane0 (obj+0x10 in c2s set_input) */
+    uint64_t lane_08;          /* +0x08 */
+    uint64_t lane_30;          /* +0x30 (after gap +0x10..+0x2f per 0x14021b15f stores) */
+    uint64_t lane_38;          /* +0x38 */
+    uint8_t  flag_40;          /* +0x40 normalized bool (sete vs 1) */
+    uint8_t  _pad_41[3];
+    int32_t  int_10;           /* relative +0x10 (obj+0x20) NOTE offsets are block-relative in 0x14021b0d0: fields +0x10/+0x14/+0x18/+0x1c/+0x20/+0x24/+0x28/+0x2c int32s */
+};                            /* wire: 8B,8B,8B,8B,1B,4B*8 -- all silent-skip */
+struct pw_f_c2s_set_input {
+    void*    vtable;          /* +0x00 0x140b58de8 */
+    uint64_t subtype;         /* +0x08 = 1 */
+    struct pw_f_input_block_b0d0 block_10; /* +0x10 via 0x14021b0d0 */
+    int32_t  field_58;        /* +0x58 trailing int32 (0x1402319c2) */
+};                            /* alloc 0x60 */
+struct pw_f_c2s_set_input_buttons {
+    void*    vtable;          /* +0x00 0x140b5fd48 (move: 0x140b0f618 shares ser) */
+    uint64_t subtype;         /* +0x08: 0x64 buttons / 0x66 move */
+    uint64_t qword_10;        /* +0x10 */
+    uint64_t qword_18;        /* +0x18 */
+};                            /* ser 0x140234870 shared; alloc 0x20 */
+
+/* Worker F session100 (2026-12-09 16:40 UTC): finite-validate + fpclass semantics.
+   fpclass_double_wrap 0x1409cc2c4 (.pdata -2dd) -> fpclass_double_core 0x1409cd3e8
+   (ret 448): returns 1 iff lane is +/-0.0 OR +/-Inf; 2 iff NaN; -1 normal,
+   -2 denormal. Validators transform_finite_validate 0x1401e7ce0 (3 lanes,
+   .pdata -d61) and transform_matrix_finite_validate 0x1401e7d70 (16 lanes,
+   .pdata -e0d) FAIL a lane iff fpclass==1 OR ucomisd-self NaN (setp).
+   Net gate: reject zero/Inf/NaN lanes; pass normal AND denormal lanes.
+   Both host 0x2f apply and client peertr/subtype-0xb/vm receivers inherit
+   this -- Inf transforms are DROPPED, never stored/rebroadcast (settled). */
+struct pw_f_transform24 {
+    double lane_00; /* +0x00 */
+    double lane_08; /* +0x08 */
+    double lane_10; /* +0x10 -- validate: each must be normal-or-denormal, non-zero */
+};
+struct pw_f_transform128 {
+    double m[4][4]; /* +0x00 row-major 4x4, validated by 0x1401e7d70 same rule */
+};
+
+/* Worker F session101 (2026-12-09 16:52 UTC): island purchase apply + float fpclass.
+   purchase_apply_try (0x1406a3dc0, .pdata -3ee5): (world=r8/rdi, unused rdx,
+   target_tile=r9/r11, free_flag=stack20 byte sil) -> al success.
+   World: ring{items+0x64b8,cap+0x64c0,head+0x64c4} stride 0x270 tiles;
+   tile: count+0x80, head+0x7c, cap+0x78, items+0x70 (8B entry ptrs);
+   entry: price+0xd0 (int32), owned+0xcd (byte), key lo+0xc, hi+0x10;
+   balance int32 world+0xbbb28 (shared with spawn cost sessions45-46).
+   affordable = (balance >= price) signed jge @0x1406a3e49; sil!=0 bypasses.
+   commit: owned=1, register keypair via 0x1405776a0, if sil==0 balance-=price.
+   register_committed (0x1405776a0, .pdata -77762): dedup + tail-append qword
+   key into entry ring{items+0x160,cap+0x168,head+0x16c,count+0x170}.
+   fpclass float core 0x1409cd44c (no .pdata; ret @0x1409cd494) + wrap
+   0x1409d6f30 (.pdata -6f49): net 1=+/-0/Inf, 2=NaN, -1/-2=normal/denormal
+   -- IDENTICAL rule to double core 0x1409cd3e8. Single-lane validator
+   float_finite_lane_validate 0x1401e7ca0 returns lane in xmm0 on pass,
+   0.0f on fail -- same reject-zero/Inf/NaN, pass-denormal rule. */
+/* entry offsets as dereferenced via rbx in purchase apply -- sparse
+   projection only (full object is larger; _pad fills to owned at +0xcd) */
+struct pw_f_island_tile_entry {
+    uint8_t  _pad_000[0x0c];
+    uint32_t key_lo;   /* +0x0c */
+    uint32_t key_hi;   /* +0x10 */
+    uint8_t  _pad_014[0xcd - 0x14];
+    uint8_t  owned;    /* +0xcd */
+    uint8_t  _pad_0ce[0xd0 - 0xce];
+    int32_t  price;    /* +0xd0 */
+};
+
+/* Worker F session102 (2026-12-09): character subobj field-assign pair.
+   sub = character-object + 0x290 (embedded subobject; every caller forms it
+   by lea/add 0x290 from the character obj -- emote apply 0x14077e3d0 chain
+   entry+0x98->+0x90->deref->+0x290, apply1 rsi=0x290(%rdi) @0x1404d9eef,
+   apply2 r10=0x290(%rcx) @0x1404dd0d9, apply3/4 lea 0x290 @0x1404e55d1/
+   @0x140517352, char-apply setters add 0x290 @0x14076d255/@0x1407818b5).
+   Slot ptrs (qwords, derefed UNGUARDED by assigner 0x14029e0c0 -- null
+   lane crashes @0x14029e0c5-fe0 before field write):
+     prof0 +0x100, prof1 +0x108, prof2 +0x110, prof3 +0x118
+     (assigner ID-compare lanes; character-apply callers pass [sub+0x108]
+     or [sub+0x110] selected by dword[sub+0x1d8]==0; apply3 passes +0x118/
+     +0x100 too -- all four lanes are live profiles, not emote-only.)
+   Default/fallback ptr: +0x70 ([sub+0x70] copied to +0x1b8/+0x1c0 on
+   assigner miss-all @0x14029e0f8; refresh state-0/4 arm loads it too).
+   Current ptrs: +0x1b8 (prev/default), +0x1c0 (refresh writes),
+   +0x1c8 (assigner writes = chosen field; nulled when rdx==0).
+   State/flag fields (refresh 0x14029e130 + setters 0x14029dee0/df00/df20+
+   apply2 0x1404dd0c0): dword +0x1d8 (0..3 profile/state), dword +0x1dc
+   (0..15 JT index in refresh), bytes +0x1e4/+0x1e5 (flag selects),
+   byte +0x1e6 (arms refresh; set 1 by setter-tail @0x14029dc51).
+   Refresh writes on change: qword +0x18c=0, dword +0x188=1.0f bits,
+   dword +0x198=0, dword +0x19c=1.0f bits (@0x14029e2a4-2bc).
+   Profile field objects (slot values): dword +0x00 = ID compared by
+   assigner/sibling; word +0x18 = tick cleared on assign/refresh;
+   dword +0x28 = limit vs counter in sibling 0x14029dca0 advance.
+   Emote slots on sub (remote-player emote apply only, NOT the ID lanes):
+   {+0x18,+0x20,+0x30,+0x38,+0x40,+0x48,+0x50,+0x58,+0x60} by index 0..8
+   (session95 map); apply4 ring ptrs at character+0x7e8 (elem 8B,
+   count +0x7f8, div by +0x7f0) -- element type unproven. */
+
+/* Worker F session103 (2026-12-09 16:56 UTC): apply4 anim/emote ring producer.
+   char_apply4 @0x140516ec0 (.pdata -17399), sole caller @0x140535d9a.
+   Per-character fields (rsi=char): dword +0x288 (apply gate 1..2),
+   +0x28c (state 0..7), floats +0x78c/+0x790 -> +0x2400/+0x2404 lerp,
+   counters +0x760/+0x764/+0x768, +0x76c/+0x770, wrap +0x77c/+0x780,
+   countdown u16 +0x784/+0x786/+0x788, float +0x60c, bytes +0x709/
+   +0x260/+0x261, flag byte +0x794, dword +0x470, qword +0x458.
+   Persistent emote ring at char+0x7e8: {items+0x7e8, cap+0x7f0,
+   head+0x7f4, count+0x7f8} (8B qword elems), counter +0x800.
+   sub = char+0x290. Ring builder 0x14029a890 (.pdata -8e1): clears
+   out temp {items+0,cap+8,head+0xc,count+0x10}; if dword[sub+0x1d8]==0
+   && dword[sub+0x1dc]==4: by dword[sub+0x1e0]: 1->{[sub+0x168],
+   [sub+0x170],[sub+0x158],[sub+0x160]}, 0->{[sub+0x20],[sub+0x168],
+   [sub+0x150]}, else/other combos -> empty. Elements are verbatim
+   subobj slot qwords copied only -- never wire/stack values. apply4
+   copies temp->persistent ring only when counts differ; assigner
+   tail passes [sub+0x28] or ring elem (([+0x7f4]+[+0x800])%[+0x7f0]). */
+
+/* Worker F session104 (2026-12-09 17:00 UTC): session73 tail helpers full bodies.
+   Host apply helpers (sole callers in process_incoming_session_events @0x140855e20):
+   0x15->0x140783f30 (.pdata 0x140783f30-0x140784e30), 0x16->0x140788d90 (-dff),
+   0x17->0x140788e00 (-f16), 0x1b->0x140787540 (-faf), 0x1c->0x140787fb0 (-d84),
+   0x1d->0x140789180 (-a0c5), 0x28->0x140589390 (-94ab), 0x46->0x140783450 (-368b).
+   All bodies: zero cmpb 0x32(reg)/0xa2(reg), zero accessor 0x140296910 calls
+   (grep-verified session104). Sender identity (envelope+0x10 u16) is used only
+   as recipient filter (0x1b: cmp [peer+0x80]==sender @0x140787ba7) or event stamp
+   (makers), never as privilege compare. Vehicle rings: A {items+0x4cb0,
+   cap+0x4cb8, head+0x4cbc, count+0x4cc0} key dword+4; B {items+0x30,
+   cap+0x38, head+0x3c, count+0x40} key dword+4; peer ring {items+0x1c0,
+   cap+0x1c8, head+0x1cc, count+0x1d0} key u16+0x80, out-ring peer+0x108+0x18.
+   s2c subtypes built here: 0x61 leave_wardrobe (obj 0x28), 0xc set_vehicle_data
+   (obj field +0x10 id, +0x48/+0x49 bytes verbatim veh+0xd1/+0xd4), 0xd
+   use_workbench (obj 0x48: +0x10 sender u16, +0x18/20/28 transform doubles),
+   0xbb destroy_rope-family teleport events (obj 0x40, vt 0x140b8a218).
+   Divisors in all bodies are ring caps (host state), never wire fields. */
+
+/* Worker F session105 (2026-12-09 17:02 UTC): workbench ctx helper + 0x15 tail close.
+   tile lookup 0x14056adf0 (.pdata 0x14056adf0-0x14056b397): 24 pointer rings in
+   tile_obj {base+0x10 items,cap base,head base+4,count base+8} bases
+   0x10,0x70,0x88,0xa0,0xd0,0xe8,0x108,0x120,0x150,0x138,0x168,0xb8,0x40,0x28,
+   0x58,0x180,0x198,0x1e0,0x210,0x1b0,0x1c8,0x1f8,0x228,0x240; hit test
+   dword[obj+0x120]==key (edx->r9d), miss -> NULL. Twin assigner
+   0x14056b3a0 (no .pdata): dword[tile+8]=0 then sequential [obj+0x120]=++counter
+   over same rings -- +0x120 is a tile-local sequential id, not owner/peer.
+   0x15 tail (0x140784103-e2f): vcall slot+0x30 ctx getter, identity block,
+   serialize/apply/inventory passes, currency maker 0x14022d250 per live peer,
+   subtype-0xd maker 0x14023dae0 to sender only (cmp [peer+0x80]==stack28).
+   Zero 0x32(/0xa2( compares + zero accessor calls in helper and tail. */
+
+/* Worker F session106 (2026-12-09): research mode-1 lookup + c_c8710 predicate close.
+   research registry ring at world+0xbb670 {items+0xbb6a0,cap+0xbb6a8,
+   head+0xbb6ac,count+0xbb6b0} (head-relative: items=base+0x30, cap=base+0x38,
+   head=base+0x3c, count=base+0x40). Lookup 0x14046e640 (.pdata -6e4):
+   hit iff dword[entry+0x44]==1 AND memcmp([entry+0x8], key, [entry+0x10])==0
+   (key = lea req+0x18 in host 0x46 mode-1; str16 {ptr+0,len+8} shape by
+   callers). Vehicle-def predicate 0x1404c8710 (.pdata -8821): ring-rcx
+   {items+0,cap+8,head+0xc,count+0x10}, inner {+0x408/+0x410/+0x414/+0x418};
+   hit iff slot+0x50 -> [rax+0x148]/[rax+0x150] nonzero, or slot+0x98 ->
+   [rax+0xb8]->dword+0x78 > 0. No peer/owner/privilege field in either body. */
+
+/* Worker F session107 (2026-12-09 17:17 UTC): apply4 countdown range provenance closes.
+   char ctor 0x1404d31b0 (D name c_scene_object_character::ctor, SYMBOLS-D:265) on the
+   0x4c20 alloc @0x140534d21: subobj 0x1404cf3d0(ctor at char+0x728) inits
+   words +0x784=400/+0x786=768 as fixed constants (dword 0x03200190 at sub+0x5c,
+   @0x1404cf42c) and countdown word +0x788 to 400+rand%400 in [400,800).
+   apply4 countdown reset @0x14051725f: new = lo + (rand % (hi-lo)) (idiv at
+   0x140517279, divisor r8d = 768-400 = 368 constant,
+   #DE unreachable (constant nonzero divisor; rand word in [0,0x7fff])). Both fields signed/word at char+0x784/+0x786,
+   countdown word +0x788; zero stores elsewhere are a different 0x790 class
+   (0x14074e020). No wire writer: every +0x784/+0x786 site is local ctor/rand. */
+
+/* Worker F session108 (2026-12-09): char-ctor second-writer exclusion (closes
+   session107 finding-4 caveat). c_scene_object_character vt 0x140b77470
+   (COL 0x140be4ef8, TD .?AUc_scene_object_character@@): slot0 dtor 0x1404e5a70
+   frees 0x4c20; ctor 0x1404d31b0 (.pdata -4dbb) sole E8 caller @0x140534d50
+   installs vt @0x1404d3278; sole subobj-728 init call @0x1404d36ca ->
+   0x1404cf3d0 (.pdata -531) writes words char+0x784=400/+0x786=768 (dword
+   0x03200190 at sub+0x5c) and countdown char+0x788=400+rand%400. Full ctor
+   body (0x1c0b) contains no other +0x784/+0x785/+0x786/+0x788 store and no
+   bulk copy; post-ctor inits and char slots checked range-clean. No
+   deserialize-path writer: char serialize-family slots are no-op stubs or
+   transform-only; creature/request spawn path (0x5e8 class) does not touch
+   these offsets. Apply4 #DE remains unreachable on every traced path. */
+
+/* Worker F session109 (2026-12-09): subobj lane construction closes session102
+   finding-2. Char ctor 0x1404d31b0 zeroes the +0x290 subobj inline (lanes
+   +0x100..+0x118 = 0 @0x1404d33df-f4, r15=0). Sole lane writer is the lazy
+   builder 0x14029aaa0 (.pdata -dc7c), called once per char from apply1
+   @0x1404d9f71 gated byte[char+0x2449]==0 (cleared by post-ctor init
+   0x1404d5f80 tail @0x1404d6580) && dword[char+0xea0]!=0, latch set
+   @0x1404d9f76. Builder allocs 44 field objects (dword+0=ID sequential from
+   0, float+4=rate, word+0x18=tick, word+0x28=limit) into all subobj slots;
+   lanes +0x100/+0x108/+0x110/+0x118 hold the 8th/9th/10th/11th built objects.
+   Subobj fields: dword +0x1d8 state, +0x1dc profile/state (JT idx), bytes
+   +0x1e4/+0x1e5 flags, byte +0x1e6 built-armed (set 1 by builder tail
+   @0x14029dc51; sibling advance 0x14029dca0 gates on it + null-tests lane).
+   Remote-state receiver (fn 0x14085f6a0-0x1408685cc) calls setters
+   0x14029dee0/df40/dc80/df00/df20 with wire bytes r12+0x12..0x19 before any
+   built check -- assigner 0x14029e0c0 derefs lanes unguarded, so a
+   first-packet state==4&&prev==3 on an unbuilt char reaches cmp (%rax=0).
+   Local-robustness shape only; no remote lane writer (builder keys are
+   literals, IDs local sequential). */
+
+/* Worker F session110 (2026-12-09): closes session109 finding-4i (helper
+   0x1404e58a0), session108 finding-4 (char vtable extent), session106
+   finding-5 (0x1404c8710 vcall targets).
+   - Helper 0x1404e58a0 (NO .pdata; sole caller apply1 @0x1404db505): returns
+     state int 0..15 from dword[char+0x28c] + float[char+0x60c] + byte[char+0x709]
+     + byte[char+0x476] + ptrs [char+0x390]/[char+0x458]/[char+0x448] +
+     dword[char+0x46c]/[char+0x24fc]/[char+0x5d8]/[char+0x2168] +
+     JT-table {[char+0x2100]+0x58}+0x7f8 -> {0,1,9..15}. ==4 sources:
+     [28c]==4 outright @0x1404e58ab, or fallthrough defaults at @0x1404e59ef
+     where byte476==0 / [390]==0 / chain-mismatch and NOT(@5a2b 2-arm taken
+     i.e. dword[5d8]<=0x1e && r10==0 && [60c]==0). Apply1 assigner fires iff
+     new==4 && prev[sub+0x1dc]==3 (@0x1404db518-521); builder runs EARLIER in
+     same pass (@0x1404d9f71) when latch0 && [char+0xea0]!=0, so null-lane
+     crash in apply1 needs [ea0]==0 persisting. JT verified this session:
+     @0x1404e5a40 base 0x140000000 {0,1,2,3,4,5,6,7,8}->{0,1(@8e5),9(@8eb),
+     10(@8f1),11(@8f7),12(@8fd),13(@903),14(@909),15(@90f)}.
+   - Char vtable 0x140b77470: COL @vt-8 = VA 0x140be4ef8 (qword f84ebe40...),
+     sig1 off0 cd0 TD RVA 0xce2b40 -> ".?AUc_scene_object_character@@" @0x140ce2b50.
+     Extent = 47 slots (0..46); slot47 bytes are ASCII "f_mi..." .rdata, NOT a
+     function pointer -- vtable terminates at slot46. Slots 40/41/46 = ret-0 stub
+     0x14008fce0; slot42 0x1402a7400 serialize; slot43 0x1402a7670 attach (.pdata
+     STALE: claims -76bd, real ret @779f); slot44 0x1402a77a0 recursive seed (no
+     .pdata); slot45 0x1402a7bf0 UI-fields builder.
+   - 0x1404c8710 (B-lane close): slot+0x50 on elem -> rax; [rax+0x148]/[rax+0x150]
+     nonzero => attached. Else slot+0x98 (called 3x per elem @0x1404c87b4/c5/db)
+     -> [rax+0xb8] nonzero && dword[[rax+0xb8]+0x78]>0 => attached. No peer/
+     owner/privilege field read in any arm. */
+
+/* Worker F session111 (2026-12-09): [char+0xea0] writers census (closes
+   session110 finding-5i bound as far as static evidence allows).
+   - Char holds an ARRAY of 0xa8-byte anim blocks at char+0x888/0x930/0x9d8/
+     0xa80/0xb28/0xbd0/0xc78/0xd20/0xdc8/0xe70/0xf18/0xfc0/0x1068/0x1110/
+     0x11b8/0x1260/0x1308/0x13b0/0x1458 (+0x1500 colour block), each zeroed
+     inline by char ctor 0x1404d31b0 (e.g. e70 block @0x1404d3b36: fields
+     +0x00 byte,+0x08 qword,+0x10 dword,+0x18 qword,+0x20 dword,+0x28 qword,
+     +0x30 dword,+0x38 qword,+0x40 qword,+0x48 dword,+0x50 sub,+0x68 qword,
+     +0x70 dword,+0x78..+0xa0 qwords; stride 0xa8 to next block).
+   - Block sub-rings (all offsets block-relative): A {items+0x28 (0x20-stride
+     MSVC-string elems {char*+0,len+8}), count+0x30} -- char+0xea0 for the
+     e70 block, the apply1 builder gate @0x1404d9f56; B {items+0x38,cap+0x40,
+     head+0x44,count+0x48} 8B colour elems {key4,val4} (char+0xeb8);
+     C {items+0x50,cap+0x58,head+0x5c,count+0x60} bone-name objs (char+0xed0);
+     D-array {items+0x68,count+0x70} stride 0x48 flush elems + 0x188-stride
+     anim entries written by file-parse 0x140298b50 into [block+0x68] base
+     (readers 0x14029a110/0x14029a530 use [block+0x08]/[block+0x10] -- base
+     aliasing NOT fully reconciled this session, do not merge).
+   - Spawn path (fn 0x140534cc0): ctor -> post-ctor 0x1404d5f80 (flush D,
+     8 colour upserts into e70-B, file-load 0x140298a70(e70), 15 bone pushes
+     into e70-C, latch byte[char+0x2449]=0) -> 0x1404d7400 (10 per-block
+     loaders for blocks 888..1458, e70 NOT among them; B-upsert block+0x1500;
+     D-flush tail incl e70) -> 0x1404df480 -> 0x1404d0ba0 x2 (writes
+     char+0x4780/0x49d0, reads e70 only as [rdx+8] source). NO traced store
+     to ring-A count (any block) on this path; grep: 0xea0( hits in spawn
+     dumps are other-class floats (0x140326230 etc.) + the apply1 gate read.
+   - Other 0xea0 writers (all other-class, verified NOT char): zeroing ctor
+     0x1403176a0 (mov rsi,0xea0(%rdi) in a long zero run, 5 callers);
+     vehicle/editor fns 0x1407d3570 (cvttsd2si->0xea0(%rsi) tile lane),
+     0x1407cca80 (mov r13d,0xea0(%r14) editor init, SYMBOLS-F:83 context),
+     0x1407f6167 (cvttsd2si->0xea0(%r14)), 0x140803a20 (cvttsd2si->0xea0(%rdi)),
+     float scale 0x140326230 (mulss 0xea0(%rbx)). None writes a char.
+   - HONEST BOUND: ring-A writer (push into [block+0x28]/count[block+0x30])
+     NOT located static this session (candidates 298a70 file-success path /
+     183600 / inline pushes at 128 lea+0x28-grow sites -- none traced to an
+     e70-block store). So [char+0xea0]!=0 persistence before first apply1
+     tick is REFINED (spawn path leaves it 0; gate live only after an
+     untraced A-fill) but session110's ea0==0 conjunction is NOT closed --
+     it is now the expected state at spawn, pending the A-filler walk or
+     the dynamic harness. Builder tail loop bound [rbp+0x58] (saved rbx?)
+     also flagged, not resolved. */
+
+/* session112 (F): ring-A filler located in the anim file-parse tail.
+   0x140183600 vfs_named_blob_try_load_by_kind (.pdata -0x1401838d8):
+   ticketed queue {cond+0x50,publish+0x98,reserve+0x9c}; empty name ->
+   al=1; switch kind dl 0..5 via JT @0x1401838c0: kinds 0/1/5 and 2/3
+   arms identical (resolve 0x140182dd0 + read 0x140182d10 -> al=r14b),
+   kind4 -> al=0 no-load, kind>5 -> al=1. 0x140182dd0 builds the
+   path string only (system/ rom/ verbatim + leaf); 0x140182d10
+   fopen/fread into out {ptr,len} with INVERTED-looking polarity:
+   open-fail al=1, read al=0 -- caller gate 0x140298a70 jne-skips
+   parse on al=1, so successful read RUNS parse 0x140298b50.
+   Parse tail @0x140299538: lea block+0x28 -> r15, edx=[rbp-0x68]
+   (file-derived count), call string_array_resize_count 0x1408d1070
+   (sets [arr+8]=count @0x1408d10e2, frees+reallocs 0x20-stride
+   array, inits elems) -- THIS sets [block+0x30] = ring-A count,
+   then fills 0x20-stride name strings @0x140299551-81b.
+   Ring-A writer = file parse only; spawn path with no readable
+   anim file leaves count 0 (builder gate off). Combiner 0x14029a110
+   only READS [block+0x30]/[block+0x28] (guard both idx<count).
+   [block+0x08] vs [block+0x68] bases remain distinct arrays. */
+
+/* session113 (F): stream-temp -> block copy map + builder bound closed.
+   Temp parse object on stack at rsp+0x60 (entry rsp+0; rbp=rsp-0x10
+   after 7 pushes, so rbp-0x68 == rsp+0x68, rbp-0x70 == rsp+0x60+0x10):
+     +0x00 track items ptr (rsp+0x60), +0x08 track count (rsp+0x68 dword)
+     +0x10 PhaseB items (rsp+0x70), +0x18 PhaseB count (rsp+0x78)
+     +0x20 PhaseC array (rbp-0x80), +0x28 count (rbp-0x78 == rsp+0x70 view)
+     +0x30 PhaseD array (rbp-0x70), +0x38 count (rbp-0x68 == rsp+0x68)
+     +0x40 PhaseE array (rbp-0x60), +0x48 count (rbp-0x58)
+   NOTE rsp+0x68 is SHARED: PhaseA track count view overlaps PhaseD
+   count view via different rbp/rsp bases -- both name the same stack
+   dword; do NOT treat as separate fields (frame-aliasing hazard).
+   stream_parse 0x140298210 fills temp from file blob (4B magic skip,
+   phases A-E, each: resize(0), read u32 count, resize(count),
+   cmp 0x8000 ja skip-fill, per-elem loop). Counts are FILE u32s;
+   cap checked AFTER resize, so >0x8000 still allocs count-sized
+   array (0x20-stride via 0x1408d1070 shl5, 0x8c via 0x1408eb900)
+   then skips fill -- block copy then resizes to same uncapped count.
+   Parse 0x140298b50 copies: [block+0x68] D from track count,
+   [block+0x08] from PhaseB count (rsp+0x78 @0x140299010, 0188-stride),
+   [block+0x18] from PhaseC count (rbp-0x78 @0x1402993f2),
+   [block+0x28] ring-A from PhaseD count (rbp-0x68 @0x140299544) --
+   ring-A count [block+0x30] therefore file-derived, bounded only
+   by alloc success, NOT by the 0x8000 fill cap.
+   Builder 0x14029aaa0 tail bound [rbp+0x58]: LOCAL temp-ring count
+   snapshot ([sub+0x10] @0x14029da66), stored once/read once -- NOT
+   a caller stack arg (closes session111 finding-5ii).
+   Sibling combiner 0x14029a530 (+ helper 0x14029a660 recursive):
+   reads [block+0x08] 0x188-stride only, zero [block+0x28]/[+0x30]
+   stores -- reader-only like 0x14029a110; [block+0x08] vs [block+0x68]
+   remain distinct-base reads, aliasing NOT settled. */
+
+/* session114 (F): slot42 serialize ctx + dispatch (closes s112 candidate (b)).
+   Ctx (passed as arg2/r8 to every slot42 wrapper; embedded at game+0x3b8
+   in 0x14080d520/0x14080e0d0/0x14080e2ed, standalone in 0x14032ae20/
+   0x140391530 pairs):
+     +0x00..+0x0f unknown (not walked)
+     +0x10 stream ptr {buf+0, cur+8, remaining+0x10, dirflag+0x14}
+       dirflag 0 = read (stream->obj), 1 = write (obj->stream)
+     +0x18 tree ptr (XML node root; node chain +0x30/+0x38/+0x58)
+     +0x20 mode dword: 0 = tree walk, 1 = binary stream walk
+     +0x24 flag byte: 0 = fresh-write/read mode, 1 = dedup-check mode
+       (paired calls: flag1 pass first, then flag0 pass; equal values
+       skip emit in flag1, still emit in flag0 -- observed in all 5
+       walked construction owners)
+   Mode0 callees (rcx=[ctx+0x18]): 0x1408f7410 string (dedup memcmp
+     @f7448), 0x1408f36c0 int (lookup/atoi/default @f36db+),
+     0x140192430 matrix (16-lane ucomisd equal-skip in caller
+     0x1408ffe60 @ffe7a).
+   Mode1 callees (rcx=[ctx+0x10]): 0x1401889c0 u16-string (read
+     @1889f5 / write @188a11 by stream+0x14, skip if remaining<2),
+     0x140188bb0 0x80B matrix raw copy (skip if remaining<0x80
+     @188bb0 jb; read @188bc7 / write @188c0f by stream+0x14),
+     inline 4B int (read @7563 / write @7571 in slot42, skip if <4).
+   NO finite-validate on the serialize path (no call to
+   0x1401e7ce0/0x1401e7d70 in any walked body) -- contrast host 0x2f
+   apply gate (sessions100-101). A NaN/Inf transform loaded from a
+   mode1 stream is copied verbatim into the object.
+   Dispatch: slot42 (vt+0x150) has NO direct indirect caller
+   (raw-byte census: 8 `call *0x150` sites all other interfaces).
+   Reached via per-class wrappers (24 E8 sites calling 0x1402a7400
+   first, then own-field same-ctx handling) and via entry walkers
+   0x1409117c0 (*0x260 slot76), 0x14090cee0 (->0x1403900d0),
+   0x14090c4c0 (*0x28 slot5). Slot76 targets are per-class
+   (base 0x140251370, vehicle-component 0x140328750) -- do not cite
+   a base target as the serialize method without the per-class walk.
+   Mode-word construction (who stores 1 to [ctx+0x20]) NOT located:
+   all 9 literal movl-$1 sites are other structs; register stores
+   (509 sites) not traced to a single ctor. Flag/stream-flag
+   construction IS located (see PROGRESS-F session114 finding 3). */
+
+/* session115 (2026-12-09): slot42 ctx mode-word + slot76 chain (addendum to
+   the session114 ctx block above; last-wins scope is this block only).
+   Mode word [ctx+0x20] writer: NOT LOCATED on any traced path and now
+   bounded: zero [ctx+0x20] stores in all 28 entry-walker caller windows
+   (45 lines each, session115.py census empty); the 9 image-wide
+   movl-$1-to-+0x20 sites are all other-struct fields; the sole
+   movl-$1-to-+0x3d8(%rbp) (@0x14071515d) is a stack-frame string count,
+   not the embedded game-ctx mode (game+0x3b8+0x20=game+0x3d8). Every
+   walked construction (embedded game+0x3b8, heap [owner+0x74b8],
+   standalone r8, direct rbx) sets ONLY byte[ctx+0x24] +
+   byte[[ctx+0x10]+0x14] (paired flag1/flag0 passes, 11 sites re-verified
+   session115) and READS [ctx+0x20]. So a mode1 ctx is built by an
+   untraced register store/ctor -- do NOT cite a ctor address.
+   Heap ctx provenance: owner field +0x74b8 has exactly ONE store in the
+   image (@0x1407ba9de in container ctor 0x1407ba570, sole caller
+   0x1407cc88f passing lea game+0x3b8 as stack20) -- the [owner+0x74b8]
+   ctx IS the embedded game ctx {+0x10 stream,+0x18 tree,+0x20 mode,
+   +0x24 flag} forwarded by ptr. Owners @0x1407c78c8/0x1407cb197 reload
+   [owner+0x74b8] per call (mov 0x74b8(%reg),%r10) and run the same
+   paired passes into entry_c 0x14090c4c0 / entry_a 0x1409117c0.
+   Slot76 chain (entry_a *0x260, 8 raw-byte call sites image-wide: 4 in
+   @0x14008c8xx + 2 in @0x1404bb1xx (other interfaces, return-tested) +
+   2 in entry_a @11188b/@111953): base bodies consume ctx in r8 and
+   split on [ctx+0x20] exactly like slot42 (vehicle_component_base
+   0x140328750: cmp byte[ctx+0x24] @879c, mode0->tree 0x140192820 @87fd,
+   mode1->stream 0x80B copy @819/837 gated remaining<0x24; further
+   sections test [ctx+0x20] @88ff/8956/898b with tree 0x140191e10 /
+   stream 4B legs). scene_object base 0x140251370 lerps +0x60/64/68
+   then tail-jmps @0x140251490 (NOT walked -- do not cite past the jmp).
+   Per-class slot76 overrides NOT walked; slot42 wrappers (call
+   0x1402a7400 first) remain the only walked direct slot42 callers.
+   Still no network path to a mode1 stream traced (all constructions
+   are local save/scene/editor paths via game+0x3b8 / owner+0x74b8). */
+
+/* session116 (2026-12-09): mount-fed parse + slot76 tail + int-tail closes
+   (addenda to session112-115 blocks; last-wins scope is this block only).
+   Parse callers (2 E8 image-wide, census session116): file gate
+   @0x140298af9 (VFS bytes via 0x140183600 dl=5) and embedded-blob arm in
+   0x1404e9710 @0x1404e98fd (decompressed .rdata via 0x14017dd50
+   @0x1404e98d6, then parse into block at self+0x388). No network or
+   mount-dump feeder traced -- s113 cap-after-resize stays local-file and
+   embedded-image only, explicitly not a network defect.
+   Slot76 scene tail @0x140251490 (after lerp head 0x140251370): quantizes
+   float at obj+0x60 by 255.0, sets bytes +0x75/+0x80, calls slot30
+   (offset 0xf0) on the subobj at obj+0x58 then tail-jmps slot38
+   (offset 0x130) on obj itself -- no ctx/mode read, no slot42 call.
+   Int dispatch tail @0x1408f37c6 onward: flag1 differ leg creates a tree
+   node (alloc/copy/format %lld/link @0x1408f38ab) -- write-side only,
+   converges at ret @0x1408f3915; sibling fn @0x1408f3920 is separate. */
+
+/* session117 (2026-12-09): entry_b stack-ctx field walk + mode1 arm +
+   mode1 bulk-copy census closes (addenda to session114-116 blocks;
+   last-wins scope is this block only).
+   entry_b @0x14090cee0 mode = dword[ctx+0x20] @0x14090ceee; flag =
+   byte[ctx+0x24] @0x14090cf0a. Every stack-temp builder stores
+   mode=0/flag=1 (zeroed temp + movb $1 at temp+0x24-equivalent);
+   the movl $5 builds the separate node-dict arg, NOT the mode word
+   -- session115 mode-5 gloss refuted. Passthrough caller
+   @0x140395660 stores neither field (caller-supplied ctx).
+   fn 0x1404e9710 mode1 arm @0x1404e9fe6: 0x1404ec250 stub call,
+   "meshes/animal_blue_whale.anim" build, file gate 0x140298a70
+   @0x1404ea049 -- no direct parse; session116 2-caller census stands.
+   Bulk-copy census: movups->+0x20 = 499, mov %e?->+0x20(!rsp) = 509,
+   movl $1->+0x20(!rsp) = 9 (other-struct) -- none traced to a
+   mode1 ctx ctor; mode-word writer remains unlocated. */
+
+/* session118 (2026-12-09): session73 tail relays (c2s 0x05-0x14, 0x35, 0x07,
+   0x06) -- wire identities factory/TD-proven; sender stamping envelope except
+   0x06. Layouts are field-visit orders from host heads + maker stores only. */
+typedef struct pw_f_c2s_pickup_movable_object {
+    void* vtable;              /* +0x00 vt 0x140aff198, slot0 0x14021e870 */
+    uint64_t subtype;          /* +0x08 = 6 */
+    int32_t peer_or_obj_id;    /* +0x10 request field (host forwards verbatim to s2c +0x10) */
+    int32_t item_id;           /* +0x14 */
+    uint8_t flag;              /* +0x18 */
+    int32_t pad1c;             /* +0x1c */
+    double pos_x;              /* +0x1c.. hmm factory zeroes qwords +0x10/+0x1c; see below */
+    int32_t tail24;            /* +0x24 */
+} pw_f_c2s_pickup_movable_object;
+/* NOTE: s2c 0x17 maker stores edx->[+0x10], edi->[+0x14], sil->[+0x18],
+   stack triple -> [+0x1c/+0x20] dword pair and +0x24 dword (0x14022c1f6-206);
+   c2s serializer 0x14021e870 exchanges dwords +0x10/+0x14, byte +0x18
+   sete-normalized, then 0xc-byte block (double + dword) at +0x1c/+0x24. */
+typedef struct pw_f_s2c_pickup_movable_object {
+    void* vtable;              /* +0x00 vt 0x140b93070, slot0 same 0x14021e870 */
+    uint64_t subtype;          /* +0x08 = 0x17 */
+    int32_t peer_or_obj_id;    /* +0x10 = maker edx (request +0x10 verbatim; NOT envelope) */
+    int32_t item_id;           /* +0x14 = maker edi (request +0x14) */
+    uint8_t flag;              /* +0x18 = maker sil (request byte +0x18) */
+    double block;              /* +0x1c double (request +0x1c) */
+    int32_t tail24;            /* +0x24 dword (request +0x24) */
+} pw_f_s2c_pickup_movable_object;
+typedef struct pw_f_c2s_collect_loot_head {
+    void* vtable;              /* +0x00 */
+    uint64_t subtype;          /* +0x08 = 7 */
+    int32_t loot_id;           /* +0x10 binary-search key @0x140788f8d */
+} pw_f_c2s_collect_loot_head;

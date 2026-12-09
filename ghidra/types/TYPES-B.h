@@ -736,3 +736,1056 @@ typedef struct pw_b_vehicle_logic_slot_touched {
     uint64_t value_020;              /* +0x020 value payload (zeroed by slot3 clear; bool 0x3f800000=1.0f on slot1 update) */
     uint64_t value_028;              /* +0x028 second value/counter (zeroed on clear; decremented on slot4 for composite ring) */
 } pw_b_vehicle_logic_slot_touched;
+
+/* c_scene_vehicle_component_microprocessor (ctor @0x140461230, 299 B).
+   Chain: FUN_14033d820 extended-base ctor (zeroes +0xb8..+0x148 ring headers)
+   -> *this = microprocessor vftable @0x140b90a28 (LEA @0x140461243)
+   -> FUN_14038fcf0 inner ctor at this+0x148 -> zeroes logic-ring headers
+   +0x358..+0x430 (matches pw_b_vehicle_logic_slot_owner_touched rings:
+   array/cap/dword-count triples) and tail word/qword/dword at
+   +0x448/+0x44c/+0x454. Base chain FUN_14033d8a0 (c_scene_vehicle_component_base
+   ctor, 226 B) sets base/dynamic vtables and a storm_str16 at +0xa8.
+   The "tree vtable" @0x140b90df0 is the tail of the base vtable (slots 40+);
+   tree walkers dispatch via derived slots 6/7/8. */
+typedef struct pw_b_microprocessor_component_touched {
+    void    *vftable_000;           /* +0x000 c_scene_vehicle_component_microprocessor::vftable @0x140b90a28 */
+    uint8_t  pad_008[0x148 - 0x08]; /* +0x008..0x147 base/extended fields (extended ctor zeroes +0xb8..+0x148) */
+    uint8_t  inner_148[0x358 - 0x148]; /* +0x148 inner object (FUN_14038fcf0) .. +0x357 */
+    /* logic rings @+0x358..+0x43f: see pw_b_vehicle_logic_slot_owner_touched */
+    uint8_t  logic_rings_358[0x448 - 0x358];
+    uint16_t word_448;              /* +0x448 word zeroed by ctor */
+    uint8_t  pad_44a[2];
+    void    *field_44c;           /* +0x44c qword zeroed by ctor (slot7_and_broadcast root reads *(int*)(self+0x44c) as arg3) */
+    int32_t  field_454;           /* +0x454 dword zeroed by ctor */
+} pw_b_microprocessor_component_touched;
+
+/* Vehicle-body tick state embedded at c_scene_vehicle_body+0x738
+   (vehicle_body_tick_state_ctor @0x14049aa70, called by vehicle-body ctor
+   FUN_14049a390 as FUN_14049aa70(param_1+0x738); ctor writes through
+   qword idx 0x15b = byte +0xb58 rel. to tick state, i.e. body+0x1290;
+   no explicit size store found). Touched fields only:
+   ring headers are pw_b_ptr_ring {array@+0, cap@+8, start@+0xc, count@+0x10}
+   relative. Ring B (array tick+0x98 = body+0x830, cap +0xa0, start +0xa4,
+   count +0xa8) and ring A (tick+0x110 = body+0x848, cap +0x118,
+   start +0x11c, count +0x120) are ZEROED by this ctor (cap/start/count
+   0 in pseudo; array 0). Their destroyers are FUN_1408c7c70 / FUN_1408bdf20
+   (called from vehicle_body_reset_tick_state @0x140482710 and the
+   duplicate teardown FUN_1404bca00, both with LEA [body+0x848] /
+   [body+0x830] into destroyers which DIV-mod walk and free elements).
+   Grow writer FOUND (2026-12-09 15:11 session): vehicle_body_rings_grow_and_populate
+   @0x140489520 (called with tick state body+0x738) grows BOTH rings with
+   max(2cap,0x20) -- ring A sites @0x140489a6e-a80 and @0x14048c01b-c02d, ring B
+   site @0x14048abff-ac11 (asm ev_c8d89e47...) -- so caps are pow2-or-min-0x20
+   and DIV->AND-mask is safe in vehicle_body_water_terrain_tick. Parent chain:
+   vehicle_world_load_request_forward @0x1405493f0 (vtable DATA @0x140b0e638)
+   -> vehicle_world_finalize_and_populate_bodies @0x1404be600 (per-body loop,
+   entry stride 0xf0) -> vehicle_body_rings_populate_parent @0x1404aaa00
+   (per-body finalize; grower call with body+0x738). No non-pow2 cap writer
+   of A/B was located.
+   Also touched (body-relative in reset): tick-state start body+0x738
+   (FUN_1408be1b0 resettable ring called twice), reset rings at
+   body+0x860/+0x8a8 (FUN_1408ce950/FUN_1408cebe0), output ring
+   body+0xab8, config pair at body+0x20/+0x28.
+   Owner body size >= 0x14f4 (ctor writes to +0x147c etc.). */
+typedef struct pw_b_vehicle_body_tick_state_touched {
+    uint8_t  pad_000[0x98];        /* tick+0x000..0x097 (body+0x738..0x7cf) */
+    void    *ring_b_array_098;     /* tick+0x098 = body+0x830 */
+    uint32_t ring_b_cap_0a0;       /* tick+0xa0 = body+0x838: ctor 0 */
+    int32_t  ring_b_start_0a4;     /* tick+0xa4 = body+0x83c: ctor 0 */
+    uint32_t ring_b_count_0a8;     /* tick+0xa8 = body+0x840: ctor 0 */
+    uint8_t  pad_0ac[0x110 - 0xac];
+    void    *ring_a_array_110;     /* tick+0x110 = body+0x848 */
+    uint32_t ring_a_cap_118;       /* tick+0x118 = body+0x850: ctor 0 */
+    int32_t  ring_a_start_11c;     /* tick+0x11c = body+0x854: ctor 0 */
+    uint32_t ring_a_count_120;     /* tick+0x120 = body+0x858: ctor 0 */
+} pw_b_vehicle_body_tick_state_touched;
+
+/* c_vehicle_local_thread_task_load (TD ".?AUc_vehicle_local_thread_task_load@@"
+   @0x140ce1ab0; 2-slot vtable @0x140b0e630: slot0 scalar-deleting dtor
+   @0x140549490 frees 0x128, slot1 execute @0x1405493f0). Size 0x128
+   (dtor sized free @0x14054951d). Only fields touched by execute
+   (13-arg rebuild) + dtor frees are named; ++task object layout:
+   +0x00 vftable, mm_thread_task base (+0x10 mutex / +0x60 signal /
+   +0x68 cond / +0xb0 submitted), then load args: +0xb8 mgr-ptr source
+   (execute arg0 = *(*(this+0xc0)+8)), +0xc0 nested ptr,
+   +0xc8/+0xd0 path str16 (buf/len freed by dtor), +0xd8/+0xe0 second
+   str16, +0xe8/+0xf0/+0xf8/+0x100 ptrs, +0x108 dword, +0x110 ptr,
+   +0x120 dword, +0x124/+0x125 bytes. Allocator
+   network_outgoing_enqueue_vehicle_load_task @0x140549660 fills these
+   from its args and submits via thread_task_queue_submit. */
+typedef struct pw_b_vehicle_local_thread_task_load_touched {
+    void    *vftable_000;           /* +0x000 c_vehicle_local_thread_task_load::vftable @0x140b0e630 */
+    uint8_t  pad_008[0xb8 - 0x08];  /* mm_thread_task base fields (+0x10 mutex, +0x60 signal, +0x68 cond, +0xb0 submitted) */
+    void    *field_0b8;             /* +0xb8 execute arg2 source */
+    void    *nested_0c0;            /* +0x0c0 execute arg0 = *(nested+8) (mgr/container) */
+    void    *path1_buf_0c8;         /* +0x0c8 storm_str16 buf (len +0xd0) freed by dtor */
+    uint8_t  pad_0d0[8];
+    void    *path2_buf_0d8;         /* +0x0d8 storm_str16 buf (len +0xe0) freed by dtor */
+    uint8_t  pad_0e0[8];
+    void    *ptr_0e8;               /* +0x0e8 execute arg3 */
+    void    *ptr_0f0;               /* +0x0f0 execute arg4 */
+    void    *ptr_0f8;               /* +0x0f8 execute arg5 */
+    void    *ptr_100;               /* +0x100 execute arg6 */
+    void    *ptr_108;               /* +0x108 execute arg7 */
+    void    *ptr_110;               /* +0x110 execute arg9 (this+0x110 passed as arg) */
+    uint8_t  pad_118[0x120 - 0x118];
+    uint32_t dword_120;             /* +0x120 execute arg11 */
+    uint8_t  byte_124;              /* +0x124 execute arg12 */
+    uint8_t  byte_125;              /* +0x125 execute arg13 */
+    uint8_t  pad_126[0x128 - 0x126];
+} pw_b_vehicle_local_thread_task_load_touched;
+
+/* Next vtable after the load task: c_scene_vehicle_component_ladder
+   (TD ".?AUc_scene_vehicle_component_ladder@@" @0x140ce2878; COL @0x140be8338,
+   COL ptr @0x140b0e650). Head @0x140b0e658: slot0 0x14033dd10 (57 B
+   deleting dtor, frees 0xc0), slot1 0x140327dd0 set_definition,
+   slot2 0x140327f60 allocate_slot_array, slot3 stub, slot4 0x140328030,
+   slot5 0x14032b7e0, slot6 0x140378770, slot7 0x1400cb690, slot8+ stub.
+   Recorded so the load-task vtable region is not misread as one large
+   vtable again. */
+typedef struct pw_b_ladder_component_vtable {
+    void *slot_00_dtor;            /* 0x140b0e658 -> 0x14033dd10 */
+    void *slot_01_set_definition; /* -> 0x140327dd0 */
+    void *slot_02_allocate_slot_array; /* -> 0x140327f60 */
+    void *slot_03;                 /* -> 0x14008fce0 stub */
+    void *slot_04;                 /* -> 0x140328030 */
+    void *slot_05;                 /* -> 0x14032b7e0 */
+    void *slot_06;                 /* -> 0x140378770 (6 B) */
+    void *slot_07;                 /* -> 0x1400cb690 */
+} pw_b_ladder_component_vtable;
+
+/* c_scene_vehicle_component_microprocessor high slots (vtable @0x140b90a28,
+   COL ptr @0x140b90a20 = 0x140bcd928 -> TD 0x140ccf708
+   ".?AUc_scene_vehicle_component_microprocessor@@"). Slot 120 (+0x3c0,
+   byte offset 960) = rebuild_logic_slots_and_collect @0x140394840; slot 121
+   (+0x3c8) = c_vehicle_component_tree::dispatch_slot6_query_root @0x140395650.
+   The prior "tree vtable @0x140b90df0" is this same vtable at slot 121, not a
+   separate vtable (no COL-ptr slot precedes it; qword @0x140b90de8 is slot
+   120's value). Slots 110-119 are 0x14032d1d0..0x14032d2a0 accessor helpers.
+   Only the +0x3c0/+0x3f8 pair is named here; full 148-slot layout lives in
+   PROGRESS-B. Getter slot 7 (@0x1400cb690, 4 B identity) returns this. */
+typedef struct pw_b_microprocessor_high_slots_touched {
+    uint8_t  pad_000[0x3c0];
+    void    *slot_120_rebuild_logic_slots; /* +0x3c0 -> 0x140394840 (1474 B; sole rcx=self dispatch after creation/load) */
+    void    *slot_121_tree_slot6_root;     /* +0x3c8 -> 0x140395650 (12 B: dispatch_slot6_query(self+0x1c0)) */
+    uint8_t  pad_3d0[0x28];
+    void    *slot_127_tree_slot7_broadcast_root; /* +0x3f8 -> 0x140394e60 (61 B: dispatch_slot7+slot8 on self+0x1c0) */
+} pw_b_microprocessor_high_slots_touched;
+
+/* Logic-owner sub-object at microprocessor this+0x148 (c_vehicle_logic_slot_owner_ctor
+   @0x14038fcf0, 427 B; rings zeroed here + in microprocessor ctor). Size 0x230
+   (alloc sites FUN_140393b10/c80). Touched fields only: inner object at +0x00
+   (FUN_14038fea0 nested init), str16 name @+0x20 ("Microcontroller"), str16
+   description @+0x30 ("No description set."), dwords @+0x40/+0x44 = 2/2,
+   int array @+0x60 (0x40 = 16 dwords alloc'd), flat ring @+0xb8
+   ({array,cap,start,count} = {+0xb8,+0xc0,+0xc4,+200}), logic-node source
+   ring @+0x2d0 (64 B entries), per-type slot rings @+0x358..+0x430 (see
+   pw_b_vehicle_logic_slot_owner_touched). Rebuild/collect operates on this
+   sub-object (param = this+0x148). */
+typedef struct pw_b_microprocessor_logic_owner_touched {
+    uint8_t  inner_000[0x20];      /* +0x000 inner sub-object (FUN_14038fea0) */
+    void    *name_buf_020;         /* +0x020 storm_str16 buf (len +0x28) */
+    uint32_t name_len_028;         /* +0x028 */
+    uint32_t name_cap_02c;         /* +0x02c */
+    void    *desc_buf_030;         /* +0x030 storm_str16 buf (len +0x38) */
+    uint32_t desc_len_038;         /* +0x038 */
+    uint32_t desc_cap_03c;         /* +0x03c */
+    int32_t  dword_040;            /* +0x040 = 2 (ctor) */
+    int32_t  dword_044;            /* +0x044 = 2 (ctor) */
+    uint8_t  pad_048[0x60 - 0x48];
+    void    *int_array_060;        /* +0x060 array of 16 dwords (ctor _aligned_malloc 0x40) */
+    uint8_t  pad_068[0xb8 - 0x68];
+    void    *flat_ring_array_0b8;  /* +0xb8 collected slot-object ring */
+    uint32_t flat_ring_cap_0c0;    /* +0xc0 */
+    int32_t  flat_ring_start_0c4;  /* +0xc4 */
+    uint32_t flat_ring_count_0c8;  /* +200 */
+    /* +0x2d0 logic-node ring and +0x358.. rings: see pw_b_vehicle_logic_slot_owner_touched */
+    uint8_t  remaining_0cc[0x230 - 0xcc];
+} pw_b_microprocessor_logic_owner_touched;
+
+/* Logic-file entry (0x230 B, alloc'd by microprocessor_logic_file_register
+   @0x140393b10 / microprocessor_logic_csv_register @0x140393c80, init'd by
+   c_vehicle_logic_slot_owner_ctor @0x14038fcf0). Touched fields:
+   +0x00 inner, +0x20 name str16 (set from caller path/name), +0x30 desc
+   str16, +0x40/+0x44 = 2/2, +0x210 timestamp qword (csv dedup compare),
+   +0x218 str16 buf ptr (name copy), +0x220 name len, +0x228 dword,
+   +0x22c found/active byte. Kind dword @+0x228? No: kind stored at
+   entry qword 0x45 (=+0x228? see pseudo: puVar3[0x45]=4 file / =3 csv;
+   qword idx 0x45 = byte +0x228). */
+typedef struct pw_b_microprocessor_logic_entry_touched {
+    uint8_t  inner_000[0x20];
+    uint8_t  name_str16_020[0x10];  /* +0x020 {buf,len,cap} */
+    uint8_t  desc_str16_030[0x10];  /* +0x030 {buf,len,cap} */
+    int32_t  dword_040;             /* +0x040 = 2 */
+    int32_t  dword_044;             /* +0x044 = 2 */
+    uint8_t  pad_048[0x210 - 0x48];
+    uint64_t timestamp_210;         /* +0x210 stamp (csv register keeps max) */
+    void    *name_copy_buf_218;     /* +0x218 copied name buffer */
+    uint32_t name_copy_len_220;     /* +0x220 */
+    uint32_t kind_228;              /* +0x228 = 4 (file) / 3 (csv) */
+    uint8_t  active_22c;            /* +0x22c byte */
+    uint8_t  pad_22d[0x230 - 0x22d];
+} pw_b_microprocessor_logic_entry_touched;
+
+/* Vehicle load-request entry (0x98 B, alloc'd zeroed by
+   vehicle_load_request_alloc @0x1405499b0, ring @owner+0x320: cap@+0x328,
+   start@+0x32c, count@+0x330, array@+0x320; owner = c_application_state_game
+   embedded at +0x16a50). Touched fields (from finalize @0x140549e00 /
+   republish @0x14054a120 / enqueue @0x140549660 pseudocode): +0x04 id,
+   +0x08 vehicle-build object ptr (FUN_1404bf060 target, per-body ring at
+   +0x10 count), +0x0c byte (set 2 after enqueue in builders), +0x10 state
+   (1 fresh alloc -> 2 queued/enqueued; 3 = RE-MARK of a state==5 entry
+   only, distance/timeout-gated in both sidecar builders -- never written
+   before the enqueue require-1 gate; 4 worker-built -> 5 finalized),
+   +0x18 load-task ptr (0x128
+   c_vehicle_local_thread_task_load, destroyed vcall+0,1 on finalize),
+   +0x20 buffer ptr, +0x28 buffer len/cap. */
+typedef struct pw_b_vehicle_load_request_entry_touched {
+    uint8_t  pad_000[0x04];
+    int32_t  vehicle_id_004;        /* +0x004 */
+    void    *vehicle_obj_008;        /* +0x008 FUN_1404bf060 target */
+    uint8_t  pad_00c_byte;           /* +0x00c set 2 post-enqueue */
+    uint8_t  pad_00d[0x10 - 0x0d];
+    int32_t  state_010;              /* +0x010 = 1/2/3/4/5 */
+    uint8_t  pad_014[0x18 - 0x14];
+    void    *load_task_018;          /* +0x018 0x128 task */
+    void    *buffer_020;             /* +0x020 copied token buffer */
+    uint32_t buffer_len_028;         /* +0x028 */
+    uint8_t  remaining_02c[0x98 - 0x2c];
+} pw_b_vehicle_load_request_entry_touched;
+
+/* Vehicle-editor mode-9 sub-object (editor+0x2760; see
+   pw_b_vehicle_editor_touched.subobj_2760). Touched fields from
+   vehicle_editor_slot7_mode9_pass @0x1407beb70 asm+pseudocode (this
+   session): +0x108 mode word (==0x13 gates the per-component pass;
+   head CMP [r13+0x108],0x13),
+   +0x160/+0x168/+0x16c/+0x170 ptr ring (array/cap/head/count),
+   +0x228/+0x230/+0x234/+0x238 ptr ring, +0x240/+0x248/+0x24c/+0x250 ptr
+   ring, +0x98 dispatch target ptr, +0x3b0 clear byte (slot12 helper),
+   +0x70f8/+0x7398 camera-ish subobjects (head vcalls).
+   Per-entry objects reached via rings carry: +0x20 byte (selection
+   test), +0x38 ptr ring {array@+0x38, cap@+0x40, head@+0x44, count@+0x48},
+   +0x20 ptr ring {array@+0x20, cap@+0x28, head@+0x2c, count@+0x30},
+   +0x48 dword. Timing ring at pass-arg app (+0x1a0 array/+0x1a8 cap/
+   +0x1ac head/+0x298 frame counter, 0x98-stride entries) is on the
+   APP object, not this sub-object -- see pw_b_vehicle_editor_touched. */
+typedef struct pw_b_vehicle_editor_mode9_subobj_touched {
+    uint8_t  pad_000[0x98];
+    void    *dispatch_target_098; /* +0x098 (mode9 tail: FUN_1401e4360 arg) */
+    uint8_t  pad_0a0[0x108 - 0xa0];
+    int32_t  mode_word_108;       /* +0x108 == 0x13 gates pass */
+    uint8_t  pad_10c[0x160 - 0x10c];
+    void    *ring160_array;       /* +0x160 */
+    uint32_t ring160_cap_168;     /* +0x168 */
+    int32_t  ring160_head_16c;    /* +0x16c */
+    uint32_t ring160_count_170;   /* +0x170 */
+    uint8_t  pad_174[0x228 - 0x174];
+    void    *ring228_array;       /* +0x228 */
+    uint32_t ring228_cap_230;     /* +0x230 */
+    int32_t  ring228_head_234;    /* +0x234 */
+    uint32_t ring228_count_238;   /* +0x238 */
+    void    *ring240_array;       /* +0x240 */
+    uint32_t ring240_cap_248;     /* +0x248 */
+    int32_t  ring240_head_24c;    /* +0x24c */
+    uint32_t ring240_count_250;   /* +0x250 */
+    uint8_t  pad_254[0x3b0 - 0x254];
+    uint8_t  clear_byte_3b0;      /* +0x3b0 cleared by slot12 mode9 helper */
+} pw_b_vehicle_editor_mode9_subobj_touched;
+
+/* Per-entry object in mode-9 rings (touched fields only). */
+typedef struct pw_b_mode9_ring_entry_touched {
+    uint8_t  pad_000[0x20];
+    uint8_t  sel_byte_020;        /* +0x020 selection test byte */
+    uint8_t  pad_021[0x38 - 0x21];
+    void    *ring38_array;        /* +0x38 inner ptr ring array */
+    uint32_t ring38_cap_040;      /* +0x040 */
+    int32_t  ring38_head_044;     /* +0x044 */
+    uint32_t ring38_count_048;    /* +0x048 */
+    uint32_t dword_048b;          /* +0x048 dword field (entry+0x48 nonzero test) */
+} pw_b_mode9_ring_entry_touched;
+
+/* Ptr-ring erase-at-index header (FUN_14089d9a0, renamed
+   ptr_ring_erase_at_index this session). Same pw_b_ptr_ring layout
+   (array@+0/cap@+8/start@+0xc/count@+0x10). Erase semantics: destroy
+   element via vcall slot0(elem,1) if non-null, shift-compact successors
+   (2 DIVs per shift step), count--; free+zero when count hits 0; else
+   shrink to cap/2 via ring_realloc_capacity when count<cap/2 && cap>0x20
+   (cap/2 of a pow2 cap stays pow2; min-0x20 floor preserved). Sole
+   caller: editor slot-12 dedup @0x1407f6c10 (2 sites). */
+typedef struct pw_b_ptr_ring_erase_header_touched {
+    void    *array_000;     /* +0x000 */
+    uint32_t capacity_008;  /* +0x008 pow2-or-min-0x20 (grow idiom) */
+    int32_t  start_00c;     /* +0x00c */
+    uint32_t count_010;     /* +0x010 decremented by erase */
+} pw_b_ptr_ring_erase_header_touched;
+
+/* Vehicle-editor mode-9 entry ring header (entry+0x18 base;
+   vehicle_editor_entry_ring_append @0x1407ba3f0 this session).
+   RBX=entry+0x18; array@+0x00, cap@+0x08, start@+0x0c, count@+0x10
+   relative to RBX (i.e. entry+0x18/+0x20/+0x24/+0x28). Grow:
+   max(2cap,0x20) via LEA EDX,[R8+R8]; MOV EAX,0x20; CMP; CMOVB.
+   Nodes are 0x10-byte (alloc FUN_14095ca68(0x10) @0x1407ba411) with
+   fields node+0x00/+0x04/+0x08/+0x0c. The F3 (entry+0x20) and F2
+   (entry+0x38) pass rings are the same header shape at different
+   bases (entry+0x20: array entry+0x20/cap+0x28/head+0x2c/count+0x30;
+   entry+0x38: array entry+0x38/cap+0x40/head+0x44/count+0x48) --
+   all pow2 by the same grow idiom. */
+typedef struct pw_b_vehicle_editor_entry_ring_touched {
+    void    *ring18_array;  /* entry+0x18 (RBX+0x00) */
+    uint32_t ring18_cap_020;/* entry+0x20 (RBX+0x08) */
+    int32_t  ring18_head_024;/* entry+0x24 (RBX+0x0c) */
+    uint32_t ring18_count_028;/* entry+0x28 (RBX+0x10) */
+    uint8_t  pad_02c[0x38 - 0x2c];
+    void    *ring38_array;  /* entry+0x38 */
+    uint32_t ring38_cap_040;/* entry+0x40 */
+    int32_t  ring38_head_044;/* entry+0x44 */
+    uint32_t ring38_count_048;/* entry+0x48 */
+} pw_b_vehicle_editor_entry_ring_touched;
+
+/* Editor mode-9 subobj rings +0x160/+0x240 + app timing ring (this session).
+   Layouts asm-verified in vehicle_editor_slot7_mode9_pass @0x1407beb70:
+   subobj+0x160: array@0x160 cap@0x168 head@0x16c count@0x170 (DIV 0x1407bf923, guard CMP [r13+0x170],0);
+   subobj+0x240: array@0x240 cap@0x248 head@0x24c count@0x250 (DIV 0x1407c02ae, guard CMP [r13+0x250],0);
+   app timing: array@app+0x1a0 cap@+0x1a8 head@+0x1ac framecount@+0x298 stride 0x98 (DIV 0x1407c0cab, always-run tail).
+   Caps pow2-or-min-0x20 (see SYMBOLS-B 0x1407beb70 line). */
+typedef struct pw_b_mode9_subobj_rings_touched {
+    void    *ring160_array;  /* subobj+0x160 */
+    uint32_t ring160_cap;    /* subobj+0x168 */
+    int32_t  ring160_head;   /* subobj+0x16c */
+    uint32_t ring160_count;  /* subobj+0x170 */
+    uint8_t  pad_174[0x240 - 0x174];
+    void    *ring240_array;  /* subobj+0x240 */
+    uint32_t ring240_cap;    /* subobj+0x248 */
+    int32_t  ring240_head;   /* subobj+0x24c */
+    uint32_t ring240_count;  /* subobj+0x250 */
+} pw_b_mode9_subobj_rings_touched;
+
+/* Vehicle-editor mode-9 sub-object ctor @0x1407ba570 (1319 B; sole caller
+   editor ctor @0x1407cbae0). Constructs the sub-object at editor+0x2760
+   (the receiver of vehicle_editor_slot7_mode9_pass): zeroes ring headers,
+   embeds logic owner (c_vehicle_logic_slot_owner_ctor at param_1+0x23
+   qwords = byte +0x118), plants mm_drawable_geometry(_quad) vtables,
+   builds a 0x140-count array of 0x48-byte elements at +0x470 (qword idx
+   0x8e), installs mm_camera_orthographic at byte +0x7c0 (qword idx 0x1f8?
+   puVar1 = param_1+0xe1f qwords = byte +0xf8*8 = +0x7c0), installs
+   materials, stores args, seeds flags 7, reserves str16 at +0xea5.
+   Touched fields only; total size >= 0xeb8 qwords (0x7740). */
+typedef struct pw_b_vehicle_editor_mode9_subobj_ctor_touched {
+    uint8_t  pad_000[0x118];
+    uint8_t  logic_owner_118[0x230];   /* +0x118 c_vehicle_logic_slot_owner_ctor */
+    uint8_t  pad_348[0x7c0 - 0x348];
+    uint8_t  ortho_camera_7c0[0x288];  /* +0x7c0 mm_camera_orthographic (extent per ctor fields +0x27c/+0x284 = cam+0x3f8/+0x400; conservative 0x288) */
+} pw_b_vehicle_editor_mode9_subobj_ctor_touched;
+
+/* Vehicle-editor create-from-selection helpers classified 2026-12-09 ~16:08 UTC.
+   All editor-action-time (slot-20 dispatched / mode-1 gated); none per-frame.
+   0x140807ad0 vehicle_editor_create_from_selection_full(longlong *editor):
+   iterates editor[0x279] selection ring + component rings at +0x3f0/+0x400,
+   placement test FUN_14080ae40, registration FUN_1404602e0(200B objects).
+   0x14080c5c0 vehicle_editor_create_component_and_place(editor, src, ctx,
+   *errcode): errcodes 0x1a (placement gate FUN_14080b700), 0x1b (vtable+0x120
+   null / alloc null), 0x1c (commit FUN_1404c1f90); field copy +0x34..+0x4c.
+   0x1407fc1c0 vehicle_editor_mirror_target_lookup(editor, int *grid):
+   editor+0xe80 mirror plane (1/2/3) selects axis origin editor+0xe98/+0xe9c/
+   +0xea0; grid snapped x0.25, 3x3 mirror matrix at entry+0x2c8; target ring
+   editor+0x13c8/+0x13d0..., selected-set ring +0x1810/+0x1818/+0x181c/+0x1820
+   searched linearly for FUN_1404aca40 parent. No new struct: fields above are
+   touched offsets on the existing editor object (see mode-9/editor structs). */
+
+/* Vehicle-editor slot-7 mode-8 / slots 21-22 / placement fields touched
+   2026-12-09 16:11 UTC. Editor-action-time only; none per-frame steady.
+   vehicle_editor_mode8_facing_gizmo_pass @0x1407f00b0: ring header at
+   editor+0x13b0 {array@+0x13b0, cap@+0x13b8, head@+0x13bc, count@+0x13c0},
+   parent matrix @ editor+0x13c8 -> +0x190..+0x208 doubles, facing ref
+   editor+0xe0/+0xe8/+0xf0 doubles, gate byte editor+0xfe0==1, mode int
+   editor+0xe7c==8 (in slot7_render_pass). Entries 0x18 bytes: int3 pos
+   @+0/+4/+8 (x0.25 snap), dir int3 @+0xc/+0x10/+0x14.
+   c_game_state_vehicle_editor::slot_21_is_ready @0x140813870: byte
+   editor+0xe11, int* editor+0xe50 (deref ==1). slot_22 @0x140813d60:
+   double+dword buffers editor+0xfac/+0xfb4 and +0xfb8/+0xfc0.
+   vehicle_editor_placement_overlap_test @0x14080ae40: ring A header
+   param_2 {array@+0, cap@+8, head@+0xc, count@+0x10} of 8-byte body
+   ptrs; ring B at logicSub+0x1d0 or compDef+0xa8, 0x3c-stride voxels
+   (int3); body octree at body+0x3a8 (root ptr +0x3b0); parent matrix
+   doubles at *(grid+4)+0x2c8..+0x300; mat3x3 ints param_5[0..8].
+   vehicle_editor_placement_rebuild_and_validate @0x140805230: editor
+   +0x13b0 ring (freed/rebuilt), anchors +0x12f8/+0x1300/+0x1308 doubles,
+   body rings +0x13c8/+0x13d0, component rings +0x3f0/+0x400, stack
+   octree roots local_b0[8]. No new pw_b_ struct minted; touched-fields
+   note only (editor object layout unchanged). */
+
+/* Gadget submitter + placement Phase-B gate (2026-12-09 16:14 UTC).
+   vehicle_editor_gadget_submit @0x140810ab0: render sub-object at
+   editor+0x948 {+8 -> shader/list block (count +0x4e0, stride-0x10 ints
+   at +0x468, program at +0x50), +0x10/+0x18 attrib program ptrs,
+   +0x20 uniform ptr, +0x28 matrix uniform ptr, +0x30 color uniform ptr,
+   +0x38/+0x40/+0x48/+0x50 uniform ptrs}; list_owner *list_owner ->
+   linked list (count at +0x10, entries 0x48 stride, gate short at +0x40);
+   mesh: +0x5c index count, +0x60 vbo, +0x64 ibo.
+   vehicle_editor_placement_phaseB_gate @0x14080b700: editor extents
+   floats +0xd70/+0xd74/+0xd78, offsets doubles +0xcb8/+0xcc0/+0xcc8;
+   comp matrix ints at [6]/[7]/[8]/[9]/[10] qwords and +0x34/+0x3c/
+   +0x44/+0x4c; bbox via vtable+0x288/+0x290.
+   Timestamp ring (D family, wrapped in update_thread_task::run):
+   owner+0x18 array (stride 0x58/channel), count@+0x20 channels,
+   mutex +0x28; entry: cells 0x40-stride, +0x28 counter, +0x30 head-stamp,
+   +0x48 1s-rate. No new pw_b_ struct minted; touched-fields note only. */
+
+/* render_submit_pass_per_element_submit @0x1406de000 (2026-12-09 16:15 UTC).
+   p1 app ctx: +0x2508/+0x2518, +0x2568/+0x2578, +0x2530/+0x2548, +0x2600/+0x2618,
+   +0x2620 shader-program ptr pairs {subobj@+0x2508.. (program +0x50, uniform
+   list: count +0x4e0 int, location ints at +0x468 stride 0x10)}; p6 item ctx:
+   three ring families -- header A {array@+0x318, cap@+0x320, head@+0x324,
+   count@+0x328, stride 0xC8}, header B {array@+0x378, cap@+0x380,
+   head@+0x384?, count@+0x388, stride 0xE0}, header C {array@+0x390,
+   cap@+0x398, head@+0x39c, count@+0x3a0, stride 0x200}; entries: mesh ptr
+   @+0x00 (-> mesh: idxcount@+0x5c, vbo@+0x60, ibo@+0x64),
+   count@+0x08, a4@+0x0c, matrices @+0x10.. (blend src +0x50/qword10,
+   dst +0x10/qword2 via FUN_1401e7ec0), AABB doubles @+0xC8..,
+   bytes +0xC1 (cull-face flag) / +0xC2 (frustum-skip flag), alpha float
+   param_6+0x89c. render_draw_mesh_indexed @0x1406796c0: subobj +0x10/+0x18
+   attrib ptrs, +0x28/+0x30 uniform ptrs. _b @0x14092b630: +0x20 uniform4f ptr,
+   instancing via 0x8a11 buffer at meshctx+0x2c (stride +0x3c), chunks of 1000.
+   No new pw_b_ struct minted (p6 item-ctx layout overlaps the render-context
+   views already in this file); touched-fields note only. */
+
+/* 2026-12-09 16:19 UTC: mission-editor render_slot_11 @0x140821660 (vtable
+   @0x140af1028 slot 11) + menu_background_render @0x140840690 (app-menu vtable
+   @0x140b4da60 slot 9) touched fields only (no new pw_b_ struct):
+   slot11 self: +0x350 vcall obj, +0x3b8/+0x3c0 floats, +0x4040 arg obj,
+   +0xb8 axis mode (0/1/2), +0xb85b0 byte flag, +0xb86d8 ptr, +0xb9158 ptr,
+   +0xb9278 gate ptr, +0xb8be6 byte, +0xb8c28/+0xb8e10/+0xb8ff8 gizmo objs,
+   +0xb8598 ring owner.
+   menu self: +0x2f0 embedded obj (vcall+0, arg app+0x900), +0x2f8/+0x33e0
+   prepare args, +0x568 dword, +0x570 submit ctx, +0xbdd28 submit arg4 ctx,
+   +0xbd700 FUN_1401e4360 arg; app: +0x8f0/+0x8f4 viewport, +0x900 dword,
+   +0x1a0 timing ring (cap +0x1a8, head +0x1ac, stride 0x98) for slot11.
+   Soft-pair twins @0x140156330/_a vs @0x1401555f0/_b: identical 1081 B
+   templated body, work-list entries 16 B {bodyA,bodyB}, doubling alloc via
+   PTR_FUN_140cc36d8 (init 0x800/0x80 entries); differ ONLY in the depth==0
+   resolve leaf: _a -> FUN_140145c10 (1230 B, 8-corner deviation), _b ->
+   FUN_140145170 (1246 B, stack btSoftClusterCollisionShape broadphase). */
+
+/* 2026-12-09 16:24 UTC: mission slot13 @0x140829190, menu ungated forwards,
+   soft flush callee, sim submit core touched fields only (no pw_b_ struct):
+   mission self: +0xb92a3..+0xb92a8 key-held bytes (6 bindings via getter
+   0x14021abb0 fields +0x2808/+0x2860/+0x28b8/+0x2910/+0x2968/+0x29c0),
+   +0xb92a9/+0xb92aa OR bytes from input bytes param2+0xd88..+0xd8f,
+   +0xb88d8 focused ptr, +0xb8748/+0xb8b88 forward args,
+   +0x5d0/+0x5d8/+0x5e0 camera doubles, +0xb9280/+0xb9288/+0xb9290 reset
+   doubles, +0xb9278 gizmo ptr, +0xbc mode int (0x1f gate).
+   menu self: +0xbd700 UI root (slots +0x58/+0x60 ungated forwards).
+   soft: header-fnptr free @0x14015a7f0 derefs [arg-8] to PTR @0x140cc36c8
+   (thunk_FUN_1409aa8a4 indirection); callers 212 incl flush @0x14014be30.
+   sim core @0x1407b01a0: self +0x10 resource mgr, +0xce8->b630/a170/be90
+   three-phase, +0x1790 camera, +0x1b20/+0x1b50/+0x1b60 debug-profiler ring,
+   +0x2318 lazily-allocated profiler element, +0x2938/+0x2940 DIV rings
+   (stride 0x18, fields +0x48/+0x50/+0x54/+0x58/+0x60), +0x3028 ring
+   {array@+0x3028, cap@+0x3030, head@+0x3034, count@+0x3038} (DIV-mod,
+   FUN_14069ef90 per entry, skipped when ctx+0xeb1 set), +0x3b48/+0x3b4c/
+   +0x3b50 alpha gate, +0x3c41/+0x3c42/+0x3c70 flags, +0x2300 one-shot init
+   byte (alloc 0x40 vertex buffer + FUN_1401bb650/1bb1a0), ctx +0xe60 subctx
+   {+0x8a0 gate, +0x8a8 AABB, +0x5e8 matrix, +0x6e8 proj}. */
+
+/* 2026-12-09 16:22 UTC: mission-editor slot10 update @0x1408200b0 + slot12
+   forward @0x140829450, menu slots @0x140840880/800/850, soft flush
+   @0x14014be30 touched fields only (no new pw_b_ struct):
+   mission self: +0x4040 FUN_1402bec70 arg, +0x6b8 ring {array@+0x6b8,
+   cap@+0x6c0, head@+0x6c4, count@+0x6c8} (vcall+8 per elem then destroyed),
+   +0xb8ba8 tick counter, +0xb8bc8->+0x70->+0xc0 vcall+0x128 owner,
+   +0xb8748 forward arg ctx, +0xb86e4 flag, +0xb86f8 FUN_1401e4100 arg,
+   +0xb8bf0 ring {array@+0xb8bf0, cap@+0xb8bf8, head@+0xb8bfc,
+   count@+0xb8c00} vcall+0x128 per entry, +0xb8b88 int ring
+   {array@+0xb8b88, cap@+0xb8b90, head@+0xb8b94, count@+0xb8b98}
+   FUN_140824490 per entry then freed, +0xb9278 gizmo target ptr
+   (modes by *(int*)(self+0xb8) 0/1/2, matrix fields +0x34..+0x70),
+   +0xb85f8 tail ring {array@+0xb85f8, cap@+0xb8600, head@+0xb8604,
+   count@+0xb8608}, +0x90/+0x98 workshop CCallResult ptrs (0x48 free),
+   +0xb9208 autosave counter (>0x708 -> "data/missions_tmp/autosave"),
+   +0xb9210..+0xb9240 [+0x120] slot-0 call owners.
+   mission slot12 self: +0xb88d8 focused ptr, +0xb8748/+0xb8b88 args.
+   menu self: +0xbd8e0 focused-element ptr (slots +0x40/+0x48/+0x50),
+   +0xbd750 traversal ctx, +0xbdb90 queue ctx (forwarded verbatim).
+   soft block (world+0x270): count@+0x274 (param+4), array@+0x280
+   (param+0x10); per body: max-fields +0x40c (iterations), +0x478
+   (force ctx), force-entry array +0x750 / count +0x744, entry bytes
+   +0x140 (done flag). flush loops: vcall+8/+0x10/+0x18 phases. */
+
+/* 2026-12-09 16:33 UTC: sim submit-core depth-1 + tail touched fields only
+   (no new pw_b_ struct):
+   subpass 0x1406aa040 self: +0x390/+0x3d0/+0x458 subobjs (bb820/bb500),
+   +0x4f8 gate byte; param_4 ring ctx (array@+0, cap@+8, head@+0xc,
+   count@+0x10, stride 0x5e0, subrings +0x340/+0x3a8/+0x410/+0x478);
+   param_6 ctx gates +0x91 / (param_5==5 mode), ring families stride 0x68
+   (entry dist2 @+0x30 vs 156000.0 gate, mat @+0x40/+0x48) and stride 0x5e0.
+   wrapper 0x1407b5fd0: self+0x2b18 subpass self, self+0x3c80 mode arg,
+   ctx+0x138 camera arg; glDepthMask(0)+glEnable(0xbe2) before call.
+   debug overlay 0x1406a9930: flags *param_4 bits 0x20000/0x40000/0x40;
+   ring ctx array@+0x40, cap@+0x48, head@+0x4c, stride 0x270;
+   entry fields +0x70/+0x78/+0x7c, +0x58/+0x60/+0x64, +0x68/+0x80.
+   collision debug 0x1401d7cd0: self[3]+0x20 ring owner (count +0xc,
+   array +0x18, soft count +0x274, soft array [owner+0x50]).
+   sim core tail: +0x2b10/+0x2ac0/+0x29e8 flag objs (+0x1c byte),
+   +0x2af0 ring {array+0x58,cap+0x60,head+100,count+0x68},
+   +0x2ad0 owner {+0x50 dirty,+0x51,+0x68,+0x138,+0x140,+0xe8,+0xf8},
+   +0x3b30 marker ring {array@+0x3b30,cap@+0x3b38,head@+0x3b3c,
+   count@+0x3b40} entries {+0x1c vis,+0x68 str,+0x70 len,+0x78..0x88 pos,
+   +0x90,+0x98,+0xa8,+0xb8 dist,+0xbc,+0xc0,+0xc4,+0xc5}; +0x38 lookup
+   owner rings +0x30/+0x38/+0x3c/+0x40 and +0x6380/+0x6388/+0x638c/+0x6390
+   and +0x4cb0/+0x4cb8/+0x4cbc/+0x4cc0 (binary search by key +0x98).
+   UI helpers: ui_root +0x488 press byte (qword +0x91), +0x1e0 captured,
+   +0x1d8/+0x1e8/+0x1ec fields (C navctx); child +0x8/+0xc/+0x10/+0x14/+0x18
+   layout floats+align (both helpers same struct). */
+
+/* 2026-12-09 16:35 UTC: sim-core tail callees touched fields only (no new pw_b_ struct):
+   marker place 0x1407958d0: ring owner param_1 (array@+0x58, cap@+0x60,
+   head@+0x64, count@+0x68, ptr entries); entry {+0x8 screenX, +0xc screenY,
+   +0x14 yOff, +0x1c visible, +0x60 drawObj, +0x80 id short, +0x84 alpha};
+   source entry param_4 {+0 id short, +0x8/+0x10/+0x18 posA doubles,
+   +0x20/+0x28/+0x30 posB doubles, +0x38 colorFlag byte}; camera owner
+   param_6 {+0x68/70/78 pos, +0x1c8..0x240 matrix4, +0x248/24c/250 facing};
+   singleton (0x140296940) +0x5b marker-enable byte; scale float at
+   app_ctx+0x900. set-text 0x140246f00 ctx {+0x58 str16 buf, +0x60 len,
+   +0x68 style, +0x7c shadowFlag, +0x70..0xa0 layout floats}; apply
+   0x140247140 rebuilds draw obj at ctx+0x80 via FUN_1401ba790.
+   color apply 0x140244640 obj {+0x58 colorObj, +0x60 mesh, +0xa8 argb}.
+   route gather 0x14057c410: graph {+0xa0 octree root}, node pool
+   (pages@+0, pageCount@+8 u32, count@+0xc int, 0x30-byte nodes,
+   g@+0x18 float, h@+0x1c float), heap ring param_4 is debug overlay's
+   local (array@0, cap@+8, head@+0xc, count@+0x10, 8-byte float2 entries).
+   octree node (gather 0x1408e2ca0): aabb float4 @+0, children ptrs
+   @+0x18.. stride 0x10, leaf ring {array@+0x38, cap@+0x40, head@+0x44,
+   count@+0x48} of 8-byte ptrs to entries {pos float2 @+0, extents @+8}.
+   thunk 0x140735c90: owner+0x10-> ring {array@+0x64b8, cap@+0x64c0,
+   head@+0x64c4}, stride 0x270. */
+
+/* 2026-12-09 16:52 UTC: route-graph + text-rebuild touched fields only (no new pw_b_ struct):
+   route graph (0x14057b640/780/bae0): octree root @graph+0xa0; half-box
+   float @+0x268, radiusSq float @+0x26c, minSize float @+0x104,
+   insert params @graph+0xf8 (ptr) / +0x100 (float); entry ring
+   {array@+0x108, cap@+0x110, head@+0x114, count@+0x118} of ptr entries
+   {pos float2 @+0x18 (via *entry), name ptr @+0x20, name len @+0x28,
+   neighbor ring {array@+8, cap@+0x10, head@+0x14, count@+0x18}};
+   AABB ring @graph+0x70 {array, cap@+0x78, head@+0x7c, count@+0x80},
+   entries floats @+0xc/+0x10. ensure-point node 0x40 B zeroed.
+   text rebuild (0x1401ba790): text_obj {font*@+0x20, geometry*@+0x28,
+   maxWidth float @+0x8, scale float @+0x18}; pool owner sorted sets
+   @pool+0x180 (erase) / +0x1c8 (insert); geometry obj fields
+   +0x28/+0x30/+0x38/+0x40/+0x48(=0x18)/+0x4c/+0x50.
+   glyph record 0x20 B {fontPtr@0, codepoint@8, advance@0xc(float),
+   penBase@0x10, wordIdx@0x18}; line record 0x10 B {start@0,end@4,
+   width@8,pad@0xc}; quad buffer 0x18 B/vertex {x,y,z floats};
+   buffer_obj header {buf@0, capBytes1 u32@+8, buf2@+0x10, capBytes2
+   u32@+0x18, count1 int@+0x20, count2 int@+0x24} -- NOTE init zeroes
+   caps before compare, so allocs always run (see PROGRESS). */
+
+/* 2026-12-09 16:36 UTC: world-build + route-lattice touched fields only (no new pw_b_ struct):
+   world build 0x140741cf0: world = *param_1; working flag *(param_4+0x220),
+   probe state *(param_4+0x228) -> world+0x228/+0xbaed0/+0x498c; flag pack
+   DAT_140cfe3a8..ad (3 pairs) -> world+0xbbbc0; graph ring world+0x64b8
+   {array, cap+0x64c0, head+0x64c4} stride 0x270, exactly 2 built;
+   build entry ring world+0xbb3a0 {array, cap+8, head+0xc, count+0x10}
+   stride 0x110 via FUN_140560dc0; tail filter ring world+0xbb6a0 (ptr
+   stride 8, fields +0x44/+0x48/+0x50/+0x58); fog pair world+0xbadb8/c0
+   doubles by param_4+0x1dc (1/2/3); ready byte *(param_1+0xa69)=1.
+   route node: pos float2 @+0 (param deref), neighbor edge ring
+   {array@+0x10, cap@+4 floats, head@+5, count@+6} entries {ptr@0,
+   cost float@+4}; tag ring {array@+0x28, cap@+0x30, head@+0x34,
+   count@+0x38} entries 0x10 {ptr,len}; flags@+0x20 bit0, str ring @+0x28.
+   lattice: bounds ints param_1+0x28/+0x2c (half), +0x30/+0x34 (origin),
+   AABB ring param_1+0x70 {array, cap+0x78, head+0x7c, count+0x80}
+   entries floats @+0xc/+0x10; tile 1000.0 world units, jitter text
+   "ocean_path" len 10 in node str ring @+0x28 (FUN_1408e14a0 grow).
+   buffer-init census: all 26 callers fresh/stack or heap-new 0x28;
+   no persistent buffer_obj reuse (see PROGRESS 16:36). */
+
+/* 2026-12-09 16:37 UTC: tile/world-build touched fields only (no new pw_b_ struct):
+   loaded tile 0x3f0 (FUN_140575c50): registry ring param_1 {array@0,cap+8
+   (uint+1),off+0xc,count+0x10}; entry {str@0/len@+8, tiledef subobj@+0x10
+   (c_scene_tile_definition), zeroed dests[7] ptrs @+0x2a0 (puVar10+0x54..),
+   shallows[4] @+0x310 (0x30-elem rings), contours[10] @+0x350 (0x18-elem)}.
+   tiledef (0x140565160): vftable@0, 24 containers +0x10..+0x248 stride 0x18
+   (byte @+0x100 =1), ptr/len pairs @+0x258/+0x268; id counter @+8 written by
+   0x14056b3a0 ids into each entry +0x120 across ~14 rings.
+   source temp (0x1405767b0): 0x150 zeroed str pairs, shallow blocks @+0x150
+   (4 x 0x30 ctors FUN_1405768f0), contour blocks @+0x210 (10 x 0x18 ctors
+   FUN_1405769b0).
+   layer src (0x140564260): ringA {array@0,cap+8,off+0xc(1),count+0x10(2)}
+   12 B elems; ringB {array@+0x18(3),cap+0x20(4),off+0x24,count+0x28(5)} u16.
+   contour src (0x140564670): ring {array@0,cap+8,off+0xc,count+0x10(2)}
+   20 B elems (5 dwords), quads = count>>2.
+   entry build (0x140560dc0): entry 0x110 ring world+0xbb3a0; str16 @+0x28
+   (buf)/+0x30(len uint); tex handle @+0x50; dims @+0xbc/+0xc0 (ushort pair
+   from local_62), size @+0xd0, buf @+0xc8 (param_1+200); fractal buf @+0xe0,
+   size @+0xe8. sky obj (0x1402c7350): matrices @param_1 (0x40d388... consts),
+   mesh @+0x80 (param_1+0x10), sun/moon tex handles @+0x88..+0x118 stride 0x10
+   (param_1+0x11..0x23), quad handle @+0x128 (param_1+0x25), color float3
+   @+0x23c(param_4)/+0x24c(param_5) mirrors to +0x47..+0x49 qwords. */
+
+/* 2026-12-09 16:44 UTC: loader element + heap/pool touched fields only (no new pw_b_ struct):
+   shallow block 0x30 (0x1405768f0/0x1402ddba0): ringA {array@0, cap@8,
+   dword@0x10}, ringB {array@0x18, cap@0x20, dword@0x28}, tail qword@0x24
+   zeroed by dtor; contour block 0x18 (0x1405769b0/0x1401b9f20): single
+   ring {array@0, cap@8, dword@0x10}; generic pair (0x1402ad2b0): two
+   zeroed qwords. source temp (0x1405767b0/0x140576910): 7 manual shallow
+   blocks +0x00..+0x150 step 0x30, EH shallows[4] @+0x150, contours[10]
+   @+0x210 (CORRECTS 16:40 "10 str16 pairs" -- 11 shallow blocks total).
+   overlap sink (0x1408e2570): out ptr ring param_2 prepend slot
+   (head-1+count)%cap DIV-mod; heap (0x1408b9690/9460): key floats
+   node+0x18 (g) / +0x1c (h), DIV-mod compares + RAW swaps, head==0
+   invariant at sole caller (gather stack ring). pool destroy
+   (0x1408f0170): count@+0xc decremented per set bitmap bit.
+   collision-debug (0x1401d7cd0): param_1 {ctx@0, +0x10/+0x18 handles,
+   radius float@+0x24}; wrapper param_1[3] {body ring {array@+0x18,
+   count@+0xc} via +0x20, constraint count@+0x274 via +0x20}; body
+   {pos doubles@+0x70/78/80, flags@+0x1a0, shapeType@+0x1b0,
+   shape@+0x188, +0x1f0}. */
+
+/* 2026-12-09 16:53 UTC: collision-debug gates + world ring touched fields only (no new pw_b_ struct):
+   sim gate (0x1407b01a0 @0x1407b10bd): mask dword sim+0x1b04 (bits 0x80/0x2000),
+   pre-gates sim+0x3b48 byte / sim+0x3b4c int / sim+0x3b50 int; radius float ctx+0x24
+   =500.0f from [0x140bb4cb8]; mode byte param_3 = (mask&0x2000)!=0. mission gate
+   (0x140821660 @0x14082433c): byte editor+0xb92ab, mode=1 constant. debug ctx stack obj:
+   {vftable@0 (btIDebugDraw 0x140b5b990 then mm_physics_debug_renderer 0x140b75d70),
+   app@+8, camera@+0x10, wrapper@+0x18, flag@+0x20, radius@+0x24}. world graph ring
+   (traversal @0x1406c8189 / thunk 0x140735c90 / build 0x14057bae0): header at world+0x64b8
+   {array@+0x64b8, cap@+0x64c0, head@+0x64c4, count@+0x64c8 implied}, entry stride 0x270,
+   entry+0x40 rings, entry+0x10 rings; cap pow2 unproven (grow writer not located). */
+
+/* 2026-12-09 16:57 UTC (worker B): world+0x64b8 ring header census + traversal
+   predicate touched fields only (no new pw_b_ struct): CORRECTS the 16:53
+   "cap pow2 unproven (grow writer not located)" -- extended census shows NO
+   grow writer exists at all: zero stores to +0x64b8/+0x64c4 anywhere in .text,
+   every +0x64c0 hit (46) is a DIV/load read, zero ring_realloc_capacity sites
+   (3060 censused) touch the header. So the ring is a fixed 2-entry table
+   (every consumer loops idx<2: 0x1405e80d0 @0x1405e81bd, 0x1405f1c10
+   @0x1405f1c8f; single-entry in 0x1405f2e80/0x140578f80) populated at world
+   build over a pre-existing array via computed pointers (world hop
+   [op+0x10]+0x64b8 @0x1407314c8/da, @0x140732230/242; header {array@0,
+   cap@8, head@0xc in header coords} = {+0x64b8,+0x64c0,+0x64c4} in world
+   coords). Masking (&(cap-1)) remains unjustified (no pow2 proof possible --
+   there is no grow to prove non-pow2 either; cap is a fixed construction
+   value). Traversal predicate (0x140575990): first dword of the copied
+   ptr-ring element ==1 gates the per-entry body @0x1406c8212/19. */
+
+/* 2026-12-09 17:00 UTC (worker B): world-graph consumer neighbors + rings A/B mask
+   precondition closure. Touched fields only (no new pw_b_ struct):
+   world object param_1 of the four consumers (0x1405e80d0 teardown,
+   0x1405e8ad0 addon instantiate, 0x1405f1c10 debug overlay, 0x1405f2e80 tile height):
+   ring header @+0x64b8 {array@+0x64b8, cap@+0x64c0, head@+0x64c4} stride 0x270
+   (fixed 2-entry table, no grow writer -- 16:57); embedded physics wrapper @+0x64d0
+   (world_teardown_clear FUN_140546180 arg3, scene_init chain); holder rings
+   @+0x62a8 (free+zero), @+0x6378, @+0xbd8, @+0xbb3a0 {array, cap+0xbb3a8,
+   head+0xbb3ac, count+0xbb3b0} stride 0x110, @+0x4cb0 {array, cap+0x4cb8,
+   head+0x4cbc, count+0x4cc0} ptr ring, @+0x49a0/+0x49b8/+0x49d0/+0x49e8 header
+   rings (free+zero on teardown), audio chain @+0xbb3b8, deferred holders
+   @+0x6490/+0x5f80/+0xbb420/+0xbb430/+0xbb440 (2 qwords each, queued via
+   FUN_1408f4750 then zeroed), addon holder temp @world+0x218 (build holder
+   from path, name str16 @+0x218/+0x220), id ring @+0x248 {array, cap+0x250,
+   head+0x254, count@+600}, world flags *(world+0x228), *(world+0x220),
+   debug ring @+0x6380 {array,cap+0x6388,head+0x638c,count+0x6390} and
+   @+0x6398 {array,cap+0x63a0,head+0x63a4,count+0x63a8} (dist<1000000.0 gate),
+   @+0xbb5a8 {array,cap+0xbb5b0,head+0xbb5b4,count+0xbb5b8}, @+0x610/[0x620]
+   0x28-stride entries, addon ring @+0xbb670 region (traversal build side).
+   Rings A/B (tick state, see pw_b_vehicle_body_tick_state_touched): cap writes
+   are ctor-zero (XOR R14D @0x14049aa82; stores @0x14049ab17-25 tick+0x110..0x120
+   and LEA-fed zero stores @0x14049ae19/33) or grower max(2cap,0x20) at the
+   three populate sites -- pow2-or-min-0x20 final. */
+
+/* 2026-12-09 17:06 UTC (worker B): sim debug mask + overlay head touched fields
+   only (no new pw_b_ struct): sim = c_game_state_simulation. Mask word
+   *(uint32_t*)(sim+0x1b04) is the *flags argument of world_debug_overlay_pass
+   @0x1405f1c10 (stack arg [RSP+0x20]=LEA [R14+0x1b04] @0x1407b10a9; RBX reused
+   as mask ptr for the collision-draw TESTs @0x1407b10bd-cb) AND the *param_6
+   argument of world_subobject_debug_draw @0x140568fa0 (bit 0x40 gates its loop
+   family; bit 0x100 gates the FUN_1402aad10 head; bit 0x800 gates the
+   world_graph_debug_draw_entry @0x14057a150 4x0x168 outline loop). Overlay
+   pre-gates: sim+0x3b48 byte, sim+0x3b4c int==-1, sim+0x3b50 uint (resource
+   counts; JBE skip). Ring01 head: world ring @+0x64b8 (fixed 2-entry);
+   per-entry ptr ring @entry+0x58 {array@0x58, cap@0x60, head@0x64,
+   count@0x68}, elem[3]/[4] tile ints *1000.0 window +-500.0 vs camera
+   doubles param_3+0x68 (x), param_3+0x78 (z); elem+0x20 ptr -> subobj.
+   Tick output ring (vehicle_body_water_terrain_tick @0x14048d5b0): stack
+   header RDI {array@0, cap@8, head@0xc, count@0x10}, 0x30 entries, grow via
+   ring30_realloc_capacity @0x1408e5280 caller-supplied cap (this site
+   pow2-proven: max(2cap,0x20); binary-wide ring30 NOT pow2-forced). */
+
+/* 2026-12-09 17:10 UTC (worker B): debug-render pass + water-contact touched
+   fields only (no new pw_b_ struct): c_world_editor_render_pass (0x14088a4f0)
+   self: subobject ptr @+0xb53f8 (the world_subobject_debug_draw receiver),
+   self-highlight ptr @+0xb6e80, tile ctx @+0xb6e88, flags bytes
+   @+0xb7e79 (color 0xffffffff vs 0xfffffeff select), @+0xb7e7b/@+0xb7e7c
+   (depth/gated draws), @+0xb7e7d/@+0xb7e7e (sphere gate), doubles
+   @+0xb7e88/90/98 (sphere center), float @+0xb5670/74 (box gate+size);
+   ctx param_2: viewport dims @+0x8f0/+0x8f4, fov/int @+0x900 (vcall arg).
+   Its flags arg to 0x140568fa0 is a STACK dword (all-bits-on), NOT sim+0x1b04.
+   Water contact: apply_all_58 (0x14048fa90) slots 0..57: weight floats
+   @a2+0x98+idx*4 (>1e-5 gate), position floats @a2+0x188+idx*12,
+   matrix @a3 (3x4). Contact force (0x14048fd50) self param_1 (tick state):
+   float @+0x12/+0x13 (damping/denominator), floats @+0x84/88/8c (body
+   origin), @+0x94 (drag coeff), ring headers @param_1[0x14]=this+0xa0,
+   @param_1[0x15]=this+0xa8, @param_1[0x16]=this+0xb0 (0x38 entries, grow
+   via ring38_realloc_capacity @0x1408e2470 caller-cap verbatim),
+   @*param_1=this+0 (0x30 entries, grow via ring30_realloc_capacity
+   @0x1408e5280); all four grow sites here pass max(2cap,0x20) (pow2 by
+   caller idiom; neither helper forces pow2). Entry 0x38 out-params:
+   pos doubles @+0/+8/+0x10, slots @+0x18.. (float mid pairs reused),
+   vec floats @+0x20/+0x24/+0x28, +0x2c. Entry 0x30 (this+0 ring):
+   pos @+0/+8/+0x10, force doubles @+0x18/+0x20/+0x28. Overlay markers
+   (0x140557310): receiver world+0x10, ptr ring header at world+0x30
+   {array, cap@+0x38, head@+0x2c, count@+0x30 (param coords +0x20/+0x28/
+   +0x2c/+0x30)}; elem: matrix 3x4 @+0xe8..+0x114, origin doubles
+   @+0x70/78/80 (distance test), tag ptr @+0xe0 (null->red, *(+0x10)==5
+   ->green, else cyan); flags word = sim+0x1b04 (bit 0x1000 gates body). */
+
+/* 2026-12-09 17:14 UTC (worker B): water-octree admission + air sibling touched
+   fields only (no new pw_b_ struct): vehicle_water_octree_admission
+   (0x140946910) params: ctx (unused in body beyond recursion passthrough),
+   self = tick state (vehicle_body_water_terrain_tick receiver), node = octree
+   node ptr {children[8] @+0x0 step 8, center doubles @+0x78/+0x80/+0x88
+   (local), half-size float @+0x90, weights floats @+0x98+idx*4 (58),
+   positions floats @+0x188+idx*12 (58)}, water = surface object {byte @+0x18
+   (flat mode), floats @+0x1c/+0x20/+0x24 (flow vec, flat mode), float @+0x28
+   (upper bound - 100.0 margin in fast path), float @+0x2c (lower bound),
+   float @+0x28..0x2c water params, tile extents @+0x10/+0x14/+0x18?? -- see
+   water_surface_plane_query: origin floats @+0/+4, tile w/h ints @+8/+0xc,
+   cell size floats @+0x10/+0x14, tile stride 0x88 base ptr @+0x48}, m4 = 3x4
+   double matrix (rows at [0..2]/[4..6]/[8..10], translation [0xc/d/e]),
+   depth uint (halved per level), lo/hi/hi2 float interval args (lo is
+   ALSO the out_level written by the query -- in/out). Air gate byte:
+   *(self+0x9c)!=0 in vehicle_body_air_contact_apply_all_58. Air force
+   (0x140490b50) self fields: +0x3c/+0x6c floats, +0x7c/+0x80 floats,
+   +0x94 float, +0x64 (100 decimal in pseudo = 0x64) threshold float,
+   matrices param_1[1]/param_1[2], camera ptr param_1[3]+0x68 doubles.
+   NOT verified: node byte at +0x9c is on SELF (tick state), confirmed in
+   air apply head; water byte +0x18 confirmed in query head. */
+
+/* 2026-12-09 17:10 UTC (worker B, second session this cycle): fd50 ring-1
+   floor + air-tail touched fields only (no new pw_b_ struct; extends the
+   17:10/17:14 blocks above): vehicle_body_water_contact_force ring1
+   (@self+0xa0, 0x38 entries): floor register R9D=0x20 literal @0x14048ff4a
+   (only R9D write in the head; rings 2/3 use R15D=0x20 @0x140490399/
+   @0x1404905c3, ring4 compares imm 0x20 @0x140490820). Air force
+   (0x140490b50) tail: self=this+0 ring (*self = 0x30 entries, same header
+   as fd50 push4: array@+0, cap@+8, head@+0xc, count@+0x10): floor in EAX
+   immediate 0x20 @0x140490fe1, grow ring30 @0x140490fee, push DIV R8D
+   @0x14049100d, entry stride 3<<4=0x30, writes doubles at +0x18/+0x20/
+   +0x28 (matches fd50 0x30 entry layout). Both sites: cap==0 reaches grow
+   first (count==cap==0), DIV never sees cap 0. */
+
+/* 2026-12-09 17:19 UTC (worker B): deferred-teardown drain + centroid walk
+   touched fields only (no new pw_b_ struct): world_deferred_teardown_drain
+   (0x1406bccd0) param_1 = world object: 11 single-ptr owner slots (ptr +
+   companion qword each) at byte +0x00/+0x08, +0x10/+0x18, +0x20/+0x28,
+   +0x30/+0x38, +0x40/+0x48, +0x50/+0x58, qword idx 0x1c31/0x1c32 (+0xe188),
+   0x1c33/0x1c34 (+0xe198), 0x1c3d/0x1c3e (+0xe1e8), 0x1dd3/0x1dd4 (+0xee98),
+   0x1dd5/0x1dd6 (+0xeea8) -- each queued as a 0x10 deferred
+   event_destroy_object {vftable, payload-ptr} via FUN_1408f4750 (95 B).
+   Field-hash teardown FUN_1402104f0 (queue, field): hash header at
+   queue+0x18 {array@+0x18, cap@+0x20, start@+0x24, count@+0x28}; per-field
+   single-ptr queue FUN_1408f75c0 (95 B) and stride-0x48 table drain
+   FUN_140299a70 (174 B: entries @+0x68 count @+0x70). Global 0x168-stride
+   template table DAT_140cff578 (105 entries, TLS-init FUN_1404fb7b0)
+   drained at +0xc0 offset for 0x69 entries.
+   Centroid walk (0x140946590) param_2 accumulator: doubles {x@+0, y@+8,
+   z@+0x10} + float weight @+0x18; tick stack accum at [RBP+0x10];
+   water obj = tick+0x7c0; node root+8; m4 stack copy [RBP+0x130].
+   Node layout (shared with admission): children[8] @+0, center doubles
+   @+0x78/+0x80/+0x88, half float @+0x90, ??? @+0x98 weights (58 floats,
+   fa90/air consumers), positions @+0x188 (58*3 floats). Centroid walk
+   reads only center/half +qword 0x13 (weight float @node+0x98 float-view
+   of qword idx 0x13) -- do not confuse with fa90 weight array base. */
+
+/* 2026-12-09 17:31 session (worker B): sim-core camera trio touched fields only (no new pw_b_ struct).
+   camera object (this+0xce8 in sim): timer last-time @+0x308 (qpc ns), delta float @+0x310,
+   key bytes pan/yaw @+0x314..+0x317, speed-scale flag @+0x1a7 + value @+0x200,
+   integrate accumulators @+0x2a0/+0x2a4, matrix inputs @+0x330..+0x3a0 (doubles),
+   status sub-obj ptr @+0x1b0 (vcall+8 gate), mode floats @+0x1ac/+0x1c0/+0x1c4/+0x1d4.
+   marker entry (param_1 of 0x14069ef90): src doubles @+0x88/+0x90/+0x98, prev @+0xa0/+0xa8/+0xb0,
+   byte+0x1c visible via *(param_1+0x68)+0x1c, outputs @+0x8/+0xc, angle @+0xcc.
+   crosshair-layout owner (param_1 of 0x140712710): stored pair @+0x10/+0x14, fallback ptr @+0x20,
+   live bytes @+0x48/+0x49, gadget ptrs @+0x148/+0x150/+0x158/+0x160/+0x168/+0x170/+0x178/+0x180,
+   table header via *(param_1+0xf8): array @+0x60, cap @+0x68, head @+0x6c (DIV-mod, cap pow2 unproven). */
+
+/* 2026-12-09 17:33 UTC (worker B): octree 58-slot builder + map-pass touched
+   fields only (no new pw_b_ struct): node (octree elem, 0x128-class):
+   weights float[58] @+0x98 (slot*4), positions float3[58] @+0x180
+   (slot*12: x@+0x180 y@+0x184 z@+0x188); builders write ONE slot per call
+   (vehicle_body_slot_weights_build @0x140486db0 / _alt @0x140488260 /
+   _helper @0x1404914c0): weight = FUN_1402f18d0(slot_id) return (xmm9),
+   pos = int3 scaled by -size + FUN_1402f2970 offset elem+0x20/24/28;
+   accumulator [body+0x798] (total weight) incremented per write;
+   vehicle_body_octree_slot_register (body+0x648 ring: array@+0x648,
+   cap@+0x650, head@+0x654, count@+0x658; 0x18 entries {cell, packed
+   slot/param4, param4}) gated on octree_cell_lookup(body+0x6a8, pos3)
+   bit (1<<(slot&0x3f)). Ctor-zero (FUN_14049aa70) memsets +0x168..0x250
+   (0xe8=232 B = 58 floats) and zeroes 58 vec3s @+0x250 via FUN_140175500
+   x58 -- so builder arrays start zeroed; tick-state ctor is NOT the writer
+   of nonzero values. map_obj (camera_map_update_pass @0x1406a7a50):
+   mode byte +0x4f8 (0=LOD-event branch, !=0=project branch), live-flag
+   targets via *(+0xb38/+0xb40/+0xb48)+0x1c, pending ring header
+   @+0xfe0 {array, cap@+0xfe8, head@+0xfec, count@+0xff0}, marker entry
+   ptr @+0x90, camera sync subobj +0xba0, lerp float +0x378 (rate +0x38c),
+   tile idx @+0x1010, hover vec @+0x1004/+0x1008, hover-live byte +0x100c.
+   align note: builder loop is CALLER-side (grow_and_populate iterates);
+   per-call cost O(1) + 2 octree find-or-create lookups (FUN_1408e9030 /
+   FUN_1408e8e50) -- load-time only, not per-tick. */
+
+/* 2026-12-09 17:38 UTC (worker B): map pending prompt + ringA blend touched
+   fields only (no new pw_b_ struct): map_obj (camera_map_update_pass
+   0x1406a7a50 / map_pending_code_prompt_dispatch 0x1406b0d50 receiver R15):
+   mode/layer code int @+0xb30 (0..5 seen; fdoor push codes 1/28/29/30/31/3
+   via 0x1406b04e0), display ptr @+0xb20 (-> map_display_mode_set receiver:
+   legend int @+0x50, mode int @+0x28c, sub-objs @+0x58/+0x240/+0x248/
+   +0x250/+0x260/+0x268/+0x270/+600, blend channels stride-0x30 @+0xe0..
+   +0x200 {target@+0, cur@+0x4, prev@+0x10, delta@+0x14, snap@+0x08});
+   show-ring owner ptr @+0x88 {array@+0x98,cap@+0xa0,head@+0xa4,count@+0xa8,
+   entries ptrs, live byte @elem+0x1c, dirty byte @+0xdc, floats @+0xc0/
+   +0xc8/+0xd0 zeroed on prelude, dir bytes @+0xdd/+0xde sign floats
+   @+0x8/+0x10/+0x14}; pending int ring @+0xfe0 {array@+0xfe0, cap@+0xfe8,
+   head@+0xfec, count@+0xff0} (4-byte codes, drained+freed per pass);
+   camera target doubles @+0xae8/+0xaf0/+0xaf8 (mode store 20.0@+0xaf0 or
+   100000.0bits 0x40f388...) + mirrored @*(map+0x90)+0x88/0x90/0x98;
+   hover-select ptr @+0x510 ring {array@+0x510,cap@+0x518,head@+0x51c,
+   count@+0x520} (dword code 0xb head read), lerp rate float @+0x38c
+   (0.2f/1.0f), zoom clamp float @+0x37c [100,100000], island/special
+   targets @(map+0x4c8/0x4d8) vs @(map+0x4e0/0x4f0) (mode==5 selects latter),
+   live flag byte @+0x5d4, camera mgr ptr @+0x5d8 (vcall+8 target),
+   sound queue owner = arg5 R12 ([RBP+0x7f]), net queue = arg3+0x5c0.
+   ringA elem (0x140492810, 0x128 B): ints @+0xc/+0x10/+0x14 (tick reads,
+   scaled by XMM12), floats @+0x18/+0x1c/+0x20 (tick reads), write floats
+   @+0x24/+0x28 (tick stores transform results), selector sub-obj @+0x30
+   {13 floats @+0x3c..+0x6c abs, gate float @elem+0x70 (=sub+0x40)},
+   float @+0x38 (tick reads /const), head floats @+0x88..+0xc8 zeroed,
+   embedded ring header @+0xc8 {array,cap,head,dword@+0xd8} zero,
+   ptrs @+0xe0/+0xe8 zero, dword @+0xf0 zero;
+   blend sub-obj @+0xf8 (c_math_blend_value<float>, 0x30 B):
+   vfptr 0x140b9fbd8, dword @+0x100 (blend+0x08)=0, floats @+0x108
+   (blend+0x10)=20.0f, @+0x10c qword (blend+0x14)=20.0f-bits,
+   @+0x114 (blend+0x1c)=16.0f, @+0x118 qword (blend+0x20)=20.0f-bits
+   (slot1 test reads blend+0x24 = elem+0x11c high dword),
+   @+0x120 (blend+0x28)=1.7f, byte @+0x124 (blend+0x2c)=2. */
+
+/* 2026-12-09 17:42 UTC (worker B): map input chain + ring-B inline elem
+   touched fields only (no new pw_b_ struct): map_obj (camera_map_update_pass
+   0x1406a7a50 receiver) key/mouse handlers:
+   map_input_mode_branch_apply (0x1406af760): mode-source int @+0x18
+   (1/3/5 arms), live byte @+0xb0, copied vec3 src @+0x20/28/30 -> dst
+   @+0xb8/c0/c8, scalar @+0x64 -> +0xd0 (code-5 arm), click-drag bytes
+   @+0x61 (held) / @+0x60 (locked); mode_set calls: mode 2 (arm1, gated
+   singleton+0x51 && disp-mode==0), mode 1 (arm3).
+   map_input_click_place_apply (0x1406af960): gated disp-mode==0; string
+   ids 0x1b4/0x77a, colors 0xffe6e6e6/0xff0037ff; mode_set mode 4.
+   obj_b30_state_push (0x1406b04e0, F name concurred): mode int @+0xb30
+   (0..5 -> pending codes {1,0x1c,0x1d,0x1e,0x1f,3} via table @0x1406b0720;
+   >5 no-op), display ptr @+0xb20 (mode 8 -> mode_set 0 reset), pending
+   ring @+0xfe0 {array@+0xfe0,cap@+0xfe8,head@+0xfec,count@+0xff0} grow
+   via 0x1408e7fa0 max(2cap,0x20).
+   map_input_mouse_move_apply (0x1406afa70): map-mode byte @+0x4f8 gate,
+   hover-live byte @+0x5d4, select id int @+0x508 (-1 = none -> hover flag),
+   camera mgr ptr @+0x5d8 (vcall+8), keyboard-capture subobj @+0xb50,
+   axis byte @+0xb34 (0 here, 1 in key dispatch).
+   map_input_key_dispatch (0x1406b0080): same map_obj; b30 cycle Mod is
+   6 minus (singleton+0x31!=0) (6 or 5); keymap bind pairs resolved via
+   FUN_14021abb0 slots @+0xf0/148/1a0/1f8/250 (+0xe8/140/198/1f0/248);
+   handled-return 1.
+   ring-B elem (0xb8 B, INLINE init in grow_and_populate @0x14048ab51 --
+   NO ctor function; contrast ring-A 0x140492810 ctor): qwords @+0x00..
+   +0x58 zero, qwords @+0x60/+0x68 zero (with vec3-ring header embedded
+   @+0x18: {array@+0x18,cap@+0x20,head@+0x28,count@+0x2c} within the zero
+   span), 4 vec3s @+0x70..+0xa0 zeroed via FUN_140175500 loop (stride
+   0x0c, count 4), qwords @+0xa0/+0xa8 zero, dword @+0xb0 zero, byte
+   @+0xb4 zero; allocated once per populate call, appended to ptr-ring
+   @body+0x830 (grow 0x1408e2260), backlink ptr @elem+0x48 -> node
+   ([rbp+0x168]) with node refcount @node+0x2c inc on link. */
+
+/* 2026-12-09 17:45 UTC (worker B): remaining mode-set callers + ring-B
+   tick surface touched fields only (no new pw_b_ struct):
+   game_reset_teardown_alternate_apply (0x140851860, F/D name concurred,
+   checkpoint-B annotate ev_830954bf...): game obj fields (param_1):
+   editor ptrs @+0xce178 (bytes @+0xe0c..0xe1a zeroed) / @+0xce188
+   (bytes @+0xb92a0..a9 zeroed), detach ptrs @+0xcde78 (vcall+0x70,
+   rdx=game+0xcdcf0, byte[obj+0x1e]=0, null store) / @+0xcde80
+   (vcall+0x80, rdx=game+0xcdcf0, r8=game+0xce130, same zero+null),
+   sim ptr @+0xce190 (bytes: +0x3010 mode_set gate -> 0x1406aeed0(sim+0x2b18)
+   + mode_set(*(sim+0x3638)); +0x3c70 photo/kbd gate; +0x3c30 clear;
+   ticketed sync @+0x1a58 zeroing struct @+0x1a10..+0x1a48 with dword
+   @+0x1a51=0x101ff01; cleanup ptrs @+0x590/@+0x598 slot0x450 + null),
+   state ptr @+0xce150 (dword @+0x58 sub-state compare),
+   queue @+0xce6b8 (0x10 events via 0x140236ed0: photo-mode vt /
+   paused vt, payload byte @ev+8), session param_3 (+0x233 gate;
+   fields +8=2, +0x4ea8=2, byte+0x4eac=1 on the session-leg).
+   c_event_logic_to_game_executor (0x1407b6060, F name SYMBOLS-only,
+   checkpoint-B left FUN_ -- conflict with G/J recorded): 67-case
+   switch on event vtable slot1 code (table 0x1407b9208); sim fields
+   used at the 2 mode_set cases: bytes @sim+0x3c74/+0x3c70 (outer
+   gate), byte @sim+0x3010 + disp-mode @*(sim+0x3638)+0x28c (inner
+   gate), map obj @sim+0x2b18 (0x1406aeed0).
+   vehicle_body_water_terrain_tick ring-B surface (tick obj RSI;
+   elem = ptr-ring @body+0x830 entries, 0xb8 B): ptr-ring header
+   {array@+0x830, cap@+0x838, head@+0x83c, count@+0x840} (count guard
+   @e129, index [RSP+0x58], back-edge @f83a); head triple DIVs
+   @e14f/e172/e195 write int0 -> {float accum A @elem+0xa0,
+   float accum B @elem+0xa4} then fetch elem; gate byte
+   [gateobj+0x7a] (gateobj = [elem+0x58], read with R15=elem @e1a6 --
+   a ptr field DISTINCT from the builder's elem+0x48 node backlink;
+   its writer was NOT located this session (builder zero span
+   +0x00..+0x58 may or may not cover it) -- do not conflate); elem vec3 floats
+   12x @+0x70..+0x9c (through matrix RSI+0x988..0x9f8); nodeA ptr
+   @elem+0x48, nodeB ptr @elem+0x50 (selector receivers = node+0x30,
+   gate float @node+0x70 = subobj+0x40, divisor @node+0x38 = subobj+8,
+   floats @node+0x3c..+0x6c via af0/b70/ed970; R15/R14 swap to chained
+   successor nodes ([rax+0x48]/[rax+0x50] via [gateobj+0x70]->[+0x10]
+   chain @e69e-e6e2) on the taken branch, so selector receivers are
+   node+0x30 of nodeB-or-successor, not statically one fixed node); node fields:
+   refcount int @+0x2c (clamp>=1), ints @+0x54/@+0x58 (sum, scaled
+   to out+0x2c), int3 @+0x30/34/38 (via [RBX+0x58] chain @ebea),
+   bytes @+0x79/@+0x7a gates, lerp pair @+0x24/@+0x28; embedded
+   vec3 ring @elem+0x18 {array@+0x18,cap@+0x20,head@+0x24,count@+0x28}
+   (DIV @eca2 cap @+0x20 -- grow writer UNCENSUSED, exclude from any
+   mask patch); accum RMWs @elem+0xa0/@elem+0xa4 (@f0d0/@f117 adds,
+   @f419 final add); tail output entry (0x40 stride) fields
+   @+0x0 sum / +0x8,+0x10,+0x18 doubles / +0x20/24/28 floats /
+   +0x2c scaled int sum / +0x30 nodeA / +0x38 nodeB.
+   Output rings: @tick+0xab8 0x30-entries (pushes @d932 centroid +
+   @e0d7 ring-A -- site-mask-safe, proved 17:03 + this session);
+   @[R12+0x360] 0x40-entries (R12=[RBP-0x20], push @f25f, grow
+   0x1408e3b40 max(2cap,0x20) @f23b -- site-mask-safe);
+   embedded vec3 ring above EXCLUDED. */
+
+/* 2026-12-09 18:0x UTC (worker B): embedded vec3-ring + gateobj writer
+   resolution (touched fields only, no new pw_b_ struct):
+   ring-B elem (0xb8 B, inline-init in grow_and_populate @0x14048ab58):
+   +0x18 embedded vec3 ring {array@+0x18, cap@+0x20, head@+0x24,
+   count@+0x28} -- CORRECTED head offset: tick read @0x14048ec9d loads
+   head from [rbx+0x24] and count gate reads [elem+0x28] @ebe2 (17:45
+   block above said head@+0x28/count@+0x2c from the qword-zero view --
+   the dword view is head@+0x24/count@+0x28). Grow census this session:
+   ZERO stores to [reg+0x24], ZERO count bumps to [reg+0x2c] other than
+   node-refcount incs @0x14048aa2b/@0x14048ac49 on the +0x48 backlink
+   target's +0x2c -- the embedded ring is never pushed to by the
+   builder; tick DIV @eca2 over cap @elem+0x20 stays UNMASKED forever
+   (no pow2 grow to prove; count structurally builder-only).
+   +0x58 gateobj ptr: zeroed @0x14048ab9f, LINKED @0x14048ad47
+   (`mov [rdi+0x58],rcx`, rdi=elem, rcx=r13 linked node) with reciprocal
+   `mov [rcx+0x10],rdi` @0x14048ad4b; builder then reads gateobj ints
+   @+0x3c/0x40/0x44/0x4c/0x50. DISTINCT from elem+0x48 node backlink
+   (@0x14048ac40) and from elem+0x50 nodeB ptr. Tick gate reads
+   byte [gateobj+0x7a] @0x14048e1aa. Writer = builder link block,
+   load-time only; no per-tick writer (binary-wide +0x58 non-stack
+   stores: 22 total, in-area only ad47 nonzero).
+   Traversal gates: flag_bit_test @0x14017b2b0 (bit test on uint32 flag
+   word); tile_entry_world_pos_from_ints @0x140572360 (entry int-pair
+   @+0xc/+0x10 *1000.0 + double @+0x18 -> out[3] doubles). */
+
+/* 2026-12-09 17:50 UTC (worker B): traversal deeper-body + 0x67 render-ring
+   push family touched fields only (no new pw_b_ struct):
+   scene_render_traversal (0x1406be1b0) deeper body @0x1406c82c7 onward:
+   composed matrices [rbp+0x1ef0/1f08/1f20/2b90] feed iterated child walks:
+   ring @r15+0x10 (walk1: alpha pick [elem+0x218]?[r14+0xc0]:[elem+0x21c],
+   gate [elem+0x210] ptr via 0x1408ba730) -> batch_dispatch @0x1406d0460;
+   ring @r15+0x70 (walk2: gate byte [elem+0x228], floats _+0x224/bytes
+   +0x229, matrix @elem+0x218 via 0x140175b50, vcall slot 0x130, matrix
+   @elem+0x200) -> 0x140675a50 @+0x200 (ui_draw_batch_append_quad, H/I);
+   ring @r15+0x88 (walk3: gate byte [elem+0x214], vec3 @elem+0x230,
+   AABB via aabb_expand_from_pos_extent @0x1406d10f0 with extent floats
+   @elem+0x20c/210 + doubles @elem+0x470/478, vcall [[elem+0x228]]).
+   Child entry (0x48 stride, in batch_dispatch/count): ptr @+0x0,
+   type short @+0x40 (0..3 dispatch), elem obj ptr @+0x0 (per-entry).
+   Render-ring push family (ctx = 0x988 render context; headers are
+   {array, cap@+8, head@+0xc, count@+0x10} relative to header base):
+   e8 ring A @ctx+0x1b0 (render_ring_e8_push_element 0x140672270,
+   stride 0xe8, grow 0x1408e4d00 verbatim-cap);
+   c8 ring @ctx+0x318 (render_ring_c8_push_element 0x140673080, stride
+   0xc8, grow 0x1408e45a0);
+   c8 ring B @ctx+0x360 (render_ring_c8_push_element_b 0x140673920,
+   stride 0xc8, header LEA [rcx+0x360] @0x140673956, grow idiom
+   max(2cap,0x20) @0x140673975-83 -- MASK-SAFE at this site);
+   e8 ring typed @ctx+0x258 (render_ring_e8_push_element_typed
+   0x1406745e0, stride 0xe8, dist2 @entry+0xd8);
+   quad ring @ctx+0x450 (render_quad85_push_element 0x1406755a0,
+   stride 0x80, grow 0x1408e58d0, count @+0x460);
+   ui quad ring @ctx+0x558 (0x140675a50, stride 0x3c, grow 0x1408e3f60).
+   Grow helpers 0x1408e4d00 (0xe8) / 0x1408e45a0 (0xc8): take new_cap
+   verbatim (no pow2 internal) -- masking requires per-site max(2cap,0x20)
+   proof; only 0x140673920 site proven this session.
+   vec3d_copy24 @0x140670fe0: 3-qword copy src->dst.
+   aabb_expand_from_pos_extent @0x1406d10f0: out[3] = pos +/- scale*extent
+   expanded by 2*halfsize*scale (min/max clamped to center). */
+
+/* 2026-12-09 17:54 UTC (worker B): push-family mask closure + sim-core
+   depth-1 unclassified callees touched fields only (no new pw_b_ struct):
+   Grow idioms window-proven this session (REA assembly): e8 push A
+   @ctx+0x1b0 (0x140672270): LEA EDX,[R10+R10] @6722c5 / MOV EAX,0x20
+   @6722c9 / CMP+CMOVC @6722ce-d3 / CALL 0x1408e4d00 @6722d6 / DIV R10D
+   @6722f0; e8 typed @ctx+0x258 (0x1406745e0): @674635-46, DIV @674660;
+   c8 @ctx+0x318 (0x140673080): @6730d5-e6, DIV @673100; quad @ctx+0x450
+   (0x1406755a0): LEA EDX,[R8+R8] @6755d0 / MOV EAX,0x20 @6755d4 /
+   CMP+CMOVB @6755d9-de / CALL 0x1408e58d0 @6755e1 / DIV R8D @6755fb.
+   All four caps are 0-or-pow2>=0x20 by induction (ctx-zero headers +
+   max(2cap,0x20) grows, count==cap grow-first) -- the whole push family
+   is mask-safe per-site (joins 0x140673920 @ctx+0x360 proven 17:50).
+   Sim-core callees classified (simulation_render_submit_core @0x1407b01a0,
+   51 resolved callees complete ev_ce06230c...): vec3_color_init_001
+   @0x140185d80 (vec3 = {0,1.0f,0}); blend_clamp_snap_value @0x14024ea40
+   (lo@+0x68/hi@+0x6c/step@+0x70/factor@+0x74 clamp-snap); sim_terrain_
+   upload_a/b @0x1402e6850/@0x1402e6a40 (sole caller sim core; bind 0x8892
+   + DIV-mod buffer-data + unbind loop, gated param_2[2]!=0 heads);
+   camera_struct_copy_270 @0x1402e6e70 (0x278 block copy, 8 callers);
+   sim_debug_axis_draw_calls @0x1402fb3c0 + sim_timing_overlay_build
+   @0x14066cbb0 (SYMBOLS-only; sites/gates in sim core not window-read);
+   resource_buffer_vertex_create @0x1409008b0 (0x40 alloc +
+   mm_resource_buffer_vertex_type<mm_vf_pos_clr> vtable + push
+   @param_1+0x120); timestamp_ring_mark_phase @0x1401ac940 (QPC phase
+   stamp into 0x98-stride timing ring; D stamp family).
+   render_simulation_subpass_wrapper @0x1407b5fd0 confirmed: blend-state
+   setup then render_simulation_subpass(+0x2b18,...). */
+
+/* 2026-12-09 17:57 UTC (worker B): sim-core call-site windows + subpass
+   DIV census touched fields only (no new pw_b_ struct):
+   sim_debug_axis_draw_calls gate: byte [sim+0x3c42]==0 @0x1407b1019
+   (JNE skip @0x1407b1021); r14 = c_game_state_simulation (MOV R14,RCX
+   @0x1407b0226), rsi/param = render ctx (param_2), r15 = param_4.
+   sim_timing_overlay_build reach: COMPUTED_CALL @0x1407b055c
+   (CALL [rax+8] on fresh 0x98 element, vtable assigned in-window
+   @0x1407b04f3 via LEA RAX,[rip+0x34d85d]; pushed to ring @rsi+0x30
+   with max(2cap,0x20) grow @0x1407b0518-2a + DIV r8d @0x1407b0544).
+   render_simulation_subpass @0x1406aa040 (17403 B, 396 blocks):
+   47 DIV sites; sampled [r12+8] index DIVs @0x1406aa540/640/67a use
+   (head+idx)%cap with stride imul 0x5e0; stack rings zeroed per entry
+   ([rbp]=[rbp+8]=0, [rbp+0x10]=0) then 0x1408e2ca0 growers -- caps
+   are stack-fresh, NOT the ctx-ring pow2 discipline; no mask claim. */
+
+/* 2026-12-09 18:00 UTC (worker B): c_ui_debug_graphics_profiler element + sim byte.
+   Element object (0x78 alloc @0x1407b0478 in simulation_render_submit_core):
+   final vtable 0x140afdd50 (COL 0x140be7698 -> TD .?AUc_ui_debug_graphics_profiler@@):
+   slot0 0x14066d4d0, slot1(+8) 0x14066cbb0 sim_timing_overlay_build,
+   slot2 0x1401df7a0, slot3 0x14066d120, slot4 0x1401df950, slot5 0x1401dfb20,
+   slot6 0x1401dfd90, slot7 0x1401dfe60, slot8 0x1401dff30, slot9 0x1400cee90.
+   Intermediate vtables installed during construction (overwritten):
+   0x140b93570 (mm_ui_element base: slot0 0x1401df6d0, stubs 0x14008fce0),
+   0x140babb70 (mm_ui_element_composite: slot0 0x1401e04f0, slot2 0x1401df7a0).
+   Stored at sim+0x2318 (@0x1407b0563); lazy gate CMP [sim+0x2318],0 @0x1407b0457.
+   sim+0x3c42 byte (inside dword @sim+0x3c40 = 0x00010100 at ctor @0x1407a2d24,
+   so byte = 0x01): read at @0x1407b0426 (MOVZX -> camera orbit arg) and
+   @0x1407b1019 (CMP 0 gates sim_debug_axis_draw_calls). Defaults 1 (suppressed). */
+
+/* 2026-12-09 18:03 UTC (worker B): profiler slots + fa90 slot normal + heightfield census.
+   c_ui_debug_graphics_profiler vtable @0x140afdd50 slots (18:00 walk):
+   slot0 0x14066d4d0 dtor, slot1 0x14066cbb0 build (once),
+   slot2 0x1401df7a0 = mm_ui_element_composite::slot2_detach_children (generic,
+     child ring @+0x30 {array@+0x30, cap@+0x38, head@+0x3c, count@+0x40}),
+   slot3 0x14066d120 text_rebuild override (pulse; sums [this+0x50] ring +0x18
+     qwords -> ms, calls graphics_profiler_bar_set_time per bar on [this+0x58]),
+   slot4 0x1401df950 children_draw (generic; own-bg when byte+0x4d),
+   slot5 0x1401dfb20 children_update (generic, vcall+0x28/child),
+   slot6 0x1401dfd90 hit_test_reverse (vcall+0x30), slot7 0x1401dfe60 same (vcall+0x38),
+   slot8 0x1401dff30 drag_bounds_update (0x18 drag-record alloc on hit),
+   slot9 0x1400cee90 return_zero_stub (3 B).
+   graphics_profiler_bar_set_time @0x14066c940: bar text elem @bar+0x68
+   {buf@+0x78, len@+0x80}, width float @([bar+0x58]+0x10), colour @([bar+0x58]+0x30).
+   slot_index_normal_lookup @0x1402f1ce0: in uint32 slot idx (0..0x39),
+   out float[3] quantized normal (0x3f800000 axis / 0x3f3504f3 diag2 /
+   0x3f13cd3a diag3 families); callers tick/fa90/air only.
+   terrain_heightfield_get callers = [0x140314470, tick, 0x140734470];
+   terrain_heightfield_add callers = [tick, holder_apply_packet] (partial cov). */

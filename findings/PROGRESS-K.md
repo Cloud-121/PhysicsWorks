@@ -6151,3 +6151,5151 @@ download/validation (generic pipeline), save-file **read**, general disk I/O pat
   (SHFileOperation vs DeleteFileW), caller sets.
 - Scratch: `scratch/s30_1f0ee0.txt`, `s30_1f37a0.txt`,
   `s30_scan.py` (pdata+E8 census output inline above).
+
+## 2026-12-09 15:02 UTC — session 30 (cluster-coverage audit: status helper 1f0140 closed, uninventoried loaders 1f2d60 + 1f5340 found, vfs_ensure_parent convergence with G)
+
+### What I looked at this session
+- Executed sessions 27–29 next steps 1–2 (audit re-run + watcher;
+  REJECTED.txt still the stale 3-line report — B:21, B:174, K:92 —
+  checker not re-run; CONFLICTS.md K rows noted generator-lagged in
+  session 28). Instead of declaring the lane closed again (session 29
+  proved that premature), I ran a **coverage audit**: pdata function
+  map (26,482 entries) vs `symbols/SYMBOLS-K.txt` last-wins lines,
+  restricted to K's clusters (`0x1401f0000–0x1401f6000`,
+  `0x140182000–0x140184000`, `0x140193000–0x140194000`,
+  `0x140210000–0x140212500`). 14 functions in `0x1401fxxxx` and 6 in
+  `0x140182xxx` had no K line; call-census + full-body objdump
+  (`scratch/s31_*.txt`, `s31_scan.py`, `s31_census.py`) classified
+  every one. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: G owns `0x140183e00`/`0x1401840f0` (finding 4
+  is convergence only); F owns splash-create `0x1408974f0` framing
+  (finding 2 endpoint only); H owns the `0x1401f4b80`-family resource
+  helpers (finding 5 negative only).
+
+### Corrections to earlier sessions
+- **Session-29's closing claim ("loader/deleter inventory is
+  closed") was again overstated** — two synchronous loaders in K's
+  own cluster had no record at all (`0x1401f2d60`, `0x1401f5340`,
+  findings 1–2). The CRT-fopen census (session 12) did *not* catch
+  them because they call the already-inventoried wrappers
+  (`0x1401f1900`/`0x1401f1320`/`0x140183bc0`) rather than `fopen`
+  directly. No session 1–29 load-bearing claim changes; the
+  inventory-closure wording is now scoped to "no further K-cluster
+  function without a K or other-worker line" (finding 5).
+- **Session-8 next-step 3 (status helper `0x1401f0140` "only if
+  needed") is now closed** (finding 3) — it was cheap, so it was
+  taken; the deferred-step framing in session 8 stands corrected.
+
+### Concrete findings
+1. **Copy-if-exists helper `0x1401f2d60` (247 B; 4 E8 sites:
+   `0x1407bce70` ×2, `0x1407d5ee0` ×2) — uninventoried until now.**
+   `(mgr, src16*, dst16*) -> uint8`. Copies src to a temp
+   (reserve+memcpy at `0x1401f2db1`), existence via `0x1401f0220`
+   (`0x1401f2dbf`; missing → return 0), read via `0x1401f1900`
+   flag=0 (`0x1401f2ddf`, text `"r"`; fail → free + return 0),
+   write via `0x1401f1320` flag=0 (`0x1401f2df6`, text `"w"`),
+   return byte preserved in ebx (`0x1401f2dfb`). Both directions
+   inherit the session-2/3 text-mode CRLF/0x1A exposure, and an
+   empty source never creates the destination (empty→false in
+   `0x1401f1900`). Callers sit in the `0x1407bxxxx`/`0x1407dxxxx`
+   thumbnail/realtime region (pipeline names not claimed).
+2. **Splash realtime-values loader `0x1401f5340` (613 B; sole E8
+   site `0x140897503` in splash creator `0x1408974f0`) —
+   uninventoried until now.** Stores mgr to global `0x140cefb00`
+   (`0x1401f535b`), clears ring at `0x140cefb08` (`0x1408db930` at
+   `0x1401f5369`), resolves literal `"data/realtime_values/"`
+   (`0x140b930f8`, python-verified) type=1 (`0x140182dd0` at
+   `0x1401f53c4`), lists via `0x1401f0680` (`0x1401f544b`), then
+   per entry reads via `0x140183bc0` dl=3 (`0x1401f552e`) and on
+   `al==0` parses via `0x1401f5ea0` (`0x1401f5542`). So splash
+   creation eagerly and synchronously enumerates + reads every
+   file under `rom/data/realtime_values/` (type 1 = `rom/` prefix,
+   session 2). Parser `0x1401f5ea0` (398 B) → `0x1401f55b0`
+   (2278 B): splits buffer text on literal `" "` (`0x140b87cec`,
+   python-verified `" "`), sub-parsers `0x1401f6030`/`6240`/`6480`/
+   `6640`; no file helpers in either call census — parsing only.
+3. **Status helper `0x1401f0140` (220 B; exactly 2 E8 sites, both
+   in directory-copy `0x1401f1fa0`) — session-8 step 3 closed.**
+   CRT stat-shaped call `0x1409639a8(path, &statbuf, 3)` at
+   `0x1401f0188`; out struct {kind+0, mode+4, ret+8}: mode preset
+   `0xffff`, on ret==0 mode = bit0 of `[statbuf+0x10]` ? `0x1ff` :
+   `0x16d`; kind = 4 if `[statbuf+0x14]==0xa000000c`, 10 if
+   `==0xa0000003`, else `((attr>>4)&1)+2`; on ret!=0 kind = 1 iff
+   ret ∈ {2, 3, 0x34, 0x46} (sub-chain at `0x1401f01e6–f8`), else
+   0. This matches session-8's usage reading (field0 0/1/2/3…
+   gate in `0x1401f1fa0`); enum/file-type names not claimed beyond
+   the observed values. No file content I/O (stat only).
+4. **`0x140183e00` convergence with G (no K duplicate name
+   asserted beyond a shaped line).** G's `vfs_ensure_parent_directory`
+   (SYMBOLS-G:73) + `create_directories_recursive_16` `0x1401840f0`
+   (SYMBOLS-G:74) are independently corroborated: mount gate
+   (`0x140183e37`/`0x140183e67`), resolve `0x140182dd0`
+   (`0x140183e9d`), last-`'/'` scan `0x1409a5050`
+   (`0x140183ed0`), types 0–3 → `0x1401840f0` (`0x140184006`,
+   `0x140184067`), type 5 frees parent with no mkdir. Census:
+   4 E8 sites (`0x1405d5e10`, `0x140876d60`, `0x140891180` ×2) for
+   `0x140183e00`; `0x1401840f0` = 3 sites (×2 inside `0x140183e00`,
+   self-recursive). No read/write endpoint beyond mkdir.
+5. **Coverage negatives (bounded).** Remaining no-K-line functions
+   in the audited ranges have no file I/O: `0x1401f4570` (wide
+   parent-path segment builder, sole caller `0x1401f3f50`; splits
+   on wide `"\\"` `0x140b8e8b4`, appends segment+`"/"`; destroys
+   input — closes session-1's parenthetical; SYMBOLS-K line added),
+   `0x1401f4b80`/`0x1401f4db0` (0 direct callers)/`0x1401f5100`/
+   `0x1401f5180`/`0x1401f52c0` (resource-list/GL helpers —
+   `0x1401ad130` move-append, `0x1408d7ef0` release, GL globals;
+   H lane), `0x140182428` (second pdata entry into the PNG/deflate
+   body; deflate-process calls only), `0x1401f00c0`/`0x1401f00f0`
+   (refcount-release thunks, E9-only), `0x1401f5330` (16 B
+   vtable-setter stub). Audit re-run after this session's symbol
+   additions: `last-wins function violations: []`.
+   `0x140182d37`/`0x140182db8`/`0x1401828de`/`0x140182181` are
+   interior fragments of already-named functions (session-2
+   `0x140182d10` family), not entries.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Binary mode for `0x1401f2d60`'s copy** (extends sessions 2–4
+   fix 3): route its read/write through `"rb"`/`"wb"` twins (or a
+   mode parameter). Today any CRLF/0x1A byte in the source makes
+   the text-mode `fread_s` check fail and the copy silently does
+   nothing (return 0, no log). Risk: low — callers pass file paths
+   whose content is not line-oriented XML by construction of the
+   exists-gate.
+2. **Log realtime-values read failures at splash**
+   (`0x1401f5340`, per-entry `al!=0` skip at `0x1401f5535`):
+   a missing/corrupt entry under `data/realtime_values/` silently
+   leaves the global ring without it. Proposed: log the entry
+   name on the skip branch. Risk: none (log-only, splash-time).
+3. Sessions 2–29 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–29, now
+   with the cluster-coverage gaps closed this session) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. If neither
+   appears, K needs no further sessions: the loader/deleter
+   inventory is closed at the helper level (CRT fopen census
+   sessions 12/26; delete family session 29; coverage audit +
+   the two wrapper-level loaders this session), slot42 is retired
+   (session 25), and the symbol audit is entry-clean (sessions
+   27–30).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   eight session-27 function→label conversions are accepted (zero
+   K rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1401f0140`,
+  `0x1401f2d60`, `0x1401f5340`, `0x1401f5ea0`, `0x1401f4570`, and a
+  convergence line for `0x140183e00` (G primary name stands).
+- `types/TYPES-K.h`: session-30 block — status struct
+  {kind/mode/ret}, copy-if-exists signature, splash globals
+  (`0x140cefb00` mgr ptr, `0x140cefb08` ring), coverage negatives.
+- Scratch: `scratch/s31_scan.py`, `s31_census.py`, `s31_notes.txt`,
+  `s31_*.txt` (full-body slices; audit re-run clean).
+
+## 2026-12-09 15:05 UTC — session 31 (A-followup closed: writer does no path normalization; F packet-logger slots 2-4 negative; nothing new fires)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1-30. Executed the
+  session-29/30 trigger check plus the two concrete open items from peer
+  lanes found in their tails:
+  1. Worker A 15:02 finding 6(a) residual: "does the VFS layer below
+     `file_write_helper_wb` 0x1401f1320 normalize `.` components / strip
+     trailing dots before the Win32 write?" — closed negatively below.
+  2. Worker F 15:03 finding 3 residual: packet-logger vtable slots 2-4
+     (`0x1401df7a0`/`0x1401df890`/`0x1401df950`) — "determine whether any
+     is a packet-log sink or all UI-framework" — closed below: UI-framework.
+- Methods: fresh full-body objdump of the writer
+  (`scratch/s32_1f1320.txt`, 0x1401f1320 to its ret + int3 pad),
+  head of the wide-string copy helper `0x1408dcc90` (performed inline via
+  objdump), and full call-census slices of the three logger slots
+  (`scratch/s32_logger.txt` = slots 2-3, `scratch/s32_logger4.txt` = slot 4).
+  No r2/REA (light worker). Binary sha256 unchanged
+  (`d854d698...c86e0`, rechecked). Overlap re-checked first: session 30
+  closed the cluster-coverage gaps; the only new peer items since are the
+  two above. REJECTED.txt re-read: still 3 lines (B:21/B:174 + stale K:92;
+  K session-27 label conversions predict zero K rejections on next run).
+  CONFLICTS.md K rows: generator-lagged (0x1401f0220 row now refreshed to
+  K's session-26 corrected name; no action).
+
+### Concrete findings
+1. **Writer `0x1401f1320` does NO path normalization (A-followup
+   closed).** Full body re-read this session (s32_1f1320.txt): the only
+   path transformation is the session-3 flag convention (flag!=0:
+   convert-only at `0x1401f13dd`; flag==0: convert at `0x1401f1420`,
+   base `0x1401f43e0` at `0x1401f142c`, concat `0x14093b400` at
+   `0x1401f143c`), then **two** wide→narrow copies of the same
+   resolved string for `ensure_parent 0x1401f3f50` (`0x1401f14ff`) and
+   for the narrow copy temp (`0x1401f1529`), then `fopen_s "w"`
+   (`0x1409afc4c` at `0x1401f1568`, mode literal at `0x140b85100`) on the
+   SSO-selected path buffer (`cmovae` at `0x1401f1557`).
+   `0x1408dcc90` head: copies `[rdx+0x10]` length,
+   allocs `2*len+2` (`lea 0x2(,%rbp,2)` at `0x1408dcd0b`), `memcpy`
+   `0x1409a1120` — a byte-faithful wide-copy, **no** `.`/`..`
+   component collapse, no trailing dot/space strip, no separator
+   rewrite anywhere in the function. So finding 6(a) of A's 15:02 entry
+   resolves negative: the on-wire relpath bytes reach `fopen_s`
+   verbatim (modulo the flag-parent base+concat). The traversal
+   defence rests entirely on the accept-side checks (A findings 2-4);
+   K adds nothing below the writer. Session-30's twin copy is
+   additionally noted here: the "narrow" temp is built twice
+   (`0x1401f14c0` and `0x1401f1525`) — same shape as `0x1401f1ce0`'s
+   threefold conversion (session-12 fix 4); propose convert-once.
+2. **Packet-logger slots 2-4 are UI-framework container walks, no file
+   I/O (F-followup closed negatively).** Call census:
+   - Slot2 `0x1401df7a0` (232 B): walks its own pointer ring
+     (`{items+0x30, cap+0x38, head+0x3c, count+0x40}`, div-index at
+     `0x1401df7db`), zeroing `arg2rcx+0x188/+0x190` on pointer match
+     (`mov %r14` at `0x1401df7ef/ff`), dispatches slot+0x10 on each
+     element (`call *0x10(%rax)` at `0x1401df80c`), then a second pass
+     slot0-delete (`call *(%rax)` at `0x1401df83f`), frees the items
+     array (`0x1409b6ac0` at `0x1401df852`) and zeroes the ring. A
+     clear-all/destroy-all virtual. No fopen/file helper.
+   - Slot3 `0x1401df890` (187 B): walks the same ring dispatching
+     slot+0x18 (`call *0x18(%rax)` at `0x1401df8e1`) on elements with
+     byte+0x1c!=0, then conditionally copies two floats from
+     `[this+0x20]` into this+0x10/+0x14 (`ucomiss` at
+     `0x1401df904`/`0x1401df929`). A broadcast/update virtual. No I/O.
+   - Slot4 `0x1401df950` (pdata-continues past the slice): builds a
+     0xc0-frame temp struct (this+0x10/+0x14 floats, 1.0f constants at
+     `0x1401df9d6`/`0x1401df9e1`), call set =
+     {0x1401bb320, 0x1401d18a0, GLEW-global `*0x140cec600`/
+     `*0x140ce71d0`, `0x1401e03d0` x2, slot+0x20/+0x28 virtuals,
+     `0x14095c3a0`} — no file helper, no IAT file call. UI draw/update
+     shape. 
+   Conclusion matching F's "WRITE path still unlocated": there is **no
+   packet-log sink on the exported vtable at all** — all four slots are
+   container/UI plumbing. If packet logging exists it is not on this
+   class's virtuals (F lane; K endpoint only). Recorded so the logger
+   is not cited as a file-I/O endpoint by anyone.
+3. **Audit/watcher (sessions 27-30 steps executed).** `s28_audit.py`
+   re-run: `last-wins function violations: []` (0) — the eight
+   session-27 function-to-label conversions are still entry-clean.
+   REJECTED.txt unchanged (stale pre-fix report; checker not re-run).
+   Peer tails since session 30: A's 15:02 entry-point follow-up
+   (finding 1 above), F's 15:03 logger follow-up (finding 2 above);
+   no other worker names an uninventoried synchronous file helper.
+   The session-26 trigger (new helper named upstream) fired twice
+   this session and both are now closed; K territory remains
+   exhausted.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Convert-once in the user-folder writer `0x1401f1320`** — the same
+   resolved wide path is copied twice (`0x1401f14c0` for the temp,
+   `0x1401f1525` for ensure-parent). One copy suffices, mirroring
+   session-12 fix 4 for `0x1401f1ce0`. Risk: none (same bytes to
+   `ensure_parent` and to `fopen_s`).
+2. Sessions 2-30 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26-30) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Both triggers
+   that fired this session (A's writer-normalization residual, F's
+   logger slots) are closed (findings 1-2). If neither fires again,
+   K needs no further sessions: the loader/deleter inventory is
+   closed (CRT fopen census sessions 12/26; delete family session
+   29; coverage audit session 30; writer/logger follow-ups this
+   session), slot42 is retired (session 25), and the symbol audit
+   is entry-clean (sessions 27-31).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   eight session-27 function-to-label conversions are accepted
+   (zero K rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: addendum line for `0x1401f1320`
+  (negative: no path normalization; twin wide-copy sites).
+- `types/TYPES-K.h`: session-31 note — packet-logger vtable slots
+  are container/UI (no file-I/O endpoint), writer copy pattern.
+- Scratch: `scratch/s32_1f1320.txt`, `scratch/s32_logger.txt`,
+  `scratch/s32_logger4.txt`.
+
+## 2026-12-09 15:06 UTC — session 32 (watcher fired on D-audio + A ext-gate follow-ups: both closed negative; audit re-run clean)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–31. Executed the
+  session-31 next steps: re-ran the pdata audit
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0),
+  re-read `REJECTED.txt` (now 5 lines: B:21, B:174, E:383, stale K:92 —
+  checker still not re-run since session 16; K's eight session-27
+  function→label conversions predict zero K rejections on the next run),
+  and re-read all ten other workers' PROGRESS tails (A 15:04 ext-gate
+  decode, B 15:01 tree-vtable/microprocessor, C 15:03 UI pulses incl.
+  `new_game_view` set-text churn, D 15:04 three new audio functions,
+  E 15:02 spatial handoff, F 15:03 desync/tick-estimate/packet-logger/
+  ocean-wave, G 15:03 sizecap chain, H 15:00 target-blit/slot8 trace,
+  I 15:01 queue-stepper census, J 15:01 micro-tree pow2 close-out).
+- The session-26 trigger (a new PROGRESS entry naming a candidate
+  uninventoried helper) fired twice this session, both as residuals on
+  already-inventoried helpers — closed below by census, not re-dissection:
+  A finding 6(a) (VFS normalization below `0x1401f1320`, already closed
+  by session 31 finding 1 — confirmed A's residual wording matches);
+  and D's three "NEW" audio functions (`0x14055a880`, `0x1402ded20`/
+  `0x140289bb0`, `0x1405e80d0`, PROGRESS-D 15:04) checked for any file
+  endpoint. Methods: python PE/.pdata/E8-E9 censuses only
+  (`scratch/s33_scan_out.txt`), no r2/REA (light worker). Binary sha256
+  unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: D owns the three audio functions (K records only
+  the file-I/O negative); A owns the ext-gate wire semantics (adoption
+  of K's `0x140212050` name in PROGRESS-A noted, no K change).
+
+### Concrete findings
+1. **D's three new audio functions contain no file I/O (bounded
+   negative, census-closed).** E8/E9 rel32 census over each pdata range
+   (`s33_scan_out.txt`) against all 22 inventoried K helpers
+   (`0x1401f1900`, `0x1401f1320`, `0x140182d10`, `0x140183600`,
+   `0x140183bc0`, `0x140182dd0`, `0x140183350`, `0x1401f1650`,
+   `0x1401838e0`, `0x1401f0220`, `0x1401f0f90`, `0x1401f16f0`,
+   `0x1409afcac`, `0x1409afc4c`, `0x1401f0680`, `0x1401f1fa0`,
+   `0x140212050`, `0x140554680`, `0x1401f2e60`, `0x1401710d0`,
+   `0x140183e00`, `0x1401f3f50`): **zero hits in all four bodies**.
+   - `0x14055a880` (3563 B, 49 calls / 35 distinct callees): callers
+     exactly the two D records (`0x1405ec486` game, `0x1405f6ae5` menu);
+     no qword refs.
+   - `0x1402ded20` (393 B, 6 calls / 5 callees): **zero E8/E9 callers**
+     binary-wide; single qword ref at `0x140b7a590` is a non-table
+     pointer entry (preceded by `0x14008fce0` stubs, followed by string
+     bytes beginning "Manifold slope …" — python-read this session; not
+     a vtable/COL). D's "zero direct callers, dead or computed-dispatch"
+     caveat stands refined: the one absolute reference is not a vtable
+     slot, so computed dispatch would need a base-relative form not
+     found either (bounded negative).
+   - `0x140289bb0` (557 B, 20 calls / 17 callees): sole E8 caller is
+     `0x1402ded20` itself (`0x1402dee28`); no qword refs.
+   - `0x1405e80d0` (1589 B, 47 calls / 29 callees): sole caller
+     `0x14084cabc` (game-state init, D's record); no qword refs.
+   So D's OpenAL completeness sweep adds no synchronous disk reader to
+   K's inventory; the session-12 CRT-fopen census closure stands
+   unbreached by audio-lane work.
+2. **A ext-gate adoption corroborates K, no new K work.**
+   PROGRESS-A 15:04 independently decoded `0x140212050` end-to-end
+   (last-dot scan, case-sensitive 12-literal NUL-inclusive compare,
+   caller-string zeroing) and adopted K's SYMBOLS-K name verbatim;
+   A's residual (a) ("VFS layer below `file_write_helper_wb`
+   `0x1401f1320` — does it normalize?") is the same item session 31
+   finding 1 closed negatively (byte-faithful wide copies at
+   `0x1401f14c0`/`0x1401f1525`, no collapse/strip/rewrite). A's
+   finding-6 path-safety verdict (raw-concat prefix + leading-separator
+   + `".."`-substring (needle `"."` at `0x140ae1f54` corrected this
+   session by A) + deny-mask + ext-gate) is consistent with K's
+   receiver-write record (session 4 finding 5, session 6 finding 5);
+   K adds nothing below the writer beyond session 31. CONFLICTS.md
+   K rows re-checked this session: `0x1401f0220` now shows K's
+   corrected `file_exists_via_open_r` (generator refreshed);
+   `0x1401f1320`/`0x1401f16f0`/`0x1401f1900`/`0x140554680` remain the
+   standing naming variants — K evidence stands, no K line change.
+3. **Audit/watcher (sessions 27–31 steps executed).** `s28_audit.py`
+   re-run: `last-wins function violations: []` (0), including the two
+   SYMBOLS-K lines appended this session. REJECTED.txt now also lists
+   `SYMBOLS-E.txt:383` (E-lane, not K) — the only change since session
+   31; the K:92 line remains the stale pre-fix report. Peer tails since
+   session 31 otherwise name no uninventoried synchronous file helper:
+   B (tree-vtable tail/microprocessor ctor — vehicle lane), C
+   (`new_game_view` unconditional set-text per pulse + 11 churn-free
+   scales — UI lane, no loader), E (spatial-bucket handoff — no file
+   endpoint), F (desync label-only, tick-estimate single reader,
+   packet-logger slots = UI container walks corroborating session 31
+   finding 2, ocean-wave thread), G (sizecap chain
+   `0x1405d3300→0x140183bc0→0x140183600→0x140182d10` — matches K's
+   inventory exactly, no new helper), H (live blit + slot8 trace
+   converging on K's session-7/8 texture-load record), I (queue
+   stepper census — threading lane), J (micro subtree pow2 close-out —
+   no loader). The session-26 trigger fired this session (D-audio
+   candidates + A residual) and both are closed above; K territory
+   remains exhausted.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–31 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–31) is a new
+   PROGRESS entry from another worker naming an uninventoried helper, or
+   a check-in that names new K addresses. Both triggers that fired this
+   session (D's audio-function candidates, A's writer-normalization
+   residual) are closed (findings 1–2). If neither fires again, K needs
+   no further sessions: the loader/deleter inventory is closed (CRT
+   fopen census sessions 12/26; delete family session 29; coverage
+   audit session 30; writer/logger follow-ups session 31; audio-lane
+   census this session), slot42 is retired (session 25), and the symbol
+   audit is entry-clean (sessions 27–32).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   eight session-27 function-to-label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any, append
+   corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: census addendum for `0x1401838e0`
+  (zero calls from the four D-new audio bodies) and a new entry for
+  `0x1402ded20` (`sound_restart_if_playing_no_direct_caller`, with the
+  non-vtable qword-ref negative). Audit re-run clean after additions.
+- `types/TYPES-K.h`: session-32 block — audio-new-fns no-file-I/O note.
+- Scratch: `scratch/s33_scan_out.txt` (pdata/E8-E9/qword census for the
+  four D-new functions).
+
+## 2026-12-09 15:12 UTC — session 33 (A codecvt trigger: invalid UTF-8 in 0x14017b5c0/0x14017b6b0 fully traced, both cores ignore errors, illegal-input mojibake pinned)
+### What I looked at this session
+- Executed sessions 27–32 next steps (audit re-run + watcher). Audit: `scratch/s28_audit.py` re-run clean (`last-wins function violations: []`). REJECTED.txt unchanged (stale pre-fix report; no new K rejections). Peer tails re-read since session 32: newest A 15:07 (codecvt residual — the trigger), B 15:32 (tree-vtable/microprocessor slot analysis — no loader), F 15:03/15:09 (desync label, tick estimate, packet-logger slots = UI container walks corroborating session 31 finding 2; SteamUser+0x58 voice shape — no file endpoint). The session-26 trigger fired via A's codecvt residual (PROGRESS-A 15:07 next-step (a): "codecvt invalid-UTF8 replacement in 0x14017b5c0/0x14017b6b0 … decompile the facet bodies 0x1408ed7f0/0x1408ed5d0").
+- Methods: fresh full-body objdump of both wrappers (`scratch/s34_17b5c0_17b6b0.txt`, `s34_17b6b0.txt`) and both facet cores (`s34_8ed5d0.txt`, `s34_8ed7f0.txt`, loop slices `s34_8ed7f0_loop.txt`), plus append-helper heads (0x140172e40 byte push, 0x1401730c0 count append, 0x1408dc9f0 wchar push). Binary sha256 unchanged (`d854d698…c86e0`, rechecked). Overlap: A owns the wire-path safety verdicts (finding 7(b) residual is closed here as the K endpoint); G/I/K naming of the wrappers stands corroborated by A's 15:07 renames adopting K names verbatim.
+
+### Corrections to earlier sessions
+- **Session 31 finding 1 wording refined (not contradicted):** "modulo the utf8 round-trip" is now precisely: ASCII/valid-UTF-8 paths round-trip byte-identically (session 31 stands); **invalid** UTF-8 makes the narrow→wide core append each remaining byte verbatim as a UTF-16 code unit, and the wide→narrow core append each remaining unit's low byte — the on-disk result is mojibake, never the original bytes (findings 1–2). A's 15:07 finding 7(b) residual is closed negatively for escape: no transformation converts invalid bytes into `..`/`/`/`.` structure they did not already contain as ASCII (0x2e/0x2f bytes pass through both illegal branches unchanged), so the traversal verdict of sessions 31/32 stands; the only new consequence is silent misplacement of non-ASCII names.
+- **Session 2 correction (narrow `"r"`/`"w"` modes at 0x140b8511c/0x140b85100)** is corroborated by A 15:07's own pefile reads; no change.
+
+### Concrete findings
+1. **Narrow→wide core `0x1408ed7f0` (UTF-8→UTF-16): illegal input is mojibake, never an error.** Wrapper `0x14017b5c0` calls it at `0x14017b625` and never tests the result (next insn sets a stack flag and destroys the converter at `0x14017b64d`). Core loop (`s34_8ed7f0_loop.txt`): facet call `call *0x30(%rax)` at `0x1408ed915` with state in eax; `test/je 0x1408ed96d` (state 0 = ok) and `sub $1; je same` (state 1 = partial) both append the consumed range verbatim (memcpy `0x1409a1120` at `0x1408ed9af` or grow-append `0x140930720` at `0x1408ed9dc`); **`cmp $2; jne 0x1408eda7b` — state 2 (illegal) drains the remaining input byte-by-byte appending each byte as one UTF-16 code unit via `0x1408dc9f0` (`movzbl (%r8),%edx` at `0x1408ed940`, `inc %r8` at `0x1408ed951`)** — latin1-ish widening, no `?`/U+FFFD substitution. State >2: `cmpb $0,0x6a(%r15); je 0x1408edb0f` → throw via `0x1401740d0` at `0x1408edb09`; if the error-mode byte is set, raw copy via `0x1408dcc90` at `0x1408edaa2`. Normal return at `0x1408edaa9` returns the out pointer in rax — ignored by the wrapper.
+2. **Wide→narrow core `0x1408ed5d0` (UTF-16→UTF-8): illegal input truncates to low bytes.** Wrapper `0x14017b6b0` calls it at `0x14017b716` and never tests the result (`movl $1,0x30(%rsp)` at `0x14017b71b` unconditionally). Core mirrors finding 1: facet `call *0x38(%rax)` at `0x1408ed6bf`; states 0/1 append verbatim via `0x1401730c0` (count-append helper, `lea (%rax,%r14,1),%rbx` + memcpy at `0x140173104/107`); **illegal (state 2, `cmp $2,%ecx` at `0x1408ed6cd`) loop at `0x1408ed6e0`: `movzbl (%r8),%edx` (low byte of each UTF-16 unit) → byte-push `0x140172e40` at `0x1408ed6e8`, `add $2,%r8`** — high bytes silently dropped. State >2: `cmpb $0,0x69(%rsi); je 0x1408ed7e5` → throw `0x1401740d0` at `0x1408ed7e1`; else copy via `0x1401724a0` at `0x1408ed7d8`. Returns out in rax (ignored).
+3. **Both wrappers install partial output unconditionally.** `0x14017b5c0` returns the wide out in rax with no validity check on any path (exception aside, which no caller catches locally in the inventoried set). `0x14017b6b0` goes further: after the call it derives the output length by strlen (`cmpb $0,(%rbx,%rax,1)` loop at `0x14017b763`), so a truncated-to-low-byte result that happens to contain a NUL byte shortens the installed string at that point. No caller of either wrapper tests an error return (there is none).
+4. **Audit/watcher negative.** `s28_audit.py` re-run clean. REJECTED.txt unchanged (still the stale 4-line report; K's eight session-27 label conversions + this session's additions predict zero K rejections on the next checker run). No other worker tail since session 32 names an uninventoried synchronous file helper: B 15:32 (tree-slot1/matrix bodies — vehicle lane), F 15:09 (desync/tick/logger threads — corroborates sessions 31–32; SteamUser voice shape has no file endpoint), A 15:07 (this session's trigger; its P51 decompress-cap proposal is A-lane network code, K endpoint already inventoried via `0x14021ce40`/`0x14021cf70` in session 21 finding 2).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Validate the wire relpath is valid UTF-8 at the accept gate** (`0x140846630` type-16 validation, A-lane application): reject non-UTF-8 (or non-ASCII) relpaths instead of letting the conversion mojibake them. Why: today an invalid-UTF-8 filename from a hostile/buggy host lands at a mojibake on-disk name (finding 1–2) that **no** subsequent mount-probe or scan will match under its real name — the mod silently never loads, with no diagnostic. Risk: none for valid names (byte-identical). Extends A's P50-class accept-path hardening; K endpoint only.
+2. **Log conversion failures in the two wrappers if they ever gain a result**: today impossible to detect (findings 1–3); if the wrappers are ever given an error return, the call sites in `0x1401f1900`/`0x1401f1320` are the places to surface it. Recorded as a design note, no code change proposed against shipped behaviour.
+3. Sessions 2–32 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–32) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Both triggers that fired recently (A's codecvt residual, session 32's D-audio candidates) are closed (findings 1–3). If neither fires again, K needs no further sessions: the loader/deleter inventory is closed (CRT fopen census sessions 12/26; delete family session 29; coverage audit session 30; writer/logger follow-ups session 31; audio-lane census session 32; codecvt residuals this session), slot42 is retired (session 25), and the symbol audit is entry-clean (sessions 27–33).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`) against the refreshed REJECTED/CONFLICTS files and confirm the eight session-27 function→label conversions are accepted (zero K rejections predicted). If the checker still rejects any, append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: addendum lines for `0x14017b5c0` and `0x14017b6b0` (illegal-input mojibake/truncation, result ignored); new entries for `0x1408ed5d0` and `0x1408ed7f0` (raw MSVC codecvt loops, state-call sites, illegal/error branches). Audit re-run clean after additions (`last-wins function violations: []`).
+- `types/TYPES-K.h`: session-33 block — illegal-input semantics of both cores (byte-verbatim widening vs low-byte truncation), error-mode bytes (conv+0x6a/+0x69), throw path `0x1401740d0`.
+- Scratch: `scratch/s34_17b5c0_17b6b0.txt`, `s34_17b6b0.txt`, `s34_8ed5d0.txt`, `s34_8ed7f0.txt`, `s34_8ed7f0_loop.txt`, `s34_8edb20.txt`.
+
+## 2026-12-09 15:09 UTC — session 34 (.anim/.phys loader finally located via 0x140298a70 wrapper; shader slot-1 load corrected; mount-ready gate proven balanced; audit re-run clean)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–33. Executed
+  sessions 27–33 next steps: re-ran the pdata audit
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0,
+  re-run after this session's symbol additions, still clean),
+  re-read `REJECTED.txt` (still the stale 4-line report: B:21, B:174,
+  E:383, K:92 — checker not re-run; K's eight session-27
+  function→label conversions predict zero K rejections on the next
+  run), and re-read all ten other workers' latest PROGRESS tails
+  (A 15:07 codecvt/VFS entry, B 15:32/15:44 tree-vtable/rings,
+  C 15:03 UI pulses, D 15:07 audio slot37-live, E 15:05 host-damage
+  drain, F 15:06 desync/tick/logger, G 15:03 sizecap chain,
+  H 14:59 resource lane, I 15:01 queue stepper, J 15:07 micro
+  slot1 correction + rings grow writer). A python census over all
+  ten tails found **no new uninventoried synchronous file helper**
+  named upstream (hits are all already-inventoried helpers:
+  A's VFS set, G's sizecap chain, H's TXTR set, C's UGC query).
+  The session-26 trigger did not fire this session.
+- Took the cheapest concrete K lead left open since session 1:
+  the `.phys`/`.anim` formats admitted by the extension gate
+  (`0x140212050`) and present in shipped assets (1,999 `.phys`,
+  658 `.anim` under `rom/meshes/`, python-counted this session)
+  but with **no dissected loader** in K's records. Methods:
+  python PE/vtable/COL reads + objdump slices
+  (`scratch/s35_*.txt`). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: B/J own the
+  `0x1406b20c0` definition-builder body (K records only its
+  loader-call endpoints); H owns texture/geometry resource
+  internals (shader-program class here is the K-side file endpoint).
+
+### Corrections to earlier sessions
+- **Session 7's "0x1401b0640 is slot 3 of mm_resource_program;
+  0x1401bd750's calls are construction-time" refined:** the
+  vtable at `0x140b14748` (python-read slots
+  `{0:0x1401b1310, 1:0x1401b0250, 2:0x1401b0700, 3:0x1401b0640}`;
+  COL `0x140be8048`, TD `0x140cd4738` = `mm_resource_program`)
+  makes `0x1401b0250` the **slot-1 load+compile** (the shader
+  file read — finding 2), `0x1401b0700` the GL-delete slot, and
+  `0x1401b0640` a lock+re-dispatch wrapper that calls slot 0
+  then slot 1 (`call *0x10(%rax)` at `0x1401b0661`,
+  `call *0x8(%rax)` at `0x1401b06ab`) — i.e. slot 3 is a
+  locked ensure-loaded wrapper, not a loader itself. No
+  load-bearing session-7 claim changes (the texture slot-1
+  drain record stands); this corrects only which body reads
+  the shader files.
+- **Session-33 next step's "K territory remains exhausted"
+  closing claim was again overstated for one family:** the
+  `.anim`/`.phys` binary loader (`0x140298a70` wrapper, 327 E8
+  sites) had no K record at all (finding 1). The CRT-fopen
+  census (session 12) did *not* catch it for the same reason
+  as session 30's two wrapper-level loaders: it calls the
+  already-inventoried `0x140183600` rather than `fopen`
+  directly. The inventory-closure wording is now scoped to
+  "no further K-cluster *wrapper* without a record" per the
+  session-30 coverage audit, plus this family.
+
+### Concrete findings
+1. **`.anim`/`.phys` loader located: wrapper `0x140298a70`
+   (211 B; 327 E8 sites binary-wide, python rel32 census).**
+   `(out_obj rcx→rsi, ctx rdx→rbp, mgr r8→rbx, path_stack)`.
+   Copies the path to a temp (reserve `0x14017ca10` at
+   `0x140298abb`, memcpy `0x1409a1120` at `0x140298ad0`), reads
+   the whole file via `0x140183600` **dl=5** at `0x140298ae5`
+   (`test al; je` skip on failure), and on success calls
+   `0x140298b50(rsi=out_obj, rbp=ctx, &buf)` at `0x140298af9`.
+   Frees the buffer and destroys the temp path string on all
+   exits. **No extension test and no dedup cache in the
+   wrapper** — the caller supplies the path string; shipped
+   definition builders pass `.anim`/`.phys` names directly
+   (e.g. in giant `0x1406b20c0`: LEA `meshes/survivor_male_hands.anim`
+   `0x140b038d0` at `0x1406b750f`, `.anim` `0x140b03888` at
+   `0x1406b77c4`, each followed by `0x140298a70` with `r9d=5`
+   at `0x1406b779e`/`0x1406b77dd`). Contrast the `.mesh` path:
+   `0x14020f8a0` dedups by path string in the registry ring
+   before calling `0x1402106f0`; the anim/phys wrapper has no
+   such cache, so repeated builder calls re-read the file.
+   Second direct parser caller: `0x1404e98fd` → `0x140298b50`
+   (census: `0x140298b50` has exactly 2 E8 sites).
+2. **Binary parser `0x140298b50` → stream parser `0x140298210`
+   (sole E8 site `0x140298bc4`).** Entry sets the out object's
+   byte+0 latch to 1 (`movb $1,(%rcx)` at `0x140298b8a` —
+   payload-present, before parsing; identical shape to the
+   `.mesh` loader's `entry byte+0=1` at `0x140210778`), builds
+   a stack `k_stream_desc` copy and calls `0x140298210`.
+   `0x140298210` skips the first 4 bytes **unchecked**
+   (remaining-guarded advance of `min(len,4)` at
+   `0x14029824c–277`, no memcmp against `"anim"`/`"phys"`),
+   then calls `0x1408ffc50` (`0x140298281`) and walks records:
+   count dword `[out+8]`, stride `0x38` (`imul $0x38` at
+   `0x1402982b0`), aligned allocs (`0x1409b6adc` at
+   `0x1402982c7`), mode-byte==0 read helpers
+   (`0x1408eb9e0`/`0x14093eb90`/`0x1408d1170`/`0x1401889c0`/
+   `0x1408ff3c0`/`0x1408ffac0`/`0x1408eb900`) with a `0x8000`
+   compare at `0x140298399` — the same bidirectional
+   serializer shape as the WAV/TXTR helpers (write side
+   unreachable from this sole caller). Shipped headers
+   (rom/ reads this session): `.anim` = `"anim"` + u32 1,
+   `.phys` = `"phys"` + u16 2, `.mesh` = `"mesh"` + u16 7 —
+   the three magics are parallel; only `.mesh`'s beyond-magic
+   layout was dissected (session 9). The parser's output
+   class vtable is **not** proven (the two vtable stores in
+   sibling `0x14020fa80` are `c_resource_object_base`
+   `0x140b62cf8` and `c_resource_object_texture`
+   `0x140b16b80` by python COL walk — texture-event plumbing,
+   not the anim/phys output).
+3. **Shader program load completed: `mm_resource_program`
+   slot 1 `0x1401b0250` (998 B).** Builds three suffix temps
+   (`.glslg` `0x140b87bf8`, `.glslv` `0x140b87bd4`,
+   `.glslf` `0x140b87c48` — python-verified literals) appended
+   to the program base string at `[prog+0x30]`
+   (`0x14017b9a0` at `0x1401b034e`), existence-checks via
+   `0x140183350` with `dl=[prog+0x28]` (`0x1401b035e`;
+   0 = exists → latch byte `[prog+0x40]=1` at `0x1401b0367`;
+   types 4/>5 report missing with no I/O per session 2, so a
+   type-4 program silently never compiles its shaders), then
+   loads all three via `load_shader_source_with_includes`
+   `0x1401b0740` (sites `0x1401b03aa`/`0x1401b040a`/
+   `0x1401b0468`), each guarded by `cmp $1,%eax` (non-1 →
+   compile-fail path through GLEW-globals
+   `*0x140ce6e48`/`*0x140cec580`). The actual file read is
+   the already-inventoried `0x140183bc0` inside `0x1401b0740`
+   (`dl=movzbl [obj+0x28]` at `0x1401b093c`/`0x1401b0e25`).
+   `.glslh` has no loader of its own: it enters only as an
+   `#include` target literal (the `#version 330` prefix
+   literal at `0x140b87c20` is what the include expander
+   writes; session-6 record stands). Program-node factory
+   `0x1401b16c0` (307 B): alloc `0x5b0` at `0x1401b16d6`,
+   vptr `0x140b5b2c8` overwritten with `0x140b14748` at
+   `0x1401b1700`, move-append via `0x1401ad130` at
+   `0x1401b17e0` — the 0x5b0 program class beside the 0x68
+   texture class of `0x1401b1510`. Zero-element LEA census
+   for `*.phys` dialog-filter string (`0x140b4e2c8`):
+   **zero RIP-relative refs** (data-only; the file-dialog
+   filter is never referenced by name in code paths scanned).
+4. **Mount-ready gate proven balanced on every exit of
+   `0x140183600` (no CWD-skip analogue).** Fresh full-body
+   objdump (`scratch/s35_183600.txt`): entry wait
+   (lock `0x14095e8d0` at `0x140183638`, waiter counter
+   `[mgr+0x9c]` vs generation `[mgr+0x98]`, condvar wait
+   `0x14095ec38` at `0x140183667`), then **five** per-exit
+   relock+`incl [mgr+0x98]`+signal `0x14095ebc4`+unlock
+   sequences (`0x140183691/6a2/6ac`, `0x140183726/737/741`,
+   `0x1401837be/7cf/7d9`, `0x1401837ef/800/80a`,
+   `0x14018383c/849/853`). No exit path skips the publish,
+   unlike `0x1401f0680`'s CWD restore (session 28). The gate
+   itself is therefore not a K defect; the perf cost remains
+   the lock+condvar+double-open per read (sessions 2–3).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Cache `.anim`/`.phys` loads like `.mesh` does.** The
+   `0x140298a70` wrapper (327 sites) re-reads + re-parses the
+   whole file on every call with no dedup, while `0x14020f8a0`
+   (556 sites) dedups `.mesh` by path string in the registry
+   ring. Routing anim/phys loads through an equivalent
+   get-or-create (keyed by path, as `0x14020f8a0` keys
+   entry+0x48/+0x50) removes repeated whole-file reads at
+   definition-build time. Risk: anim/phys entries are
+   mutated by the parser (latch byte+0, record ring) — the
+   cache must return the parsed object, not re-parse; callers
+   that expect fresh mutable copies would need copy-out.
+2. **Validate the 4-byte magic in `0x140298210`** (and,
+   symmetrically, `0x1402106f0`): today any file whose first
+   4 bytes differ (`"anim"` vs `"phys"` vs garbage) is parsed
+   as the same record stream, with the latch byte set before
+   validation. A 4-byte compare + fail-fast prevents a
+   workshop `.phys` from being silently parsed as `.anim`
+   records (and vice versa). Risk: none for shipped files
+   (verified magics above).
+3. **Type-4 shader programs silently skip compilation**
+   (`0x1401b035e`): `0x140183350` reports type 4 as missing
+   with no I/O (session 2), so a program whose source-type
+   byte `[prog+0x28]` is ever 4 gets no shaders and no log.
+   Proposed: route type 4 through the user-folder existence
+   check `0x1401f0220` (as the `.tsv`/mask loaders do) or log
+   the skip. Risk: low (valid programs use types 0/1/5).
+4. Sessions 2–33 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–33) is
+   a new PROGRESS entry from another worker naming an
+   uninventoried helper, or a check-in that names new K
+   addresses. This session took the last open format family
+   (`.anim`/`.phys`, finding 1) and the shader slot-1 endpoint
+   (finding 3) proactively rather than waiting; if neither
+   trigger fires again, K needs no further sessions: the
+   loader/deleter inventory is closed at the helper *and*
+   wrapper level (CRT fopen census sessions 12/26; delete
+   family session 29; coverage audit session 30; writer/logger
+   session 31; audio census session 32; codecvt session 33;
+   anim/phys + shader this session), slot42 is retired
+   (session 25), and the symbol audit is entry-clean
+   (sessions 27–34).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm
+   the eight session-27 function→label conversions are accepted
+   (zero K rejections predicted). If the checker still rejects
+   any, append corrected lines rather than re-dissecting.
+3. Cheapest remaining K-side loose ends if re-invoked without
+   a trigger: (a) `0x140298210` record layout beyond the magic
+   (which helper reads which field — only needed if a
+   `.phys`/`.anim` parse bug is ever reported); (b) the
+   `0x1404e98fd` second parser caller context (0x1404exxxx
+   vehicle lane, B's territory — endpoint only).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x140298a70`,
+  `0x140298b50`, `0x140298210`, `0x1401b0250`, `0x1401b16c0`;
+  addendum for `0x140183600` (balanced gate exits). Audit
+  re-run clean after additions (`last-wins function violations: []`).
+- `types/TYPES-K.h`: session-34 block — anim/phys loader
+  family signatures, out-object latch/count fields, shipped
+  magics, `mm_resource_program` slot map.
+- Scratch: `scratch/s35_298a70.txt`, `s35_298b50.txt`,
+  `s35_298210.txt`, `s35_20f8a0.txt`, `s35_20fa80.txt`,
+  `s35_1b0250.txt`, `s35_1b0640.txt`, `s35_1b0740.txt`,
+  `s35_6b20c0_head.txt`, `s35_183600.txt`.
+
+## 2026-12-09 15:12 UTC — session 35 (.anim/.phys record layout closed: 5-phase serializer map, phys entry proven via inflate path, unwritten-stack count fallback)
+
+### What I looked at this session
+- Executed session-34 next steps 3(a)–(b): the `0x140298210` record
+  layout beyond the magic, and the `0x1404e98fd` second parser caller.
+  Re-ran the standing watcher first: no other worker's tail since
+  session 34 names an uninventoried synchronous file helper (A 15:08
+  codecvt follow-up closed by session 33; B/C/E/F/G/H/I/J tails name
+  only already-inventoried helpers or other lanes). Audit re-run
+  clean before and after this session's symbol additions
+  (`last-wins function violations: []`).
+- Methods: reuse of session-34 slices (`scratch/s35_298210.txt`
+  full body, `s35_298b50.txt`, `s35_298a70.txt`) plus fresh objdump
+  (`s36_298210_midtail.txt` `0x140298650–0x1402988b4`,
+  `s36_298210_tail.txt` `0x140298650–0x140298a70` incl. the
+  `0x1402986f0` companion head, `s36_helpers.txt` heads of all nine
+  phase helpers, `s36_4e98fd_win.txt`), python PE/.pdata/E8 censuses
+  (correct `.text` file-offset→VA mapping; the s33-style VA-arithmetic
+  trap avoided), shipped-asset header reads
+  (`rom/meshes/animal_bear_black.anim`,
+  `rom/meshes/arctic_ice_floating_01_phys.phys`). Binary sha256
+  unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: B owns the `0x1404e9710` vehicle-lane caller
+  (endpoint only here); G/J own the `0x140299xxx`/`0x14029axxx`
+  sibling serializer cluster (census counts only).
+
+### Corrections to earlier sessions
+- **Session-34 finding 2 ("record layout beyond the magic" left
+  open) is now closed** (finding 1): `0x140298210` is a five-phase
+  bidirectional stream serializer over the out object, not a
+  single flat record walk. The session-34 TYPES block saying
+  "count dword [out+8], stride 0x38" describes only Phase A.
+- **Session-34 finding 1's "shipped magics are parallel" framing
+  refined:** `.phys` has no path literals in the binary at all
+  (finding 2) — its files enter exclusively through built strings
+  and the inflate-then-parse path, so the shared-parser conclusion
+  stands on *stronger* evidence than the magic parallelism.
+- **This session's first SYMBOLS line for `0x1404e98fd` was wrong**
+  (recorded as `function`); the audit caught it — `0x1404e98fd` is
+  a call site inside pdata `0x1404e9710–0x1404eadbc`. Corrected to
+  a `label` line (0x140852a58/0x140297fb0 precedent); audit clean
+  after. No finding text changes.
+
+### Concrete findings
+1. **`0x140298210` (1248 B pdata `0x140298210–0x1402986f0`) phase
+   map — every helper named.** Stream desc copies the blob
+   `{buf+0, len+8, mode byte+0x1c=0}` (`s35_298210.txt` head);
+   the 4-byte magic skip is **unchecked** (advance-only, no memcmp,
+   `0x14029824c–277`, re-confirmed). Then:
+   - **Phase A** `0x1408ffc50` (522 B; sole E8 site `0x140298281`):
+     resize `0x1408ebb00(out,0)`, read u32 count (remaining≥4
+     else stack fallback `0x40(%rsp)`), resize(count), `0x8000`
+     cap; per-record stride `0x38` (`imul $0x38` at
+     `0x1408ffce3`/`0x1408ffdb2`): `0x1401889c0` string +
+     `0x140188f40` blob ×2. Feeds the `[out+8]` count consumed by
+     the shrink loop directly below (`0x14029828b–357`: per
+     record `count>>2` u16-shrink with aligned alloc at
+     `0x1402982c7`, swap-in at `0x140298317–331`).
+   - **Phase B** (mode byte==0 read branch at `0x140298357`):
+     resize pair `0x1408eb9e0(out+0x10, 0)` / `(out+0x10, count)`
+     (`0x140298364`/`394`; 279 B, stride `0x58` clear at
+     `0x1408eba22`), u32 count read (remaining≥4 else stack
+     fallback `mov -0x18(%rbp),%r13d` at `0x140298388`), cap
+     `cmp $0x8000` at `0x140298399`, per-record
+     `0x14093eb90(stream, elem)` stride `0x58`
+     (`imul $0x58` at `0x1402983b7`). Record serializer (234 B;
+     2 sites read/write `0x1402983c4`/`420`): `0x1401889c0`
+     (string16 at elem+0x00), `0x24`-byte block (movups×2+dword)
+     to elem+0x10 (remaining≥0x24), `0xc` block (movsd+dword)
+     to elem+0x34/+0x3c, u32 to elem+0x40, tail-jmp
+     `0x1408ff230(stream, elem+0x48)`.
+   - **Phase C**: resize pair `0x1408d1170(out+0x20, …)`
+     (`0x140298447`/`470`; 240 B, stride `0x20` `shl $5` at
+     `0x1408d11a2`), u32 count cap `0x8000` at `0x140298475`,
+     per-record stride `0x20`: `0x1401889c0(elem+0)` +
+     `0x1408ff3c0(stream, elem+0x10)` (`0x1402984a4`/`4b1`).
+     `0x1408ff3c0` (611 B): frees old buf gated `[field+8]!=0`,
+     u32 len (remaining≥4 else stack fallback), resize
+     `0x1408d1500(field, len)`.
+   - **Phase D**: resize pair `0x1408d1070(out+0x30, …)`
+     (`0x140298537`/`560`; 224 B, stride `0x20`, per-elem
+     `0x1408d1500(elem+0x10,0)` at `0x1408d10b4`), u32 count cap
+     at `0x140298565`, per-record: `0x1401889c0(elem+0)` +
+     `0x1408ffac0(stream, elem+0x10)` (`0x140298594`/`5a1`;
+     396 B: `0x1408d1500(field,0)` clear, u32 len, resize).
+   - **Phase E**: resize pair `0x1408eb900(out+0x40, …)`
+     (`0x140298623`/`64c`; head pdata only 27 B, body continues:
+     alloc `count*0x8c` `imul $0x8c` at `0x1408eb93c`, per-elem
+     init dword+0=0, `0x140176860(elem+4)`, qword+0x28=0,
+     dword+0x34=`0x3f000000` 0.5f at `0x1408eb984`), u32 count
+     cap at `0x140298651`, per-record label `0x140297fb0`
+     (no pdata entry — label kind; 2 sites `0x140298673`/`6c2`;
+     stride `0x8c` `imul` at `0x140298663`): u32 elem+0x00,
+     `0x24` block to elem+0x04, `0xc` block (movsd+dword) to
+     elem+0x28/+0x30, u32 elem+0x34, u32 elem+0x38, `0x24`
+     block to elem+0x3c (dword at +0x5c)…
+   - Return `mov $1,%al` at `0x1402986d0` **unconditionally** —
+     the parse-success latch is set by the caller
+     (`0x140298b50` byte+0=1 before parse, session 34) and never
+     cleared here even on truncated input. Write branches
+     (mode≠0) at `0x1402983d8`/`4c5`/`5b5`/`685` are dead from
+     the sole construction (mode byte hard-coded 0 at
+     `0x140298243`), same dead-write shape as WAV (session 7).
+   - **Unwritten-stack count fallback (new sharp edge, same
+     family as TXTR session 8):** every phase's u32 count read
+     falls back to a never-written stack slot when
+     remaining<4 (`mov -0x18(%rbp),%r13d` at `0x140298388` and
+     twins at `0x140298464`/`554`/`640`; Phase A `0x40(%rsp)`
+     at `0x1408ffca0`). A file truncated mid-header therefore
+     resizes arrays to garbage counts (capped at `0x8000` per
+     phase — the cap is the only thing bounding this).
+   - Companion `0x1402986f0` (775 B pdata) immediately following
+     is the post-parse sampling helper: keyframe bracketing
+     (u16 time compare `cmp %di,(%rdx)` at `0x140298754`/
+     `0x1402988e9`), lerp via `0x14017b0c0`
+     (`0x1402987a5`), matrix build from constants
+     `0x140bb5d90`/`0x140bb434c` — no file I/O.
+2. **Second parser caller `0x1404e98fd` closed (session-34 step
+   3b): shipped `.phys` enters via inflate → `0x140298b50`.**
+   The call sits inside pdata `0x1404e9710` (16092 B): inflate
+   `0x14017dd50(rcx=src, rdx=&rsp+0x60, r8=rsi+4, r9d=0x29fa6)`
+   at `0x1404e98d6`, free src `0x1409b6ac0` at `0x1404e98df`,
+   then `0x140298b50(rcx=r15+0x388, rdx=rdi, r8=&rsp+0x50)` at
+   `0x1404e98fd`; return **ignored** (falls into transform-init
+   `0x1404ebb90` at `0x1404e994b` + register `0x1404e71b0` at
+   `0x1404e9971`). Binary-wide evidence that no other `.phys`
+   reader exists: `.phys` occurs **zero** times as a path
+   component in strings (only the suffix literals `.phys`
+   `@0x140b0f434` and the dialog filter `*.phys` `@0x140b4e2c9`,
+   both with **zero RIP-lea refs** — data-only); every
+   `meshes/…` literal is `.mesh` or `.anim` (python census,
+   ~1000 literals). So `.phys` filenames reach the parser only
+   as built strings (definition tables / the `.mesh` sibling
+   swap `meshes/<name>.mesh`→`<name>_phys.phys` shape), and
+   both entries feed the same unchecked-magic parser.
+3. **Shipped headers re-verified against the phase map:**
+   `.anim` (`animal_bear_black.anim`, 211564 B): `anim` +
+   u32 1 @+4, u32 1 @+8 — Phase A count read at +8 = 1 track
+   record, then its `0x1889c0` string + two `0x188f40` blobs
+   (12+4+… bytes visible at +12: u32 `0x97`=151 string len
+   prefix shape). `.phys` (`arctic_ice_floating_01_phys.phys`,
+   1812 B): `phys` + u16 2 @+4, u16 1 @+6 — Phase A count read
+   (u32 @+8) = `0x52000096`: **not** a plausible track count
+   under the anim reading, i.e. `.phys` payloads do not follow
+   the anim Phase-A layout — they still parse (magic skipped,
+   count capped) into garbage/empty phases, consistent with
+   the inflate-path caller being the live `.phys` consumer and
+   the anim wrapper being the `.anim` consumer. (Layout of the
+   phys inline phase — which of B–E it actually populates —
+   not claimed beyond this header evidence; B-lane asset
+   semantics.)
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Bounds-check the per-phase count reads in
+   `0x140298210`** (extends session-34 fix 2 + session-8 fix 1):
+   when remaining<4 for a phase count, fail the parse (count 0
+   + stream-failed) instead of resizing to the unwritten stack
+   slot (`0x140298388`-class fallbacks and `0x1408ffca0`). The
+   `0x8000` caps bound the damage per phase but a truncated
+   workshop `.anim` still allocs up to four 32768-record arrays
+   of garbage. Risk: low — well-formed files unaffected.
+2. **Validate magic before Phases A–E in `0x140298b50`**
+   (session-34 fix 2, restated with finding 2's evidence): the
+   parser cannot distinguish `"anim"` from `"phys"` from
+   garbage, and finding 3 shows shipped `.phys` headers do not
+   fit the anim Phase-A layout at all — a 4-byte compare +
+   per-format dispatch (or fail) replaces silent garbage-parse.
+   Risk: none for shipped `.anim` (magic verified); `.phys`
+   inline-phase dispatch needs B-lane confirmation first.
+3. Sessions 2–34 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–34) is a
+   new PROGRESS entry from another worker naming an
+   uninventoried helper, or a check-in that names new K
+   addresses. Session-34's two cheapest loose ends (anim/phys
+   layout, second parser caller) are closed above. If neither
+   trigger fires, K needs no further sessions: the loader/
+   deleter inventory is closed at helper, wrapper, and format
+   level (CRT fopen census sessions 12/26; delete family
+   session 29; coverage audit session 30; writer/logger
+   session 31; audio census session 32; codecvt session 33;
+   anim/phys + shader session 34; phase map + phys entry this
+   session), slot42 is retired (session 25), and the symbol
+   audit is entry-clean (this session).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm
+   the session-27/35 label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1408ffc50`,
+  `0x1408eb9e0`, `0x14093eb90`, `0x1408d1170`, `0x1408ff3c0`,
+  `0x1408d1070`, `0x1408ffac0`, `0x1408eb900` (all function,
+  pdata-verified); label entry for `0x140297fb0` (no pdata) and
+  `0x1404e98fd` (call site inside `0x1404e9710`, audit-corrected);
+  addendum for `0x140298210` (five-phase map).
+- `types/TYPES-K.h`: session-35 block — out-object phase layout
+  (+0x10/+0x20/+0x30/+0x40 arrays, counts), per-phase record
+  shapes and strides, unwritten-stack fallback note.
+- Scratch: `scratch/s36_298210_midtail.txt`,
+  `s36_298210_tail.txt`, `s36_4e98fd_win.txt`,
+  `s36_helpers.txt`, `s36_block.md`.
+
+## 2026-12-09 15:14 UTC — session 36 (binary-wide IAT-FF15 census: game file I/O closed at IAT level; SetCurrentDirectoryA sites outside the listing helper are an unrelated chdir+restore pair)
+
+### What I looked at this session
+- Executed sessions 27–35 next steps: pdata audit re-run
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0),
+  REJECTED.txt re-read (still the stale 4-line report: B:21, B:174,
+  E:383, K:92 — checker not re-run; K's eight session-27
+  function→label conversions predict zero K rejections on the next
+  run), CONFLICTS.md K rows re-checked (generator-lagged naming
+  variants only; K evidence stands), and all ten other workers'
+  latest PROGRESS tails re-read (A 15:12 http/crash-rename session,
+  B 15:12 rings-populate chain, C 15:13 UI pulses, D 15:13 audio,
+  E 15:10 spatial handoff, F 15:12 ticket/peer, G 15:03 patch
+  specs, H 15:11 pack_update, I 15:01 threading, J 15:13 rings —
+  **no new uninventoried synchronous file helper named upstream**;
+  the session-26 trigger did not fire).
+- Instead of declaring the lane closed yet again (sessions 29/30/34
+  proved that premature three times), ran the binary-wide census
+  the lane never had: **every indirect IAT call site** for the 19
+  imported file APIs, attributed to pdata functions, plus a
+  **caller-function census for all 24 inventoried K helpers**
+  cross-checked against ALL workers' SYMBOLS-*.txt
+  (`scratch/s37_census.py` → counts below; per-caller callee
+  census `s37_census2.py`). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: F/A/G/H/I own the
+  caller pipelines named below (definition builders, workshop/UI,
+  spawn/network) — K records only the file-I/O endpoints.
+
+### Corrections to earlier sessions
+- **Session-35's closing claim ("inventory closed at helper,
+  wrapper, and format level") is now backed by an IAT-level
+  census, with one honest scope note:** the FF15 census proves no
+  game code calls a file API outside the inventoried clusters —
+  but it cannot see file I/O reached through callee pointers
+  (computed vtable slots) or the CRT `fopen` wrappers' internals
+  (session 12 closed those two wrappers' *call sites*). Findings
+  1–2 scope the claim accordingly; no session 1–35 load-bearing
+  claim changes.
+- **Session-34's "no `.phys` path literals in binary" refined:**
+  the `.phys` suffix literal `0x140b0f434` and dialog filter
+  `*.phys` `0x140b4e2c9` both have zero RIP-lea refs (session 34),
+  and the FF15 census adds: no caller of any K helper references
+  either literal either (they are data-only) — consistent.
+
+### Concrete findings
+1. **IAT-FF15 census closed for game code (19 file APIs, every
+   `call [IAT]` site pinned).** Import table parsed this session
+   (pefile-free): `CreateFileW 0x140a97178`, `ReadFile 0x140a970d8`,
+   `WriteFile 0x140a97110`, `GetFileSizeEx 0x140a970e8`,
+   `FindFirstFileW/NextFileW/FindClose`, `FindFirstFileExW`,
+   `GetFileAttributesExW`, `SetFilePointerEx`, `CreateDirectoryW/A`,
+   `RemoveDirectoryW`, `DeleteFileW 0x140a971e8`, `MoveFileExW`,
+   `GetTempPathW`, `SetCurrentDirectoryA/W` — `CopyFileW/Ex`
+   **not imported**. Every FF15 site attributed:
+   - `CreateFileW` (10 sites/7 fns): crash cluster
+     (`0x1401ccbe0`×2, `0x1401ced70`, `0x1401d0870` — session 1
+     finding 8) + CRT region (`0x140963c44`, `0x1409c8a78`×3,
+     `0x1409d63cc`, `0x1409d643c`).
+   - `ReadFile` (5/5), `WriteFile` (9/7), `GetFileSizeEx` (2/2),
+     `SetFilePointerEx` (6/4): **all five/six sites in the CRT
+     region** (`0x14094a920`, `0x1409b30e0`, `0x1409c5d98`,
+     `0x1409c5f58`, `0x1409c6340`, `0x1409c4c2c`…), except
+     `GetFileSizeEx` in crash-upload `0x1401d0870` (session 1).
+     This is the CRT `fread`/`fwrite`/`fseek` internals behind
+     the session-12 fopen wrappers — no game function calls
+     `ReadFile`/`WriteFile` directly.
+   - `FindFirstFileW`/`FindNextFileW`/`FindClose`: exactly the
+     two inventoried clusters (`0x1401f0680`, `0x1401f4770`) + CRT
+     (`0x1409638c0`/`0x1409638e0`/`0x140963900`, `0x1409cdab4` — the
+     `std::filesystem` directory-iterator internals behind
+     `0x1401f1fa0`'s collection, session 8).
+   - `CreateDirectoryW` (4/2): crash-init (`0x1401cc272`×2) +
+     `0x1401f40c0` (session 1). `CreateDirectoryA` (2/1):
+     `0x1401840f0` (G's `create_directories_recursive_16`, session
+     30 convergence). `RemoveDirectoryW`: `0x1401f4770` only.
+     `DeleteFileW` (4/4): `0x1401f0f90`, `0x1401f4260`,
+     `0x1401f4770` (all session 1/17) + CRT `0x1409ca9f8`.
+     `MoveFileExW` (1/1): CRT `0x1409cc294` only — **no game-code
+     MoveFile call exists**. `GetTempPathW` (2/2): `0x1401f3e90`
+     (session 12) + CRT.
+   - `SetCurrentDirectoryA` (11/6): `0x1401f0680` (session 28) +
+     five outside sites — finding 2. `SetCurrentDirectoryW`:
+     `0x1401f4770` only.
+   Conclusion: every game-code synchronous file operation in the
+   binary goes through (a) the inventoried K helpers, (b) the two
+   CRT fopen wrappers (session-12 site census), (c) the crash
+   cluster, or (d) CRT internals. There is no fifth path.
+2. **`SetCurrentDirectoryA` sites outside the listing helper are
+   one unrelated chdir+restore pair (`0x1402a4db0`, head read).**
+   `0x1402a4db0` (physics-region fn): saves CWD via CRT
+   `0x1409b85d0(0,0)` at `0x1402a4e09`, builds a recursive_directory
+   iterator desc on stack (size `0x98` at `0x1402a4e40`, vtable
+   `0x140b5d810`/`0x140b5d80c`), calls IAT `0x140a97010` at
+   `0x1402a4e95` (name not in K's file-API set — not claimed),
+   on success restores CWD via `SetCurrentDirectoryA` at
+   `0x1402a4ea6` with a second restore at `0x1402a50f6`. This is a
+   scoped directory-iteration with CWD save/restore — the same
+   shape as `0x1401f0680` but in the physics lane, with its own
+   restore. The other four sites (`0x140875e90`, `0x14088ba90`,
+   `0x140893000`, `0x1408934c0`, ×2 each) were counted by census
+   only (not dissected). K consequence: `0x1401f0680`'s
+   skip-restore-on-error (session 28) remains the only
+   un-restored-CWD shape found; no other K helper leaks CWD.
+   Caveat: the four un-dissected sites could in principle belong
+   to other save/restore pairs — census count only.
+3. **Caller census: every unknown caller reaches disk only
+   through inventoried helpers (bounded negative).** Direct
+   E8/E9 sites re-censused for all 24 helpers (counts match prior
+   sessions: `0x140183600` 13/11, `0x1401f1900` 31/30,
+   `0x140212050` 3/3, `0x1402106f0` 1/1, `0x1401838e0` 7/7…).
+   2,311 symbol addresses across all workers; caller functions
+   with **no line in any SYMBOLS file** were then callee-censused
+   (`s37_census2.py`): every one calls only inventoried helpers
+   (plus its own lane's helpers) and contains **zero IAT-file
+   FF15 sites**. Highlights:
+   - `0x1405fcb80` (2048 B) is the busiest unknown: calls
+     `0x140182dd0`, `0x140183350`, `0x140183bc0`, `0x1401f0220`,
+     `0x1401f1650` ×1 each + CRT fopen wrapper `0x1409afcac` ×1.
+     G's addon-script lane (session 12 recorded its fopen site);
+     no new reader.
+   - `0x14082ad20` (2320 B) calls five helpers incl. `0x1401f1fa0`
+     (dir copy) + `0x140183cf0` — menu copy pipeline (C lane).
+   - `0x140815f50` (37,996 B mega-fn): `0x140183350` ×4 only.
+   - `0x1406b20c0` (44,034 B definition builder, B/J lane):
+     `0x140298a70` ×312 — the anim/phys mass-registration of
+     session 34, no other K helper.
+   - `0x1404c4010` (3263 B): `0x140182dd0`/`0x140183bc0`/
+     `0x1401f0680`/`0x1401f1900` ×1 each — dual-path vehicle
+     loader tail (A lane); all endpoints inventoried.
+   Control run: known loader `0x1401f2d60` shows exactly its
+   inventoried callees (`0x1401f0220`/`0x1401f1320`/`0x1401f1900`),
+   validating the census method. Caveat (same as session 12):
+   bytes-pattern E8 census can false-positive on instruction-
+   interior bytes; flagged callees here were cross-checked
+   against the prior sessions' objdump records, and no unknown
+   caller showed an IAT-file site under either method.
+4. **Audit/watcher (sessions 27–35 steps executed).**
+   `s28_audit.py` re-run clean after this session (no SYMBOLS-K
+   lines changed — see below). REJECTED.txt unchanged (stale
+   4-line report). Peer tails since session 35 name no
+   uninventoried synchronous file helper: A (02:?? http-client/
+   crash-reporter renames — crash cluster already inventoried
+   session 1; http client is network lane), B (rings-populate
+   chain classification — vehicle lane, load-time only), F/H
+   (render/resource lanes closed), C/D/E/G/I/J (UI/audio/spatial/
+   script/threading/micro lanes — no loader). The session-26
+   trigger has not fired since session 32's D-audio candidates
+   (closed) and session 33's codecvt residual (closed).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–35 fixes stand unchanged. Session 28
+  fix 2 (restore CWD on all `0x1401f0680` exits) remains the
+  only CWD-leak shape; finding 2 shows the one outside pair
+  (`0x1402a4db0`) restores on both exits, so no companion fix
+  is needed there.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–35) is a
+   new PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. This
+   session's IAT-level census closes the last structural gap
+   (direct-API callers outside the inventoried clusters): the
+   inventory is now closed at IAT, wrapper, helper, and format
+   level. If neither trigger fires, K needs no further sessions.
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`
+   + `s37_census.py`) against the refreshed REJECTED/CONFLICTS
+   files and confirm the session-27/35 label conversions are
+   accepted (zero K rejections predicted). If the checker still
+   rejects any, append corrected lines rather than re-dissecting.
+3. Cheapest remaining K-side loose ends if re-invoked without a
+   trigger: (a) the four un-dissected `SetCurrentDirectoryA`
+   sites (`0x140875e90`/`0x14088ba90`/`0x140893000`/`0x1408934c0`)
+   — confirm save/restore pairing; (b) IAT `0x140a97010` identity
+   in `0x1402a4db0` (one pefile read).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: no lines changed (census corroborates
+  existing entries; audit re-run clean). Deliberately no lines
+  for CRT-region functions (address-region identification only,
+  session-12 precedent) or other-lane callers.
+- `types/TYPES-K.h`: session-36 block — IAT census table
+  (per-API site counts + owning clusters), `0x1402a4db0`
+  chdir+restore shape note, caller-census negative summary.
+- Scratch: `scratch/s37_census.py`, `s37_census2.py`,
+  `s37_crtfiles.txt`, `s37_next.txt`.
+
+## 2026-12-09 15:16 UTC — session 37 (session-36 loose ends closed: SetCurrentDirectoryA sites are GetOpenFileNameA dialogs; recursive delete + dir-copy follow reparse points)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–36, and
+  `game/stormworks64_rea_analysis.md`. Executed session-36 next step 3
+  (the two cheapest loose ends) and session-36/27 audits: pdata audit
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0,
+  re-run after this session's symbol additions, still clean),
+  REJECTED.txt re-read (still the stale 4-line report: B:21, B:174,
+  E:383, K:92 — checker not re-run; K's session-27/35 label
+  conversions predict zero K rejections on the next run), and all ten
+  other workers' latest PROGRESS tails re-read. A regex sweep of the
+  tails for K's 24 inventoried helpers found only already-inventoried
+  endpoints (A `0x1401f0680`/`0x1401f1fa0`/`0x1401f3910` —
+  save-lane; G's sizecap chain helpers) — **no new uninventoried
+  synchronous file helper named upstream**; the session-26 trigger
+  did not fire.
+- Methods: python PE import read (pefile) + pdata attribution and
+  full-body objdump slices (`scratch/s38_2a4db0.txt`,
+  `s38_875e90.txt`, `s38_88ba90.txt`, `s38_893000.txt`,
+  `s38_8934c0.txt`, `s38_1f3a80.txt`, `s38_1f4770.txt`,
+  `s38_1f1fa0.txt`, head of `0x1401f0140`). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: A raised the
+  reparse question for recursive delete `0x1401f3a80` in PROGRESS-A's
+  15:14 next-step (a) — answered below from the K side (endpoint
+  only); dialog functions' other-lane identities are not claimed
+  (site-identification label lines only).
+
+### Corrections to earlier sessions
+- **Session-36 finding 2's framing of `0x1402a4db0` is corrected:**
+  it is not a "scoped directory-iteration with CWD save/restore" —
+  it's a `GetOpenFileNameA` file-picker. IAT `0x140a97010`
+  (called at `0x1402a4e95`, unidentified in session 36) is
+  `COMDLG32.dll!GetOpenFileNameA` (pefile read this session). The
+  "recursive_directory_iterator desc on stack (size 0x98, vtable
+  `0x140b5d810`/`0x140b5d80c`)" is an `OPENFILENAMEA` struct:
+  `lStructSize=0x98` at `0x1402a4e40`, file buffer `nMaxFile=0x104`
+  at `0x1402a4e59`, `lpstrFilter` = `"All Files\0*.*\0\0"`
+  (`0x140b5d810`, python-read) stored at `0x1402a4e60`,
+  `Flags=0x1800` at `0x1402a4e7e`, `lpstrInitialDir` = `"rom\0"`
+  (`0x140b5d80c`) at `0x1402a4e85`. The `0x140b5d80c`/`0x140b5d810`
+  qwords are string pointers, not a vtable.
+- **Session-36 finding 2's caveat ("four un-dissected sites could be
+  other save/restore pairs") is now closed:** all four are the same
+  dialog+CWD pattern (finding 1). No load-bearing session 1–36 claim
+  changes.
+
+### Concrete findings
+1. **All five outside-`0x1401f0680` `SetCurrentDirectoryA` sites are
+   one pattern: CWD save → `GetOpenFileNameA` → CWD restore on both
+   exits.** Census this session (grep of full-body slices):
+   - `0x1402a4db0` (886 B, head at `0x1402a4db0`, dialog at
+     `0x1402a4e95`): save `0x1409b85d0(0,0)` at `0x1402a4e09` → r12;
+     cancel (`test eax; je 0x1402a50f3`) restores at `0x1402a50f6`;
+     OK restores at `0x1402a4ea6` immediately after the test. Also
+     an early-out at `0x1402a4dfb` (`je 0x1402a50fc` before the save)
+     that never touches CWD.
+   - `0x140875e90` (in pdata `0x140875e90–0x140876a4c`): save
+     `0x140875ef8` → r14; dialog `0x140875f7f`; cancel
+     `je 0x140876268` → restore `0x14087626b`; OK restore
+     `0x140875f90`.
+   - `0x14088ba90` (in mega-fn `0x14088ba90–0x1408904ec`, 18780 B):
+     save `0x14088bb15` → r13; dialog `0x14088bbe1`; cancel
+     `je 0x14088c0b5` → restore `0x14088c0b8`; OK restore
+     `0x14088bbf2`.
+   - `0x140893000` (pdata `0x140893000–0x1408934bc`): save
+     `0x140893051` → r12; dialog `0x1408930dd`; cancel
+     `je 0x14089347a` → restore `0x14089347d`; OK restore
+     `0x1408930ee`.
+   - `0x1408934c0` (pdata `0x1408934c0–0x140893abc`): save
+     `0x140893515` → r14; dialog `0x1408935a8`; cancel
+     `je 0x140893a7a` → restore `0x140893a7d`; OK restore
+     `0x1408935b9`.
+   Each function's dialog struct is built identically (0x104 file
+   buffer, same `0x140b5d810` filter lea). So session-36's
+   `SetCurrentDirectoryA` count (5 outside sites × 2 = 10, plus the
+   listing helper) is fully explained: file-picker dialogs that
+   change CWD as a side effect and restore it on both branches.
+   No K helper leaks CWD besides `0x1401f0680`'s other-error exit
+   (session 28).
+2. **Recursive delete `0x1401f4770` (via wrapper `0x1401f3910` →
+   body `0x1401f3a80`) follows reparse points — answers A's
+   15:14 next-step (a) negatively for safety.** Evidence (full-body
+   slice): the *only* attribute test in the body is
+   `testb $0x10,0x30(%rbp)` at `0x1401f487f` — bit 0x10
+   (`FILE_ATTRIBUTE_DIRECTORY`) of `WIN32_FIND_DATAW.dwFileAttributes`
+   (find-data at `rbp+0x30`, passed as rdx to `FindFirstFileW` IAT
+   `0x140a970e0` at `0x1401f4849`). `FILE_ATTRIBUTE_REPARSE_POINT`
+   (0x400) is never tested anywhere in the function (grep of the
+   slice: no `$0x400` immediate). A junction/symlink-to-directory
+   (attrs 0x410) therefore takes the directory branch: the
+   `.`/`..` skip (name scan at `0x1401f48f9–0x1401f499c`) then
+   recursion into `<parent>\<linkname>` at `0x1401f4a2f`, deleting
+   the *target's* contents, then `RemoveDirectoryW` on the link
+   path at `0x1401f4b0a`. The file branch calls `DeleteFileW` IAT
+   `0x140a971e8` at `0x1401f4ab5`. Wrapper path: `0x1401f3910`
+   builds the user path and calls body `0x1401f3a80` (mount gate at
+   `0x1401f3b03`, `0x1401f4770` call at `0x1401f3bad`); `0x1401f3a80`
+   has 13 E8 sites (session 29). This is the delete half of the
+   save copy-tree (`0x1401f1fa0` + delete-tree per A session
+   15:14): a reparse point inside a saved tree is traversed and
+   emptied, not unlinked.
+3. **Directory-copy `0x1401f1fa0` is reparse-aware only at the root
+   gate, not per entry.** Status helper `0x1401f0140` kinds (head
+   re-read): kind 4 iff `[statbuf+0x14]==0xa000000c` at
+   `0x1401f01b8`, kind 10 iff `==0xa0000003` at `0x1401f01c6` —
+   both behind the `(mode>>10)&1` symlink-bit test at
+   `0x1401f01ad–b2` (mode from `[rsp+0x30]`, the statbuf mode field);
+   record-loop kind values 4/10 are thus reparse tags. Copy root
+   gate (`s38_1f1fa0.txt` at `0x1401f2471`): kind 0 → `je
+   0x1401f24fb` (ret&subfield handling); kind 1 → mount-signal,
+   return 0 (`0x1401f24f3`/`0x1401f24f6`); kinds 4/10 fall through
+   with `bl=0` (not 1) → proceed arm at `0x1401f2507` — the
+   recursive iterator (`0x1401f262f`/`0x1401f277c`) opens the root
+   *through* the link. Per entry (`0x1401f2679`): if `ret!=0` and
+   `(kind-1) & ~7 != 0` → throw at `0x1401f2d2f`; `kind==3` →
+   iterator advance `0x1401f2777`; otherwise collect-as-file
+   (`0x1401f26ad` ring push). So file-links are copied through
+   (fopen follows them at `0x1401f2ab1`), dir-links fail fopen /
+   iterator advance and are silently skipped (session 8 finding
+   4(c) stands, now with the kind map pinned). Neither helper
+   distinguishes link targets — no readlink/resolve call exists in
+   either body.
+4. **Audit/watcher (sessions 27–36 steps executed).** `s28_audit.py`
+   re-run: `last-wins function violations: []` (0) after this
+   session's additions. REJECTED.txt unchanged (stale 4-line
+   report; checker not re-run). Peer tails since session 36 name no
+   uninventoried synchronous file helper: A 15:14 (http teardown /
+   crash parser / save-scheduler waits — file endpoints
+   `0x1401f3910`/`0x1401f1fa0` already inventoried; its next-step
+   (a) reparse question is finding 2 above), B 15:44 (rings —
+   vehicle lane), C 15:13 (UI pulses), D 15:13 (audio), E 15:10
+   (spatial), F 15:12 (ticket/peer), G 15:03 (sizecap chain — known
+   helpers), H 15:14 (menu pack identity — render lane), I 15:01
+   (threading), J 15:13 (slot120/122 dispatch — vehicle lane). The
+   session-26 trigger has not fired since session 32/33.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Do not recurse into reparse points in `0x1401f4770`.** Test bit
+   0x400 alongside 0x10 at `0x1401f487f`: if
+   `(attrs & 0x400) != 0`, treat the entry as a file for deletion
+   (`DeleteFileW` on the link itself) instead of recursing. Why:
+   today a junction/symlink-to-dir inside a save/working tree
+   (finding 2) causes the delete to empty the link *target* —
+   data loss outside the tree being cleaned, reachable via the
+   save copy-tree cleanup. Pairs with session-8's directory-copy
+   text-mode fix family (same helpers, same trees). Risk: low —
+   genuine subdirectories (attrs 0x10 without 0x400) recurse
+   identically.
+2. **Reject or log reparse roots in `0x1401f1fa0`.** The bl=0
+   proceed arm for kinds 4/10 (`0x1401f2507`) opens the source root
+   through a link into the copy. Proposed: log the root path when
+   its kind is 4/10 before proceeding (or reject when the resolved
+   target escapes the expected tree). Why: same escape shape as
+   fix 1 on the read side; at minimum it makes the traversal
+   diagnosable. Risk: low (valid trees are not reparse roots).
+3. Sessions 2–36 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–36) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Session 36's
+   two loose ends are now both closed (findings 1–2). If neither
+   trigger fires, K needs no further sessions: the inventory is
+   closed at IAT, wrapper, helper, and format level; slot42 is
+   retired (session 25); symbol audit is entry-clean (this
+   session).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   session-27/35/37 label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: data `0x140a97010` (IAT
+  GetOpenFileNameA); function `0x1402a4db0` (dialog picker); label
+  site lines for the four remaining CWD pairs
+  (`0x140875e90`/`0x14088ba90`/`0x140893000`/`0x1408934c0`);
+  addenda for `0x1401f4770` (reparse recursion), `0x1401f1fa0`
+  (kind-4/10 root handling), `0x1401f0140` (kind/tag map). Audit
+  re-run clean after additions.
+- `types/TYPES-K.h`: session-37 block — OPENFILENAMEA shape +
+  CWD bracket, reparse attr-test offsets, status-kind meanings.
+- Scratch: `scratch/s38_2a4db0.txt`, `s38_875e90.txt`,
+  `s38_88ba90.txt`, `s38_893000.txt`, `s38_8934c0.txt`,
+  `s38_1f3a80.txt`, `s38_1f4770.txt`, `s38_1f1fa0.txt`.
+
+## 2026-12-09 15:20 UTC — session 38 (CRT-region fopen wrappers closed as library-shaped, .ogg decode endpoint closed in-memory; audit/watcher negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–37,
+  `game/stormworks64_rea_analysis.md`. Executed sessions 27–37 next
+  steps: pdata audit re-run (`scratch/s28_audit.py` — `last-wins
+  function violations: []`, 0, re-run after this session's additions,
+  still clean), REJECTED.txt re-read (still the stale 4-line report:
+  B:21, B:174, E:383, K:92 — checker not re-run; K's session-27/35
+  label conversions predict zero K rejections on the next run),
+  CONFLICTS.md K rows re-checked (generator-lagged naming variants
+  only; K evidence stands), and all ten other workers' latest
+  PROGRESS tails re-read (A 15:16 http/crash session, B 15:44
+  rings/tree, C 15:17 UI pulses, D 15:17 audio, E 15:22 spatial
+  handoff, F 15:19 desync/tick/logger, G 15:10 sizecap chain,
+  H 15:16 menu-pack identity, I 15:01 threading, J 15:16
+  slot120/122 dispatch — **no new uninventoried synchronous file
+  helper named upstream**; the session-26 trigger did not fire).
+- Instead of declaring the lane closed again (sessions 29/30/34
+  proved that premature), closed the last two structural caveats
+  the K logs themselves carried: (1) session-12's "4 small wrappers
+  in the CRT region not dissected" (`0x14009a7b2`, `0x1400a67b0`,
+  `0x1400a6933`, `0x1400ac650` — the only `0x1409afcac` sites never
+  attributed to a function body); (2) session-26's audio census,
+  which left the `.ogg` decode endpoint at "D lane" without
+  confirming whether the decoder touches disk. Methods: pdata
+  attribution + full-body objdump (`scratch/s39_ac650.txt`,
+  `s39_1a9550_ogg.txt`, `s39_cb460.txt`), python PE/literal reads.
+  Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: D owns
+  `0x1401a9550` caller semantics (K records only the file-I/O
+  endpoints — the `.ogg` read is the inventoried `0x140183600`,
+  the decoder is in-memory); CRT-region bodies are library code,
+  recorded as address-region identification only.
+
+### Corrections to earlier sessions
+- **Session-12 finding 3's caveat ("4 small wrappers in the
+  `0x14009xxxx–0x1400axxxx` CRT region not dissected") is now
+  closed** (finding 1): all four are library-shaped fopen wrappers
+  with error-reporting, not game loaders. The session-12 census
+  closure ("every game synchronous file I/O goes through the
+  inventoried helpers") now holds without the CRT-region asterisk
+  for *call sites* — note the honest scope limit in finding 1
+  (CRT `fopen` internals themselves remain black-box by design).
+- **Session-26 finding 2's `.ogg` lea census left the decode
+  endpoint open** ("`0x1401a9550` audio dispatch, D lane"): the
+  `.ogg` branch reads via the inventoried VFS reader and decodes
+  in memory (finding 2). No load-bearing session 1–37 claim
+  changes.
+
+### Concrete findings
+1. **CRT-region fopen sites closed (bounded negative for game
+   code).** All four `0x1409afcac` (fopen-returning-FILE*)
+   call sites sit in library-shaped bodies:
+   - `0x14009a7b2` (label; interior of the pdata fn ending
+     `0x14009a7f5`): fopen at `0x14009a7cb` with mode `"r"`
+     (`0x140ae2194`, python-verified), format `"@%s"`
+     (`0x140ae2190`), error word `"open"` (`0x140ae2198`); after
+     a null open it reports via `0x14009a5f0` at `0x14009a7eb`.
+   - `0x1400a67b0` (pdata `0x1400a67b0–0x1400a6831`, 129 B):
+     prologue saves rbx/rbp/rsi/rdi; allocs a 0x10 object via
+     `0x1400a6510` (`0x1400a67cd`), stores rsi=rdx/rdi=r8 into
+     it, fopen at `0x1400a67ed`; on null, error path builds
+     `"cannot open file '%s' (%s)"` (`0x140ae2c68`) and calls
+     `0x140099ce0` at `0x1400a682b`. A library file-open wrapper.
+   - `0x1400a6933` (label; interior of the pdata fn ending
+     `0x1400a69a7`): fopen at `0x1400a6939` storing to
+     `(%r14)`; on null, errno read (`0x1409b0728`), status slot
+     writes (`0x1400a695e/983`: `0x13` at +8), error text
+     `"invalid mode"` (`0x140ae2c88`) + `"%s: %s"`
+     (`0x140ae18f0`) via `0x140097ff0` at `0x1400a6975`.
+   - `0x1400ac650` (pdata `0x1400ac650–0x1400ac949`, 761 B):
+     stack-frame function with an 0x2058 frame, a `';'`-skip loop
+     at `0x1400ac6c0` (`cmp $0x3b`), count handling, then fopen
+     at `0x1400ac7fa` with mode `"r"` (`0x140ae2194`); on null,
+     error-report via `0x140097ff0` with `0x140ae3200`.
+   None of the four is reachable from game code by the
+   session-36 caller census (every unknown caller was shown to
+   reach disk only through inventoried helpers, with zero
+   IAT-file FF15 sites); they are CRT/library internals behing
+   the two fopen wrappers' call sites. Recorded so the
+   session-12 caveat is not re-opened.
+2. **`.ogg` endpoint closed: read via inventoried VFS, decode
+   in-memory.** In `0x1401a9550` (D's audio dispatch), the `.ogg`
+   branch (suffix test `lea 0x140b87228` at `0x1401a9594`,
+   `strstr 0x14099f958` at `0x1401a959e`, last-char check at
+   `0x1401a95ac`): temp-copies the path twice (reserve
+   `0x14017ca10` at `0x1401a95d9`/`0x1401a961b`, memcpy
+   `0x1409a1120` at `0x1401a95ec`/`0x1401a962f` — the
+   `0x140183600`-destroys-input pattern), reads the whole file
+   via `0x140183600(mgr, dl=byte [r8b], …)` at `0x1401a9644`
+   with the return **tested** (`test %al; jne 0x1401a96ff` at
+   `0x1401a9649` — unlike the WAV branch's ignored result,
+   session 7). On success it calls `0x1400cb460` at
+   `0x1401a966b` (rcx=buf, edx=len, r8=&sort holder, r9=&chans
+   out; returns eax = channels), `imul`/`add` doubling for the
+   frame count (`0x1401a9677–7e`), stores format `0x1101`/`0x1103`
+   by channels (`0x1401a96b8`/`0x1401a96c9`), then `alBufferData`
+   with the sample-rate out at `[rbp+0x67]`.
+   `0x1400cb460` (pdata `0x1400cb460–0x1400cb54a`, 234 B head):
+   0x7a8 stack frame, 0x770-byte state zeroed via `0x1409a0e90`
+   at `0x1400cb4ac`, init `0x1400c7940` at `0x1400cb4e8` — an
+   in-memory decoder over (buf,len) with **no fopen and no file
+   helper in its body** (call census: only the init + CRT
+   alloc/free helpers). Exactly **2 E8 sites** binary-wide
+   (census): `0x1401a966b` (this `.ogg` branch) and `0x14027e7f9`
+   (second consumer, not opened — endpoint only). Format name
+   (Vorbis/other) not claimed beyond the in-memory shape and the
+   `.ogg`-suffix gate. No ogg/vorbis DLL imports exist (python
+   import-name census: no hits), consistent with a statically
+   linked in-memory decoder.
+3. **Audit/watcher (sessions 27–37 steps executed).**
+   `s28_audit.py` re-run clean after this session's additions
+   (`last-wins function violations: []`). REJECTED.txt unchanged
+   (stale 4-line report). Peer tails since session 37 name no
+   uninventoried synchronous file helper (A 15:16 http/crash —
+   endpoints inventoried; E 15:22 spatial handoff — no file
+   endpoint; F 15:19 ticket/peer — network lane; the rest closed
+   lanes). The session-26 trigger has not fired since session
+   32/33.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–37 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–37) is a
+   new PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Session 12's
+   CRT-region caveat and session 26's `.ogg` endpoint are now both
+   closed (findings 1–2). If neither trigger fires, K needs no
+   further sessions: the inventory is closed at IAT, wrapper,
+   helper, format, and call-site level; slot42 is retired
+   (session 25); symbol audit is entry-clean (this session).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   session-27/35/37/38 label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: label `0x14009a7b2`
+  (`crt_region_fopen_r_mode_error_report`), function
+  `0x1400a67b0` (`crt_region_file_open_malloc_wrapper`), label
+  `0x1400a6933` (`crt_region_fopen_interior_site`), function
+  `0x1400ac650` (`crt_region_file_open_string_parse`), function
+  `0x1400cb460` (`ogg_vorbis_decode_in_memory_buffer` — format
+  name unclaimed beyond in-memory shape). Audit re-run clean.
+- `types/TYPES-K.h`: session-38 block — CRT-region fopen wrapper
+  shapes + mode literals, `.ogg` decode-in-memory signature.
+- Scratch: `scratch/s39_ac650.txt`, `s39_1a9550_ogg.txt`,
+  `s39_cb460.txt`.
+
+## 2026-12-09 15:28 UTC — session 39 (shader include expander dissected: single-level, failures skipped; second .ogg consumer = name-keyed decode cache, no disk I/O; audit/watcher negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–38
+  (symlinked; `worker-K/PROGRESS-K.md` == `../PROGRESS-K.md`, 7521 lines).
+  Executed the standing audit/watcher steps from sessions 27–38:
+  pdata audit re-run (`scratch/s28_audit.py` — `last-wins function
+  violations: []`, 0, re-run after this session's symbol additions,
+  still clean), `REJECTED.txt` re-read (still the stale 4-line report:
+  B:21, B:174, E:383, K:92 — checker not re-run; K's session-27/35/37/38
+  label conversions predict zero K rejections on the next run), and all
+  ten other workers' latest PROGRESS tails re-read. A helper sweep of
+  the tails found only already-inventoried endpoints (A
+  `0x1401f0680`/`0x1401f1fa0`/`0x1401f3910` save-lane; A 15:27 copy-reparse
+  corroborates session-37 finding 3; G's sizecap chain helpers) — **no new
+  uninventoried synchronous file helper named upstream**; the session-26
+  trigger did not fire.
+- Instead of declaring the lane closed again (sessions 29/30/34 proved
+  that premature), closed the two file-I/O endpoints the prior K logs
+  left unopened: (1) shader include expander `0x1401b0740` — session 6
+  recorded only that it "scans for `#include` and writes a 14-byte
+  constant prefix before each included file's content"
+  (`0x1401b098e–0x1401b09bb`); the include resolution, operand parsing,
+  recursion, and failure behaviour were never read. (2) The second
+  `.ogg` decode consumer at `0x14027e7f9` — session 38 recorded
+  `0x1400cb460` has exactly 2 E8 sites (`0x1401a966b` audio dispatch,
+  `0x14027e7f9` "second consumer, not opened"). Methods: full-body
+  objdump (`scratch/s40_1b0740.txt`, `s40_1b0740_tail.txt`,
+  `s40_ogg2_full.txt`, `s40_1b0250.txt` caller windows), python PE/.pdata/
+  E8 censuses (correct `.text` mapping; two provisional-base attempts
+  failed and were discarded — recorded method bug, no finding rests on
+  them), literal reads. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: H owns shader-program
+  GL/compile semantics (this session records only the file-I/O endpoint);
+  D owns audio-buffer caller semantics (`0x1401a9890` fill recorded as
+  endpoint only).
+### Corrections to earlier sessions
+- **Session-6 finding 4's shader record refined (not contradicted):**
+  the "14-byte constant prefix before each included file's content"
+  (`0x1401b098e`) is in fact the emission header written **once before
+  any include processing** (step order below) — the `#define` block and
+  the include bodies follow it. Session-6's addresses stand; the
+  control flow is now pinned (finding 1).
+- **Session-38 finding 2's `.ogg` second consumer left open is now
+  closed** (finding 2): it is a decoded-buffer cache keyed by name,
+  fed bytes already in memory — the "decode in-memory" conclusion of
+  session 38 now holds for both `0x1400cb460` sites, with no disk
+  endpoint at the second site. No session 1–38 load-bearing claim
+  changes.
+### Concrete findings
+1. **Shader loader `0x1401b0740` (3023 B, pdata
+   `0x1401b0740–0x1401b130f`; exactly 3 E8 sites
+   `0x1401b03aa`/`0x1401b040a`/`0x1401b0468`, all in
+   `mm_resource_program` slot-1 `0x1401b0250`, session 34) — full
+   file-I/O contract.**
+   Signature `(prog rcx→rsi, mgr rdx→r13, path r8→r12, out r9) -> u8`
+   (1 = success at `0x1401b12e7`, 0 = main-file read failed at
+   `0x1401b129e`; caller tests `cmp $1,%eax` at `0x1401b03af` etc.).
+   - **Basename/dir:** scans backwards for `'/'` (`0x140b851a4`) via
+     `0x1409a5050` at `0x1401b07c0` from the path end; no `'/'` →
+     `ebx=-1` (dir prefix = empty string path in the later joins).
+     Type byte is `movzbl [rsi+0x28]` (`0x1401b093c`, `0x1401b0e25`) —
+     the program's source-type selector, identical shape to session 7.
+   - **Main read:** whole-file via copy-out wrapper `0x140183bc0` at
+     `0x1401b094d` (dl from `[prog+0x28]`); `test al; jne 0x1401b12a2`
+     (fail → free + return 0). So a missing main shader fails the
+     whole load (return 0, no GL create — tail at `0x1401b10ee` is
+     only reached on success).
+   - **Emission order** (out buffer built by appends to `[rsp+0x28]`):
+     (i) 14-byte header `"#version 330\n\n"` (literal `@0x140b87c20`,
+     python-verified bytes `23 76 65 72 73 69 6f 6e 20 33 33 30 0a 0a`,
+     stored at `0x1401b098e–0xb5`); (ii) per entry of the ring loaded
+     via `[rbp+0x910]` at `0x1401b09c2` (`{items, cap, head, count}`):
+     `"#define "` (`@0x140b87d10`) + entry string at `+0` + `' '`
+     (0x20) + entry string at `+0x10` + `'\n'` (0xa), div-index walk
+     (`divl` at `0x1401b09e4`); (iii) the main-file lines, each verbatim
+     or include-expanded (next bullet).
+   - **Include expansion is single-level and silently lossy.** The main
+     body is split into lines via `0x14017c6e0` (delim `"\n"`
+     `@0x140ae2320`) at `0x1401b0b11` into a local ring. Per line
+     (div-index walk `0x1401b0b1e`): `strstr` for `"#include"`
+     (`@0x140b87d58`) via `0x14099f958` at `0x1401b0b46`; on a hit the
+     operand is extracted as the **9 characters starting at hit+9**
+     (`0x14017bc40` substring with `r8d=9, r9d=-1` at `0x1401b0b73`) —
+     a fixed-width parse, not to end-of-line. The operand is then cleaned
+     char-by-char (`0x1401b0bb0` loop, compare against the 3-char set at
+     `@0x140b87d38` = `'"' \r \n`): quote/CR/LF bytes are dropped, all
+     other bytes copied. The include path is `<main-dir>` + `"/"` +
+     operand (built at `0x1401b0cbc–0xd4d`), read via `0x140183bc0`
+     (dl from `[prog+0x28]`) at `0x1401b0e35`. On `al!=0` the line falls
+     through to `0x1401b0f71`: the include is **silently skipped** and
+     the loader still returns 1. On success it appends `"\n"` + body +
+     `"\n"` (body re-split via `0x14017c6e0` at `0x1401b0f57`, line
+     count added to `[prog+0x54]` at `0x1401b0f63`). **No recursion:**
+     appended include bodies are never re-scanned for `#include` —
+     nested includes appear as literal text in the compiled source.
+     A non-include line is appended verbatim plus `"\n"` (`0x1401b0fb0`).
+   - **Consequences (evidence-backed):** (a) an include operand longer
+     than 9 chars is truncated to 9 (the 3-char strip cannot recover
+     the tail) — e.g. `#include "common.glslh"` resolves as
+     `common.g` + strip = `common.g`; (b) a missing include in a
+     workshop/VFS shader produces a compile that references undefined
+     symbols with no include-path diagnostic (the GL error surfaces
+     only via the slot-1 `glGetError` drain, session 7); (c) nested
+     `.glslh` includes never expand.
+2. **Second `.ogg` consumer `0x14027e6e0` (661 B, pdata
+   `0x14027e6e0–0x14027e975`; exactly 1 E8 site `0x14031eeb0` in
+   `0x14031edc0`) — name-keyed decode cache, no disk I/O.**
+   `(cache rcx→r15, out rdx→rsi, data r8→rbp, name r9→rdi)`.
+   Cache ring at `cache+0x2f70` `{items+0x2f70, cap+0x2f78, head+0x2f7c,
+   count+0x2f80}`, stride `0x18` (div-index `div %r12d` at
+   `0x14027e744`). Hit path (`je 0x14027e8ed`): len+bytes match
+   (`[entry+8]==[name+8]` at `0x14027e750`, `memcmp 0x1409a1850` at
+   `0x14027e760`) → copies the entry's name + holder out
+   (`0x14017ca10`/`0x1409a1120` at `0x14027e915–920`, move via
+   `0x1408ecde0` at `0x14027e94c`), destroys the caller's name string
+   (free + len 0 at `0x14027e95a–96b`), returns `rax=rsi`.
+   Miss path: slot via `0x1408d1f50` (`lea 0x2f70(%r15)` at
+   `0x14027e781`), 0x14-byte holder via `0x14095ca68`, wrapped via
+   `0x1408d93b0`; decode via `0x1400cb460(buf=[rbp], len=[rbp+8],
+   &holder, &chans)` at `0x14027e7f9` — **`rbp` is the caller-supplied
+   data16 (r8 arg); there is no file read in this function body**
+   (call census: `0x1408d1f50`, `0x14095ca68`, `0x1408d93b0`,
+   `0x1400cb460`, `0x1401a9890`, `0x14017ca10`, `0x1409a1120`,
+   `0x1408ecde0`, free helpers — zero file helpers). It stores
+   `channels*sample_int16` to `[rsp+0x40]` (`imul`/`add` at
+   `0x14027e808–0c`), the sample-rate out to `[rsp+0x48]`
+   (`0x14027e81d`), fills the buffer via `0x1401a9890` (`0x14027e82d`,
+   rcx = `[[slot+0x10]]`), frees the PCM temp, stores the name
+   (len `[rdi+0xc]`) into the slot (`0x14027e850–868`), copies
+   slot→out, returns `rax=rsi`. So the second `0x1400cb460` site is a
+   get-or-create cache over already-loaded bytes; the disk read for
+   this pipeline (if any) happens in caller `0x14031edc0` upstream of
+   the inventoried helpers (its single site owns the bytes; K endpoint
+   is the cache, no fopen here).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Log failed shader includes in `0x1401b0740`** (branch at
+   `0x1401b0e40` → `0x1401b0f71`): today a missing/truncated `.glslh`
+   include silently vanishes from the compiled source (finding 1). Log
+   the resolved include path on the skip branch; pairs with session-34
+   fix 3 (type-4 programs silently skip). Risk: none (log-only).
+2. **Parse the full include operand** (9-char extraction at
+   `0x1401b0b73`): read to end-of-line (or to the closing quote) instead
+   of a fixed 9 chars, so includes with longer names resolve instead of
+   truncating to a nonexistent 9-char file. Risk: low (valid shipped
+   shaders with >9-char include names currently compile with the
+   include silently dropped; names ≤9 chars are byte-identical).
+3. Sessions 2–38 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–38) is a new
+   PROGRESS entry from another worker naming an uninventoried helper, or
+   a check-in that names new K addresses. Session 39 closed the last two
+   unopened file-I/O endpoints the prior logs carried (shader include
+   expander; second `.ogg` consumer). If neither trigger fires, K needs
+   no further sessions: the inventory is closed at IAT, wrapper, helper,
+   format, and call-site level.
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   session-27/35/37/38/39 label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any, append
+   corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1401b0740`,
+  `0x14027e6e0`, and `0x1401a9890` (endpoint). Audit re-run clean
+  after additions (`last-wins function violations: []`).
+- `types/TYPES-K.h`: session-39 block — shader include expander
+  signature/emission order and cached-audio ring layout.
+- Scratch: `scratch/s40_1b0740.txt`, `s40_1b0740_tail.txt`,
+  `s40_ogg2_full.txt`, `s40_1b0250.txt`.
+
+## 2026-12-09 15:30 UTC — session 40 (trigger check negative; 0x1401f7050 dissected as in-memory publish helper, no file I/O; REJECTED K:92 correction trail closed)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–39
+  (7695 lines; `worker-K/PROGRESS-K.md` == `../PROGRESS-K.md`).
+  Executed session 39's standing triggers: re-read all ten other
+  workers' latest PROGRESS tails (A 15:28, B 15:20, C 15:28, D 15:21,
+  E 15:32, F 15:26, G 15:20, H 15:29, I 15:01, J 15:32) and swept them
+  for inventoried file helpers (`0x1401f1900`/`0x1401f1320`/
+  `0x140183600`/`0x140183bc0`/`0x1401f0680`/`0x1401f04a0`/
+  `0x140182dd0`/`0x140183350`/`0x1401f1650`/`0x1401f0220`/`0x1401f1fa0`/
+  `0x14021ce40`/`0x14021cf70`/`0x1401f43e0`/`0x140182970`/`fopen`/
+  `fread`/`ReadFile`): **zero hits in any tail** — no upstream session
+  named a new uninventoried synchronous file helper, so the
+  sessions 26–39 re-invocation trigger did **not** fire. Two
+  address mentions were checked and disposed of below (finding 2):
+  E's `23 KB fn 0x1403f1fa0` is the heightfield caller (0x1403f____
+  range, not the `0x1401f1fa0` directory-copy helper — different
+  address, no file-I/O claim); J's `0x1401f7050` is dissected as
+  finding 1. `REJECTED.txt` re-read once more (still the stale
+  4-line report: B:21, B:174, E:383, K:92 — checker not re-run since
+  15:01): K:92 is the only K rejection, disposition in finding 3.
+  pdata audit re-run (`scratch/s28_audit.py`) clean before and after
+  this session's symbol additions (after the finding-3 correction
+  trail below: `last-wins function violations: []`).
+- Instead of re-declaring the lane closed a third time, closed the
+  two remaining loose ends the tails/logs actually carried:
+  (1) `0x1401f7050` — K's session-12 symbol line for `0x140564a10`
+  named it inline (`0x1401f7050(&desc,&out)` at `0x140564af7`) and
+  J's 15:32 tail called the state-5 variant a "name-ctx publish via
+  `0x14021cf70`/`0x1401f7050`", but no K session had dissected it
+  as a function in its own right (read-only? does it touch disk?).
+  (2) REJECTED K:92 (`0x140852a58` filed as `function` inside
+  `0x140851de0`) — sessions 12/16 had already appended `label`
+  corrections (SYMBOLS-K lines 163/221, both last-wins clean), and
+  session 39 predicted zero K rejections on the next checker run;
+  this session verifies the trail and adds the explicit final line
+  the checker needs (finding 3). Methods: full-body objdump
+  (`scratch/s41_1f7050.txt`, `s41_54a300.txt`), python PE/.pdata/E8
+  censuses (21-site census for `0x1401f7050` with owner attribution;
+  raw-qword VA search whole-image = 0 hits), two independent caller
+  constructions read (`0x140564a10` tile loader, `0x14054a120`/
+  `0x14054a300` J's state-5 handlers). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: J owns the
+  `0x14054a120`/`0x14054a300` handler semantics (only the
+  `0x1401f7050` call endpoint + descriptor construction recorded
+  here, finding 1c); vehicle-load thread path (B lane) endpoint
+  only.
+
+### Corrections to earlier sessions
+- **Session-5 `k_mod_file_message_16` / session-12 `0x140564a10`
+  shorthand "`0x1401f7050(&desc,&out)`" was imprecise but not
+  wrong:** the second argument is not an out-buffer; both args are
+  descriptors and the copy direction depends on `[desc+0x20]`
+  (finding 1). Session-12's call-site address (`0x140564af7`) and
+  the "on success …" sequencing stand.
+- **J 15:32 finding 3's "name-ctx publish via `0x14021cf70`/
+  `0x1401f7050`" is half right:** `0x14021cf70` (decompress) is
+  called at `0x14054a382` *before* the descriptor is built, and
+  `0x1401f7050` at `0x14054a416` only publishes the in-memory
+  result (finding 1c). No disk endpoint exists in either call.
+  No session 1–39 load-bearing K claim changes.
+
+### Concrete findings
+1. **`0x1401f7050` (268 B, pdata `0x1401f7050–0x1401f715c`; exactly
+   21 E8 sites binary-wide; 0 qword/VAs hits whole-image — never a
+   vtable slot) — in-memory descriptor publish/copy, zero file
+   I/O.** Signature
+   `(desc rcx→rdi, src rdx→rsi)`; both are `k_string16`-headed
+   descriptors (`buf+0, len+8, cap+0xc`). Caller census with pdata
+   owners: `0x1404be600`@`0x1404bea24` (vehicle load),
+   `0x1404c82a0`@`0x1404c8335`, `0x140547610`@`0x14054771f`,
+   `0x140549e00`@`0x140549fe8` + `0x14054a120`@`0x14054a222` +
+   `0x14054a300`@`0x14054a416` (J's state-4/state-5/state-5b
+   handlers), `0x140564a10`@`0x140564af7` (tile named-resource
+   loader), `0x14059df20`@`0x14059e113`, `0x1405f4c50`×2 (save
+   thread task), `0x14077df60`@`0x14077e051`,
+   `0x140846630`@`0x140846f15` (menu queue drain), `0x14085e920`@
+   `0x14085eac7`, `0x14085f6a0`×6 (scene-event dispatcher),
+   `0x1409168f0`@`0x14091697d`, `0x14092fa80`@`0x14092fc5f`.
+   Dispatch on `[desc+0x20]` (`mov 0x20(%rcx),%eax` @`0x1401f7065`,
+   `test; jne` mode≠0 branch):
+   - **Mode 0 (`[desc+0x20]==0`): copy src bytes into the holder
+     string inside `[[desc+0x18]+0x488]`.** `rbx=[desc+0x18]`;
+     len slot `[rbx+0x490]=[src+8]` (`0x1401f7073`), grow-if-needed
+     `0x14017ca10(lea [rbx+0x488], len+1)` @`0x1401f7082`, NUL at
+     `[buf+len]` @`0x1401f7094`, tail-`jmp memcpy` (`0x1409a1120`
+     @`0x1401f70b9`) with `r8d=[src+8]`, `rdx=[src]`,
+     `rcx=[[desc+0x18]+0x488]`. The desc's own `buf/len` (+0/+8)
+     are **not** written in mode 0.
+   - **Mode 1 (`cmp $1,%eax`): copy src into desc's own buffer,
+     then wrap.** If `[src+8] != [desc+8]` (`0x1401f70ca`): free
+     `[desc]` if non-null (`0x1409b6ac0` @`0x1401f70d7`), zero
+     buf/len, and if src len≠0 aligned-alloc 0x10
+     (`0x1409b6adc` @`0x1401f70f0`, `mov $0x10,%edx`) + store
+     len. Then `memcpy(desc.buf, src.buf, src.len)`
+     (`0x1401f7105`). Then wrap: alloc 0x18 (`0x14095ca68`
+     @`0x1401f710f`), wrapper `{desc ptr+0, buf copy+8, len
+     copy+0x10, flag byte [desc+0x24]→+0x14}` (`0x1401f711c-7131`),
+     sized-free the desc's old holder if `[desc+0x10]!=0`
+     (`0x14095c65c` @`0x1401f7143`), store wrapper at
+     `[desc+0x10]=rbx` @`0x1401f7148`.
+   - **Mode other (`>1`): nop** — epilogue at `0x1401f714c` reached
+     directly (`jne 0x1401f714c` @`0x1401f70c1`); neither copy nor
+     wrap happens, no error returned (the function returns void —
+     no `al` set anywhere).
+   - **No file helpers in the body:** call census is exactly
+     `0x14017ca10` (string grow), `0x1409a1120` (memcpy),
+     `0x1409b6ac0` (free), `0x1409b6adc` (aligned alloc),
+     `0x14095ca68` (operator new), `0x14095c65c` (sized free) —
+     zero `fopen`/`fread`/`0x140183600`/`0x1401f1900`/`0x140182dd0`
+     references. K consequence: every one of the 21 callers that
+     follows a VFS read (tile loader `0x140564a10` after
+     `0x140183600(dl=5)` @`0x140564ae6`; vehicle load after its
+     pre-loaded bytes) pays **no second disk access** here — the
+     publish step is pure memory; the only cost is the known
+     double-copy (src→desc buffer in mode 1, then wrapper copies
+     buf/len pointers — the wrapper shares the buffer, it does not
+     re-copy bytes).
+   - **(c) Caller construction (two independent witnesses).**
+     `0x140564a10` (tile named-resource loader): stack desc at
+     `[rbp-0x30]` zeroed (`0x140564a3a-4a`: buf/len/cap/holder all
+     0), mode-tag `[desc+0x20]=1` imm (`movl $1,-0x10(%rbp)`
+     @`0x140564a4a`), flag `[desc+0x24]=0` (`0x140564a51`), 0x18
+     wrapper pre-built over the desc (`0x140564a59-97`: alloc,
+     `{&desc, buf, len, flag}` fill, stored at `[rbp-0x20]`) —
+     note this pre-build is **dead-ish**: mode 1 inside
+     `0x1401f7050` re-wraps and overwrites `[desc+0x10]`
+     @`0x1401f7148`, leaking-by-overwrite the pre-built wrapper
+     unless the post-call `0x140919a10(&desc,…)` consumes it
+     (consumer not opened). After the VFS read succeeds
+     (`test al; jne` skip @`0x140564aeb-ed`), `0x1401f7050(&desc,
+     &out)` at `0x140564af7` (rcx=`lea [rbp-0x30]`, rdx=`lea
+     [rbp-0x40]`), then `0x140919a10(&desc, 0, cond)` @
+     `0x140564b11`. `0x14054a120` (J state-5 handler): stack desc
+     at `[rbp-0x28]`, mode-tag `[desc+0x20]...` — the desc is
+     built with the same `{+1 dword @−0x8(%rbp) (=desc+0x20), 0
+     byte @−0x4(%rbp) (=desc+0x24)}` shape (`movl $1,-0x8(%rbp)`
+     @`0x14054a1c7`, `movb $0,-0x4(%rbp)` @`0x14054a1ce`), 0x18
+     wrapper pre-built the same way (`0x14054a1d2-216`), then
+     `0x1401f7050(lea [rbp-0x28], lea [rbp-0x50])` @`0x14054a222`
+     where src `[rbp-0x50]` is the decompressed/name buffer filled
+     earlier by `0x14021d260` (@`0x14054a19f`, not `0x14021cf70` —
+     `0x14054a300` uses `0x14021cf70` @`0x14054a382` for its src).
+     In `0x14054a300` the desc is a stack struct at `[rsp+0x38]`
+     with mode-tag `[desc+0x20]=1` (`movl $2,-0x80(%rbp)` is a
+     *different* stack field — the desc's tag is the immediate at
+     `0x58(%rsp)` = desc+0x20, set to 1 @`0x14054a3b0`), flag
+     byte 0 @`0x14054a3b8`, wrapper pre-built (`0x14054a3bd-407`),
+     publish @`0x14054a416`, then `0x1404c7990` consume
+     @`0x14054a437` — same shape as `0x14054a120` @`0x14054a23f`.
+     So all three witnessed callers use **mode 1**; mode 0's
+     holder-string target `[ctx+0x488]` was not witnessed in a
+     caller this session (honest leftover — the ctx object's
+     identity stays open; candidates are the scene/game objects
+     whose +0x488/+0x490 string fields the publish writes).
+2. **Trigger disposition details.** E tail mentions `0x1403f1fa0`
+   three times (heightfield caller, "23 KB fn", E-lane) — a
+   `0x1403f____` address, **not** `0x1401f1fa0` (the 3515 B
+   directory-copy helper of session 8). No file-I/O claim attaches
+   to it in E's tail; K does not claim it. J tail's only file-adjacent
+   addresses are `0x14021cf70` (inventoried decompress,
+   session 4) and `0x1401f7050` (finding 1). H tail's
+   `0x1401b0740` mention is session 39's shader expander (H owns
+   compile semantics; K endpoint already recorded). A/C/F tails
+   carry no inventoried helper address at all. **Conclusion: no
+   new trigger fired; sessions 26–39's "inventory closed" verdict
+   stands, strengthened by finding 1** (the last named-but-unopened
+   K-adjacent address in any tail is now bodied and shown to be
+   memory-only).
+3. **REJECTED K:92 disposition (checker-facing).**
+   `REJECTED.txt` (last run 15:01) lists
+   `SYMBOLS-K.txt:92: queue_entry_type15_send_all_mount_files:
+   0x140852a58 is inside the function at 0x140851de0` — line 92 is
+   the original session-5 `function` line. Sessions 12 (line 163)
+   and 16 (line 221) already appended `label` corrections for the
+   same address; under the stated last-wins rule those supersede
+   line 92, and the audit script confirms
+   `last-wins function violations: []` (line 92 is not the last
+   line for `0x140852a58` even before this session). This session
+   appends one explicit final `label` line (plus, for transparency,
+   a `function`-kind line immediately before it recording the
+   filing mistake — see Symbols below) so the next checker run has
+   an unambiguous same-session trail. **Honest accounting:** the
+   first of those two appended lines was, on audit, itself a
+   function-kind violation (`last-wins function violations:
+   [(327, '0x140852a58', …)]` between the two appends); the second
+   `label` line immediately after it restored last-wins cleanliness
+   (audit re-run: `[]`). Both lines are left in the file as the
+   correction record; the checker outcome on the next run is
+   predicted clean for K (0 rejections) but **not yet observed** —
+   REJECTED.txt has not been regenerated since 15:01.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. No new fix from finding 1 (memory-only publish; the mode-1
+   double-wrap pre-build in `0x140564a10`/`0x14054a120`/
+   `0x14054a300` wastes one 0x18 alloc + sized-free per call if
+   the pre-built wrapper is truly overwritten — worth a one-line
+   removal **only after** confirming `0x140919a10`/`0x1404c7990`
+   do not read the pre-built wrapper at `[desc+0x10]`; not opened
+   here, so recorded as a question, not a fix).
+2. Sessions 2–39 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–40) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Session 40
+   closed the last named-but-unopened K-adjacent address in any
+   tail (`0x1401f7050`) and verified the REJECTED trail. If neither
+   trigger fires, K needs no further sessions: the inventory is
+   closed at IAT, wrapper, helper, format, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K
+   lines (predicted; finding 3). If it still lists K:92 or the
+   session-40 lines, append corrected lines rather than
+   re-dissecting. The mode-0 ctx object (`[desc+0x18]+0x488`
+   string) identity is the only open K-adjacent question left;
+   pursue only if a mode-0 caller is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entry for `0x1401f7050`
+  (`publish_named_resource_descriptor`); two `0x140852a58` lines
+  (function-kind mistake + final label correction, finding 3 —
+  audit-verified last-wins clean after the pair).
+- `types/TYPES-K.h`: session-40 block — `k_named_resource_desc`
+  (buf/len/cap/holder/ctx/mode_tag/flag24) and
+  `k_resource_wrapper18` layouts.
+- Scratch: `scratch/s41_1f7050.txt`, `scratch/s41_54a300.txt`.
+
+## 2026-12-09 15:33 UTC — session 41 (publish mode census: mode 0 is live at 2 sites, mode>1 nop at 1; both session-40 consumers proven; A note-writers + B micro-loggers closed negative)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–40. Executed the
+  session-40 standing triggers: pdata audit re-run (`scratch/s28_audit.py`
+  — `last-wins function violations: []`, 0, re-run after this session's
+  symbol additions, still clean), REJECTED.txt re-read (still the stale
+  4-line report: B:21, B:174, E:383, K:92 — checker not re-run; K's
+  session-27/35/37–40 label conversions predict zero K rejections on the
+  next run), and all ten other workers' latest PROGRESS tails re-read
+  (A 15:28–15:30 crash/JSON + VTOL residual, B 15:31 checkpoint-B 16
+  renames incl. microprocessor registers, C 15:31 quad draws, D 15:31
+  audio broadcast, E 15:30 gy-drop, F 15:24 ticket/peer, G 15:31
+  workshop lane, H 15:29 pack/slot, I 15:30 threading, J 15:28
+  state-handler dispatch — **no new uninventoried synchronous file
+  helper named upstream**, the session-26 trigger did not fire).
+  Two residuals the tails actually carried were taken instead:
+  (1) session-40's open question — do consumers `0x140919a10`/
+  `0x1404c7990` read the pre-built wrapper at `[desc+0x10]` (gate for
+  its proposed-fix 1), plus the mode-tag census session 40 left at
+  "all three witnessed callers use mode 1; mode 0 not witnessed";
+  (2) A's 15:30 next-step (a) — the five note-writer callers'
+  bodies (`0x140836410`/`0x1408367b0`/`0x140836ed0`/`0x140837540` +
+  `0x14027a3d0` opengl path) and B's 15:31 microprocessor
+  register/scan functions (`0x140393b10`/`0x140393c80`/`0x140392f80`/
+  `0x1403934e0`/`0x140394140`) — checked for any file endpoint the
+  K inventory does not already cover.
+- Methods: python PE/.pdata/E8 censuses (`scratch/s42_scan.py`: every
+  target's pdata extent + call census vs all 30 inventoried K
+  helpers; two provisional section-mapping attempts failed and were
+  discarded — recorded method bug, no finding rests on them) and
+  objdump windows at all 21 publish sites + both consumer bodies
+  (`scratch/s42_919a10_full.txt`, `s42_4c7990_full.txt`,
+  `s42_1f7050.txt`, `s42_85f6a0.txt`). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: A owns the five
+  note-writer bodies (K records only the file-I/O negative); B/J
+  own the microprocessor/state-handler semantics (census endpoints
+  only); H owns texture/geometry resource consumers.
+
+### Corrections to earlier sessions
+- **Session-40 finding 1(c)'s "all three witnessed callers use
+  mode 1; mode 0's holder-string target was not witnessed in a
+  caller" is superseded by the full census (finding 1):** mode 0
+  is live at 2 of the 21 sites, mode >1 (nop) at 1 site, and 3
+  sites' tag stores were not re-pinnable this session. The
+  session-40 TYPES-K mode note is corrected by the session-41
+  block. Session-40 proposed-fix 1 (double-wrap removal "only
+  after confirming consumers") is now **unblocked** — both
+  consumers proven not to read the pre-built wrapper (finding 2).
+- **Session-36 finding 2's caveat ("four un-dissected
+  SetCurrentDirectoryA sites could be other save/restore pairs")
+  stays closed** (session 37: all five outside sites are
+  GetOpenFileNameA dialogs) — no change; recorded so the
+  re-check this session is on the record.
+
+### Concrete findings
+1. **Publish mode census completed for all 21 sites of
+   `0x1401f7050`** (desc construction read at every site; tag =
+   dword at `[desc+0x20]`, read at `0x1401f7065`):
+   - **Mode 1 — 15 sites.** Immediate stores: `movl $1` at
+     `0x14054a3b0` (site `0x14054a416`), `0x140846ead`
+     (`0x140846f15`), `0x1405f4cd8` (`0x1405f4d37`), `0x14092fc06`
+     (`0x14092fc5f`), `0x140564a4a` (`0x140564af7`), `0x1404c815d`
+     (`0x1404c8335`), `0x1405476c9` (`0x14054771f`), `0x140549f8d`
+     (`0x140549fe8`), `0x14054a1c7` (`0x14054a222`), `0x14077dff6`
+     (`0x14077e051`), `0x140916925` (`0x14091697d`). The six
+     dispatcher sites in `0x14085f6a0` (`0x140862bfb`/`c5a`/`cb9`/
+     `d18`/`d77`/`ddd`) build descs via init helper `0x1401f6b90`
+     with `edx=esi=1` (`mov $1,%esi` at `0x140862bdb`; `mov
+     %esi,%edx` at `0x140862be0`/`c3f`/`c9e`/`cfd`/`d5c`/`dc2`;
+     helper stores `edx→[desc+0x20]` at `0x1401f6bb7`, `r8b→+0x24`
+     at `0x1401f6bba`, mode 1 prepares the `0xf00000` serializer
+     buffer at `0x1401f6bfd`).
+   - **Mode 0 — 2 sites (live, previously unwitnessed).**
+     Vehicle load `0x1404bea24`: desc at `rsp+0x40` zeroed from
+     `r13d` with `xor %r13d,%r13d` at `0x1404be818` (stores at
+     `0x1404be861/866/86b/870/875`); the tag store is
+     `mov %r13d,0x60(%rsp)` at `0x1404be875` — mode 0. Save/scene
+     `0x14059e113`: desc at `rbp-0x19`, tag `0x7(%rbp)` stored from
+     `ebx` with `xor %ebx,%ebx` at `0x14059df64` (stores at
+     `0x14059df6e`/`0x14059e0be`) — mode 0. Both copy src bytes
+     into the `[[desc+0x18]+0x488]` holder string and never touch
+     `[desc+0x10]`.
+   - **Mode >1 (nop) — 1 site.** `0x14085eac7` (`0x14085e920`):
+     desc at `rsp+0x48`, tag `0x68(%rsp)` stored from `r11d` at
+     `0x14085ea65`, where `r11d = lea 1(%r14)` (count+1) at
+     `0x14085e990`. When count ≥ 1 the tag is ≥ 2 and the publish
+     copies nothing (epilogue at `0x1401f714c`); only count == 0
+     (tag == 1) publishes. Recorded as observed behaviour, not
+     claimed as intended.
+   - **Not re-pinned — 3 sites (honest leftover).** `0x1405f5343`
+     shares desc slot `rbp-0x78` with its mode-1 sibling
+     `0x1405f4d37` but the tag slot (`-0x58(%rbp)`) is re-stored
+     at `0x1405f52cf` between the two calls, so per-site family
+     consistency is not proof; the two sites in `0x1405f4c50` were
+     not separated this session.
+2. **Session-40 gate closed: neither consumer reads the
+   pre-built wrapper at `[desc+0x10]`.**
+   - `0x140919a10` (98 B pdata head; body continues past):
+     reads `[rcx+0x20]` mode (`0x140919a1a`, `test; jne 0x140919b73`)
+     and `[rcx+0x24]` flag (`cmp %al,0x24(%rcx)` at `0x140919a2b`)
+     only. Mode 0 + flag==0 walks the caller ring at `[r8+0x30]`
+     (`0x140919a30–5c`, no desc deref past +0x20/+0x24); mode 0 +
+     flag!=0 uses `[desc+0x18]+0x60` via `0x1408ed140`
+     (`0x140919a69–85`); mode 1 tail-jmps the action
+     `0x140564ba0` with `(rcx=[rsp+0x50] saved out, rdx=desc rsi,
+     r8=ring rdi, r9=ring)` at `0x140919b78–8d` — desc buffer/len
+     read by the action, `[desc+0x10]` never read. Zero file
+     helpers in the body (calls: `0x1408ed140` ×2, `0x140564ba0`).
+   - `0x1404c7990` (1934 B; 47 calls, zero file helpers): reads
+     `[rbx+0x10]` **as a ring count** (`cmpl $0,0x10(%rbx)` at
+     `0x1404c7f9f`, `divl 0x8(%rbx)` at `0x1404c7fb8`, tail compare
+     at `0x1404c80f4`) and gates its `0x1404b9c90` calls on
+     `[r13+0x20]==0` (`0x1404c7fc7`). Its vehicle-load desc is
+     mode 0 (finding 1), so `[desc+0x10]` is a zeroed count slot
+     there — the function's ring walk is over a *different* ring
+     (`[rbx]` items), and a mode-1 desc fed here would be misread
+     as a huge count. K consequence: the pre-built wrapper is
+     dead at both consumers; the session-40 double-wrap waste
+     (one 0x18 alloc + sized-free per mode-1 publish) can be
+     removed at all 15 mode-1 sites, and the orphaned pre-build
+     at the 2 mode-0 sites left it allocated-but-uninstalled
+     (leaked-by-overwrite unless the desc destructor frees
+     `[desc+0x10]` — destructor not opened; finding 1's mode-0
+     sites pre-build the same shape).
+3. **A's five note-writers contain no file I/O (residual (a)
+   closed negatively).** Call census vs all 30 inventoried K
+   helpers: `0x140836410` (919 B, 40 calls/17 distinct),
+   `0x1408367b0` (1042 B, 40/14), `0x140836ed0` (1648 B, 65/31),
+   `0x140837540` (2133 B, 84/6), `0x14027a3d0` (195 B, 6/5) —
+   **zero hits in all five bodies**. Whatever the boot notes
+   record, it does not reach disk through any inventoried
+   helper; if the opengl path writes, it is via a callee outside
+   K's helper set (A-lane body semantics, not claimed here).
+4. **B's microprocessor register/scan functions: listing-only
+   (bounded negative).** `0x140393b10` (363 B, 11 calls) and
+   `0x140393c80` (533 B, 12 calls) contain **zero** inventoried
+   helpers — the "file"/"csv" registers are in-memory
+   registrations (B's checkpoint names stand; K adds only the
+   no-disk endpoint). The three scan/refresh functions hit
+   exactly one inventoried helper each, the directory listing
+   `0x1401f0680`: `0x140392f80` at `0x1403930c1`, `0x1403934e0`
+   at `0x140393655`, `0x140394140` at `0x14039434b` — all
+   already inventoried (sessions 1/28). Note for the human
+   reviewer: these three scans therefore inherit the 257-char
+   listing guard (session-28 fix 1) — a microprocessor logic
+   folder path longer than 257 wide chars scans empty.
+5. **Audit/watcher negative.** `s28_audit.py` re-run clean after
+   this session's additions (`last-wins function violations: []`).
+   REJECTED.txt unchanged (stale 4-line report). Peer tails since
+   session 40 name no uninventoried synchronous file helper: A
+   (15:28–15:30 crash-JSON/VTOL — crash cluster inventoried
+   session 1; its residual (a) is finding 3), B (15:31 checkpoint
+   renames — finding 4), C/G/H/I/J/D/E/F tails name only their own
+   lanes' UI/audio/spatial/network/threading functions. The
+   session-26 trigger has not fired since session 40.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Remove the pre-built wrapper before mode-1 publishes**
+   (session-40 proposed-fix 1, now unblocked): at all 15 mode-1
+   sites the caller builds a 0x18 wrapper, stores it at
+   `[desc+0x10]`, and `0x1401f7050` sized-frees and replaces it
+   (`0x1401f7135–148`) before any consumer runs; neither consumer
+   reads `[desc+0x10]` (finding 2). Deleting the pre-build saves
+   one alloc + sized-free per publish. At the 2 mode-0 sites the
+   pre-build is simply orphaned (never installed, never freed by
+   the publish) — same removal applies, plus closes a
+   leaked-by-overwrite alloc if the desc destructor does not
+   free `[desc+0x10]` (not opened — verify before applying).
+   Risk: none for the consumers proven here; the mode>1 site
+   (`0x14085eac7`) must keep its tag semantics (removing its
+   pre-build is also safe: mode>1 never touches `[desc+0x10]`).
+2. **Do not feed mode-1 descs to `0x1404c7990`** (design note,
+   finding 2): that consumer reads `[desc+0x10]` as a ring count.
+   If a future caller publishes a mode-1 desc into the vehicle
+   load path, it must use the `0x140919a10`-shaped consumer
+   instead. No shipped site does this (its only publish site is
+   mode 0) — recorded so the double-wrap removal above is not
+   misapplied across the two consumers.
+3. Sessions 2–40 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–41) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Session 41
+   closes session-40's gate, A's note-writer residual, and B's
+   microprocessor register endpoints. If neither trigger fires,
+   K needs no further sessions: the inventory is closed at IAT,
+   wrapper, helper, format, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K
+   lines (predicted since session 27). If it still lists K:92 or
+   the session-40/41 lines, append corrected lines rather than
+   re-dissecting. The 3 not-re-pinned publish sites (finding 1)
+   and the mode-0 ctx object (`[desc+0x18]+0x488` string) identity
+   remain the only open K-adjacent questions; pursue only if a
+   mode-0/mode->1 caller is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: addendum for `0x1401f7050` (mode census
+  + consumer contracts); new entries for `0x140919a10`,
+  `0x1404c7990`, `0x1401f6b90`, the five A note-writers
+  (`0x140836410`/`0x1408367b0`/`0x140836ed0`/`0x140837540`/
+  `0x14027a3d0`, all `*_no_file_io`), and B's five microprocessor
+  functions (listing-only endpoints). Audit re-run clean.
+- `types/TYPES-K.h`: session-41 block — publish mode census
+  (15 mode-1 / 2 mode-0 / 1 mode>1 / 3 unpinned), pre-built
+  wrapper lifecycle, consumer mode contracts, init-helper
+  `0x1401f6b90` signature.
+- Scratch: `scratch/s42_scan.py`, `s42_919a10_full.txt`,
+  `s42_4c7990_full.txt`, `s42_1f7050.txt`, `s42_85f6a0.txt`.
+
+## 2026-12-09 15:40 UTC — session 42 (C 15:39 per-step trigger closed K-side: virtual_312 listings proven synchronous per-step, third sibling negative, publish tags completed, E/B water slot negative)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 34–41. Executed the
+  session-41 standing triggers: pdata audit re-run (`scratch/s28_audit.py`
+  — `last-wins function violations: []`, 0, re-run after this session's
+  symbol additions, still clean), REJECTED.txt re-read (still the stale
+  15:01 4-line report: B:21, B:174, E:383, K:92 — checker not re-run;
+  K session-27/35/37/40/41 label lines predict zero K rejections on the
+  next run), and all ten other workers' latest tails (A 15:32 crash-note
+  recorders — already closed negatively for K in session 41 finding 3,
+  B 15:20 micro-tree, C 15:39 virtual_312/virtual_8 census — **the
+  trigger this session**, D 15:33 audio, E 15:33 heightfield slot107,
+  F 15:33 desync/ticket, G 15:30 workshop lane, H 15:32 UI-proxy/
+  descriptor builders, I 15:30 threading `[mgr+0x10]` negative,
+  J 15:32 load-manager vtable negative). A python census over all ten
+  tails found exactly one new concrete K lead (C's virtual_312
+  per-step directory enumeration) plus its three unsymbolised siblings,
+  and the session-41 leftover (3 unpinned publish tags). Methods:
+  objdump slices (`scratch/s43_621580.txt`, `s43_6325f0.txt`,
+  dispatcher `0x1406fbc60`, caller windows at `0x14083ec80`/
+  `0x14084d400`, publish windows at `0x1405f5200`/`0x14059df40`),
+  python PE/.pdata/E8 censuses against all 30 inventoried K helpers,
+  literal/qword reads. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: C owns the virtual_312
+  bodies/pulse semantics (K records only the file-I/O endpoint);
+  J/H own the load-task/dispatcher semantics (finding 1 is the
+  listing-helper endpoint); E/B own the water slot body (finding 3
+  negative only).
+
+### Corrections to earlier sessions
+- **Session-28 finding 2's pulse framing superseded in one respect:**
+  the two load-view workers are not pulse-only enumerations — they are
+  `virtual_312` (slot+0x138) bodies re-run on *every* dispatched step
+  while settings are visible (finding 1). The session-28 endpoint
+  (synchronous `<user>/data/vehicles/tmp` listing on the caller's
+  thread, no helper cache) stands and is now stronger: 4 listings
+  (vehicle view) / 3 listings (microprocessor view) per step, not one.
+  Session-1/28 fix 3 (cache/offload the load-view listings) is
+  restated below with the dispatcher evidence.
+- **Session-41 finding 1's "3 sites' tag stores were not re-pinned"
+  is closed** (finding 2): all 21 publish tags are now pinned
+  (16 mode-1 / 2 mode-0 / 1 mode>1 / 0 unpinned). The session-41
+  TYPES-K "not re-pinned" note is corrected by the session-42 block.
+
+### Concrete findings
+1. **C's virtual_312 per-step refresh verified K-side: 7 synchronous
+   listings per dispatched step (4 vehicle + 3 microprocessor).**
+   Dispatcher `0x1406fbc60` (155 B; exactly 2 E8 sites by census):
+   walks the settings-children ring at `[[rcx+0xd0]+0xa0]+0x60`
+   ({items+0x78, cap+0x80, head+0x84, count+0x88}), `divl` index at
+   `0x1406fbcae`, `call *0x138(%rax)` at `0x1406fbcc3` per child,
+   count re-read every iteration (`cmp` at `0x1406fbcdd`); the
+   slot+0x138 result is discarded. Callers: menu virtual_40
+   `0x14083e420` at `0x14083ecb3`, gated by
+   `cmpb $0,0x1c([state+0xbdbb8])` at `0x14083eca3` (settings root
+   must be visible, `je` skip at `0x14083eca7`); game virtual_48
+   `0x14084d380` at `0x14084d43a`, gated `cmp`/`je 0x14084d43f` at
+   `0x14084d426/42a`. Both gated callers verified by fresh objdump
+   this session (C's visibility framing corroborated from the K side).
+   - Vehicle view `0x140621580` (15,203 B, pdata
+     `0x140621580–0x1406250e3`; 0 E8 callers — virtual dispatch only):
+     exactly **4** `0x1401f0680` sites (`0x140621813`, `0x140622321`,
+     `0x1406224ff`, `0x1406226b9`) + 1 UGC query `0x1401f7560` at
+     `0x14062226a` (census over the pdata range: 514 calls / 94
+     distinct, only those 5 inventoried helpers hit). First site
+     verified in full: dir = user base `0x1401f43e0` at `0x1406217db`
+     + join `0x1408f6d50` at `0x1406217f2` with wide literal
+     `0x140ba7398` = L"data/vehicles/tmp" (python-read), flags
+     `[rsp+0x20]=[rsp+0x28]=0` at `0x1406217f8/fd` (no helper sort;
+     the worker sorts after via `0x1408b3ed0` at `0x14062189f`,
+     session 28), call at `0x140621813`. Remaining literal LEAs
+     (python-read): backups `L"data/backups/vehicles"`,
+     `L"rom/data/preset_vehicles_advanced/"`,
+     `L"data/preset_vehicles_advanced/"`,
+     `L"data/preset_subassemblies/"` (narrow forms at
+     `0x140ba7748`/`0x140ba7540`/`0x140ba7690`/`0x140ba7658` for the
+     narrow-copy arms), plus `.xml` (`0x140b0f11c`) / `.png`
+     (`0x140b0f468`) suffix filters. So the vehicle load view
+     enumerates 4 directories synchronously per dispatched step.
+   - Microprocessor view `0x1406325f0` (9,281 B; 0 E8 callers —
+     virtual only): exactly **3** listings (`0x140632786`,
+     `0x1406331cc`, `0x140633d2e`) + 1 UGC query (`0x1406349b8`);
+     wide literals `0x140ba7c48` = L"data/microprocessors/tmp",
+     `0x140b72f18` = L"data/microprocessors",
+     `0x140ba7cc0` = L"data/backups/microprocessors" (python-read).
+   - **Third sibling closed negative:** `0x1406260e0` (C's third
+     unsymbolised virtual_312) has no .pdata entry; its sole qword
+     hit is at `0x140afbce0` (slot+0x138 region, neighbours
+     `0x140625f30`/`0x140251420`, python-read). Body
+     (`0x1406260e0–0x1406261a7`, fresh objdump): float-layout stores
+     only (`movss` constants `0x140bb4fc4`/`0x140bb4f00` etc.,
+     `subss`/`addss`/`andps` to child+0xc/+0x14) — zero file
+     helpers. The other two microprocessor-view siblings C lists
+     share the `0x1406fbc60` ring dispatch already proven; K's
+     inventory needs no further entry for them (same helper).
+   K consequence: while settings are visible in menu (virtual_40,
+   per fixed step) or game (virtual_48), both views re-enumerate
+   3–4 directories via `0x1401f0680` on the dispatcher's thread
+   every step, with per-entry path string builds/frees and no
+   mtime cache inside the helper (session 28). This is the
+   strongest synchronous-I/O-on-hot-path evidence in K's inventory
+   to date.
+2. **Publish mode census completed: 0x1405f5343 is mode 1.**
+   Fresh window (`scratch/s43_5f5343_win.txt`): desc at
+   `rbp-0x78`, tag store `movl $1,-0x58(%rbp)` at `0x1405f52cf`
+   (= desc+0x20), flag byte `movb $0,-0x54(%rbp)` at `0x1405f52d6`
+   (= desc+0x24), wrapper pre-build (alloc 0x18 at `0x1405f52da`,
+   fill at `0x1405f52f3-0x1405f5304`, store at desc+0x10
+   `-0x68(%rbp)` at `0x1405f531e`), publish `0x1401f7050` at
+   `0x1405f5343`. The post-publish `cmp`/`cmove` at
+   `0x1405f534b/4f` reads the same `-0x58(%rbp)` tag slot — the
+   consumer-side read shape of sessions 40–41. The sibling site
+   `0x1405f4d37` in the same save task is mode 1 independently
+   (`movl $1,-0x58(%rbp)` at `0x1405f4cd8`, fresh grep this session),
+   so the session-41 "shares slot but may be re-stored" caveat is
+   resolved for both: mode 1. Census now: **16 mode-1 / 2 mode-0 /
+   1 mode>1 / 0 unpinned** (mode-0 pair corroborated this session:
+   `xor %ebx,%ebx` at `0x14059df64`/`0x14059e0b4` feeding the
+   `0x14059e113` publish). Session-41 fix 1 (remove the pre-built
+   wrapper at mode-1 sites) now covers all 16 mode-1 sites.
+3. **E/B water slot + H descriptor builders: no file I/O (negatives).**
+   - `0x1403f1fa0` (23,044 B pdata `0x1403f1fa0–0x1403f79a4` —
+     E's refutation of B's 305 B fragment corroborated by pdata
+     read this session): 847 calls / 165 distinct callees, **zero**
+     inventoried helpers. The heightfield sample/add sites
+     (`0x1403f25ec` etc., E s34/s35) reach no disk endpoint.
+   - H's descriptor cluster (`0x1401bb650` 460 B / `0x1401bb820`
+     140 B / `0x1401bb8b0` 417 B / `0x1401bba60` 405 B): call
+     censuses show only GL/lookup callees, zero file helpers.
+     The `0x1401b2db0` program lookup inside `0x1401bb650` is the
+     already-inventoried resource-manager get-or-create (session
+     7), not a file read.
+4. **Audit/watcher.** `s28_audit.py` re-run clean after additions.
+   REJECTED.txt still the stale 15:01 report (K:92 superseded by
+   label lines 163/221/328; B:21 superseded by B line 190
+   `field_60_address_get`; E:383 superseded by E line 393
+   correction — all verified by grep this session; checker not
+   re-run, so the report remains predicted-stale, zero K rejections
+   on the next run). Peer tails since session 41 name no other
+   uninventoried synchronous file helper: A (15:32 note recorders,
+   session-41 finding 3 negative stands), B (15:21 micro-tree),
+   D (15:33 audio broadcast), F (15:33 ticket), G (15:30 workshop),
+   I (15:30 threading), J (15:32 load-manager negative, finding 1's
+   dispatcher chain corroborates J's ring fields).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Gate the virtual_312 listings on change, not per step**
+   (collects sessions 1/28 fix 3 with C's dispatcher evidence):
+   in `0x140621580`/`0x1406325f0`, skip the `0x1401f0680` blocks
+   when nothing changed — guard on the view's async-pending state
+   (`[view+0x138]!=-1` vehicle / `[view+0x110]!=-1` microprocessor,
+   the handles the UGC registration already tracks per C) or on a
+   dirty byte set by the view's pulse/change signals, mirroring the
+   pulses' consume-and-clear ring pattern (C sessions 14:49/14:51).
+   Why: today every dispatched step while settings are visible pays
+   4+3 synchronous `FindFirst/Next` enumerations plus per-entry
+   string builds on the menu/game thread (finding 1). Risk:
+   invalidation on workshop downloads / file drops in
+   `data/vehicles/tmp` — the dirty byte must be set by the same
+   signals that already invalidate the rows, and the UGC completion
+   must still refresh once (C's prerequisite: runtime-confirm the
+   re-enumeration with a file-access trace before patching).
+2. **Remove the pre-built wrapper at all 16 mode-1 publish sites**
+   (session-41 fix 1, scope completed by finding 2): sites
+   `0x14054a416`/`0x140846f15`/`0x1405f4d37`/`0x1405f5343`/
+   `0x14092fc5f`/`0x140564af7`/`0x1404c8335`/`0x14054771f`/
+   `0x140549fe8`/`0x14054a222`/`0x14077e051`/`0x14091697d` + the 6
+   dispatcher sites via `0x1401f6b90`. Saves one 0x18 alloc +
+   sized-free per publish. At the 2 mode-0 sites the pre-build is
+   orphaned (never installed, never freed by the publish) — same
+   removal applies. Risk: none for the consumers proven in
+   session 41 (neither reads `[desc+0x10]` as a pointer;
+   `0x1404c7990` reads it as a count and must stay mode-0-only,
+   session-41 fix 2 stands).
+3. Sessions 2–41 fixes stand unchanged (session-1/28 listing guard
+   fix 1 (`0x1401f081f` 257-char bail) now also covers the
+   microprocessor scans of session-41 finding 4 — long
+   `data/microprocessors/...` paths scan empty the same way).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–42) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Session 42
+   closes C's virtual_312 trigger, the publish-tag leftover, and
+   the E/B/H negatives. If neither trigger fires, K needs no
+   further sessions: the inventory is closed at IAT, wrapper,
+   helper, format, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K
+   lines (predicted since session 27). If it still lists K:92,
+   append corrected lines rather than re-dissecting. The mode-0
+   ctx object (`[desc+0x18]+0x488` string) identity remains the
+   only open K-adjacent question; pursue only if a mode-0 caller
+   is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x140621580`,
+  `0x1406325f0`, `0x1406fbc60`, `0x1406260e0` (label kind),
+  `0x1403f1fa0` (no-file-I/O endpoint); addendum for `0x1401f7050`
+  (census complete). Audit re-run clean.
+- `types/TYPES-K.h`: session-42 block — virtual_312 dispatcher
+  ring + visibility gates, per-view listing sets, publish census
+  completion.
+- Scratch: `scratch/s43_621580.txt`, `s43_6325f0.txt`,
+  `s43_5f5343_win.txt`, `s43_59e113_win.txt`.
+
+## 2026-12-09 15:45 UTC — session 43 (worker-A trigger: sim diagnostics + editor .ply writers use direct wide fopen — _wfopen/_wfopen_s split proven; "text-mode" fopen family corrected to wide L"wb"/L"rb"; A [ctx+0x233] gate candidate closed, both writers lack null-check)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 34-42. Executed the
+  session-42 standing triggers: pdata audit re-run (`scratch/s28_audit.py`
+  — `last-wins function violations: []`, 0, re-run after this session's
+  symbol additions, still clean), REJECTED.txt re-read (still the stale
+  15:01 4-line report: B:21, B:174, E:383, K:92 — checker not re-run;
+  K session-27/35/37/40-42 label lines predict zero K rejections on the
+  next run), and all ten other workers' latest PROGRESS tails re-read
+  (A 15:34 sim-enter diagnostics file writer, B 15:20 load-manager/ring
+  work, C 15:39 virtual_312, D 15:36 factory/attach, E 15:36 cell dedup,
+  F 15:35 session74, G 15:40 allocator/hooks, H 15:33 GL trampolines,
+  I 15:31 threading, J 15:33 state-machine). A regex sweep of the tails
+  for inventoried file helpers found only already-inventoried endpoints
+  (C's 0x1401f0680 listing, session 42) — **no new uninventoried helper
+  named upstream except A's candidate** (A 15:34 next-step (a): "the
+  [ctx+0x233] diagnostics gate writer (who sets it?)"). Methods:
+  full-body objdump of both writers (`scratch/s44_7acc30_full.txt`
+  0x1407acc30-0x1407ae8b8, `s44_7fc5c0_frag.txt` 0x1407fc5c0-0x1407fdf68),
+  CRT wrapper bodies (`s44_9afc40.txt`, `s44_afab8_afb74.txt`,
+  `s44_99260.txt`), python PE/.pdata/E8 censuses, literal reads.
+  Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: A/G own the
+  sim_enter_render_diagnostics body (0x1407acc30) and G owns the
+  vehicle-editor slot (findings here are only the file-I/O endpoints);
+  H owns the 0x1407fc5c0 GL-loader context (endpoint only).
+
+### Corrections to earlier sessions
+- **CRITICAL: the CRT fopen split is inverted between the two wrappers,
+  and the "text-mode" family was misidentified for 42 sessions.**
+  `0x1409afcac` (13 sites, sessions 12/26/36) is the NARROW `fopen`
+  (mode 0x40 stub -> `0x1409afab8`, byte compares `cmpb $0,(%rdx)` /
+  `cmpb $0,(%rcx)` at `0x1409afb01`/`0x1409afbfc`-class, calls narrow
+  open-core `0x1409c3a78` at `0x1409afb43`). `0x1409afc4c` (8 sites) is
+  the WIDE `fopen_s` (`_wfopen_s`: rcx=&FILE**, rdx=wide path, r8=wide
+  mode; body stores `(%rdi)` errno-style, calls wide core wrapper
+  `0x1409afb74` at `0x1409afc83`, which word-compares
+  `cmp %r14w,(%rdx)`/`(%rcx)` at `0x1409afbc7`/`0x1409afbcd` and calls
+  wide open-core `0x1409c3b14` at `0x1409afc0f`). Session-2's ruling
+  ("genuinely-binary literal `72 62 00` at 0x140ae21a8" vs narrow
+  `77 00`/`72 00` at 0x140b85100/0x140b8511c, hence text mode) was
+  exactly backwards for the _s sites: at `0x140b85100` bytes
+  `77 00 62 00` are the WIDE literal `L"wb"`, not narrow `"w"`, and at
+  `0x140b8511c` bytes `72 00 62 00` are `L"rb"`, not narrow `"r"`.
+  All eight `_wfopen_s` sites pass WIDE paths (the `-0x49`/`-0x39`
+  buffers filled by `0x1401f43e0` base + concat, copied via
+  `0x1408dcc90` wide-copy, compared with `cmpw $0x2f` loops) and wide
+  modes: L"rb" for reads (`0x1401f0220` at `0x1401f038b`,
+  `0x1401f1900` at `0x1401f1afe`, `0x1401f1fa0` at `0x1401f2aa2`),
+  L"wb" for writes (`0x1401f1320` at `0x1401f155c`, `0x1401f1ce0`,
+  `0x1401f1fa0` dst, `0x1401f3300`, `0x1401f3570`). **Every "text-mode
+  CRLF/0x1A" bug claim since session 2 is therefore withdrawn** (see
+  Proposed fixes): the user-folder family was already binary. The
+  VFS family via `0x1409afcac` stays narrow binary (`"rb"`/`"wb"`
+  literals), as recorded.
+- **Session-12 finding 3's census is corrected in scope:** the wrapper
+  `0x1409afc4c` census (8 sites) missed the sibling entry
+  `0x1409afc40` (5-byte stub `mov $0x40,%r8d; jmp 0x1409afb74`, the
+  `_wfopen` twin of `0x1409afcac`'s `0x40` stub to the narrow core) —
+  exactly **2 sites** binary-wide (census), both game writers
+  (finding 1). The session-12 "every game synchronous file I/O goes
+  through the inventoried helpers" closure had a two-site hole.
+- **Session-42 next-step "K needs no further sessions" did not hold:**
+  A's 15:34 diagnostics writer (15:34 next-step (a)) uses the missed
+  wrapper, discovered by following A's [ctx+0x233] gate candidate.
+
+### Concrete findings
+1. **Two direct wide-fopen (`_wfopen`) writers outside the inventoried
+   clusters — the ONLY game-code file writes not via K helpers.**
+   Both open with mode `L"w"` (literal `0x140b0f07c`, bytes
+   `77 00 00 00`, python-verified) via `0x1409afc40` (wide core
+   `0x1409afb74`), preserving the returned FILE* in a caller-owned
+   field and printing via fprintf-shape `0x140099260` (73 E8 sites;
+   head rcx=FILE*, rdx=fmt, r8/r9=args, forwards to `0x1409ad5bc`):
+   - `0x1407acc30` `sim_enter_render_diagnostics` (4823 B pdata
+     `0x1407acc30-0x1407ae8f7`; sole E8 site `0x1407aca48` in
+     `0x1407ac920`, census; adopted A/G name stands). Head (fresh
+     objdump): sets subobject bytes (`[sim+0x3bd8/3be0/3be8]+0x1c=1`,
+     `[sim+0x29f0/29f8/2a00]+0x1c=0`), closes-and-nulls `[ctx+0x238]`
+     (`0x1409b0454` fclose at `0x1407accbf`, null store), builds ~20
+     localized label strings (ids `0x1ee..0x1f3`, `0x1e9..0x1ec`,
+     `0x485`, `0x72e`, `0x732`, `0x737`, `0x73c`, `0x73f` via
+     `0x14020e550`), formats the timestamped name
+     `"%s_%02d-%02d-%04d_%02d-%02d-%02d.txt"` (literal `0x140b0f088`,
+     call `0x1400923b0` at `0x1407acf48` with `r8=[ctx+0x218]`),
+     joins user base `0x1401f43e0` at `0x1407acf61` + narrow-converted
+     base (`0x14017b6b0` at `0x1407acf6d`) + filename, re-widens
+     (`0x14017b5c0` at `0x1407acfb8`), SSO-selects, opens at
+     `0x1407acfd2` (`call 0x1409afc40`, mode `L"w"` lea `0x140b0f07c`
+     at `0x1407acfc8`), **stores FILE* to `[ctx+0x238]` with NO null
+     test**, then prints ~43 fprintf rows through `0x140099260`
+     (formats `0x140b0f0e0` `"==========%s==========\n"`,
+     `0x140b0f0c8` `"%*s: %s\n"`, field rows via `0x14027a3d0`
+     RAM formatter at `0x1407ad189`, etc.). The `[ctx+0x238]` field
+     is the retained handle (matches session-37's `[ctx+0x238]`
+     handle note for the crash path — same schedule/diagnostics
+     object family; identity reconciled here as ctx+0x238).
+   - `0x1407fc5c0` fragment (pdata `0x1407fc5c0-0x1407fdf68`, 6572 B;
+     2 E8 sites `0x1407fe061`/`0x1407fe270`, both inside
+     `0x1407fdf70` `virtual_160`, census): builds a `.ply` path
+     (literal `.ply` at `0x140b10594` appended at `0x1407fc7c7`,
+     `export/` prefix nearby, byte `4` tag at `-0x48(%rbp)`),
+     converts narrow (`0x14017b5c0` at `0x1407fc82a`), ensure-parent
+     `0x1401f3f50` at `0x1407fc833`, re-widens (`0x14017b5c0` at
+     `0x1407fc846`), opens at `0x1407fc860` (mode `L"w"`), stores to
+     stack `-0x68(%rbp)` + r15, **tests `test %r15; je 0x1407fde8c`**
+     (null -> skip whole export). Followed by per-vertex/face
+     fprintf rows (same `0x140099260` shape; call census of the
+     fragment: 70 calls / 22 distinct, helpers = fopen-ret + ensure-
+     parent only). This is the vehicle-editor PLY export path; the
+     pre-open path build is via `0x14017b9a0` appends, no K helper.
+   - Gating: diagnostics writer runs only when `[ctx+0x233]!=0`
+     (caller `0x1407ac920` at `0x1407aca48`, G/A record) — A's
+     15:34 next-step (a) gate candidate is the opt-in byte; the
+     writer closes any previous handle first, so re-entry is safe
+     except for the missing null test below.
+2. **CRT wrapper split pinned (the correction's evidence).**
+   - Narrow `_fopen` returning FILE*: stub `0x1409afcac`
+     (`mov $0x40,%r8d; jmp 0x1409afab8`); core `0x1409afab8` does
+     byte-wise null/empty checks (`cmpb $0,(%rdx)` at `0x1409afafc`,
+     `cmpb $0,(%rcx)` at `0x1409afb01`), then `0x1409c3bb0` +
+     `0x1409c3a78` open, returns FILE* in rax. Its 13 sites all pass
+     narrow paths + narrow modes (`"rb"` `0x140ae21a8`,
+     `"wb"` `0x140ae7948`, `"r"` `0x140ae2194`, `"w"` `0x140ae2cc4` —
+     all narrow literals verified; the two CRT-region sites at
+     `0x1400a67ed`/`0x1400a6939` pass register-held modes, not
+     literals — session-38 record stands with this refinement).
+   - Wide `_wfopen` returning FILE*: stub `0x1409afc40`
+     (`mov $0x40,%r8d; jmp 0x1409afb74`); core `0x1409afb74` does
+     word-wise checks (`cmp %r14w,(%rdx)` at `0x1409afbc7`,
+     `cmp %r14w,(%rcx)` at `0x1409afbcd`), then `0x1409c3bb0` +
+     wide open `0x1409c3b14` at `0x1409afc0f`. Exactly 2 sites
+     (finding 1).
+   - Wide `_wfopen_s`: `0x1409afc4c` (8 sites): same wide core via
+     its own wrapper (errno-ptr store `(%rdi)`, call `0x1409afb74`
+     at `0x1409afc83`). All 8 pass wide paths + wide modes
+     `L"rb"`/`L"wb"` as above. The twin narrow `_fopen_s` entry
+     (`0x1409afca4` jmp to narrow core, census 2 sites at
+     `0x14095e257`/`0x14095e294` — CRT-region, session-12 precedent:
+     not a game reader, address-region identification only).
+   Consequence: MSVC `_wfopen`/`_wfopen_s` with `L"rb"`/`L"wb"` is
+   binary; the CRLF-translation, 0x1A-truncation and fread_s-size-
+   mismatch mechanisms cited since session 2 require TEXT mode and
+   therefore **do not occur** on either family as shipped. The
+   remaining binary-safety issues are the unchecked-read/write and
+   size-handling ones already recorded (sessions 2/7/8/12).
+3. **Audit/watcher.** `s28_audit.py` re-run clean after additions.
+   REJECTED.txt unchanged (stale 15:01 report). Peer tails since
+   session 42 name no other uninventoried helper: B (load-manager
+   vtable/ring work — vehicle lane, endpoints are the publish helpers
+   session 41), D (factory/attach — analysis lane), E/F/G/H/I/J tails
+   name only their own lanes' functions. The session-26 trigger fired
+   this session via A's diagnostics writer and is closed by
+   findings 1-2.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Withdraw the text-mode fix family.** Sessions 2-4 fix 3,
+   session 3 fix 3, session 4 fix 1, session 8 fixes 2-3, session 12
+   fix 1's mode framing, session 17-18 sidecar notes, session 24 fix 2,
+   session 30 fix 1 all presuppose text-mode `"r"`/`"w"` on the
+   user-folder/VFS-_s family. Per finding 2 those opens are wide
+   `L"rb"`/`L"wb"` (binary) and the narrow family is binary too, so
+   no mode change is needed or safe to propose there. What survives:
+   the unchecked `fwrite`/`fread` returns, 32-bit size handling, and
+   empty-file drops (sessions 2/7/8/12 fixes, mode-independent).
+   Human reviewer: strike the mode-change clauses; keep the
+   result-check clauses.
+2. **Null-test the diagnostics FILE* before printing**
+   (`0x1407acfd2` -> `[ctx+0x238]` store, then ~43 fprintf rows
+   through that handle with no test): if the timestamped diagnostics
+   path cannot open (disk full, AV lock, read-only user folder), the
+   writer passes NULL to `0x140099260` repeatedly. Proposed: test
+   rax after `0x1409afc40` (as the editor export at `0x1407fc878`
+   already does) and skip/abort the dump on null. Risk: none
+   (successful opens byte-identical).
+3. Sessions 2-42 fixes stand unchanged except as withdrawn in fix 1.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26-43) is a new
+   PROGRESS entry from another worker naming an uninventoried helper,
+   or a check-in that names new K addresses. Session 43 closes A's
+   diagnostics-writer trigger and corrects the fopen census. If
+   neither trigger fires, K needs no further sessions: the inventory
+   is now closed at IAT, wrapper (both narrow and wide stubs),
+   helper, format, and call-site level.
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   session-27/35/37/40-43 label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any, append
+   corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1409afc40` (`_wfopen`
+  wide returning FILE*, label kind — no pdata entry, stub);
+  deliberately no line for `0x1407acc30` (A/G primary names stand;
+  K endpoint recorded in PROGRESS only), `0x1407fc5c0`
+  (editor .ply export fragment, fopen endpoint), correction lines
+  for `0x1401f1320`/`0x1401f1900`/`0x1401f0220` (wide L"wb"/L"rb",
+  not text), `0x1409afcac` (narrow fopen), `0x1409afc4c` (wide
+  fopen_s). Audit re-run clean.
+- `types/TYPES-K.h`: session-43 block — CRT fopen family split
+  (narrow `_fopen`/`fopen_s` vs wide `_wfopen`/`_wfopen_s`, stubs,
+  cores, mode literals), diagnostics handle `[ctx+0x238]` note.
+- Scratch: `scratch/s44_7acc30_full.txt`, `s44_7fc5c0_frag.txt`,
+  `s44_9afc40.txt`, `s44_99260.txt`, `s44_afab8_afb74.txt`,
+  `s44_block.md`.
+
+## 2026-12-09 15:44 UTC — session 44 (watcher sweep: all 177 helper callers reach disk only via inventoried helpers; vehicle-view dir count corrected 4→5; A 15:45 benchmark-gate readers closed K-side)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 34–43. Executed the
+  session-43 standing triggers: pdata audit re-run (`scratch/s28_audit.py`
+  — `last-wins function violations: []`, 0, re-run after this session's
+  symbol additions, still clean), REJECTED.txt re-read (still the stale
+  15:01 4-line report: B:21, B:174, E:383, K:92 — checker not re-run;
+  K session-27/35/37/40–44 label lines predict zero K rejections on the
+  next run), and all ten other workers' latest PROGRESS tails re-read
+  (A 15:45 `[ctx+0x233]` benchmark writer/reader census — **the trigger
+  this session**, B 15:20 microprocessor slot120, C 15:39 virtual_312
+  five-dir count, D 15:38 audio mono-fill/`0x1401ab2b5` endpoint,
+  E 15:42 cell-registry install, F 15:39 outer-collection/wire14,
+  G 15:40 Lua allocator/GC/sandbox, H 15:38 rotate/mode-word,
+  I 15:31 type-5 producers/FPS feedback, J 15:40 validation/conflicts).
+  A python sweep of the tails for the 30 inventoried helpers found only
+  already-inventoried endpoints (C `0x1401f0680`; D `0x140183600` via
+  `0x1401a9644`/`0x1401a97b2`, session 38) — no new uninventoried helper
+  named upstream.
+- Methods: python PE/.pdata/E8-E9 censuses in one `.text` pass
+  (`scratch/s45_census.py`: every E8/E9 target in the 11 MB `.text`
+  attributed via the 26,482-entry `.pdata` map; per-function helper
+  usage for all caller functions), objdump windows at the vehicle-view
+  preset/backup sites (`0x1406221f0–0x140622330`) and micro-view listing
+  sites, wide/narrow literal reads. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: A owns the `+0x233`
+  flag semantics and the `0x1407acc30` diagnostics body (K records only
+  the helper endpoints + the mode-word consumer note); C owns the
+  virtual_312 bodies (dir-count endpoint only); D owns the audio
+  `0x1401ab2b5` param (already inventoried, corroborated below).
+
+### Corrections to earlier sessions
+- **Session-42 finding 1's "4 directories" for the vehicle load view is
+  corrected to 5** (finding 2): the 4 `0x1401f0680` sites enumerate 5
+  distinct directories because site `0x1406224ff` covers two (user
+  `data/vehicles` + `data/preset_vehicles_advanced/`) and site
+  `0x140622321` lists the `rom/` preset tree verbatim. C 15:39's
+  five-dir count (tmp/backups/rom-preset/user-preset/subassemblies)
+  is exact; session-42's site count (4) and C's dir count (5) are both
+  right once the dual-enumeration site is recognised. No
+  load-bearing session-42 claim changes (per-step synchronous
+  enumeration, no cache).
+- **Session-42 TYPES-K "4x listdir" vehicle-view note** likewise
+  corrected by finding 2; microprocessor view (3 sites/3 dirs) stands.
+
+### Concrete findings
+1. **Census sweep closed: all 177 caller functions of the 30
+   inventoried helpers reach disk only through those helpers.**
+   One-pass `.text` E8/E9 census (26,482-entry pdata attribution):
+   177 distinct owner functions call any inventoried helper; 108 have
+   no SYMBOLS-K line (other lanes' functions — expected). Per-function
+   helper usage for every one of the 108 was tabulated (`s45_census.py`
+   output in scratch); **every caller touches only inventoried
+   helpers, no IAT-file FF15 sites, no new fopen wrapper**. Spot
+   corroborations of peer-tail claims within the sweep:
+   - D 15:38's stream-tile flag-5 path: `0x1401a9550` (821 B) calls
+     `0x140183600` ×1 — the inventoried VFS reader (`.ogg` branch
+     `0x1401a9644` tested, WAV branch `0x140193960` ignored,
+     sessions 38/7). No second reader.
+   - Busy unknown callers all inventoried-only, e.g. `0x140840b50`
+     (22,440 B: `0x1401f1900`/`0x1401f1320`/`0x140182dd0`×2/
+     `0x1401f0220`/`0x140212050`/`0x1401f2e60`/`0x1401f04a0`/
+     `0x1401f43e0`/`0x1401f3910`×4), `0x140846630` (6,516 B:
+     `0x1401f1320`/`0x140212050`/`0x140182970`/`0x14021cf70`/
+     `0x1401f43e0`/`0x1401f3910`), `0x140855e20` (35,580 B:
+     `0x140554680`/`0x14021ce40`), `0x1405d8960`-family builders
+     (session 20). Control: known loader `0x1401f2d60` shows exactly
+     its inventoried callees, validating the method (session-36
+     control, re-confirmed).
+   This closes the session-36 caveat ("unknown callers callee-censused
+   on a sample") at full caller-set scope for the 30 helpers.
+2. **Vehicle-view dir count reconciled (5 dirs / 4 sites).**
+   Fresh objdump + literal reads (`s45` windows):
+   - Site `0x140622321` (preset): UGC query built first
+     (`0x1401f7160` at `0x140622244`, `0x1401f7560` at `0x14062226a`,
+     callback `0x140625360`), then wide literal
+     `0x140ba7540` = L"rom/data/preset_vehicles_advanced/" (python-
+     verified wide) converted via `0x1408edbb0` at `0x1406222f7`,
+     listed with `rcx=[r14+0xc0]` (mgr from view+0xc0, **no**
+     `0x1401f43e0` user-base join — the rom tree is listed verbatim),
+     call at `0x140622321`. Narrow siblings at `0x140ba7690`/
+     `0x140ba7658` (`data/preset_vehicles_advanced/`,
+     `data/preset_subassemblies/`) are the narrow forms of the
+     following blocks.
+   - Site `0x1406224ff`: user base `0x1401f43e0` at `0x1406224c6` +
+     wide `0x140ba76f0` = L"data/vehicles" (then preset joins at
+     `0x14062236b`/`0x1406223aa` narrow literals) — enumerates the
+     user `data/vehicles` tree **and** `data/preset_vehicles_advanced/`
+     under one site (the two preset narrow literals converge here).
+   - Site `0x1406226b9`: wide `0x140ba76b8` = L"data/backups/vehicles"
+     (+ `0x1401f43e0` at `0x140622680`); narrow twin `0x140ba7748` =
+     `data/backups/vehicles/` at `0x140622716`.
+   - Site `0x140621813`: L"data/vehicles/tmp" (`0x140ba7398`, session 28).
+   Microprocessor view re-verified this session: exactly 3 sites
+   (`0x140632786`/`0x1406331cc`/`0x140633d2e`) + UGC `0x1401f7560` at
+   `0x1406349b8` (334 calls / 69 distinct; helpers = `0x1401f43e0`×3 +
+   `0x1401f0680`×3 only). Total per dispatched step while settings
+   visible: **5 + 3 = 8 synchronous directory enumerations**.
+3. **A 15:45 `[ctx+0x233]` benchmark census: K endpoints verified,
+   diagnostics writer scope narrowed.** A's sole-writer claim
+   (objdump disp32 census: `game_session_host_start` `0x140846300`
+   stores param_4; menu case `0x37` the only 1-writer) is A-lane;
+   K-side corroboration: the diagnostics writer `0x1407acc30`
+   (4823 B) is called from sim-enter `0x1407ac920` gated on
+   `[ctx+0x233]!=0` (`cmpb $0,0x233(%rbp)` at `0x1407aca36`, call at
+   `0x1407aca48` — A re-verified asm this session), so the
+   session-43 missing-null-test defect fires **only in benchmark
+   mode** (explicit menu case 0x37), never in normal play — narrowing
+   session-43 fix 2's exposure. The two other `+0x233` readers with
+   file endpoints, censused here:
+   - `factory_prepare_working_scene` `0x1405eac20` (1827 B):
+     helpers `0x1401f3910`×1 (`0x1405eac99`), `0x1401f1fa0`×2,
+     `0x1401f1900`×1 — the benchmark working-copy path is the
+     inventoried copy-tree + delete-tree pair (sessions 8/37),
+     including the reparse-follow behaviour (session-37 fix 1/2).
+   - `scene_load_thread_task` `0x140741cf0` (2209 B): sole helper
+     `0x1401f0220`×1 (existence probe); the `+0x233` read writes
+     derived byte `+0xbce=1` on the load object (A finding 2) — no
+     other file I/O.
+   Remaining `+0x233` readers (`0x1407aca70`/`0x1407aec00`/`0x1407b2110`/
+   `0x1407b2470`/`0x14084e6f0`/`0x140851860`) are dispatch/teardown
+   gates with no inventoried helper in the census sweep (A-lane
+   bodies; not re-opened).
+4. **Audit/watcher (sessions 27–43 steps executed).** `s28_audit.py`
+   re-run clean after additions (`last-wins function violations: []`).
+   REJECTED.txt unchanged (stale 15:01 report). Peer tails since
+   session 43 name no other uninventoried synchronous file helper:
+   B (slot120 rebuild — creation/load only, no loader), D (audio
+   flag-5 endpoint, finding 1), E (cell-registry install — deferred
+   events, no disk), F (outer-collection/wire14 lifecycle — network
+   lane; `0x140784e30` endpoint already inventoried), G (Lua core —
+   no file helper), H (rotate/mode word — transition-rate, no
+   loader), I (type-5/FPS feedback — threading lane), J (validation —
+   no loader). The session-26 trigger fired this session via A's
+   `+0x233` census (closed K-side by finding 3) and C's dir count
+   (closed by finding 2); no new helper resulted.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Session-43 fix 2 stands, exposure narrowed:** null-test the
+   diagnostics `FILE*` (`0x1407acfd2` → `[ctx+0x238]`, ~43 fprintf
+   rows unguarded). Finding 3 shows the writer runs only when
+   `[ctx+0x233]!=0` (benchmark mode, menu case 0x37 sole 1-writer),
+   so the NULL-pass defect is benchmark-only, not normal-play.
+   Proposed test/skip unchanged. Risk: none.
+2. **Session-42 fix 1 scope restated:** the per-step gating fix must
+   cover all **8** enumerations (5 vehicle-view dirs incl. the
+   verbatim `rom/` listing at `0x140622321`, 3 microprocessor-view
+   dirs), not 7. The rom listing needs the same dirty/pending guard
+   despite having no user-base join. Risk unchanged (display rows
+   already current; UGC completion must still refresh once).
+3. Sessions 2–43 fixes stand unchanged (session-43 fix 1's text-mode
+   withdrawal stands; findings here add no mode claim).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–44) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Session 44
+   closes the last structural census gap (full 177-caller sweep),
+   A's `+0x233` trigger, and C's dir-count discrepancy. If neither
+   trigger fires, K needs no further sessions: the inventory is
+   closed at IAT, wrapper (narrow + wide stubs), helper, format,
+   caller-set, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K
+   lines (predicted since session 27). If it still lists K:92,
+   append corrected lines rather than re-dissecting. The mode-0
+   ctx object (`[desc+0x18]+0x488` string) identity remains the
+   only open K-adjacent question; pursue only if a mode-0 caller
+   is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: addendum lines for `0x140621580` (5-dir
+  correction, verbatim rom arm), `0x1406325f0` (3-dir re-confirmation),
+  `0x1405eac20`, `0x140741cf0` (benchmark-gate endpoints). Audit
+  re-run clean.
+- `types/TYPES-K.h`: session-44 block — 177-caller sweep summary,
+  vehicle-view 5-dir map, `[ctx+0x233]` benchmark-gate note.
+- Scratch: `scratch/s45_census.py` (one-pass `.text` E8/E9 + pdata
+  census; output inline above — the earlier per-target loop was
+  killed at the 120 s timeout and replaced by the single-pass form,
+  recorded so the next session does not re-use the slow form).
+
+## 2026-12-09 15:54 UTC — session 45 (J notify dual-path read closed, publish consumer census corrected: mode-1 live into vehicle consumer, mode-0 publish qualified)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 34–44, and the
+  newest peer tails (A 15:42/15:51 `?save` server64 half, B ~15:50
+  load-manager-state4/5, C 15:39 virtual_312, D 15:51 bb9f8 installers,
+  E 15:52 tile-hash clear, F 15:52 s2c lookup, G 15:53 onTick entry,
+  H 15:51 pause slot30, J 15:52/15:54 microprocessor notify names).
+  Sweep of all ten tails for the 30 inventoried helpers found only
+  already-inventoried endpoints (C `0x1401f0680` listings; J `0x1401f1900`/
+  `0x140183bc0` in the notify below; A/G sizecap chain) — the only
+  concrete new K lead was J's notify characterization at 15:52
+  finding 2(f) ("kind==4 name-load via `0x1401f1900`, `0x140183bc0`
+  @`0x140393fac`"), which session 41 had recorded only as a census
+  negative for its two *register* siblings.
+- Methods: fresh full-body objdump of the notify
+  (`scratch/s46_393ea0.txt`), scan head (`s46_392f80_head.txt`), and
+  the two mode-0 publish windows (`s46_4be800.txt`, `s46_59df40.txt`);
+  python PE/.pdata/E8 censuses (correct `.text` mapping; two
+  provisional literal-decode attempts failed on a wide-string
+  surrogate print and were discarded — recorded method bug, no
+  finding rests on them); literal reads. pdata audit re-run
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0,
+  re-run after this session's additions, still clean). REJECTED.txt
+  re-read (still the stale 15:01 4-line report: B:21, B:174, E:383,
+  K:92 — K's session-27/35/37/40–45 label lines predict zero K
+  rejections on the next checker run). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: J owns the notify/
+  register semantics (K records only the file endpoints); B owns the
+  state4/5 handler bodies (consumer census corroborates, endpoints
+  only); A owns the `?save`/server64 half (different binary, no K
+  endpoint).
+
+### Corrections to earlier sessions
+- **Session-41 finding 2 / SYMBOLS-K `0x1404c7990` line ("reads
+  `[rbx+0x10]` as a ring COUNT — mode-1 desc would be misread as
+  count=wrapper-ptr; do NOT feed mode-1 descs here") is wrong as
+  stated and is withdrawn** (finding 2): the consumer's rcx (ring)
+  and r8 (desc) are different objects; the count reads are over rcx,
+  the mode gate over r8. Two live mode-1 publishes feed it directly
+  today, so there is no latent crash of that shape. The rest of
+  session 41's consumer record (never reads `[desc+0x10]` as a
+  pointer; zero file helpers) stands.
+- **Session-41 finding 1's "vehicle-load `0x1404bea24` = MODE 0 (sole
+  live mode-0 caller)" is qualified** (finding 3): the zeroed desc
+  exists on the tag==0 branch without a publish; the publish sits on
+  the tag==1 branch. The census count (16/2/1) stands as counts;
+  "live mode-0 publish" is now unproven at both named sites.
+- **Session-41 microprocessor register negatives refined:** the two
+  register functions (`0x140393b10`/`0x140393c80`) indeed contain zero
+  inventoried helpers, but their shared notify callee
+  (`0x140393ea0`, 3 call sites) *does* read files on both branches —
+  session 41's "in-memory registrations" framing holds for the
+  registers themselves; the file read is one hop downstream
+  (finding 1).
+
+### Concrete findings
+1. **Notify dual-path read closed (`0x140393ea0`, 669 B pdata
+   `0x140393ea0–0x14039413d`; exactly 3 E8 sites: `0x140393901` in
+   scan `0x1403934e0`, `0x140393c5c` in register `0x140393b10`,
+   `0x140393e4b` in register `0x140393c80` — census this session).**
+   Head: root-reinit `0x14038ffb0` at `0x140393ed3`, kind dword
+   `[rbp+0x58]` → edi (`cmp $4` at `0x140393ef4`).
+   - kind==4 branch (`jne 0x140393f68` skip): user-folder read
+     `0x1401f1900(rcx=rsi mgr, rdx=[rbp+0x50] path, r8=&-0x40 out,
+     r9d=0 flag)` at `0x140393f0b`, result kept in sil
+     (`movzbl %al,%esi` at `0x140393f10`), buffer copied out, on
+     len==0/ptr==0 sil forced 0 (`xor %r14d` at `0x140393f56/f63`).
+   - else branch: temp-copy the `[rbp+0x50]` path string, then
+     `0x140183bc0(rcx=rsi, edx=(uint8)kind via movzbl %dil at
+     `0x140393fa5`, r8=&-0x40, r9=&-0x50 out)` at `0x140393fac`,
+     `test %al; sete %sil` at `0x140393fb1/b3` (0 = success → sil=1).
+   - Common tail: `test %sil; je 0x140394103` at `0x140393fbf/c2`
+     — either read failing exits **silently** (no log, no register).
+     On success: rapidxml doc `0x4a0` + `0x140190570` at
+     `0x140394004`, parse `0x140190790` at `0x140394026`, tag
+     `"microprocessor"` (literal `0x140b1bc10`, python-verified)
+     via `0x14090cee0` at `0x1403940a3`, finalize `0x1403911a0` at
+     `0x1403940ae`, store kind byte `[rbp+0x60]` → `[r15+0x10]` and
+     byte 1 at `[r15+0x14]`. Return is sil (movzbl at `0x140394118`).
+   Both reads are inventoried helpers; no new loader. Scan head
+   corroborated: `0x140392f80` lists wide L"data/microprocessors"
+   (literal `0x140b72f18`, wide-units verified) via `0x1401f43e0` +
+   `0x1408f6d50` join, flags 0/0 (`movb $0,0x28(%rsp)`/`0x20(%rsp)`
+   at `0x1403930a8/ad`), call at `0x1403930c1` (session-41 endpoint
+   stands). The scan then substring-filters entries with the narrow
+   `"xml"` literal (`0x140b72edc` at `0x140393007`).
+2. **Consumer `0x1404c7990` census corrected: 9 E8 sites, mode-1 live
+   (withdraws session-41 fix 2).** Exact E8 census this session:
+   `0x1404c3b83` (in `0x1404c3b00`), `0x14054a005` (`0x140549e00`),
+   `0x14054a23f` (`0x14054a120`), `0x14054a437` (`0x14054a300`),
+   `0x1405de596` (`0x1405ddc50`), `0x1405e3015` (`0x1405e2910`),
+   `0x140787cd7` (`0x140787540`), `0x140857eff`/`0x140858039`
+   (`0x140855e20`). Signature at the two witnessed call sites:
+   `(rcx=[holder+8] ring, rdx=stack ctx, r8=&desc, r9=…)`
+   (`0x14054a411-437`, `0x14054a233-23f`). Inside, `rbx=rcx` (ring:
+   count `[rbx+0x10]` at `0x1404c7f9f`, cap `[rbx+8]`, head
+   `[rbx+0xc]`, div-index `divl` at `0x1404c7fb8`) and `r13=r8`
+   (desc: mode gate `cmpl $0,0x20(%r13)` at `0x1404c7fc7`, ctx
+   `[r13+0x18]` at `0x1404c7a1b`) are distinct objects — the
+   session-41 warning conflated them. Two publish-feeding sites are
+   provably mode 1 end-to-end: `0x14054a300` desc at `rsp+0x38`,
+   tag imm 1 (`movl $1,0x58(%rsp)` at `0x14054a3b0`), wrapper
+   pre-build (`0x14054a3bd–407`), publish `0x1401f7050` at
+   `0x14054a416`, consume `0x1404c7990` at `0x14054a437` with
+   `rcx=[r15+8]`; and `0x14054a120` desc at `-0x28(%rbp)`
+   (tag imm 1 at `0x14054a1c7`), publish at `0x14054a222`, consume
+   at `0x14054a23f` with `rcx=[rdi+8]`. So mode-1 descs into this
+   consumer are shipped-live and safe by construction. The other
+   five sites (incl. the standalone doc builder `0x1404c3b00`, whose
+   desc frame at `-0x28(%rbp)` never passes through a publish) are
+   census-only; their desc modes were not re-pinned. Zero file
+   helpers in the consumer body stands (session-41 census; re-verified
+   head `0x1404c7990` + count walk `0x1404c7f80–8020` this session).
+3. **Mode-0 publish qualification (bounded).** Vehicle-load site
+   `0x1404bea24`: the zeroed desc (buf/len/cap/holder zeros, tag 0
+   at `0x1404be875` via `xor %r13d` at `0x1404be818`) is built on the
+   `[rbp+0x9f]`-derived eax==0 branch, parsed in place
+   (`0x140911b90` at `0x1404be93e`), and freed — **no publish on that
+   branch**. The publish is on the eax==1 branch (`mov %eax,
+   0x60(%rsp)` at `0x1404be9c6` with eax==1 from `mov 0x9f(%rbp),
+   %eax` at `0x1404be812` + `jne` at `0x1404be81d`/`jae`… verified
+   window `s46_4be800.txt`), tag==1, wrapper pre-built
+   (`0x1404be9cf–0x1404bea17`). So the "sole live mode-0 publish" is
+   not proven at this site; mode 0 exists as a *desc state* without a
+   mode-0 *publish* there. Save/scene site `0x14059e113`: publish
+   takes `rcx=rsi` (`mov %rsi,%rcx` at `0x14059e110`,
+   `lea -0x19(%rbp),%rdx` src) — the tag is `[rsi+0x20]`, not the
+   ebx-stored stack slots at `0x14059df6e`/`0x14059e0be` (those feed
+   a different stack struct at `-0x9(%rbp)` consumed by
+   `0x14059ecb0`/`0x14059e760`). Its mode is therefore unresolved;
+   the session-41 census count (16/2/1) stands as a count, with
+   "live mode-0 publish" now unproven at both named sites. This
+   does not change the session-41 double-wrap removal (mode-1 sites
+   proven; mode-0 sites' pre-builds remain orphaned either way).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Withdraw session-41 fix 2** ("do not feed mode-1 descs to
+   `0x1404c7990`"): finding 2 proves the ring/desc objects are
+   distinct and mode-1 feeding is live at `0x14054a437`/`0x14054a23f`.
+   No change needed; recorded so the warning is not propagated.
+   Session-41 fix 1 (remove pre-built wrappers at mode-1 sites) stands
+   — the two live sites above are in its scope.
+2. **Log notify read failures** (`test %sil; je 0x140394103` at
+   `0x140393fbf`): a missing/corrupt microprocessor XML (kind==4 via
+   `0x1401f1900`, other kinds via `0x140183bc0`) silently skips
+   registration with no diagnostic — pairs with session-26/24
+   log-failure proposals for the mod.xml side. Proposed: log the
+   path string at `[rbp+0x50]` on the je branch. Risk: none
+   (log-only).
+3. Sessions 2–44 fixes stand unchanged (session-41 fix 2 withdrawn
+   per fix 1 above).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–44) is a new
+   PROGRESS entry from another worker naming an uninventoried helper,
+   or a check-in that names new K addresses. Session 45 closes J's
+   notify endpoint, corrects the publish-consumer census, and
+   qualifies the mode-0 publish claim. If neither trigger fires, K
+   needs no further sessions: the inventory is closed at IAT,
+   wrapper, helper, format, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append
+   corrected lines rather than re-dissecting. The mode-0 ctx object
+   (`[desc+0x18]+0x488` string) identity and the save/scene publish
+   desc (`rcx=rsi` at `0x14059e113`) mode remain open; pursue only
+   if a mode-0 caller is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x140393ea0`
+  (notify dual-path endpoint), `0x1404c7990` correction line
+  (9-site census, session-41 warning withdrawn), and a mode-note
+  addendum for `0x1401f7050` (vehicle-load branch qualification,
+  save publish rcx=rsi). Audit re-run clean after additions.
+- `types/TYPES-K.h`: session-45 block — notify signature/dispatch,
+  consumer ring-vs-desc objects, publish branch qualification.
+- Scratch: `scratch/s46_393ea0.txt`, `s46_392f80_head.txt`,
+  `s46_4be800.txt`, `s46_59df40.txt`.
+
+## 2026-12-09 15:59 UTC — session 46 (session-45 publish leftover closed: save/scene site is the one proven live mode-0 publish; watcher negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 34–45. Executed the
+  session-45 standing triggers: pdata audit re-run (`scratch/s28_audit.py`
+  — `last-wins function violations: []`, 0, re-run after this session's
+  additions, still clean), REJECTED.txt re-read (still the stale 15:01
+  4-line report: B:21, B:174, E:383, K:92 — checker not re-run), and all
+  ten other workers' latest PROGRESS tails re-read since session 45
+  (A 15:51/15:53 crash-note recorders, B 15:56–16:35 rings/load-task,
+  C 15:39 virtual_312, D 15:51–15:55 audio, E 15:52 tile-grid, F 15:55–15:56
+  session86 insert-side, G 15:53–15:55 onTick/patch verification, H 15:56,
+  I 15:55 threading flush, J 15:54–15:55 name reconciliation). A sweep of
+  the ten tails for the 30 inventoried helpers found only
+  already-inventoried endpoints (J 15:54 finding 2(f) notify —
+  session 45; C's `0x1401f0680` listings — session 42; G's sizecap chain)
+  — **no new uninventoried synchronous file helper named upstream**; the
+  session-26 trigger did not fire.
+- Took the session-45 leftover instead: the save/scene publish desc at
+  `0x14059e113` (`rcx=rsi` at `0x14059e110`, mode unresolved) and the
+  session-44 "mode-0 ctx object (`[desc+0x18]+0x488` string) identity".
+  Methods: full-body objdump of the publish site's containing function
+  (`scratch/s47_59df20.txt`, `s47_59e113_win.txt`, `s47_59e600.txt`),
+  the reader caller `0x14059e180` and its sibling `0x14059e600`,
+  publish body `s47_1f7050.txt`, ctx helper `s47_8d4cd0.txt`; E8 census
+  for `0x14059df20` (exactly 2 sites), qword/pdata checks. Binary sha256
+  unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: G owns
+  `0x14059e600`/`0x14059e180` save-scene semantics (SYMBOLS-G:30/127/145 —
+  K records only the file-I/O endpoint + publish mode); F owns
+  `0x1408d4cd0` naming (`destroy_4a0_ctx_object`, SYMBOLS-F:162 —
+  corroborated, no K claim on the class name).
+
+### Corrections to earlier sessions
+- **Session-45 finding 3's "save/scene publish mode unresolved" is now
+  resolved as mode 0, live** (finding 1): the publish at `0x14059e113`
+  executes on the flag!=0 branch with tag 0. The session-41/42 census
+  wording "16 mode-1 / 2 mode-0" therefore counts one proven live
+  mode-0 publish (this site); the other named mode-0 site (vehicle-load
+  `0x1404bea24`) remains a mode-0 desc *without* a mode-0 publish
+  (session 45, unchanged). Restated census: 17 mode-1 publish sites
+  (including the vehicle-load tag==1 publish) / 1 proven mode-0 publish
+  / 1 mode>1 nop / vehicle-load zeroed desc is a non-publish state.
+  Session-41 fix 1 (remove pre-built wrappers) is unaffected: at this
+  mode-0 site the pre-build (`0x14059e0db`) is likewise never read by
+  the publish (mode 0 never touches `[desc+0x10]`).
+
+### Concrete findings
+1. **Save/scene publish at `0x14059e113` is live mode 0.** Containing
+   function `0x14059df20` (pdata `0x14059df20–0x14059e172`, 594 B;
+   exactly 2 E8 callers: `0x14059e559` in reader `0x14059e180`,
+   `0x14059e684` in path resolver `0x14059e600`, census this session).
+   Entry: `rsi=r8` (desc arg), flag byte `[r8+0x24]` tested at
+   `0x14059df59` (`cmpb $0,0x24(%r8); jne 0x14059e048`):
+   - flag==0 branch (`0x14059df64`): desc struct zeroed + tag dword 2
+     at `[rbp+0x27]`, calls doc path `0x14059ecb0` at `0x14059dfb7` and
+     consumer `0x140924660` at `0x14059dfa7`, returns via `0x14059e14c` —
+     **no publish**.
+   - flag!=0 branch (`0x14059e048`): ring/type walk, then desc init at
+     `0x14059e0b4` (`xor %ebx,%ebx`; stores -0x9/-0x1/+0x7/+0xf/+0x17/
+     +0x1f(%rbp) = 0, dword $2 at `[rbp+0x27]` at `0x14059e0cc` — a stack
+     type field, not the tag; `0x14017b550` init at `0x14059e0df`),
+     call `0x14059e760` at `0x14059e0f7`, tag store
+     `mov %ebx,-0x11(%rbp)` at `0x14059e109` (ebx=0 → `[desc+0x20]=0`),
+     src at `-0x19(%rbp)` (`lea -0x19(%rbp),%rdx` at `0x14059e10c`),
+     `mov %rsi,%rcx` at `0x14059e110`, publish `0x1401f7050` at
+     `0x14059e113`, then `0x140924660` at `0x14059e12a`.
+   - Mode-0 body (`s47_1f7050.txt`): `[desc+0x20]==0` at `0x1401f7065`
+     → `rbx=[desc+0x18]`, len `[src+8]` stored to `[rbx+0x490]` at
+     `0x1401f7073`, grow `0x14017ca10` at `0x1401f7082`, NUL at
+     `[buf+len]`, tail-`jmp memcpy` at `0x1401f70b9`. So the published
+     bytes land in the string at `[[desc+0x18]+0x488]`.
+   - Ctx identity (session-44 open item, K half closed): `[desc+0x18]`
+     is the 0x4a0 doc object installed by `0x1408d4cd0` (`s47_8d4cd0.txt`:
+     if `[holder]!=0` frees `[obj]+0x488` buf and zeroes `[obj]+0x490`
+     at `0x1408d4cf2–0x1408d4d05`, calls `0x1408ed1f0` on `obj+0x60`,
+     sized-deletes the 0x4a0 object, stores rdx to holder). F's
+     `destroy_4a0_ctx_object` name (SYMBOLS-F:162) describes exactly
+     this body; K asserts only the field offsets (+0x488 string buf,
+     +0x490 len), no class name.
+2. **Reader caller `0x14059e180` (1137 B) is a tested user-folder read.**
+   Builds `.xml` path via literals (`0x140b0f11c`=".xml" at
+   `0x14059e360`), reads via `0x1401f1900` flag=0 at `0x14059e42d`
+   (rcx=`[rbp+0x6f]`, rdx=`lea 0xf(%rbp)` = resolved path string);
+   result **tested** (`movzbl %al,%r15d` at `0x14059e432`,
+   `test %r15b; je 0x14059e5a6` at `0x14059e485` — read failure exits
+   with bl=0, no parse). On success: rapidxml doc `0x4a0` +
+   `0x140190570` at `0x14059e4bb`, parse `0x140190790` at `0x14059e4e4`,
+   then `0x14059df20` at `0x14059e559` with desc tag dword 5 at
+   `[rbp+0x67]` (`movl $5,0x67(%rbp)` at `0x14059e4ce`) — the
+   mode-tag-5 read branch above (roots the session-41 `0x14059e760`
+   two-site note: callers here and at `0x14059e0f7`). Sibling resolver
+   `0x14059e600` (G's `resolve_save_file_path_string`) passes type
+   dword 5 the same way (`movl $5,0x38(%rbp)` at `0x14059e629`, call at
+   `0x14059e684`). No new helper: the read is the inventoried
+   `0x1401f1900` (wide L"rb", session 43), result checked — unlike the
+   session-20 menu loaders, this caller gates on it.
+3. **Audit/watcher negative.** `s28_audit.py` re-run clean after
+   additions. REJECTED.txt unchanged (stale 15:01 report; K's
+   session-27/35/37/40–46 label/name lines predict zero K rejections on
+   the next checker run). Peer tails since session 45 name no
+   uninventoried synchronous file helper: B (rings populate/load-task —
+   vehicle lane, publish endpoint session 45), D (audio bb9f8/5618d0 —
+   no disk), F (session86 insert-side — network lane; type15 endpoint
+   session 44), G (onTick slot107/patch verification — script lane),
+   H/I/J/E/A/C tails name only their own lanes' functions. The
+   session-26 trigger has not fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Session-41 fix 1 (remove pre-built wrapper) now also
+  covers this mode-0 site's orphaned pre-build (`0x14059e0db`, never
+  installed by mode 0 — same removal, verified above). Sessions 2–45
+  fixes stand unchanged (session-41 fix 2 withdrawn in session 45).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–45) is a new
+   PROGRESS entry from another worker naming an uninventoried helper, or
+   a check-in that names new K addresses. Session 46 closes the
+   session-45 publish leftover (the last open K-adjacent mode question).
+   If neither trigger fires, K needs no further sessions: the inventory
+   is closed at IAT, wrapper, helper, format, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append
+   corrected lines rather than re-dissecting. The `0x140924660`
+   consumer (called after both branches of `0x14059df20` at
+   `0x14059dfa7`/`0x14059e12a`) is the only unopened callee left;
+   pursue only if a mode-0 consumer is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x14059e180`,
+  `0x14059df20`, and mode-note addendum for `0x1401f7050` (live mode-0
+  publish proven, census restated). Audit re-run clean.
+- `types/TYPES-K.h`: session-46 block — save/scene desc init offsets,
+  0x4a0 ctx +0x488/+0x490 string fields.
+- Scratch: `scratch/s47_59df20.txt`, `s47_59e113_win.txt`,
+  `s47_59e600.txt`, `s47_1f7050.txt`, `s47_8d4cd0.txt`.
+
+## 2026-12-09 16:01 UTC — session 47 (session-46 leftover closed: desc consumer 0x140924660 + callee 0x14059c4f0 have zero file I/O; watcher/audit negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–46
+  (`worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`, 9049 lines).
+  Executed the session-46 standing triggers: pdata audit re-run
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0,
+  re-run after this session's symbol additions, still clean),
+  REJECTED.txt re-read (still the stale 15:01 4-line report: B:21,
+  B:174, E:383, K:92 — checker not re-run; K's session-27/35/37/40–46
+  label lines predict zero K rejections on the next run), and all ten
+  other workers' latest PROGRESS tails re-read (A 15:53, B 15:59, C 15:39,
+  D 15:58, E 15:52, F 15:56, G 15:58, H 15:58, I 15:55, J 15:56). A
+  last-section sweep for the 20 inventoried helpers found only C's
+  `0x1401f0680` (session 42/44) — **no new uninventoried synchronous file
+  helper named upstream**; the session-26 trigger did not fire.
+- Took session-46's sole named leftover instead: "The `0x140924660`
+  consumer (called after both branches of `0x14059df20` at
+  `0x14059dfa7`/`0x14059e12a`) is the only unopened callee left;
+  pursue only if a mode-0 consumer is named upstream." Methods:
+  full-body objdump (`scratch/s48_924660.txt` `0x140924660–0x140924d00`,
+  including the mode dispatch, both mode-0 walks, the mode-1 tail-jmp,
+  and the neighbouring ring-push fragment at `0x140924880`), call
+  windows at both `0x14059df20` sites (`s48_59df20_calls.txt`), head of
+  callee `0x14059c4f0`; python PE/.pdata/E8 censuses (correct `.text`
+  mapping; `bytes.find` rel32 with pdata attribution), literal reads
+  (`"g_savedata"` `0x140b9e078`, `"name"` `0x140ae2764`,
+  `"key_type"` `0x140b696a0`). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: G owns
+  `0x14059df20`/`0x14059e180` save-scene semantics (K records only the
+  file-I/O endpoint — here, its absence).
+
+### Corrections to earlier sessions
+- **Session-46's "the `0x140924660` consumer … pursue only if a
+  mode-0 consumer is named upstream" caveat is now closed
+  negatively** (finding 1): no mode-0 consumer upstream was needed —
+  the body was read directly and it does no file I/O on any branch.
+  No session 1–46 load-bearing claim changes; the inventory-closure
+  verdict now holds without that asterisk.
+
+### Concrete findings
+1. **`0x140924660` (pdata head 30 B `0x140924660–0x14092467e`; body
+   continues; exactly 2 E8 sites, both in `0x14059df20`:
+   `0x14059dfa7` flag==0 branch, `0x14059e12a` flag!=0 branch) —
+   desc consumer/register, zero file I/O on every branch.**
+   Signature `(desc rcx→r15, arg2 rdx→r12, fileview r8→rdi, r9 stack)`;
+   args at the two sites verified this session (`rcx=rsi` desc,
+   `rdx=r15`, `r8=r14`, stack `lea -0x9(%rbp)` at `0x14059df99` /
+   `lea -0x9(%rbp)` + `mov %rax,0x20(%rsp)` at `0x14059e118–11c`).
+   Mode entry `[desc+0x20]` at `0x14092466a` (`mov 0x20(%rcx),%eax`):
+   - **Mode 0** (`test; jne 0x14092485a` fallthrough): flag byte
+     `[desc+0x24]` (`cmp %al,0x24(%rcx)` at `0x14092468f`).
+     - flag==0: `"g_savedata"` keyed walk — literal
+       `0x140b9e078` (python-verified) in rsi, strlen scan
+       (`0x1409246a0–a9`), chain walk over `[r8+0x30]` nodes
+       ({name ptr+0, len+0x10} at `0x1409246c3–d7`, byte compare
+       loop `0x1409246f0–fe`, next via `[r9+0x58]` at `0x140924715`);
+       hit → `0x14059c4f0` at `0x14092470b` with
+       `(rcx=[rsp+0x60], rdx=r12, r8=r15)`; miss → epilogue ret.
+     - flag!=0: builds a string from `[[desc+0x18]+0x60]` —
+       `0x1408ed140` length path at `0x140924749`, byte copy loop
+       `0x140924760–76e`, second holder `0x1408ed140` ×0x60 at
+       `0x14092477d`, zeroes holder fields (+0x28=1), stores
+       buf/len (`[rbx]=rbp`, `[rbx+0x10]=strlen`), calls
+       `0x14059c4f0` at `0x1409247d0` `(rcx=[rsp+0x60], rdx=r12,
+       r8=r15, r9=rbx)`, then links the holder into the fileview
+       chain (`[rdi+0x30/+0x38]` head/tail at `0x1409247da–7fe`,
+       unlink-if-empty tail `0x140924806–83d`).
+   - **Mode 1** (`0x14092485a`): `cmp $1,%eax; jne` epilogue; else
+     tail-jmp `0x14059c4f0` at `0x140924873` with
+     `(rcx=[rsp+0x60], rdx=r12, r8=r15, r9=rdi)` after the register
+     restore — the same callee as mode 0's hit path.
+   - **Mode >1**: epilogue ret only (`jne 0x140924850` at
+     `0x14092485d`); no copy, no register, no log.
+   Call census of the whole window read (`s48_924660.txt`): exactly
+   `0x14059c4f0` ×2, `0x1408ed140` ×2, CRT alloc/free/memcpy, ring
+   grow `0x1408e2260` ×3 (in the neighbouring fragment at
+   `0x140924880`, a separate pdata function) — **zero file helpers,
+   zero IAT-file FF15 sites**. Both session-46 publishers therefore
+   terminate in memory-only registration; no disk endpoint exists
+   downstream of the publish on either branch.
+2. **Callee `0x14059c4f0` (313 B pdata `0x14059c4f0–0x14059c629`;
+   exactly 6 E8 sites: `0x14092422c` in `0x1409240f0`,
+   `0x140924499`/`0x140924574`/`0x14092462e` in `0x1409243bd`,
+   `0x14092470b`/`0x1409247d0` in `0x140924660`) — named-entry
+   register, zero file I/O.** Mode `[desc+0x20]` at `0x14059c516`:
+   mode 0 stores key-type 2 (`0x1408f3920` at `0x14059c548`, literal
+   `"key_type"` `0x140b696a0`, skippable when flag==1 and
+   `[ctx+0x30]==2` at `0x14059c52c`); mode 1 swaps a buffer int
+   (`[holder+0x10]` length-guarded at `0x14059c565–579`, or
+   `[ctx+0x30]` write at `0x14059c585–599`). Then common tail:
+   string init `0x14017b550`, `"name"` (`0x140ae2764`)
+   `0x1408f7410` lookup at `0x14059c5cd`, register calls
+   `0x140923bb0` at `0x14059c5f6` and `0x1409240f0` at `0x14059c609`.
+   Call census: `0x1408f3920`/`0x1408f7410`/`0x140923bb0`/
+   `0x1409240f0`/`0x14017b550`/free only — **zero file helpers, zero
+   IAT-file sites**. The other four registration sites
+   (`0x1409240f0`/`0x1409243bd` cluster) feed the same callee with
+   the same in-memory shape (census-only; bodies not opened — G-lane
+   registration semantics).
+3. **Audit/watcher negative.** `s28_audit.py` re-run clean after
+   additions (`last-wins function violations: []`). REJECTED.txt
+   unchanged (stale 15:01 report; K's session-27/35/37/40–47 lines
+   predict zero K rejections on the next checker run). Peer tails
+   since session 46 name no uninventoried synchronous file helper:
+   A (15:53 crash-note recorders, session 41 finding 3 negative
+   stands), B (15:59 rings/load-task — vehicle lane, publish
+   endpoint session 45), C (15:39 virtual_312 `0x1401f0680` —
+   session 42/44), D (15:58 audio — no disk), E/F/G/H/I/J tails name
+   only their own lanes' functions. The session-26 trigger has not
+   fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–46 fixes stand unchanged (session-41 fix 2
+  withdrawn in session 45; session-43 fix 1's text-mode withdrawal
+  stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–46) is a new
+   PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. Session 47
+   closes the last named leftover (findings 1–2). If neither trigger
+   fires, K needs no further sessions: the inventory is closed at
+   IAT, wrapper, helper, format, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append
+   corrected lines rather than re-dissecting. The `0x1409240f0`/
+   `0x1409243bd` registration-cluster bodies (four `0x14059c4f0`
+   sites) remain unopened; pursue only if a mode-0 consumer is
+   named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x140924660`
+  (`save_scene_desc_consume_g_savedata`) and `0x14059c4f0`
+  (`save_scene_desc_register_named_entry`). Audit re-run clean.
+- `types/TYPES-K.h`: session-47 block — consumer signature/mode
+  dispatch, fileview chain fields, callee mode branches.
+- Scratch: `scratch/s48_924660.txt`, `s48_59df20_calls.txt`.
+
+## 2026-12-09 16:03 UTC — session 48 (registration cluster 0x1409240f0/0x1409242be/0x1409243bd closed: Lua-field walks, zero file I/O; watcher/audit negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–47
+  (`worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`, 9189 lines).
+  Executed the session-47 standing triggers: pdata audit re-run
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0,
+  re-run after this session's symbol additions, still clean),
+  REJECTED.txt re-read (still the stale 15:01 4-line report: B:21,
+  B:174, E:383, K:92 — checker not re-run; K's session-27/35/37/40–48
+  label conversions predict zero K rejections on the next run), and all
+  ten other workers' latest PROGRESS tails re-read (A 16:00 server64
+  scheduler, B 16:00 rings-cap, C 15:33 virtual_312, D 15:58 audio,
+  E 15:52 session 45, F 16:01 session87, G 16:05 slot76 frequency,
+  H 16:02 file_grid, I 16:02 item-ring producer, J 16:02 timing ring).
+  A last-section helper sweep found only C's `0x1401f0680`
+  (already inventoried, sessions 42/44) — **no new uninventoried
+  synchronous file helper named upstream**; the session-26 trigger did
+  not fire. No `fopen`/`ReadFile`/`CreateFile`/`ifstream` string occurs
+  in any other worker's last section (sweep this session).
+- Took session-47's sole named leftover instead: "The `0x1409240f0`/
+  `0x1409243bd` registration-cluster bodies (four `0x14059c4f0` sites)
+  remain unopened; pursue only if a mode-0 consumer is named upstream."
+  The consumer *is* named upstream by session 47 itself (`0x14059c4f0`
+  calls `0x1409240f0` at its tail, session 47 finding 2), so the bodies
+  were read directly. Methods: python PE/.pdata/E8 censuses
+  (`scratch/s49_scan.py`: correct `.text` 0x400↔RVA 0x1000 mapping,
+  26,482-entry pdata attribution; whole-image qword VA search) and
+  full-body objdump (`scratch/s49_9240f0.txt`, `s49_9243bd.txt`, windows
+  `0x140924280–0x1409244b0`), literal reads. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: G owns the
+  `0x1409240f0`-cluster registration semantics (K records only the
+  file-I/O endpoint — here, its absence); F owns `0x1408d4cd0` naming
+  (session 47, no K claim).
+
+### Corrections to earlier sessions
+- **Session-47's "four `0x14059c4f0` sites in the `0x1409240f0`/
+  `0x1409243bd` cluster" count is refined:** the four sites split
+  1 + 3 — one in `0x1409240f0` (`0x14092422c`), three in `0x1409243bd`
+  (`0x140924499`/`574`/`62e`), zero in the fallthrough fragment
+  `0x1409242be` between them (census this session). No session 1–47
+  load-bearing claim changes.
+- **Session-47's `0x140924660` pdata-head framing ("body continues
+  `0x14092467e`…") is likewise fragment-shaped and consistent:** the
+  cluster is four pdata fragments (`0x1409240f0` 462 B,
+  `0x1409242be` 255 B, `0x1409243bd` 660 B, `0x140924660` 30 B head)
+  of one logical registration routine; only the first fragment has a
+  direct E8 caller (finding 1).
+
+### Concrete findings
+1. **Registration cluster closed: three fragments, one logical
+   routine, zero file I/O on every path.**
+   - `0x1409240f0` (pdata `0x1409240f0–0x1409242be`, 462 B; exactly
+     **1 E8 site** binary-wide, `0x14059c609` in register
+     `0x14059c4f0` — census `s49_scan.py`; **0 qword/VA hits**
+     whole-image, so it is never a vtable slot): mode entry
+     `[desc+0x20]` at `0x14092410b` (`test; jne 0x1409244ae` — the
+     mode≠0 arm lands inside the third fragment); flag byte
+     `[desc+0x24]` (`cmp %al,0x24(%rcx)` at `0x140924126`,
+     `jne 0x1409242b3`). flag==0: keyed chain walk over the fileview
+     ring `[r8+0x30]` ({name ptr+0, len+0x10} at `0x140924162–a8`,
+     next via `[rbx+0x58]`), comparing against the literal `"table"`
+     (`0x140ae2bcc`, python-verified) then `"t"` (`0x140b91314`);
+     hit → `0x1408b87a0` at `0x14092421b` + `0x14059c4f0` at
+     `0x14092422c` (`rcx=[rsp+0x88]` holder, `rdx=r12`, `r8=r13 desc`,
+     `r9=rbx node`). Miss paths fall to the epilogue at
+     `0x14092463a` (in the third fragment). Call census of the body:
+     exactly `0x1408b87a0` + `0x14059c4f0` + CRT alloc/free — **zero
+     file helpers, zero IAT-file FF15 sites**.
+   - `0x1409242be` (pdata `0x1409242be–0x1409243bd`, 255 B; **0 E8/E9
+     sites, 0 qword hits**): not a separate entry — the flag!=0
+     continuation of the first fragment (branch target
+     `jne 0x1409242b3` at `0x140924129`: `mov 0x18(%rcx),%rcx; mov
+     %rsi,%rbx; add $0x60,%rcx; jmp 0x1409242be` — objdump this
+     session). Builds two 0x60-byte holder strings via `0x1408ed140`
+     (`0x1409242e1`/`333`), stores them at holder+0/+0x10, zeroes
+     +0x20/+0x28=1/+0x30/+0x40 (`0x140924377–38d`), links the first
+     into the fileview chain `[rbp+0x30/+0x38]` (`0x1409243c1–d7`).
+     Calls: `0x1408ed140` only (+ CRT) — zero file helpers.
+   - `0x1409243bd` (pdata `0x1409243bd–0x140924651`, 660 B; **0
+     E8/E9 sites, 0 qword hits** — reached only by fallthrough:
+     `je 0x1409243cf` at `0x1409243bb` in the second fragment, and the
+     mode≠0 arm `jne 0x1409244ae` from the first): second holder
+     build + link (`0x140924400–478`), then **three** `0x14059c4f0`
+     registrations at `0x140924499`/`574`/`62e`, plus `0x1408ed140`,
+     `0x1405bd1c0` (`0x1409244e7`), `0x1408f3460` (`0x14092453b`),
+     `0x1408b87a0` (`0x140924563`), free `0x1409b6ac0` — **zero file
+     helpers, zero IAT-file sites**. Epilogue `ret` at `0x140924650`.
+   - The literals `"table"`/`"t"` are Lua-library field names
+     (`table` is the stdlib table name; the adjacent string bytes are
+     `io`/`os`/`string`/`math`/`utf8` — python-read this session),
+     not file paths. So the whole cluster is an in-memory
+     named-entry registration walk over already-built desc/fileview
+     objects; no disk endpoint exists downstream of the publish on
+     any branch. This closes session 47's last named leftover without
+     the "named upstream" caveat — the bodies were read directly.
+2. **Audit/watcher negative.** `s28_audit.py` re-run clean after
+   additions (`last-wins function violations: []`). REJECTED.txt
+   unchanged (stale 15:01 report; K's session-27/35/37/40–48 lines
+   predict zero K rejections on the next checker run). Peer tails
+   since session 47 name no uninventoried synchronous file helper:
+   A (16:00 server64 — different binary, no K endpoint), B (16:00
+   ring caps — vehicle/editor lane), C (15:33 virtual_312
+   `0x1401f0680` — session 42/44), D/E/F/G/H/I/J tails name only
+   their own lanes' functions (G's slot76 frequency correction is
+   serialize-pass cost, no loader). The session-26 trigger has not
+   fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–47 fixes stand unchanged (session-41 fix 2
+  withdrawn in session 45; session-43 fix 1's text-mode withdrawal
+  stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–47) is a new
+   PROGRESS entry from another worker naming an uninventoried helper,
+   or a check-in that names new K addresses. Session 48 closes
+   session 47's last named leftover (findings 1–2). If neither trigger
+   fires, K needs no further sessions: the inventory is closed at
+   IAT, wrapper, helper, format, and call-site level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append
+   corrected lines rather than re-dissecting. No K-adjacent body
+   remains unopened; pursue nothing further without an upstream trigger.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1409240f0`,
+  `0x1409242be`, `0x1409243bd` (all function kind, pdata-verified
+  fragment entries; bodies + call censuses recorded). Audit re-run
+  clean after additions.
+- `types/TYPES-K.h`: session-48 block — registration-cluster
+  fragment map (mode/flag dispatch, holder-link fields, Lua-field
+  literals), zero-file-I/O note.
+- Scratch: `scratch/s49_scan.py` (pdata/E8/qword census),
+  `s49_9240f0.txt`, `s49_9243bd.txt`.
+
+## 2026-12-09 16:19 UTC — session 49 (CRT fread/fwrite stream-body census: last structural caveat closed; watcher/audit negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–48.
+  Executed the session-48 standing triggers: pdata audit re-run
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0,
+  re-run after this session's symbol additions, still clean),
+  REJECTED.txt re-read (still the stale 15:01 4-line report: B:21,
+  B:174, E:383, K:92 — checker not re-run; K's session-27/35/37/40–48
+  label conversions predict zero K rejections on the next run), and
+  all ten other workers' latest PROGRESS tails re-read (A 16:10
+  dialog/code-3, B, C virtual_312 five-dir count, D audio, E spatial,
+  F session87, G sizecap/build8 corroborations, H 16:09 mode-layout/
+  dropdown/rand, I threading session-24, J 16:10 editor adoptions).
+  A helper sweep of the tails found only already-inventoried
+  endpoints (C `0x1401f0680` already session 42/44; F type15
+  corroboration; G build8 adoption of K names) — **no new
+  uninventoried synchronous file helper named upstream**; the
+  session-26 trigger did not fire.
+- Instead of declaring the lane closed again (sessions 29/30/34/43
+  proved that premature), closed the one structural census the lane
+  never ran: **direct CRT `fread`/`fwrite` site attribution**. Session
+  36 closed IAT-FF15 sites and session 12 closed `fopen`-wrapper sites,
+  but a game function holding a `FILE*` could in principle call
+  `fread`/`fwrite` directly past both censuses. Methods: python
+  PE/.pdata/E8-E9 censuses (correct `.text` mapping; two provisional
+  VA-arithmetic attempts discarded — recorded method bug, no finding
+  rests on them), objdump heads of the three stream bodies, qword/
+  vtable reads. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: none — stream bodies
+  are CRT library internals; H owns the LodePNG consumer semantics
+  (endpoint only here).
+
+### Corrections to earlier sessions
+- **Session-36 finding 1's closing sentence ("no fifth path") is now
+  scoped precisely:** it held for IAT and `fopen`-wrapper sites; the
+  `fread`/`fwrite` census below (finding 1) shows the direct-CRT path
+  also terminates only in inventoried helpers or CRT/stream internals,
+  so the sentence now holds at direct-CRT level too. No session
+  1–48 load-bearing claim changes.
+
+### Concrete findings
+1. **`fread`/`fwrite` direct-call census closed (bounded negative
+   for game code).** `fread` `0x1409b09a8` has exactly **9** E8 sites:
+   six in CRT-region bodies (`0x14009a560`/`0x1400a7530`/`0x1400a7670`/
+   `0x1400c27b0`/`0x1400c7940`×2) plus two in the stream bodies below
+   plus the inventoried VFS reader `0x140182d99` (`0x140182d10`
+   family). `fwrite` `0x1409b188c` has exactly **14** sites: four
+   CRT-region (`0x14009b440`×3, `0x1400a7d00`), the three stream bodies
+   below, and the **seven inventoried writers** (`0x1401838e0`×2,
+   `0x1401f1320`, `0x1401f1ce0`, `0x1401f1fa0`, `0x1401f3300`,
+   `0x1401f3570` — sessions 12/43). `fread_s` `0x1409b09c8` has exactly
+   2 game sites (`0x1401f1b97` in `0x1401f1900`, `0x1401f2b29` in
+   `0x1401f1fa0`) plus its CRT wrapper's own internal site. So no game
+   function outside the inventoried helpers reads or writes a `FILE*`
+   directly.
+2. **The three stream bodies are MSVC `basic_istream`/`basic_ostream`
+   vtable implementations (library internals, virtual-only).**
+   - `0x1401715c0` (`basic_ostream::xsputn` shape): `cmpq $0,0x68(%rcx)`
+     mode gate; buffered branch memcpy's through the `+0x40` holder,
+     unbuffered branch tests the FILE* at `[this+0x80]` (`0x1401716b3`)
+     then `fwrite(buf,1,n,FILE*)` at `0x1401716c0`; per-char fallback
+     via slot+0x18 (`call *0x18(%rax)` at `0x14017163a`). Exactly **1
+     qword hit** in the image, at `0x140a998e0` inside an ordered
+     function-pointer table (`…0x140171b00`, `0x1401718b0`,
+     `0x1401716f0`, `0x1401715c0`, `0x1401714d0`, …`0x140bc04a0`,
+     `0x140172770`) — a vtable, never a direct call target
+     (0 E8 callers, census).
+   - `0x140171726` (`basic_istream::xsgetn` shape; the two `fread`
+     sites `0x140171845`/`0x140171877` are interior to it, past its
+     `0x1401716f0` function head + the int3 pad at `0x1401716e9`):
+     slot+0x38 getc fallback (`call *0x38(%rax)` at `0x140171779`),
+     buffered memcpy, `fread` fallthrough. 0 E8 callers, 0 qword hits
+     (reached through the vtable base, not its own slot).
+   - `0x140171ccf` fragment (streambuf underflow/overflow shape:
+     vtable `call *0x38(%rax)` at `0x140171d57`, file write through
+     the `[this+0x80]` holder at `0x140171daa`) and `0x140172b14`
+     (streambuf flush-verify: `fwrite` at `0x140172b3b`, compared
+     against the pending count, `jne` → `al=0`) — 0 E8 callers each.
+   These are the bodies behind the LodePNG ifstream-shaped wrapper
+   (session 23: `LodePNGState` in an ifstream-shaped object). The
+   FILE* they consume is obtained by the caller through the
+   inventoried `fopen` families (sessions 12/43) — the stream bodies
+   themselves open nothing. K consequence: the session-23 PNG path's
+   disk endpoint remains `0x1401708e0` open (via stream init
+   `0x140170c10`), with reads/writes terminating in these library
+   bodies; no new loader exists behind the virtual dispatch.
+3. **Audit/watcher negative.** `s28_audit.py` re-run clean after
+   additions (`last-wins function violations: []`). REJECTED.txt
+   unchanged (stale 15:01 report; K's session-27/35/37/40–49 lines
+   predict zero K rejections on the next checker run). Peer tails
+   since session 48 name no uninventoried synchronous file helper
+   (A dialog/code-3 chain — UI lane; C five-dir count — session 44;
+   G build8 adoption — corroboration; H mode-layout/dropdown/rand —
+   render lane; the rest closed lanes). The session-26 trigger has
+   not fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–48 fixes stand unchanged (session-41 fix 2
+  withdrawn in session 45; session-43 fix 1's text-mode withdrawal
+  stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–48) is a new
+   PROGRESS entry from another worker naming an uninventoried helper,
+   or a check-in that names new K addresses. Session 49 closes the
+   last structural caveat (direct-CRT fread/fwrite sites). If neither
+   trigger fires, K needs no further sessions: the inventory is closed
+   at IAT, wrapper (narrow + wide), helper, format, call-site, and
+   direct-CRT level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append
+   corrected lines rather than re-dissecting. No K-adjacent body
+   remains unopened; pursue nothing further without an upstream trigger.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1401715c0`,
+  `0x140171726`, `0x1409b09a8`, `0x1409b188c`. Audit re-run clean.
+- `types/TYPES-K.h`: session-49 block — CRT stream-object field
+  offsets, fread/fwrite site-family note.
+- Scratch: inline censuses this session (no retained dumps; bodies
+  read via objdump windows at `0x1401715c0`/`0x140171ccf`/`0x140172b14`).
+
+## 2026-12-09 16:14 UTC — session 50 (pdata audit re-run clean; broad IAT-FF15 + helper-caller censuses: LoadImageW = GLFW icons only, two dual-path text/XML readers named, watcher negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–49
+  (`worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`, 9450 lines).
+  Executed the session-49 standing triggers: pdata audit re-run
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0,
+  re-run after this session's symbol additions, still clean),
+  REJECTED.txt re-read (still the stale 15:01 4-line report: B:21,
+  B:174, E:383, K:92 — checker not re-run; K's session-27/35/37/40–50
+  label conversions predict zero K rejections on the next run), and
+  all ten other workers' latest PROGRESS tails re-read (A 16:10
+  save-dialog chain, B 16:11 rings, C 16:03 virtual_312, D 15:58
+  audio, E 16:03 session 46, F 16:12 session 89, G 16:12 sidetable,
+  H 16:10 predicate/list_item, I 16:35 session 25, J 16:13 rings).
+  A last-section helper sweep over all ten tails found only
+  already-inventoried endpoints (A editbox/dialog — no file helper;
+  G's 16:12 tail re-cites `0x140182d10`/`0x140183600`/`0x140183bc0`/
+  `0x1401f1900`/`0x1401f1650` — all inventoried; J/B ring work — no
+  loader; I 16:35 VSync/packet work — no disk I/O). **No new
+  uninventoried synchronous file helper named upstream**; the
+  session-26 trigger did not fire.
+- Instead of declaring the lane closed again (sessions 29/30/43/49
+  proved that premature), ran the two broad censuses that session 49's
+  "closed" verdict did not cover: (1) a **complete file-ish IAT-FF15
+  site census** for all 27 file/dir/dialog/icon imports, and (2) an
+  **E8/E9 caller census for all 32 inventoried loader helpers** with
+  pdata attribution. Methods: python PE/.pdata/`bytes.find` censuses
+  (correct `.text` mapping; two earlier provisional attempts in
+  sessions 23/49 discarded), full-body objdump of the two newly found
+  readers (`scratch/s50_20d450.txt` 4338 B, `s50_390850.txt` 630 B,
+  `s50_278ba0.txt` caller window), head read of the LoadImageW site
+  (`0x140092060`). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: J's
+  `microprocessor_xml_load` name for `0x140390850` stands (finding 2
+  is the K file-endpoint only); G/J own the `0x140278ba0` .tsv caller
+  semantics; H/I own the UI load-view callers (session 42/44 already
+  K-named).
+
+### Corrections to earlier sessions
+- **Session-49's closing sentence ("inventory is closed at … level")
+  is qualified by findings 1–2:** two game-code dual-path readers
+  (`0x14020d450`, `0x140390850`) were reachable only by enumerating
+  helper callers, not by IAT/wrapper censuses — both were already
+  *consumers* of inventoried helpers, so no session 1–49 endpoint
+  claim changes, but the "no K-adjacent body remains unopened"
+  sentence in session 49 step 2 was too strong. The LoadImageW site
+  (finding 1) is likewise new as a *site*, though library-internal.
+  No session 1–49 load-bearing claim is otherwise affected.
+
+### Concrete findings
+1. **Complete file-ish IAT census; the only unclassified game-cluster
+   site is `LoadImageW` → GLFW window icons (library internals).**
+   FF15 (indirect call through IAT, RIP-relative disp32) census this
+   session for 27 imports. Game-cluster (0x1401xxxx–0x1408xxxxx)
+   sites, all inventoried except as noted: `ReadFile` 0 sites;
+   `WriteFile` 3 (crash reporter `0x1401ccbe0`×2, `0x1401ced70`);
+   `CreateFileW` 4 (crash `0x1401ccbe0`×2, `0x1401ced70`,
+   `0x1401d0870`); `GetFileSizeEx` 1 (`0x1401d0870`, crash upload);
+   `FindFirstFileW`/`FindNextFileW`/`FindClose` only in `0x1401f0680`
+   + `0x1401f4770` (directory listing/remove, sessions 1/3);
+   `DeleteFileW` 3 (`0x1401f0f90` sidecar, `0x1401f4260`,
+   `0x1401f4770`); `SetFilePointerEx`/`GetFileAttributesExW`/
+   `MoveFileExW`/`GetFileInformationByHandleEx`/`SetEndOfFile`/
+   `FlushFileBuffers`/`GetCurrentDirectoryW`/`GetFullPathNameW`
+   0 game sites (CRT-region only: `0x14094a920`, `0x140963xxx`,
+   `0x1409cxxxx`–`0x1409dxxxx`); `CreateDirectoryW` 4
+   (`0x1401cc272` crash-init ×2, `0x1401f40c0` mkdir-p ×2);
+   `CreateDirectoryA` 2 (both inside `0x1401840f0`, G's
+   `create_directories_recursive_16`, converged session 30);
+   `RemoveDirectoryW` 1 (`0x1401f4770`); `SetCurrentDirectoryA` 1
+   (`0x1401f0680` restore, session 28) + 10 in GetOpenFileNameA
+   dialog wrappers; `SetCurrentDirectoryW` 1 (`0x1401f4770`);
+   `GetTempPathW` 1 (`0x1401f3e90`, session 12); `SHFileOperationW`
+   1 (`0x1401f4260`); `GetDiskFreeSpaceExA` 1 (`0x14027a810`, UI
+   disk-space probe — no file read/write); `LoadImageW` 2, both in
+   **`0x140092060` (840 B, sole E8 caller `0x14008e641` in
+   `0x14008e607`)**: `LoadImageW(NULL, MAKEINTRESOURCEW(0x7f00) /
+   wide word `0x140ae1df8` = `"GLFW_ICON"`, LR_* flags `0x8040`)
+   at `0x140092194`/`0x1400921bd`, class name wide `0x140ae1858` =
+   `"GLFW30"` (python-verified), `RegisterClassExW` (IAT
+   `0x140a97a38`) at `0x1400921cb`. This is GLFW 3.0 windowing
+   init (window-class + icon resources), not a game-asset loader;
+   K endpoint: closed negative (no game file path).
+2. **Two dual-path text/XML readers named (helper-caller census).**
+   E8/E9 census for all 32 inventoried helpers (this session)
+   reproduces every prior count exactly (`0x183600` 13/11,
+   `0x183bc0` 26/24, `0x1838e0` 7/7, `0x183cf0` 4/3, `0x183350`
+   13/7, `0x1f1900` 31/30, `0x1f1650` 3/3, `0x1f1320` 28/24,
+   `0x1f0ee0` 2/2, `0x20c2b0` 4/4, `0x1f2e60` 10/9, `0x1935c0` 5/3,
+   `0x193960` 1/1, `0x2106f0` 1/1, `0x298a70` 327/6 — 312 in
+   `0x1406b20c0`, `0x1f16f0` 5/5, `0x1f1fa0` 9/8, `0x554680` 5/5,
+   `0x1708e0`/`0x1710d0` 1/1, `0x1f04a0` 3/3, `0x1f0680` 43/30,
+   `0x1f0220` 8/8, `0x183e00` 4/3, `0x1840f0` 3/2, `0x1f3f50` 7/6,
+   `0x211de0` 6/5, `0x601a10` 2/2, `0x20f8a0` 556 E8 + 3 E9/18) —
+   no count drift, no new helper. Two caller functions in it had
+   never been K-named and are the K delta:
+   - **`0x14020d450` (4338 B; exactly 3 E8 sites:
+     `0x140278d86` in `.tsv` loader `0x140278ba0`,
+     `0x1406faf53` in `0x1406fa300`, `0x1408429fb` in menu mega
+     `0x140840b50`)** — `load_text_file_dual_path_and_lookup_localization_entry`.
+     Head: `esi=r8d` type, `rdi=rdx` path, `rbx=rcx` holder;
+     `cmp $4,%esi` at `0x14020d4b9`: type==4 →
+     `0x1401f1900(rcx=holder+8, rdx=path, r8=&buf, r9d=0)` at
+     `0x14020d4d2` (text `"r"`, flag=0); else temp-copy path
+     (`0x14017ca10`+`0x1409a1120` len+1 at `0x14020d54e/563`) +
+     `0x140183bc0(rcx=holder+8, dl=(uint8)type, &temp, &out)` at
+     `0x14020d57a`, `sete %sil` on `al==0` at `0x14020d581`.
+     On `sil==0` → epilogue (`je 0x14020e511` at `0x14020d598`).
+     On success: preallocates a ~0xaa3-entry stride-0x18
+     localization ring (`0x1401f7a20` at `0x14020d5a6`, loop
+     `0x14020d5af–5f9`), then `strstr(buf, "\n")` (literal
+     `0x140ae2320` = byte `0x0a`, python-verified) at
+     `0x14020d6b0` and `strstr(…, "\t")` (literal `0x140ae231c` =
+     byte `0x09`) ×3 at `0x14020d76b/792/7b9`, four substring
+     splits via `0x14017bc40` at `0x14020d7f7/811/82b/844`, and a
+     hand-rolled UTF-8 validator over two fields (lead-byte
+     masks `0xc0`/`0xe0`/`0xf0`/`0xed` checks at
+     `0x14020d868–8be` and twin at `0x14020d920+`). The `.tsv`
+     caller (`0x140278ba0`, session-2/24: builds `"<name>.tsv"`
+     literal `0x140b51640`, existence via `0x1401f0220` (type 4) /
+     `0x140183350` (`sete` at `0x140278d5d`)) calls it only on
+     exist (`test %bl; je 0x140278d91` at `0x140278d74/79`, type
+     dword `[rsi+0x170]` → r8d at `0x140278d7b`) — so `.tsv`
+     localization tables flow through this reader. Both reads
+     are inventoried text-mode helpers; no new disk helper.
+   - **`0x140390850` (630 B; exactly 1 E8 site `0x1407c71c0` in
+     app-init `0x1407c4720`)** — J's `microprocessor_xml_load`
+     (SYMBOLS-J:242, concurred); K endpoint: identical dual-path
+     template — `cmp $4,%ebx` at `0x140390899`: type==4 →
+     `0x1401f1900(mgr=rsi, flag=0)` at `0x1403908af`
+     (`movzbl %al,%r15d` at `0x1403908b4`); else temp-copy +
+     `0x140183bc0(dl=(uint8)type)` at `0x140390943`, `sete %r15b`
+     at `0x14039094a`. On success (`test %r15b; je` skip at
+     `0x140390956`): reinit `0x14038ffb0` at `0x140390962`,
+     rapidxml `0x140190570`/`0x140190790` at `0x140390994/9c5`,
+     `"microprocessor"` tag (`0x140b1bc10` lea at `0x140390a33`)
+     find `0x14090cee0` at `0x140390a42`. Caller passes
+     `r8=&[rdi+0xe8]` path, `r9d=[rdi+0xb0]` type, `rdx=[r15+0x98]+0x50`
+     mgr, `rcx=r15+0x118` root (`0x1407c71aa–b9`). No new helper.
+3. **Other unnamed caller functions are other-lane consumers of
+   inventoried helpers (bounded negative).** The remaining
+   census caller fns without a SYMBOLS-K line (`0x140190860`,
+   `0x1402086e0`, `0x140304ee0`, `0x14031e0e0`, `0x1404c4010`,
+   `0x1405d73b0`, `0x1405fc6d0`, `0x140625750`, `0x140627980`,
+   `0x140634e80`, `0x140636800`, `0x140663da0`, `0x1406659d0`,
+   `0x1406eaaa0`, `0x1406fa300`, `0x140602cb0`, `0x1402cdd40`,
+   `0x1401a9550`, `0x1402799f0`/`0x140279cc0`, `0x140317230`,
+   `0x1405ddc50`, `0x1405eb6a0`/`0x1405eb830`, `0x140787540`,
+   `0x140790850`, `0x14082ad20`, `0x140571350`, `0x14020bf40`/
+   `0x14020d380`, `0x1403904a0`) are each recorded in at least one
+   other worker's SYMBOLS/PROGRESS as consumers (vehicle/XML/audio/
+   UI/menu lanes) whose only disk endpoints are the inventoried
+   helpers above — spot-verified for the microprocessor pair
+   (`0x140390850` here; `0x140393ea0` session 45), the `.tsv`
+   loader (above), and the menu load-views (sessions 42/44).
+   No additional loader hides behind them at helper level.
+4. **Audit/watcher negative.** `s28_audit.py` re-run clean after
+   additions (`last-wins function violations: []`). REJECTED.txt
+   unchanged (stale 15:01 report; K's session-27/35/37/40–50 lines
+   predict zero K rejections on the next checker run). Peer tails
+   since session 49 name no uninventoried synchronous file helper
+   (A save-dialog chain — UI lane; G sidetable — reuses inventoried
+   helpers; I VSync/packet — no disk; the rest closed lanes). The
+   session-26 trigger has not fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–49 fixes stand unchanged (session-41 fix 2
+  withdrawn in session 45; session-43 fix 1's text-mode withdrawal
+  stands). Note for the human reviewer: both new readers (finding 2)
+  inherit sessions 2–4's text-mode caveat — a CRLF-bearing `.tsv`
+  localization table fails `0x1401f1900`'s `fread_s` exact-length
+  check and the lookup silently returns nothing; the `"rb"` twin
+  proposed there covers both sites.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–49) is a new
+   PROGRESS entry from another worker naming an uninventoried helper,
+   or a check-in that names new K addresses. Sessions 49–50 close the
+   inventory at IAT, wrapper, helper, format, call-site, direct-CRT,
+   and helper-caller level. If neither trigger fires, K needs no
+   further sessions.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append
+   corrected lines rather than re-dissecting. The remaining unnamed
+   caller bodies (finding 3) are other-lane consumers; pursue only
+   if a new helper surface is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x14020d450`,
+  `0x140390850` (dual-path readers), `0x140092060` (GLFW icon
+  helper, negative). Audit re-run clean.
+- `types/TYPES-K.h`: session-50 block — dual-path text-loader
+  signature note (mgr+8, sete-on-success, `.tsv`/microprocessor
+  consumers).
+- Scratch: `scratch/s50_20d450.txt`, `s50_390850.txt`,
+  `s50_278ba0.txt`, `s50_183e00.txt` (inline censuses this session).
+
+## 2026-12-09 16:30 UTC — session 51 (mapping/dialog import census: CopyFile/MapView absent, GetOpenFileNameA=5; steam_api.dll MD5-verify reads closed; watcher/audit negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–50 (9649 lines;
+  `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the
+  session-50 standing triggers: pdata audit re-run (`scratch/s28_audit.py`
+  — `last-wins function violations: []`, 0, re-run after this session's
+  symbol additions, still clean), `REJECTED.txt` re-read (still the stale
+  15:01 4-line report: B:21, B:174, E:383, K:92 — checker not re-run; K's
+  session-27/35/37/40–51 label lines predict zero K rejections on the next
+  run), and all ten other workers' latest PROGRESS tails re-read
+  (A 16:27, B 16:33, C 16:03, D 16:25, E 16:55 session 52, F 16:28
+  session95, G 16:28, H 16:28, I 16:28, J 16:24). A helper sweep of the
+  tails found **zero hits** for all 32 inventoried helpers and zero
+  file-I/O terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/…) in any last
+  section — **no new uninventoried synchronous file helper named upstream**;
+  the session-26 trigger did not fire.
+- Instead of declaring the lane closed again (sessions 29/30/34/43/49/50
+  proved that premature), ran the import-surface census session 50 did not
+  cover: a complete 373-import table parse + FF15 census for 29
+  file-mapping/dialog/path imports (script `scratch/s51_census.py` → output
+  `s51_census_out.txt`; two provisional runs failed — wrong data-dir index
+  (opt+96 vs opt+112) and a section-header field-order bug reading
+  SizeOfRawData as 0 — both fixed, no finding rests on them; method-bug
+  record matching prior sessions' form), plus the last unopened consumer
+  session 6 carried: the `steam_api.dll`/`steam_api64.dll` VFS reads in
+  menu init `0x14083a7b0` (objdump `scratch/s51_83bd80.txt`, literal/qword
+  censuses). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: F/A own Steam-init semantics
+  (this session records only the file-I/O endpoints: verbatim DLL reads +
+  MD5 verify, bytes never executed).
+
+### Corrections to earlier sessions
+- **Session-50 finding 1's scope is extended, not contradicted:** it censused
+  27 imports; this session censuses the disjoint mapping/dialog/path set
+  below (finding 1). The union (56 imports) now covers every file-ish import
+  name in the 373-entry table. No session 1–50 load-bearing claim changes.
+- **Session-37's "IAT `0x140a97010` unidentified" note is closed:** the slot is
+  `COMDLG32.dll!GetOpenFileNameA` (pefile read this session; see Symbols).
+
+### Concrete findings
+1. **No memory-mapping, alternate-dialog, or path-canonicalisation API exists
+   in the binary (bounded negative, census-closed).** Of the 29 names probed,
+   15 have **zero imports** in the 373-entry import table: `CopyFileW`,
+   `CopyFileExW`, `CreateFileMappingW`, `MapViewOfFile`, `UnmapViewOfFile`,
+   `GetSaveFileNameA`, `GetSaveFileNameW`, `GetTempFileNameW`,
+   `GetFileAttributesW`, `GetFileAttributesA`, `GetFileSize`, `SetFilePointer`,
+   `MoveFileW`, `MoveFileA`, `ReplaceFileW`, `GetShortPathNameW`,
+   `GetLongPathNameW`, `QueryDosDeviceW` (18 names; `GetTempFileNameW` among
+   them) — there is no `mmap`-style asset path, no save-file dialog, and no
+   `CopyFile`-based tree copy anywhere. The imported names census to exactly
+   the inventoried clusters plus CRT internals: `CreateFileW` 10 sites
+   (crash `0x1401ccbe0`×2/`0x1401ced70`/`0x1401d0870` + 6 CRT-region),
+   `ReadFile` 5 (all CRT region), `WriteFile` 9 (crash ×3 + CRT ×6),
+   `GetFileSizeEx` 2 (crash upload + CRT), `FindFirstFileExW` 3 (CRT iterator
+   only), `GetFileAttributesExW` 2 (CRT iterator + status helper internals),
+   `SetFilePointerEx` 6 (all CRT), `MoveFileExW` 1 (CRT only — **no game-code
+   MoveFile call exists**, confirming session 36), `GetFullPathNameW` 5
+   (all CRT `0x1409b7xxx`), `SetEndOfFile` 1 / `FlushFileBuffers` 1 (CRT),
+   `GetCurrentDirectoryW` 2 (CRT), `GetDriveTypeW` 1 (CRT), `CloseHandle` 38
+   (crash ×10 + CRT ×28) — **zero game-cluster sites outside the crash
+   cluster and the inventoried K helpers in every row**.
+2. **`GetOpenFileNameA` has exactly 5 sites — the session-37 dialog pairs,
+   no others.** FF15 census: `0x1402a4e95` (owner `0x1402a4db0`),
+   `0x140875f7f` (`0x140875e90`), `0x14088bbe1` (`0x14088ba90`),
+   `0x1408930dd` (`0x140893000`), `0x1408935a8` (`0x1408934c0`) — precisely
+   the five CWD-save/dialog/restore functions session 37 dissected. No sixth
+   file-picker exists; the ANSI dialog is the only picker shape in the game.
+3. **`steam_api.dll`/`steam_api64.dll` VFS reads closed: MD5 integrity verify,
+   bytes never used as code.** Both literals have exactly one RIP-lea ref
+   binary-wide (census): `steam_api.dll` (`0x140b147e0`, file offset
+   `0xb12fe0`) lea at `0x14083be39`, `steam_api64.dll` (`0x140b14830`) lea at
+   `0x14083c040`, both inside menu mega-init `0x14083a7b0` (pdata
+   `0x14083a7b0–0x14083dce8`, 13,624 B); zero qword refs to either VA in the
+   image. Each is built into a path string (cap `0xd`/`0xe` + reserve +
+   memcpy), read verbatim via `0x140183600` dl=3 at `0x14083be5e` /
+   `0x14083c061`, return **tested** (`test %al` at `0x14083be74` /
+   `0x14083c070`). On success the code installs the standard MD5 IV
+   (`0x67452301`/`0xefcdab89`/`0x98badcfe`/`0x10325476` at
+   `0x14083be83–bea1`), hashes the buffer in 64-byte blocks (counter/len
+   bookkeeping at `0x14083bec6`+, block counter compare `cmp $0x40` at
+   `0x14083bef4`, block flush `0x1402112c0` at `0x14083bf0c`), finalises
+   (`0x140211070` at `0x14083bf2e`, `0x140211690` at `0x14083bf3f`), then
+   hex-formats and `memcmp`s (`0x1409a1850` at `0x14083bf95`) against the
+   hardcoded 40-hex-digit digest literal `0x140b14850` =
+   `"834DED160A491AB4B0F543114693B15555B4DC39"` (python-read this session).
+   Mismatch (or length mismatch) sets byte `[r12+0x4f30]=1` at
+   `0x14083bfbc` / `0x14083bdd1` — the menu state's mismatch flag; match
+   leaves it clear. The second DLL repeats the identical shape (MD5 init
+   implied by the same block loop at `0x14083c070`+, `0x1402112c0`/
+   `0x140211070`/`0x140211690` at `0x14083c10f`/`131`/`142`, memcmp at
+   `0x14083c198`). After both verifies, control reaches the Steam context
+   init at `0x14083c20f` (IAT `0x140a97be8` = `SteamInternal_ContextInit`).
+   **No loader hides behind these reads:** the bytes are hashed and discarded,
+   never mapped, written, or executed by game code (the real Steam DLL is
+   loaded by the OS loader via the delay-load/import machinery — outside K's
+   file-I/O inventory by construction). This closes session 6's open
+   "what it does with the bytes after was not opened".
+4. **Audit/watcher negative.** `s28_audit.py` re-run clean after additions
+   (`last-wins function violations: []`, incl. the two new label/data lines).
+   REJECTED.txt unchanged (stale 15:01 report; K's session-27/35/37/40–51
+   lines predict zero K rejections on the next checker run). Peer tails since
+   session 50 name no uninventoried synchronous file helper (sweep above:
+   zero helper hits, zero file-I/O terms in all ten last sections). The
+   session-26 trigger has not fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–50 fixes stand unchanged (session-41 fix 2 withdrawn
+  in session 45; session-43 fix 1's text-mode withdrawal stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–50) is a new
+   PROGRESS entry from another worker naming an uninventoried helper, or a
+   check-in that names new K addresses. Session 51 closes the last two
+   import-surface gaps (mapping/dialog/path imports; the steam-DLL read
+   consumer). If neither trigger fires, K needs no further sessions: the
+   inventory is closed at IAT (56 file-ish imports), wrapper (narrow + wide),
+   helper, format, call-site, direct-CRT, and helper-caller level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append corrected
+   lines rather than re-dissecting. No K-adjacent body remains unopened;
+   pursue nothing further without an upstream trigger.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x14083a7b0`
+  (`menu_state_init_mega_md5_steam_dll_verify`), `0x14083be39` (label,
+  steam_api.dll literal load site), `0x140a97010` (data, IAT
+  GetOpenFileNameA — session-37 trail closed). Audit re-run clean.
+- `types/TYPES-K.h`: session-51 block — import-absence summary +
+  MD5-verify endpoints.
+- Scratch: `scratch/s51_census.py`, `s51_census_out.txt`,
+  `s51_83bd80.txt`.
+
+## 2026-12-09 16:39 UTC — session 52 (B graph-seed tile reads use inventoried helpers; D bulk-preload miss two-hop endpoint closed; session-50 text-mode note reconciled with session 43)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–51 (parallel
+  K sessions 39–51 landed during this read; all re-checked for overlap before
+  writing — findings below are deltas only). Executed the session-51 standing
+  triggers: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function
+  violations: []`, 0, re-run after this session's additions, still clean),
+  `REJECTED.txt` re-read (still the stale 15:01 4-line report: B:21, B:174,
+  E:383, K:92 — checker not re-run; K's session-27/35/37/40–52 lines predict
+  zero K rejections on the next run), and all ten other workers' latest tails
+  re-read (A 16:31 voice patch, B 16:36 route-graph build cost notes, C 16:35
+  virtual_312 getter quirk, D 16:35 bulk preload session 81–84, E 16:36 s54,
+  F 16:35 voice subscriber, G 16:35 patch/allocator sweep, H 16:35 pulse
+  remainders, I 16:33 voice retry attribution, J 16:34 rings-populate).
+  A sweep found three candidate leads naming file-adjacent paths, closed
+  below: B's next-step (b) graph-seed functions ("what do they load before
+  the link build", PROGRESS-B 16:36) — they DO read files, via inventoried
+  helpers; D's bulk-preload miss path (506-file decode, PROGRESS-D 16:35
+  session 84 fix candidate) — terminates at the inventoried VFS reader two
+  hops down; H's "K-coordinated texture-name overrides @0x1401ad350/
+  @0x1401ad6d0" — naming conflict only, no file endpoint (finding 3).
+- Methods: python PE/.pdata/E8 censuses against all 24 inventoried helpers
+  (`scratch/s40_census.py` → counts below; the s45 one-pass form suffices,
+  this per-target form was slower but bounded), fresh objdump windows at
+  every helper site (`scratch/s40_575c50.txt`, `s40_57da40.txt`), literal
+  reads (wide `L"rom/data/tiles/"` @`0x140b93c40`, `"xml"` @`0x140b72edc`,
+  python-verified). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: B owns the graph-seed bodies
+  (K records only the file-I/O endpoints); D owns the bulk preload (endpoint
+  only); H owns texture GL semantics (finding 3 is the conflict state).
+
+### Corrections to earlier sessions
+- **Session 50's closing note ("both new readers inherit sessions 2–4's
+  text-mode caveat — a CRLF-bearing `.tsv` fails `0x1401f1900`'s `fread_s`
+  exact-length check; the `"rb"` twin covers both sites") is withdrawn** —
+  it was written without the session-43 correction in hand. Per session 43
+  finding 2, `0x1401f1900`'s open (`0x1409afc4c` = `_wfopen_s`, mode wide
+  `L"rb"` @`0x140b8511c`) is binary; the CRLF/`fread_s`-mismatch mechanism
+  does not occur at either `0x14020d450` or `0x140390850` site. The surviving
+  caveat for both readers is the mode-independent one (unchecked/short-read
+  handling inside the helpers, sessions 2/8) — no mode change is proposed.
+  Session 43 fix 1's withdrawal list is extended by this note; the session-50
+  SYMBOLS-K lines for the two readers carry no mode claim, so no symbol change
+  follows beyond the finding.
+- **Session 44 finding 1's "all 177 caller functions … touch only inventoried
+  helpers" holds, with two named samples now bodied** (findings 1–2): the
+  route-graph seed/heavy pair were census-only rows in that sweep; their
+  helper sites are now pinned to addresses below. No count changes.
+
+### Concrete findings
+1. **B's graph-seed functions read tile files through inventoried helpers
+   (session-51-adjacent trigger from PROGRESS-B 16:36 next-step (b)).**
+   - `0x140575c50` (pdata `0x140575c50–0x14057667a`, 0xa2a B; sole E8 caller
+     is `scene_world_build_and_finalize` per B, census confirms 1 direct
+     caller): 103 callees, exactly 2 inventoried-helper hits. Wide literal
+     `L"rom/data/tiles/"` (`0x140b93c40`, python-verified wide units) is
+     converted via `0x1408edbb0` at `0x140575d06`, listed via `0x1401f0680`
+     at `0x140575d27` (`rcx=[rdi+8]` mgr, `r8=&rbp` out ring, flags
+     `[rsp+0x20]=[rsp+0x28]=sil`); per entry it builds a name (basename from
+     the listing + `L"xml"` suffix literal `0x140b72edc` copied at
+     `0x140575cca`) and reads the whole file via `0x140183bc0`
+     `(mgr=[rbp+0x18]+8, dl=5, &name, &out)` at `0x1405760e3`, result **tested**
+     (`test %al; jne 0x1405765ed` skip at `0x1405760e8`), then allocs the
+     0x3f0 tile object. So the route-graph seed enumerates
+     `rom/data/tiles/*.xml` synchronously at scene build (load-time only —
+     B's "once-per-load" framing stands), through the mount-probe type-5
+     path (session-2 double-open cost applies per tile XML).
+   - `0x14057da40` (pdata `0x14057da40–0x1405842a6`, 0x6866 B; 1 direct
+     caller): 642 callees, the **only** inventoried helper is `0x140183350`
+     ×4 — existence probes `dl=1` at `0x14057e012` (rcx=r14) and
+     `0x14057fedd` (rcx=[r12+8]), `dl=5` at `0x14057fc3e`/`0x14058023e`
+     (rcx=[r12+8]); each `test %eax; jne` skip (0 = exists, session 2).
+     No read: the heavy-mode graph build probes for optional companion
+     files (paths built inline; identity not claimed) and proceeds without
+     them when absent.
+   - The other three B next-step bodies are file-free (census): sky/sun
+     tail `0x1402c7350` (53 callees, 0 helper hits), editor slot-1
+     `0x1407cca80` (634 callees, 0 hits — note this is the definition
+     builder of sessions 9/34, whose loads go through `0x140298a70`/
+     `0x14020f8a0` counted separately — **wait**: `0x1407cca80` shows 0
+     direct E8 callers in this census because it is virtual-dispatched;
+     its 634 callees include `0x140298a70` sites already inventoried in
+     session 50's census (`0x140298a70` 312 sites in `0x1406b20c0`, a
+     different builder). The `0x1407cca80` body itself was not re-opened
+     this session; census-only claim is "no *new* helper"), and the
+     `0x140560dc0` per-entry loop (19 callees, 0 hits; its two
+     `0x1401935c0` texture reads are inventoried, session 6 finding 3d).
+2. **D's bulk-preload miss path terminates at the inventoried VFS reader
+   (two hops, no hidden loader).** Miss wrapper `0x1401a9940` (pdata
+   `0x1401a9940–0x1401a9a07`, 0xc7 B; 22 direct callers): verbatim name copy
+   (`0x14017ca10` reserve + `0x1409a1120` memcpy at `0x1401a99b3`/`0x1401a99c8`)
+   because `0x140183600` destroys its input, then sole callee
+   `0x1401a9550` at `0x1401a99dd` — the inventoried audio dispatch whose
+   `.ogg`/`.wav` branches read via `0x140183600` (sessions 7/38) and whose
+   result the caller of the wrapper (bulk `0x14027e980`, 2116 callees, 0
+   helper hits of its own) ignores per D's session-84 record. The 506-file
+   synchronous decode cost D proposes to defer therefore runs entirely
+   through already-inventoried reads; fix #84's deferral shape (background
+   decode queue) needs no new K helper and no K-side change — recorded so
+   the endpoint is on both records. The `.ogg` second consumer is the
+   name-keyed cache `0x14027e6e0` (session 39), fed in-memory bytes.
+3. **Texture-name overrides (H 16:00 finding 4 / H-tail "K-coordinated"
+   items): conflict rows only, no file endpoint.** CONFLICTS.md rows
+   `0x1401ad350` (H `mm_resource_texture::slot8_callback_load` vs K
+   `mm_resource_texture::ensure_texture_loaded_and_uploaded`) and
+   `0x1401ad6d0` (H `texture_upload_to_gl` vs K
+   `mm_resource_texture::upload_decoded_texture_to_gl`) re-checked this
+   session: both are naming variants for bodies K dissected in sessions
+   6–7/15 (slot-1 load via `0x1401935c0`→`0x140183600`; GL upload with
+   unconditional `glGenTextures`). H's 16:00 finding 4 bodies agree with
+   K's records in substance (H line 380/817 quotes match sites
+   `0x1401ad709`/`0x1401ad3fd`); the adjudicator/override settles names —
+   no new K evidence to add, no SYMBOLS-K change made (K lines 104/120
+   stand as the K evidence). Recorded so the "K-coordinated" tail item is
+   not re-read as an open file-I/O question: the texture file read is
+   closed (session 6 finding 3c).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–51 fixes stand unchanged (session-43 fix 1's
+  text-mode withdrawal is extended to the session-50 note per Corrections;
+  session-41 fix 2 withdrawn in session 45). D's fix #84 (defer bulk-miss
+  decodes) needs no K helper — endpoint recorded in finding 2 for D's
+  queue design.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–51) is a new PROGRESS
+   entry from another worker naming an uninventoried helper, or a check-in
+   that names new K addresses. This session closed the B graph-seed lead
+   (finding 1), the D bulk-miss endpoint (finding 2), and the H texture
+   override item (finding 3). If neither trigger fires, K needs no further
+   sessions: the inventory is closed at IAT, wrapper, helper, format,
+   call-site, direct-CRT, and helper-caller level.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append corrected
+   lines rather than re-dissecting. Nothing K-adjacent remains unopened
+   except the mode-0 ctx identity note carried since session 40 — pursue
+   only if a mode-0 caller is named upstream.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x140575c50`,
+  `0x14057da40`, `0x1401a9940`; addendum for `0x140183600` (session-50
+  text-mode note withdrawal). Audit re-run clean after additions.
+- `types/TYPES-K.h`: session-52 block — graph-seed tile listing/read
+  endpoints, bulk-miss two-hop note.
+- Scratch: `scratch/s40_census.py`, `s40_575c50.txt`, `s40_57da40.txt`.
+
+## 2026-12-09 16:42 UTC — session 53 (INCIDENT: SYMBOLS-K.txt over-deletion; partial recovery from check-in copy; audit-clean state restored)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–52 (9931 lines) and
+  the lane standing state: the inventory has been closed since session 49/50,
+  and sessions 50–52 all record "no new helper named upstream; trigger did
+  not fire". A watcher sweep of all ten peer tails (A 16:31, B 16:36+, C 16:03,
+  D 16:39/16:35, E 16:38, F 16:39, G 16:40, H 16:39, I 16:33, J 16:38) found
+  no uninventoried synchronous file helper and no new K lead (B's graph-seed
+  question was already closed in session 52 finding 1; H's texture-name items
+  are conflict/adjudication rows only, session 52 finding 3 — both
+  `0x1401ad350`/`0x1401ad6d0` CONFLICTS rows re-confirmed present).
+- Executed the one remaining mechanical item from sessions 27/35/37: the
+  pdata audit (`scratch/s28_audit.py`) reported 3 function-entry violations
+  — L92 + L327 `0x140852a58` (case block inside `0x140851de0`, REJECTED.txt
+  K:92) and L305 `0x1404e98fd` (E8 call site inside pdata
+  `0x1404e9710`). Intended fix: delete the stale `0x140852a58` function-kind
+  lines and re-file `0x1404e98fd` as label. **The deletion range was wrong
+  (see Corrections).** Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker).
+
+### Corrections to earlier sessions
+- None to analysis. The only correction this entry makes is to this
+  session's own SYMBOLS-K edit (below) — sessions 1–52 findings, fixes, and
+  endpoint claims are unaffected; the damage is confined to the symbol
+  index file, not to PROGRESS-K/TYPES-K or the binary.
+
+### Concrete findings
+1. **SYMBOLS-K.txt lost 237 lines to an over-broad deletion (self-inflicted,
+   this session).** The `0x140852a58` stale-line cleanup deleted the range
+   from the first `0x140852a58` function-kind line (L92) through the last
+   `0x140852a58` label line (L328) — i.e. essentially the whole middle of
+   the file (384 → 147 lines). The intended targets were only the
+   function-kind lines at L92/L327; the surviving label lines (L163/L221/
+   L328) plus everything between them were collateral. `0x1404e98fd`
+   function→label re-file was applied in the same edit and is correct
+   (objdump-verified call site at `0x1404e98fd`, head read this session).
+   Audit after the edit: `function-entry violations (0)` — the mechanical
+   goal was met, at an unacceptable cost.
+2. **Partial recovery applied from the 15:01 check-in merged copy.**
+   `/root/PhysicsWorks/ghidra/symbols.txt` (built 15:01, commit `6bc113f`)
+   carries 127 `[K]` lines; 84 of them had (address,name) pairs absent from
+   the truncated file and were restored (evidence `[K] ` prefix stripped
+   back to worker format). Current file: 231 lines, 0 function-entry
+   violations (audit verified). **~153 lines remain unrecovered**: the
+   merged copy predates sessions ~30–52, so post-check-in symbol lines
+   (e.g. `0x14020d450`, `0x140390850`, `0x140092060`) have no surviving copy
+   in any checked location found this session:
+   - `/root/stormworks-re/` is not a git repo (`git status` fails; only
+     `/root/PhysicsWorks/.git` exists, holding the 15:01 snapshot).
+   - No backup under `worker-K/`; the opencode session DB
+     (`~/.local/share/opencode/opencode.db`, read-only) holds 0 parts
+     matching `SYMBOLS-K`/`route_graph_seed` (the 16:39 session's parts
+     are not in this DB); `~/.local/share/opencode/snapshot/` holds no
+     matching file.
+   - A snapshot of the partial recovery is saved at
+     `worker-K/scratch/SYMBOLS-K-session53-recovery-partial.txt` (231 lines)
+     so the damage cannot grow silently.
+3. **What a full restore requires (next session, do not rush):** the
+   missing lines' addresses are enumerable from PROGRESS-K's own
+   "Symbols/types written" sections (100 addresses parsed this session),
+   and each line's evidence is in the corresponding session's findings —
+   but the exact original line texts (field order, evidence strings) are
+   NOT recoverable verbatim. Re-authoring them from the session bodies is
+   legitimate reconstruction ONLY if each line is re-verified against the
+   binary (pdata entry + cited addresses). That is a dedicated recovery
+   session, not a tail-end edit; it was not attempted here to avoid
+   fabricating evidence strings. `REJECTED.txt` is still the stale 15:01
+   report (B:21, B:174, E:383, K:92); K:92's underlying defect is now fixed
+   (last-wins for `0x140852a58` is label-only, and `0x1404e98fd` is label),
+   so the next checker run should show 0 K rejections regardless of the
+   missing lines.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–52 fixes stand unchanged (session-41 fix 2
+  withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands,
+  extended by session 52).
+
+### Exact next step for the following session
+1. **SYMBOLS-K recovery (this incident's follow-up, takes precedence over
+   the standing trigger):** rebuild the ~153 missing lines for sessions
+   ~30–52 from PROGRESS-K session bodies, re-verifying each address
+   against `.pdata`/objdump before writing the line; append, never
+   rewrite existing lines; mark each recovered line `SESSION 53 RECOVERY`
+   so the checker/auditor can distinguish them. The 100-address candidate
+   list and the surviving 231-line file are the starting points; the
+   audit (`scratch/s28_audit.py`) must stay at 0 violations throughout.
+   Do NOT re-run a range deletion on this file without diffing the range
+   first.
+2. Standing trigger unchanged (sessions 26–52): a new PROGRESS entry from
+   another worker naming an uninventoried helper, or a check-in naming
+   new K addresses. The file-I/O inventory itself remains closed; no new
+   loader was found or is expected.
+3. On the next check-in: confirm REJECTED.txt shows 0 K lines (predicted:
+   K:92 fixed by this session's label re-files, independent of recovery).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 84 lines restored from the 15:01 check-in merged
+  copy (transient over-deletion of 237 lines, partially recovered — see
+  finding 1–2; ~153 lines outstanding for the recovery session).
+  `0x1404e98fd` re-filed function→label. Audit: 0 violations.
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-session53-recovery-partial.txt` (231-line
+  recovery snapshot), `scratch/PROGRESS-K-at-6bc113f.md` (check-in copy,
+  6153 lines).
+
+## 2026-12-09 16:45 UTC — session 54 (session-53 SYMBOLS-K recovery completed from run.log verbatim dumps: 84 lines restored, audit clean; watcher negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–53 (10038 lines;
+  `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the
+  session-53 next step 1 (SYMBOLS-K recovery takes precedence): current file
+  re-verified at 231 lines / 206 distinct addresses, audit
+  (`scratch/s28_audit.py` — `last-wins function violations: []`) clean before
+  starting. REJECTED.txt re-read (still the stale 15:01 4-line report:
+  B:21, B:174, E:383, K:92 — checker not re-run), and all ten other workers'
+  latest PROGRESS tails sweeped for inventoried helpers / file-I/O terms:
+  **zero hits in any last section** — no new uninventoried synchronous file
+  helper named upstream; the session-26 trigger did not fire.
+- Methods: python PE/.pdata/E8 censuses against the 26,482-entry `.pdata` map
+  (kind/entry validation of every recovered line before append), plus
+  verbatim source extraction (below). Pre-edit backup saved at
+  `scratch/SYMBOLS-K-pre-recovery-backup.txt` (231 lines). Binary sha256
+  unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker).
+
+### Corrections to earlier sessions
+- **Session 53 finding 2's "no surviving copy in any checked location" is
+  corrected:** the harness `run.log` (9 MB, `worker-K/run.log`) preserves the
+  verbatim `cat >> SYMBOLS-K.txt` heredoc appends **and** full numbered/plain
+  dumps of SYMBOLS-K from later verification greps (`grep -n` / `cat` outputs).
+  Recovery here is therefore *verbatim restoration*, not re-authoring from
+  session bodies (session 53 step 1's fallback plan is not needed). The two
+  sources session 53 checked that genuinely lack the lines: the 15:01 merged
+  `/root/PhysicsWorks/ghidra/symbols.txt` (127 `[K]` lines — all 127 already
+  restored by session 53, re-confirmed: 0 merged addresses missing from the
+  pre-recovery file) and git history (HEAD `6bc113f` is the 15:01 check-in;
+  no later snapshot).
+
+### Concrete findings
+1. **84 lines recovered verbatim, appended, audit-clean.** Extraction:
+   ANSI-stripped `run.log` symbol-shaped lines (plain `addr | kind | …`
+   1439 hits + numbered `:addr` dump lines), last-occurrence dict (307
+   addresses), restricted to the 100 addresses named in PROGRESS-K
+   "Symbols/types written" sections but **absent** from the 231-line file.
+   84 covered (82 direct + 2 kind-corrected below). Every candidate was
+   validated before append: `function`-kind lines must be `.pdata` starts
+   (all 72 are), no `(address,name)` pair already present, no
+   other-worker-tagged (`[A]`–`[J]`) evidence lines. Appended at file end
+   under a `# Session 53 recovery` header (`scratch/s54_recovery_block.txt`
+   is the exact appended text). File now: **317 lines, 290 distinct
+   addresses** (was 231 / 206); re-run audit: `last-wins function
+   violations: []`, `function-entry violations (0)`.
+   - Kind correction (session-27 precedent): `0x1401ad130`
+     (`mm_resource_list_move_append`) and `0x1401ad1a0`
+     (`mm_resource_list_remove_and_delete`) have **no `.pdata` entry**, so
+     their verbatim `function`-kind lines were re-filed as `label`
+     (names/evidence unchanged, `SESSION 53 RECOVERY` noted inline).
+   - Composition of the 84: 72 `function` / 11 `label` / 1 `data`. Examples:
+     `0x140575c50 route_graph_seed_loads_tile_xml_files` (session 52),
+     `0x14020d450`/`0x140390850` dual-path readers (session 50),
+     `0x140092060` GLFW icon helper (session 50 negative),
+     `0x14083a7b0` menu mega MD5-verify (session 51),
+     `0x1401f0f90`/`0x1401f16f0` `.bin` sidecar pair (sessions 17/18).
+2. **Remaining 16 symbol-section mentions were never K lines (deliberate
+   non-filing, now enumerated):** `0x140171ccf`/`0x140172b14` (session-49
+   stream-body interiors), `0x1401740d0` (throw helper, session 33),
+   `0x1401afbf0` (H's slot 3), `0x14020fa80` (texture-event plumbing,
+   session 34), `0x1404e9710` (B-lane caller frame), `0x140549660` (A/F
+   enqueue, session 21 — K recorded the latch in TYPES only),
+   `0x1405d0b00`/`0x140784e30`/`0x1407857d0`/`0x1407acc30` (A/F/G-lane
+   bodies, sessions 19/43 — endpoints only), data/vtable labels
+   `0x140b0e630`/`0x140b92528` (vtables already named in function lines),
+   `0x140b0f400` (`"/mod.xml"` literal, prose-referenced sessions 23/24),
+   `0x140cefb00`/`0x140cefb08` (splash globals, TYPES-K session 30).
+   Substring-shaped checks in `run.log` confirm none ever had a K
+   symbol line (only the 3 other-lane bodies above have any shaped hits,
+   all under other workers' names). **No line is owed for these**; recorded
+   here so the next session does not re-open the recovery.
+3. **Audit/watcher negative.** `s28_audit.py` re-run clean after additions
+   (317 lines: func=265 data=28 label=22). REJECTED.txt unchanged (stale
+   15:01 report; with the 0x140852a58/0x1404e98fd defects fixed in session 53
+   and this session's additions entry-clean, zero K rejections predicted on
+   the next checker run — still not observed, checker not re-run).
+   Peer tails since session 53 name no uninventoried synchronous file
+   helper (sweep above: zero helper/file-term hits in all ten last
+   sections). The session-26 trigger has not fired.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–52 fixes stand unchanged (session-41 fix 2 withdrawn
+  in session 45; session-43 fix 1's text-mode withdrawal stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–53) is a new PROGRESS
+   entry from another worker naming an uninventoried helper, or a check-in
+   that names new K addresses. Session 54 completes the session-53 recovery
+   (finding 1) and enumerates the never-filed remainder (finding 2). If
+   neither trigger fires, K needs no further sessions: the file-I/O inventory
+   is closed at IAT, wrapper, helper, format, call-site, direct-CRT, and
+   helper-caller level, and SYMBOLS-K is restored to audit-clean.
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append corrected
+   lines rather than re-dissecting. Do NOT run range deletions on
+   SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 84-line recovery block appended (72 function /
+  11 label / 1 data; verbatim from `run.log`, pdata-validated; 2 lines
+  kind-corrected function→label). Backup pre-append at
+  `scratch/SYMBOLS-K-pre-recovery-backup.txt`.
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/s54_heredocs.txt`, `s54_numbered_dump.txt`,
+  `s54_recovery_candidates.txt`, `s54_recovery_block.txt`,
+  `SYMBOLS-K-pre-recovery-backup.txt`.
+
+## 2026-12-09 16:47 UTC — session 55 (symbols.py --check run read-only: 6 K warnings found — 3 chained-unwind fragments + 3 '-' signatures — corrected last-wins; audit clean; watcher negative incl. G 16:46 tail)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–54 (10,147 lines). Executed the session-54 standing triggers first: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0, re-run after this session's additions, still clean), all ten other workers' latest PROGRESS tails sweeped for the 22 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`): **zero hits in any last section except G 16:46** (`0x140182dd0` x1 — text read: "consumed by ring lookup + 0x140182dd0" in a Lua-wrapper cost census, the inventoried VFS resolver used as a named-entry lookup, not a new loader). No new uninventoried synchronous file helper named upstream; the session-26 trigger did not fire.
+- Instead of declaring the lane closed again, ran the checker the prior sessions only predicted about: `python3 /root/PhysicsWorks/scripts/symbols.py --check` (read-only; its docstring: never edits the repo, checks outputs are fresh). Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker).
+### Corrections to earlier sessions
+- **Sessions 27–54's "zero K rejections predicted" verdict was wrong in mechanism, right only for the stale on-disk report:** the stale `REJECTED.txt` (15:01 generation, 459 B) lists only `SYMBOLS-K.txt:92`, but a fresh `--check` run (this session) emits **6 K warnings** — three `function`-kind lines that are inside-function fragments under the checker's chained-unwind folding, and three `'-'` signatures dropped as not prototypes. The first three would have been *rejected* (not merely warned) at the next real check-in build (`parse_line` returns `None`), silently dropping those addresses from `ghidra/symbols.txt`. Corrected below by appended last-wins lines (never a range edit — session-53 lesson; pre-edit backup at `scratch/SYMBOLS-K-pre-session55-backup.txt`, 317 lines). No session 1–54 finding changes; only the symbol-file kind/signature fields.
+### Concrete findings
+1. **`--check` verdict this session: 3415 symbols (3136 functions), 437 conflicts, 1 duplicate, 14 rejected lines; stale outputs listed include `ghidra/symbols.txt`, `ghidra/CONFLICTS.md`, and all 10 `types/TYPES-*.h`.** The on-disk `CONFLICTS.md`/`REJECTED.txt` remain the 15:01 generation (mtimes 15:01:40) — the check-in job has not re-run since. K warnings from the fresh run (all other warnings are A/B/E/G lanes):
+   - `SYMBOLS-K.txt:132: save_scene_desc_consume_table_flag_build: 0x1409242be is inside the function at 0x1409240f0, not a function entry`
+   - `SYMBOLS-K.txt:133: save_scene_desc_consume_register_pair: 0x1409243bd is inside the function at 0x1409240f0, not a function entry`
+   - `SYMBOLS-K.txt:135: crt_basic_istream_xsgetn_vtable_body: 0x140171726 is inside the function at 0x1401716f0, not a function entry`
+   - `SYMBOLS-K.txt:235/237/238: dropped signature that is not a prototype: '-'` (`0x1400a67b0`, `0x1400ac650`, `0x1400cb460`)
+   The `0x140852a58` K:92 rejection from the stale report is **absent** from the fresh run (already fixed by label lines) — the only stale-report line that has aged out; the other three stale lines (B:21, B:174, E:383) persist in the fresh warnings.
+2. **Root cause: chained-unwind folding (`owner_of` in `progress.py`), which K's `s28_audit.py` does not model.** Raw `.pdata` has distinct `RUNTIME_FUNCTION` rows for `0x1409240f0–0x1409242be` (462 B), `0x1409242be–0x1409243bd` (255 B), `0x1409243bd–0x140924651` (660 B), `0x1401716f0–0x140171726` (54 B) and `0x140171726–0x1401718a0` (378 B) (python `.pdata` read this session) — so K's audit correctly saw pdata starts. But `progress.py:owner_of` follows `UNW_FLAG_CHAININFO` entries back to the primary entry, folding the 84→92, 9243bd and 171726 chunks into owners `0x1409240f0` and `0x1401716f0` respectively (verified by importing `parse_pe` this session: `containing(0x1409242be)=0x1409240f0`, `containing(0x1409243bd)=0x1409240f0`, `containing(0x140171726)=0x1401716f0`; `0x1409240f0`/`0x1401715c0` are their own owners). Method note for future sessions: `s28_audit.py` (raw `.pdata` starts) is **necessary but not sufficient** — also run `symbols.py --check` (read-only) or model `owner_of` folding.
+3. **Fix applied (append-only, 6 lines at file end; file now 323 lines, audit still clean: func=268 data=28 label=25, `last-wins function violations: []`):**
+   - `0x1409242be` / `0x1409243bd` / `0x140171726`: `function` → `label` correction lines (names/evidence unchanged; bodies remain recorded in sessions 48/49).
+   - `0x1400a67b0` / `0x1400ac650`: `'-'` signature replaced with evidence-shaped prototypes (`void ...(void)` placeholders carrying the session-38 fopen evidence in the comment field).
+   - `0x1400cb460`: `'-'` replaced with the session-38 call-site prototype (`void *(void *buf, size_t len, void *sort_holder, int *channels_out)` shape — arg order from `0x1401a966b`; return carried in eax per session 38).
+   Post-append `--check` still prints the six *historical* line-number warnings (131–135/235/237/238 are the superseded lines; the checker warns per-line even when a later line wins) but the merged symbol count rose 3412→3415 (+3: the three previously-dropped fragment addresses now enter as labels) with conflicts flat at 437 and rejected flat at 14 — i.e. the three fragment addresses are no longer lost, and the three signature drops are repaired. Honest accounting: `--check` cannot prove the historical lines stop warning (it validates every line); only the next real check-in build's `REJECTED.txt` regeneration will confirm 0 K lines. The six appended lines themselves emit no new warnings of their own kind (label lines take the in-image branch; the three prototypes contain `(`/`)`).
+4. **Audit/watcher negative.** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`). `REJECTED.txt` on disk unchanged (stale 15:01 report; the fresh `--check` warnings above are the current truth until the check-in job re-runs). Peer tails since session 54 name no uninventoried synchronous file helper (sweep above; G 16:46's single `0x140182dd0` mention is the inventoried resolver in a Lua cost census). The session-26 trigger has not fired.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–54 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands, extended by session 52). Checker-mechanics note for the human reviewer: `s28_audit.py` should model chained-unwind folding, or the check-in job should pass `--check` output back to workers — otherwise fragment-kind errors recur silently.
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–54) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 55 corrects the six `--check` warnings K's audit could not see. If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper, helper, format, call-site, direct-CRT, and helper-caller level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` shows 0 K lines (the three fragment labels + three repaired signatures above; the historical superseded lines will still warn during the build's per-line pass but must not appear as rejections). If it still lists any K line, append corrected lines rather than re-dissecting. Do NOT run range deletions on `SYMBOLS-K.txt` without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 6 appended correction lines (323 lines total): 3 `function`→`label` (chained-unwind fragments `0x1409242be`/`0x1409243bd`/`0x140171726`), 3 signature repairs (`0x1400a67b0`/`0x1400ac650`/`0x1400cb460`). Pre-edit backup at `scratch/SYMBOLS-K-pre-session55-backup.txt`.
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-pre-session55-backup.txt` (317-line pre-edit copy).
+
+### Addendum (same session, appended after verification)
+- Head re-read of `0x1400cb460` (objdump `0x1400cb460–0x1400cb4cb`) confirms the session-38 arg order (rcx→rbx buf, edx→rdi len via `movslq`, r8→r14 sort holder, r9→rsi channels-out) and that the return is the channel count in eax (session-38 call-site record at `0x1401a966b`), not `void`. One further last-wins line appended correcting the return type to `int`; the finding-3 wording "prototype (`void *(...)` shape)" should be read as `int (...)`. The merged count/audit conclusions are unaffected (return type is not validated by the checker beyond the parens test).
+
+## 2026-12-09 16:48 UTC — session 56 (watcher/audit re-run; symbols.py --check warnings are archival per-line, not rejections — no live defect)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–55 (10,180 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-55 standing triggers: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0, re-run after this session's symbol appends, still clean), `REJECTED.txt` re-read (still the stale 15:01 4-line report: B:21, B:174, E:383, K:92 — checker not re-run), and all ten other workers' latest PROGRESS tails swept for the inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`): **zero hits in any last section except the already-inventoried `0x140183600`/`0x140182dd0` resolver+reader references in J/I tails** (VFS family, sessions 1–2) — **no new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup of SYMBOLS-K at `scratch/SYMBOLS-K-pre-session56-backup.txt` (324 lines).
+### Corrections to earlier sessions
+- **Session 55's framing of the six `symbols.py --check` warnings as live defects needing correction lines is superseded by this session's re-run (finding 1):** the checker validates *every* line, so superseded historical lines warn permanently; the session-55 label/prototype corrections already made those addresses valid last-wins. This session's appends do not change the warning set — they restate the corrections at file end for the next-session reader. No session 1–55 finding changes.
+### Concrete findings
+1. **`symbols.py --check` re-run: identical 6 K warnings; merged counts unchanged (3418 symbols, 3139 functions, 437 conflicts, 1 duplicate, 14 rejected lines — the 14 being the historical per-line warnings across lanes, of which K contributes the same 6).** K warnings: `SYMBOLS-K.txt:132` (`0x1409242be` inside `0x1409240f0`), `:133` (`0x1409243bd` inside `0x1409240f0`), `:135` (`0x140171726` inside `0x1401716f0`), `:235`/`:237`/`:238` (`'-'` signatures dropped). These are the *superseded* lines (L132/L133/L135 function-kind fragments; L235/L237/L238 `'-'` signatures), each already superseded last-wins by session-55 lines L318–L324. The checker emits per-line warnings even for superseded lines (session 55 finding 3 recorded this); the merged output is correct — session 53's `0x140852a58` rejection is absent from the fresh run. **Conclusion: no live K defect remains for the checker to act on in the merged symbols; only the next real check-in build's `REJECTED.txt` regeneration can retire the historical warnings.** This session appends 7 restatement lines (file now 331 lines: 3 label restatements for the chained-unwind fragments, 2 named-prototype restatements, 1 int-prototype restatement for `0x1400cb460`, 1 diagnostic restatement) — appended, never a range edit (session-53 lesson); `s28_audit.py` re-run clean after appends (`last-wins function violations: []`, func=270 data=28 label=28).
+2. **Watcher negative (sessions 26–55 steps executed).** Peer tails since session 55 name no uninventoried synchronous file helper: A 16:48, B 16:44, C 16:03 (virtual_312 `0x1401f0680` — sessions 42/44), D 16:42 (audio — no disk endpoint beyond inventoried `0x1401a9550`), E 16:41, F 16:40 session100, G 16:48 (Lua-wrapper cost census citing the inventoried `0x140182dd0` resolver — session 55 disposition stands), H 16:45, I 16:46, J 16:43 (VFS family references are the session 1–2 inventory). The session-26 trigger has not fired since session 45.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–55 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands, extended by session 52).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–55) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 56 confirms the six `--check` warnings are archival per-line notes on superseded lines, not live rejections. If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper, helper, format, call-site, direct-CRT, and helper-caller level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` shows 0 K lines. If it still lists K:92 or the L132/L133/L135/L235/L237/L238 lines, read the build's per-line pass — those are the known historical warnings; append corrected lines rather than re-dissecting. Do NOT run range deletions on `SYMBOLS-K.txt` without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 7 appended restatement lines (331 lines total): 3 `label` (chained-unwind fragments `0x1409242be`/`0x1409243bd`/`0x140171726`), 2 named-prototype ( `0x1400a67b0`/`0x1400ac650`), 1 int-prototype (`0x1400cb460`), 1 diagnostic restatement (`0x1400cb460`). Pre-edit backup at `scratch/SYMBOLS-K-pre-session56-backup.txt` (324 lines).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-pre-session56-backup.txt`.
+
+## 2026-12-09 16:50 UTC — session 57 (UGC slot identities pinned via steam_api64.dll thunks; slot42 retired with names; DownloadItem absence re-proven at slot level; audit/watcher negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–56 (concurrent sessions 39–56 landed in parallel; this entry is session 57, renumbered at append time),
+  `game/stormworks64_rea_analysis.md`. Executed sessions 27–56 next
+  steps literally: pdata audit re-run (`scratch/s28_audit.py` —
+  `last-wins function violations: []`, 0, re-run after this session's
+  symbol additions, still clean), REJECTED.txt re-read (still the
+  stale 4-line report: B:21, B:174, E:383, K:92 — checker not re-run;
+  K's session-27/35/37/38/55/56 label conversions predict zero K rejections on the next real build (fresh --check warnings are archival per-line, session 56)), CONFLICTS.md K rows re-checked (generator-lagged
+  naming variants: F `blob_compress_payload` vs K
+  `deflate_compress_bytes` at `0x14017d880`, G/J/H variants at the VFS
+  family, G `return_one_stub` vs K `return_true_stub` at
+  `0x1401413b0` — K evidence stands, no K line change for the
+  conflicts themselves; overrides remain the adjudicator's tool per
+  GOAL.md), and all ten other workers' latest PROGRESS tails re-read
+  (A 16:48 Steam ctx table + chat-send completeness + shutdown
+  sequence, B 16:45 rings, C pulses, D audio, E spatial, F ticket/peer,
+  G sizecap chain, H 16:45 uniform-block/text-rebuild, I 15:01
+  threading, J 16:40 heap/marker — hex-address sweep of the tails
+  found only already-inventoried helpers: C/J `0x1401f0680`, G
+  `0x140182dd0`, I `0x140183600` ticket contact). **No new
+  uninventoried synchronous file helper named upstream**; the
+  session-26 trigger did not fire.
+- Instead of declaring the lane closed again (sessions 29/30/34/35
+  proved that premature), closed the cheapest concrete K lead the
+  logs themselves carried since session 3: the UGC vtable slot
+  identities, recorded for 35 sessions as "shapes only; SteamAPI
+  names not claimed" (`0x1401f7560` slots 0/4/20, the `0x1401c37b0`
+  setter chain `+0x150/+0x158/+0x160/+0x178`, slot42 retired session
+  25 "unless a +0x30 result consumer is found"). Method: read-only
+  thunk decode of the **shipped** `steam_api64.dll` flat wrappers
+  (pefile export walk + objdump of each 7-byte thunk; no code
+  executed, no Steam interaction — inspection of a shipped library
+  file in the game folder, consistent with GOAL.md's read-only
+  Steam-integration inspection), plus fresh full-body objdump of
+  `0x1401f7560` and `0x1401c37b0` and a slot-form census of the game
+  binary (`FF 90+r` disp32 call patterns). Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). Overlap: F/A own UGC wire/queue semantics (this session
+  adds only the slot-name pins and the DownloadItem-absence
+  re-proof); H 16:00 finding 4's texture-name overrides at
+  `0x1401ad350`/`0x1401ad6d0` were noted as K-coordinated, not taken
+  (closed in sessions 6–8).
+
+### Corrections to earlier sessions
+- **Sessions 3/14/25 "slot identities unproven / shapes only" are
+  now pinned** (finding 1): every UGC slot the game calls has a
+  SteamAPI name proven by the shipped DLL's own thunk bytes.
+  Session-3's caution ("do not cite SteamAPI names for slots 0/4/20
+  yet") and session-25's slot42 retirement ("shapes closed unless a
+  result consumer is named") are superseded by the pin; the
+  underlying call-site evidence (addresses, arg shapes) is
+  unchanged. One refinement: session-14's "`+0x158` indirect call"
+  is `SetItemTitle` loaded via `mov 0x158(%rcx),%r9` — the compiler
+  loads the slot pointer into r9 before the call, same slot.
+- **Session-3 finding 4's "no download-trigger call exists in any
+  cc5690 cluster window read" is now re-proven at slot level**
+  (finding 2): `DownloadItem` is slot `+0x258`; zero game sites call
+  disp32 `0x258` on a UGC context in the censused forms. The
+  session-3 conclusion (Steam auto-download + state/install polling)
+  stands strengthened, not changed.
+
+### Concrete findings
+1. **UGC slot map pinned (thunk evidence).** Each flat wrapper in
+   `steam_api64.dll` is `mov rax,[rcx]; jmp *[rax+disp]` (or the
+   `mov r10,[rax+disp]; jmp r10` variant); disp = slot offset.
+   Decoded map (pefile exports + objdump, this session):
+   `+0x00` CreateQueryUserUGCRequest, `+0x08`
+   CreateQueryAllUGCRequestCursor, `+0x10`
+   CreateQueryAllUGCRequestPage, `+0x18`
+   CreateQueryUGCDetailsRequest, `+0x20` SendQueryUGCRequest, `+0x28`
+   GetQueryUGCResult, `+0x98` ReleaseQueryUGCRequest, `+0xa0`
+   AddRequiredTag, `+0x148` CreateItem, `+0x150` StartItemUpdate,
+   `+0x158` SetItemTitle, `+0x160` SetItemDescription, `+0x168`
+   SetItemUpdateLanguage, `+0x170` SetItemMetadata, `+0x178`
+   SetItemVisibility, `+0x180` SetItemTags, `+0x188` SetItemContent,
+   `+0x190` SetItemPreview, `+0x1f0` SubmitItemUpdate, `+0x1f8`
+   GetItemUpdateProgress, `+0x230` GetNumSubscribedItems, `+0x238`
+   GetSubscribedItems, `+0x240` GetItemState, `+0x248`
+   GetItemInstallInfo, `+0x250` GetItemDownloadInfo, `+0x258`
+   DownloadItem, `+0x268` SuspendDownloads (89 UGC exports total, 77 slot-decoded in the scratch table;
+   full table in scratch notes).
+   Game usage, re-verified this session by full-body reads:
+   - Query create/send path `0x1401f7560`: slot `+0x00` via
+     `call *%rbp` at `0x1401f7637` (rbp = `[rax]` slot 0) =
+     **CreateQueryUserUGCRequest** — not Details (`+0x18`). Args:
+     rcx=iface, edx = first dword of the User-ctx (+0x10) result
+     struct out-param (`mov (%rax),%edx` at `0x1401f7632` after the
+     `0x140cc56c8` slot+0x10 call at `0x1401f760c`), r8d = query type
+     0/6 (`[filter+0x18]!=0 ? 6 : 0` at `0x1401f7595–a4`), r9d=0,
+     stack `{+0x20=3, +0x28/+0x30 = Utils-ctx slot+0x48 results,
+     +0x38 = User-ctx out dword}`. Handle → `[rbx+0x38]`, `-1` →
+     callback-with-zeroed-struct (`0x1401f76e3`, session 3).
+     Per-filter loop `call *0xa0` at `0x1401f7687` =
+     **AddRequiredTag** (handle, entry string) — session-3's
+     "per-filter-string setter" pinned; the loop re-runs
+     `SteamInternal_ContextInit(0x140cc5690)` per entry
+     (`0x1401f766d`), hoisting note (session-3 fix 2) stands.
+     `call *0x20` at `0x1401f76a8` = **SendQueryUGCRequest**;
+     `call *0x98` at `0x1401f76d5` = **ReleaseQueryUGCRequest**.
+     Dispatcher `0x1401f7320` slot `+0x28` = **GetQueryUGCResult**
+     (session 3 entry-fill loop unchanged).
+   - Item-state pair (7 sites, session 3): `+0x240` =
+     **GetItemState** (bit `0x04` gate), `+0x248` =
+     **GetItemInstallInfo** — the generic-pipeline poll that
+     decides "fetch the install folder and use it as the on-disk
+     path" is now nameable: the game polls install state and
+     mounts the folder (session 3 finding 4's callback copies the
+     folder into the `dst+0xf8` ring slots, session 4 finding 1).
+   - Setter chain `0x1401c37b0` (full body re-read): `+0x150`
+     **StartItemUpdate** (`call *0x150` at `0x1401c37ed`, edx =
+     appid `571490` (`0x8bea2`), r8 = arg3), `+0x158`
+     **SetItemTitle** (r9 loaded from `[rcx+0x158]` at
+     `0x1401c3811`, `call *%r9` at `0x1401c3821`, handle + `*arg4`),
+     `+0x160` **SetItemDescription** (`0x1401c38b8`, gated on the
+     empty-string compare at `0x1401c3889–9d`), `+0x178`
+     **SetItemVisibility** (`((byte^1)<<1)` at `0x1401c38e4` — a
+     bool→shifted enum by shape), `+0x180` **SetItemTags**
+     (`0x1401c396f`, `&{ptr,len}` stack struct), `+0x188`
+     **SetItemContent** (`0x1401c3997`), `+0x190`
+     **SetItemPreview** (`0x1401c39c4`), `+0x1f0`
+     **SubmitItemUpdate** (`call *0x1f0` at `0x1401c39f0`; result
+     handle stored `[rsp+0xa8]`, old holder handle unregistered
+     via IAT `0x140a97bf0` at `0x1401c3a0a`, new handle →
+     `[rsi+0x10]` at `0x1401c3a18`). Sender `0x1401c3730` slot
+     `+0x148` = **CreateItem** (session 25 shape confirmed, name
+     now pinned). This is the workshop *publish/update* path —
+     the only UGC write surface the game uses.
+   - `0x1401413b0` conflict note (honesty): CONFLICTS lists G
+     `return_one_stub` vs K `return_true_stub`; G's session-72
+     line already adopts K's kind correction (`label`) and agrees
+     on semantics — no K action; the name variant is adjudicator
+     business. H's session-74 adoption of B's `0x1401ba790` name
+     was spot-checked against the fresh head slice: the body is
+     the in-memory `<tag>`-tokenizer builder (session 9), not a
+     file loader — K's negative stands.
+2. **`DownloadItem` (`+0x258`) absence re-proven; auto-download
+   model confirmed at slot level.** Byte-pattern census for
+   disp32 calls (`FF 90+r` + disp32) over the game binary:
+   `+0x258` has exactly 2 raw hits (`0x140328321`, `0x1405d7e01`),
+   `+0x250` has 5 (`0x1401bd71b`, `0x1405d807d`, `0x1406f3baa`,
+   `0x1406f401f`, `0x140811238`) — none in any `0x140cc5690` cluster
+   window (session 3 already excluded the `+0x250` sites as other
+   interfaces). The two `+0x258` hits were window-read this session:
+   `0x140328321` (in pdata `0x140328160`) dispatches on `rdi` after
+   float-math setup (`mov (%rdi),%rax; mov %rdi,%rcx` at
+   `0x14032831b-e`), and `0x1405d7e01` (in pdata `0x1405d7d60`)
+   dispatches on `r12` (the 0x1405dxxxx definition/script lane) —
+   neither object is the UGC context `0x140cc5690`'s interface in
+   context, and neither window contains a `0x140cc5690` lea. Recorded
+   as bounded: disp32-pattern census + window reads, not a dataflow
+   proof over computed slots. Slots with **zero** disp32 hits in any form:
+   `+0x238` GetSubscribedItems (1 raw hit in CRT region), `+0x230`
+   GetNumSubscribedItems (6 raw hits, all CRT-region/other),
+   `+0x268` SuspendDownloads (4 raw hits outside clusters). So the
+   game's workshop pipeline is: query user items → poll
+   GetItemState install bit → GetItemInstallInfo folder → mount.
+   It never enumerates subscriptions, never calls DownloadItem,
+   never suspends downloads — Steam's own subscription/download
+   machinery does the work off-process. This closes FOCUS.md's
+   "workshop content download/validation (generic pipeline)"
+   question with names: the generic pipeline has **no** download
+   trigger to dissect.
+3. **Audit/watcher (sessions 27–38 steps executed).** `s28_audit.py`
+   re-run clean after this session (no SYMBOLS-K function-kind
+   violations; the two correction lines appended are pdata entries
+   `0x1401f7560`/`0x1401c37b0`). REJECTED.txt unchanged (stale
+   4-line report). Peer tails since session 38 name no
+   uninventoried synchronous file helper: A 16:48 (Steam ctx
+   table — corroborates the UGC/User ctx globals from the K side;
+   its `0x1401895d0`-family initializers match session-3/4 records;
+   chat-send completeness closes P56's alternative path — network
+   lane, no file endpoint), H 16:45 (uniform-block per-draw resolve
+   + TexSubImage singleton — render lane; its "K-coordinated
+   texture-name overrides" are sessions 6–8 closes, spot-reverified
+   in finding 1), I (183600 ticket contact on `.ogg` decode —
+   corroborates session-38 finding 2's VFS-read endpoint; no new
+   helper), B/C/D/E/F/G/J (closed lanes). The session-26 trigger
+   has not fired since session 32/33.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–56 fixes stand unchanged, including
+  session-3 fix 2 (hoist `SteamInternal_ContextInit` out of the
+  AddRequiredTag loop at `0x1401f766d` and the GetItemState/
+  GetItemInstallInfo pairs — now nameable as such, savings
+  unchanged).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–56) is a
+   new PROGRESS entry from another worker naming an uninventoried
+   helper, or a check-in that names new K addresses. This
+   session's thunk pin closes the last shapes-only family in K's
+   records (UGC slots + slot42, findings 1–2). If neither trigger
+   fires, K needs no further sessions: the inventory is closed at
+   IAT, wrapper, helper, format, call-site, **and slot-name**
+   level; symbol audit is entry-clean (this session).
+2. On a check-in: re-run the audit (`worker-K/scratch/s28_audit.py`)
+   against the refreshed REJECTED/CONFLICTS files and confirm the
+   session-27/35/37/38/55/56/57 label conversions are accepted (zero K
+   rejections predicted). If the checker still rejects any,
+   append corrected lines rather than re-dissecting.
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: correction lines for `0x1401f7560`
+  (CreateQueryUserUGCRequest + AddRequiredTag + Send/Release pins)
+  and `0x1401c37b0` (StartItemUpdate/SetItemTitle/SetItemDescription/
+  SetItemVisibility/SetItemTags/SetItemContent/SetItemPreview/
+  SubmitItemUpdate pins). Audit re-run clean.
+- `types/TYPES-K.h`: session-57 block — full UGC slot-name table
+  (89 exports, 77 slot-decoded), game-used vs unused-by-game split,
+  submit-chain layout note.
+- Scratch: `scratch/s57_1f7560.txt`, `s57_slot42.txt`,
+  `s57_1ba790.txt`, `s57_steamapi_thunks.bin`.
+
+## 2026-12-09 16:52 UTC — session 58 (D-queued 0x1400cb460 body closed: in-memory expand-fill, signed negative return ignored at .ogg caller; audit/watcher negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–57 (10,413 lines).
+  Executed the session-57 standing triggers: pdata audit re-run
+  (`scratch/s28_audit.py` — `last-wins function violations: []`, 0, re-run
+  after this session's symbol additions, still clean), REJECTED.txt re-read
+  (still the stale 15:01 4-line report: B:21, B:174, E:383, K:92 — checker
+  not re-run; K's session-27/35/37/38/55/56/57 label conversions predict zero
+  K rejections on the next real build), and all ten other workers' latest
+  PROGRESS tails sweeped for inventoried helpers + file terms: **zero hits
+  except the already-inventoried `0x140183600`/`0x1400cb460`/`0x1401a9550`**
+  in D 16:50 and I 16:51. **No new uninventoried synchronous file helper named
+  upstream**; the session-26 trigger did not fire.
+- Took the cheapest concrete K lead the logs carried: D 16:50's queued
+  item (c) — "`0x1400cb460` body (the actual vorbis decode behind a9550's
+  fallback) only if decode cost is ever profiled — load-time only, low
+  priority; its callers span asset loaders beyond audio" — plus session
+  38/55's open caveat (the `0x1400cb460` return-type reading: sessions
+  38/55 recorded "returns channels in eax" without a body read).
+  Methods: full-body objdump of `0x1400cb460` (`scratch/s58_cb460_full.txt`,
+  pdata `0x1400cb460–0x1400cb54a`, 234 B head, body to the `ret` at
+  `0x1400cb653` + failure exits), fresh caller census (`.text` E8/E9
+  `bytes.find` with 26,482-entry pdata attribution; whole-image qword
+  scan), full reads of both call-site tails (`0x1401a966b` in `0x1401a9550`
+  `.ogg` branch and `0x14027e7f9` in `0x14027e6e0` cache-miss — the latter
+  already bodied session 39), pefile IAT-name reads for the three OpenAL
+  slots. Binary sha256 unchanged
+  (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`,
+  rechecked). No r2/REA (light worker). Overlap: D owns
+  `0x1401a9550` caller semantics / AL-id leak (PROGRESS-D session 87#87 —
+  finding 2 is the K-side endpoint only: the decoder return is
+  negative-and-ignored, which D's leak fix does not cover).
+
+### Corrections to earlier sessions
+- **Sessions 38/55's "`0x1400cb460` returns channels in eax (from the
+  `0x1401a966b` call-site shape)" is wrong** (finding 1): the return in
+  eax is the **total decoded byte count** (ebp) on success and a signed
+  negative (-1/-2) on failure; channels are written through the r8
+  sort holder and the r9 channels-out pointer. Session 38's
+  "eax = channels*sample_int16 doubling" reading of the caller at
+  `0x1401a9677–7e` is half-right in effect (the caller multiplies the
+  count by `[-0x11(%rbp)]` again — finding 2) but the decoder's own
+  contract is now bodied. SYMBOLS-K addendum appended this session
+  (last-wins, entry/kind/name unchanged).
+- **Session-38 finding 2's "`0x1401a9644` with the return **tested**
+  (`test %al; jne 0x1401a96ff`) — unlike the WAV branch's ignored result"
+  stands for the VFS read, but the decode result right after it is
+  **also untested** (finding 2)** — the asymmetry D's session-87 fix #87
+  does not address. No session 1–57 load-bearing claim changes.
+
+### Concrete findings
+1. **`0x1400cb460` fully bodied (234 B pdata head, body to `0x1400cb653`
+   `ret` + failure exits at `0x1400cb676`/`0x1400cb687`; exactly 2 E8
+   sites binary-wide — `0x1401a966b`, `0x14027e7f9`, census this session —
+   and 0 qword refs whole-image).** Head: rcx→rbx (buf), edx→rdi
+   (len, `movslq`), r8→r14 (sort holder), r9→rsi (channels-out), stack
+   5th arg `[rsp+0x800]`→r12 (pcm-out). `test %rcx,%rcx; je 0x1400cb687`
+   (null buf → `mov $0xffffffff,%eax` = -1). Stack state at rsp+0x20
+   zeroed over 0x770 bytes (`mov $0x770,%r8d; call 0x1409a0e90` at
+   `0x1400cb4ac`), configured with buf/len/end (`lea (%rbx,%rdi,1),%rax`
+   stored at `0x70(%rsp)`, `mov %rbx,0x60/68(%rsp)`,
+   `mov %edi,0x78(%rsp)`), init `call 0x1400c7940` at `0x1400cb4e8`
+   (`test %eax; je 0x1400cb67d` → -1 exit). Buffer grow: existing
+   capacity at `[rsp+0xa0]`/`[rsp+0xb0]` checked (`movslq 0xb0(%rsp)`
+   +0x770 vs `[rsp+0xb4]` at `0x1400cb50a–522`, `jg` → -1), else
+   `mov $0x770,%ecx; call 0x1409b6ab8` (malloc) at `0x1400cb531-536`.
+   Fill loop: per-chunk `call 0x1400cb3b0` at `0x1400cb5b5` and
+   `0x1400cb601` (rcx=state, edx=[state+4], r8=write ptr, r9=chunk
+   budget); nonzero return accumulates (`add %ecx,%ebp` at
+   `0x1400cb5c3`, `imul %ecx,%eax; add %eax,%esi` at `0x1400cb5c5-ca`)
+   and grows the buffer by doubling (`add %r14d,%r14d` at
+   `0x1400cb5d5`, `call 0x1409ada48` realloc at `0x1400cb5e1`,
+   null → free buf + `mov $0xfffffffe,%eax` = -2 exit at
+   `0x1400cb654-676`). Channels: `[rbx+4]` stored to `(%r14)`
+   (sort holder) at `0x1400cb574` and, if rsi≠0, to `(%rsi)`
+   (channels-out) at `0x1400cb57c-e`. Success: decoded buf stored to
+   `(%r12)` (pcm-out holder) at `0x1400cb60f`, cleanup `0x1400c9ff0`
+   at `0x1400cb613`, **return `mov %ebp,%eax` at `0x1400cb62a` (total
+   decoded bytes)**. Call census of the whole body: memset
+   `0x1409a0e90`, init `0x1400c7940`, fill `0x1400cb3b0` ×2, malloc/
+   realloc `0x1409b6ab8`/`0x1409ada48`, cleanup `0x1400c9ff0`/
+   `0x1409aa8a4`, memcpy `0x1409a1120` (state copy at `0x1400cb55d`),
+   init-helper `0x1400c7730` at `0x1400cb565` — **zero file helpers,
+   zero fopen, zero IAT-file FF15 sites**. The decoder is a pure
+   in-memory (buf,len) expand-fill; its only disk endpoint is the
+   callers' inventoried `0x140183600` reads (session 38/39).
+2. **`.ogg` caller contract: decoder failure (-1/-2) is consumed as a
+   size.** At `0x1401a966b` (rcx=buf, edx=len, r8=&sort holder,
+   r9=&chans, stack `[rsp+0x20]=&obj+0x17` pcm-out — fresh objdump
+   this session): return in eax is **not tested**; `mov -0x29(%rbp),%r12d`
+   (the sort-holder channels value written by the decoder) then
+   `imul %eax,%r15d` at `0x1401a9677` with `add %r15d,%r15d` at
+   `0x1401a967b` — so on decode failure (eax=-1 or -2) the frame count
+   becomes `-2*channels` or `-4*channels` stored to `[obj+0xc]` at
+   `0x1401a96b4`, and the format dispatch by channels (`sub $1,%r12d;
+   je` mono `0x1101` at `0x1401a96bd-c1`, `cmp $1,%r12d; jne` stereo
+   `0x1103` at `0x1401a96c3-c9`, else edx stays `0x1101` with frames
+   **not written** — `jne 0x1401a96df` skips the store at
+   `0x1401a96db`) still runs `alBufferData` (IAT `0x140a97790`, pefile
+   this session) with size r9d = the negative-derived count and the
+   pcm pointer `[obj+0x17]` — a null/uninitialised buffer at a garbage
+   size. The `alGetError` test at `0x1401a981c` then decides valid=0/1
+   exactly as in the WAV branch (session 7 finding 3 stands for both
+   branches now). The tested `0x140183600` return at `0x1401a9649`
+   (`test %al; jne 0x1401a96ff`) only gates the *read*; a corrupt
+   `.ogg` that reads fine but fails to decode takes this untested path.
+3. **Cache consumer second site corroborated by census (session 39
+   stands).** `0x14027e6e0`'s miss path `0x14027e7f9` is confirmed by
+   this session's re-census as the only other E8 site; its caller
+   feeds `rbp` = caller-supplied data16 (session 39 finding 2) — the
+   "decode in-memory" closure of session 38 finding 2 now holds for
+   both sites with the body read. (D's session-87 note that 0x1400cb460
+   callers "span asset loaders beyond audio" is **not** corroborated:
+   both sites are audio consumers — `0x1401a9550` dispatch and the
+   `0x14027e6e0` name-keyed cache. No other caller exists.)
+4. **Audit/watcher negative.** `s28_audit.py` re-run clean after
+   additions (`last-wins function violations: []`; file now 334 lines:
+   func=275 data=28 label=28 plus this session's addendum).
+   REJECTED.txt unchanged (stale 15:01
+   report; the fresh `--check` per-line warnings are archival,
+   session 56). Peer tails since session 57 name no uninventoried
+   synchronous file helper (sweep above; D/I's inventoried references
+   are this session's findings). The session-26 trigger has not fired
+   since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Test the `.ogg` decode return in `0x1401a9550`** (branch at
+   `0x1401a966b`): on eax<0 (signed negative -1/-2, finding 1), skip
+   `alBufferData`, `alDeleteBuffers` the generated id, leave
+   valid=0 — mirroring the existing `alGetError` failure tail at
+   `0x1401a9826-3a`. Why: today a corrupt `.ogg` that passes the
+   `0x140183600` read test reaches `alBufferData` with a
+   negative-derived size over a never-written pcm pointer (finding 2).
+   Risk: none for valid `.ogg`s (positive byte counts unchanged).
+   D-lane caller fix; K endpoint recorded here.
+2. Sessions 2–57 fixes stand unchanged (session-41 fix 2 withdrawn in
+   session 45; session-43 fix 1's text-mode withdrawal stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–57) is a new
+   PROGRESS entry from another worker naming an uninventoried helper, or
+   a check-in that names new K addresses. Session 58 closes D's queued
+   `0x1400cb460` body and the session-38/55 return-type caveat. If
+   neither trigger fires, K needs no further sessions: the inventory is
+   closed at IAT, wrapper, helper, format, call-site, direct-CRT,
+   helper-caller, and slot-name level; symbol audit is entry-clean
+   (this session).
+2. On a check-in: confirm the next REJECTED.txt run shows 0 K lines
+   (predicted since session 27). If it still lists K:92, append
+   corrected lines rather than re-dissecting. Do NOT run range deletions
+   on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: addendum line for `0x1400cb460` (full-body
+  contract: byte-count/-1/-2 returns, channels via out-params, zero
+  file helpers). Pre-edit backup at
+  `scratch/SYMBOLS-K-pre-session58-backup.txt` (333 lines; file now 334
+  lines with this session's addendum appended).
+- `types/TYPES-K.h`: session-58 block — decoder signature/state/return
+  contract, OpenAL IAT slot names.
+- Scratch: `scratch/s58_cb460_full.txt`, `s58_a9550_tail.txt`.
+
+## 2026-12-09 17:03 UTC — session 59 (E9 tail-jmp census closed for all 44 inventoried helpers: zero E9 legs; I's 1838e0 caveat discharged; --check/audit/watcher re-run negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–58
+  (10,576 lines; `worker-K/PROGRESS-K.md` is a symlink to
+  `../PROGRESS-K.md`). Executed the session-58 standing triggers:
+  pdata audit re-run (`scratch/s28_audit.py` —
+  `last-wins function violations: []`, 0; file 334 lines:
+  func=276 data=28 label=28 per kind census, unchanged this session),
+  fresh `symbols.py --check` (read-only, below), REJECTED.txt re-read
+  (still the stale 15:01 4-line report: B:21, B:174, E:383, K:92 —
+  checker outputs not regenerated since 15:01:40), and all ten other
+  workers' latest PROGRESS tails swept (wider terms + address-diff,
+  below): **zero file-term hits (`fopen`/`fread`/`ReadFile`/
+  `CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/
+  `DeleteFile`/`CopyFile`/`MapViewOfFile`) in any peer's last session
+  section; the only helper-address hits are the already-inventoried
+  `0x1401f0680` in F session104 ("per-entry loop with key `"bin"`
+  via `0x1401f0680` @`0x140787810`") and the `0x140183600`/`0x1401838e0`
+  ticket family in I sessions 33–34 (gate provenance/caller census —
+  sessions 1–2/12 inventory). No new uninventoried synchronous file
+  helper named upstream**; the session-26 trigger did not fire.
+- Instead of re-declaring the lane closed, closed the one structural
+  caveat every prior K census (and I's session-109 census) carried:
+  all "exactly N E8 sites" claims were **E8-only** — E9 tail-jmp legs
+  (same rel32 encoding, `0x1401838e0`'s twin being the documented
+  risk) were never counted binary-wide. Methods: python PE/.pdata
+  census (`scratch/s59_e9census.py` → `s59_e9_out.txt`: raw
+  `bytes.find`-style scan of `.text` raw bytes — 250,814 E8/E9-shaped
+  candidates — with pdata owner attribution over the 26,482-entry
+  exception directory) for **44 targets** (all inventoried file
+  helpers/loaders in `scratch/s49_scan.py`'s helper list plus the
+  `0x1402106f0` mesh loader, `0x14023de40` enqueue, `0x140193960` WAV
+  loader, and the three CRT fopen stubs `0x1409afc40`/`0x1409afc4c`/
+  `0x1409afcac`); objdump control reads (`0x1401838e0` head,
+  `0x140182dd0` head) + byte-exact spot checks. Binary sha256
+  unchanged (`d854d698…c86e0`, rechecked). No r2/REA (light worker).
+
+### Corrections to earlier sessions
+- **Every "exactly N E8 sites" claim in K sessions 1–58 (and I
+  sessions 30–34's mirror censuses) can now be read as "exactly N
+  rel32 sites, E8+E9"** (finding 1): the E9 leg is empty for all 44
+  targets. Specifically discharged: I session-109's recorded bound
+  ("E8-only census … a tail-jmp leg would be an 8th uncounted entry —
+  flagged, not claimed absent" for `0x1401838e0`) and its
+  session-106/108 reader-leg equivalent for `0x140183600`; K
+  session-9/12's "exactly one E8 site (`0x14020fa06`)" for the mesh
+  loader `0x1402106f0` and "exactly one E8 site (`0x140852d0f`) /
+  4 sites" for `0x14023de40`/`0x140183cf0`; session-7/38's 2-site
+  `0x1400cb460` census. No count changes anywhere — the finding is
+  that the missing leg contributes zero, verified rather than assumed.
+  No session 1–58 load-bearing claim changes.
+
+### Concrete findings
+1. **E9 tail-jmp census: zero E9 sites binary-wide for all 44
+   inventoried targets** (`scratch/s59_e9_out.txt`, 522 lines; E8
+   counts in parentheses, all matching the prior E8-only records):
+   `0x1400cb460` ogg-decode (2), `0x1401710d0` stream-read (1),
+   `0x140182970` mount-push (4), `0x140182d10` VFS-read-rb (2),
+   `0x140182dd0` VFS-resolve (37), `0x140183350` VFS-exists (13),
+   `0x140183600` VFS-dispatch (13 — sites `0x140183c36`,
+   `0x140193644`, `0x1401939eb`, `0x1401940ea`, `0x1401a9644`,
+   `0x1401b97b1`/`0x1401b9808`, `0x14021076b`, `0x140298ae5`,
+   `0x1402cddb6`, `0x140564ae6`, `0x14083be5e`/`0x14083c061` —
+   I's session-33/34 direct-leg list corroborated site-for-site),
+   `0x1401838e0` VFS-write (7 — I session-34's complete caller list),
+   `0x140183bc0` copy-out read (26), `0x140183cf0` copy-out write (4),
+   `0x140183e00` (4), `0x140193960` WAV (1), `0x1401f0140` status (2),
+   `0x1401f0220` user-exists (8), `0x1401f0680` list-dir (43),
+   `0x1401f0ee0` copy-data write (2), `0x1401f0f90` bin-write (5),
+   `0x1401f1320` user-write (28), `0x1401f1650` copy-out (3),
+   `0x1401f16f0` bin-read (5), `0x1401f1900` user-read (31),
+   `0x1401f1ce0` temp-vehicle-write (4), `0x1401f1fa0` dir-copy (9),
+   `0x1401f2d60` image (4), `0x1401f2e60` image-flip (10),
+   `0x1401f3250` gen-blob VFS (1), `0x1401f3300` gen-blob user (3),
+   `0x1401f3570` gen-blob temp (5), `0x1401f37a0` delete-wrap (11),
+   `0x1401f3910` delete-tree (16), `0x1401f3f50` ensure-parent (7),
+   `0x1401f43e0` user-base (48), `0x1401f5340` splash (1),
+   `0x1401f7050` publish (21), `0x1402106f0` mesh (1 `@0x14020fa06`),
+   `0x140212050` ext-gate (3), `0x14021ce40` compress (13),
+   `0x14021cf70` decompress (5), `0x14023de40` enqueue (1
+   `@0x140852d0f`), `0x140554680` dual-path (5), `0x1409afc40`
+   `_wfopen` stub (2), `0x1409afc4c` `_wfopen_s` (8), `0x1409afcac`
+   narrow fopen (13). Method validation: the raw scan's E8 hits are
+   byte-exact at control sites (`0x140183a51` = `e8 56c28200` →
+   `0x1409afcac`; `0x14020fa06` = `e8e50c0000` → `0x1402106f0`;
+   `0x140852d0f` = `e82cb19eff` → `0x14023de40`), and the
+   `0x1401838e0`/`0x140182dd0` heads read via objdump match the
+   recorded gate/resolve shapes. Honest bound: this is a raw
+   rel32 byte census over `.text` (as in every prior K census) —
+   it counts every E9 encoding that targets a helper exactly; it
+   does not exclude an indirect (`call/jmp [reg+disp]`) or
+   computed-target leg, which no prior session claims for these
+   helpers either (all traced legs are direct). With this, K's
+   call-site inventory is closed at E8+E9 level, joining the
+   IAT/wrapper/helper/format/caller-set closures of sessions 36–58.
+2. **Checker state (session-55/56/58 triggers executed).**
+   `symbols.py --check` re-run read-only this session: still the
+   same 6 K per-line warnings (`:132`/`:133`/`:135` chained-unwind
+   fragments, `:235`/`:237`/`:238` `'-'` signatures — all superseded
+   last-wins, sessions 55–56) and no new K warnings; merged counts
+   moved only via other lanes (3614 symbols / 3328 functions /
+   451 conflicts / 15 rejected lines — the +2 rejected vs session 56
+   are A:376/B:231/B:370/E:674-class upstream lines, none K).
+   REJECTED.txt/CONFLICTS.md on disk remain the 15:01 generation
+   (mtimes 15:01:40); zero K rejections on the next real check-in
+   build remains *predicted, not observed* — unchanged from
+   sessions 27–58. `s28_audit.py` re-run clean (`last-wins
+   function violations: []`).
+3. **Watcher/audit negative (sessions 26–58 steps executed).**
+   Peer last-session sections since session 58 name no uninventoried
+   synchronous file helper: A 16:57 (Steam Utils/User/UGC thunk pins,
+   editbox — no file surface), B 17:00 (vehicle rings/water tick),
+   C 16:03 (virtual_312 `0x1401f0680` — session 42), D 17:00–17:08
+   (audio trigger/IAT census — OpenAL only), E 17:01 session60
+   (parked editor lane), F 17:00 session104 (network helpers;
+   `0x1401f0680` at `0x140787810` is session 44's inventoried
+   listing inside the get-vehicle-data helper — noted here so the
+   next session does not re-open it), G 16:56–17:02 (Lua VM-core),
+   H 16:45 (uniform-block — session-57 corroboration), I 16:58–17:00
+   sessions 33–34 (183600/1838e0 ticket provenance — discharged by
+   finding 1), J 17:00–17:05 (overlap/divmask — masking-validity
+   adjudication, no file surface). The session-26 trigger has not
+   fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–58 fixes stand unchanged (session-41 fix 2
+  withdrawn in session 45; session-43 fix 1's text-mode withdrawal
+  stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–58) is a new
+   PROGRESS entry from another worker naming an uninventoried helper, or
+   a check-in that names new K addresses. Session 59 discharges the
+   last census caveat (E8-only → E8+E9, finding 1). If neither trigger
+   fires, K needs no further sessions: the inventory is closed at IAT,
+   wrapper, helper, format, call-site (E8+E9 this session),
+   direct-CRT, helper-caller, and slot-name level; symbol audit is
+   entry-clean (this session).
+2. On a check-in: confirm the regenerated `REJECTED.txt` shows 0 K
+   lines (the six historical per-line warnings at `:132`/`:133`/
+   `:135`/`:235`/`:237`/`:238` are superseded-line archival notes per
+   session 56, not live rejections). If it still lists any K line as a
+   rejection, append corrected lines rather than re-dissecting. Do NOT
+   run range deletions on SYMBOLS-K.txt without diffing the range
+   first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (no new or corrected line —
+  the census confirms existing counts; file stays at 334 lines,
+  audit-clean). 
+- `types/TYPES-K.h`: unchanged (no new layout).
+- Scratch: `scratch/s59_e9census.py`, `scratch/s59_e9_out.txt`
+  (522 lines: per-target E8 site lists with pdata owners).
+
+## 2026-12-09 17:11 UTC — session 60 (indirect-leg census closed for all inventoried helpers: zero lea/imm64/qword legs, control-validated; --check/audit/watcher re-run negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–59
+  (10,731 lines; `worker-K/PROGRESS-K.md` is a symlink to
+  `../PROGRESS-K.md`). Executed the session-59 standing triggers:
+  pdata audit re-run (`scratch/s28_audit.py` —
+  `last-wins function violations: []`, 0; file 334 lines unchanged),
+  fresh `symbols.py --check` (read-only, finding 2), REJECTED.txt
+  re-read (still the stale 15:01:40 4-line report: B:21, B:174,
+  E:383, K:92 — checker outputs not regenerated since), and all ten
+  other workers' latest PROGRESS tails swept (last-session section,
+  file-terms + helper-address terms): **zero file-term hits in any
+  peer's last section; the only helper-address hit is F session105's
+  already-inventoried `0x1401f16f0` file-load pair at
+  `0x140783f30`/`0x1404c9060` (session 59 already noted F104's copy;
+  no new helper). No new uninventoried synchronous file helper named
+  upstream**; the session-26 trigger did not fire.
+- Instead of re-declaring the lane closed, discharged the one bound
+  session 59 itself stated: its census was E8+E9 **direct rel32 only**,
+  and it recorded "it does not exclude an indirect (`call/jmp
+  [reg+disp]`) or computed-target leg". Methods: python PE scan
+  (`scratch/s60_indirect.py` → `s60_indirect_out.txt`) over the same
+  target dict as `s59_e9census.py` for the three concrete indirect
+  forms present in this binary: (a) RIP-relative `lea reg64,
+  [rip+disp32]` computing to a target VA (register/struct-slot hold
+  then indirect call); (b) `mov reg64, imm64` (REX.W B8+r) of a target
+  VA in `.text`; (c) target VA as a raw 8-byte qword anywhere in the
+  image (vtable/fn-table data). Plus objdump control reads and
+  scanner positive controls (finding 1). Binary sha256 unchanged
+  (`d854d698…c86e0`, rechecked). No r2/REA (light worker).
+
+### Corrections to earlier sessions
+- **Session 59's "44 targets" was a miscount.** Its census dict
+  (copied verbatim into `s60_indirect.py`) has **43** keys; the prose
+  count "44 inventoried targets" in session 59 finding 1 and its
+  "What I looked at" overstates by one. No site count changes (the
+  dict, not the prose, drove the scan; `s59_e9_out.txt` lists the
+  same 43). Recorded so session 60's "43" does not read as a
+  discrepancy. No session 1–59 load-bearing claim changes.
+- **Session 59's stated bound is now discharged for the three
+  concrete forms** (finding 1): no lea-held, imm64-held, or qword-
+  table leg exists for any of the 43 targets. The residual bound is
+  only a computed target loaded from a pointer that was itself never
+  loaded from a target VA — no evidence any inventoried helper is
+  ever reached that way (every traced leg in sessions 1–59 is direct).
+
+### Concrete findings
+1. **Indirect-leg census: zero hits in all three forms for all 43
+   targets** (`scratch/s60_indirect_out.txt`, 134 lines; every target
+   `0` in (a), (b) and (c)). Scanner validity proven with positive
+   controls run this session: the lea census finds the known
+   completion-fn pin `lea -0x442(%rip),%rax` at `0x1401f775b` →
+   `0x1401f7320` (objdump-verified: `mov %rax,0x30(%rbx)` at
+   `0x1401f7762`, the UGC query obj store), and the qword scan finds
+   the known texture slot-1 entry `0x1401ad350` at file offset
+   `0xbac5c0` / VA `0x140baddc0` (mm_resource_texture vtable+8,
+   session 7). So the negatives are real absences, not scanner
+   blindness: none of the 43 inventoried file helpers is ever
+   lea'd, imm64-loaded, or table-resident in the shipped image —
+   every leg is the direct E8/E9 rel32 form counted in sessions
+   59 and earlier. Combined with session 59, K's call-site inventory
+   is now closed at **direct (E8+E9) + indirect-encoding (lea/imm64/
+   qword)** level, joining the IAT/wrapper/helper/format/
+   helper-caller/slot-name closures of sessions 36–59.
+2. **Checker state (session-55/56/58/59 triggers executed).**
+   `symbols.py --check` re-run read-only this session: still the
+   same 6 K per-line warnings (`:132`/`:133`/`:135` chained-unwind
+   fragments, `:235`/`:237`/`:238` `'-'` signatures — all superseded
+   last-wins, sessions 55–56) and no new K warnings; merged counts
+   moved only via other lanes (3654 symbols / 3368 functions / 454
+   conflicts / 1 duplicate name / 15 rejected lines — none of the
+   delta is K). REJECTED.txt/CONFLICTS.md on disk remain the
+   15:01:40 generation; zero K rejections on the next real
+   check-in build remains *predicted, not observed* — unchanged
+   from sessions 27–59. `s28_audit.py` re-run clean
+   (`last-wins function violations: []`).
+3. **Watcher/audit negative (sessions 26–59 steps executed).**
+   Peer last-session sections since session 59 name no uninventoried
+   synchronous file helper: A 16:57 (Steam Utils/User/UGC thunk pins
+   + editbox — corroborates session 57's slot-pin method from the
+   REA side; no file surface), B 17:03 (tile-window filter/outline),
+   C 16:03 (virtual_312 float layout — session 42), D 17:08 (audio —
+   OpenAL only), E 17:01 session60 (parked editor lane), F 17:02
+   session105 (network tail re-walk; its only file-load mention is
+   the inventoried `0x1401f16f0`/`0x1404c9060` pair), G 17:02 (Lua
+   VM-core), H 16:45 (uniform-block — session 57 corroboration),
+   I 17:08 (ticket lane — sessions 33–34/59 inventory), J 17:10
+   (overlap/divmask adjudication — no file surface). The
+   session-26 trigger has not fired since session 45.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–59 fixes stand unchanged (session-41 fix 2
+  withdrawn in session 45; session-43 fix 1's text-mode withdrawal
+  stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–59) is a new
+   PROGRESS entry from another worker naming an uninventoried helper, or
+   a check-in that names new K addresses. Session 60 discharges the
+   last census caveat session 59 itself recorded (indirect legs,
+   finding 1). If neither trigger fires, K needs no further sessions:
+   the inventory is closed at IAT, wrapper, helper, format, call-site
+   (direct E8+E9 this-lane **and** lea/imm64/qword indirect forms),
+   direct-CRT, helper-caller, and slot-name level; symbol audit is
+   entry-clean (this session).
+2. On a check-in: confirm the regenerated `REJECTED.txt` shows 0 K
+   lines (the six historical per-line warnings at `:132`/`:133`/
+   `:135`/`:235`/`:237`/`:238` are superseded-line archival notes per
+   session 56, not live rejections). If it still lists any K line as a
+   rejection, append corrected lines rather than re-dissecting. Do NOT
+   run range deletions on SYMBOLS-K.txt without diffing the range
+   first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (no new or corrected line —
+  the census confirms existing counts; file stays at 334 lines,
+  audit-clean).
+- `types/TYPES-K.h`: unchanged (no new layout).
+- Scratch: `scratch/s60_indirect.py`, `scratch/s60_indirect_out.txt`
+  (134 lines: per-target lea/imm64/qword counts, all zero).
+
+## 2026-12-09 17:07 UTC — session 61 (checker-source read: the six `--check` warnings are LIVE per-line rejections, not archival; fixed append-only with in-process proof; first append voided by path error, repeated; watcher negative)
+### What I looked at this session
+- Executed sessions 27–60 next steps literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0, re-run after this session's appends, still clean), REJECTED.txt re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92), fresh `symbols.py --check` (read-only; finding 2), and all ten other workers' latest PROGRESS tails sweeped for inventoried helpers + file terms: **zero hits in any last section** (25 helpers + 11 terms sweeped; A 17:04 corroborates session 57's slot pins and closes the `+0x70` ticket downstream — no file endpoint; G 17:10 VM-core naming incl. one deliberately-unnamed fragment; J 17:10 output-ring `DAT_140cef64f` gate mention — already-named flag, sessions 7/9; B/C/D/E/F/H/I tails name only their own lanes). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d698…c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session61-backup.txt` (334 lines).
+### Corrections to earlier sessions
+- **Sessions 55–60's framing of the six `symbols.py --check` K warnings as "archival per-line notes on superseded lines, not live rejections" is WRONG** (finding 1): `parse_line` returns `None` on those lines (`symbols.py:149-151`), `load_file` skips `None`, and last-wins replaces only entries that parsed — so the historical lines are permanently dropped from the merge and permanently re-warned in every REJECTED.txt generation until the lines themselves are corrected. The fragment/signature addresses themselves were never lost from the merged output (the session-55/56 label/prototype lines parse and win), only polluted. Sessions 55–60's "zero K rejections predicted" outcome claim was therefore wrong as stated; the corrected prediction is in finding 2. Worker G's session-97 record says the same of its own two lines ("benign, do NOT re-fix") — that record is likewise wrong about the mechanism (G's finding stands as evidence, its checker conclusion does not). No session 1–60 file-I/O finding changes.
+### Concrete findings
+1. **Checker source read (`scripts/symbols.py:120-172`): per-line rejection precedes last-wins.** `parse_line` returns `None` + warning for (a) `function`-kind lines whose address is inside another function under the checker's chained-unwind folding (`containing(va) != va` → `0x1409242be`/`0x1409243bd` inside `0x1409240f0`, `0x140171726` inside `0x1401716f0` — owners verified in-process this session via `progress.parse_pe`), and (b) `'-'` signatures (registered with sig dropped, warned). `load_file` (L169-171) stores only non-`None` entries keyed by address; later lines replace earlier ones **only if they parsed**. So the six historical lines (L132/L133/L135 function-kind fragments; L235/L237/L238 `'-'` sigs) can never be superseded by appending — they re-warn on every run forever, and only an in-place correction to those exact lines retires them. Sessions 55–56's appends did fix the merged entries (labels/prototypes win, +3 symbols recorded session 55); they could not retire the warnings.
+2. **Fix applied append-only (6 correction lines + header, now at SYMBOLS-K lines 335–348; see Symbols below).** Accounting (verified on disk this session before finishing): the block was appended TWICE to the same checker path `/root/stormworks-re/symbols/SYMBOLS-K.txt` — first at lines 335–341 (`SESSION 61` notes), then again at lines 342–348 (`SESSION 61B` notes, verbatim repeat) after an in-process proof run showed all six addresses already resolving correctly; the second append was unnecessary duplication (both blocks valid, last-wins lands on the 61B copies with identical kind/name/signature content). No `worker-K/symbols/` directory exists and nothing was written there. The 334-line pre-edit backup is at `scratch/SYMBOLS-K-pre-session61-backup.txt`.
+3. **In-process proof (imported `parse_line` + `progress.parse_pe` over the checker path, this session):** the three fragment lines now parse as `label` (last-wins entries confirmed: `0x1409242be`/`0x1409243bd`/`0x140171726` kind=label, sig dropped by design for labels); the three signature lines parse as `function` with real prototypes (`0x1400a67b0`/`0x1400ac650` `void *(hdr, path, mode)` shapes from session-38 evidence, `0x1400cb460` `int (buf, len, holder, channels_out)` per the session-58 addendum, correcting its own earlier `void *`); owners verified (`containing` = `0x1409240f0` ×2, `0x1401716f0`, and self for the three functions). Total K warnings in-process after the fix: still 6 — exactly the untouched historical lines L132/L133/L135/L235/L237/L238, which now sit *before* valid corrections for the same addresses. **Honest bound:** those six lines themselves still warn (they are the history); to reach zero warnings they must be edited in place, which is a targeted line rewrite, not an append — deliberately NOT done here (append-only discipline from session 53; the six appended lines are the valid merged entries). The next real check-in build's REJECTED.txt will therefore still list the six historical lines **unless the checker is changed to dedupe superseded warnings** — recorded so no future session re-predicts "zero".
+4. **Audit/watcher negative.** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; file now 348 lines). Fresh `--check` this session: 3731 symbols / 3445 functions / 463 conflicts / 3 duplicates / 15 rejected lines, of which K contributes the same 6 historical lines — no new K warnings. Peer tails since session 60 name no uninventoried synchronous file helper (sweep above). The session-26 trigger has not fired since session 45.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–60 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands). Checker note for the human reviewer: either dedupe superseded-line warnings in `load_file` (skip warnings for a line when a later line for the same address parses), or allow workers to edit-in-place superseded lines — appending cannot retire them by construction (finding 1).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–60) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 61 corrects the checker-mechanics record. If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper, helper, format, call-site (direct + indirect), direct-CRT, helper-caller, and slot-name level.
+2. On a check-in: confirm the regenerated REJECTED.txt — expect the six historical K lines (L132/L133/L135/L235/L237/L238) to still appear (finding 1: they cannot be retired by appending); the merged entries for those six addresses are valid (finding 3). If the build lists any *other* K line, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson); ignore the duplicated session-61/61B correction blocks at file end (finding 2) — harmless, identical content.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 6 correction lines appended at lines 335–341, repeated verbatim at 342–348 (348 lines total): 3 `function`→`label` (chained fragments L132/L133/L135, still warned historically), 3 signature repairs (L235/L237/L238 `'-'` → prototypes). Pre-edit backup at `scratch/SYMBOLS-K-pre-session61-backup.txt` (334 lines).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-pre-session61-backup.txt`.
+
+## 2026-12-09 17:09 UTC — session 62 (G luaL_loadfile io-cluster: library-shaped like session-38 CRT sites, zero inventoried-helper calls from the cluster or its callers; --check/audit re-run identical)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–61 (10,873 lines). Executed the session-61 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0 before and after; file 348 lines unchanged), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92), fresh read-only `symbols.py --check` (finding 2), and all ten other workers' latest PROGRESS tails swept for the 25 inventoried helpers + 11 file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`): **zero helper hits in any last session section; one file-term hit** — G 17:07's auxlib-io bullet naming `luaL_loadfile` `0x14009a6c0` + `luaL_loadfile_error` `0x14009a5f0` + `lua_io_read` `0x1400a77a0` + `io_file_check` `0x1400a6bf0` ("dead in Stormworks VMs per sess89, named for reconstruction completeness"). Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Overlap: G owns the Lua auxlib semantics (including the dead-ness verdict); K records only the file-I/O endpoint classification.
+### Concrete findings
+1. **G's luaL_loadfile io-cluster is library-shaped (closes session-38's CRT-region question for the Lua auxlib fopen sites).** Census (`scratch/s62_luafread.py`, correct `.text` 0x400↔RVA 0x1000 mapping, 26,482-entry pdata attribution): the four bodies own 4/8/25/3 callees respectively (`0x14009a6c0` is its own pdata entry; its callees are {`0x1400a61c0`, `0x1400b5640`, `0x1409afdd8`} plus one raw-byte false positive); **zero of the four bodies, and zero of the three `luaL_loadfile` caller functions (`0x14009c458`@`0x14009c489`, `0x14009c860`@`0x14009c8dc`, `0x1400acc47`@`0x1400acc50`), contain any of the 15 inventoried K helpers probed** (`0x1401f1900`/`0x140183600`/`0x140183bc0`/`0x140182d10`/`0x1401838e0`/`0x1401f1320`/`0x1401f0220`/`0x1401f0680`/`0x1401f1fa0`/`0x140182dd0`/`0x140183350`/`0x1409afcac`/`0x1409afc4c` + `0x14017b5c0`/`0x1409b0454`). Control run: inventoried reader `0x1401f1900` shows exactly its known helper callees (`0x14017b5c0`, `0x1409b0454`, `0x1409afc4c` of 24 callees), validating the census method. So the Lua auxlib file path (`luaL_loadfile` → session-38's `0x14009a7b2` interior fopen site — 0 direct E8/E9 callers, interior of `0x14009a5f0`'s family) is CRT/library code behind the already-censused fopen wrappers, and per G's sess89 record the io library is never opened in any Stormworks VM regardless. **No new game synchronous file I/O endpoint**: G's bullet is a naming-for-completeness pass over library code K already classified (sessions 12/38/49), not a missed loader. The session-26 trigger did not fire (the hit is a reconstruction-completeness naming, with K-side endpoint identity unchanged).
+2. **Checker state unchanged (session-55/56/61 triggers executed).** Fresh `--check` this session (`scratch/s62_check_out.txt`, rc=1): same 6 K warnings (L132/L133/L135 chained-unwind fragments, L235/L237/L238 `'-'` signatures — all superseded-line archival per session 61 finding 1) and no new K warnings; merged counts moved only via other lanes (3754 symbols / 3467 functions / 464 conflicts / 3 duplicates / 15 rejected lines — none of the delta is K). `REJECTED.txt`/`CONFLICTS.md` on disk remain the 15:01:40 generation; `s28_audit.py` re-run clean (`last-wins function violations: []`; SYMBOLS-K 348 lines unchanged).
+3. **Watcher negative (sessions 26–61 steps executed).** Peer last-session sections since session 61 name no uninventoried synchronous file helper: A 17:04 (editbox/Steam table), B 17:10, C 16:03 (virtual_312 — session 42), D 17:08, E 17:07 session62, F 17:17 session107, G 17:07 (lua auxlib naming — finding 1), H 17:17, I 17:07, J 17:06 — helper/term sweep found only G's `fopen` bullet, closed above. The session-26 trigger has not fired since session 45.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–61 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–61) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 62 closes G's lua-auxlib io-cluster naming (finding 1) and re-confirms the checker state (finding 2). If neither trigger fires, K needs no further sessions: the inventory is closed at IAT, wrapper, helper, format, call-site (direct + indirect), direct-CRT, helper-caller, and slot-name level.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (348 lines; audit-clean; the lua-auxlib classification is recorded in PROGRESS only — no K line for library code, session-38 precedent).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/s62_luafread.py`, `scratch/s62_check_out.txt`.
+
+## 2026-12-09 17:12 UTC — session 63 (watcher/audit re-run; no new lead fired; --check identical, REJECTED/CONFLICTS still stale 15:01 generation)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–62 (10,890 lines; `worker-K/PROGRESS-K.md` == `../PROGRESS-K.md`). Executed the session-62 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 348 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` K rows unchanged from session 61/62 snapshot (generator-lagged naming variants only; K evidence stands), fresh read-only `symbols.py --check` (finding 2), and all ten other workers' latest PROGRESS tails swept (last dated section each: A 17:10, B 17:14, C 16:03, D 17:10, E 17:09 session63, F 17:11 session108, G 17:07, H 17:17, I 17:10, J 17:20) for the 30 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero helper hits in any last section; one term hit** — G 17:07's `luaL_loadfile`/`fopen` bullet, already closed as library-shaped in session 62 finding 1 (dead auxlib io, zero inventoried-helper calls from the cluster or its callers). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d698…c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session63-backup.txt` (348 lines).
+### Concrete findings
+1. **Watcher/audit negative (sessions 26–62 steps executed).** `s28_audit.py` re-run clean (`last-wins function violations: []`; 348 lines: func/data/label kinds unchanged — 23 multi-line addresses, all pdata-starts except the two `data` globals `0x140cef64f`/`0x140d04ad0` which correctly have no pdata entry). Peer last sections since session 62 name no uninventoried synchronous file helper (sweep above). `CONFLICTS.md` on disk remains the 15:01:40 generation (29,439 B, mtime Dec 9 15:01) — K rows are the known generator-lagged variants (e.g. `0x1401f0220`/`0x1401f1320`/`0x1401f16f0`/`0x1401f1900`/`0x140554680` naming pairs); no K action, overrides remain the adjudicator's tool per GOAL.md.
+2. **Checker state unchanged (session-61/62 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — all superseded last-wins per sessions 55–56, live per-line warnings per session 61 finding 1); merged counts 3770 symbols / 3482 functions / 464 conflicts / 3 duplicates / 15 rejected lines (delta vs session 62 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–62 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–62) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 63 re-ran the audit/watcher/checker literally and found no new lead (findings 1–2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT, helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (348 lines; audit-clean; watcher negative recorded in PROGRESS only).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-pre-session63-backup.txt` (348-line pre-edit copy; no edit made).
+
+## 2026-12-09 17:19 UTC — session 64 (standing-trigger re-run: watcher negative, audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K.md sessions 1–63 (10,906 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-63 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=282 data=28 label=34`, `last-wins function violations: []`, 0; file 348 lines unchanged), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s64_check_out.txt`), and all ten other workers' last PROGRESS sections swept (last dated section each: A 17:10, B 17:10, C 16:03, D 17:17, E 17:13 session64, F 17:17 session110, G 17:13, H 17:12, I 17:17, J 17:20) for the 30 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero helper hits and zero file-term hits in any last section** — G's session-62 lua-auxlib bullet is no longer in the last-section window, and no peer's newest section names a file endpoint. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session64-backup.txt` (348 lines).
+### Concrete findings
+1. **Watcher/audit negative (sessions 26–63 steps executed).** `s28_audit.py` re-run clean (`last-wins function violations: []`; 348 lines unchanged — 282 function / 28 data / 34 label lines, 23 multi-line addresses all pdata-starts except the two `data` globals `0x140cef64f`/`0x140d04ad0`). Peer last sections since session 63 name no uninventoried synchronous file helper (sweep above, zero hits). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **Checker state unchanged (session-61/62/63 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3); merged counts 3876 symbols / 3587 functions / 468 conflicts / 4 duplicates / 16 rejected lines (delta vs session 63 = other lanes only, incl. one new G:951 warning upstream; none of the delta is K). `REJECTED.txt` on disk unchanged (stale 15:01 report). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–63 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–63) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 64 re-ran the audit/watcher/checker literally and found no new lead (findings 1–2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT, helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (348 lines; audit-clean; watcher negative recorded in PROGRESS only).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-pre-session64-backup.txt` (348-line pre-edit copy; no edit made), `scratch/s64_check_out.txt` (fresh --check output this session).
+
+## 2026-12-09 17:22 UTC — session 65 (standing-trigger re-run: watcher negative except H s78 name-conflict item; SYMBOLS-K 1ad6d0 fmt gloss corrected K-side from fresh slices; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1-64 (10,922 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-64 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 348 lines before this session's correction), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s65_check_out.txt`), and all ten other workers' latest PROGRESS tails swept (last dated section each: A 17:18, B 17:10, C 16:03, D 17:17, E 17:13 session64, F 17:17 session110, G 17:13, H 17:21 session78, I 17:20, J 17:20) for the 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-term hits in any last section; one helper hit** — H session78's `0x1401935c0` mention, in its texture name-conflict settlement with K (disposed in finding 1; no new loader). No other peer's newest section names a file endpoint. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session65-backup.txt` (348 lines).
+### Corrections to earlier sessions
+- **SYMBOLS-K line 252 (`0x1401ad6d0` evidence gloss) misattributed the upload formats.** Its name (`texture_upload_to_gl`) is correct and matches H's live line, but its format attributions ("1->RGBA8/FLOAT 0x881a, 2->GL_RGBA8-ish, 3->GL_RGB, 4->per-mip loop") are wrong: fresh slices this session (`scratch/s65_upload.txt`, switch at `0x1401ad8a8`) prove fmt1=0x1903, fmt2=0x8c43/0x1908, fmt3=per-mip compressed via GLEW `0x140ceb810`, fmt5=0x881a/float, fmt4/other=no upload (finding 1). Session-7 finding 4's PROGRESS record already had this map right; only the SYMBOLS-K evidence field (written session 12 from an older dump) was stale. Corrected last-wins (finding 1). No name change; no session 1-64 endpoint claim changes (the load path `0x1401ad350`->`0x1401935c0` is untouched).
+- **H session78 finding 3's claim that K's live lines are character-identical to H's is confirmed for the two names** (`mm_resource_texture::slot8_callback_load` K:250 = H:187/213/415; `texture_upload_to_gl` K:252 = H:414) — but K:252's evidence gloss lagged H's s78-evidence line; the correction above closes that half. The CONFLICTS.md rows (on-disk 15:01 generation, lines 73/75) still display the older K names (`ensure_texture_loaded_and_uploaded` / `upload_decoded_texture_to_gl`) — generator lag, K evidence stands; adjudicator/overrides remain the settlement tool per GOAL.md. No K name action taken (names already concurred).
+### Concrete findings
+1. **`0x1401ad6d0` upload format map re-verified K-side; SYMBOLS-K gloss corrected.** Descriptor switch `0x1408eb9e0`-independent head re-read: `0x1401ad4a0` bpp switch (`sub $1`/`je` @0x1401ad55c-57b -> bpp1; `sub $1`/`je` @0x1401ad561-574 -> bpp4; `cmp $3` @0x1401ad566, `lea 0xd(%rbx)` @0x1401ad56f -> bpp16 for fmt5; other formats `jne 0x1401ad632` skip copy — `scratch/s65_desc.txt`) — K:251 gloss already correct, unchanged. Upload switch on `[image+0]` at `0x1401ad8a8` (`s65_upload.txt`): fmt1 @0x1401adb4e (`glPixelStorei(0xcf5,4)` via IAT `0x140a97638`, internal/fmt `0x1903` @0x1401adb9f, type `0x1401`, stats `w*h` @0x1401adc13); fmt2 @0x1401ada71 (internal `0x8c43`/`cmove 0x1908` @0x1401adaac, fmt `0x1908`, type `0x1401`, stats `w*h<<2` @0x1401adb46); fmt3 @0x1401ad99e (per-mip `glCompressedTexImage2D` GLEW `[0x140ceb810]` @0x1401ada17, internal `0x8c4f`/`cmove 0x83f3` @0x1401ad9ad, levels from `[image+0x20]` @0x1401ad9be, NO "texture" error-drain in this arm); fmt5 @0x1401ad8ce (internal `0x881a` @0x1401ad91e, fmt `0x1908`, type `0x1406`, stats `w*h<<3` @0x1401ad996); fmt4/other `jne 0x1401adc21` (no TexImage call). Tail GenerateMipmap GLEW `[0x140ce9700]` @0x1401adc31 gated `fmt!=3 && [tex+0x54]==2`. This matches session-7 finding 4 and H s78 finding 2; the K:252 gloss attributions are withdrawn (correction line appended, file now 349 lines, `s28_audit.py` re-run clean).
+2. **Checker state unchanged (session-61/63/64 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3); merged counts 3890 symbols / 3601 functions / 470 conflicts / 4 duplicates / 16 rejected lines (delta vs session 64 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+3. **Watcher negative (sessions 26-64 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 349 lines). Peer last sections since session 64 name no uninventoried synchronous file helper (sweep above; H s78's `0x1401935c0` mention is the finding-1 name settlement, endpoint closed session 6). A 17:18, B 17:10, C 16:03, D 17:17, E 17:13, F 17:17, G 17:13, I 17:20, J 17:20 sections carry no helper or file-term hit.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2-64 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26-64) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 65 re-ran the audit/watcher/checker literally and closed the one naming item the watcher surfaced (finding 1). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT, helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 1 correction addendum line for `0x1401ad6d0` (fmt gloss corrected; name unchanged; file now 349 lines). Pre-edit backup at `scratch/SYMBOLS-K-pre-session65-backup.txt` (348 lines).
+- `types/TYPES-K.h`: unchanged (no new layout this session; the fmt map correction is recorded in PROGRESS/SYMBOLS only).
+- Scratch: `scratch/s65_upload.txt`, `scratch/s65_desc.txt`, `scratch/s65_check_out.txt` (fresh --check output this session), `scratch/SYMBOLS-K-pre-session65-backup.txt`.
+
+## 2026-12-09 17:30 UTC — session 66 (standing-trigger re-run: watcher negative except F s113 anim VFS endpoint (already inventoried) and G s97 luaL_loadfile fragment (session 62); audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K.md sessions 1-65 (10,942 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-65 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 349 lines before this session, no edit made), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s66_check_out.txt`), and all ten other workers' latest PROGRESS tails swept (last dated section each: A 17:24, B 17:22, C 16:03, D 17:18, E 17:20 session65, F 17:27 session113, G 17:27, H 17:29 session79, I 17:24, J 17:20) for 36 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **two hits, both already-inventoried endpoints** (finding 1) — F session113's anim-file VFS loads via `0x140183600` dl=5 / `0x140182dd0` (sessions 34-35, 52) and G's `luaL_loadfile` fragment mention (session 62, auxlib io dead in Stormworks VMs). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session66-backup.txt` (349 lines; no edit made).
+### Concrete findings
+1. **Watcher hits disposed (sessions 26-65 steps executed).** F session113's only helper hits are the anim/phys local-file robustness note: anim files loaded from `rom/`/`system/` mounts via `0x140183600` dl=5, blob source is the VFS file resolved by `0x140182dd0` (text read this session) — exactly the session-34/35 wrapper (`0x140298a70` -> `0x140183600`) and session-52 graph-seed endpoint already inventoried; the 0x8000-cap ordering observation is F-lane serializer work over the same parser K bodied in session 35 finding 1 (Phase A count in `0x1408ffc50`), no new loader. G's `luaL_loadfile` hit is a fragment-naming note (`0x14009aa2c`-class interior spill inside `0x14009a6c0`) — session 62 finding 1 closed the cluster as library-shaped with zero inventoried-helper calls; no change. A/B/C/D/E/H/I/J last sections carry zero helper hits and zero file-term hits. This session re-verifies, rather than assumes, that the two hits are not new endpoints; no K symbol action follows.
+2. **Checker state unchanged (session-61/65 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4027 symbols / 3737 functions / 482 conflicts / 6 duplicates / 16 rejected lines (delta vs session 65 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. `s28_audit.py` re-run clean (`last-wins function violations: []`; 349 lines unchanged).
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2-65 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26-65) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 66 re-ran the audit/watcher/checker literally and disposed the only two watcher hits (finding 1). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT, helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (349 lines; audit-clean; watcher negative recorded in PROGRESS only).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-pre-session66-backup.txt` (349-line pre-edit copy; no edit made), `scratch/s66_check_out.txt` (fresh --check output this session).
+
+## 2026-12-09 17:31 UTC — session 67 (fclose census: 31 sites, all inventoried-family; direct-CRT fread/fread_s/fwrite re-census reproduces session 49 exactly; --check/audit/watcher re-run negative)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–66 (10,958 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-66 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 349 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; output saved to `scratch/s67_check_out.txt`), and all ten other workers' latest PROGRESS tails sweeped (last dated section each: A 17:24, B 17:22, C 16:03, D 17:18, E 17:20 session65, F 17:27 session113, G 17:27, H 17:29 session79, I 17:24, J 17:30) for 37 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`/`std::filesystem`): **two hits, both already-disposed endpoints** — F session113's `0x140183600`/`0x140182dd0` anim VFS loads (closed session 66 finding 1) and G's `luaL_loadfile` fragment (closed session 62 finding 1: library-shaped auxlib io, zero inventoried-helper calls). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session67-backup.txt` (349 lines; no edit made — see Symbols below).
+- Instead of declaring the lane closed again (sessions 29/30/34/43/49/50 proved that premature), ran the one census no prior K session completed: a **binary-wide `fclose` census** (`scratch/s67_streamcensus.py` → counts below; the session-49 `fread`/`fwrite` census is re-run in the same pass as a control). Session 49 closed direct `fread`/`fwrite`/`fread_s` sites but never censused `fclose` — a game function holding a bare `FILE*` could have closed (and therefore held) a stream past both the fopen-wrapper census (session 12) and the fread/fwrite census (session 49). Methods: python PE/.pdata/E8-E9 census (correct `.text` mapping; 26,482-entry pdata attribution), objdump windows at the three game-cluster close sites (`0x1405fcd70`, `0x1401eec00`, `0x14088d054`), pefile import-table read (11 DLLs, no MSVCRT — static CRT, session 1 stands).
+
+### Concrete findings
+1. **`fclose` census closed: 31 E8 sites, every one inventoried-family (bounded negative).** Target `0x1409b0454` (the CRT `fclose` body behind all three fopen families, sessions 12/43). Sites by owner:
+   - Inventoried helpers (19): VFS family `0x140182da1` (`0x140182d10`), `0x140183078` (resolver probe), `0x14018342b`/`0x1401834d8` (`0x140183350` ×2), `0x140183a77`/`0x140183b1c` (`0x1401838e0` ×2); user family `0x1401f03a8` (`0x1401f0220`), `0x1401f15c5` (`0x1401f1320`), `0x1401f1bae` (`0x1401f1900`), `0x1401f1f27` (`0x1401f1ce0`), `0x1401f2b41`/`0x1401f2b93` (`0x1401f1fa0` ×2), `0x1401f34cc` (`0x1401f3300`), `0x1401f3708` (`0x1401f3570`); workshop scan default branch `0x140601c08` (`0x140601a10`, session 23). Plus the G-lane addon-script default branch `0x1405fcd70` in `0x1405fcb80` (below).
+   - The two `_wfopen` writers (3): `0x1407accbf` (`0x1407acc30` diagnostics close-before-reopen, session 43), `0x1407fde8f` (`0x1407fc5c0` `.ply` export tail-close, session 43), `0x1407aebb7` (in `0x1407ae5d0`, the diagnostics companion function called at `0x1407aca91` immediately after the writer call — A/G lane body; close-site only, no new endpoint implied beyond the session-43 families).
+   - Stream-object destructor (1): `0x1401eec00` in `0x1401eebe0` — installs vptr `0x140b99640`, closes the `[+0x10]` FILE* member if non-null, frees `[+0x38]` buffer, ring-clear `0x1408db930` on `+0x18`. A stream-wrapper dtor shape (library-internal plumbing behind the LodePNG ifstream object, session 23), not a game loader.
+   - G-lane existence probe (1): `0x1405fcd70` in `0x1405fcb80` (2048 B) — default branch of its type switch: builds `<prefix><name>` (literal `0x140ba54d0`), wide→slash-normalizes in place (`cmpb $0x5c`/`movb $0x2f` loop at `0x1405fcd48-57`), narrow `fopen "rb"` (`0x1409afcac` at `0x1405fcd63`, mode literal `0x140ae21a8`), on non-null `fclose` at `0x1405fcd70` + `r13b=1` — the exact session-23 `0x140601a10` default-branch shape, G-lane twin. Type 4 → `0x1401f0220` at `0x1405fcc16`; type 1 → `0x140183350` at `0x1405fcc93`. All three arms inventoried; the close pairs with its own same-function open.
+   - Mega-fn stored-handle close (1): `0x14088d054` in `0x14088ba90` (18,780 B) — closes the stored pointer `[rbp+0x2d8]` then calls IAT `0x140a97208`. Close-site only: the corresponding open was not re-pinned this session; since the only ways to obtain a `FILE*` in this binary are the three censused fopen families (sessions 12/43), no new path can exist behind it (honest bound recorded).
+   - WinMain log (1): `0x14089c1c9` in `0x14089bf90` (session 1 log.txt logger).
+   - CRT/library region (6): `0x14009a996` (lua auxlib interior family, session 62), `0x1400a6724` (session-38 wrapper), `0x1400ac892` (session-38 function), `0x140171ede` (istream body owner `0x140171e40`, session 49 family), `0x14095e264` (`0x14095e1b4` CRT), `0x1409b1d96`/`0x1409b1f66` (`0x1409b1cd0` CRT `fread`/`fwrite` wrapper bodies), `0x1409b22cc` (`0x1409b2264`), `0x1409c4a6a` (`0x1409c4a14`) — library internals, address-region identification only (session-12/38 precedent).
+   Conclusion: every `fclose` in the binary pairs with an open through the inventoried fopen families or closes a handle those families produced; there is no bare-FILE\* game path outside them.
+2. **Direct-CRT `fread`/`fread_s`/`fwrite` re-census reproduces session 49 exactly (control run).** `fread` `0x1409b09a8` = 9 E8 sites (6 CRT-region incl. `0x1400c7a3c`/`0x1400c7bab`, 2 stream bodies `0x140171845`/`0x140171877`, 1 inventoried `0x140182d99`); `fread_s` `0x1409b09c8` = 3 (2 game: `0x1401f1b97`, `0x1401f2b29`; 1 CRT wrapper-internal `0x1409b09bb`); `fwrite` `0x1409b188c` = 14 (4 CRT-region, 3 stream bodies, 7 inventoried writers — sites identical to session 49). Stream bodies: `0x1401715c0` xsputn (0 direct, 1 qword at `0x140a998e0` — session 49), `0x140171726` xsgetn (0/0), `0x140171ccf` fragment (0/0), `0x140172b14` flush-verify (0/0) — all re-confirmed. pefile: 11 import DLLs, **zero MSVCRT imports** and zero `fread`/`fwrite`/`fopen` import names (static CRT links these primitives internally; the census above is over the linked bodies, which is the correct level). No count drift anywhere.
+3. **Checker state unchanged (session-61/65/66 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3); merged counts 4039 symbols / 3749 functions / 483 conflicts / 7 duplicates / 16 rejected lines (delta vs session 66 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. `s28_audit.py` re-run clean (`last-wins function violations: []`; 349 lines unchanged).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–66 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–66) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 67 closes the `fclose` census (finding 1) with the direct-CRT control re-run (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose` this session), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (349 lines; audit-clean; the fclose census corroborates existing entries — no new or corrected line warranted; pre-edit backup at `scratch/SYMBOLS-K-pre-session67-backup.txt`).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/s67_streamcensus.py` (fclose/fread/fread_s/fwrite census, 26,482-entry pdata attribution), `scratch/s67_check_out.txt` (fresh --check output this session), `scratch/SYMBOLS-K-pre-session67-backup.txt` (349-line pre-edit copy; no edit made).
+
+## 2026-12-09 17:33 UTC — session 68 (standing-trigger re-run + fseek/ftell/rewind census: the last un-censused stream primitives close over the inventoried three)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–67 (10,988 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-67 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 349 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s68_check_out.txt`), and all ten other workers' last PROGRESS sections swept (last dated section each: A 17:24, B 17:31, C 16:03, D 17:18, E 17:36 session66, F 17:27 session113, G 17:32, H 17:29 session79, I 17:24, J 17:32) for 31 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-term hits in any peer's last section; two helper hits, both already-disposed endpoints** — F session113's `0x140183600`/`0x140182dd0` anim VFS loads (closed session 66 finding 1) only. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d698…c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session68-backup.txt` (349 lines; no edit made — see finding 1).
+- Instead of declaring the lane closed again (sessions 29/30/34/43/49/50 proved that premature), ran the one stream-primitive census no prior K session completed: **binary-wide `fseek`/`ftell`/`rewind` census** (`scratch/s68_seekcensus.py` → `scratch/s68_seek_out.txt`). Sessions 12/36/43 closed IAT + fopen-wrapper sites, sessions 49/67 closed `fread`/`fread_s`/`fwrite`/`fclose` sites — but the seek/tell primitives the size-probe pattern uses (`fseek(END)`/`ftell`/`rewind`, sessions 2/7/8) were never censused: a game function could in principle size+seek a `FILE*` it obtained through an inventoried open, past both the fopen census and the fread/fwrite census. Methods: python PE/.pdata/E8-E9 census (correct `.text` mapping; 26,482-entry pdata attribution, same form as `s67_streamcensus.py`), objdump control reads identifying the three bodies (`0x1409b3700` fseek at `0x140182d43`, `0x1409b3360` ftell at `0x140182d4b`, `0x1409b702c` rewind at `0x140182d55`) + head read of the one CRT-region owner, pefile import-table read (11 DLLs via session-67 form; no MSVCRT, no `fseek`/`ftell` import names — static CRT, the census is over the linked bodies).
+
+### Concrete findings
+1. **`fseek`/`ftell`/`rewind` census closed: 5/6/3 E8 sites, every game-cluster site inside the inventoried three readers (bounded negative).**
+   - `fseek` `0x1409b3700` = 5 E8 (0 E9): inventory trio — `0x140182d43` (VFS reader `0x140182d10`, owner fragment `0x140182d37`), `0x1401f1b2b` (user reader `0x1401f1900`), `0x1401f2ad2` (directory-copy `0x1401f1fa0`) — plus CRT region only: `0x1400c287f` (owner `0x1400c2830–0x1400c288f`), `0x14095e2ae` (owner `0x14095e1b4–0x14095e2c1`, the CRT region session 67's `fclose` site `0x14095e264` also sits in).
+   - `ftell` `0x1409b3360` = 6 E8 (0 E9): same trio (`0x140182d4b`, `0x1401f1b35`, `0x1401f2adc`) plus CRT only: `0x1400c2870` (same `0x1400c2830` owner), `0x1400c28ba` (owner `0x1400c2890–0x1400c2aa4`), `0x1400c9f0e` (owner `0x1400c7940–0x1400c9fe4`, the `.ogg` state-init family of session 58 — library internals).
+   - `rewind` `0x1409b702c` = 3 E8 (0 E9): the trio only (`0x140182d55`, `0x1401f1b41`, `0x1401f2ae9`) — no other caller exists.
+   - Control re-run in the same pass: `fread` `0x1409b09a8` = 9 E8 (0 E9) — sites identical to sessions 49/67 (6 CRT-region incl. two inside `0x1400c7940`, 2 stream bodies `0x140171845`/`0x140171877`, 1 inventoried `0x140182d99`). No count drift.
+   - Head read of the one CRT-region owner (`0x1400c2830` family): the `ftell`/`fseek` pair at `0x1400c2870`/`0x1400c287f` sits inside a stream-object helper whose other callees are the stream-state helpers `0x1409b0538`/`0x1400c2680` (head census this session); the neighbouring body `0x1400c27b0` is a buffered-append shape (memcpy-through-holder fast path vs `fread` fallthrough at `0x1400c2805`, called at `0x1400c29de`) — both library internals behind the session-49 stream bodies (LodePNG ifstream object), not game loaders. No game-cluster site exists outside the trio in any of the three rows.
+   Conclusion: every size-probe seek in the binary is one of the three inventoried readers (`0x140182d10`, `0x1401f1900`, `0x1401f1fa0` copy loop); there is no bare-`FILE*` seek path outside them. Combined with sessions 12/36/43/49/67, the FILE\* lifecycle (open → size/seek → read/write → close) is now closed at every primitive.
+2. **Checker state unchanged (session-61/65/67 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4063 symbols / 3773 functions / 486 conflicts / 7 duplicates / 16 rejected lines (delta vs session 67 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. `s28_audit.py` re-run clean (`last-wins function violations: []`; 349 lines unchanged).
+3. **Watcher/audit negative (sessions 26–67 steps executed).** `s28_audit.py` re-run clean after this session (no SYMBOLS-K lines changed — see finding 1). Peer last sections since session 67 name no uninventoried synchronous file helper (sweep above; F session113's `0x140183600`/`0x140182dd0` pair is the session-66-disposed anim endpoint). The session-26 trigger has not fired since session 45 (F/G hits in sessions 66–67 were both already-disposed endpoints).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–67 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands). The 32-bit size-probe pattern this census pins to exactly three sites is the mode-independent half of the session-2 fix family (unchecked `ftell` → 32-bit size at `0x140182d4b`/`0x1401f1b35`/`0x1401f2adc`) — no new proposal follows from the census itself.
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–67) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 68 closes the seek-family census (finding 1). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose` sessions 49/67 **and `fseek`/`ftell`/`rewind` this session**), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (349 lines; audit-clean; the seek census corroborates existing entries — no new or corrected line warranted; pre-edit backup at `scratch/SYMBOLS-K-pre-session68-backup.txt`).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/s68_seekcensus.py`, `scratch/s68_seek_out.txt` (per-target site lists with pdata owners), `scratch/s68_check_out.txt` (fresh --check output this session), `scratch/SYMBOLS-K-pre-session68-backup.txt` (349-line pre-edit copy; no edit made).
+
+## 2026-12-09 17:35 UTC — session 69 (fprintf/fputs stream-writer census: 73 sites, all inventoried families; core pinned; watcher/audit negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–68 (11,016 lines; worker-K/PROGRESS-K.md is a symlink to ../PROGRESS-K.md). Executed the session-68 standing triggers literally: pdata audit re-run (scratch/s28_audit.py — last-wins function violations: [], 0; re-run after this session's symbol additions, still clean), REJECTED.txt re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), CONFLICTS.md on disk still the 15:01 generation, fresh read-only /root/PhysicsWorks/scripts/symbols.py --check (finding 2; output saved to scratch/s69_check_out.txt), and all ten other workers' latest PROGRESS tails sweeped (last section each: A 17:24, B 17:31, C 16:03, D 17:18, E 17:36 session66, F 17:27 session113, G 17:32, H 17:29 session79, I 17:24, J 17:32) for 31 inventoried helpers + file terms (fopen/fread/ReadFile/CreateFile/[...]: only inventoried endpoints — A tail cites 0x1401838e0/0x1401f1900/0x1401f1fa0/0x1401f3910 (save lane, sessions 12/37/44), C cites 0x1401f0680 (sessions 42/44), B cites 0x1402104f0 (session 14 producer, in-memory), F cites 0x140298b50/0x140298210 (sessions 34/35 parser), G cites 0x140182d10 (inventoried VFS reader). No new uninventoried synchronous file helper named upstream; the session-26 trigger did not fire. Binary sha256 unchanged (d854d698..., rechecked). No r2/REA (light worker).
+- Instead of declaring the lane closed again (sessions 29/30/34/43/49/50 proved that premature), ran the one stream-writer census no prior K session completed: binary-wide fprintf/fputs census. Sessions 49/67 closed fread/fread_s/fwrite/fclose direct sites and session 68 closed fseek/ftell/rewind — but the formatted-text write primitives (fprintf) were never censused: session 43 found 73 E8 sites for the wrapper 0x140099260 inside two game writers but never attributed them all or identified its core. Methods: python PE/.pdata/E8-E9 census (scratch/s69_fprintfcensus.py, correct .text mapping, 26,482-entry pdata attribution), objdump heads of the wrapper/core/companion bodies.
+
+### Corrections to earlier sessions
+- None to findings. Session 43 finding 1's "printing via fprintf-shape 0x140099260 (73 E8 sites)" is now attributed site-by-site (finding 1) and its core 0x1409ad5bc pinned (finding 2). No session 1-68 load-bearing claim changes.
+
+### Concrete findings
+1. **fprintf census closed: wrapper 0x140099260 has exactly 73 E8 sites (0 E9, 0 qwords); every game-cluster site is in the two session-43 writers or their companions.** Owners (census scratch/s69_fprintf_out.txt): 0x1407acc30 diagnostics writer x34 (sites 0x1407acfxx-0x1407ae8xx), 0x1407fc5c0 .ply export fragment x19, companion 0x1407ae5d0 x11 (the diagnostics companion called at 0x1407aca91, session 67 finding 1), companion 0x1407adf10 x3 (verified this session: [ctx+0x238] non-null gate at 0x1407adf5a — the retained diagnostics handle from session 43, printed through only when open), and 6 CRT-region sites (0x14009b420 in 0x14009b3b0, 0x1400a0dd9 in 0x1400a0da0, 0x1400a0fc9/0x1400a1023 in 0x1400a0e12, 0x1400a7dc2/0x1400a7e11 in 0x1400a7d00 — library internals). The wrapper's sole callee is 0x1409ad5bc (site 0x140099297 inside 0x140099260 itself); zero file helpers in the wrapper body. A game function holding a FILE* from the inventoried fopen families and printing formatted text therefore terminates in exactly these two writers + companions — no third formatted-text writer exists.
+2. **Core 0x1409ad5bc pinned: locale-aware vfprintf core (vfprintf_l shape).** Exactly 1 E8 site binary-wide (the wrapper call above; 0 qwords). Head (fresh objdump): r9 locale pointer used verbatim if non-null (movups (%r9) at 0x1409ad5e6), else default locale block at 0x140cbc658 gated by [0x140cecccc] (cmpl at 0x1409ad5ec); varargs packed to the stack struct at rbp+0x5f/0x67/0x6f/+0x7f; null-format path sets mode word 0x16 and calls format-error helper 0x1409b73f4 at 0x1409ad642. No fopen/file helper in the head. This is the CRT body behind both _wfopen writers' fprintf rows (session 43); identity beyond the _l shape (exact MSVC symbol) not claimed.
+3. **Checker state unchanged (session-61/67/68 triggers executed).** Fresh --check this session: same 6 K warnings and no new K warnings (L132 0x1409242be, L133 0x1409243bd, L135 0x140171726 chained-unwind fragments; L235/L237/L238 '-' signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale 0x140852a58 K:92 rejection remains absent from the fresh run); merged counts 4079 symbols / 3787 functions / 486 conflicts / 7 duplicates / 16 rejected lines (delta vs session 68 = other lanes only). REJECTED.txt on disk unchanged (stale 15:01 report, 459 B). Zero live K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. s28_audit.py re-run clean (last-wins function violations: []; 351 lines after this session's additions).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2-68 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26-68) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 69 closes the fprintf census (finding 1) with the core pinned (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (fread/fread_s/fwrite/fclose sessions 49/67, fseek/ftell/rewind session 68, fprintf this session), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated REJECTED.txt — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any other K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+
+### Symbols/types written this session
+- symbols/SYMBOLS-K.txt: 2 new entries for 0x140099260 (crt_fprintf_wrapper) and 0x1409ad5bc (crt_vfprintf_core_l); file now 351 lines, audit-clean. Pre-edit backup at scratch/SYMBOLS-K-pre-session69-backup.txt (349 lines).
+- types/TYPES-K.h: unchanged (no new layout this session).
+- Scratch: scratch/s69_fprintfcensus.py, scratch/s69_fprintf_out.txt (73-site list with pdata owners), scratch/s69_check_out.txt (fresh --check output), scratch/SYMBOLS-K-pre-session69-backup.txt.
+
+## 2026-12-09 17:36 UTC — session 70 (standing-trigger re-run: watcher negative with A's 17:34 section disposed as inventoried endpoints; import-surface delta census — 20 file-adjacent imports with no prior K site census all close library/crash/menu-side with zero file-content I/O)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K.md sessions 1–69 (11,042 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-69 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 351 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s70_check_out.txt`), and all ten other workers' latest PROGRESS tails sweeped by last dated section (A 17:34, B 17:33, C 16:03, D 17:18, E 17:34 session67, F 17:36 session115, G 17:35, H 17:36 session81, I 17:24, J 17:35) for 31 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-term hits in any last section; four helper hits, all inside A's 17:34 section** (`0x1401838e0` VFS type-3 write + `0x1401f3910`/`0x1401f1fa0`/`0x1401f1900` in the `factory_prepare_working_scene` tail — disposed in finding 1). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker).
+- Instead of declaring the lane closed again (sessions 29/30/34/43/49/50 proved that premature), ran the one census no prior K session completed: the 373-import table was dumped in full this session (pefile; 11 DLLs, zero MSVCRT — session-67 form) and **20 file-adjacent imports with no prior K FF15 site census** were censused binary-wide (`scratch/s70_ff15.py` → `scratch/s70_ff15_out.txt`: `FF15` disp32 scan of `.text` with 26,482-entry pdata attribution): `GetFileType`, `LoadLibraryA/ExA/ExW`, `FreeLibrary`, `FreeLibraryAndExitThread`, `GetProcAddress`, `DragQueryFileW`, `DragAcceptFiles`, `GetModuleFileNameA/W`, `K32GetModuleFileNameExA`, `GetModuleHandleA/W/ExW`, `RtlPcToFileHeader`, `AreFileApisANSI`, `CreateProcessW`, `CreatePipe`, `GetFileInformationByHandleEx`. Fresh objdump windows at every game-cluster site (`scratch/s70_83a5f4.txt`, `s70_83bcc4.txt`, `s70_17cb00.txt`, `s70_27b610.txt`, `s70_1cc418.txt`) + python literal/IAT reads. Pre-edit backup at `scratch/SYMBOLS-K-pre-session70-backup.txt` (351 lines).
+
+### Corrections to earlier sessions
+- None to findings. Session 69's "inventory closed at … level" verdict is extended by finding 1 to the 20 delta imports; the earlier closures (sessions 36/49–51/67–68) stand unmodified. No session 1–69 load-bearing claim changes.
+
+### Concrete findings
+1. **A 17:34 watcher hits disposed (all inventoried endpoints).** Context reads this session: the four helper hits sit in two A-lane records — (a) the CreateItem block in menu mega `0x140824490` case `cmd 0xe`: builds `<variant>/workshop_preview.png` (`0x140b0fb90`) via encode `0x1401f3d50` at `0x140825e9f` + VFS type-3 write `0x1401838e0(dl=3)` at `0x140825ee9` (sessions 12/15 PNG producer chain, already inventoried; the slot+0x148 CreateItem pin at `0x140825ffb` is session 57's slot-42 closure), and (b) the `factory_prepare_working_scene` `0x1405eac20` tail at `0x14084b3b9`: deletes `"working"` via `0x1401f3910` at `0x1405eac99`, copies scene trees via `0x1401f1fa0` ×2 at `0x1405eae41`/`0x1405eb033`, opens via `0x1401f1900` at `0x1405eb17c` (sessions 8/37/44 benchmark working-copy pair, already inventoried). No new loader on either branch; no K symbol action.
+2. **Delta-import FF15 census closed: zero file-content I/O in all 20 rows.** Counts (sites, owners in `s70_ff15_out.txt`): `GetFileType` 3 (all CRT region `0x1409c21f8`/`0x1409c22e8`/`0x1409c8a78`); `AreFileApisANSI` 1 (CRT `0x1409637cc`); `RtlPcToFileHeader` 1 (CRT `0x1409a1020`); `CreateProcessW` 1 + `CreatePipe` 1 (CRT `0x1409c75c0`/`0x1409c7a14` — the system()/popen internals family, no game-cluster site); `GetFileInformationByHandleEx` 3 (all inside the CRT stat owner `0x1409639a8` — the session-30 status-helper internals, counted not re-opened); `LoadLibraryExW` 4 + `LoadLibraryExA` 1 (all CRT region `0x1409a4c50`/`0x1409c3dc4`/`0x1400ac390`); `LoadLibraryA` 12: 11 in the GL/GLFW loader cluster `0x14008d510`/`0x14008da50`/`0x140090910`/`0x140091410`/`0x1400914bd`/`0x140091644`/`0x140096450` (profile: GetProcAddress-heavy export resolution — the `0x140092060` GLFW init family of session 50, library internals) + 1 game-cluster `0x14083a5fc` in **`0x14083a5f4`** (head read this session: `LoadLibraryA` result → null gate at `0x14083a602` (`jne 0x14083a616`, null → fail path via `0x14083a540`); on success three `GetProcAddress` resolves (`0x14083a638`/`0x14083a64b`/`0x14083a65e`, names at `0x140b14558`=`"CreateToolhelp32Snapshot"`, `0x140b145f0`=`"Process32First"`, `0x140b145b8`=`"Process32Next"` — python-read) + virtual call `call *%rbx` at `0x14083a68f` (the resolved CreateToolhelp32Snapshot, ecx=2), `-1` → `FreeLibrary` at `0x14083a6a2` + fail return — a toolhelp32 process/snapshot helper beside `EnumProcessModules` (menu-init `0x14083a7b0` family, crash-enumeration adjacent; loads no game asset). Two further `FreeLibrary` sites in the same family (`0x14083a77b` owner `0x14083a6f1`, `0x14083a79b` owner `0x14083a798` — census attribution only, bodies not opened beyond the window). Game-cluster `FreeLibrary` otherwise: 8 sites inside GLFW loader `0x14008dfa0` + 3 in `0x14008d490`/`0x14008d510`, 1 at `0x14009666c` (loader `0x140096450`), 1 CRT-lua `0x1400ac360` — all library/teardown shape.
+3. **Module/drag sites are path-query or window plumbing, never content reads.** `K32GetModuleFileNameExA` 1 site (`0x14083bcc4` in menu mega `0x14083a7b0`, window read this session): preceded by `GetCurrentProcess` (IAT `0x140a97108`, pefile-read) at `0x14083bca0` and a module-enum call, args (process, module `[rbp+0x240+idx*8]`, `0x104` buffer at `rbp+0xf0`, size `0x104`) → module *path string* copied into a holder (strlen loop `0x14083bce0`, reserve/memcpy) — the MD5-verify block's own module enumeration (its own DLL paths for the session-51 verify), not a file read. `GetModuleFileNameW` 2: `0x1401cc430` (crash init `0x1401cc418`, window read: path into a `0x104` buffer for the crash path) + CRT `0x1409cde47`; `GetModuleFileNameA` 1 (CRT `0x1400ac214`). `GetModuleHandleW` 13: 4 in `0x140092060` (GLFW init, session 50) + 1 `0x14009611a` (GLFW drag-drop owner `0x140095fb0`) + 2 crash-cluster (`0x1401cda8c` in `0x1401cda40`, `0x1401d02d1` in `0x1401cffa0`) + 6 CRT-region. `GetModuleHandleA` 2: `0x14017cb28` (window read: `GetModuleHandleA("…")` at `0x140b84db0` + `GetProcAddress` at `0x14017cb38` for the string at `0x140b84c10`, result called virtually at `0x14017cbcd` — a resolve helper, not a loader) + `0x14027b61f` (window read: same shape, `GetModuleHandleA` at `0x140ae1808` + `GetProcAddress` `"0x140b52120"` — a resolve helper in the `0x14027a810` UI disk-space probe family of session 51). `GetModuleHandleExW` 2 + `FreeLibraryAndExitThread` 1: CRT only. `DragQueryFileW` 3 + `DragAcceptFiles` 1: all inside the GLFW window owner `0x140095fb0`/`0x140094ca4` (drag-drop plumbing, `0x1400963ba`/`0x140095bf2`/`0x140095c9b`/`0x140095cbf`) — window messages, not game file reads (the dropped paths, if any, enter no inventoried reader in the windows read; no further K endpoint). `GetProcAddress` 101 sites: concentrated in the loader cluster (`0x14008d510` ×16, `0x1400914bd`/`0x140091644` ×11 each, `0x140964498` ×~40 CRT export-resolution block) + the two resolve helpers above + crash/menu helpers (`0x1401cda9c`, `0x1401d02e1`, `0x14083a638` family) — export resolution, not file I/O. **Conclusion: no delta import opens a game file; the last un-censused import rows close as library/crash/menu-side plumbing.** Combined with sessions 36/49–51/67–69, every imported name capable of touching a path has now been site-censused.
+4. **Checker state unchanged (session-61/69 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4096 symbols / 3804 functions / 489 conflicts / 7 duplicates / 16 rejected lines (delta vs session 69 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. `s28_audit.py` re-run clean (`last-wins function violations: []`; 351 lines unchanged).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–69 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–69) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 70 discharges the A's 17:34 watcher hits and closes the delta-import census (findings 1–3). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT (all 373 imports classified, incl. the 20 delta rows this session), wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (351 lines; audit-clean; the delta-import classification is recorded in PROGRESS only — no K line for library/menu-side plumbing beyond the existing `0x140092060` GLFW negative, session-50 precedent).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/s70_ff15.py`, `scratch/s70_ff15_out.txt` (per-name site lists with pdata owners), `scratch/s70_83a5f4.txt`, `scratch/s70_83bcc4.txt`, `scratch/s70_17cb00.txt`, `scratch/s70_27b610.txt`, `scratch/s70_1cc418.txt`, `scratch/s70_check_out.txt` (fresh --check output this session), `scratch/SYMBOLS-K-pre-session70-backup.txt` (351-line pre-edit copy; no edit made).
+## 2026-12-09 17:42 UTC — session 71 (F s116 embedded-parse source closed K-side; anim/phys cap-after-resize corroborated from resize bodies; sorted-ring drain ordering closed; watcher/audit negative)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–70 (symlink to `../PROGRESS-K.md`). Executed the session-70 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=285 data=28 label=34`, `last-wins function violations: []`, 0, re-run after this session's additions, still clean), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; output saved to `scratch/s71_check_out.txt`), and all ten other workers' latest PROGRESS tails sweeped (last dated section each: A 17:34, B 17:39, C 16:03, D 17:37, E 17:37 session68, F 17:38 session116, G 17:39 session106, H 17:36 session81, I 17:24, J 17:38) for 30 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`/`fclose`/`fseek`/`ftell`/`rewind`/`std::filesystem`): **three hits, disposed in finding 1** — A's inventoried save-lane endpoints (`0x1401f1900`/`0x1401838e0`/`0x1401f1fa0`, sessions 8/12/37/44), F s116's `0x140298a70`/`0x140298b50` anim/phys parse-source analysis (verified K-side below, finding 1), and G s106's `0x140183600` conflict-row enumeration ("six-way vfs read" naming row, no endpoint claim — G's line is a merge-prediction census, not a loader dissection). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire — it surfaces F's residual parse-source question, which is disposible from the K side and closed below. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session71-backup.txt` (351 lines).
+- Also closed the one K-side ordering question session 70 left open at the tail of session 14: whether the `+0x1c8` sorted-ring slot-3 drain in `0x1401b20d0` can be extended by an insert during its own loop (finding 2). Methods: fresh objdump of the three slot-3 ring drains (`scratch/s71_1b20d0.txt` `0x1401b20d0–0x1401b2529`), the vertex/index executes (`0x14020f600`/`0x14020f670` heads), the slot-3 body (`0x1401afbf0` call census), and the Phase-D resize body `0x1408d1070`; python PE/.pdata/E8-E9 censuses (correct `.text` mapping; 26,482-entry pdata attribution) + literal/blob reads.
+
+### Corrections to earlier sessions
+- **Session 35 finding 1's "capped at `0x8000` per phase — the cap is the only thing bounding this" wording is scoped wrong** (finding 1): the `0x8000` compare in every phase runs *after* `resize(count)`; it bounds only the per-element fill loop, not the allocation or the stored count. Session 35's own call-site addresses stand; the cap's effect is now pinned (F s113 finding 1 / s116, corroborated K-side below). No other session 1–70 load-bearing claim changes.
+- **Session 35 finding 2's "the inflate-path caller being the live `.phys` consumer" framing is refined** (finding 1): the `0x1404e98fd` arm inflates an *embedded `.rdata` blob* behind a local mode gate, not a `.phys` file — `.phys` files remain VFS-loaded through the session-34 wrapper; the embedded arm is a second source for the same parser, not the `.phys` entry point.
+
+### Concrete findings
+1. **Anim/phys parser sources closed (F s116 corroborated K-side; mount-fed parse does not exist).**
+   - Exactly **2 E8 sites** call `0x140298b50` binary-wide (census this session, `s71` pass): the file gate `0x140298af9` (inside wrapper `0x140298a70`, VFS bytes via `0x140183600(dl=5)`, session 34) and `0x1404e98fd` inside pdata `0x1404e9710–0x1404eadbc`. F s116's full walk of the second caller is confirmed at every load-bearing site in fresh objdump this session: mode gate `[self+0x208]==4` (head test @`0x1404e9766`, cmp-3 fallthrough arm @`0x1404e9839`), alloc `0x29faa` via `0x1409b6adc` @`0x1404e9855`, `mov $0x29faa,%r8d; lea 0x140b1f6d0,%rdx; call 0x1409a1120` @`0x1404e986a–7a` (memcpy from embedded `.rdata`; blob bytes at `0x140b1f6d0` read non-ASCII/compressed-shape this session, first dword `0x42623be9` = the u32 length the arm consumes at `0x1404e987f`), realloc-if-differ @`0x1404e98aa–bc`, decompress `0x14017dd50(rcx=out, rdx=&rsp+0x60, r8=lea buf+4, r9d=0x29fa6)` @`0x1404e98d6`, free @`0x1404e98df`, then `call 0x140298b50(rcx=lea [r15+0x388], rdx=rdi, r8=&rsp+0x50)` @`0x1404e98fd`, return ignored (falls into transform-init @`0x1404e9902`). The other arms re-enter the file gate (`0x140298a70` @`0x1404ea049`/`0x1404ea766`, census) or exit. **Neither caller takes a wire/mount/peer buffer** — source is (a) local VFS file or (b) embedded `.rdata` behind a local mode gate. K consequence: the session-35 fix-2 magic-validation proposal and the cap-after-resize hardening below are *local-file + embedded-image* robustness only; no network-reachable leg exists into `0x140298b50`. F's census corroboration re-confirmed: `0x140298a70` = 327 E8 sites (all file-path shapes), `0x14017dd50` = 5 sites.
+   - **Cap-after-resize ordering verified in the parser body** (`scratch/s71_298210.txt` full `0x140298210` + Phase-A head `0x1408ffc50`): Phase A reads u32 count, calls resize `0x1408ebb00` @`0x1408ffcc3` (edx=count), *then* `cmp $0x8000,%ebp; ja` @`0x1408ffcc8` skips the fill loop only. Phase B: read count @`0x140298375`, resize `0x1408eb9e0` @`0x140298394`, `cmp $0x8000` @`0x140298399`. Phase C: resize `0x1408d1170` @`0x140298470`, cmp @`0x140298475`. Phase D: resize `0x1408d1070` @`0x140298560`, cmp @`0x140298565`. Phase E: resize `0x1408eb900` @`0x14029864c`, cmp @`0x140298651`. In all five phases the allocator sees the uncapped file u32 first. Phase-D resize body `0x1408d1070` (fresh read): stores count to `[arr+8]` @`0x1408d10e2`, then `mov %rbp,%rcx; shl $5,%rcx; call 0x1409b6adc` @`0x1408d10ec–f5` (aligned alloc of `count*32`, **result stored to `[obj]` unchecked** @`0x1408d10fa`), then per-element zero-init stores `(%rbx)`/`0x8(%rbx)`/`0x10(%rbx)`/`0x18(%rbx)` @`0x1408d111e–1132` — on alloc failure (null) the init loop stores through null+offset. So a crafted local anim file with a Phase-D count >0x8000 (up to ~137 GB size computation, allocator-failure path) attempts the huge alloc *before* the cap applies; if the alloc succeeds the capped fill leaves zero-init elements. This is the write-up F s113 finding 1 carried; K records the corroboration and extends session-35 fix 1/2 to it (below). The unwritten-stack count fallback (session 35) bounds the *truncated* case to the same uncapped resize — same fix covers both.
+2. **Sorted-ring slot-3 drain ordering closed (session-14 loose end).** Fresh read of `0x1401b20d0` (pdata `0x1401b20d0–0x1401b252f`, 1119 B): order per call is unload lists (slot2+delete) → pending slot-1 processing → three slot-3 ring drains → tail-jmp `0x1401b19f0`. Each slot-3 drain re-reads **head and count every iteration** (no snapshot): for `+0x1c8`, `mov 0x1d4(%rbx),%eax; add %edi; divl 0x1d0(%rbx)` @`0x1401b24c0–4ca`, elem `mov 0x1c8(%rbx),%rax` @`0x1401b24d0`, `call *0x18(%rax)` @`0x1401b24de`, `inc %edi; cmp 0x1d8(%rbx),%edi; jb 0x1401b24c0` @`0x1401b24e1–e9` — identical shape for `+0x228` (`0x1401b2400–429`, head `+0x234`/cap `+0x230`/count `+0x238`) and `+0x168` (`0x1401b2460–489`). After each loop the items array is freed and the header zeroed (`0x1401b24f3–250f` for `+0x1c8`). **Extension shape assessed and closed negative:** a slot-3 callback that inserted into the same ring would extend the drain (count re-read), but the geometry slot-3 body `0x1401afbf0` (session 9: GL upload + CPU-buffer free) has zero `0x1408bce20` (sorted-insert) calls in its census (calls are GL globals/`0x1401ad020`/string helpers/`0x1409b6ac0` free only, fresh grep this session), and the two executes that *do* insert (`0x14020f600` vertex @`0x14020f634`, `0x14020f670` index twin — both `lea 0x1c8(%rdx),%rcx` then `call 0x1408bce20`, heads re-read this session) have **zero E8/E9 callers** (virtual-only dispatch through the deferred ring, sessions 7/10) and run on the pending-process path, never inside a slot-3 callback. So in every traced flow the `+0x1c8` drain processes exactly the objects present at entry; no unbounded-extension leg exists. The remaining perf note stands as recorded in session 11 (O(n) insert-shift, load-time only).
+3. **Checker state unchanged (session-61/70 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4129 symbols / 3835 functions / 491 conflicts / 7 duplicates / 16 rejected lines (delta vs session 70 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. `s28_audit.py` re-run clean (`last-wins function violations: []`; 354 lines after this session's addenda).
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. **Check the count against `0x8000` before `resize(count)` in `0x140298210` phases A–E** (extends session-35 fix 1 with the cap-ordering evidence): today the uncapped file u32 reaches the allocator first (finding 1) — a crafted local anim file forces a huge alloc attempt (null-store crash shape in `0x1408d1070`'s init loop) before the cap applies. Proposed: `if (count > 0x8000) fail/zero` before each resize, or null-check the `0x1409b6adc` result in `0x1408d1070` before the init loop and bail. Risk: low — well-formed files have counts ≤0x8000 by construction of the fill cap they already pass. F-lane hardening note carried without an F-P number (local-file source only, finding 1).
+2. Sessions 2–70 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–70) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 71 closes F's parse-source question (finding 1) and the sorted-ring drain ordering (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 3 addendum lines appended (354 lines total): `0x140298210` (cap-after-resize per phase + Phase-D unchecked alloc), `0x1404e98fd` (embedded `.rdata` source, no mount leg), `0x1401b20d0` (slot-3 drain ordering + no-extension proof). Pre-edit backup at `scratch/SYMBOLS-K-pre-session71-backup.txt` (351 lines).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/s71_298210.txt`, `scratch/s71_1b20d0.txt`, `scratch/s71_check_out.txt` (fresh --check output this session), `scratch/SYMBOLS-K-pre-session71-backup.txt`.
+## 2026-12-09 17:41 UTC — session 72 (standing-trigger re-run: watcher hits all disposed endpoints (A save-lane, F s116 mount-fed negative, H fog/shader, I 183600 ticket); audit clean, --check K set unchanged)
+### What I looked at this session
+- Executed the session-71 standing triggers literally: pdata audit re-run clean; REJECTED.txt unchanged stale 15:01 report; fresh symbols.py --check identical 6 K warnings; all ten peer last sections swept. Hits: A 17:34 inventoried save-lane endpoints (0x1401838e0/0x1401f1fa0/0x1401f1900, sessions 12/8/37/44, disposed session 70 finding 1); F s116 mount-fed parse negative for 0x140298b50 (session 71 finding 1, corroborated K-side); H s81 0x1401b0250 shader slot-1 mention inside fog-uniform finding (endpoint closed session 34); I 17:40 0x140183600 body + 0x140182dd0 builder (inventoried VFS family, sessions 1-2/12/59-60). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (d854d698...c86e0, rechecked). No r2/REA (light worker).
+### Concrete findings
+1. **Watcher/audit negative (sessions 26-71 steps executed).** s28_audit.py re-run clean (last-wins function violations: []; SYMBOLS-K 354 lines unchanged). Peer last sections since session 71 name no uninventoried synchronous file helper (sweep above; all hits disposed). E 17:52 last section carries no helper/file-term hit.
+2. **Checker state unchanged (session-61/71 triggers executed).** Fresh --check this session: same 6 K warnings, no new K warnings (L132 0x1409242be, L133 0x1409243bd, L135 0x140171726 fragments; L235/L237/L238 '-' signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; stale 0x140852a58 K:92 rejection absent from fresh run); merged counts 4142 symbols / 3848 functions / 491 conflicts / 7 duplicates / 16 rejected lines (delta vs session 71 = other lanes only). REJECTED.txt on disk unchanged (stale 15:01 report, 459 B).
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2-71 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26-71) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 72 re-ran the audit/watcher/checker literally and disposed every watcher hit. If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (fread/fread_s/fwrite/fclose/fseek/ftell/rewind/fprintf), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated REJECTED.txt — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any other K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- symbols/SYMBOLS-K.txt: unchanged (354 lines; audit-clean; watcher negative recorded in PROGRESS only).
+- types/TYPES-K.h: unchanged (no new layout this session).
+- Scratch: scratch/s72_check_out.txt (fresh --check output this session), scratch/s72_block.md (this entry's source).
+
+## 2026-12-09 17:43 UTC — session 73 (standing-trigger re-run: watcher hits all disposed inventoried endpoints; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1-72 (11,112 lines; worker-K/PROGRESS-K.md is a symlink to ../PROGRESS-K.md). Executed the session-72 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=287 data=28 label=35`, `last-wins function violations: []`, 0; file 354 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s73_check_out.txt`), and all ten other workers' last PROGRESS sections swept (last dated section each: A 17:34, B 17:42, C 17:41, D 17:37, E 17:42 session70, F 17:38 session116, G 17:42 session108, H 17:41 session82, I 17:40, J 17:38) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-content loader hits beyond disposed endpoints** — A cites `0x1401838e0`/`0x1401f1fa0`/`0x1401f1900` in its save-lane record (sessions 12/8/37/44, disposed session 70 finding 1); F session116 cites `0x140298a70`/`0x140298b50` in the mount-fed parse negative (session 71 finding 1, corroborated K-side); G cites `0x140183600` only inside its conflict-row enumeration (no endpoint claim); I cites `0x140183600` body + `0x140182dd0` builder + `fopen`-shape callee note (inventoried VFS family, sessions 1-2/12/59-60). B/C/D/E/H/J last sections carry no helper or file-term hit. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session73-backup.txt` (354 lines; no edit made — see Symbols below).
+### Concrete findings
+1. **Watcher/audit negative (sessions 26-72 steps executed).** `s28_audit.py` re-run clean (`last-wins function violations: []`; 354 lines unchanged — 287 function / 28 data / 35 label lines, 27 multi-line addresses, `0x1404e98fd` inside `0x1404e9710` correctly label-kind last-wins, the two `data` globals `0x140cef64f`/`0x140d04ad0` correctly pdata-less). Peer last sections since session 72 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **Checker state unchanged (session-61/71/72 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4157 symbols / 3860 functions / 494 conflicts / 7 duplicates / 16 rejected lines (delta vs session 72 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2-72 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26-72) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 73 re-ran the audit/watcher/checker literally and disposed every watcher hit. If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (fread/fread_s/fwrite/fclose/fseek/ftell/rewind/fprintf), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- symbols/SYMBOLS-K.txt: unchanged (354 lines; audit-clean; watcher negative recorded in PROGRESS only).
+- types/TYPES-K.h: unchanged (no new layout this session).
+- Scratch: scratch/s73_check_out.txt (fresh --check output this session), scratch/SYMBOLS-K-pre-session73-backup.txt (354-line pre-edit copy; no edit made).
+
+## 2026-12-09 17:46 UTC — session 74 (standing-trigger re-run: watcher hits all disposed endpoints; stream-dtor FILE* owner closed — c_debug_logger [+0x10] is caller-supplied, flush leg via stream helpers, no fopen store in its window; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–73 (11,128 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-73 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 354 lines before this session's additions), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; output saved to `scratch/s74_check_out.txt`, re-run after additions to `s74_check_out2.txt`), and all ten other workers' last PROGRESS sections swept (last dated section each: A 17:44, B 17:42, C 17:41, D 17:37, E 17:42 session70, F 17:38 session116, G 17:45, H 17:44 session83, I 17:52, J 17:44) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-content loader hits beyond disposed endpoints** — F session116 cites `0x140298a70`/`0x140298b50` in the mount-fed parse negative (session 71 finding 1: file gate + embedded `.rdata` arm, no mount leg — corroborated, not a new endpoint); H session83 cites `0x1401ad350` only inside its conflict-row re-check (rows `0x1401ad350`/`0x1406e19e0`, sessions 52/65 — name settlements, load path closed session 6); I 17:52 cites `fopen`-shape callee + `fs_read` owner note in its streaming-thread gate verdict (inventoried VFS family, sessions 1–2/12/59–60; the `566ac0` r15 owner+8 correction is I-lane threading, endpoint already inventoried). A/B/C/D/E/G/J last sections carry no helper or file-term hit. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session74-backup.txt` (354 lines).
+- Instead of declaring the lane closed again, closed the one stream-owner question session 67 left open at the tail of its `fclose` census: "Stream-object destructor (1): `0x1401eec00` in `0x1401eebe0` — installs vptr `0x140b99640`, closes the `[+0x10]` FILE* member if non-null" recorded as "not a game loader" without identifying the class or who owns the FILE*. Methods: full-body objdump of the dtor + slot-1 body and a 605-call window over the surrounding region (`scratch/s74_debuglogger.txt` 0x1401e85c0–0x1401eedc0), python COL/TD/qword reads, pdata attribution.
+### Corrections to earlier sessions
+- **Session-67 finding 1's stream-dtor gloss ("stream-wrapper dtor shape, library-internal plumbing behind the LodePNG ifstream object") is refined:** the dtor's class is `c_debug_logger` (TD python-read below), not LodePNG plumbing — a game debug-logger object whose `[+0x10]` member is a caller-supplied narrow `FILE*`. The session-67 census conclusion (every `fclose` pairs with an inventoried open family) is unaffected: the FILE* is produced by the CRT `_fopen` family (session 43), stored by an external caller, closed here. No session 1–73 load-bearing claim changes.
+### Concrete findings
+1. **Watcher/audit negative (sessions 26–73 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 357 lines: 288 function / 30 data / 35 label lines). Peer last sections since session 73 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **`c_debug_logger` stream owner closed: dtor closes a caller-supplied narrow `FILE*`; slot 1 flushes through it; no fopen store exists in the class window.** Vtable `0x140b99640` (python qword reads this session): slot0 `0x1401eebe0`, slot1 `0x1401eec30`; slots ≥2 are string data (`0x140b99650` = `0x68736966`, not a code pointer) — a 2-slot vtable. COL `0x140bce1f0` (vtable−8), TD `0x140cdce08` = ``.``?AUc_debug_logger@@`` `` (python-read name bytes). Dtor `0x1401eebe0` (74 B pdata; 0 direct E8 callers — virtual-only): installs vptr `0x140b99640` (`lea` at `0x1401eebed`, store at `0x1401eebf4`), `fclose` (`0x1409b0454` at `0x1401eec00`) on `[this+0x10]` if non-null, free on `[this+0x38]`, ring-clear `0x1408db930` (`this+0x18`) at `0x1401eec1e`, `ret` at `0x1401eec29`. Slot 1 `0x1401eec30` (ring append at `this+0x18`, stride 0x10, div-index): on `edx==3` (mode) with `[this+0x10]!=0`, calls stream helpers `0x1409b86e4` (`rcx=rsi` = buf arg, `rdx=[this+0x10]` file) at `0x1401eed89` then `0x1409b0230` (`rcx=[this+0x10]`) at `0x1401eed92` — a flush/fputs-shaped leg over the same member (exact CRT names not claimed beyond the call sites). A 605-call window over `0x1401e85c0–0x1401eedc0` (`s74_debuglogger.txt`) contains **no `0x1409afcac` (narrow fopen), no `fread`/`fwrite` call, no store to `[this+0x10]`** — the member is never opened or assigned inside the class; it is installed by an external caller (ctor/attach not in the window read). So the `fclose` census's last unclassified close owner is a game debug-logger closing a CRT-family `FILE*` it does not open — no new fopen family, no new loader; the session-67 closure ("every `fclose` pairs with an inventoried open") now holds with the owner named.
+3. **Checker state unchanged (session-61/73 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4195 symbols / 3896 functions / 507 conflicts / 7 duplicates / 16 rejected lines after additions (delta vs session 73 = other lanes + this session's 2 data lines). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–73 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–73) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 74 re-ran the audit/watcher/checker literally, disposed every watcher hit, and closed the session-67 stream-dtor owner (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). The `c_debug_logger` `[+0x10]` installer (external ctor/attach storing the narrow `FILE*`) remains unidentified — pursue only if a caller is named upstream; the close/flush endpoints are closed either way.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 3 lines appended (357 lines total): function `0x1401eebe0` (`c_debug_logger::dtor_close_file_member`), data `0x140b99640` (`c_debug_logger_vtable`, appended twice — initial gloss then a correction restating both slots incl. the mode-3 flush leg; last line wins, same address/kind). Pre-edit backup at `scratch/SYMBOLS-K-pre-session74-backup.txt` (354 lines). Audit re-run clean after additions (`last-wins function violations: []`; func=288 data=30 label=35).
+- `types/TYPES-K.h`: unchanged (no new layout this session; the `c_debug_logger` field offsets are recorded in the symbol evidence).
+- Scratch: `scratch/s74_debuglogger.txt` (dtor/slot-1 bodies + 605-call window), `scratch/s74_check_out.txt` + `scratch/s74_check_out2.txt` (fresh --check outputs this session), `scratch/SYMBOLS-K-pre-session74-backup.txt` (354-line pre-edit copy).
+
+## 2026-12-09 17:46 UTC — session 75 (standing-trigger re-run: watcher hits all disposed inventoried endpoints; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–74 (11,148 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-74 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=288 data=30 label=35`, `last-wins function violations: []`, 0; file 357 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01 at `/root/PhysicsWorks/ghidra/CONFLICTS.md`), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s75_check_out.txt`, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (`scratch/s75_sweep.py`: last dated section each — A 17:44, B 17:42, C 17:41, D 17:37, E 17:42 session70, F 17:38 session116, G 17:45, H 17:44 session83, I 17:52, J 17:44) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-content loader hits beyond disposed endpoints** — C 17:41 cites `0x140621580`/`0x1406325f0` only in its carried virtual_312 backlog line (sessions 42/44, disposed); F session116 cites `0x140298a70`/`0x140298b50` in the mount-fed parse negative (session 71 finding 1: file gate + embedded `.rdata` arm, no mount leg — corroborated K-side, census `call 0x140298b50`=2 / `call 0x140298a70`=327 agrees with K's records); H session83 cites `0x1401ad350` only in its CONFLICTS-row/naming-override notes (`@0x1401ad350`/`@0x1406e19e0` rows + `0x1401ad6d0` override "s78 settled live lines identical, generator lag only" — load path closed sessions 6/7, name settlement only); I 17:52 cites `fopen`-shape callee + `fs_read` owner note in its streaming-thread gate verdict (inventoried VFS family, sessions 1–2/12/59–60; the `566ac0` r15 owner+8 correction is I-lane threading, endpoint already inventoried). A/B/D/E/G/J last sections carry no helper or file-term hit. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session75-backup.txt` (357 lines; no edit made — see Symbols below).
+### Concrete findings
+1. **Watcher/audit negative (sessions 26–74 steps executed).** `s28_audit.py` re-run clean (`last-wins function violations: []`; 357 lines unchanged — 288 function / 30 data / 35 label lines, 27 multi-line addresses, `0x1404e98fd` inside `0x1404e9710` correctly label-kind last-wins, the two `data` globals `0x140cef64f`/`0x140d04ad0` correctly pdata-less). Peer last sections since session 74 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **Checker state unchanged (session-61/74 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4195 symbols / 3896 functions / 507 conflicts / 7 duplicates / 16 rejected lines (identical to session 74 post-addition counts — delta zero this session, no K appends). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–74 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–74) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 75 re-ran the audit/watcher/checker literally and disposed every watcher hit. If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). The `c_debug_logger` `[+0x10]` installer (external ctor/attach storing the narrow `FILE*`) remains unidentified — pursue only if a caller is named upstream; the close/flush endpoints are closed either way.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (357 lines; audit-clean; watcher negative recorded in PROGRESS only).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/s75_sweep.py`, `scratch/s75_check_out.txt` (fresh --check output this session), `scratch/SYMBOLS-K-pre-session75-backup.txt` (357-line pre-edit copy; no edit made).
+
+## 2026-12-09 17:49 UTC — session 76 (standing-trigger re-run: watcher hits all disposed endpoints; c_debug_logger [+0x10] installer closed — WinMain stack construction + narrow log.txt fopen; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–75 (11,164 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-75 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=288 data=30 label=35`, `last-wins function violations: []`, 0 before this session's additions; file 357 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; output saved to `scratch/s76_check_out.txt`, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (`scratch/s76_sweep.py`, a copy of session 75's sweep: last dated section each — A 17:47, B 17:45, C 17:41, D 17:56, E 17:44 session71, F 17:38 session116, G 17:47, H 17:44 session83, I 17:48, J 17:44) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-content loader hits beyond disposed endpoints** — C 17:41 cites `0x140621580`/`0x1406325f0` only in its carried virtual_312 backlog line (sessions 42/44, disposed); F session116 cites `0x140298a70`/`0x140298b50` in the mount-fed parse negative (session 71 finding 1, corroborated K-side); H session83 cites `0x1401ad350` only in its conflict-row/naming-override notes (load path closed sessions 6/7, name settlement only). A/B/D/E/G/I/J last sections carry zero helper hits and zero file-term hits. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session76-backup.txt` (357 lines).
+- Instead of declaring the lane closed again, closed the one stream-owner question sessions 74–75 explicitly deferred: "The `c_debug_logger` `[+0x10]` installer (external ctor/attach storing the narrow `FILE*`) remains unidentified." Methods: python PE/qword/lea/pdata censuses (whole-image qword VA search; RIP-relative lea census for the vtable; `.pdata` extents), fresh objdump of the WinMain head (`scratch/s76_winmain.txt` `0x14089bf90–0x14089c630`), the dtor/slot-1 bodies, and the three other global-store sites (`scratch/s76_global.txt`).
+### Concrete findings
+1. **Watcher/audit negative (sessions 26–75 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 359 lines: 289 function / 31 data / 35 label lines). Peer last sections since session 75 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **`c_debug_logger` `[+0x10]` installer closed: WinMain builds the object on the stack and opens `log.txt` itself.** Vtable corrected: `0x140b99640` holds slot0 `0x1401eec30` and slot1 `0x1401eedc0` (python qword reads this session; COL at `0x140b99638` = `0x140bce1f0`, TD `0x140cdce08` = `.?AUc_debug_logger@@`). Session 74's slot labels ("slot0 `0x1401eebe0`, slot1 `0x1401eec30`") are off by one slot — `0x1401eebe0` is the preceding pdata function (the dtor body session 74 read), `0x1401eec30` is slot 0 (ring-append/flush), `0x1401eedc0` is slot 1 (unopened this session). Lea census for the vtable: exactly 2 sites — `0x1401eebed` (the dtor's vptr store) and `0x14089c022` (WinMain). WinMain `0x14089bf90` head (fresh objdump): stack object at `rsp+0x50` — vptr store via `lea 0x140b99640,%r14` at `0x14089c022` then `mov %r14,0x50(%rsp)` (dword `+8 = 1` at `0x14089c01a`), ring at `+0x18` (`rsp+0x68`) zeroed, buf at `+0x38` string-init'd; path `"log.txt"` (literal `0x140b4e3f8`, python-verified) built in the `rsp+0x38` buffer (copied at `0x14089c008`); narrow `fopen` `0x1409afcac` at `0x14089c063` (mode literal `0x140ae2cc4` = `"w"`, python-verified) with the result stored to `[obj+0x10]` (`rsp+0x60`) at `0x14089c068` — **no null test** (next insns at `0x14089c076` test the path buffer, not the FILE*); then `&obj` published to global `0x140cfe3b8` at `0x14089c088`. The SteamAPI_Init failure branch closes it: `fclose` `0x1409b0454` at `0x14089c1c9` (guarded non-null) + ring clear `0x1408db930` at `0x14089c1e6` — the exact dtor shape. Global census: RIP-relative refs to `0x140cfe3b8` = 4 stores (`0x14089c088` WinMain, `0x140174ae0` setter leaf `mov %rcx,[global]; ret`, `0x1401dd2de` menu holder, `0x14089ce46` inner-state holder) — no read sites in the census form (loads would be `mov reg,[rip]`; the 4 hits found are all opcode `0x89` stores, recorded honestly — a load-form census was not run, so consumers of the global are not claimed). Censuses this session: `0x14089bf90` has exactly 1 E8 site (`0x14095cf35` in CRT entry `0x14095ce34`); `0x1401eebe0` 1 E9 site (`0x140a8ab83`, no pdata owner); `0x1401eec30`/`0x1401eec00` 0 E8/E9 sites; `0x1409afcac` 13 sites (12 printed + 1, identical set to sessions 12/43/59); `0x1409b0454` 32 sites. K consequence: the session-74 leftover is closed — the FILE* is produced by the already-censused narrow `_fopen` family (session 43) at WinMain startup; there is no second installer and no new fopen family. One honest bound: a NULL log.txt open stores NULL into `[obj+0x10]` and the slot-0 flush leg's non-null gate (session 74) is then the only guard; no test exists at the WinMain store.
+3. **Checker state unchanged (session-61/75 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4213 symbols / 3913 functions / 506 conflicts / 7 duplicates / 16 rejected lines (delta vs session 75 = other lanes + this session's 2 lines; none of the warnings are K-new). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. `s28_audit.py` re-run clean (`last-wins function violations: []`; 359 lines after this session's additions).
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–75 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands). The WinMain NULL-store shape (finding 2) is recorded as evidence only: the dtor/flush non-null gates already contain it, so no proposal follows.
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–75) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 76 re-ran the audit/watcher/checker literally, disposed every watcher hit, and closed the session-74/75 installer leftover (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). The slot-1 body `0x1401eedc0` (pdata `0x1401eedc0–0x1401eef6d`) was not opened this session — pursue only if a caller is named upstream; the close/flush/install endpoints are closed either way.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 2 lines appended (359 lines total): function `0x14089bf90` (`winmain_open_log_txt_and_install_debug_logger_global`), data `0x140cfe3b8` (`c_debug_logger_global_ptr`). Pre-edit backup at `scratch/SYMBOLS-K-pre-session76-backup.txt` (357 lines). Audit re-run clean after additions (`last-wins function violations: []`; func=289 data=31 label=35).
+- `types/TYPES-K.h`: session-76 block — WinMain logger stack layout (+0x00 vptr, +0x08 dword, +0x10 FILE*, +0x18 ring, +0x38 buf).
+- Scratch: `scratch/s76_sweep.py`, `scratch/s76_winmain.txt`, `scratch/s76_global.txt`, `scratch/s76_check_out.txt` (fresh --check output this session), `scratch/SYMBOLS-K-pre-session76-backup.txt`.
+
+## 2026-12-09 17:51 UTC — session 77 (standing-trigger re-run: watcher hits all disposed endpoints; c_debug_logger slot-1 body closed — in-memory log dump, zero file I/O; vtable slot gloss corrected; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–76 (11,182 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-76 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=289 data=31 label=35`, `last-wins function violations: []`, 0 before this session's additions; file 359 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; outputs saved to `scratch/s77_check_out.txt` before and `scratch/s77_check_out2.txt` after this session's additions, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (`scratch/s76_sweep.py` re-run: last dated section each — A 17:47, B 17:50, C 17:41, D 17:56, E 17:44 session71, F 17:38 session116, G 17:47, H 17:50 session84, I 17:48, J 17:45) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-content loader hits beyond disposed endpoints** — C 17:41 cites `0x140621580`/`0x1406325f0` only in its carried virtual_312 backlog line (sessions 42/44, disposed); F session116 cites `0x140298a70`/`0x140298b50` in the mount-fed parse negative (session 71 finding 1: file gate + embedded `.rdata` arm, no mount leg — corroborated K-side); H session84 cites `0x1401ad350` only inside its conflict-row notes (load path closed sessions 6/7, name settlement only). A/B/D/E/G/I/J last sections carry zero helper hits and zero file-term hits. Context reads this session confirmed the new peer bodies name no file endpoint: B 17:50 vec3-ring grow-writer exclusion (vehicle lane), D 17:56 EFX spatial classifier `0x14075a490` (audio lane), G 17:47 Lua registration census (script lane), I 17:48 editor-poll threading verdict (threading lane), A 17:47 SubmitItemUpdate wrapper `0x14082c4a0` (UGC lane; slot pins session 57). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session77-backup.txt` (359 lines).
+- Instead of declaring the lane closed again, closed the one body session 76 explicitly left unopened: "The slot-1 body `0x1401eedc0` (pdata `0x1401eedc0–0x1401eef6d`) was not opened this session — pursue only if a caller is named upstream". Methods: full-body objdump (`scratch/s77_debuglogger_slot1.txt` `0x1401eedc0–0x1401eef6d`), slot-0 head re-read (`0x1401eec30–0x1401eedc0`), python PE qword/.pdata/E8-E9 censuses (correct `.text` mapping; 26,482-entry pdata attribution), literal reads.
+### Corrections to earlier sessions
+- **Session-74's `c_debug_logger` vtable slot gloss is corrected (off by one, finding 2):** session-74 recorded vtable `0x140b99640` slots as "slot0 `0x1401eebe0`, slot1 `0x1401eec30`". Fresh qword reads this session: slot0 = `0x1401eec30`, slot1 = `0x1401eedc0`; `0x1401eebe0` is the preceding pdata function (the dtor body closing `[this+0x10]`, pdata `0x1401eebe0–0x1401eec2a`, 74 B — its own SYMBOLS-K function line stands). Session-76 finding 2 already noted the correction in prose; this session bodies slot 1 and appends the last-wins data correction. No session 1–76 file-I/O endpoint claim changes (the dtor/flush/install endpoints are unchanged).
+### Concrete findings
+1. **Watcher/audit negative (sessions 26–76 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 361 lines: 290 function / 32 data / 35 label lines). Peer last sections since session 76 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **`c_debug_logger` slot-1 body closed: in-memory recent-messages dump, zero file I/O.** Vtable `0x140b99640` (python qword reads this session): slot0 `0x1401eec30`, slot1 `0x1401eedc0`, slots ≥2 are string data (`0x140b99650` = `"fish\0\0\0\0Seabed R…"` bytes, not code pointers). Slot-1 `0x1401eedc0` (pdata `0x1401eedc0–0x1401eef6d`, 429 B; 0 direct E8/E9 callers — virtual-only, census this session): appends the literal `"Last log messages:\n"` (`0x140b92888`, python-verified) to the `this+0x38` string (reserve `0x14017ca10` at `0x1401eee02`/`0x1401eeeed`, memcpy `0x1409a1120` at `0x1401eee18`/`0x1401eef00`), then walks the `this+0x18` ring ({items+0x18, cap+0x20, head+0x24, count+0x28}, div-index `divl 0x20(%rdi)` at `0x1401eee34`, stride-0x10 `shl $4` at `0x1401eee39`) appending `"\n"` (literal `0x140ae2320`, byte `0x0a` at `0x1401eee6e`) + each entry's text to the same buffer; call census of the whole body is exactly `0x14017b550` ×1, `0x14017ca10` ×4, `0x1409a1120` ×5, `0x1409b6ac0` ×2 (free) — **zero file helpers, zero `fclose`/`fwrite`/`fopen`, zero IAT-file FF15 sites**. Output terminates in the in-memory `this+0x38` string; whoever displays/exports it is outside this body. Slot-0 head re-verified this session (`0x1401eec30`, 392 B pdata): ring append at `this+0x18` with the mode==3 flush leg through the `[this+0x10]` FILE* (session-74 record stands). So the debug-logger close/flush/install/dump quartet is now fully bodied with no new file endpoint: install (WinMain narrow `fopen "w"` on `log.txt`, session 76), append+flush (slot 0), dump-to-string (slot 1, here), close (dtor `0x1401eebe0`).
+3. **Checker state unchanged (session-61/76 triggers executed).** Fresh `--check` this session (before and after additions): same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4223 symbols (3922 functions) before additions / 4224 (3923) after, 507 conflicts / 7 duplicates / 16 rejected lines (delta = this session's 1 new function line + other lanes; none of the warnings are K-new). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–76 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–76) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 77 re-ran the audit/watcher/checker literally, disposed every watcher hit, and closed the session-76 slot-1 leftover (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). No K-adjacent body remains unopened; pursue nothing further without an upstream trigger.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 2 lines appended (361 lines total): function `0x1401eedc0` (`c_debug_logger::slot1_dump_recent_messages_to_buf`), data correction `0x140b99640` (`c_debug_logger_vtable`, slot0/slot1 corrected last-wins). Pre-edit backup at `scratch/SYMBOLS-K-pre-session77-backup.txt` (359 lines). Audit re-run clean after additions (`last-wins function violations: []`; func=290 data=32 label=35).
+- `types/TYPES-K.h`: session-77 block appended — `c_debug_logger` vtable correction (slot0 `0x1401eec30` / slot1 `0x1401eedc0`, session-74 gloss off-by-one note).
+- Scratch: `scratch/s77_debuglogger_slot1.txt`, `scratch/s77_check_out.txt`, `scratch/s77_check_out2.txt`, `scratch/SYMBOLS-K-pre-session77-backup.txt`.
+
+## 2026-12-09 17:54 UTC — session 78 (standing-trigger re-run: watcher hits all disposed endpoints; c_debug_logger global proven store-only — load-form census closed, setter leaf named; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–77 (11,202 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-77 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=290 data=32 label=35`, `last-wins function violations: []`, 0 before this session's additions; file 361 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; outputs saved to `scratch/s78_check_out.txt` before and `scratch/s78_check_out2.txt` after this session's additions, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (`scratch/s76_sweep.py` — a copy of session 75's sweep, re-run: last dated section each — A 17:47, B 17:50, C 17:41, D 17:56, E 17:44 session71, F 17:38 session116, G 17:47, H 17:50 session84, I 17:48, J 17:45) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-content loader hits beyond disposed endpoints** — C 17:41 cites `0x140621580`/`0x1406325f0` only in its carried virtual_312 backlog line (sessions 42/44, disposed); F session116 cites `0x140298a70`/`0x140298b50` in the mount-fed parse negative (session 71 finding 1: file gate + embedded `.rdata` arm, no mount leg — corroborated K-side); H session84 cites `0x1401ad350` only inside its conflict-row notes (load path closed sessions 6/7, name settlement only). A/B/D/E/G/I/J last sections carry zero helper hits and zero file-term hits. Context spot-checks this session confirmed the new peer bodies name no file endpoint: A 17:47 wrapper `0x14082c4a0` + twin `0x1401c3710` (UGC lane; K session-25 slot shapes stand), I 17:48 editor-poll threading attributions (threading lane; Sec3 pseudo-gate owners already K-inventoried via `0x1401f1900`/`0x140183600` families). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session78-backup.txt` (361 lines).
+- Instead of declaring the lane closed again, closed the one honest caveat session 76 recorded verbatim: "(loads would be `mov reg,[rip]`; the 4 hits found are all opcode `0x89` stores, recorded honestly — a load-form census was not run, so consumers of the global are not claimed)". Methods: whole-`.text` brute-force RIP-relative census (`scratch/s78_global_census.py`: any opcode, mod00 rm101, instruction length 6–15, disp32-last-4 — subsumes store and load forms) + whole-image raw-qword VA search + fresh objdump of all four store sites and the setter leaf (`scratch/s78_setter.txt`) + pdata attribution + E8 censuses for the setter leaf/WinMain/slots.
+### Corrections to earlier sessions
+- **Session-76 finding 2's caveat is now closed (no addressing change):** session-76 recorded the global `0x140cfe3b8` consumers as "not claimed" because only the store-form census had been run. This session's form-complete census proves no load-form consumer exists in traced forms (finding 2). Session-76's four store addresses and the WinMain install analysis stand unchanged; only the "consumers not claimed" bound is replaced by the proven store-only claim. No session 1–77 file-I/O endpoint claim changes.
+### Concrete findings
+1. **Watcher/audit negative (sessions 26–77 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 363 lines: 290 function / 33 data / 36 label lines). Peer last sections since session 77 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **`c_debug_logger` global `0x140cfe3b8` proven store-only; setter leaf closed.** Brute-force census (40 raw hits = 4 real instructions × 10 alignment duplicates inside int3 padding — each true instruction also matches at 9 preceding misaligned offsets) collapses to exactly 4 instructions, all stores: (a) `0x140174ae0` setter leaf `mov %rcx,0xb898d1(%rip)` (7 B: `48 89 0d d1 98 b8 00`; `ret` at `0x140174ae7`; **no `.pdata` entry** — label-kind per session-27 precedent; sole E8 site `0x14089c3c4` in WinMain tail: `xor %ecx,%ecx; call 0x140174ae0` at `0x14089c3c2`/`0x14089c3c4`, i.e. clears the global at process exit, after `0x1401cc740`/`0x1401c3660` shutdown calls at `0x14089c3b8`/`0x14089c3bd`); (b) WinMain install store `0x14089c088` (owner fn `0x14089bf90`, pdata `…–0x14089c3cf`); (c) menu-holder store `0x1401dd2de` (owner fn `0x1401dd2c0`, preceded by `movb $0,0x4978(%rcx)` at `0x1401dd2d7`); (d) inner-state-holder store `0x14089ce46` (owner 35 B fn `0x14089ce30–0x14089ce53`, storing `%rbp`). **Zero load-form hits** (`mov reg,[rip]` / any opcode with mod00 rm101 resolving to the global and decoding as a load — the census accepted every opcode; the only modrm values at the four sites are `0x0d`/`0x05`/`0x2d` store encodings) and **zero raw-qword copies** of the VA in the whole image (0 hits — no imm64/`movabs` load of the address). Honest bound carried: a consumer computing the pointer from another base (not RIP-relative, not a literal qword) is not excluded by these censuses; no such form was found. Censuses this session also re-confirmed: `0x14089bf90` exactly 1 E8 site (`0x14095cf35`); slots `0x1401eec30`/`0x1401eedc0` 0 E8/E9 sites (virtual-only, unchanged from session 77). K consequence: the debug-logger quartet's publish side is now fully closed — install (WinMain store), clear-at-exit (setter leaf), two holder stores, and no traced reader; the slot-0/slot-1 bodies operate on the `this` parameter, never on the global.
+3. **Checker state unchanged (session-61/77 triggers executed).** Fresh `--check` this session (before and after additions): same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4234 symbols (3933 functions) before additions / 4235 (3933) after, 508 conflicts / 7 duplicates / 16 rejected lines (delta = this session's 2 lines + other lanes; none of the warnings are K-new). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–77 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–77) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 78 re-ran the audit/watcher/checker literally, disposed every watcher hit, and closed the session-76 load-form census caveat (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). No K-adjacent body remains unopened; pursue nothing further without an upstream trigger.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 2 lines appended (363 lines total): label `0x140174ae0` (`c_debug_logger_global_setter_leaf`), data correction `0x140cfe3b8` (`c_debug_logger_global_ptr`, store-only last-wins). Pre-edit backup at `scratch/SYMBOLS-K-pre-session78-backup.txt` (361 lines). Audit re-run clean after additions (`last-wins function violations: []`; func=290 data=33 label=36).
+- `types/TYPES-K.h`: session-78 block appended — global store-only census (4 stores / 0 loads / 0 qword copies) + setter-leaf clear-at-exit site.
+- Scratch: `scratch/s78_global_census.py` (brute-force RIP/qword census), `scratch/s78_setter.txt` (objdump of the four sites + setter), `scratch/s78_check_out.txt`, `scratch/s78_check_out2.txt` (fresh --check outputs this session), `scratch/SYMBOLS-K-pre-session78-backup.txt`.
+
+## 2026-12-09 17:56 UTC — session 79 (standing-trigger re-run: audit clean, --check K set unchanged, watcher hits all disposed incl. post-78 B/J sections; fputs/remove/rename census delivered — session-69 title finally closed)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1-78 (11,222 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-78 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=290 data=33 label=36`, `last-wins function violations: []`, 0 before this session's additions; file 363 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation (29,439 B, mtime Dec 9 15:01), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; outputs saved to `scratch/s79_check_out.txt` before and `scratch/s79_check_out2.txt` after this session's additions, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (`scratch/s76_sweep.py` — session 76's sweep, re-run: last dated section each — A 17:47, B 17:53, C 17:41, D 17:56, E 17:44 session71, F 17:38 session116, G 17:47, H 17:50 session84, I 17:48, J 17:53 addendum) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **zero file-content loader hits beyond disposed endpoints** — C 17:41 cites `0x140621580`/`0x1406325f0` only in its carried virtual_312 backlog line (sessions 42/44, disposed); F session116 cites `0x140298a70`/`0x140298b50` in the mount-fed parse negative (session 71 finding 1: file gate + embedded `.rdata` arm, no mount leg — corroborated K-side); H session84 cites `0x1401ad350` only inside its conflict-row notes (load path closed sessions 6/7, name settlement only). A/D/E/G/I last sections carry zero helper hits and zero file-term hits. B 17:53 and J 17:53 sections postdate the session-78 sweep scope (their last-section headers moved since session 78): both re-read this session in full (findings 1) — **no file endpoint in either**. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session79-backup.txt` (363 lines).
+- Instead of declaring the lane closed again, closed the one census session 69's title promised but its body never delivered. Session 69 is titled "fprintf/fputs stream-writer census" and its "What I looked at" claims "binary-wide fprintf/fputs census" — but its retained script (`scratch/s69_fprintfcensus.py`, re-read this session) targets only `fprintf_wrapper 0x140099260` + `vfprintf_core 0x1409ad5bc`, and finding 2's text mentions `fputs` only as a "(fprintf/fputs)" parenthetical. The sole `fputs`-shaped body in the K logs is the debug-logger flush callee `0x1409b86e4` (session 74: "calls `0x1409b86e4` … + `0x1409b0230`", session 77 re-verified), never caller-censused. The same gap applies to the CRT `remove`/`rename` bodies behind the IAT sites session 36 counted but never attributed to owners (`DeleteFileW` 4 sites incl. CRT `0x1409ca9f8`, `MoveFileExW` 1/1 CRT `0x1409cc294`). Methods: python PE/.pdata/E8-E9 censuses (`scratch/s79_fputs.py`, correct `.text` mapping; 26,482-entry pdata attribution), objdump windows at the three bodies + their owners (`scratch/s79_fputs_body.txt`, `s79_remove_win.txt`/`s79_remove_owner.txt`, `s79_rename_win.txt`/`s79_rename_owner.txt`).
+### Corrections to earlier sessions
+- **Session-69's title/body mismatch is now on the record (no load-bearing claim changes):** the delivered census was fprintf-only; the `fputs` half is delivered this session (finding 2). Session 69's fprintf findings (73 sites, core pinned) stand unmodified; only the word "fputs" in its title was unsupported until now.
+### Concrete findings
+1. **Watcher/audit negative including the post-78 B/J sections (sessions 26–78 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 365 lines: 292 function / 33 data / 36 label lines). Peer last sections since session 78 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). The two sections that postdate session 78's sweep were read in full this session: B 17:53 (traversal matrix-consume census: 328 direct targets / 2,115 sites in body `0x1406be1b0–0x1406ccebd`, per-child ring pushes + slot-0x130 vcalls, zero heap alloc/free in the body — render lane, no file helper, no `fopen`/`fread` term) and J 17:53 addendum (vec3 ring-B elem-local grow writer remains unlocated; 80 resize callers triaged contain no T12 appender — vehicle/tree lane, no file helper). Neither names a disk endpoint; K adds no symbol for either. No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **fputs/remove/rename census closed: the last uncensused stream primitives terminate only in the inventoried families (bounded negative).**
+   - `fputs` body `0x1409b86e4` (pdata start `0x1409b86e4`): head `push rbp/rbx/rsi/rdi; lea -0x3f(%rsp),%rbp; sub $0xa8,%rsp` at `0x1409b86e4–ee`, locale-global gate `cmp %esi,0x140cecccc` at `0x1409b86f7` (the same `[0x140cecccc]` locale gate as the `vfprintf_l` core `0x1409ad5bc`, session 69 — shared CRT locale block), format-error helper `0x1409b73f4` at `0x1409b8753`. Exactly **1 E8 site** binary-wide (census): `0x1401eed89` in `c_debug_logger` slot0 `0x1401eec30` (the mode==3 flush leg, session 74/77), **0 qword hits**. So the only game-cluster `fputs` consumer is the debug logger flushing its in-memory ring through the WinMain-installed `log.txt` FILE* (session 76) — the FILE* family is the censused narrow `_fopen`, no new opener.
+   - CRT `remove` body `0x1409ca9f8` (pdata start; `sub $0x28,%rsp; call *0x140a971e8` = `DeleteFileW` at `0x1409ca9fc`, `test eax` → errno leg `0x140a974f0`/`0x1409b069c` → `-1`, else `0`): exactly **2 E8 sites** (census), both owner `0x1409b550c` (CRT region; call census of the owner window: `0x1409ca9f8` ×2, `0x1409a6ccc`, `0x1409c4030`, `0x1409b5390`, `0x1409c1604` — library internals). **Zero game-cluster callers.**
+   - CRT `rename` body `0x1409cc294` (pdata start; `sub $0x28,%rsp; mov $2,%r8d; call *0x140a97530` = `MoveFileExW` with REPLACE_EXISTING (2) at `0x1409cc29e`, same errno-or-`-1`/`0` tail): exactly **1 E8 site** (census), owner `0x1409b63f0` (CRT region; owner call census: `0x1409b7510`, `0x1409a6ccc`, `0x1409c4030`, `0x1409b5390` ×2, `0x1409b0728` ×2, `0x1409cc294` — library internals). **Zero game-cluster callers** — consistent with session 36's "no game-code MoveFile call exists", now at body level.
+   Conclusion: every formatted-text / delete / rename primitive in the binary is either the inventoried fprintf pair (session 69), the debug-logger's single `fputs` flush leg, or CRT-region internals. Combined with sessions 36/49/67/68/69/70, the FILE* lifecycle is now closed at *every* primitive — open (narrow+wide), size/seek, read/write, formatted write, plain write, delete, rename, close.
+3. **Checker state unchanged (session-61/78 triggers executed).** Fresh `--check` this session (before and after additions): same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4235 symbols (3933 functions) before additions / 4244 (3942) after, 510 conflicts / 7 duplicates / 16 rejected lines (delta = this session's 2 lines + other lanes; none of the warnings are K-new). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–78 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–78) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 79 re-ran the audit/watcher/checker literally, disposed every watcher hit (including the post-78 B/J sections read in full), and delivered the fputs/remove/rename census session 69's title promised (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf` + `fputs`/`remove`/`rename` this session), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). No K-adjacent body remains unopened; pursue nothing further without an upstream trigger.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 2 lines appended (365 lines total): function `0x1409b86e4` (`crt_fputs_body`, 1-site census), addendum `0x1401eec30` (`c_debug_logger::slot0_ring_append_flush`, sole fputs caller). Audit re-run clean after additions (`last-wins function violations: []`; func=292 data=33 label=36). Pre-edit backup at `scratch/SYMBOLS-K-pre-session79-backup.txt` (363 lines).
+- `types/TYPES-K.h`: session-79 block appended — fputs/remove/rename census (1/2/1 sites, owners, IAT pins).
+- Scratch: `scratch/s79_fputs.py` (fputs/remove/rename census), `scratch/s79_fputs_body.txt`, `scratch/s79_remove_win.txt`, `scratch/s79_remove_owner.txt`, `scratch/s79_rename_win.txt`, `scratch/s79_rename_owner.txt`, `scratch/s79_check_out.txt`, `scratch/s79_check_out2.txt` (fresh --check outputs this session), `scratch/SYMBOLS-K-pre-session79-backup.txt`.
+
+## 2026-12-09 17:57 UTC — session 80 (standing-trigger re-run: watcher hits all disposed inventoried endpoints (F s117 anim file gate, G sess111 fread/ftell byte-check); audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical PROGRESS-K sessions 1–79 (11,246 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-79 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `last-wins function violations: []`, 0; file 365 lines unchanged), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 2; output saved to `scratch/s80_check_out.txt`, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (last dated section each: A 17:47, B 17:54, C 17:41, D 17:56, E 17:55 session72, F 17:55 session117, G 17:57 sess111, H 17:57 session85, I 17:57, J 17:55) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fputs`/`fclose`/`fseek`/`ftell`/`rewind`/`luaL_loadfile`/`std::filesystem`): **two hits, both already-disposed endpoints** (finding 1) — F session117's `0x140298a70`/`0x140298b50` anim file-gate walk and G sess111's `fread`/`ftell` byte-check on the inventoried VFS reader. A third apparent hit (H session85 substring `0x1401ad350`/`0x1401ad6d0`) is the texture name-conflict settlement already closed in sessions 6/7/65 (exact-helper recount this session: 0 hits for `0x1401f1900`/`0x140183600`/`0x140182dd0`/`0x1401f0680` in H85). **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session80-backup.txt` (365 lines; no edit made — see Symbols below).
+### Concrete findings
+1. **Watcher hits disposed (sessions 26–79 steps executed).** F session117 finding 3 walks the mode1 arm `0x1404e9fe6` of fn `0x1404e9710`: it builds `"meshes/animal_blue_whale.anim"` (`0x140b86700`) and calls the inventoried file gate `0x140298a70` at `0x1404ea049` (dl=5 VFS path, sessions 34/71), with **no** direct `call 0x140298b50` in the arm — F's own census corroborates K's 2-site parser census (file gate `0x140298af9` + embedded arm `0x1404e98fd`, sessions 34/71). This is a second file-gate arm for the same parser, not a third parse caller and not a network feeder; no new loader. G sess111 finding (i) byte-verifies the sess60F read-path patch region: `ftell` site @`0x140182d53` + `fread` @`0x140182d99` of the inventoried VFS reader `0x140182d10` (sessions 2/68) are still original — a patch-liveness check on an already-inventoried helper, not a new helper. A/B/C/D/E/H/I/J last sections carry zero exact-helper hits and zero file-term hits (H85's two hits are the `0x1401ad350`/`0x1401ad6d0` texture names inside its conflict-settlement prose, endpoint closed sessions 6–8).
+2. **Checker state unchanged (session-61/79 triggers executed).** Fresh `--check` this session: same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4283 symbols (3980 functions) / 516 conflicts / 7 duplicates / 16 rejected lines (delta vs session 79 = other lanes only). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates. `s28_audit.py` re-run clean (`last-wins function violations: []`; 365 lines unchanged).
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–79 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–79) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 80 re-ran the audit/watcher/checker literally and disposed every watcher hit (F s117 anim gate, G sess111 VFS byte-check, H85 texture names). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`/`fputs`/`remove`/`rename`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson).
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: unchanged (365 lines; audit-clean; watcher negative recorded in PROGRESS only).
+- `types/TYPES-K.h`: unchanged (no new layout this session).
+- Scratch: `scratch/SYMBOLS-K-pre-session80-backup.txt` (365-line pre-edit copy; no edit made), `scratch/s80_check_out.txt` (fresh --check output this session).
+
+## 2026-12-09 17:59 UTC — session 81 (standing-trigger re-run: watcher hits all disposed inventoried endpoints (G 17:57 sess111 VFS byte-check = session-80 disposition); fflush census delivered — the debug-logger flush leg's second callee named and censused, settle leg library-internal; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1–80 (11,262 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-80 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=292 data=33 label=36` before this session's additions, `last-wins function violations: []`; file 365 lines), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), `CONFLICTS.md` on disk still the 15:01 generation, fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (findings 2–3; outputs saved to `scratch/s81_check_out.txt` before and `scratch/s81_check_out2.txt` after this session's additions, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (session-76 sweep form `scratch/s76_sweep.py`, re-run: last dated section each — A 17:57, B 17:57, C 17:41, D 17:56, E 17:55 session72, F 17:55 session117, G 17:57 sess111, H 17:57 session85, I 17:57, J 17:55) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`luaL_loadfile`): **four hits, every one a disposed endpoint** (finding 1) — C's `0x140621580`/`0x1406325f0` virtual_312 backlog line (sessions 42/44); F session117's `0x140298a70`/`0x140298b50` anim file-gate walk (sessions 34/35/71/80: file gate + embedded `.rdata` arm, no mount leg); H session85's `0x1401ad350` texture name-conflict prose (sessions 6/7/65: load path closed, names already concurred); G sess111's `fread` byte-check on the inventoried VFS reader `0x140182d10` (`ftell` region @`0x140182d53` + `fread` @`0x140182d99` still original — the session-80 disposition, re-confirmed by context read this session: a patch-liveness check, not a new helper). A/B/D/E/I/J last sections carry zero helper hits and zero file-term hits. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session81-backup.txt` (365 lines).
+- Instead of declaring the lane closed again (sessions 29/30/34/43/49/50 proved that premature), closed the last stream primitive the K sequence never censused. Sessions 49/67/68/69/79 closed `fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`/`fputs`/`remove`/`rename` — but the flush primitive behind the debug logger's mode==3 leg was recorded since session 74 only as an unnamed callee ("calls `0x1409b86e4` … then `0x1409b0230`", session 74 finding 2; session 77 re-verified the call shape without identifying the body). `fflush` (and its settle/critical-section companion) had **zero** mentions in all of PROGRESS-K before this session (grep this session: 0 hits for `fflush`/`fgetc`/`fgets`), so an unidentified flush family could still hide a game FILE* path past every prior census. Methods: fresh objdump of the body (`0x1409b0230`, head + buffered branch) and the settle callee (`0x1409b0028`), python PE/.pdata/E8+E9 censuses (`scratch/s81_fflush.py` → counts below; the session-69 census form), whole-image qword VA searches.
+### Concrete findings
+1. **Watcher hits disposed (sessions 26–80 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 367 lines: 294 function / 33 data / 36 label lines). Peer last sections since session 80 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there: C virtual_312 backlog, F anim gate, H texture names, G sess111 VFS byte-check — the last being session 80's own disposition extended to G's new 17:57 section, whose `(i)` item byte-verifies `ftell` @`0x140182d53` + `fread` @`0x140182d99` of `0x140182d10` as original). No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **fflush census closed: body `0x1409b0230` (103 B pdata `0x1409b0230–0x1409b0297`) has exactly 9 E8 sites (0 E9, 0 qwords whole-image), 8 owners — the only game-cluster caller is the debug logger (bounded negative).** Head (fresh objdump): null `rcx` → bad-arg helper `0x1409b0068` at `0x1409b023e` (itself 2 E8 + 1 E9 sites, all CRT-region: `0x1409b019e` in `0x1409b0154`, `0x1409b023e` here, `0x1409b022a` no-owner tail — census this session); mode word `[rcx+0x14]` gates the settle (`and $3`/`cmp $2` at `0x1409b024d–4f` + `test $0xc0` at `0x1409b0251`, or bit 0xb at `0x1409b0256`): unbuffered/not-dirty paths return 0 directly (`xor %eax` at `0x1409b025c`), the buffered branch builds a stack `{file, file, &file}` triple and calls settle `0x1409b0028` at `0x1409b028d`. Settle body `0x1409b0028` (64 B pdata; exactly **1 E8 site** binary-wide — the fflush call above, census this session): lock-shaped legs `0x1409afe90` at `0x1409b0040`, `0x1409b0154` at `0x1409b004c`, `0x1409afe9c` at `0x1409b0056` — CRT stream-lock plumbing, zero file helpers, zero IAT sites. ffush owners (census `scratch/s81_fflush_out.txt`): CRT region `0x14009b432` (owner `0x14009b3b0`), `0x14009b639` (`0x14009b440`), `0x1400a0deb` (`0x1400a0da0`), `0x1400a0fdb`+`0x1400a1035` (`0x1400a0e12`), `0x1400a8341` (`0x1400a8320`), `0x1400a83df` (`0x1400a83d5`); stream-object internals `0x14017136a` (owner `0x140171340`, the session-49 stream-body family); and the sole game-cluster site `0x1401eed92` in `c_debug_logger` slot0 `0x1401eec30` — the mode==3 flush leg (fputs `0x1409b86e4` @`0x1401eed89` then fflush here, rcx=`[this+0x10]`, the WinMain `log.txt` FILE*, session 76). Control re-run in the same pass: `fputs` body `0x1409b86e4` still exactly 1 E8 site (`0x1401eed89`, session 79 — no count drift). **Conclusion: the flush primitive terminates only in CRT/stream internals plus the one debug-logger leg over an already-censused FILE\*.** Combined with sessions 36/49/67–70/79, every CRT stream primitive that can touch a `FILE*` is now site-censused: open (narrow+wide+`_s`), size/seek/tell/rewind, read/write, formatted/plain write, delete/rename, flush (this session), close.
+3. **Checker state unchanged (session-61/80 triggers executed).** Fresh `--check` this session (before and after additions): same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4283 symbols (3980 functions) before additions / 4284 (3981) after, 516 conflicts / 7 duplicates / 16 rejected lines (delta = this session's 2 lines only; none of the warnings are K-new). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–80 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands).
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–80) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 81 re-ran the audit/watcher/checker literally, disposed every watcher hit (including G's new 17:57 VFS byte-check), and delivered the fflush census the debug-logger record had carried unnamed since session 74 (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`/`fputs`/`remove`/`rename`/`fflush`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). No K-adjacent body remains unopened; pursue nothing further without an upstream trigger.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 2 lines appended (367 lines total): function `0x1409b0230` (`crt_fflush_body`, 9-site census + settle leg), addendum `0x1401eec30` (`c_debug_logger::slot0_ring_append_flush`, sole game-cluster fflush caller). Pre-edit backup at `scratch/SYMBOLS-K-pre-session81-backup.txt` (365 lines). Audit re-run clean after additions (`last-wins function violations: []`; func=294 data=33 label=36).
+- `types/TYPES-K.h`: unchanged (no new layout this session; the fflush mode-word gate is recorded in the symbol evidence).
+- Scratch: `scratch/s81_fflush.py`, `scratch/s81_fflush_out.txt` (9-site list with pdata owners), `scratch/s81_settle.py` (settle-leg census), `scratch/s81_check_out.txt`, `scratch/s81_check_out2.txt` (fresh --check outputs this session), `scratch/SYMBOLS-K-pre-session81-backup.txt`.
+
+## 2026-12-09 18:01 UTC — session 82 (standing-trigger re-run: watcher hits all disposed inventoried endpoints (G sess112 VFS byte-check + Lua decided-items, I s46 threading-only, E s73/F s118 network/spatial lanes); cb460 -1/-2 consumed-as-size corrected at the cache site 0x14027e7f9 + freq==0 corroboration on the .ogg branch per D s102; audit clean, --check K set unchanged)
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, canonical `PROGRESS-K.md` sessions 1-81 (11280 lines; `worker-K/PROGRESS-K.md` is a symlink to `../PROGRESS-K.md`). Executed the session-81 standing triggers literally: pdata audit re-run (`scratch/s28_audit.py` — `K lines: func=294 data=33 label=36` before this session's additions, `last-wins function violations: []`), `REJECTED.txt` re-read (still the stale 15:01:40 4-line report: B:21, B:174, E:383, K:92 — checker outputs not regenerated since), fresh read-only `/root/PhysicsWorks/scripts/symbols.py --check` (finding 3; outputs `scratch/s82_check_out.txt` before and `scratch/s82_check_out2.txt` after this session's additions, rc=1 as expected), and all ten other workers' last PROGRESS sections swept (last dated section each: A 17:57, B 17:57, C 17:41, D 17:59, E 18:06 session73, F 17:58 session118, G 18:00 sess112, H 17:57 session85, I 17:59, J 17:55) for 32 inventoried helpers + file terms (`fopen`/`fread`/`ReadFile`/`CreateFile`/`ifstream`/`_wfopen`/`GetFileSize`/`FindFirstFile`/`DeleteFile`/`CopyFile`/`MapViewOfFile`/`fwrite`/`fputs`/`fflush`/`fprintf`/`fseek`/`ftell`/`luaL_loadfile`/`std::filesystem`): **two hits, every one a disposed inventoried endpoint** (finding 1) — G sess112's `[D4-readcap]` byte-check on the inventoried VFS reader `0x140182d10` (same patch-liveness shape as sess111, session 80/81 disposition) and I s46's `fputs`-cite of the debug-logger flush leg (session 79/81 census) plus its `0x140182dd0`/`0x140183600` VFS-family threading verdicts (sessions 1–2/12/59–60). E s73 and F s118 postdate session 81's sweep scope and were read this session (finding 1): E carries zero exact-helper/file-term hits (spatial/cell lane); F s118 carries network-relay bodies with no file endpoint (its `0x140298a70` anim-gate walk is session 117, already disposed in session 80). D 17:59's section was read in full — its `0x1400cb460` -1/-2 discussion is the trigger for finding 2. **No new uninventoried synchronous file helper named upstream**; the session-26 trigger did not fire. Binary sha256 unchanged (`d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`, rechecked). No r2/REA (light worker). Pre-edit backup at `scratch/SYMBOLS-K-pre-session82-backup.txt` (367 lines).
+- Instead of declaring the lane closed again, closed the last un-bodied half of session 58's decoder contract. Session 58 finding 1 pinned `0x1400cb460`'s return (-1/-2 failure, byte-count success) and finding 2 bodied the `.ogg` dispatch caller `0x1401a9550` (return untested, consumed as size). The second E8 site — the name-keyed cache miss at `0x14027e7f9` in `0x14027e6e0` (session 39 finding 2 recorded only "calls `0x1400cb460` … fills the buffer via `0x1401a9890`") — was never read at the call tail, so whether the -1/-2 return is tested there (vs the dispatch site's ignored return) was open. D's 17:59 section (finding 3) asserted the cache site also lacks the guard ("no -1/-2 test -- the session87 'shared guard' half of fix #88 stands byte-pinned"); verified independently this session by fresh objdump at both sites (below, no reliance on D's reading). Methods: fresh objdump windows `0x14027e7f9-0x14027e880` and `0x1401a966b-0x1401a96e8` this session.
+### Corrections to earlier sessions
+- **Session-39 finding 2's shorthand ("decode via `0x1400cb460` … fills the buffer via `0x1401a9890`") is refined:** the cache-miss tail consumes the decoder return **untested** exactly as the dispatch site does (finding 2 here) — the session-58 "failure consumed as size" shape now holds at BOTH `0x1400cb460` sites, not only at `0x1401a966b`. No session 1–81 load-bearing claim changes; the inventory closure stands, extended at call-site level.
+### Concrete findings
+1. **Watcher hits disposed (sessions 26–81 steps executed).** `s28_audit.py` re-run clean after additions (`last-wins function violations: []`; 369 lines: 296 function / 33 data / 36 label lines). Peer last sections since session 81 name no uninventoried synchronous file helper (sweep above; every hit is the disposed endpoint noted there). G sess112's `[D4-readcap]` item re-verifies the size-cap patch region of `0x140182d10` live (`fopen @0x140182d24`, `fseek @0x140182d43`, `ftell @0x140182d4b`/`mov %eax,%edi @0x140182d53`, `fread @0x140182d99`, `fclose @0x140182da1` — all original, DECIDED source-form): a patch-liveness check on an already-inventoried helper, identical in kind to sess111's disposition (sessions 80–81); the section's remaining items (editor spin, membudget, spin sites, Tier-2 caching) are Lua-lane DECIDED source forms with no file endpoint. I s46's §1 cites the inventoried modxml pair (`0x140211de0`→`0x1401f1900` ×1, `0x140211b90`→`0x1401f1320` ×1, sessions 23–26) only as a threading verdict (MAIN single-thread synchronous platform fs, no ticket gate) — no new loader; its §4 `fputs` cite is session 79/81's debug-logger leg. E s73 (spatial/cell payload lane) and F s118 (wire-relay makers, zero file helpers in its JT census) carry no K endpoint. No K action on CONFLICTS.md (stale generation; K rows are the known generator-lagged naming variants, K evidence stands).
+2. **Cache-miss `.ogg` tail: decoder -1/-2 consumed as size, untested (closes the session-58/39 half).** Fresh objdump `0x14027e7f9-0x14027e880` this session: `call 0x1400cb460` at `0x14027e7f9`; return in eax **never tested** (next insns `mov 0xa0(%rsp),%edx` / `mov %edx,%r8d` at `0x14027e7fe-805`); size = `imul %eax,%r8d` at `0x14027e808` (edx = channels-out slot `[rsp+0xa0]`) + `add %r8d,%r8d` at `0x14027e80c`, stored to `[rsp+0x40]` at `0x14027e80f` (the 0x14 wrapper's size field filled by `0x1401a9890`); channels stored to `[rsp+0x44]` at `0x14027e814`; rate `[rsp+0x34]`→`[rsp+0x48]` at `0x14027e818-81d`; then `call 0x1401a9890` at `0x14027e82d` **unconditionally** (no je/test between the decode and the fill). On cb460 failure (eax = -1/-2 signed, session 58 finding 1) the size becomes -2·channels / -4·channels as a dword — the same signed-negative shape as the dispatch site, now proven at the cache site too. This is precisely D s102 finding 3's claim ("eax raw frames, no -1/-2 test … negative frames from cb460 failure flow into a9890 size as a huge/negative dword"), corroborated K-side from fresh bytes; D's fix #88 (cb460 guard, mono-relabel) is the D-lane application — K records only that both callers share the untested shape, so a guard added in `0x1400cb460`'s callers (or a clamped return inside the decoder) must cover both sites.
+   - **`.ogg` dispatch freq==0 corroboration (D s102 finding 1, K-side):** fresh objdump `0x1401a966b-0x1401a96e8`: `call 0x1400cb460` at `0x1401a966b` (rcx=buf, edx=len, r8=&sort holder, r9=&chans/rate slot `[rbp+0x67]`), return untested; size `imul %eax,%r15d` at `0x1401a9677` + `add` at `0x1401a967b` → `[rbp+0x1f]`/`[obj+0xc] @0x1401a96b4`; freq `mov 0x67(%rbp),%eax` at `0x1401a9686` → `[rbp+0x27]` → `obj+0x8 @0x1401a96e2`. The `[rbp+0x67]` slot is cb460's r9 channels-out pointer target, written only on cb460's mid-success path (session 58: channels store at `0x1400cb57e`); on an early cb460 failure (-1 at `0x1400cb687` / -2 at `0x1400cb676` before that store) the slot retains its caller value (0 in the zeroed factory wrapper, D s102) — so freq==0 flows to `obj+0x8` alongside the negative-derived size, exactly as D recorded. No new K claim beyond corroborating the byte sites; the `alBufferData` consequence is session 58 finding 2.
+3. **Checker state unchanged (session-61/81 triggers executed).** Fresh `--check` this session (before and after additions): same 6 K warnings and no new K warnings (L132 `0x1409242be`, L133 `0x1409243bd`, L135 `0x140171726` chained-unwind fragments; L235/L237/L238 `'-'` signatures — live per-line warnings per session 61 finding 1, merged entries valid per session 61 finding 3; the stale `0x140852a58` K:92 rejection remains absent from the fresh run); merged counts 4327 symbols (4024 functions) before additions / 4336 (4033) after, 518→520 conflicts / 7 duplicates / 16 rejected lines (delta = this session's 2 lines + other lanes; none of the warnings are K-new). `REJECTED.txt` on disk unchanged (stale 15:01 report, 459 B). Zero *live* K rejections remains predicted on the next real check-in build, with the six historical lines expected to still appear as per-line warnings (session 61 finding 1) — not observed until the build regenerates.
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix. Sessions 2–81 fixes stand unchanged (session-41 fix 2 withdrawn in session 45; session-43 fix 1's text-mode withdrawal stands). Session-58 fix 1 (test the decode return at `0x1401a966b`) is extended by finding 2 to the cache site: the same signed-negative test belongs at `0x14027e7f9` before the `imul` at `0x14027e808` (skip the `0x1401a9890` fill, leave the wrapper zeroed) — D-lane fix #88 covers both; K records the second site so the guard is not applied to only one caller.
+### Exact next step for the following session
+1. Re-invocation trigger for worker-K (per sessions 26–81) is a new PROGRESS entry from another worker naming an uninventoried helper, or a check-in that names new K addresses. Session 82 re-ran the audit/watcher/checker literally, disposed every watcher hit (including the post-81 E/F sections read in full), and closed the last un-bodied cb460 caller tail (finding 2). If neither trigger fires, K needs no further sessions: the file-I/O inventory is closed at IAT, wrapper (narrow + wide), helper, format, call-site (direct E8+E9 + indirect lea/imm64/qword), direct-CRT (`fread`/`fread_s`/`fwrite`/`fclose`/`fseek`/`ftell`/`rewind`/`fprintf`/`fputs`/`remove`/`rename`/`fflush`), helper-caller, and slot-name level, and SYMBOLS-K is audit-clean under both validators.
+2. On a check-in: confirm the regenerated `REJECTED.txt` — per session 61 finding 1, the six historical K lines (L132/L133/L135/L235/L237/L238) will still appear (appending cannot retire them; the merged entries for those six addresses are valid, session 61 finding 3). If any *other* K line appears, append corrected lines rather than re-dissecting. Do NOT run range deletions on SYMBOLS-K.txt without diffing the range first (session-53 lesson). No K-adjacent body remains unopened; pursue nothing further without an upstream trigger.
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: 2 lines appended (369 lines total): addendum `0x14027e6e0` (cache-miss tail consumed-as-size, fresh objdump sites), addendum `0x1401a9550` (dispatch freq==0 byte sites per D s102). Pre-edit backup at `scratch/SYMBOLS-K-pre-session82-backup.txt` (367 lines). Audit re-run clean after additions (`last-wins function violations: []`; func=296 data=33 label=36).
+- `types/TYPES-K.h`: unchanged (no new layout this session; the -1/-2-as-size consequence is recorded in the symbol evidence).
+- Scratch: `scratch/s82_check_out.txt`, `scratch/s82_check_out2.txt` (fresh --check outputs this session), `scratch/SYMBOLS-K-pre-session82-backup.txt`.

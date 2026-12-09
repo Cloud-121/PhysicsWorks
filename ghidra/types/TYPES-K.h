@@ -874,3 +874,454 @@ struct k_deferred_event_owner_30 {
    remove_directory_recursive_wide 0x1401f3a80 (415 B): (mgr, wide*)
    mount-gated recursive delete; 13 sites. 257-char bail applies
    (session-1). */
+
+/* Session 30 block (2026-12-09): cluster-coverage audit + status helper.
+   filesystem_status struct (out of 0x1401f0140): {u32 kind+0 (0/1/2/3/4/10),
+   u32 mode+4 (0xffff fail / 0x16d / 0x1ff), int32 stat_ret+8}. Only consumer
+   is directory-copy 0x1401f1fa0 (2 sites).
+   copy_user_file_if_exists 0x1401f2d60: (mgr, src16*, dst16*) -> uint8;
+   text "r" read flag=0, text "w" write flag=0, exists-gated.
+   realtime/splash globals: mgr ptr 0x140cefb00, ring 0x140cefb08
+   (clear 0x1408db930); loader 0x1401f5340, parser 0x1401f5ea0->0x1401f55b0.
+   strip_filename 0x1401f4570: wide segment split on '\\', destroys input.
+   Negatives this session: 0x1401f4b80/4db0/5100/5180/52c0 (resource-list/GL,
+   H lane), 0x140182428 (PNG fragment), 0x1401f00c0/00f0 (refcount thunks),
+   0x1401f5330 (vtable-setter stub). vfs_ensure_parent 0x140183e00 converges
+   with G (SYMBOLS-G:73). */
+
+/* session 31 block */
+1f1320_no_normalization_session31_note:
+  0x1401f1320 user-folder writer performs NO path normalization:
+  only flag-base concat + two byte-faithful wide-copies (0x1408dcc90
+  at 0x1401f14c0 and 0x1401f1525) then fopen_s "w". Closes
+  worker-A finding-6(a) residual on this writer.
+packet_logger_not_a_sink_session31_note:
+  c_network_packet_logger vtable slots 2/3/4 (0x1401df7a0 clear-all
+  ring walk + slot0-delete pass; 0x1401df890 slot+0x18 broadcast +
+  float copy; 0x1401df950 UI draw/update shape) contain no file
+  helper and no IAT file call. Not a file-I/O endpoint; closes
+  worker-F session-71 next-step item 3 artifact.
+
+/* session 32 block */
+audio_new_fns_no_file_io_session32_note:
+  D-new audio functions 0x14055a880 (dual-holder emitter updater),
+  0x1402ded20 (sound-restart helper, zero direct callers, single
+  non-vtable qword ref at 0x140b7a590), 0x140289bb0 (sibling play fn,
+  sole caller 0x1402ded20), and 0x1405e80d0 (game-init holder teardown)
+  contain zero calls to any inventoried K file helper (full E8/E9
+  census over pdata ranges, scratch/s33_scan_out.txt). No disk
+  endpoint; K inventory closure stands.
+
+/* Session 33 (2026-12-09): the two UTF conversions behind 0x1401f1900/0x1401f1320
+   (via 0x14017b5c0 narrow->wide and 0x14017b6b0 wide->narrow) are raw MSVC
+   wstring_convert loops (0x1408ed7f0 / 0x1408ed5d0). Both cores return the out
+   string pointer and never surface an error flag; both wrappers ignore even that.
+   Illegal-input behaviour (state 2): narrow->wide appends each remaining byte
+   verbatim as a code unit (latin1-ish mojibake, byte-identical for ASCII);
+   wide->narrow appends the LOW byte of each remaining UTF-16 unit (truncation,
+   high bytes lost). State >2: copies the raw input if the converter error-mode
+   byte (conv+0x6a / conv+0x69) is set, else throws via 0x1401740d0. Evidence:
+   0x1408ed5d0 loop at 0x1408ed680, illegal branch 0x1408ed6d6, error 0x1408ed7cb;
+   0x1408ed7f0 loop at 0x1408ed8cc, illegal branch 0x1408ed92c, error 0x1408eda94;
+   append helpers 0x1408dc9f0 (wchar push), 0x140172e40 (byte push), 0x1401730c0 (count append). */
+
+/* Session 34 (2026-12-09): .anim/.phys binary loader family.
+   Wrapper 0x140298a70 (out_obj, ctx_rdx, mgr_r8, path) reads via
+   0x140183600 dl=5 and calls parser 0x140298b50 -> stream parser
+   0x140298210. Parser output object (out_obj passed as rcx):
+   byte+0 = payload-present latch (set =1 before parse at
+   0x140298b8a); dword+8 = record/group count driving the
+   stride-0x38 record loop (imul 0x38 at 0x1402982b0). Stream
+   descriptor copy is {buf+0, cursor, remaining@len+8, mode byte+0x14}
+   (same k_stream_desc shape as session 7). Magic (first 4 bytes) is
+   skipped unchecked — identical to the .mesh parser (0x140210799).
+   Shipped headers: .anim "anim" 01 00 00 00, .phys "phys" 02 00,
+   .mesh "mesh" 07 00 (rom/meshes reads). No extension dispatch exists
+   in the loader path: 0x14020f8a0 (named-entry dedup) passes any path
+   string straight to 0x1402106f0; .anim/.phys names enter via the
+   0x140298a70 wrapper (327 E8 sites) from definition builders
+   (e.g. giant 0x1406b20c0). The *.phys dialog-filter literal
+   (0x140b4e2c8) has zero LEA refs (data-only / unused in shipped
+   code paths scanned). mm_resource_program (vtable 0x140b14748):
+   slot1 0x1401b0250 load+compile (exists check 0x140183350 with
+   dl=[prog+0x28], then 0x1401b0740 x3 for .glslg/.glslv/.glslf);
+   slot2 0x1401b0700 GL-delete; slot3 0x1401b0640 lock+slot1
+   re-dispatch wrapper. Program node alloc 0x5b0 (create helper
+   0x1401b16c0 at 0x1401b16d6). */
+
+/* session 35: .anim/.phys stream parser phase map (0x140298210, 1248 B).
+   Out object (arg0 r12): {byte+0 latch set by 0x140298b50 at 0x140298b8a,
+   count+8 (phase-A resized count), phaseB arr at +0x10 (stride 0x58),
+   phaseC arr at +0x20 (stride 0x20), phaseD arr at +0x30 (stride 0x20),
+   phaseE arr at +0x40 (stride 0x8c), counts +0x18/+0x28/+0x38/+0x48}.
+   Phase A records (stride 0x38) via 0x1408ffc50: 0x1401889c0 string +
+   0x140188f40 blob x2 per record. Phase B records (0x58) via
+   0x14093eb90: string16 at +0x00, 0x24 block at +0x10, 0xc block at
+   +0x34, u32 at +0x40, tail 0x1408ff230 (rdx=elem+0x48).
+   Phase C/D records (0x20): 0x1401889c0 at +0x00 + string serializer at
+   +0x10 (0x1408ff3c0 resp. 0x1408ffac0). Phase E records (0x8c) via
+   label 0x140297fb0: u32+0x00, 0x24 block +0x04, 0xc block +0x28,
+   u32+0x34, u32+0x38, 0x24 block +0x3c (+0x5c dword) ...
+   All counts capped at 0x8000 (cmp/jae at 0x140298399/475/565/651);
+   short-stream u32 reads fall back to unwritten stack slot (0x40(rsp)
+   at 0x140298388-class) — same unwritten-stack family as TXTR
+   session 8, here per-phase. Second parser entry 0x1404e98fd feeds
+   inflated bytes (0x14017dd50 rcx=src r8=rsi+4 r9d=0x29fa6 at
+   0x1404e98d6) into 0x140298b50 with no return test. */
+
+/* session 36: IAT-FF15 census (19 file APIs, every call [IAT] site).
+   CreateFileW 10/7 (crash cluster + CRT), ReadFile 5/5 (CRT only),
+   WriteFile 9/7 (crash + CRT), GetFileSizeEx 2/2 (crash-upload + CRT),
+   FindFirstFileW/Next/FindClose: 0x1401f0680 + 0x1401f4770 + CRT
+   filesystem-iterator (0x1409638c0/e0/900, 0x1409cdab4),
+   CreateDirectoryW 4/2 (crash-init + 0x1401f40c0),
+   CreateDirectoryA 2/1 (0x1401840f0), RemoveDirectoryW 1 (0x1401f4770),
+   DeleteFileW 4/4 (0x1401f0f90/4260/4770 + CRT), MoveFileExW 1 (CRT only),
+   GetTempPathW 2/2 (0x1401f3e90 + CRT), SetCurrentDirectoryA 11/6
+   (0x1401f0680 + 0x1402a4db0 pair + 4 census-only), SetCurrentDirectoryW 1
+   (0x1401f4770). CopyFileW/Ex not imported. Game file I/O = K helpers +
+   2 CRT fopen wrappers + crash cluster + CRT internals — no fifth path.
+   0x1402a4db0 chdir+restore shape: CWD save 0x1409b85d0(0,0)@0x1402a4e09,
+   iterator desc 0x98@0x1402a4e40 (vtbl 0x140b5d810/80c), IAT
+   0x140a97010@0x1402a4e95 (unnamed), restore @0x1402a4ea6 + @0x1402a50f6.
+   Caller census: 24 helpers re-censused; every symbol-less caller fn
+   reaches disk only via inventoried helpers, zero IAT-file FF15 sites. */
+
+/* session 37 block — GetOpenFileNameA cores, recursive-delete reparse,
+ * copy kind-4/10/3 handling:
+ * IAT 0x140a97010 = COMDLG32.dll!GetOpenFileNameA. OPENFILENAMEA (stack,
+ * size 0x98) at caller sites: lStructSize, lpstrFile @rsp+0x68 (buf 0x104),
+ * lpstrFilter @rsp+0x78 ("All Files\0*.*\0" 0x140b5d810), Flags 0x1800
+ * (OFN_*), lpstrInitialDir @rbp-0x50 ("rom\0" 0x140b5d80c) in 0x1402a4db0.
+ * CWD bracket: save = CRT 0x1409b85d0(0,0) -> callee-saved r12/r13/r14;
+ * restore = IAT SetCurrentDirectoryA 0x140a971a0(rcx=saved) on BOTH exits
+ * (OK fallthrough right after test eax, cancel je to common restore).
+ * Recursive delete attr test: WIN32_FIND_DATAW.dwFileAttributes @rbp+0x30,
+ * only bit 0x10 (DIRECTORY) tested at 0x1401f487f — 0x400 never tested.
+ * Status kind meanings in 0x1401f1fa0 copy: 4/10 = reparse (symlink tag
+ * 0xa000000c / junction?0xa0000003 data-only), 3 = directory special,
+ * 0/1 = root gates. Roots of kind 4/10 proceed into the iterator (bl=0).
+ */
+
+/* ---- session 38 (CRT-region fopen sites + .ogg decode) ---- */
+CRT_REGION_FOPEN_NOTES:
+  - 0x14009a7b2 (label, interior of fn ending 0x14009a7f5): fopen via
+    0x1409afcac at 0x14009a7cb, mode "r" (0x140ae2194); "@%s" (0x140ae2190),
+    "open" (0x140ae2198); after open, strstr-style reads
+  - 0x1400a67b0 (pdata 0x1400a67b0-0x1400a6831): fopen at 0x1400a67ed,
+    alloc via 0x1400a6510, error text "cannot open file '%s' (%s)"
+    (0x140ae2c68), error-report call 0x140099ce0
+  - 0x1400a6933 (label, interior of fn ending 0x1400a69a7): fopen at
+    0x1400a6939; "invalid mode" (0x140ae2c88), "%s: %s" (0x140ae18f0)
+  - 0x1400ac650 (pdata 0x1400ac650-0x1400ac949): fopen at 0x1400ac7fa,
+    mode "r" (0x140ae2194); ';' skip loop at 0x1400ac6c0, count handling
+  All four are library-shaped wrappers (error reporting, mode parsing);
+  no game-code loader among them.
+OGG_DECODE:
+  - 0x1400cb460 (pdata 0x1400cb460-0x1400cb54a): in-memory decode of a
+    buffer (rcx=buf, edx=len, r8=sort holder, r9=out chans) via init
+    0x1400c7940; 0x7a8 frame with 0x770 state; 2 E8 sites:
+    0x1401a966b (.ogg branch of 0x1401a9550) and 0x14027e7f9
+  - .ogg file read is via inventoried 0x140183600 at 0x1401a9644
+    (dl=byte [r8]), return tested (test al at 0x1401a9649)
+
+/* ---- session 39 (shader include expander + cached-audio second .ogg consumer) ---- */
+SHADER_INCLUDE_EXPANDER (0x1401b0740):
+  - signature (rcx=program ctx, rdx=mgr, r8=path k_string16*, r9=out k_data16*)
+    -> u8 (1=success, 0=main-file read fail). [rcx+0x28] = VFS source type
+    byte (movzbl at 0x1401b093c / 0x1401b0e25); [rcx+0x54] += emitted line count
+  - emits: "#version 330\n\n" (14 B @0x140b87c20) + for each ring entry:
+    "#define <s0> <s1>\n"; then for each input line containing "#include":
+    "\n" + file body + "\n" (body re-split on "\n" @0x140ae2320)
+  - include operand: 9 chars from (strstr hit + 9) via 0x14017bc40
+    (r8d=9) -- fixed-width extraction, '"'/'\r'/'\n' stripped per char;
+    resolved as <dir-of-main> + "/" + name
+  - failed include read: silently skipped (al!=0 -> 0x1401b0f71), main load
+    still returns 1. No recursion: appended bodies never re-scanned.
+CACHED_AUDIO (0x14027e6e0):
+  - cache ring at cache+0x2f70 {items+0x2f70, cap+0x2f78, head+0x2f7c,
+    count+0x2f80}, stride 0x18: {name buf+0/len+8, audio obj ptr+0x10}
+  - miss path decodes caller-supplied bytes via 0x1400cb460 and fills via
+    0x1401a9890; no file I/O in body. Sole caller 0x14031eeb0 (0x14031edc0)
+
+/* Session 40 (2026-12-09): resource descriptor published by 0x1401f7050.
+   Layout proven from the function body + two independent caller constructions
+   (0x140564a10 stack desc, 0x14054a120 stack desc):
+   +0x00 buf (bytes), +0x08 len u32, +0x0c cap u32 (unused by 1f7050),
+   +0x10 holder ptr (0x18 wrapper, set only in mode 1), +0x18 ctx ptr
+   (mode 0 target object; its string at +0x488, len slot at +0x490),
+   +0x20 mode-tag u32 (0 = copy-to-holder, 1 = copy-into-desc + wrap, other = nop),
+   +0x24 flag byte (copied into wrapper+0x14 in mode 1). */
+struct k_named_resource_desc {
+    uint8_t *buf;              /* +0x00 */
+    uint32_t len;              /* +0x08 */
+    uint32_t cap;              /* +0x0c */
+    void *holder18;            /* +0x10 (wrapper in mode 1 only) */
+    void *ctx;                 /* +0x18 (mode-0 copy target) */
+    uint32_t mode_tag;         /* +0x20 */
+    uint8_t flag24;            /* +0x24 */
+};
+struct k_resource_wrapper18 {
+    void *desc;                /* +0x00 = &desc */
+    uint8_t *buf;              /* +0x08 */
+    uint32_t len;              /* +0x10 */
+    uint8_t flag14;            /* +0x14 */
+};
+
+/* Session 41 (2026-12-09): publish mode census + consumer contracts.
+   Mode-tag (+0x20) values proven at all 21 sites of 0x1401f7050:
+   - mode 1 (15 sites): imm $1 stores (0x14054a3b0, 0x140846ead,
+     0x1405f4cd8, 0x14092fc06, 0x140564a4a, 0x1404c815d, 0x1405476c9,
+     0x140549f8d, 0x14054a1c7, 0x14077dff6, 0x140916925) + init-helper
+     0x1401f6b90 with edx=esi=1 (mov $1,%esi at 0x140862bdb) at the
+     six dispatcher sites 0x140862bfb/c5a/cb9/d18/d77/ddd.
+   - mode 0 (2 sites): register-zero stores — %r13d with xor %r13d
+     at 0x1404be818 -> 0x1404be875 (vehicle load 0x1404be600);
+     %ebx=0 stored at 0x14059df6e/0x14059e0be -> 0x14059e113.
+     These are the only live mode-0 callers; both copy src into
+     [[desc+0x18]+0x488] and never touch desc+0x10.
+   - mode >1 (1 site): %r11d = lea 1(%r14) count+1 at 0x14085e990
+     stored at 0x14085ea65 -> 0x14085eac7: publish is a NOP (src
+     never copied) at that site today.
+   - 3 sites' tag stores use forms not re-pinned this session
+     (recorded honestly): 0x1405f5343 shares the -0x58(%rbp) slot
+     with its mode-1 sibling but may be re-stored between the two
+     calls; dispatcher-family consistency is not proof per-site.
+   Pre-built wrapper: every site stores a fresh 0x18 wrapper at
+   [desc+0x10] immediately before the call; mode 1 sized-frees and
+   replaces it (0x1401f7135-148); modes 0/other leave it orphaned
+   (pre-built, never installed by the consumer — see below).
+   Consumers (session-40 gate closed):
+   - 0x140919a10: reads [desc+0x20]/[desc+0x24] only (+[desc+0x18]
+     in mode-0 flag!=0 arm); never [desc+0x10]. Safe for all modes.
+   - 0x1404c7990: reads [rbx+0x10] as a ring COUNT; only safe for
+     mode-0 descs (its vehicle-load desc is mode 0). Do not route
+     mode-1 descs here.
+   Init helper 0x1401f6b90(desc, mode, flag): zero-inits desc,
+   stores mode->+0x20 / flag->+0x24; mode 0 builds a 0x4a0 rapidxml
+   doc into desc+0x18; mode 1 prepares the 0xf00000 serializer
+   buffer. Dispatcher descs are built exclusively through it. */
+
+/* Session 42 (2026-12-09): per-step load-view listing refresh (C 15:39 trigger).
+   Dispatcher 0x1406fbc60 (155 B): settings-children ring [[rcx+0xd0]+0xa0]+0x60
+   {items+0x78, cap+0x80, head+0x84, count+0x88}; call [elem_vt+0x138] per child,
+   count re-read per iteration (cmp at 0x1406fbcdd). Only 2 E8 callers, both
+   visibility-gated: menu virtual_40 0x14083e420 at 0x14083ecb3 (cmpb $0,0x1c(
+   [state+0xbdbb8]) at 0x14083eca3), game virtual_48 0x14084d380 at 0x14084d43a
+   (cmp je at 0x14084d42a). Slot+0x138 result discarded by the dispatcher.
+   - vehicle load view 0x140621580 (15203 B): 4x listdir 0x1401f0680
+     (0x140621813 data/vehicles/tmp wide 0x140ba7398; 0x140622321 backup;
+     0x1406224ff preset; 0x1406226b9 preset_subassemblies) + 1x ugc 0x1401f7560
+     (0x14062226a). Flags 0/0 (no helper sort; worker sorts after, session 28).
+   - microprocessor load view 0x1406325f0 (9281 B): 3x listdir
+     (0x140632786 data/microprocessors/tmp; 0x1406331cc data/microprocessors;
+     0x140633d2e data/backups/microprocessors) + 1x ugc (0x1406349b8).
+   - third sibling 0x1406260e0: float-layout only, no file I/O (label kind).
+   K consequence: both load views enumerate 3-4 directories synchronously every
+   dispatched step while settings are visible; helper has no cache (session 28).
+   Mode census completes: publish tags 16 mode-1 / 2 mode-0 / 1 mode>1 / 0
+   unpinned (0x1405f5343 = mode 1, movl $1,-0x58(%rbp) at 0x1405f52cf). */
+
+/* Session 43 (2026-12-09): CRT fopen family split (correction).
+   Narrow _fopen (returning FILE*): stub 0x1409afcac (mov $0x40,%r8d;
+   jmp 0x1409afab8) -> core 0x1409afab8 (byte checks cmpb $0,(%rdx)/
+   (%rcx), open-core 0x1409c3a78 at 0x1409afb43). 13 sites, narrow
+   paths + narrow modes ("rb" 0x140ae21a8 / "wb" 0x140ae7948 /
+   "r" 0x140ae2194 / "w" 0x140ae2cc4; the two CRT-region sites at
+   0x1400a67ed/0x1400a6939 pass register-held modes). Twin _fopen_s
+   jmp entry 0x1409afca4 (2 CRT-region sites, not game readers).
+   Wide _wfopen (returning FILE*): stub 0x1409afc40 (mov $0x40,%r8d;
+   jmp 0x1409afb74) -> core 0x1409afb74 (word checks
+   cmp %r14w,(%rdx)/(%rcx) at 0x1409afbc7/bcd, wide open-core
+   0x1409c3b14 at 0x1409afc0f). Exactly 2 sites:
+   0x1407acfd2 (sim diagnostics, NO null test, handle -> [ctx+0x238]),
+   0x1407fc860 (editor .ply export, null-tested je 0x1407fde8c).
+   Wide _wfopen_s: 0x1409afc4c (rcx=&FILE**, rdx=wide path,
+   r8=wide mode; calls 0x1409afb74 at 0x1409afc83). 8 sites, all wide
+   paths + L"rb" (0x140b8511c = 72 00 62 00) / L"wb" (0x140b85100 =
+   77 00 62 00) — binary. The session-2..42 "text-mode r/w" reading
+   of 0x140b85100/0x140b8511c as narrow "w"/"r" is WITHDRAWN: those
+   bytes are the wide literals, and the rdx buffers at all 8 sites
+   are wide (-0x49/-0x39 after 0x1401f43e0 + 0x1408dcc90 copies;
+   the 0x14017b6b0 narrow temps are built alongside but unused by
+   the fopen). Diagnostics handle: [ctx+0x238] FILE* (closed+nulled
+   at entry 0x1407accbf/cc4, reopened at 0x1407acfd7, ~43 fprintf
+   rows via 0x140099260, no null test). */
+
+/* Session 44 (2026-12-09): caller-census sweep + virtual_312 dir count correction.
+   177 caller fns of 30 inventoried helpers; 108 have no SYMBOLS-K line but every
+   one reaches disk only through inventoried helpers (per-fn usage in PROGRESS-K
+   s44). Vehicle load view 0x140621580: 4 listdir sites = 5 dirs (site
+   0x1406224ff dual-enumerates user data/vehicles + preset; site 0x140622321
+   lists rom/data/preset_vehicles_advanced/ verbatim-wide). Micro view
+   0x1406325f0: 3 sites / 3 dirs. [ctx+0x233]=benchmark_mode_flag (A 15:45):
+   sole writer game_session_host_start 0x140846300, 11 readers; diagnostics
+   writer 0x1407acc30 fires only in benchmark (never normal play). */
+
+/* Session 45 (2026-12-09): J notify dual-path + publish consumer census correction.
+   Notify 0x140393ea0 (669 B): kind [rbp+0x58]==4 -> user read 0x1401f1900
+   flag=0 at 0x140393f0b; else VFS copyout 0x140183bc0 dl=(uint8)kind at
+   0x140393fac (sete). Both endpoints inventoried; failure sil==0 exits at
+   0x140393fbf with no log. Scan 0x140392f80 lists L"data/microprocessors"
+   (wide 0x140b72f18) via 0x1401f43e0+0x1408f6d50, flags 0/0 at
+   0x1403930a8/ad, call at 0x1403930c1 (session-41 endpoint corroborated).
+   Consumer 0x1404c7990 (9 E8 sites): (ring rcx, arg2 rdx, desc r8, arg4 r9);
+   ring fields [rcx+8/+0xc/+0x10] vs desc mode [r8+0x20] are distinct objects
+   — session-41 mode-1-misread warning withdrawn. Live mode-1: 0x14054a416/
+   0x14054a222 publishes feed 0x14054a437/0x14054a23f. Vehicle-load publish
+   0x1404bea24 is in the tag==1 branch; save publish 0x14059e113 desc is
+   rcx=rsi (tag=[rsi+0x20]) — mode-0 publish identity open. */
+
+/* session 46 (2026-12-09 15:59 UTC): save/scene publish desc resolved */
+/* 0x14059df20 flag!=0 branch desc (rsi=r8 arg): buf/len/cap/holder zeroed,
+   mode-tag dword at +0x20 = 0 (xor ebx at 0x14059e0b4, stores at
+   -0x9/-0x1/+0x7/+0xf/+0x17/+0x1f(%rbp) + tag store at -0x11(%rbp) 0x14059e109,
+   flag byte at +0x24 from [rbp+0x67] ebx-store at 0x14059e0e5);
+   dword $2 at [rbp+0x27] (0x14059e0cc) is a stack type field, NOT the tag.
+   ctx at desc+0x18 (= [rbp+0x2f] holder) set by 0x1408d4cd0 (0x14059e0df):
+   0x4a0 doc object; holder string at ctx+0x488, len at ctx+0x490.
+   Publish 0x1401f7050 mode 0 copies src into that holder string.
+   Vehicle-load desc stays mode-0-without-publish (session 45). */
+
+/* session 47 (2026-12-09 16:01 UTC): save/scene desc consumer closed, no file I/O */
+/* 0x140924660 (2 E8 sites in 0x14059df20 at 0x14059dfa7/0x14059e12a):
+   signature (rcx=r15 desc, rdx=r12 arg2, r8=rdi fileview, r9 stack).
+   Mode dispatch on [desc+0x20] at 0x14092466a:
+   - mode 0: flag byte [desc+0x24] (cmp at 0x14092468f); flag==0 ->
+     "g_savedata" (0x140b9e078) keyed walk of [r8+0x30] chain
+     ({name ptr+0, len+0x10}); hit -> 0x14059c4f0 at 0x14092470b;
+     flag!=0 -> build string from [[desc+0x18]+0x60] (0x1408ed140 at
+     0x140924749) + 0x60 holder via 0x1408ed140 at 0x14092477d, link
+     into [r8+0x30/+0x38] chain, then 0x14059c4f0 at 0x1409247d0.
+   - mode 1: tail-jmp 0x14059c4f0 (0x140924873) with r9=rdi.
+   - mode >1: epilogue ret (0x14092485d jne 0x140924850).
+   Calls: 0x14059c4f0 x2, 0x1408ed140 x2, alloc/free/memcpy — zero file
+   helpers, zero IAT-file FF15. pdata head 30 B, body continues past.
+   Callee 0x14059c4f0 (313 B, 6 E8 sites): mode 0 key_type store
+   (0x1408f3920, "key_type" 0x140b696a0) / mode 1 buffer-int swap;
+   "name" (0x140ae2764) entry build (0x1408f7410) + register
+   (0x140923bb0, 0x1409240f0). Zero file I/O. */
+
+/* session 48 (2026-12-09 16:10 UTC): save/scene registration cluster closed, no file I/O */
+/* 0x1409240f0 (462 B, sole E8 site 0x14059c609 in 0x14059c4f0): mode-0
+   consumer; flag==0 walks fileview [r8+0x30] chain (name ptr+0/len+0x10,
+   next +0x58) against "table" (0x140ae2bcc) then "t" (0x140b91314);
+   hit -> 0x1408b87a0 + 0x14059c4f0 at 0x14092422c. flag!=0 falls through
+   at 0x1409242b3 into 0x1409242be (255 B): builds 0x60 holder strings
+   via 0x1408ed140, links into [rbp+0x30/+0x38] chain. 0x1409243bd
+   (660 B, 0 direct callers) continues by fallthrough (je 0x1409243cf):
+   holder link + 0x14059c4f0 x3. All three: zero file helpers, zero
+   IAT-file FF15. Lua field literals are NOT paths. */
+
+/* Session 49 (2026-12-09 16:19 UTC) — CRT fread/fwrite stream bodies + LodePNG chain. */
+struct k_crt_stream_obj_s49 {
+    /* +0x00 vtable {slot+0x18 putc, slot+0x38 getc}, +0x38 buf-ptr holder,
+       +0x40 buf-ptr holder, +0x50/+0x58 count holders, +0x68 mode flag,
+       +0x80 FILE* (ostream [this+0x80] tested at 0x1401716b3) */
+    void* vtable_00; void* _08; void* _10; void* _18; void* _20; void* _28; void* _30;
+    void* buf38_38; void* buf40_40; void* _48; void* cnt50_50; void* cnt58_58;
+    void* _60; unsigned long long mode68_68; void* _70; void* _78; FILE* file80_80;
+};
+/* fread (0x1409b09a8) 9 sites / fwrite (0x1409b188c) 14 sites: outside the
+   inventoried writers/readers every remaining site is inside a CRT-region
+   body or the 0x140171xxx std::basic_istream/basic_ostream vtable bodies
+   (0 E8 callers, virtual-only). No game function reads/writes a FILE* except
+   through the inventoried helpers or the two _wfopen writers (session 43). */
+
+/* Session 50 (2026-12-09 16:14 UTC) — dual-path text/XML readers not previously named by K;
+   both terminate in the inventoried text-mode helpers (no new disk helper). */
+struct k_dual_path_text_loader_s50 {
+    /* (mgr/holder rcx, path string16* rdx, source-type dword r8/r9) -> al success.
+       type==4: 0x1401f1900(mgr=holder+8 (0x14020d450) / mgr (0x140390850), flag=0, text "r");
+       type!=4: temp-copy path + 0x140183bc0(dl=(uint8)type), success = (al==0) via sete.
+       0x14020d450 post-read: localization-ring lookup (~0xaa3 entries, strstr "\n"=0x140ae2320 /
+       "\t"=0x140ae231c, 4 substrings via 0x14017bc40, UTF-8 lead-byte validation);
+       0x140390850 post-read: rapidxml parse (0x140190570/0x140190790) + "microprocessor" (0x140b1bc10). */
+    void* mgr_holder_00; /* +0x08 = VFS mgr passed to both helpers */
+};
+
+/* Session 51 (2026-12-09 16:28 UTC) — mapping imports absent (CopyFileW/Ex,
+   CreateFileMappingW/MapViewOfFile/GetSaveFileName*/GetTempFileNameW/
+   GetFileAttributesW/A/MoveFileW/A = 0 imports in the 373-import table);
+   GetOpenFileNameA = 5 sites (session-37 dialog pairs, site list + owners in
+   s51_census_out.txt); steam_api.dll MD5-verify read endpoints in menu mega
+   0x14083a7b0 (dl=3 verbatim reads at 0x14083be5e/0x14083c061, MD5 init
+   0x67452301..., hex compare at 0x14083bf95 et seq., mismatch byte at
+   [r12+0x4f30]). No other-lane type added. */
+
+/* Session 52 (2026-12-09 16:39 UTC) — B graph-seed tile-XML reads:
+   0x140575c50 lists wide L"rom/data/tiles/" (0x140b93c40) via 0x1401f0680
+   at 0x140575d27, per entry reads <basename>.xml via 0x140183bc0 dl=5
+   at 0x1405760e3 (mgr+8); heavy-mode 0x14057da40 existence-probes via
+   0x140183350 dl=1/dl=5 (4 sites). D bulk miss wrapper 0x1401a9940 ->
+   0x1401a9550 only. Session-50 "text-mode" note for 0x14020d450/
+   0x140390850 withdrawn (session 43 wide L"rb"). No new loader. */
+
+/* Session 57 (2026-12-09): UGC slot identities pinned via steam_api64.dll thunks.
+   Thunk form: mov rax,[rcx]; jmp *[rax+disp] (or mov r10,[rax+disp]; jmp r10).
+   Query path 0x1401f7560: slot+0x00 CreateQueryUserUGCRequest, +0x20 SendQueryUGCRequest,
+   +0x28 GetQueryUGCResult, +0x98 ReleaseQueryUGCRequest, +0xa0 AddRequiredTag.
+   Item-state pair: +0x240 GetItemState (bit 0x04 gate), +0x248 GetItemInstallInfo.
+   Unused-by-game USlots (zero UGC-context call sites in censused windows):
+   +0x250 GetItemDownloadInfo, +0x258 DownloadItem, +0x230 GetNumSubscribedItems,
+   +0x238 GetSubscribedItems, +0x220 SubscribeItem, +0x228 UnsubscribeItem,
+   +0x268 SuspendDownloads. Auto-download reliance stands (session 3).
+   Submit chain 0x1401c37b0: +0x150 StartItemUpdate, +0x158 SetItemTitle,
+   +0x160 SetItemDescription, +0x178 SetItemVisibility, +0x180 SetItemTags,
+   +0x188 SetItemContent, +0x190 SetItemPreview, +0x1f0 SubmitItemUpdate.
+   +0x148 CreateItem (sender 0x1401c3730, session 25 shape confirmed). */
+
+/* Session 58 (2026-12-09 16:52 UTC) — in-memory .ogg decode body (0x1400cb460).
+   Signature int ogg_vorbis_decode_in_memory_buffer(void *buf_rcx, size_t len_edx,
+   int *sort_holder_r8, int *channels_out_r9, void **pcm_out_stack5):
+   0x770-byte decoder state at rsp+0x20 (zeroed via 0x1409a0e90 at 0x1400cb4ac),
+   init 0x1400c7940 at 0x1400cb4e8; rcx==NULL -> return -1 (0x1400cb687);
+   fill loop via 0x1400cb3b0 (0x1400cb5b5/0x1400cb601) with grow (0x1409ada48);
+   channels -> *sort_holder (0x1400cb574) and *channels_out (0x1400cb57e);
+   decoded buf -> *pcm_out (0x1400cb60f); return = total decoded BYTES (ebp,
+   0x1400cb62a) or -1/-2 negative on init/resize failure. Caller 0x1401a9550
+   .ogg branch gates channels==1/2 only (0x1401a96bd/c7) and ignores decode
+   failure; cache consumer 0x14027e6e0 fills via 0x1401a9890. No fopen /
+   file helper in body (calls: memset 0x1409a0e90, init 0x1400c7940,
+   fill 0x1400cb3b0, alloc 0x1409b6ab8/0x1409ada48, cleanup 0x1400c9ff0/
+   0x1409aa8a4). IAT OpenAL slots pinned by pefile this session:
+   0x140a97790=alBufferData, 0x140a977b0=alGetError, 0x140a977a0=alDeleteBuffers. */
+
+/* Session 76 (2026-12-09 17:49 UTC) — c_debug_logger installer closed.
+   WinMain 0x14089bf90 stack object at rsp+0x50 (size 0x48 incl. ring at
+   +0x18/rsp+0x68): +0x00 vptr 0x140b99640 (lea @0x14089c022), +0x08 dword 1
+   (@0x14089c01a), +0x10 FILE* (rsp+0x60, store @0x14089c068 after narrow
+   fopen 0x1409afcac @0x14089c063, mode "w" @0x140ae2cc4, path "log.txt"
+   @0x140b4e3f8 built in rsp+0x38 buffer), +0x18 ring (items rsp+0x68,
+   cap/head/count zeroed @0x14089c031-3c), +0x38 buf (rsp+0x88, string-init
+   @0x14089c04f-53), +0x40 len (rsp+0x90). Published to global 0x140cfe3b8
+   (@0x14089c088); SteamAPI_Init failure branch closes [+0x10] via fclose
+   0x1409b0454 @0x14089c1c9 and ring-clears 0x1408db930 @0x1401eec1e-shape.
+   FILE* is never tested after open (NULL stored verbatim). */
+
+/* Session 77: c_debug_logger vtable correction (python qword read
+   this session). Vtable 0x140b99640 has exactly 2 code slots:
+   slot0 = 0x1401eec30 (ring-append at this+0x18; mode==3 flush leg
+   via the [+0x10] FILE* member, calls 0x1409b86e4 @0x1401eed89 +
+   0x1409b0230 @0x1401eed92), slot1 = 0x1401eedc0 (dumps
+   "Last log messages:\n" + per-entry "\n"+text into the this+0x38
+   string, in-memory only — no file helper). Session-74's gloss
+   naming 0x1401eebe0 as slot0 was off by one: 0x1401eebe0 is the
+   preceding pdata function (the dtor body that closes [+0x10]).
+   Slot>=2 qwords are string data. */
+
+/* Session 78: c_debug_logger global 0x140cfe3b8 is store-only in traced
+   forms. Whole-.text RIP-relative census (any opcode, len 6-15) + qword
+   search: exactly 4 stores, 0 loads, 0 imm64 copies. Setter leaf
+   0x140174ae0 (mov rcx->[global]; ret, 7B, no pdata) sole E8 site
+   0x14089c3c4 in WinMain tail (xor ecx; call — clears global at exit).
+   Remaining stores: WinMain install @0x14089c088, holder @0x1401dd2de
+   (fn 0x1401dd2c0), holder @0x14089ce46 (35B fn 0x14089ce30). */
+
+/* Session 79: fputs/remove/rename stream-primitive census.
+   crt_fputs_body 0x1409b86e4: 1 E8 site (debug-logger slot0 flush
+   @0x1401eed89), 0 qwords. crt_remove 0x1409ca9f8 (DeleteFileW IAT
+   0x140a971e8 @0x1409ca9fc): 2 E8 sites, owner 0x1409b550c (CRT).
+   crt_rename 0x1409cc294 (MoveFileExW IAT 0x140a97530 @0x1409cc29e,
+   r8d=2 REPLACE_EXISTING): 1 E8 site, owner 0x1409b63f0 (CRT).
+   No game-cluster caller of any of the three. */

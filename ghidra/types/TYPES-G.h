@@ -874,3 +874,265 @@ struct storm_scene_microprocessor_comp_view {
    Queue/task field notes (+0xb0 queued byte, +0x68 cond, +0x10 mutex) are
    already in storm_http_manager_task above; this block only adds the
    pool-vs-active delete safety distinction. */
+
+/* --- appended 2026-12-09 (sess63): Steam UGC async-enum job + addon scan --- */
+
+/* Steam context global at 0x140cc5690 (38B stride, adjacent ctxs follow).
+   +0x00 initializer fn ptr (0x1401895d0: GetHSteamUser + FindOrCreateUserInterface
+   STEAMUGC_INTERFACE_VERSION017 @0x140b853f8 -> [ctx]); +0x08 interface ptr
+   (0 initially, filled by SteamInternal_ContextInit pattern: lea ctx, call
+   IAT 0x140a97be8, mov [rax] -> iface, then [iface vt+off] calls).
+   Vtable offsets seen in addon scan/submit: +0x240 (GetItemInstallInfo-ish
+   flag test bit2), +0x248 (GetItemInstallPath-ish, 0x200 buf), +0x98 (cancel),
+   +0x20 (GetAPICallResult-ish), +0x00 (submit). */
+struct storm_steam_ugc_context {
+  void* initializer;        /* +0x00 = 0x1401895d0 */
+  void* interface_ptr;      /* +0x08 lazy iface */
+  uint8_t pad_10[0x18-0x10];
+  uint64_t field_18;        /* +0x18 = 1 in image */
+  void* field_20;           /* +0x20 = 0x140189420 in image */
+  uint8_t pad_28[0x38-0x28];
+  void* field_38;           /* +0x38 = 0x1401893d0 in image (next ctx) */
+};
+
+/* Async enumeration job (owner+0x48 subobj in 0x1405d6f10; generic submit
+   0x1401f7560). Single-slot (no vtable): callback/ctx at +0x00/+0x08,
+   CCallResult embedded at +0x10 (handle+0x20? per K: handle at +0x20,
+   self ptr +0x28, Run fn +0x30=0x1401f7320), query handle at +0x38,
+   page counter at +0x40 (incremented on count==50 pagination),
+   filter ring at +0x48 (grown by copy 0x1401f7160). */
+struct storm_steam_callresult_job {
+  void* callback;           /* +0x00 user fn (ring*, ctx*) */
+  void* callback_ctx;       /* +0x08 owner ptr */
+  uint8_t ccresult_10[0x10]; /* +0x10 CCallResult base */
+  void* ccresult_handle;    /* +0x20 APICall handle (from submit vcall) */
+  void* ccresult_self;      /* +0x28 = job ptr */
+  void* ccresult_run;       /* +0x30 = 0x1401f7320 trampoline */
+  int64_t query_handle;     /* +0x38 = -1 when idle/cancelled */
+  int32_t page_counter;     /* +0x40 pagination */
+  uint8_t pad_44[0x48-0x44];
+  uint8_t filter_ring[0x18]; /* +0x48 str16 ring {buf,cap@+8,head@+c,count@+10} */
+};
+
+/* --- appended 2026-12-09 (sess64): Lua 5.3 core VM fields (global_State / lua_State) ---
+   lua_newstate @0x1400b5080 allocates 0x610 bytes = lua_State(0xd8) + global_State(0x538).
+   lua_State* L; g = [L+0x18]. All offsets verified in d_newstate.txt. */
+struct storm_global_state_view {
+  void* frealloc;           /* +0x00 host allocator 0x14009b380 (l_alloc) */
+  void* ud;                 /* +0x08 = 0 (ud passed to lua_newstate) */
+  uint8_t pad_10[0x10-0x10];
+  size_t totalbytes;        /* +0x10 running Lua heap bytes (luaC_step idle add/store @0x1400a6231/6257; luaM_realloc_ does NOT write this field -- sess68 correction) */
+  uint64_t gcdebt_18;       /* +0x18 GC DEBT (luaM_realloc_ accounting add @0x1400ac011; read by luaC_step @0x1400a61d6 as budget input; written back @0x1400a6253). CORRECTION sess68: sess64 swapped +0x10/+0x18 -- this field is debt, +0x10 above is totalbytes. */
+  uint8_t pad_20[0x30-0x20];
+  void* registry;           /* +0x30 */
+  uint8_t pad_38[0x50-0x38];
+  uint64_t rand_seed;       /* +0x50 from 0x1409b652c hash of stack (%rsp xor cookie) */
+  uint8_t pad_58[0xb0-0x58];
+  int32_t gcstate_b0;       /* +0xb0 = 0 at create */
+  int32_t gcstepmul_b4;     /* +0xb4 = 0xc8 (200) at create @0x1400b5237 — luaC_step divisor (1000/stepmul mix) */
+  int32_t gcpause_b8;       /* +0xb8 = 0xc8 (200) at create @0x1400b5241 — GC pause % multiplier; NEVER retuned by engine (binary-wide movl scan finds only the create writes in the Lua range) */
+  uint8_t pad_bc[0xc0-0xbc];
+  void* panicfn;            /* +0xc0 = 0 initially; engine overwrites with 0x14009b3b0 at all 4 create sites */
+  void* mainthread;         /* +0xc8 = L (self) @0x1400b5170 */
+  void* base_globals_table; /* +0xd0 = 0x140add1a8 set by luaopen_g_tables */
+};
+struct storm_lua_state_core_view {
+  uint8_t pad_00[0xa8];
+  void* hook_fn;            /* +0xa8 per-class exec-limit hook (60B? comp 0x14032ee90 / playlist 0x14059ef40 / micro 0x1402e81f0) installed in slot3 tails; called by luaD_hook 0x1400a2a80 */
+  uint8_t pad_b0[0xbc-0xb0];
+  int32_t hookcount_base;   /* +0xbc: micro 100 (0x64 @0x1402e7f5d) / comp+playlist 1000 (0x3e8 @0x14032edfd/0x14059decd) — reload value when hookcount hits 0 */
+  int32_t hookcount;        /* +0xc0: same initial; decremented per instruction by lua_check_hook */
+  uint8_t pad_c4[4];
+  uint8_t hookmask;         /* +0xc8: micro 0xa / comp+playlist 0x8 (LUA_MASKCOUNT) — bit3 set so count hooks fire */
+  uint8_t pad_c9[3];
+  uint8_t allowhook;        /* +0xcc = 1 at create @0x1400b5156; cleared around hook call */
+};
+
+/* --- appended 2026-12-09 (sess65): Lua stack / call-depth fields (lua_State offsets) ---
+   lua_State* L fields verified in d_newstate_full.txt + d_a2790.txt + d_29f0.txt + d_3200.txt. */
+struct storm_lua_state_stack_view {
+  void* top;                /* +0x10 stack top pointer (TValue*); advanced by luaD_growstack wrappers */
+  void* ci;                 /* +0x20 current CallInfo* (checked by luaD_growstack_to_fit walk) */
+  void* stack_last;         /* +0x30 = stackbuf + (stacksize-5)*16 (set in raw realloc @0x1400a2803) */
+  void* stackbuf;           /* +0x38 TValue array base (luaM_realloc_ target, slot=16B) */
+  uint8_t pad_40[0xb8-0x40];
+  int32_t stacksize;      /* +0xb8 current stack slots (init 0 at create @0x1400b5125; cap 0xf4240=1000000) */
+  uint8_t pad_bc[0xc6-0xbc];
+  int16_t nCcalls;          /* +0xc6 C call depth (inc/dec in luaD_call_c_depth_limited 0x1400a3200; init 1 @0x1400b50df as word 0x0001) */
+  uint8_t allowhook2;       /* +0xcc already in storm_lua_state_core_view (byte=1 at create) */
+};
+
+/* --- appended 2026-12-09 (sess66): Lua CallInfo (lua_State base ci at L+0x60) ---
+   sizeof = 0x48 (osize in luaF_free_extra_callinfos frees @0x1400b49fe). Base ci ends
+   at L+0xa8 = hook_fn offset in storm_lua_state_core_view (consistency cross-check). */
+struct storm_callinfo_view {
+  void* func;              /* +0x00 StkId func slot; base ci = stackbuf @0x1400b4c6f */
+  void* top;               /* +0x08 StkId top; base ci = stackbuf+0x150 @0x1400b4c89 */
+  void* savedpc;           /* +0x10; base ci zeroed @0x1400b4c5e */
+  void* previous;          /* +0x18 chain link (walked by free-extra-ci + grow-to-fit) */
+  void* next;              /* +0x20; base ci self-linked @0x1400b4c85 */
+  uint8_t pad_28[0x42-0x28];
+  uint16_t ci_flags;       /* +0x42 word zeroed for base ci @0x1400b4c6a */
+  uint8_t pad_44[0x48-0x44];
+};
+/* sess66 note: lua_State +0xa word counter — incw in C dispatch 0x1400a2d70
+   (@0x1400a2fa4/@0x1400a3120), decremented once per extra-ci free in
+   luaF_free_extra_callinfos 0x1400b49c0 @0x1400b4a03. Distinct from +0xc6 nCcalls. */
+
+/* --- appended 2026-12-09 (sess67): luaD_hook event block (rdx=&block passed to hook fn) ---
+   Built on caller stack in luaD_hook 0x1400a2a80 (sub 0xc8, lea 0x20(rsp),rdx @0x1400a2b52; event edx@[rsp+0x20],
+   line r8d@[rsp+0x48]). Hooks read event (micro sess67: rbp=rdx) and line/stackpos.
+   lua_check_hook count path: event=3 @0x1400a24cf, line=-1 (lea 4(rbp) with rbp=-1). */
+struct storm_lua_hook_event_view {
+  int32_t event;           /* +0x00: 1=call/return-yield, 2=line, 3=count (lua_check_hook @0x1400a24d2/253f) */
+  uint8_t pad_04[0x28-0x04];
+  int32_t line;            /* +0x28: hook line read by micro hook @0x1402e8272 (mov 0x28(%rbp)) for timeout msg */
+  uint8_t pad_2c[0x48-0x2c];
+  int32_t extra;           /* +0x48: r8d spill @0x1400a2af0 (line arg mirror) */
+};
+
+/* --- appended 2026-12-09 (sess68): luaM_realloc_ argument/accounting view ---
+   lua_State* L (rcx), g=[L+0x18] (rdi). osize_eff derivation: cmovne @0x1400abfcd. */
+struct storm_lua_realloc_view {
+  void* block;              /* rdx/r15: block to realloc (NULL = fresh alloc) */
+  size_t osize;             /* r8/r14: old size (ignored when block==NULL) */
+  size_t nsize;             /* r9/rbx: new size (0 = free) */
+  size_t osize_eff;         /* rbp: block?osize:0 -- used in accounting delta */
+  size_t totalbytes;        /* [g+0x10] (see storm_global_state_view; NOT written by luaM_realloc_) */
+  int64_t gcdebt;           /* [g+0x18]: += (nsize - osize_eff) on every success/free @0x1400ac011 */
+  void* registry_guard;     /* [g+0xd0] = 0x140add1a8 (luaopen_g_tables @0x1400b4f22); NULL skips GC retry */
+};
+
+/* --- appended 2026-12-09 (sess69): micro slot120 collect + render/draw dispatch views ---
+   Vtable 0x140b90a28 c_scene_vehicle_component_microprocessor (COL 0x140bcd928). */
+struct storm_microprocessor_graph_owner_view {
+  uint8_t pad_000[0x148];
+  uint8_t subobj_148[0x78];    /* +0x148: resolve/collect sub-ring owner (0x140391620/0x1403921c0/0x1403923e0 in 0x140394eb0) */
+  uint8_t pad_1c0[0x1c0-0x1c0];
+  /* +0x1c0 embedded evaluator owner (rings +0x98/+0xb0/+0xc8/+0xe0/+0xf8 rel. to owner) -- thunk 0x140394ea0 adds 0x1c0 */
+  uint8_t pad_1c0b[0x358-0x1c0];
+  uint8_t src_rings_358[0x108]; /* +0x358..+0x460: 10x {buf,mod,off,count,hb} ptr-rings copied into dest ring at +0xb8 by slot120 0x140394840 */
+  uint8_t pad_460[0x4];
+  uint32_t hb_454;              /* +0x454: hashed/write-barrier dword written by slot3 0x140394e10 (11*a+13*b+7*c+0x7c00 mod 30) */
+};
+struct storm_scene_lua_render_view {
+  void* argblock_340;           /* +0x340: 4x4 qword block[0] (this+0x340, copied from arg2 by 0x14033a300) */
+  uint8_t blocks_340[0x100];    /* +0x340..+0x440: render arg blocks (4 blocks of 4 qwords) */
+  uint8_t flags_448[6];         /* +0x448..+0x44d: 5 flag bytes + dword (stack args 0x40..0x68) */
+  uint32_t state_1b0;          /* +0x1b0: 5 on onRender failure @0x14033a49d; 2 on onTick failure (sess59) */
+  uint32_t stamp_1b8;           /* +0x1b8: time_ms stamp @0x14033a3e6 (hook budget base) */
+};
+
+/* --- appended 2026-12-09 (sess70): scene-comp clientside render dispatch (slot142 onRender) ---
+   Vtables: lua 0x140b65110 (COL 0x140be3ad0), logic_gate 0x140b75010, flag 0x140afeae8.
+   Per-element loop in 0x1404a9350 over ptr-ring at comp+0x408 (buf/mod/off/count fields). */
+struct storm_scene_comp_render_ring_view {
+  void* buf_408;              /* +0x408: ptr-ring buffer (divl-mod indexed @0x1404a93d9) */
+  uint32_t mod_410;           /* +0x410: ring modulus */
+  uint32_t off_414;           /* +0x414: ring offset */
+  uint32_t count_418;         /* +0x418: element count (gate vs counter @0x1404a93c6) */
+  uint8_t pad_41c[0x468-0x41c];
+  /* slot beats per elem (0x1404a9350): *0x460 slot140 gate @0x1404a93f1, *0x468 slot141 @0x1404a940a,
+     *0x470 slot142 = onRender (lua impl 0x14033a300) @0x1404a965e, *0x478 slot143 after. */
+  void* slot142_onrender;     /* vtable byte+0x470; lua-comp impl stamps [+0x1b8], calls onRender */
+};
+
+/* sess71 (worker-G): scene-comp tick dispatch chain. tick_all_vehicle_components
+   0x14054bb20 (3198B) is the sole FF/2 disp0x358 caller @0x14054c1b6;
+   slot107 on vtable 0x140b65110 = 0x140339e20. No struct layout claimed. */
+
+/* --- appended 2026-12-09 (sess78): vehicle-editor microprocessor.xml temp-write view ---
+   write_microprocessor_definition_to_temp 0x1403906a0 (423B, sole E8 @0x1407c5098 in vehicle_editor_command_big_switch 0x1407c4720).
+   Args: rcx=comp_owner (this+0x118), rdx=out_str16, r8=mgr-holder ([+8]=mgr), r9=&rel_path("microprocessor.xml"). */
+struct storm_write_microprocessor_temp_view {
+  void* comp_owner;        /* rcx/rbx: comp owner (this+0x118 at call site) */
+  void* out_str16;         /* rdx/rdi: output temp-path str16 (returned in rax @0x14039082c) */
+  void* mgr_holder_8;      /* r8/r14: holder whose +8 is the fs mgr passed to 0x1401f1ce0 as rdx */
+  storm_str16* rel_path;   /* r9/rsi: "microprocessor.xml" built by caller @0x1407c5051-80 */
+  uint8_t doc_4a0[0x4a0];  /* stack XML doc scratch (alloc 0x14095ca68 @0x1403906e8, ctor 0x140190570); mode from [rbp+0x27] selects 0x14093c3b0 serialize vs manual copy */
+  uint8_t temp_data[0x28]; /* serialized data temp at [rbp-0x21]: buf/len/cap (reserve 0x14017ca10 path); written by 0x1401f1ce0 */
+};
+/* --- appended 2026-12-09 (sess80): microprocessor-comp slot adjacencies on vtable 0x140b90a28 ---
+   COL 0x140bcd928 TD .?AUc_scene_vehicle_component_microprocessor@@. Slot3 0x140394e10
+   (no .pdata entry; sole qword ref slot byte+0x18 @0x140b90a40) writes the +0x454
+   dword below; slot101 0x140394e50 (no .pdata; sole ref byte+0x328 @0x140b90d50)
+   is the setter for slot8_arg_44c; slot134 0x140394e60 reads it @0x140394e79.
+   Slot3 hash inputs (sess80 d_394e10_tail.txt): a=[+0x18]x7, b=[+0x1c]x0xb,
+   c=[+0x20]x0xd, plus 0x7c00, mod 30 via magic 0x88888889. NOTE field alias:
+   storm_microprocessor_graph_owner_view calls +0x454 hb_454 and
+   storm_scene_microprocessor_comp_view calls +0x454 tick_period_src (read by
+   slot107 tick div5 path, sess53) -- SAME offset, two G views; slot3 is the
+   writer, tick is a reader. Do not treat as two fields. */
+struct storm_microprocessor_comp_slots80_view {
+  uint8_t pad_000[0x44c];
+  int32_t slot8_arg_44c;       /* +0x44c: slot101 setter 0x140394e50 ([rcx+0x44c]=r9d); read @0x140394e79 as arg3 to dispatch_slot8_broadcast 0x14038f630 */
+  int32_t tick_counter_450;    /* +0x450: slot107 period counter (sess53; = tick_counter in scene_comp_view) */
+  uint32_t hash_454;           /* +0x454: slot3 hash result @0x140394e3a; alias hb_454/tick_period_src above */
+};
+
+/* --- appended 2026-12-09 (sess88): Lua string pattern MatchState (ms) ---
+   Built on stack in find/match core 0x1400b6d70 @0x1400b6fc3.. (rsp+0x40 block:
+   src=arg1 str @+0x40, e1=arg1+len @+0x48, src_end=arg2+len @+0x50, L=ms @+0x58,
+   level=0xc8 @+0x60 -- wait: +0x60 is the *depth* 200 constant (0xc8 @0x1400b6fda);
+   the capture-level BYTE is ms+0x24, set to narg (bl) @0x1400b6ff3 storage +0x64).
+   In the core, ms points at rsp+0x40; in gsub (0x1400b7720 loop) ms is the
+   lua_Buffer-adjacent block. Offsets below are relative to ms base.
+   Verified reads: [ms] s1 @0x1400b6c6d(sub), [ms+0x28] e1 @0x1400b6c6d,
+   [ms+0x10] src_end @0x1400b63b0/d5, [ms+0x18] L @0x1400b63e4,
+   [ms+0x24] uint8 level (capture count) @0x1400b6c24. Capture slots s1/e1 pairs
+   live at ms+0x30 + n*16 (from match_step '(' handling @0x1400b67de: cmp -0x31).
+   Stock Lua 5.3.5 MatchState ordering is (s1, e1, src, matchdepth, level,
+   capture[32]); this build stores level byte at +0x24, consistent with
+   capture array starting at +0x28? NO -- +0x28 is e1. The +0x30 base fits:
+   +0x00..0x27 header (6 qwords + level byte in +0x24 word), captures from +0x30.
+   Header word at +0x20 holds the level byte (movzbl 0x24(%rcx) @0x1400b6c24).
+   Treat [ms+0x20..0x27] as uint32 level_holder with level in its top byte. */
+struct storm_lua_match_state_view {
+  const char* s1_00;            /* +0x00 subject start (whole-match low) */
+  const char* e1_08;            /* +0x08 (unused in head reads; s1 copy base) */
+  const char* src_end_10;       /* +0x10 pattern end (src_end) */
+  void* lua_state_18;           /* +0x18 lua_State* L */
+  uint32_t level_holder_20;     /* +0x20: capture level byte at +0x24 (movzbl) */
+  const char* e1_28;            /* +0x28 subject end (whole-match high) */
+  /* +0x30.. captures[32]: { const char* s1; const char* e1; } 16B each (-1/-2 sentinels for open captures) */
+  uint8_t captures_30[0x200];
+};
+
+/* --- appended 2026-12-09 (sess95): global_State GC fields (corrected offsets; supersedes sess64 pad_58..pad_bc gaps in storm_global_state_view) ---
+   Verified in luaC_singlestep 0x1400a5f00 / luaC_atomic 0x1400a58a0 / luaC_propagatemark_one 0x1400a53e0 / luaC_separate_weak_tables 0x1400a4c00:
+   +0x54 uint8_t allocsweep_byte  (low 2 bits = current sweep color; written @0x1400a5437/571a/60fc; read in atomic @0x1400a58d1)
+   +0x55 uint8_t gcstate          (phase byte: 0 propagate,1 separate,2 atomic,3 sweep tables,4 sweep strings,5 finalize,6 pause(=7 in create?),7 pause; singlestep switch cmp $7 @0x1400a5f1a, jump table @0x1400a6198; create sets [g+0x55]=0 @0x1400b5156-alt)
+   +0x56 uint8_t gcstopem           ('stopped' flag; cmpb $1,0x56 @0x1400a615b/60fc gates finalizer loop in singlestep case6; checkGC_full force sets [g+0x56]=1 @0x1400a631a)
+   +0x57 uint8_t _pad57            (gap; luaC_step reads [g+0x57]==0 idle path @0x1400a61e3-equiv -- recorded, offset from sess65 luaC_step read)
+   +0x58 void* allgc               (all-objects list head; luaC_propagatemark_one links here @0x1400a5412)
+   +0x70 void* gray_head           (gray list; separate_weak_tables pops @0x1400a4c0a; barrier links @0x1400a44f9 via [g+0x20]+0x28(size))
+   +0x98 void* grayagain_head      (propagate-again list; propagatemark_one pops @0x1400a53fa)
+   +0xb0 int32_t gcstopem_count    (finalizer budget counter; luaC_check_finalizers doubles @0x1400a5652 when list nonempty, written @0x1400a5622 zero on drain)
+   +0x1a0 void* type_traverse[8]  (per-type traverse fn array indexed by (tag&0xf) @0x1400a5462; tags 5/7 use metatable instead)
+   NOTE: +0xb4 gcstepmul / +0xb8 gcpause in storm_global_state_view stand (create writes @0x1400b5237/5241); +0x10 totalbytes / +0x18 gcdebt / +0x28 sweep_limit (singlestep case5 stores @0x1400a6063) were already recorded.
+*/
+
+/* --- appended 2026-12-09 (sess108): Steam UGC workshop upload job (CCallResult holders, 0x48) ---
+   Constructed by construct_steam_result_holder_48 0x1401c36c0 (K:166): vptr 0x140b718c8,
+   [obj+0x08]=0, dword 0xd4b at +0x0c, qwords +0x10/+0x18/+0x20 zeroed, word +0x28 zero.
+   +0x10 SteamAPICall_t handle (stored @0x1401c3773 / @0x1401c3a18; old handle unregistered
+        via IAT 0x140a97bf0 before store; RegisterCallResult IAT 0x140a97bc8 when !=0)
+   +0x18 self pointer (mov rbx/@0x1401c3782, rsi/@0x1401c3a1c -- object registers itself)
+   +0x20 completion fn ptr (0x1401c36f0 CreateItem arm @0x1401c377e; 0x1401c3710 SubmitItemUpdate arm @0x1401c3a27)
+   +0x28 uint8 done flag (=1 in both completions @0x1401c36f0/3710); +0x29 uint8 failed (r8b)
+   +0x30 result payload (CreateItem: 0x18B copied @0x1401c36fd movups+movsd; SubmitItemUpdate: 0x10B copied @0x1401c371d movups)
+   +0x40 uint64 update handle echo (Submit arm only: [rsi+0x40]=[rsp+0x88] @0x1401c3a44, the StartItemUpdate handle)
+   Layouts from A:427/TYPES-A 17:34 block (independent agree); G sess108 adds the Submit-twin completion
+   0x1401c3710 (label) + the +0x40 echo, which A/K left unnamed for this arm. */
+struct storm_steam_ugc_upload_job_view {
+  void* vptr_00;              /* +0x00 0x140b718c8 (CCallResult<workshop_create_item_request,CreateItemResult_t>) */
+  uint64_t _pad08;            /* +0x08 */
+  uint32_t tag_0c;            /* +0x0c = 0xd4b */
+  uint32_t _pad10_hi;         /* +0x10 (handle low dword at +0x10, qword handle) */
+  void* self_18;              /* +0x18 = this */
+  void* completion_20;        /* +0x20 completion (0x1401c36f0 / 0x1401c3710) */
+  uint8_t done_28;            /* +0x28 =1 when completion ran */
+  uint8_t failed_29;          /* +0x29 r8b */
+  uint8_t result_30[0x18];    /* +0x30 result payload (0x10 for Submit arm) */
+  uint64_t update_handle_40;   /* +0x40 SubmitItemUpdate arm only (StartItemUpdate handle echo) */
+};
