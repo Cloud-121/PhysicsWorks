@@ -7,46 +7,65 @@
    c_ui_main_menu_settings_view::key_target::virtual_160 (0x1406ef250) is hardcoded
    to at most 0x87 (135) entries, stride 0x58. */
 struct c_ui_key_action_entry {
-    int32_t field_00;        /* +0x00 compared against selected entry field_14 in scan at 0x1406ef311 */
-    uint8_t field_04[0xc];   /* +0x04..0x0f unknown */
-    int32_t index_10;        /* +0x10 own index: selected entry [sel+0x10] used as array index at 0x1406ef2d9 */
-    int32_t category_14;     /* +0x14 == 9 selects the +0x28-only scan variant (0x1406ef2c1) */
-    const char *name_18;     /* +0x18 action name, appended via 0x1409a1120 at 0x1406ef395 */
+    const char *id_ptr_00;   /* +0x00 id string ("action_*"), set in table init 0x140213e30 (entry 0: "action_axis_ui_navigate_x" at 0x140b107b0) */
+    int32_t id_len_08;       /* +0x08 id string length */
+    uint8_t pad_0c[4];
+    int32_t index_10;        /* +0x10 own index: selected entry [sel+0x10] used as array index at 0x1406ef2d9; init writes 0..134 in order */
+    int32_t category_14;     /* +0x14 == 9 selects the +0x28-only scan variant (0x1406ef2c1); init categories seen: 1,2,6,7,8 */
+    const char *name_18;     /* +0x18 display name (localised via 0x14020e550 in init), appended via 0x1409a1120 at 0x1406ef395 */
     int32_t name_len_20;     /* +0x20 length of name_18 */
     uint8_t field_24[4];     /* +0x24 unknown */
-    int32_t bound_key_28;    /* +0x28 bound keycode; displaced duplicate cleared to 106 (0x6a) at 0x1406ef518 */
-    uint8_t field_2c[4];     /* +0x2c unknown */
-    int32_t bound_kind_30;   /* +0x30 written 9 on assign (0x1406ef533) and on duplicate-clear (0x1406ef51f) */
-    uint8_t field_34[0x24];  /* +0x34..0x57 unknown; sizeof = 0x58 */
+    int32_t bound_key_28;    /* +0x28 slot-A keyboard code; 106 (0x6a) = none. Handler160 assigns (0x1406ef52a) and clears duplicates to 106; handler176 (mouse/other-device) clears to 106. Per-entry ctor 0x140218880 (run for all 135 by bulk helper 0x14095c9f8 from init 0x140213e7f/8e) defaults live+default to 106/9 first; static init then overwrites (106 ui_*, 61 editor_spawn_vehicle); generated hotkeys 48..95 are never written at +0x28/+0x2c by their loop, so they keep ctor 106/9 = unassigned */
+    int32_t default_key_2c;  /* +0x2c DEFAULT (reset value) of +0x28: reset loop in settings fn 0x1406fe940 (tab branch [this+0x60]==2) copies +0x2c->+0x28 for all 135 entries, then copies embedded table to global via 0x1406fee10. Init writes same value as live for static entries, 0 for generated hotkeys. Modified-check 0x1406f5870 compares live fields only, not defaults */
+    int32_t bound_kind_30;   /* +0x30 slot-A kind/device code: 9 = keyboard (code in +0x28, handler160 writes 9 at 0x1406ef533); !=9 = other-device code stored HERE (handler176 writes input code at 0x1406ef933-area and +0x28=106; display 0x140213d20/0x140213c70 format via 0x140213550) */
+    int32_t default_kind_34; /* +0x34 DEFAULT of +0x30 (reset loop 0x1406fe940 copies +0x34->+0x30) */
+    int32_t bound2_key_38;   /* +0x38 slot-B code; 49 (0x31) = none. Handler168 (listening==2) assigns write at 0x1406efbc1, clears duplicates to 49 at 0x1406efbb3. Init: 49 for generated hotkeys (0x14021682d), 0/1/2/4 for some ui entries */
+    int32_t default2_key_3c; /* +0x3c DEFAULT of +0x38 (reset loop copies +0x3c->+0x38) */
+    int32_t bound2_kind_40;  /* +0x40 slot-B kind (-1 = none, handler168 duplicate-clear writes -1 at 0x1406efbb9; assign writes kind arg). For axis entries: source kind 0..7 paired with axis_code_48 (axis virtual_312 at 0x1406edb00 reads both <8) */
+    int32_t default2_kind_44;/* +0x44 DEFAULT of +0x40 (reset loop copies +0x44->+0x40; init zeroes qword at +0x40 for generated hotkeys, setting live+default kind both 0) */
+    int32_t axis_code_48;    /* +0x48 fallback/axis code: display helpers 0x140213da0/0x140213c70 use it (with kind +0x40, formatter 0x1402139b0) when slot-B code == 49 and this != -1; axis entries init 1. -1 = no axis binding */
+    int32_t default_axis_4c; /* +0x4c DEFAULT of +0x48 (reset loop copies +0x4c->+0x48; init writes 1 for axis entry 1) */
+    uint8_t flag_50;         /* +0x50 axis sign flag: when !=0, axis value is negated (const 0x140bb50b0 = -1.0f, verified by byte dump; session-6 correction of earlier scale reading) */
+    uint8_t default_flag_51; /* +0x51 DEFAULT of +0x50 (reset loop copies byte +0x51->+0x50) */
+    uint8_t is_axis_52;      /* +0x52 !=0 selects axis row class (alloc 0xa8, vtable 0x140b04f08) in row builder 0x1406ee440 */
+    uint8_t has_second_slot_53; /* +0x53 !=0 shows slot-B label/bg/cross in key_action build 0x1406ecfd0 and refresh virtual_320 0x1406ed7d0 */
+    uint8_t field_54[4];     /* +0x54..0x57 unknown */
 };
 
 /* Settings view fields touched by the key-capture handler at 0x1406ef250.
    Only the evidenced offsets are named; everything before +0x58 is opaque here. */
 struct c_ui_settings_key_ctx {
     uint8_t opaque_00[0x58];       /* +0x00..0x57; vptr at +0x00 (virtual_160 is vtable slot +0xa0) */
-    void *callable_58;             /* +0x58 invoked as call [this+0x58] with rcx=arg2, rdx=[this+0x60] after a successful assign, 0x1406ef55c */
+    void *callable_58;             /* +0x58 invoked as call [this+0x58] with rcx=arg2, rdx=[this+0x60] after a successful assign, 0x1406ef55c; wired in settings build continuation 0x1406fd6b0 (tail: [kt+0x58]=0x1406fe680 refresh-all-rows) */
     void *callable_ctx_60;         /* +0x60 context passed to callable_58 */
     uint8_t opaque_68[8];          /* +0x68..0x6f */
     void *label_elem_70;           /* +0x70 text element set via 0x140246f00; colour 0xff0000dc applied at its +0x68 via 0x140246fd0 */
     void *label_elem_78;           /* +0x78 text element set via 0x140246f00 with language id 966 (duplicate-key path) */
     uint8_t opaque_80[8];          /* +0x80..0x87 */
-    int32_t listening_88;          /* +0x88 capture-active flag; gate cmp [this+0x88],1 at 0x1406ef279, cleared on assign/cancel */
+    int32_t listening_88;          /* +0x88 capture mode (1=slotA, 2=slotB); gate cmp at 0x1406ef279, cleared on assign/cancel; SET by shared body 0x1406efc10 via bg thunks 0x1406fe1c0 (r8b=0) / 0x1406fe430 (r8b=1) wired to row bg callbacks in 0x1406fd6b0 */
     uint8_t opaque_8c[4];          /* +0x8c..0x8f */
     void *selected_elem_90;        /* +0x90 selected key element; its +0x58 is the c_ui_key_action_entry*, its +0x6c byte is cleared on assign/cancel; nulled at 0x1406ef547 */
-    int32_t last_key_98;           /* +0x98 last displayed bound keycode; != new-key guard at 0x1406ef340, set at 0x1406ef34d */
-    uint8_t opaque_9c[0x1c];       /* +0x9c..0xb7 */
-    struct c_ui_key_action_entry *key_table_b8; /* +0xb8 array base (r9 in 0x1406ef250); allocation site not yet found */
+    int32_t last_key_98;           /* +0x98 last slot-A keyboard code seen by handler160; init 106 in settings build (0x1406fd348); != new-key guard at 0x1406ef340 */
+    int32_t last_other_code_9c;    /* +0x9c last other-device code seen by handler176 (compared != at 0x1406ef690-area line 48); init 9 in settings build */
+    int32_t last_secondary_code_a0;/* +0xa0 last slot-B code seen by handler168 (compared !=, key_target168 line 32); init 49 (sentinel) */
+    int32_t field_a4;              /* +0xa4 init -1 (qword write at 0x1406fd366 covers +0xa4/+0xa8); no handler read found yet */
+    int32_t last_secondary_kind_a8;/* +0xa8 last slot-B kind seen by handler168 (written line 37 alongside +0xa0=r8d code); init -1 */
+    float pulse_ac;                /* +0xac highlight pulse float (key_target virtual_24 0x1406ef180), init 0 */
+    void *field_b0;                /* +0xb0 saved arg2 (key_target build 0x1406eec90); passed as rdx to label text setter 0x140246f00 in shared listening body 0x1406efc10 */
+    struct c_ui_key_action_entry *key_table_b8; /* +0xb8 array base (r9 in 0x1406ef250); set at 0x1406fd2a2 in settings build = [settings+0xd0] (controls tab) + 0xb0 */
 };
 
 /* HUD stats element (c_ui_element_hud_stats). virtual_8 (0x1405c32e0) is build-only;
-   virtual_24 (0x1405c39c0) is the per-frame update. Children vector at this+0x30
-   (begin +0x30, count +0x38, capacity +0x40; growth max(count*2, 0x20) via 0x1408e2260). */
+   virtual_24 (0x1405c39c0) is the per-frame update. Children ring container at this+0x30:
+   buffer +0x30, capacity +0x38, head +0x3c, count +0x40 (corrected 2026-12-08: push helpers
+   0x1408f4750/0x1408f6930 grow when count==capacity, new capacity max(cap*2,0x20) via
+   0x1408e2260, slot = (head-1+new_count) % capacity). */
 struct c_ui_element_hud_stats {
     uint8_t opaque_00[0x30];
-    void **children_30;      /* +0x30 child element pointer array */
-    int32_t child_count_38;  /* +0x38 */
-    int32_t field_3c;        /* +0x3c used in growth index math in virtual_8 */
-    int32_t child_cap_40;    /* +0x40 */
+    void **children_30;      /* +0x30 ring buffer pointer array */
+    int32_t child_cap_38;    /* +0x38 ring capacity (divisor in slot math) */
+    int32_t child_head_3c;   /* +0x3c ring head/start index */
+    int32_t child_count_40;  /* +0x40 ring count */
     uint8_t opaque_44[0x44]; /* +0x44..0x87 */
     void *bar_cold_88;       /* +0x88 wrapper, colours 0xff27292a / 0xff0000dc (built last) */
     void *bar_b_90;          /* +0x90 wrapper, colours 0xff27292a / 0xffa36a36 */
@@ -72,8 +91,11 @@ struct c_ui_element_hud_marker {
     uint8_t opaque_00[0x10];
     float scale_10;          /* +0x10 initialised to 0.1f (0x3d19999a); child sizes derive from it */
     uint8_t opaque_14[0x1c]; /* +0x14..0x2f */
-    void *text_container_30; /* +0x30 container passed to 0x1408f4750 together with the text element */
-    uint8_t opaque_38[0x20]; /* +0x38..0x57 */
+    void **children_30;      /* +0x30 ring buffer (container passed to 0x1408f4750 for the text element) */
+    int32_t child_cap_38;    /* +0x38 ring capacity; divisor in virtual_32 slot math at 0x14069f438 */
+    int32_t child_head_3c;   /* +0x3c ring head; virtual_32 index = (head + i) % capacity */
+    int32_t child_count_40;  /* +0x40 ring count; virtual_32 loop bound at 0x14069f3a8 */
+    uint8_t opaque_44[0x14]; /* +0x44..0x57 */
     void *waypoint_elem_58;  /* +0x58 0x90 alloc, element name "waypoint" (0x140aff2f0) */
     void *circle_elem_60;    /* +0x60 0x90 alloc, element name "circle" (0x140aff318) */
     void *playercircle_elem_68; /* +0x68 0x60 alloc, element name "playercircle" (0x140aff2b8) */
@@ -83,15 +105,17 @@ struct c_ui_element_hud_marker {
     uint8_t opaque_84[0x38]; /* +0x84..0xbb */
     int32_t colour_bc;       /* +0xbc passed into child constructors */
     int32_t colour_c0;       /* +0xc0 passed into child constructors */
+    uint8_t opaque_c4[8];
+    float field_cc;          /* +0xcc read as xmm6 in the playercircle branch of virtual_32 (0x14069f49c) */
 };
 
 /* Main-menu application state (c_application_state_menu, at least 0xbdcf8 bytes).
    Only offsets evidenced by virtual_16/40/176 are named. */
 struct c_application_state_menu_tail {
     uint8_t opaque_00[0xbd750];
-    uint8_t menu_ctx_bd750[0x460]; /* +0xbd750 embedded context passed as arg2 to most UI calls in virtual_40/176 */
-    void *ui_root_bdbb0;     /* +0xbdbb0 main menu UI root; children at +0x68/+0x78/+0x88/+0x90/+0xa0/+0xb0/+0xe0/+0xe8 */
-    void *settings_root_bdbb8; /* +0xbdbb8 settings/audio root; slider chain via +0xc8 then +0x70/+0x78/+0x80/+0x88/+0x90 */
+    uint8_t menu_ctx_bd750[0x460]; /* +0xbd750 embedded context passed as arg2 to most UI calls in virtual_40/176; its +0x190 (menu+0xbd8e0) is the focused element [navctx+0x1e0] loaded by virtual_72/virtual_64/virtual_80 for slot+0xa0/+0x98/+0xb8 dispatch (NOT the ui_root at +0xbdbb0) */
+    void *ui_root_bdbb0;     /* +0xbdbb0 c_ui_main_menu_interface* (alloc 0x128 inline in virtual_16 at 0x14083aa3d, final vtable 0x140b9ecf8); parent +0x20 = menu+0xbd700 navctx */
+    void *settings_root_bdbb8; /* +0xbdbb8 = [ui_root+0x68] child (store at 0x14083ab65); slider chain via +0xc8 then +0x70/+0x78/+0x80/+0x88/+0x90 */
     void *fade_elem_bdbc0;   /* +0xbdbc0 fade element A, colour set via vtbl+0xe0; +0x1c byte toggled by fade logic */
     void *fade_elem_bdbc8;   /* +0xbdbc8 fade element B, colour set via vtbl+0xf0 */
     uint8_t opaque_bdbd0[0x118]; /* +0xbdbd0..0xbdce7; last six doubles read at +0xbdcb8/+0xbdcc0/+0xbdcc8/+0xbdcd0/+0xbdcd8/+0xbdce0 in virtual_40 */
@@ -125,4 +149,513 @@ struct c_menu_flag_bytes {
     uint8_t pair_b_3ab; /* +0x140cfe3ab */
     uint8_t pair_c_3ac; /* +0x140cfe3ac */
     uint8_t pair_c_3ad; /* +0x140cfe3ad */
+};
+
+/* UI ring container embedded at element+0x30 (hud_stats, hud_marker, settings view,
+   controls tab) and at menu-ctx queue object+0xc0. Push helpers 0x1408f4750
+   (container, elem) and 0x1408f6930 (owner, ctx, elem) share the slot math:
+   grow via 0x1408e2260 when count==capacity (new cap max(cap*2,0x20)), then
+   slot = (head-1+new_count) % capacity. Clear helper 0x1408d3f20 frees each
+   slot (head+i)%cap for i<count, then frees the buffer and zeroes cap/head/count. */
+struct c_ui_ring_container {
+    void **buffer_00;        /* +0x00 */
+    int32_t capacity_08;     /* +0x08 */
+    int32_t head_0c;         /* +0x0c */
+    int32_t count_10;        /* +0x10 */
+    uint8_t pad_14[4];
+};
+
+/* Controls tab object (c_ui_main_menu_settings_view::controls_tab), allocated
+   0x2f18 bytes in settings build (0x1406fbd80) with final vtable 0x140b8b970,
+   stored at settings_view+0xd0. The key-action table is EMBEDDED at +0xb0:
+   135 entries * 0x58 = 0x2e68, +0xb0 + 0x2e68 = 0x2f18 exactly. Initialised by
+   0x140213e30 (bulk per-entry ctor via 0x14095c9f8: lea r9=0x140218880 at 0x140213e7f, count 0x87 stride 0x58, call at 0x140213e8e; ctor defaults cat=5, 106/9, 49/49, kinds/axis -1, byte+0x53=1; then 87 static entries
+   + generated "action_hotkey_%d" entries 48..95 + static entries 96..134). */
+struct c_ui_controls_tab {
+    uint8_t opaque_00[0xb0];
+    struct c_ui_key_action_entry key_table_b0[135]; /* sizeof = 0x2f18 */
+};
+
+/* Main-menu pending-message queue entry, drained by 0x140846630 (called from
+   virtual_40 at 0x14083e503). Tagged by type_08: 6 = status message (subtype
+   int at +0x10, switch 0..9 at 0x140847310), 7 = create-task (word +0x14,
+   int +0x1c, flags int +0x20 bits 1/2/4 -> flag bytes 0x140cfe3a8..ad,
+   0x28-byte payload at +0x28 copied), 16 = staged mod file (digit string at
+   +0x10 len +0x18 must be 1..4 digits, path at +0x20 len +0x28 2..200),
+   17 = disconnect/fade (sets menu fade_state 2). Fields overlap by type. */
+struct c_menu_net_queue_entry {
+    uint8_t opaque_00[8];
+    int32_t type_08;         /* +0x08 dispatch tag */
+    uint8_t opaque_0c[4];
+    void *field_10;          /* +0x10 subtype int (types 6/7) or digit-string ptr (type 16) */
+    int32_t field_18;        /* +0x18 */
+    int32_t field_1c;        /* +0x1c copied to ctx+0x3f4 for type 7 */
+    int32_t field_20;        /* +0x20 flags (type 7) or path ptr high dword use (type 16 reads qword here) */
+    uint8_t opaque_24[4];
+    int32_t field_28;        /* +0x28 path length (type 16); payload follows for type 7 */
+    uint8_t opaque_2c[4];
+    void *field_30;          /* +0x30 passed to 0x14021cf70 for type 16 size readout */
+    uint8_t flag_38;         /* +0x38 nonzero gates the type-16 staging path */
+    uint8_t opaque_39[7];    /* sizeof = 0x40 */
+};
+
+/* Key-binding row element common prefix (key_action alloc 0xb0 vtable 0x140b6d818;
+   key_action_axis alloc 0xa8 vtable 0x140b04f08; both built inline in row builder
+   0x1406ee440 via base vtable chain 0x140b93570->0x140babb70->0x140b92b70->0x140b0b010).
+   Children ring container at +0x30 (same layout as c_ui_ring_container fields shifted:
+   buffer +0x30, capacity +0x38, head +0x3c, count +0x40). */
+struct c_ui_key_row_common {
+    uint8_t opaque_00[0x30];
+    void **children_30;      /* +0x30 ring buffer */
+    int32_t child_cap_38;    /* +0x38 */
+    int32_t child_head_3c;   /* +0x3c */
+    int32_t child_count_40;  /* +0x40 */
+    uint8_t opaque_44[0x14]; /* +0x44..0x57 */
+    struct c_ui_key_action_entry *entry_58; /* +0x58 table entry this row edits; written by builder at row+0x58 = table+idx*0x58, read by key_target handlers via selected row */
+    uint8_t opaque_60[8];    /* +0x60 name label element (key_action); axis row +0x60 name label too */
+    int32_t is_axis_68;      /* +0x68 builder writes 1 for axis rows, 0 for action rows */
+    uint8_t capturing_6c;    /* +0x6c highlight/capturing byte: row virtual_24 (0x1406ed760) pulses counter+0x78 while set; capture handlers clear it on assign/cancel */
+    uint8_t pad_6d[3];
+    void *outline_70;        /* +0x70 outline element scaled by virtual_240 tail call */
+    int32_t pulse_counter_78; /* +0x78 incremented per virtual_24 while capturing_6c set */
+    float pulse_value_7c;    /* +0x7c pulse float stored by virtual_24 */
+};
+
+/* Key-table container element (vtable 0x140baca18, alloc 0x90 in keybinder build
+   0x1406eff90; rows created by builder 0x1406ee440 called from controls-tab
+   refresh 0x1406f5550 with table = controls_tab+0xb0). Two ring containers in
+   addition to the generic children ring at +0x30: category headers at +0x60
+   (buffer +0x60, cap +0x68, head +0x6c, count +0x70) and rows at +0x78
+   (buffer +0x78, cap +0x80, head +0x84, count +0x88); virtual_240 (0x1406eeb30)
+   scales both lists, virtual_264 (0x1406eebe0) finds a row in the +0x78 list by
+   element pointer and stores it at +0x58. */
+struct c_ui_key_table_obj {
+    uint8_t opaque_00[0x30];
+    void **children_30;      /* +0x30 generic children ring (rows also pushed here) */
+    int32_t child_cap_38;
+    int32_t child_head_3c;
+    int32_t child_count_40;
+    uint8_t opaque_44[0x14]; /* +0x44..0x57 */
+    void *selected_row_58;   /* +0x58 set by virtual_264 (0x1406eebe0): called via handler chain when a row child button is activated (button slot+0x90 impls 0x14024aa20/0x14024b720 call [handler50 vtbl+0x108] with r8=this button; generic forwarders walk button->row->key_table, find-by-pointer matches the ROW in +0x78 ring and stores it here). Consumer not yet found - candidate for capture-start logic */
+    void **headers_60;       /* +0x60 category header elements ring buffer */
+    int32_t header_cap_68;
+    int32_t header_head_6c;
+    int32_t header_count_70;
+    void **rows_78;          /* +0x78 row elements ring buffer */
+    int32_t row_cap_80;
+    int32_t row_head_84;
+    int32_t row_count_88;
+};
+
+/* UI traversal context passed as arg3 through element virtual_24/virtual_32
+   chains. This struct is EMBEDDED at navigation-ctx +0x50 (see
+   c_ui_navigation_ctx below): arg3 = navctx+0x50 in the slot-call sites of
+   0x1401e5190/0x1401e52e0 (rdx = rbx+0x50), which is why ctx+0x190 aliases
+   navctx+0x1e0 (focused element) and ctx+0x188 aliases navctx+0x1d8.
+   Fields as seen from key_target.virtual_24 (0x1406ef180: focused element
+   set while listening) and hud_marker.virtual_32 (0x14069f370: draw target
+   at +0xd8, collection ptr at +0xe0). The +0xa8/+0xe0 pointee layout
+   (array first-dword at +0x468 stride 16, count dword at +0x4e0) matches
+   c_ui_draw_batch below, zero-initialised by 0x1406e8bc0. */
+struct c_ui_traversal_ctx {
+    uint8_t opaque_00[0xa0];
+    uint8_t draw_target_a0[8]; /* +0xa0 address (lea, not deref) passed as rcx to draw helpers 0x1401bb320/0x1401d18a0 in generic element draw 0x1401df950 */
+    void *collection_a8;     /* +0xa8 generic draw 0x1401df950: pointee has dword array at +0x468 (stride 16, first dword per entry passed to [0x140cec600]) and count dword at +0x4e0 */
+    uint8_t opaque_b0[0x28]; /* +0xb0..0xd7 */
+    uint8_t draw_target_d8[8]; /* +0xd8 address (lea) passed as rcx to 0x1401bb820/0x1401d1b60 in hud_marker virtual_32 (0x14069f370) - second draw-target pair on same ctx */
+    void *collection_e0;     /* +0xe0 hud_marker32 playercircle branch: same pointee layout as +0xa8 (array +0x468 stride 16, count +0x4e0, per-entry [0x140cec600] call, flush [0x140ce71d0] once) */
+    uint8_t opaque_e8[0xa0]; /* +0xe8..0x187 */
+    void *hover_elem_188;    /* +0x188 cleared by generic element cleanup slot+0x10 (0x140242ce0) when it equals this; set alongside highlight (writer not yet found) */
+    void *highlight_elem_190; /* +0x190 set to key_target this while listening (key_target.virtual_24), cleared when it stops */
+    uint8_t opaque_198;
+    uint8_t highlight_flag_199; /* +0x199 set 1 alongside highlight_elem_190 */
+    uint8_t pad_19a[6];
+    void *modal_elem_1a0;    /* +0x1a0 (= navctx+0x1f0) modal dialog element: dialog pulse virtual_24 (0x14025bb30) stores this when byte+0x81 (shown) is set, clears when hidden and equal; button step 0x1401e4f40 forwards slot+0xa8 here before focused highlight_elem_190 */
+};
+
+/* c_application inner object (embedded at c_application+0x13d0, vtable
+   0x140b18980, size 0x9a58 per scalar-deleting dtor virtual_112 at
+   0x14089c570: sized delete edx=0x9a58). Owns six state-object pointers
+   (+0x9a20..+0x9a48) destroyed via their virtual_0 deleting dtors in
+   0x14089ce60 (except +0x9a38, a 0xf0-byte object freed via 0x14017d3c0 +
+   sized delete). Selector +0x9a50 (init 4 in ctor 0x14089c3d0) picks the
+   active pair in the virtual_0..104 forwarder stubs (slot S -> state
+   slot S+64 on [this+0x9a20], or [this+0x9a30] when selector==3 in the
+   virtual_40 stub 0x14089c9c0; other stubs use the same two fields with
+   their own compare). State transition fn 0x14089cc00 switches on
+   +0x9a50 (0..4), destroys/moves +0x9a28->+0x9a20 etc, calls state
+   slot+0x18 then slot+0x20, and zeroes global qword 0x140cfe3b8.
+   Per-frame setup fn 0x140897330 (glViewport/clear/swap) ensures
+   +0x9a20 via own slot+0x80 getter (0x1408974f0) and +0x9a30 via slot+0x78
+   getter (0x140897290), deleting previous occupants, then calls slot+8
+   on both. Factory own slot+0x88 (0x1408978c0) creates states id 1..5. */
+struct c_application_inner {
+    uint8_t opaque_00[0x9a20];
+    void *state_9a20;        /* +0x9a20 primary state object (menu or game, via getter slot+0x80) */
+    void *state_9a28;        /* +0x9a28 pending/next state, moved into +0x9a20 by transition fn 0x14089cc00 */
+    void *state_9a30;        /* +0x9a30 secondary state object (via getter slot+0x78), selected when +0x9a50==3 */
+    void *aux_9a38;          /* +0x9a38 0xf0-byte aux object */
+    void *state_9a40;        /* +0x9a40 extra state object, destroyed in transition cases selector 0/1 */
+    void *state_9a48;        /* +0x9a48 extra state object, destroyed in transition cases selector 2 */
+    int32_t state_selector_9a50; /* +0x9a50 init 4 */
+    int32_t field_9a54;      /* +0x9a54 set from 0x140174e40() return in ctor; sizeof = 0x9a58 */
+};
+
+/* UI navigation context, embedded in c_application_state_menu at +0xbd700.
+   Helpers: axis step 0x1401e4920 (deadzone: squared len vs 0.3 at
+   0x140bb4530, 0.25 at 0x140bb4518; second component multiplied by -1.0f
+   const 0x140bb50b0), button step 0x1401e4f40, other-device step
+   0x1401e5190, mouse-focus step 0x1401e52e0, collect 0x1401e4500,
+   query 0x1401e46a0. The traversal ctx seen by element virtuals is the
+   embedded struct at +0x50 (c_ui_traversal_ctx above): ctx+0x188 =
+   prev_focused_1d8, ctx+0x190 = focused_1e0, ctx+0x199 = byte at +0x1e9.
+   Slot calls from the helpers pass rdx = this+0x50 (traversal ctx) and
+   r8 = this+0x490 (second embedded event ctx, opaque here). */
+struct c_ui_navigation_ctx {
+    uint8_t opaque_00[0x10];
+    float pos_x_10;          /* +0x10 accumulated cursor/nav position (negated *0.5f in 0x1401e4500/0x1401e46a0 walks) */
+    float pos_y_14;          /* +0x14 */
+    uint8_t opaque_18[0x38]; /* +0x18..0x4f */
+    struct c_ui_traversal_ctx traversal_50; /* +0x50 embedded; sizeof 0x1a8 -> ends +0x1f8 (its modal_elem_1a0 field is at navctx+0x1f0) */
+    uint8_t opaque_1f8[0x290]; /* +0x1f8..0x487 */
+    uint8_t press_edge_488;  /* +0x488 edge byte: 1e4f40 sets to (press==1), 1e52e0 same pattern */
+    uint8_t opaque_489[7];
+    uint8_t event_ctx_490[0x10]; /* +0x490 lea target passed as r8 to focused-element slot calls (0x78/0x80/0x88/0x90/0xa8/0xb0) */
+};
+
+/* Main-menu UI root element (c_ui_main_menu_interface), alloc 0x128 inline
+   in menu virtual_16 at 0x14083aa3d, final vtable 0x140b9ecf8 (build
+   virtual_8 0x140704db0, pulse virtual_24 0x140706140). Inline ctor sets
+   floats +0x10/+0x14=-1.0f, +0x18=4, word+0x1c=1, +0x28=1.0f, zeroed
+   children ring at +0x30, word+0x48=0x0101, handler50+0x50=0, +0x58=0,
+   byte+0x11c=1, +0x120=virtual_16 arg2. Pushed into navctx ring at
+   menu+0xbd730, built via slot+8, parent [root+0x20]=menu+0xbd700.
+   virtual_24 lerps floats +0x108..+0x118 toward targets chosen by dword
+   +0x58 (0..5) and writes them (some minus consts) to dword+0xc of
+   children at +0x68/+0x70/+0x78/+0x98/+0x100. Slot+0xa0 is the generic
+   forwarder (no tree-walk override on this vtable); root's own handler_50
+   is never set (build sets handler_50=root on its 18 children only), and
+   keyboard dispatch does NOT route through root: menu virtual_72 loads
+   the focused element [menu+0xbd8e0] (= navctx+0x1e0) directly. */
+struct c_ui_main_menu_interface {
+    uint8_t opaque_00[0x30];
+    void **children_30;      /* +0x30 ring buffer */
+    int32_t child_cap_38;
+    int32_t child_head_3c;
+    int32_t child_count_40;
+    uint8_t opaque_44[4];
+    uint16_t flags_48;       /* +0x48 init 0x0101 (bytes +0x48/+0x49 = 1/1) */
+    int32_t field_4a;        /* +0x4a init 0 */
+    void *handler_50;        /* +0x50 generic element handler ptr, init 0 */
+    int32_t state_58;        /* +0x58 fade-state selector in virtual_24 (0..5 bitmask-like), init 0 */
+    uint8_t opaque_5c[0xc];  /* +0x5c..0x67 */
+    void *child_68;          /* +0x68 settings root ([menu+0xbdbb8] copied from here at 0x14083ab65) */
+    void *child_70;          /* +0x70 fade target child ([child+0xc] written in virtual_24) */
+    void *child_78;          /* +0x78 fade target child */
+    uint8_t opaque_80[0x18]; /* +0x80..0x97 */
+    void *child_98;          /* +0x98 fade target child */
+    uint8_t opaque_a0[0x60]; /* +0xa0..0xff */
+    void *child_100;         /* +0x100 fade target child */
+    float fade_108;          /* +0x108 lerped float A */
+    float fade_10c;          /* +0x10c lerped float B */
+    float fade_110;          /* +0x110 lerped float C */
+    float fade_114;          /* +0x114 lerped float D */
+    float fade_118;          /* +0x118 lerped float E */
+    uint8_t byte_11c;        /* +0x11c init 1 */
+    uint8_t pad_11d[3];
+    void *ctx_120;           /* +0x120 virtual_16 arg2 stored at inline ctor; sizeof = 0x128 */
+};
+
+/* Draw-batch object pointed to by traversal-ctx +0xa8 (generic draw
+   0x1401df950) and +0xe0 (hud_marker virtual_32). Zero-initialised (and
+   float defaults set past +0x708) by 0x1406e8bc0, called on a stack temp
+   from menu render virtual_56 (0x140840690) before 0x1406cd0b0; matching
+   temp dtor is 0x1406e9430. Three read-only executors exist: pair A
+   0x1401bb320 (draw-target = ctx+0xa0 lea, batch = [target+8]): begin
+   call [0x140ce71d0](ecx=[batch+0x50]), per entry call [0x140ce6da0]
+   (ecx=dword [batch+0x468+16*i]), tail-jmp [0x140ce71b8]; pair B
+   0x1401bb820 (target = ctx+0xd8 lea) same loops, tail [0x140ce71b8]
+   then jmp [0x140ce7030]; generic draw 0x1401df950 inlines the pair-A
+   loop calling [0x140cec600] per entry + flush [0x140ce71d0] ecx=0.
+   All loops use UNSIGNED count compare with NO clamp. Layout note:
+   records at +0x468 stride 16 put entry 7's second qword at +0x4e0 (the
+   count dword), so count <= 7 keeps entries and count disjoint. Writer
+   search CLOSED (2026-12-09): whole-.text disp32 store census (89/88/c7,
+   incl. SIB forms) finds writers of +0x468/+0x4e0 ONLY in batch ctor
+   0x1406e8bc0 (zeroing) and temp dtor 0x1406e9430; lea-base()+0x468 sites
+   are all unrelated objects. The fnptr globals are GL extension pointers
+   loaded by wglGetProcAddress in 0x1409995e0: [0x140cec600]=
+   glDisableVertexAttribArray, [0x140ce6da0]=glEnableVertexAttribArray,
+   [0x140ce71d0]=glUseProgram, [0x140ce71b8]=glUniformMatrix4fv,
+   [0x140ce7030]=glUniform1i - so records are vertex-attrib enable indices
+   and every executor loop is dead while count stays 0 (ctor-initialised).
+   Last field written by ctor is +0x980 qword; sizeof >= 0x988.
+   Quad ring RESOLVED (2026-12-08): a SEPARATE ring at +0x558 (buffer,
+   cap +0x560, head +0x564, count +0x568; entry stride 0x3c) is appended
+   by 0x140675a50 and drained per quad by 0x140688730 from 0x1406e24b0;
+   builder object (embedded at renderer+0x4e0 in 0x1406e24b0) holds the
+   batch ptr at +0x08 and uniform ptrs with GL ids at [ptr+8] from +0x10
+   to +0x98. 0x140688470 executes the records loop then sets up GL state. */
+struct c_ui_draw_batch {
+    uint8_t opaque_00[0x468];
+    uint8_t records_468[0x78]; /* +0x468..0x4df: 16-byte records, first dword read per entry (0x1df950: ecx = dword [r14+rax*8+0x468], rax=2i) */
+    int32_t count_4e0;         /* +0x4e0 loop bound in generic draw 0x1401df950 and hud_marker32; zeroed by 0x1406e8bc0 at 0x1406e8fb5 */
+    uint8_t opaque_4e4[0x74]; /* +0x4e4..0x557 */
+    void *quad_buffer_558;     /* +0x558 quad ring buffer (stride 0x3c); grown by 0x1408e3f60 via append 0x140675a50 */
+    int32_t quad_cap_560;      /* +0x560 */
+    int32_t quad_head_564;     /* +0x564 */
+    int32_t quad_count_568;    /* +0x568 ring count */
+    uint8_t opaque_56c[0x7c]; /* +0x56c..0x5e7 */
+    uint8_t tail_5e8[0x20];    /* +0x5e8 32-byte tail subobject (ctor 0x1406e9350; 0x1406e19e0 copies 32B here from a stack arg) */
+    uint8_t opaque_608[0x380]; /* +0x608..0x987; sizeof = 0x988 */
+};
+
+/* Simulation HUD keypad element pointed to by [sim+0x3c38]: alloc 0x108 in
+   c_game_state_simulation.virtual_8 (ctor 0x140360bc0, final vtable
+   0x140b616a8; slot+8 build 0x140360cc0 = c_ui_button_keypad_input, slot+0x128
+   = visibility setter 0x140251420). Ctor zeroes word+0x80 (bytes +0x80/+0x81)
+   and sets ids +0xf4=5/+0xf8=4/+0xfc=6, word+0x100=0x0101. Slot+0x128 impl
+   0x140251420 stores its dl arg at +0x81 unconditionally (and clears +0x80 on
+   change when r8b); sim virtual_32 calls it with edx=0 at 0x1407acb89. The
+   keyboard poller 0x140947ad0 gates its hotkey loop (entries 48..95) on
+   byte[elem+0x81]==0 (cmp at 0x140947e5b). */
+struct c_ui_sim_keypad_elem {
+    uint8_t opaque_00[0x80];
+    uint8_t reset_80;        /* +0x80 cleared by 0x140251420 on visible-state change (r8b path) */
+    uint8_t visible_prev_81; /* +0x81 last slot+0x128 dl arg; poller gate byte */
+    uint8_t pad_82[0x72];    /* +0x82..0xf3 */
+    int32_t id_f4;           /* +0xf4 init 5 */
+    int32_t id_f8;           /* +0xf8 init 4 */
+    int32_t id_fc;           /* +0xfc init 6 */
+    uint16_t flags_100;      /* +0x100 init 0x0101 */
+    uint8_t pad_102[6];      /* sizeof = 0x108 */
+};
+
+/* Settings-view panel fields (c_ui_main_menu_settings_view, build
+   0x1406fbd80): key_target child stored at +0x78 (0x1406fd3e8); panel label
+   element (alloc 0x70, final vtable 0x140b5cc68, colour dword+0x60=
+   0xeb141616, byte+0x6c=0 at build) stored at +0x88 (0x1406fcc3d); panel
+   element stored at +0xb0 (0x1406fd208) whose child button callback is
+   0x1406fe6d0 (hide). Show/hide callbacks 0x1406fe6a0/0x1406fe6d0 (ctx =
+   settings view this, stored at button+0xe0) toggle byte+0xb8, the +0x88
+   element's bytes +0x6c/+0x1c, and [this+0xb0] visibility via slot+0x128
+   (dl=1 shown / dl=0 hidden, r8=0). Neither callback writes key_target
+   listening (+0x88 on the key_target object). */
+struct c_ui_settings_view_panel_fields {
+    uint8_t opaque_00[0x78];
+    void *key_target_78;     /* +0x78 c_ui_main_menu_settings_view::key_target* */
+    uint8_t opaque_80[8];
+    void *panel_label_88;    /* +0x88 label element toggled by 0x1406fe6a0/6d0 */
+    void *elem_90;           /* +0x90 mode-change toast element (alloc 0xe8 ctor 0x14025b1c0, lang 558/559), stored 0x1406fcce9: SHOWN by 0x1406feb80 (segmented value [this+0x60] 0..4 -> lang 564..568 text via 0x14025bda0 colour 0xffe6e6e6, byte+0xb8=1, slot+0x128 dl=1), HIDDEN by apply fn 0x1406fe940 tail (slot+0x128 dl=0) */
+    void *unbind_msg_a_98;   /* +0x98 slot-A unbind-confirm message element (alloc 0xe8, ctor 0x14025b1c0, final vtable 0x140b18eb0, slot+0x128 = visibility setter 0x140251420): sub-buttons at +0xd0 (callback 0x1406fe1f0: entry+0x28=106/+0x30=9, row refresh slot+0x140, hide) and +0xd8 (callback 0x1406fe400: hide only); shown by cross-A callback 0x1406fe290 */
+    void *unbind_msg_b_a0;   /* +0xa0 slot-B unbind-confirm message element (same ctor/vtable): sub-buttons +0xd0 (callback 0x1406fe460: entry+0x38=49 ONLY - kind +0x40 left stale, cf. per-entry ctor at 0x140218880 writing qword +0x40=-1) and +0xd8 (callback 0x1406fe650: hide only); shown by cross-B callback 0x1406fe4e0 */
+    void *elem_a8;           /* +0xa8 third confirm-dialog element (same ctor/vtable 0x140b18eb0, lang 542/550), stored 0x1406fd036, ctor flags byte+0xe0=1/byte+0xe1=1 (both buttons built): d8-child callback 0x1406fe700 (40 B cancel-shape hide), d0-child gets only id copy [settings+0x134]->+0x90 and NO callback fn (point ctor zeroes it) - tick/confirm press is a no-op; DEAD confirmed 2026-12-09: wide scan (scan38 C: load disp32 0xa8 in 0x1406e0000-0x140720000 followed <=96B by call128 disp32) hits only fcn 0x1406f2060 @0x1406f2603 (tab's own child+0xa8), continuation @0x1406fdad2 (axis-row slot+0x128 setter) and 0x1406fe700 itself (hide); tab builds' [.+0xa8] loads are the tabs' own fields */
+    void *panel_elem_b0;     /* +0xb0 element shown/hidden via slot+0x128 */
+    uint8_t panel_shown_b8;  /* +0xb8 1 after 0x1406fe6a0, 0 after 0x1406fe6d0 */
+    uint8_t pad_b9[7];
+    void *gfx_tab_c0;        /* +0xc0 graphics_tab (vtable 0x140b4ce28; build 0x1406f0200, pulse 0x1406f18a0, scale 0x1406f19b0): mode-selector thunk 0x1406fdfd0 sets its byte+0x5a; apply fn 0x1406fe940 mode0 calls 0x1406f3d40 then 0x1406f2060 on it */
+    void *audio_tab_c8;      /* +0xc8 audio_tab (vtable 0x140b758e8; build 0x1406f4070, pulse SHARED 0x1406f4720 with controls, scale 0x1406f47f0): selector 0x1406fe010; apply mode1 calls 0x1406f48e0 */
+    void *controls_tab_d0;   /* +0xd0 controls_tab (vtable 0x140b8b978, alloc 0x2f18, key table embedded +0xb0): selector 0x1406fe050; apply mode2 resets defaults */
+    void *general_tab_d8;    /* +0xd8 general_tab (vtable 0x140af3410; build 0x1406f5a70, pulse 0x1406f6820, scale 0x1406f68f0): selector 0x1406fe090; apply mode3 writes values defaults then 0x1406f6aa0 */
+    void *language_tab_e0;   /* +0xe0 language_tab (vtable 0x140b1d6b0; build 0x1406f9840, pulse 0x1406fa110, scale 0x1406fa1f0): selector 0x1406fe0d0 sets mode dword+0x60=4; apply mode4 sets pending-language state on arg4 object */
+    /* mode dword +0x60 (0..4) is written ONLY by the five selector thunks above (not afl starts: 0x1406fdfd0/fe010/fe050/fe090/fe0d0, each ~0x40 B: sets its tab's byte+0x5a=1, others 0, [this+0x60]=mode) - also the only writer shape missed by earlier C7-imm scans (imm in c7 dword store at thunk tail). sizeof = 0xe8 */
+};
+
+/* Input queues object embedded at frame_ctx+0x908 (ctor 0x140195560 from
+   base ctor 0x1401bc440; reset 0x1401bc010; drained by 0x1409495c0).
+   8 joystick slots stride 0x58 (presence byte +0x00 written by
+   mm_platform_api v0 0x1401be480, axes/buttons by v16 0x1401be690);
+   opaque region +0x2c0..+0x360 holds prev-mouse pair (+0x2c0/+0x2c4
+   floats, cursor cb 0x1401bd000), held other-device bytes at +0x2c8
+   (button cb 0x1401bd0d0 writes byte[queues+0x2c8+internal_code] for
+   remapped mouse codes 0..7) and the
+   5 axis-pair structs (stride 0x18 at +0x2d0 per ctor) - exact split
+   unverified; 8 ring containers {buffer+0x00, cap+0x08, head+0x0c,
+   count+0x10} stride 0x18 at +0x360..+0x408 (entry strides 4/8/8/8/
+   8/12/8/8 in drain order Q1..Q8 - Q6 corrected 2026-12-09: drainer
+   indexes [buf+idx*12], producer pushes 3 dwords; Q5/Q7/Q8 have NO
+   producer found whole-.text (frame-offset lea census) and dispatch to
+   noop vtable slots in menu+game states - likely dead legacy queues);
+   axis-coalesce floats at +0x48c/
+   +0x490 and int at +0x494 accumulated by cursor/scroll callbacks
+   0x1401bd000/0x1401bd210. sizeof modelled 0x498 (last field end). */
+/* Joystick slot in queues, stride 0x58 (8 slots). Presence byte +0x00
+   written by mm_platform_api::virtual_0 (0x1401be480: poller mode 0 result,
+   and byte+0x01 cleared to 0 whenever presence changes); byte+0x01 is the
+   second gate byte required (both nonzero) by drainer Q5/Q6 dispatches and
+   re-set per-slot by the Q6 fallback scan in drainer 0x1409495c0
+   (byte[queues+1+k*0x58]=1). Axes floats +0x08[8] written by virtual_16
+   (0x1401be690) from poller mode-1 axes (count capped 8, zero-filled when
+   absent/failing). Previous-button bytes +0x28[48]: virtual_16 buttons
+   phase (poller mode 2) compares each polled button byte vs the stored
+   byte here, on change pushes {dev,code,pressed} stride-12 entries into
+   Q6 ring (frame+0xcf8 = queues+0x3f0, grow 0x1408e5170) and stores the
+   new byte - the Q6 PRODUCER (2026-12-09; frame+0xcf8 lea census whole
+   .text = this single site 0x1401be8cf plus unrelated). 0x28+48 = 0x58. */
+struct c_input_joy_slot {
+    uint8_t present_00;        /* +0x00 device present */
+    uint8_t ready_01;          /* +0x01 gate byte (cleared by presence poll on change; set by drainer fallback) */
+    uint8_t pad_02[6];
+    float axes_08[8];          /* +0x08 normalised axes (virtual_16 mode-1 copy) */
+    uint8_t prev_buttons_28[48]; /* +0x28 previous polled button bytes (virtual_16 mode-2 compare/store) */
+};
+
+struct c_input_queues {
+    struct c_input_joy_slot joy_slots[8];       /* +0x000..+0x2c0 */
+    uint8_t opaque_2c0[0xa0];         /* +0x2c0..+0x360 prev-mouse/held/axis pairs */
+    struct c_ui_ring_container ring_q1_360;  /* +0x360 stride-4 entries */
+    struct c_ui_ring_container ring_q2_378;  /* +0x378 stride-8 (code,press) */
+    struct c_ui_ring_container ring_q3_390;  /* +0x390 stride-8 */
+    struct c_ui_ring_container ring_q5_3a8;  /* +0x3a8 stride-8 {dev,code} index-gated on joy-slot bytes [slot]/[slot+1] both nonzero -> inner slot+0x28 -> state slot+0x68 (NOOP in menu vtable 0x140b4da60 and game vtable 0x140b104a0). No producer found (frame+0xcb0 lea census: only unrelated owners) - likely dead queue */
+    struct c_ui_ring_container ring_q7_3c0;  /* +0x3c0 stride-8 {a,b} -> inner slot+0x40 -> state slot+0x80 (NOOP in menu+game vtables; r9=queues+0x2d0 axis pairs). No producer found (frame+0xcc8 lea census: only unrelated) - likely dead */
+    struct c_ui_ring_container ring_q8_3d8;  /* +0x3d8 stride-8 {a,b} -> inner slot+0x60 -> state slot+0xa0 (NOOP in menu+game vtables; r8=queues+0x350 mouse struct). No producer found (frame+0xce0 lea census: only unrelated) - likely dead */
+    struct c_ui_ring_container ring_q6_3f0;  /* +0x3f0 entry stride 12 {dev,code,pressed01} (drainer: rdx=idx*3, [buf+rdx*4]) PRODUCER mm_platform_api::virtual_16 (0x1401be690) buttons phase, grow 0x1408e5170; -> inner slot+0x38 -> state slot+0x78 */
+    struct c_ui_ring_container ring_q4_408;  /* +0x408 stride-8 */
+    uint8_t held_key_420[0x6c];       /* +0x420..+0x48c held keyboard bytes indexed by internal code 0..104 (frame+0xd28): key callback 0x1401bc790 shared tail writes (action==1) at 0x1401bcc2f; codes are the 0x140212460 formatter domain, produced by the GLFW->internal translation at 0x1401bc7e4 (byte table 0x1401bce3c + dword table 0x1401bcc94, full map in worker-C/q2key_map.txt) */
+    float axis_float_48c;             /* +0x48c cursor/scroll coalesce x */
+    float axis_float_490;             /* +0x490 cursor/scroll coalesce y */
+    int32_t axis_int_494;             /* +0x494 */
+};                                    /* sizeof 0x498 */
+
+/* Language source-ring entry, stride 0x48 (push helper grow 0x1408e2360,
+   clear 0x1408aded0, slot math lea rcx,[rdx+rdx*8] + buf+rcx*8 at both).
+   PRODUCER FOUND 2026-12-09: callback 0x1406fb2e0 (NOT an afl entry start -
+   sits in the afl gap between builder 0x1406fa300 end and rebuild
+   0x1406fb620; deliberately not in SYMBOLS-C.txt) pushes one entry per
+   enumerated item when builder 0x1406fa300 registers the async enumeration
+   via 0x1401f7560(this=tab+0x100, desc, callback=0x1406fb2e0, ctx=tab);
+   Steam completion trampoline 0x1401f7320 (also not an afl start) builds a
+   local stride-0x2630 ring (grow 0x1408f1500) from the call result and
+   tail-calls [enum+0x00](local_ring, enum+0x08 ctx=tab) at its tail
+   (pdc line ~193, paginating at count==50 via [enum+0x40]++ ->
+   0x1401f7560 again). Callback gates each enum entry on Steam vcall +0x240
+   result & 4, reads its name via vcall +0x248 into a 0x200 stack buffer,
+   then pushes: grow when count==cap (newcap max(cap*2,32) via 0x1408e2360),
+   slot=(head-1+newcount)/cap. Builder callers (e8 census): virtual_16
+   @0x14083ab84, virtual_40 Steam-async success @0x14083f4ac, virtual_176
+   case 60 @0x140841ec5 + one more case @0x140842452 - event-driven, not
+   per-frame. No clear precedes the push, so entries accumulate until the
+   pulse rebuild consumes+clears them (duplicate-append risk if builder
+   runs twice while the tab is hidden - unverified at runtime). */
+struct c_ui_language_source_entry {
+    /* +0x00 MSVC string: enumerated name (callback temp built from the
+       0x200 name buffer, strlen loop, then moved into the entry; temp left
+       SSO-empty). Rebuild copies it out via 0x1408dcc90 and appends
+       "/language.xml" / "/language.tsv" existence checks. */
+    uint8_t name_str_00[0x20];
+    int32_t field_20;          /* +0x20 written from callback stack dword var_30h (zero-inited); semantics unverified */
+    uint8_t pad_24[4];
+    uint16_t field_28;         /* +0x28 word written 0, then 0x100 (pdc) - unverified */
+    uint8_t pad_2a[6];
+    /* +0x30 second string buffer ptr + +0x38 length qword (the only
+       directly-evidenced accesses): SSO-inited in push (0x14017b550 at
+       entry+0x30), assigned from a temp built from the enum entry's
+       string at enum_entry+0x18 (0x14017b4a0 temp); clear 0x1408aded0
+       frees qword[entry+0x30] via 0x1409b6ac0 then zeroes qword+0x38. */
+    void *field2_buf_30;
+    uint64_t field_38;         /* +0x38 length qword: callback writes dword from temp var_60h (string length); zeroed by clear after free */
+    void *enum_first_qword_40; /* +0x40 = enum entry first qword [r12] (id/handle-ish, semantics unverified); sizeof = 0x48 */
+};
+
+/* Async enumeration object embedded at language_tab+0x100 (size 0x68).
+   Starter 0x1401f7560(this, desc, callback, ctx): copies desc string ring
+   into +0x48 via descriptor copy 0x1401f7160(this+0x48, desc - entries
+   stride 0x10 {string at +0, len dword at +8}, copy grows via 0x1408e14a0),
+   stores callback/ctx at +0x00/+0x08, resolves a Steam handle into +0x38
+   (-1 = none/done), registers SteamAPI_RegisterCallResult(+0x10 subobj,
+   handle) with trampoline field +0x30 = 0x1401f7320 and self ptr +0x28.
+   Builder uses the +0x38/+0x40 fields directly via tab offsets
+   ([tab+0x138]!=-1 check + vcall+0x98 in builder, then sets handle=-1,
+   page dword [tab+0x140]=1); callback tail clears byte[tab+0x70] when
+   handle==-1 (enumeration finished). Trampoline paginates: call-result
+   count==50 -> [this+0x40]++ and re-starts via 0x1401f7560. */
+struct c_ui_language_enumeration {
+    void *callback_00;         /* +0x00 = 0x1406fb2e0 (language push callback) */
+    void *ctx_08;              /* +0x08 = language tab */
+    uint8_t callresult_10[0x10]; /* +0x10 Steam call-result registration subobject */
+    void *handle_20;           /* +0x20 Steam call handle (also stored at +0x38) */
+    void *self_28;             /* +0x28 = enum object self ptr */
+    void *handler_30;          /* +0x30 = 0x1401f7320 trampoline */
+    void *handle_38;           /* +0x38 handle, -1 = none (tab+0x138) */
+    int32_t page_40;           /* +0x40 page counter, init 1 by builder (tab+0x140), ++ per 50-result page in trampoline */
+    uint8_t pad_44[4];
+    /* +0x48 descriptor string ring (stride 0x10 entries), copied in by
+       0x1401f7160; ring header {buf+0x48, cap+0x50, head+0x54, count+0x58} */
+    void *desc_buf_48;
+    int32_t desc_cap_50;
+    int32_t desc_head_54;
+    int32_t desc_count_58;
+    uint8_t pad_5c[0xc];       /* sizeof = 0x68 */
+};
+
+/* Language tab element (alloc 0x168 in settings build, ctor 0x1406f9690,
+   vtable 0x140b1d6b0; build 0x1406f9840, pulse 0x1406fa110, scale
+   0x1406fa1f0, per-pulse rebuild 0x1406fb620). Only evidenced offsets
+   named. flag_c4 is the permanent "extended tab" mode bit: set once from
+   settings byte+0x80 (root build imm store 0x140705038 = 1) via ctor arg,
+   NEVER cleared anywhere (scan42: settings-range +0xc5 accesses = 0,
+   +0xc4 stores = ctor only). It gates extended-child creation in build,
+   scale propagation to children +0x80/+0x88/+0x90/+0x98/+0xb8 in
+   0x1406fa1f0, [settings+0x108] show in mode4 in 0x1406fd5c0, and the
+   source-ring consumption in 0x1406fb620 - clearing it post-build would
+   break scale/visibility of the already-built children, so any
+   rebuild-once optimisation needs its own dirty byte (e.g. +0xc5). */
+struct c_ui_language_tab {
+    uint8_t opaque_00[0x60];
+    void *child_60;            /* +0x60 scaled unconditionally in virtual_240 */
+    void *child_68;            /* +0x68 scaled (0 when byte+0x70==0) */
+    uint8_t byte_70;           /* +0x70 scale gate for child_68 */
+    uint8_t pad_71[0x17];
+    void *child_88;            /* +0x88 extended child (lang533, created iff flag_c4) */
+    uint8_t opaque_90_pre[0x30]; /* +0x90..+0xbf children +0x90/+0x98/+0xa0/+0xa8/+0xb0 per scale/rebuild/build refs */
+    float fade_target_c0;      /* +0xc0 pulse lerp target (0x1406fa110) */
+    uint8_t flag_c4;           /* +0xc4 permanent extended-tab mode bit (above); +0xc5..+0xc7 unused padding (scan42 settings-range accesses: 0) */
+    uint8_t pad_c5[3];
+    int32_t ctor_arg_c8;       /* +0xc8 stack-arg dword from ctor caller (passed to per-language elem ctor 0x1406f8a90 in rebuild) */
+    int32_t ctor_arg_cc;       /* +0xcc stack-arg dword from ctor caller (same) */
+    void *ptr_d0;              /* +0xd0 passed by value into language_option_build_helper 0x1406f9320 struct in rebuild */
+    uint8_t opaque_d8[0x10];   /* +0xd8..+0xe7 (+0xe0 dword read in rebuild) */
+    /* source ring consumed ONCE by rebuild 0x1406fb620 then cleared via
+       0x1408aded0 at its tail (entries stride 0x48, string at entry+0x30
+       freed on clear); ctor zeroes buf/cap/count at 0x1406f97c5..d2;
+       PRODUCER FOUND 2026-12-09: async enumeration callback 0x1406fb2e0
+       pushes entries during builder 0x1406fa300 (see
+       c_ui_language_source_entry above) - the lea-cached ring base
+       (rbx=tab+0xe8 at 0x1406fb473, in the afl gap) is why disp32 censuses
+       in the settings range missed it */
+    void *src_entries_e8;      /* +0xe8 source entry buffer (stride 0x48) */
+    int32_t src_cap_f0;        /* +0xf0 ring capacity (divisor) */
+    int32_t src_head_f4;       /* +0xf4 ring head */
+    int32_t src_count_f8;      /* +0xf8 ring count (loop bound in rebuild) */
+    uint8_t pad_fc[4];
+    struct c_ui_language_enumeration enumeration_100; /* +0x100 async enumeration object (sizeof 0x68 -> tab ends 0x168) */
+};
+
+/* Gamepad/joystick device slot, stride 0xa8 in global array 0x140ceda78
+   (count dword 0x140ced670; slots also mirrored into queues joy_slots).
+   Polled by mm_platform_api::virtual_0 (presence, mode 0) and virtual_16
+   (fill, modes 1 then 2) via poll fn 0x140092f80; torn down by
+   0x140092430 on disconnect. Slot object size 0xa8 (teardown memsets it).
+   +0x88 != 0 selects the DirectInput-style COM device branch (vtable
+   +0x48 GetDeviceState-sized 0x50 buffer, +0x38/+0xc8 acquire/release-ish,
+   +0x40/+0x10 teardown slots); == 0 selects the XInput branch via fnptr
+   global [0x140cef3b8](index=[slot+0x90], state buf) where
+   ERROR_DEVICE_NOT_CONNECTED (1167) triggers teardown 0x140092430. */
+struct c_gamepad_device_slot {
+    int32_t present_00;        /* +0x00 nonzero = device present (callers cmp [slot],0 before polling) */
+    uint8_t opaque_04[4];
+    float *axes_08;            /* +0x08 normalised axis floats (XInput: LX,-LY,RX,-RY,LT,RT) */
+    uint8_t opaque_10[8];
+    uint8_t *buttons_18;       /* +0x18 per-button bytes */
+    int32_t button_base_20;    /* +0x20 button index base for the dpad group (XInput buttons 10..13; DI type-3 packets) */
+    uint8_t *raw_buttons_28;   /* +0x28 raw packed button bytes */
+    int32_t field_30;          /* +0x30 used in virtual_16 button-count index math (edi = base_20 + field_30*4) */
+    void *alloc_38;            /* +0x38 freed by teardown 0x140092430 */
+    uint8_t opaque_40[0x38];   /* +0x40..+0x77 */
+    void *descriptors_78;      /* +0x78 DI element descriptor array {offset,type} stride 8 */
+    int32_t descriptor_count_80; /* +0x80 descriptor count */
+    uint8_t opaque_84[4];
+    void *di_device_88;        /* +0x88 DirectInput-style device COM ptr; 0 = XInput branch */
+    int32_t xinput_index_90;   /* +0x90 XInput user index passed to [0x140cef3b8] */
+    uint8_t opaque_94[0x14];   /* +0x94..+0xa7; sizeof = 0xa8 */
 };
