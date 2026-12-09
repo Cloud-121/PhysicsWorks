@@ -47,20 +47,20 @@ specific and useful results so far, but everything should be spot-checked before
 
 | Area | Focus | Sessions | Functions mapped | Named | Code mapped (bytes) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| A | Steam integration | 25 | 391 | 200 | 1,013,465 |
-| B | Vehicle simulation | 32 | 243 | 93 | 866,893 |
-| C | UI | 19 | 403 | 188 | 793,093 |
-| D | Audio engine | 15 | 289 | 118 | 580,076 |
-| E | Voxel/terrain generation and destruction | 7 | 99 | 208 | 180,905 |
-| F | Multiplayer netcode | 22 | 358 | 107 | 861,539 |
-| G | Lua scripting | 23 | 178 | 203 | 430,903 |
-| H | Rendering/graphics pipeline | 13 | 314 | 98 | 857,764 |
-| I | Threading/concurrency architecture | 16 | 358 | 41 | 922,808 |
-| J | Core entity/component system | 15 | 390 | 132 | 865,929 |
-| K | Asset streaming/loading | 16 | 437 | 92 | 774,661 |
+| A | Steam integration | 25 | 391 (1.69%) | 200 (0.87%) | 1,013,465 |
+| B | Vehicle simulation | 32 | 243 (1.05%) | 93 (0.40%) | 866,893 |
+| C | UI | 19 | 403 (1.75%) | 188 (0.81%) | 793,093 |
+| D | Audio engine | 15 | 289 (1.25%) | 118 (0.51%) | 580,076 |
+| E | Voxel/terrain generation and destruction | 7 | 99 (0.43%) | 208 (0.90%) | 180,905 |
+| F | Multiplayer netcode | 22 | 358 (1.55%) | 107 (0.46%) | 861,539 |
+| G | Lua scripting | 23 | 178 (0.77%) | 203 (0.88%) | 430,903 |
+| H | Rendering/graphics pipeline | 13 | 314 (1.36%) | 98 (0.42%) | 857,764 |
+| I | Threading/concurrency architecture | 16 | 358 (1.55%) | 41 (0.18%) | 922,808 |
+| J | Core entity/component system | 15 | 390 (1.69%) | 132 (0.57%) | 865,929 |
+| K | Asset streaming/loading | 16 | 437 (1.89%) | 92 (0.40%) | 774,661 |
 | **All** | unique across all findings | **203** | **2,263 / 23,082 (9.80%)** | **1,486 (6.44%)** | **3,391,734 (30.56%)** |
 
-A function counts as mapped once any finding cites an address inside it, and as named once it has a name in the Ghidra config ([`ghidra/symbols.txt`](ghidra/symbols.txt)). Function boundaries come from the exception table (`.pdata`) of the analyzed `stormworks64.exe`, and code mapped is the share of its `.text` bytes the mapped functions cover. The function total is the Ghidra procedure count. Areas overlap, so the area rows add up to more than the total row. Mapped means a finding points at it, not that it is fully understood.
+A function counts as mapped once any finding cites an address inside it, and as named once it has a name in the Ghidra config ([`ghidra/symbols.txt`](ghidra/symbols.txt)). Function boundaries come from the exception table (`.pdata`) of the analyzed `stormworks64.exe`, and code mapped is the share of its `.text` bytes the mapped functions cover. The function total is the Ghidra procedure count. Per-area percentages are each area's share of that same whole-binary total (not a per-area scope), so with overlap they add up to more than the total row's percentage. Mapped means a finding points at it, not that it is fully understood.
 
 Last findings: 2026-12-09 02:05 UTC.
 <!-- progress:end -->

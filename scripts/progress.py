@@ -491,9 +491,11 @@ def progress_block(stats: Stats) -> str:
         if not a.sessions and not a.functions and not a.named:
             lines.append("| %s | %s | - | - | - | - |" % (a.letter, label))
         else:
-            lines.append("| %s | %s | %d | %s | %s | %s |" % (
-                a.letter, label, a.sessions, fmt_int(a.functions), fmt_int(a.named),
-                fmt_int(a.code_bytes)))
+            mapped_pct = 100.0 * a.functions / stats.functions_total if stats.functions_total else 0.0
+            named_pct = 100.0 * a.named / stats.functions_total if stats.functions_total else 0.0
+            lines.append("| %s | %s | %d | %s (%s) | %s (%s) | %s |" % (
+                a.letter, label, a.sessions, fmt_int(a.functions), fmt_pct(mapped_pct),
+                fmt_int(a.named), fmt_pct(named_pct), fmt_int(a.code_bytes)))
     lines.append("| **All** | unique across all findings | **%s** | **%s / %s (%s)** | **%s (%s)** "
                  "| **%s (%s)** |" % (
                      fmt_int(stats.sessions), fmt_int(stats.functions_mapped),
@@ -506,9 +508,10 @@ def progress_block(stats: Stats) -> str:
         "once it has a name in the Ghidra config ([`ghidra/symbols.txt`](ghidra/symbols.txt)). "
         "Function boundaries come from the exception table (`.pdata`) of the analyzed "
         "`stormworks64.exe`, and code mapped is the share of its `.text` bytes the mapped "
-        "functions cover. The function total is the %s. Areas overlap, so the area rows add up "
-        "to more than the total row. Mapped means a finding points at it, not that it is fully "
-        "understood." % stats.functions_total_source,
+        "functions cover. The function total is the %s. Per-area percentages are each area's "
+        "share of that same whole-binary total (not a per-area scope), so with overlap they "
+        "add up to more than the total row's percentage. Mapped means a finding points at it, "
+        "not that it is fully understood." % stats.functions_total_source,
     ]
     if stats.last_session:
         lines += ["", "Last findings: %s UTC." % stats.last_session]
