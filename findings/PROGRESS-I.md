@@ -2531,3 +2531,30 @@ All 5 callers' arg3 (gate owner) now traced:
 4. Revisit menu virtual_176 (slot22 0xb0) dispatch in 8e08d0/89bf90 flow: 8e08d0
    calls appobj slots 0x20/0x28/0x30/0x8/0x10 in phase loop but not 0xb0; find
    who calls slot 0xb0 on the menu state object.
+
+## 2026-12-09 02:12 UTC
+- What I looked at: fifteenth Worker-I session. Executed 01:28/02:08 next-step items 1 and 3 (virtual_24 caller/deadness for update-thread lifecycle; 0x140790850 producer-case rsi survival). Method: objdump ranges + pefile E8/LEA scans over stormworks64.exe (no r2 re-run, no Ghidra/REA). Scratch: worker-I/scan_ring.py, scan4.py, scan5.py (E8/LEA censuses). No new SYMBOLS-I lines this session (no new confident names); TYPES-I.h unchanged.
+
+### Update-thread lifecycle on game exit: virtual_24 is not the stopper (P-I19 downgraded)
+- Game destructor `c_application_state_game::~` @0x14089b260 -> body @0x14089b2c0 (dumped 0x14089b260-0x14089b520): tears down ce6b8/ce600/ce5d0/ce5a0/ce4b8/ce3e8/ce3c0/etc. and frees owned objects, but contains NO access to game+0xce1a0 (mm_thread_object embed) and NO call to mm_thread_object_stop_and_join 0x14017cd90. So the destructor does not stop the update thread.
+- The update thread IS stopped on transition via the ring-dispatch stop wrapper: ring dispatch 0x14084e2b0 (called every frame from game virtual_48 @0x14084ddba) calls stop_wrapper 0x14084df30 @0x14084e300 when current state == [mgr+0xce190] (game object) && [mgr+0x331]!=0; stop_wrapper sets rcx=mgr+0xce1a0 and calls mm_thread_object_stop_and_join 0x14017cd90 @0x14084df53, then [mgr+0x331]=0. So on any state transition away from game, the update thread is joined before the destructor runs.
+- mm_thread_object_stop_and_join 0x14017cd90 has exactly 3 E8 callers (pefile scan): 0x14023ea34 (network, WSA-gated), 0x14084c885 (game virtual_24, gated [game+0x331]), 0x14084df53 (ring stop wrapper, gated as above). No other path reaches it.
+- game virtual_24 0x14084c850 (game slot 3) is effectively unreachable in normal play: its vtable 0x140b104a0 is stored only in game ctor 0x140899650 (single LEA to that constant in the whole .text, @0x14089967c); there is no direct qword reference to the vtable or to slot3 anywhere in .text/.rdata; state-manager recreate/tick paths load [mgr+0x9a28] (game) and call only slot0 (destructor) on it (@0x14089cdee, @0x1408e113d); the only slot-3 dispatch on a mgr child in the recreate flow is @0x14089ce1c on B/c_application_transition, whose slot3 is the shared `ret` 0x14008fce0 (no-op). Therefore game virtual_24 does not fire in normal play, and its cd90 call is dead for lifecycle purposes.
+- Conclusion: update-thread stop on game exit is handled by the ring-dispatch stop wrapper on transition, not by virtual_24. P-I19 (latent join stall on transition thread) is downgraded to info-only: the join path that would have to race a transition-thread dispatch never occurs in this build because virtual_24 is not dispatched. P-I1 (the 16 ms spin) is unaffected — it lives in the update thread's own slot1 0x1408496c0, started by virtual_16 on the transition thread.
+
+### 0x140790850 producer-case rsi survival: NOT always entry arg4 (corrects session-12 elimination)
+- Function 0x140790850 (GTL dispatcher, runs on update thread via 86a4c0/86cfa0 loops) has 16 `lea [rsi+0x340]` sites feeding logic_push 0x140236ed0.
+- rsi is set to entry r9 (tickmain arg4) at 0x1407908bb, but in the case block at 0x1407910dd (type ~48/49/57 paths) rsi is REDEFINED to `[rax+0xc0]` at 0x1407910e9, where rax = `[rbp-0x68]` returned by a lookup call 0x1401a4010 @0x1407910d8 (out-param via r9=lea [rbp-0x68]). The pushes at 0x140791438, 0x1407914e7, 0x14079157a therefore use a runtime-looked-up object's +0xc0 +0x340, NOT the static arg4+0x340.
+- The push at 0x1407909b4 (before the redefinition) still uses entry r9=arg4.
+- Consequence: session-12's elimination claim "producer queue = arg3+0x5c0 == game+0xce6b8" holds only for the entry-case push; the type48/49/57 producers push to a data-dependent queue whose base is a runtime lookup result. Missing-type reachability for those cases cannot be resolved by offset arithmetic alone. Threading impact: those pushes may target a different (possibly per-case) gate object than the proven core pair; they do not extend P-I15's shared-gate claim.
+
+### Proposed fixes (updates only)
+- P-I19 DOWNGRADED to info-only (see above): no join race occurs because virtual_24 is not dispatched; no code change. If a future build ever dispatches virtual_24 on the transition thread, re-open.
+- P-I15 unchanged: scope remains the proven core pair (update fs_read/copy_tree + streaming saves + pseudo loader on tickmain_arg2+8). The type48/49/57 GTL pushes are data-dependent and unproven to share that gate.
+- P-I1/P-I16/P-I18 unchanged.
+
+### Exact next step
+1. (From 02:08) [mgr+0x10] factory-type setters: widen the store scan (stores [reg+0x10] where reg traced from a saved mgr pointer, or app+0x13e0 absolute form) — still 0 hits in 0x14089xxxx-0x14090xxxx. May be unnecessary if P-I19 is moot; decide whether to close or drop.
+2. (From 02:08) A/B slot bodies: A (splash) vt 0x140b6c900 slots; B (transition) slot1 0x14027d580 / slot2 0x14027d600 heads — what the persistent pair does per tick (their slot+0x28 loops in 8e08d0 are the manager's frame work; threading-cadence relevant). Low priority unless tick hitches correlate.
+3. Confirm the type48/49/57 lookup base identity: dump the 0x1401a4010 callee and its caller setup in 0x140790850 (what object is searched, and where [rbp-0x68] points) to decide whether those pushes can ever hit the core gate. Optional.
+4. P-I1 remains the primary actionable finding; if no further high-value items, next sessions can shift to corroborating P-I1 spin in r2 (already done) and writing up the Sleep(remaining) patch pseudocode already in P-I1.

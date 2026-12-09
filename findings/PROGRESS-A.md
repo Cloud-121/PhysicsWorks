@@ -1458,3 +1458,40 @@
   - No REA evidence IDs (no REA session opened). Evidence is own-shell objdump/pefile on read-only binaries:
     - stormworks64.exe SHA-256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0: begin_as_host 0x14023edf0 dump (scratch/begin_as_host.asm, no 0x174/0x3f4 hits), disconnect_cleanup 0x14023ed20 dump (scratch/disconnect_cleanup.asm, no 0x174/0x3f4 hits), host_start 0x140846300 head dump (scratch/host_start_head.asm), net_ranges.asm (0x18a000-0x190000,0x23d000-0x242200,0x84f000-0x866000) showing api+0x138 holder accesses only in 0x14023e67c/0x14023ecde/0x14023ed3a and peer+0x138 in 0x14023f25a/0x14023f80f/0x1402400ed/0x1402400fc/0x14024013c/0x140240229/0x140240c98/0x140240df0 (consistent with existing TYPES-A layout).
     - server64.exe SHA-256 4b20ceed5eaaead84c62f69145bc53d5c225205d829f2db8f7731e5365105186: direct [reg+0x174] store-pattern scan (12 hits) with pdata function attribution and objdump context for all 12; runtime stores at 0x14027a7a1/0x14037068a/0x1403d9f04/0x1403d9f56/0x1404d43c2/0x140580d12/0x1407ba121/0x1407dd411 are field-copy sequences, not config-sourced.
+
+## 2026-12-09 02:11 UTC
+- What I looked at this session
+  - Reopened `/root/stormworks-re/game/stormworks64.exe` on checkpoint-A (SHA-256 d854d698...86e0); no re-analysis.
+  - REA `decompile_all` exports + review of save/load and per-frame networking code in worker A lane:
+    - `save_scene_with_network_sync` 0x140784e30 (ev_992b761ed23139982df72292930c833d1883f8f0f5c1601d3f503336c3895b47)
+    - `scene_load_thread_task` 0x140741cf0 (ev_c987d43001c6c3b1033e9ec371720c341fdeb574e75563b3791ca5bbe9ec9108)
+    - `autosave_manager` 0x14080e700 (ev_269024daf4384deb75fb49f957d8139531363b2f298f36f8625f918fb921278a)
+    - `network_session_tick` 0x14086cfa0 (ev_593d0dbd25bad4d755af9e0a77ddf23ba5aed4e9bc20cf1293d79b81f08af7bf)
+    - Supporting: `vehicle_save_serializer` 0x1404c39b0, `file_write_helper_wb` 0x1401f1320, `network_enqueue_update_workbench_inventory` 0x14022d300, `steam_get_auth_session_ticket_blocking` 0x14023d320, `game_state_save_load_entry` 0x14084b0d0.
+  - No REA renames made this session (all targets already named in GHIDRA-A/SYMBOLS-A). Scratch artifacts under `/root/stormworks-re/worker-A/scratch/decomp_*`.
+
+- Concrete findings
+  1. save_scene_with_network_sync resource gate (0x140784e30): when global singleton+0x8 == 0, iVar14 = sum over param_5 entries of (entry count * (vehicle+0x2b4)) for vehicles whose type != 0x25 and byte+0x270 == 0; bVar3 = (*param_1+0xbbb28 < iVar14). If bVar3 (or bVar5) is true, the workbench-inventory insertion block is skipped, but the rest of the save (vehicle_save_serializer, save_write_bin_entries, save_scene_vehicles_multi, per-entry network_enqueue_update_workbench_inventory) still runs. So the gate only suppresses the "working"/scene.xml inventory re-ingest path, not the save itself.
+  2. save_scene_with_network_sync final loop (0x140784e30, ~lines 289-352): for each param_4 entry with byte+0xa0 == 0, compares the entry's name against param_5's name; on mismatch it does a spatial-hash lookup and calls network_enqueue_update_workbench_inventory (0x14022d300), which allocates a 0xaa-sized c_server_to_client_event_update_workbench_inventory and enqueues it into the peer ring. Cost is O(entries) per save and allocates per changed workbench; candidate for batching/throttling when many vehicles.
+  3. scene_load_thread_task Steam busy-wait (0x140741cf0): when DAT_140cef64f is set, after loading it runs `while (*(param_1+0xbb550) != -1) { SteamAPI_RunCallbacks(); Sleep(1); }` (around the 0x1405d7b50 call). This is a Sleep(1) busy-pump on the load thread waiting for a Steam callback; on a loaded world this can burn CPU and lengthen load. Proposed: widen to Sleep(10) or replace with an event wait if the callback path exposes one; verify no deadlock risk (callback must still be pumped).
+  4. autosave_manager threshold (0x14080e700): sums the 0x400 field across entries in the param_1+0x13c8 ring and only writes autosave.xml/png + save_write_bin_entries when the sum > 1. Single-entry (single vehicle) changes therefore never autosave. If intended to protect against single-vehicle loss, threshold should be >= 1 (or 0).
+  5. network_session_tick (0x14086cfa0): per-frame tick. When lVar9 != 0, sends up to a computed uVar15 state-serializer batches (capped at 10) in a `do { ... } while (param_1+0xce300 != 0)` loop, then drains the outgoing queue and maintains a 100-entry timing ring (param_1+0xce3b8) used to compute the sleep interval returned in *param_5. Bounded but the 10-batch cap and per-batch network_outgoing_state_serializer_a/b calls are the per-frame cost; larger worlds hit the cap every frame.
+  6. steam_get_auth_session_ticket_blocking (0x14023d320): registers a Steam callback, calls SteamInternal user+0x68 to get the ticket, then polls `while (uVar7 < iVar6+5000 && local_470 == 0) { Sleep(10); ... }`. Hard 5 s ceiling; on timeout the ticket buffer length stays 0 and the function returns an empty hex string. Login/multiplayer join can stall up to 5 s with no progress feedback; consider shorter retry/timeout or async path.
+  7. game_state_save_load_entry (0x14084b0d0): online flag DAT_140cef64e selects Steam vtable +0x158 (online, builds "+connect <addr>") vs +0x160 (offline); otherwise standard init. Confirms the online/offline branch already named in SYMBOLS-A.
+
+- Proposed fixes (not applied)
+  - P-A1 (perf): scene_load Steam busy-wait Sleep(1) -> Sleep(10) or event-driven wait; measure load-time impact. Address 0x140741cf0.
+  - P-A2 (behavior): autosave threshold >1 -> >=1 (or make configurable) if single-vehicle autosave is desired. Address 0x14080e700.
+  - P-A3 (perf): batch/throttle network_enqueue_update_workbench_inventory in save_scene_with_network_sync final loop; avoid per-entry allocation. Address 0x140784e30.
+  - Carried (not re-verified this session): P35 dedicated-server max_players cap, P38 join-then-listen-host cap, P46 creature-template scale clamp incl. NaN handling, P33 template_id bounds. Runtime verification under Wine still pending.
+
+- Exact next step for the following session
+  - Investigate `network_host_peer_drain` (0x140851de0) cap/allowlist path already mapped and `mm_network_api` ctor (0x14023e580) for the api+0x174 default and any config embedding; then check `spawn_vehicle_from_name_and_transform` (0x140554680) for the scale clamp noted in prior entries.
+  - If Wine is available, runtime-verify P35/P46/P33/P38; otherwise continue static call-path strengthening.
+  - After next check-in, re-read `/root/stormworks-re/symbols/REJECTED.txt` and fix any rejected SYMBOLS-A lines.
+
+- Evidence IDs referenced this session
+  - ev_992b761ed23139982df72292930c833d1883f8f0f5c1601d3f503336c3895b47 (save_scene_with_network_sync)
+  - ev_c987d43001c6c3b1033e9ec371720c341fdeb574e75563b3791ca5bbe9ec9108 (scene_load_thread_task)
+  - ev_269024daf4384deb75fb49f957d8139531363b2f298f36f8625f918fb921278a (autosave_manager)
+  - ev_593d0dbd25bad4d755af9e0a77ddf23ba5aed4e9bc20cf1293d79b81f08af7bf (network_session_tick)

@@ -1608,3 +1608,39 @@ path per FOCUS.md is this file at repo root; worker-J/PROGRESS-J.md is a symlink
   Symbols: symbols/SYMBOLS-J.txt (+13 lines incl. 2 corrections: 0x1401ad130 move
   semantics, 0x1401b1880 prototype); types: types/TYPES-J.h (pw_j_intrusive_list,
   pw_j_resource_queue_block60, pw_j_resource_manager, pw_j_shape_template_record70).
+
+## 2026-12-09 02:06 UTC
+- What I looked at this session: REJECTED.txt (only B/K rejections, none for J); re-verified gap-ring destroy paths in the resource manager (flush @0x1401b20d0 and destroy-all @0x1401b2e90) and confirmed all seven gap-ring offsets (+0x48,+0xa8,+0x108,+0x168,+0x1c8,+0x228,+0x2d0) are T8 pointer rings freed with [elem vtable+0x18] destroy in flush for the +0x1e0/+0x120/+0x180 blocks (and freed in destroy-all for all seven). Searched cluster resize_8 call sites: within 0x1401bxxxx resize_8 is used only by ring8_pop_execute_move (0x1401b1880, ring+0x18) and destroy-all's incoming->retiring move (0x1401b2e90); no inline append to any gap ring occurs in the examined cluster functions.
+- Concrete findings: gap rings are retire/deferred-destroy queues for the seven block types; they are consumed (vcall+0x18 then array free) by flush (three blocks) and destroy-all (all seven), but their producers are outside the 0x1401bxxxx cluster — likely the block-type dtors/virtual_8 handlers that retire a resource push it onto its block's gap ring. This is consistent with flush leaving count stale (buf/cap/head zeroed, count untouched) because producers are assumed not to reuse a flushed manager. No new J symbol/type changes this session (no new evidence strong enough to rename); TYPES-J.h and SYMBOLS-J.txt unchanged.
+- Proposed fixes (not applied; analysis lane only): none new. Prior audit notes stand: flush-then-reuse safety depends on the stale-count quirk; double scan of c0/120/180/1e0 blocks when flush is paired immediately after advance_all_queues.
+- Exact next step (J lane, optional): (1) Locate gap-ring producers by scanning resize_8 callers whose preceding lea computes a manager+gap offset (0x48/0xa8/0x108/0x168/0x1c8/0x228/0x2d0) — likely in block-type vtables (0x140b0a120 for +0x120, etc.); (2) Name remaining block types (+0x60,+0x120,+0x288) via COL/TD pefile walks of their element vptrs as done for deferred events; (3) Cursor-buffer family owner (low priority). Core FOCUS questions remain closed; these are optional follow-ups.
+- Scratch: worker-J/scratch/session_20261209_0206/ (this note only); reused worker-J/scratch/session_20261209_0122/ dumps.
+## 2026-12-09 02:10 UTC
+- What I looked at: FOCUS.md, GOAL.md, PROGRESS-J.md (through 02:06), PROGRESS-B.md tail, SYMBOLS-J/TYPES-J, REJECTED.txt (only B/K rejections). No REA/Ghidra (light worker). Reused session_20261209_0008/objdump_all.txt. Targets per 02:06 next steps: (1) gap-ring producer census (resize_8 callers whose preceding lea computes a manager+gap offset), (2) name remaining block types (+0x60,+0x120,+0x288) via COL/TD pefile walks. (3) cursor-buffer owner left as low priority.
+
+- Concrete findings:
+  1. GAP-RING PRODUCER CENSUS (whole-binary resize_8 @0x1408e2260 scan, 3060 calls, 15-insn lookback for lea [base+gap] with base not rsp/rbp): 35 calls in 30 functions had a gap-offset lea in window. Non-stack producers found for FIVE of the seven gap rings:
+     - +0x108 (block +0xc0, render targets): 0x14018d8e0 (allocs 0x188 objects, two rings +0x108/+0x88), plus physics scene event_create_box/destroy_box/rope virtuals (0x14019f2a0/3e0/fea0) with +0x48/+0x108 leas, and several component virtuals.
+     - +0x168 (block +0x120, mm_resource_buffer_index): c_scene_vehicle_component_inventory.virtual_960 @0x140398d00, c_scene_vehicle_component_steam.virtual_960 @0x14040e560 (+0x1c8), winch virtual_840 @0x1403e5fe0 (+0x48).
+     - +0x228 (block +0x1e0, mm_resource_program): 0x1407c3a90, 0x1407e782c (GAP func), tile editor virtual_16 @0x140884d40 uses +0x2d0.
+     - +0x2d0 (final block +0x288, mm_dev_ui_item_button_toggle): tile editor virtual_16 @0x140884d40 (allocs 0xa8 objects).
+     Gap rings at +0x48 (block +0x00) and +0xa8 (block +0x60) have NO non-stack resize_8 producer in the whole binary -> consistent with block +0x00 being a find-or-create cache (no retire) and block +0x60 being unused. Producer list is evidence-backed but not exhaustive for inlined appends; however inline appends to gap rings were already ruled out for the 0x1401b cluster in the 02:06 session.
+  2. BLOCK TYPE NAMES (COL/TD pefile walks, signature-1 COL, RVA-relative TD at COL+0x0c):
+     - block +0xc0: mm_resource_target_base (vptr 0x140b127f0, size 0x58; create helpers 0x1401b2630/27c0/2940/2ad0).
+     - block +0x120: mm_resource_buffer_index (vptr 0x140b0a120, size 0x40; create 0x1401b2c60).
+     - block +0x180: mm_resource_geometry (vptr 0x140b16ac0, size 0x68; create 0x1401b2d10).
+     - block +0x1e0: mm_resource_program (vptr 0x140b14748, size 0x5b0; create 0x1401b16c0 via wrapper 0x1401b2db0).
+     - block +0x288 (final): mm_dev_ui_item_button_toggle (vptr 0x140b7c190, size 0xa8; ctor 0x1401d46e0, tile editor).
+     - block +0x00: find-or-create cache entries (0x68, name-keyed, no RTTI vptr; 0x1401b1510).
+     - block +0x60: no observed producer; appears unused/reserved in this build.
+  3. Tile editor virtual_16 @0x140884d40 builds two 0xa8 objects (names from stack str16, ints 0x32/0x33) and appends both to the resource manager gap ring at manager+0x2d0 (block +0x288), growing via resize_8 to max(2cap,0x20); ring header rdi is manager+0x2d0. This is the only producer of the final block's gap ring found.
+
+- Proposed fixes (not applied; analysis lane only): none new. Resource-manager audit notes stand (stale count on gap-ring destroy, double scan c0/120/180/1e0).
+
+- Exact next step (J lane, optional): (1) cursor-buffer family owner (0x1401cbxxx text builders) only if text formatting becomes perf-relevant. (2) producer census for inlined appends to +0x48/+0xa8 gap rings if those blocks ever get used. Core FOCUS questions (ring layout, no hash, insert/lookup/iterate, entry layout/size, reuse across subsystems) remain closed.
+
+- Scratch: worker-J/scratch/session_20261209_0210/ (scan_gap.py/txt, slice.py, colwalk.py, obj slices, scan for 0xa8 producers). Symbols: symbols/SYMBOLS-J.txt (+1 line: 0x1401d46e0). Types: types/TYPES-J.h (pw_j_resource_manager block-type comments updated).
+EOF
+cat /root/stormworks-re/worker-J/PROGRESS-J.md.append_tmp >> /root/stormworks-re/worker-J/PROGRESS-J.md
+rm /root/stormworks-re/worker-J/PROGRESS-J.md.append_tmp
+tail -5 /root/stormworks-re/worker-J/PROGRESS-J.md

@@ -820,3 +820,258 @@
   1. Continue decoding 0x140397d70 category mapping (trace which output slot indices correspond to the 6 template groups used by slot66/slot87 and slot65's vert-count formula). Consider dumping key loops around the classification branches.
   2. Verify/refute dims clamp: inspect 0x14090cee0 / 0x1409059d0 exchange helpers for writes to microprocessor grid subobject dims (+0x40/+0x44 relative to comp+0x148 base) and any bounds checks.
   3. Still open: host+0x140 Lua damage queue drain (since session 10); slot89/90 remaining override bodies (B); 49bb80 containers (B); 4a50f0 call sites; bin format (G), definition+0x58 (B); restore PROGRESS-E sessions 1-12 history if available.
+
+## 2026-12-09 02:04 UTC (session 19)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions 13-18. Took
+  session-18 next step 2 (verify/refute dims clamp) to completion, plus supporting
+  E8-call-site census. No Ghidra/REA per FOCUS; objdump + python/pefile (.text E8 scan,
+  .pdata not needed). New scratch in worker-E/: `e19_90cee0.txt`, `e19_9059d0.txt`,
+  `e19_394eb0.txt`, `e19_7f8de0.txt`, `e19_scan.py`, `e19_scan2.py`, `e19_scan3.py`.
+  Binary SHA-256 re-verified `d854d69835917fc5...` (full GOAL hash matches). SYMBOLS-E/
+  TYPES-E not appended (no new function names or layouts; existing microprocessor grid
+  entries from sessions 17-18 stand).
+
+- Concrete findings:
+
+  1. **Dims clamp REFUTED end-to-end (proposed fix (a) session 17/18 STRENGTHENED).**
+     No clamp exists anywhere on the microprocessor grid dimension path:
+     - Exchange `microprocessor_grid_exchange_fields 0x1403900d0`: width (+0x40) and
+       length (+0x44) are read/written raw in both modes. Mode0 uses the generic
+       field helpers (0x1408f36c0-style) with no bounds; mode1 only checks
+       `stream remaining bytes >= 4` (@0x1403901d4/@0x140390236 `cmpl $4,0x10(%rdx)`;
+       `jb` abort @0x1403901fd/@0x14039025f). No comparison against 1..32.
+       (Evidence: `e18_3900d0.txt` lines ~79-116.)
+     - Refresh `microprocessor_grid_rebuild_surfaces_cells_and_placed 0x140394eb0`
+       calls relink 0x140391620, surface rebuild 0x1403921c0, flip apply 0x1403923e0
+       but never touches +0x40/+0x44. (Evidence: `e19_394eb0.txt`.)
+     - Surface builder `microprocessor_grid_build_surface_containers 0x140392640`
+       loops on raw stored dims: outer `mov 0x40(%r15),%ecx; test %ecx,%ecx; je exit`
+       (@0x14039267e-88) and inner `cmpl $0,0x44(%r15); jbe` (@0x140392690-95),
+       allocating 0x130-byte surface130 elems (2WH+2W+2H) with no upper bound.
+       (Evidence: `e17_392640.txt` / this session's objdump.)
+     - Editor path spot-check `0x1407f8de0` writes dims via `movups %xmm1,0x40(%rax)`
+       with no clamp before calling refresh @0x1407f8e2a. (Evidence: `e19_7f8de0.txt`.)
+     - Only `slot65 0x1403960d0` clamps (unsigned 1..32, immediates 1/0x20
+       @0x1403960e0/e9), and only for its own vert-count formula, so the
+       surfaces actually built and the count formula already disagree for any
+       dim >32 today.
+
+  2. **Refresh is a shared choke point across 7 callers.** E8 scan of 0x140394eb0
+     returns 7 direct call sites: slot76 exchange path 0x1403956b1 plus editor/
+     placement paths 0x1407f8e2a, 0x1407f9403, 0x1407fb70e, 0x14080ad88,
+     0x14080c718, 0x14080d6c0. A single clamp at the top of 0x140392640 (or
+     right after the mode1 reads in 0x1403900d0) therefore covers exchange,
+     editor and Lua paths alike. `0x140392640` itself has a single direct caller
+     0x1403921e2 (inside the rebuild pipeline), so clamping there is sufficient
+     and minimal. (Evidence: `e19_scan3.py` output recorded above.)
+
+  3. **Risk restated precisely.** A crafted save/stream (or any path that
+     stores width/length) with width or length = 0x7fffffff (or any value whose
+     unsigned interpretation is huge) drives 0x140392640's outer/inner loops to
+     allocate an effectively unbounded number of 0x130-byte surface130 objects on
+     load/refresh, in addition to the WH cell rebuild in 0x1403921c0 and the
+     placed-record loops. The placed-record stream path DOES bound its u16 count
+     (1..0x8000 @0x14090cd5e-69), so the dims path is the outlier. No crash
+     protection observed (no try/catch in these helpers). Treat as a
+     denial-of-service / memory-exhaustion vector on load of untrusted saves;
+     severity depends on whether save loading validates dims upstream of the
+     exchange (not checked this session).
+
+- Proposed fixes (read-only; not applied):
+  (a) **Microprocessor grid dims clamp** (strengthens session-17 (a) and
+      session-18 item 6): store an unsigned clamp to [1,32] back into
+      sub+0x40 (width) and sub+0x44 (length) (relative to comp+0x148) at the
+      top of `microprocessor_grid_build_surface_containers 0x140392640`
+      (single choke point covering all 7 refresh callers), mirroring slot65's
+      immediates 1/0x20 @0x1403960e0/e9. Storing back (not clamping locals
+      only) keeps slot81/82 bounds, slot83 area, 0x140392480 bounds test and
+      0x140397d70 in agreement with the surfaces actually built. Alternative
+      equivalent site: immediately after the mode1 reads in 0x1403900d0
+      (@0x1403901f4/@0x140390256). Risk: if any legitimate serialized grid
+      exceeds 32 in a dimension, slot65's formula already miscounts it today,
+      so 32 is the de-facto design max; confirm against editor save data before
+      applying. Do not apply without that confirmation.
+
+- Exact next steps for the following session:
+  1. Confirm/refute upstream validation: trace the save-load entry that reaches
+     slot76 exchange for microprocessors (0x14090cee0 mode1 path) for any dims
+     check before 0x1403900d0; if one exists, downgrade (a) to defensive only.
+     Also check whether editor (0x1407f8de0 path) can produce dims >32 through
+     normal UI (would make the clamp observable as a behaviour change).
+  2. Still open from prior sessions: 0x140397d70 category mapping (which of the
+     6 placement-matrix lists = corners/edges/interior/centre); host+0x140 Lua
+     damage queue drain (world-tick callees of 0x14086a4c0 beyond
+     851de0/855e20/85f6a0/5891f0; per-vehicle elem+0x148 queue in
+     0x14072ec10); slot90/92 override bodies (E-lane call sites of *0x2e0);
+     49bb80 containers (B lane); 4a50f0 remaining call sites; bin format (G)
+     and definition+0x58 (B); sea-floor fix (session 13) coordination with G.
+  3. Restore PROGRESS-E sessions 1-12 + registration session-13 if transcripts
+     surface; keep appending (do not overwrite).
+
+## 2026-12-09 02:30 UTC (session 20)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions 13-19.
+  Took session-19 next step 1 (confirm/refute upstream validation for the
+  microprocessor grid dims proposed fix (a)). No Ghidra/REA per FOCUS;
+  objdump + python/pefile (E8 call-site census, .pdata bounds, byte scan
+  for vtable slot31 dispatch not needed) only. Binary SHA-256 re-verified
+  `d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`.
+  New scratch: `e20_scan.py`, `e20_vt.py`, `e20_vt2.py`, `e20_callslot.py`,
+  `e20_scan2.py`, `e20_scan3.py`, `e20_scan4.py`, `e20_slot31.py`, `e20_func.py`.
+  SYMBOLS-E/TYPES-E not appended (no new function names or layouts).
+
+- Concrete findings:
+
+  1. **No upstream validation/clamp on the dims path (proposed fix (a)
+     session 17/18/19 STRENGTHENED, not downgraded).**
+     - `microprocessor_grid_subobject_exchange_fields 0x1403900d0` is the
+       sole deserialization boundary for width (+0x40) / length (+0x44). It
+       has exactly two callers, both inside the generic node exchange
+       `0x14090cee0`: `0x14090cfa8` (first node) and `0x14090d070` (second),
+       with no intervening bounds check in either call path (verified by
+       disassembly of `0x14090cee0` @0x14090cf90-0x14090d075). Mode0 uses
+       the generic int field helpers with no bounds; mode1 only checks
+       `stream remaining bytes >= 4` (@0x1403900d0 @0x1403901d4/@0x140390236).
+     - The generic exchange `0x14090cee0` itself does no dims validation
+       before calling `0x1403900d0` (node lookup by name only).
+     - Editor/refresh path `0x1407f8de0` (inline within `0x1407f6c10`)
+       writes dims via `movups xmm1, [rax+0x40]` with no clamp before calling
+       `microprocessor_grid_relink_placed_records 0x140391530` and
+       `microprocessor_refresh_grid_state 0x140394eb0` (verified
+       @0x1407f8de0-0x1407f8e2a). Whether the UI control feeding xmm1 bounds
+       the value was not verified (the enclosing function is 16 KB and the
+       UI call chain upstream was not decoded this session).
+     - The only clamp anywhere on this path remains `slot65 0x1403960d0`,
+       which unsigned-clamps to 1..32 (immediates 1/0x20 @0x1403960e0/e9)
+       but only for its own vertex-count formula, so surfaces built and the
+       count formula already disagree for any dim > 32.
+     - `microprocessor_grid_build_surface_containers 0x140392640` still loops
+       on the raw stored dims (outer `mov [sub+0x40],ecx; test; je`
+       @0x14039267e-88; inner `cmpl $0,[sub+0x44]; jbe` @0x140392690-95),
+       allocating 0x130-byte surface130 elems (2WH+2W+2H) with no upper
+       bound. `0x140392640` has a single direct caller `0x1403921e2` (inside
+       the rebuild pipeline `0x1403921c0`), so clamping there covers all 7
+       refresh callers (`0x1403956b1` + six editor paths).
+  2. **Risk restated (unchanged, now with end-to-end confirmation).**
+     A crafted save/stream (or any path that stores width/length) with a
+     huge unsigned dimension drives an effectively unbounded allocation loop
+     in `0x140392640` on load/refresh, plus the W*H cell rebuild in
+     `0x1403921c0` and placed-record loops. The placed-record stream path
+     DOES bound its u16 count (1..0x8000 @0x14090cd5e-69), so the dims path
+     is the outlier. No try/catch observed in these helpers. Treat as a
+     denial-of-service / memory-exhaustion vector on load of untrusted saves.
+     Severity unchanged: depends on whether any outer loader validates dims
+     before the exchange; none was found in the exchange boundary itself, and
+     none is expected at this layer.
+
+- Proposed fixes (read-only; not applied):
+  (a) **Microprocessor grid dims clamp** (final form): store an unsigned
+      clamp to [1,32] back into sub+0x40 (width) and sub+0x44 (length)
+      (relative to comp+0x148) at the top of
+      `microprocessor_grid_build_surface_containers 0x140392640` (single
+      choke point covering all 7 refresh callers), mirroring slot65's
+      immediates 1/0x20 @0x1403960e0/e9. Storing back (not clamping locals
+      only) keeps slot81/82 bounds, slot83 area, 0x140392480 bounds test and
+      0x140397d70 in agreement with the surfaces actually built. Alternative
+      equivalent site: immediately after the mode1 reads in 0x1403900d0
+      (@0x1403901f4/@0x140390256). Risk: if any legitimate serialized grid
+      exceeds 32 in a dimension, slot65's formula already miscounts it today,
+      so 32 is the de-facto design max; confirm against editor save data
+      before applying. Do not apply without that confirmation.
+  (b) No other changes proposed this session.
+
+- Exact next steps for the following session:
+  1. Confirm/refute whether the editor UI can produce dims > 32: decode the
+     control feeding xmm1 in the enclosing function 0x1407f6c10 (or its
+     callers) and check for a 1..32 bound; if bounded, downgrade (a) to a
+     save-load-only hardening. If unbounded, (a) is also a correctness fix.
+  2. 0x140397d70 category mapping (still open): which of the 6 placement-
+     matrix lists correspond to corners/edges/interior/centre, matching
+     slot65's formula grouping at 0x1403960d0. Needs the clamped-dim loops
+     decoded; start from the function head already captured
+     (e17_397d70.txt / e18 bounds).
+  3. Host+0x140 Lua damage queue drain (still open since session 10):
+     world-tick callees of 0x14086a4c0 beyond 851de0/855e20/85f6a0/5891f0;
+     per-vehicle elem+0x148 queue in 0x14072ec10. Large; consider splitting
+     across sessions or handing the queue-drain half to a Ghidra worker.
+  4. Slot90/92 override bodies (E-lane call sites of *0x2e0); 49bb80
+     containers (B lane); 4a50f0 remaining call sites; bin format (G) and
+     definition+0x58 (B); sea-floor fix (session 13) coordination with G.
+  5. Restore PROGRESS-E sessions 1-12 + registration session-13 if
+     transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 02:35 UTC (session 21)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions 13-20, SYMBOLS-E/TYPES-E tails. Took session-18 next step 1 (factory child types) and session-20 next step 1 (editor/UI dims bound check) partially. No Ghidra/REA per FOCUS; objdump + python/pefile only. New scratch: none new beyond reusing e19_7f8de0.txt. Binary SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0. SYMBOLS-E appended (microprocessor_grid_child_factory).
+
+- Concrete findings:
+
+  1. **Microprocessor child factory decoded (`microprocessor_grid_child_factory 0x1403919b0`, 347B).**
+     Signature `(grid_subobject rcx, variant rdx, child_flag r8d)`. Dispatch on child_flag
+     (decrement chain @0x1403919b9-dc): 0 -> alloc 0xb8, ctor 0x14038cdb0 (variant 0) or
+     0x14038cf10 (variant 1); 1 -> alloc 0xb8, ctor 0x14038d070/0x14038d1d0; 5 -> alloc
+     0x1b8, ctor 0x14038d330/0x14038d570; 6 -> alloc 0x4e8, ctor 0x14038d770/0x14038d990;
+     7 -> alloc 0x108, ctor 0x14038daf0/0x14038dd80; flags 2/3/4 -> null (return 0).
+     rdx (variant 0/1) selects the ctor variant within each alloc size. Called only from
+     0x1403916f0 (ensure-child) @0x1403919a0, after the sub+0x128 registry scan. This
+     completes session-18 next step 1 (who the linked children are): flags 0/1 produce
+     small (0xb8) children, flag 5 a 0x1b8 child, flag 6 a large 0x4e8 child, flag 7 a
+     0x108 child; flags 2-4 produce no child (record skipped in dispatch). Note: no
+     null-check on the 0x14095ca68 allocation before the ctor call (OOM would deref null);
+     likely non-issue because the allocator does not return null in practice, but flagged.
+     (Evidence: objdump 0x1403919b0-0x140391b0a, this session.)
+
+  2. **Editor/UI dims bound check: no clamp found on the consumer side (negative result).**
+     The microprocessor component state fields rsi+0x14a0/+0x14b0/+0x14c0 are read-only in
+     the binary's direct stores (no movups/movaps/movsd/movss store to [reg+0x14a0] anywhere
+     in .text; only reads in the 0x1407d6/0x1407e9/0x1407ed/0x1407f0/0x1407f1/0x1407f8/
+     0x1407fb/0x14080f/0x140810 consumer range). Checked the small consumer
+     0x1407edf0d (fn 0x1407edf0d-0x1407edfa2): it only forwards dims to 0x1407edfd0 with
+     no comparison against 1..32. The dims therefore flow from component state populated via
+     the exchange path 0x1403900d0 (no clamp, established sessions 19-20) or editor paths;
+     no evidence of a 1..32 bound anywhere on the path checked. The proposed clamp (a)
+     (sessions 17-20) remains a hardening/correctness fix, not downgraded. Full upstream
+     editor control decode (0x1407f6c10, 16KB) was not completed this session; the field
+     is not written directly in that function either.
+     (Evidence: grep of objdump for stores to [reg+0x14a0] empty; e19_7f8de0.txt.)
+
+  3. **No other new names this session beyond the factory above.** Existing microprocessor
+     grid entries (sessions 17-20) stand; no corrections.
+
+- Proposed fixes: unchanged from sessions 17-20:
+  (a) Microprocessor grid dims clamp at top of 0x140392640 (or after mode1 reads in
+      0x1403900d0), unsigned [1,32], store back. Still unapplied, read-only proposal.
+  (b) Sea-floor desync missing copy in 0x14057abf0 (session 13) still pending coordination
+      with G (netcode lane).
+
+- Exact next steps for the following session:
+  1. Decode 0x140397d70 category mapping (which of the 6 placement-matrix lists =
+     corners/edges/interior/centre), matching slot65 formula grouping at 0x1403960d0.
+     Start from e17_397d70.txt / e18 bounds (already captured).
+  2. Host+0x140 Lua damage queue drain (still open since session 10): world-tick callees
+     of 0x14086a4c0 beyond 851de0/855e20/85f6a0/5891f0; per-vehicle elem+0x148 queue in
+     0x14072ec10. Large; split across sessions or hand queue-drain half to a Ghidra worker.
+  3. Slot90/92 override bodies (E-lane call sites of *0x2e0): only two text call sites
+     found (0x1404ac1f2 in render path 0x1404ab490, 0x1405b48cd in 0x1405b45d0); these
+     are render/mesh overrides, may be better handed to B (render lane).
+  4. 49bb80 containers (B lane); 4a50f0 remaining call sites; bin format (G) and
+     definition+0x58 (B); sea-floor fix coordination with G.
+  5. Restore PROGRESS-E sessions 1-12 + registration session-13 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 03:00 UTC (session 22)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions 13-21 (tail), SYMBOLS-E/TYPES-E tails, CONFLICTS.md. Continued the open "host+0x140 Lua damage queue drain" item (sessions 10/14/16/17/18/19/20/21) by fully decoding the previously-unnamed per-component enqueue helper `0x14072ec10` (dump already in worker-E/e11_72ec10.txt; no new r2/objdump). Binary SHA-256 re-verified `d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0`. SYMBOLS-E/TYPES-E appended (one function + two structs).
+
+- Concrete findings:
+  1. **Named `0x14072ec10` -> `enqueue_damage_event_into_component_queue_148`** (was unnamed in SYMBOLS-E; vtable-dispatched, single qword reference at `0x140b1d220`, no direct E8 callers). Signature `(void* component, int32_t id, uint8_t flag)` (rcx=component, edx=id, r8b=flag). Behaviour: searches the component+0x10 hash ring for an entry whose +0x04 == id; on a hit it inserts a fresh 0x30-byte record into the open-addressing queue at component+0x148 (base ptr @+0, cap @+8, offset @+0x0c, count @+0x10; stride 0x30, addressed as base[slot*6]) with id@+0x00, slot_state@+0x04 = -1, double@+0x08 = 0.0, flag@+0x14 = passed flag, and ptrs@+0x18/+0x20/+0x28 copied from component+0x70/+0x78/+0x80; then calls `0x14030fcb0(component+0xbaef0, &local, -1)` and, if it returns non-null, overwrites the record's +0x18/+0x20/+0x28 from the result. If the probed slot already has slot_state == -1 (free), the tail path at 0x14072edf6 only updates flag@+0x14 on that record and returns (no new allocation, no transform call). Full queue-record layout recorded in TYPES-E (e_component_queue_148_record / e_component_queue_148_container).
+  2. **Drain side located (incremental, not fully decoded).** The tail of the big world-tick function `0x14086a4c0` (lines 795-879 of e8_86a4c0.txt) drains a separate hash-ring container at arg3 (r15) +0xcd078 (size @+0xcd088, cap @+0xcd080, base @+0xcd078): it walks slots, decrements the refcount at record+0x08, frees the 0xd0 record + 0x10 node when it hits zero, nulls the slot, then compacts the ring (shifts later entries back). This is the consumption side of the same queue family; the exact producer->consumer handoff (which field links the 0x30 enqueue record to the 0xd0 drain record) is not yet established. Callees feeding it (0x14085e920, 0x140851de0, 0x140855e20, 0x14085f6a0, 0x14085891f0, 0x1408589730) are invoked earlier in the same function; their per-role decode is still open.
+  3. Negative/limitation: no direct callers of 0x14072ec10 in .text (vtable-dispatched), so the exact call site that enqueues a given damage event was not identified this session; the enqueue's owning component class (vtable at 0x140b1d218, no RTTI observed) is likewise unidentified.
+
+- Proposed fixes: none applied (read-only). No new patch proposed this session; the dims-clamp (sessions 17-20) and sea-floor (session 13) proposals stand unchanged.
+
+- Exact next steps for the following session:
+  1. Decode the drain-side link: identify which field of the 0x30 enqueue record (0x14072ec10) is consumed by the 0x14086a4c0 tail drain / the callees 0x14085e920/0x140851de0/0x140855e20/0x14085f6a0/0x14085891f0/0x1408589730, to establish the full Lua damage queue lifecycle (enqueue -> tick -> drain) and any missing bounds/overflow handling.
+  2. Identify the vtable owner of 0x140b1d218 (the class that enqueues) via its other slots / nearby strings, to give 0x14072ec10 a c_class::method name (last line wins).
+  3. Still open from prior sessions: 0x140397d70 category mapping (6 placement-matrix lists); slot89/90/92 override bodies (render lane handoff); 49bb80 containers (B lane); 4a50f0 remaining call sites; bin format (G) and definition+0x58 (B); sea-floor fix coordination with G; restore PROGRESS-E sessions 1-12 if transcripts surface. Keep appending (do not overwrite).

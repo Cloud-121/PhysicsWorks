@@ -361,11 +361,27 @@ typedef struct pw_j_intrusive_list {
    2/3/4/5 only, then destroys their gap rings (elem vcall+0x18).
    Blocks at manager +0x00,+0x60,+0xc0,+0x120,+0x180,+0x1e0; block at
    +0xc0 receives render targets (create helpers 0x1401b2630/27c0/2940/
-   2ad0 append to +0xc0), block at +0x00 is the find-or-create cache
+   2ad0 append to +0xc0; element type mm_resource_target_base, vptr
+   0x140b127f0, size 0x58), block at +0x00 is the find-or-create cache
    searched at +0x00/+0x18 by 0x1401b1510 (texture deferred-event
-   callers via wrapper 0x1401b2530), block at +0x1e0 receives the 0x5b0
-   objects from 0x1401b16c0 via wrapper 0x1401b2db0 (lea [mgr+0x1e0]).
-   Remaining block types not named here. */
+   callers via wrapper 0x1401b2530; elements are 0x68 plain structs with
+   a string pointer, no RTTI vptr), block at +0x1e0 receives the 0x5b0
+   objects from 0x1401b16c0 via wrapper 0x1401b2db0 (lea [mgr+0x1e0];
+   element type mm_resource_program, vptr 0x140b14748). Block at +0x120
+   receives mm_resource_buffer_index elements (vptr 0x140b0a120, size
+   0x40) via create helper 0x1401b2c60; block at +0x180 receives
+   mm_resource_geometry elements (vptr 0x140b16ac0, size 0x68) via
+   create helper 0x1401b2d10. Block at +0x60 has no observed list append
+   or gap-ring resize_8 producer in the whole binary (intrusive_list
+   append @0x1401ad130 scan and resize_8 gap-offset scan both empty) and
+   appears unused/reserved in this build. Final block at +0x288 receives
+   mm_dev_ui_item_button_toggle elements (vptr 0x140b7c190, size 0xa8)
+   constructed by 0x1401d46e0 (tile editor virtual_16 @0x140884d40
+   appends to its gap ring +0x2d0). Gap-ring (block+0x48 T8) producers
+   observed: +0x108 (render targets, e.g. 0x14018d8e0), +0x168
+   (inventory/steam component virtual_960), +0x1c8 (steam component
+   virtual_960), +0x228 (0x1407c3a90/0x1407e782c), +0x2d0 (tile editor);
+   gap rings at +0x48 and +0xa8 have no observed resize_8 producer. */
 typedef struct pw_j_resource_queue_block60 {
     pw_j_intrusive_list list0_incoming;   /* +0x00 head/tail/count(+0x10) */
     pw_j_intrusive_list list1_live;       /* +0x18 */
@@ -402,3 +418,16 @@ typedef struct pw_j_shape_template_record70 {
     float    computed_vecs_3c[12]; /* +0x3c g5..g8 (4x float3, zero-padded per builder) */
     int32_t  mode_6c;              /* +0x6c (3 for cef60 records) */
 } pw_j_shape_template_record70; /* total 0x70 */
+
+/* Cursor text buffer (JSON serializer scratch buffer used by the crash-report
+   builder @0x1401d0d90 and its helpers @0x1401cbxxx). Not a ring_array: buf is a
+   heap char array, cursor advances monotonically with capacity checks
+   (cursor < cap) and NUL termination after each append; no wrap, no head.
+   segment_count@+0x10 is the current indentation depth (2 spaces per level,
+   appended by cursor_text_buffer_append_indent @0x1401cba40). */
+typedef struct pw_j_cursor_text_buffer {
+    char*    buf;            /* +0x00 heap char array */
+    uint32_t cap;            /* +0x08 capacity in bytes */
+    uint32_t cursor;         /* +0x0c current write position (NUL at cursor) */
+    uint32_t segment_count;  /* +0x10 indentation depth / repeat count */
+} pw_j_cursor_text_buffer; /* total >=0x14 */

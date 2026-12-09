@@ -1181,3 +1181,27 @@ struct e_micro_grid_cell_3c {
    bit2->Z (r9b=1). Containers at sub+0x110 (size+0x120) and
    sub+0x128 (size+0x138) are linked-child registries keyed by
    [elem+8] id (relink 0x140391620 / ensure-child 0x1403916f0). */
+
+/* Component queue container at component+0x148 (open-addressing hash ring of
+   0x30-byte records). Observed in 0x14072ec10 (enqueue_damage_event_into_
+   component_queue_148). Fields: base ptr @+0x00, cap @+0x08, offset @+0x0c,
+   count @+0x10. Each record is 0x30 bytes, stride 0x30, addressed as
+   base[slot*6] (slot*0x30). */
+struct e_component_queue_148_container {
+    void*    buckets;            /* +0x00 base ptr to inline 0x30 records */
+    int32_t  cap;                /* +0x08 */
+    int32_t  offset;             /* +0x0c (hash start) */
+    int32_t  count;              /* +0x10 (used slots) */
+    int32_t  _pad;               /* +0x14 */
+};                               /* size >= 0x18 */
+
+struct e_component_queue_148_record {
+    int32_t id;                  /* +0x00 (owning component+0x04) */
+    int32_t slot_state;          /* +0x04 -1 on fresh insert */
+    double  value_08;             /* +0x08 (0.0 on insert) */
+    uint8_t flag_14;             /* +0x14 (passed-in flag byte) */
+    uint8_t _pad_15[3];          /* +0x15..+0x17 */
+    void*   ptr_18;              /* +0x18 (owning component+0x70) */
+    void*   ptr_20;              /* +0x20 (owning component+0x78) */
+    void*   ptr_28;              /* +0x28 (owning component+0x80) */
+};                               /* size 0x30 */

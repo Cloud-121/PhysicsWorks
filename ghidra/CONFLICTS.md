@@ -20,6 +20,8 @@ right line to `ghidra/overrides.txt`.
 | 0x14017d0a0 | `locked_ptr_nonnull_check` (G) | `locked_flag_test` (I) |
 | 0x14017d120 | `thread_task_queue_wait` (B) | `thread_task_wait_complete_cv` (I) |
 | 0x14017d580 | `thread_task_queue_push` (A) | `thread_task_queue_submit` (B), `thread_task_queue_submit` (B/ghidra) |
+| 0x14017d880 | `blob_compress_payload` (F) | `deflate_compress_bytes` (K) |
+| 0x14017dd50 | `blob_decompress_payload` (F) | `inflate_decompress_bytes` (K) |
 | 0x140182900 | `get_mount_registry_singleton` (G) | `blob_mod_roots_ring_get` (J), `get_vfs_mount_ring_singleton` (K) |
 | 0x140182d10 | `read_entire_file_to_string16` (G) | `named_blob_read_file_all` (J), `read_entire_file_rb` (K) |
 | 0x140182dd0 | `vfs_resolve_path_by_type` (G) | `named_blob_build_path_for_type` (J), `resolve_vfs_path` (K) |
@@ -55,6 +57,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14018c650 | `mm_network_api_tick_session_objects` (A) | `mm_network_api::tick_process_peer_rings` (F) |
 | 0x14018cab0 | `mm_network_api_shutdown_session_objects` (A) | `mm_network_api::clear_teardown_peer_rings` (F) |
 | 0x14018cc10 | `mm_network_api_remove_host_object` (A) | `mm_network_api::find_and_remove_peer_by_ptr` (F) |
+| 0x140190180 | `mm_http_manager_task::execute` (G) | `mm_http_manager_task::run_with_timeout_poll` (I) |
 | 0x1401ac120 | `audio_sources_update` (C) | `audio_device_update` (D), `input_poll_slots_update` (H) |
 | 0x1401ad130 | `intrusive_list_move_to_tail` (J) | `mm_resource_list_move_append` (K) |
 | 0x1401ad1a0 | `intrusive_list_remove_and_scalar_delete_node` (J) | `mm_resource_list_remove_and_delete` (K) |
@@ -76,8 +79,10 @@ right line to `ghidra/overrides.txt`.
 | 0x1401f0220 | `fs_probe_file_open_read_close` (I) | `file_exists_via_open_rb` (K) |
 | 0x1401f0680 | `fs_list_directory` (I) | `list_directory_wide` (K) |
 | 0x1401f0ee0 | `write_file_copy_data` (G) | `fs_write_file_from_buffer` (I) |
+| 0x1401f0f90 | `fs_write_bin_file` (I) | `write_encoded_bin_and_delete_original` (K) |
 | 0x1401f1320 | `file_write_helper_wb` (A) | `write_file_at_virtual_path` (G), `fs_write_file` (I), `write_file_wb_resolved` (K) |
 | 0x1401f1650 | `vfs_resolve_path_to_string` (G) | `fs_read_file_to_string` (I), `read_entire_file_at_user_path_copy_out` (K) |
+| 0x1401f16f0 | `fs_read_bin_file` (I) | `read_bin_sidecar_or_original` (K) |
 | 0x1401f1900 | `fs_read_file` (I) | `read_entire_file_at_user_path` (K) |
 | 0x1401f1ce0 | `fs_write_string_temp_file_gated` (I) | `write_file_to_temp_workshop_vehicle_folder` (K) |
 | 0x1401f1fa0 | `copy_directory_tree` (I) | `copy_directory_tree_by_source_types` (K) |
@@ -123,6 +128,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140318e30 | `vehicle_definition_xml_load` (B) | `vehicle_component_definition_write_data` (E) |
 | 0x140391620 | `microprocessor_grid_relink_placed_records` (E) | `vehicle_microprocessor_resolve_descriptors_and_collect` (G) |
 | 0x1403916f0 | `microprocessor_grid_ensure_placed_record_child` (E) | `vehicle_component_replace_by_id` (G) |
+| 0x1403919b0 | `microprocessor_grid_child_factory` (E) | `create_vehicle_component_by_type` (G) |
 | 0x140564a10 | `map_geometry_data_load_file` (E) | `load_tile_named_resource_type5` (K) |
 | 0x140566920 | `c_scene_tile_definition::reset` (E) | `clear_pseudo_data_tile_buffers` (K) |
 | 0x140566ac0 | `c_pseudo_data_tile_load_body` (I) | `load_pseudo_data_tile_file` (K) |
@@ -141,6 +147,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1405d73b0 | `scan_directory_for_addon_holders` (G) | `mission_list_populate_by_mode` (H) |
 | 0x1405ddc50 | `emit_entry38_load_unload_entries` (G) | `vehicle_load_and_validate` (B/ghidra) |
 | 0x1405f4c50 | `c_game_save_thread_task::virtual_8` (G) | `c_game_save_thread_task::execute` (K) |
+| 0x140643060 | `wait_http_tasks_then_close_lua_state` (G) | `lua_script_editor_close_callback` (I) |
 | 0x140695ed0 | `c_event_game_to_logic_debug_spawn_vehicle::scalar_deleting_destructor` (F) | `c_event_game_to_logic_spawn_test_location::deleting_destructor` (G) |
 | 0x1406e19e0 | `ui_draw_batch_build_from_ring` (C) | `tile_build_context_frustum_gated` (H) |
 | 0x1406e8bc0 | `render_subcontext_init` (B) | `ui_draw_batch_ctor` (C), `render_context988_ctor` (H) |
@@ -162,7 +169,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1408496c0 | `update_thread::tick` (A) | `c_application_state_game::update_thread::tick` (B), `c_application_state_game::update_thread` (I) |
 | 0x14084b0d0 | `game_state_save_load_entry` (A) | `c_application_state_game::slot_2_init_entry` (B), `c_application_state_game::virtual_16` (G), `c_application_state_game::update_thread_context_set` (I) |
 | 0x14084c850 | `network_session_teardown_and_restart_host` (A) | `c_application_state_game::virtual_24` (G), `c_application_state_game::element_activate` (I), `scene_render_flag_set` (B/ghidra) |
-| 0x14084d380 | `c_application_state_game::game_state_update_dispatch` (A) | `c_application_state_game::frame_tick_drain_events_and_sim_codes` (F) |
+| 0x14084d380 | `c_application_state_game::game_state_update_dispatch` (A) | `c_application_state_game::frame_tick_drain_events_and_sim_codes` (F), `c_application_state_game::virtual_48_or_update_dispatch` (H) |
 | 0x14084df30 | `simulation_context_switch_stop_update_thread` (A) | `c_application_state_game::simulation_pending_context_discard` (B), `c_application_state_game::stop_update_thread` (I), `c_application_state_game::stop_worker_thread_and_drain_deferred_rings` (K), `c_application_state_game::simulation_pending_context_discard` (B/ghidra) |
 | 0x14084e0f0 | `simulation_context_switch_start_update_thread` (A) | `c_application_state_game::simulation_pending_context_cleanup` (B), `c_application_state_game::update_thread_start_wrapper` (I), `c_application_state_game::drain_deferred_rings_and_start_worker_thread` (K), `c_application_state_game::simulation_pending_context_cleanup` (B/ghidra) |
 | 0x14084e2b0 | `c_application_state_game::rotate_active_context_ring` (C) | `audio_settings_save_and_enqueue_volumes` (D), `state_ring_dispatch_switch` (I) |
@@ -202,7 +209,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1408e2260 | `ring_realloc_capacity` (B) | `ptr_ring_resize` (H), `slot_array_resize_8` (J) |
 | 0x1408e2360 | `ring_grow_48byte_entries` (C) | `slot_array_resize_72` (J) |
 | 0x1408e7fa0 | `int_code_ring_grow` (F) | `slot_array_resize_4` (J) |
-| 0x1408ef6f0 | `application_mode2_transition` (H) | `state_manager_build_destroy_task` (I) |
+| 0x1408ef6f0 | `application_mode2_transition` (H) | `state_manager_build_state_create_task` (I) |
 | 0x1408f1500 | `ring_grow_2630byte_entries` (C) | `slot_array_resize_9776` (J) |
 | 0x1408f4750 | `ui_element_container_push` (C) | `pointer_ring_push_back` (D), `pointer_ring_push_back` (K) |
 | 0x1408fd210 | `settings_load_or_create_save_data_section` (D) | `xml_find_or_create_save_data_node` (K) |

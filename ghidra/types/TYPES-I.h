@@ -331,3 +331,27 @@ typedef struct i_fs_ticket_gate {
 // prime suspect; task fields store exactly app/mgr+8). The session12
 // producer-queue elimination (arg3+0x5c0 == game+0xce6b8) therefore
 // rests on an unverified rsi-survival assumption in 0x140790850.
+
+/* --- appended session 14 (threading): c_application (state manager) substate layout --- */
+/* Recovered from state_manager_tick 0x1408e08d0 and recreate flow 0x14089cdd0. */
+/* mgr = c_application* (RTTI class name at TD+0x10 = c_application). */
+/* Offsets relative to mgr base: */
+/*   +0x9a20 : c_application_state_splash_screen* A (persistent substate) */
+/*   +0x9a28 : current game/state object* (factory slot17 type3, ctor 0x140899650, */
+/*              size 0xce7c0); game enter (virtual_16 0x14084b0d0) runs on the */
+/*              state_transition consumer thread via thread_task_state_create */
+/*              (vtable 0x140b1e920) */
+/*   +0x9a30 : c_application_transition* B (persistent substate) */
+/*   +0x9a38 : thread_task_queue* state_transition queue (0xf0, recreated per */
+/*              transition @0x1408e1193; consumer thread named "state_transition") */
+/*   +0x9a40 : thread_task_state_destroy* (destroy task for previous state) */
+/*   +0x9a48 : thread_task_state_create* (create/enter task for new state) */
+/*   +0x9a50 : mode dword (0..4) driving state_manager_tick switch */
+/*   +0x9a54 : deadline counter, incremented by 0x10 per dispatch loop iter */
+/* Recreate flow (0x14089cdd0): deletes old A/B/game via slot0 (edx=1), then */
+/* installs new ones and calls B slot3 (no-op for c_application_transition) with */
+/* (B, app, mgr+8) @0x14089ce1c. */
+/* Game enter (virtual_16 0x14084b0d0) runs on the state_transition consumer */
+/* thread via thread_task_state_create slot1; it stores tickmain args at */
+/* game+0xce228 (game), +0xce230 (app), +0xce238 (mgr+8) and starts the */
+/* update thread (mm_thread_object at game+0xce1a0). */

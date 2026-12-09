@@ -3858,3 +3858,238 @@ download/validation (generic pipeline), save-file **read**, general disk I/O pat
    `0x1401f1900`/`0x1401f1650` (text "r" vs binary) — K-scope file-read path.
 3. If time remains: identify callers of `0x140554680` (xrefs) to map which
    asset/load systems use this dispatcher (save/vehicle/other).
+## 2026-12-09 02:05 UTC — session 17 (0x1401f0f90 fully resolved, 0x1401f16f0 dissected, 0x140554680 callers mapped)
+
+### What I looked at this session
+- Read FOCUS.md, GOAL.md, prior PROGRESS-K (sessions 1–16), checked
+  `symbols/REJECTED.txt` (clean for K since session 16 fix), CONFLICTS.md and
+  overrides.txt (no K action). Binary sha256 re-verified unchanged
+  (`d854d698…c86e0`). No r2 `aaa` run this session — all work was objdump-based
+  per session 16 precedent.
+- Executed all three session-16 next steps:
+  1. Full disassembly of `0x1401f0f90` (0x1401f0f90–0x1401f130c, written to
+     `worker-K/scratch/s17_1f0f90_full.txt`).
+  2. Full disassembly of `0x1401f16f0` (0x1401f16f0–0x1401f18fd).
+  3. E8 rel32 census for `0x140554680` (5 sites) + pdata function attribution
+     (`s17_callers.py`, `s17_pdata.py`).
+- IAT target at `0x140a971e8` identified via python PE import-table parse:
+  `KERNEL32.dll!DeleteFileW`.
+
+### Corrections to earlier sessions
+- **Session 1 finding note on `0x1401f0f90`** ("ends in DeleteFileW after
+  referencing the `.bin` literal") is now confirmed and refined: DeleteFileW
+  (IAT 0x140a971e8) is called at `0x1401f124f`, and it deletes the
+  **original** (non-`.bin`) path — `userfolder + base_name` — not the `.bin`
+  sidecar. The `.bin` is written first (`0x1401f1184` via `0x1401f1320`),
+  then the original is removed. So the helper is a convert-and-replace, not a
+  terminator/cleanup-only step. Session 16's "unconfirmed" caveat is closed.
+- **Session 16 finding 1's "post-write lock+path+IAT block"** is now identified
+  precisely: VFS manager mount-ready gate (lock `0x14095e8d0` at `0x1401f11be`,
+  condvar wait on `[mgr+0x98/0x9c]`, unlock `0x14095e8f4` at `0x1401f1209`),
+  then `convert_narrow_string16_to_wide` (0x14017b5c0) of the base name,
+  `resolve_user_data_path` (0x1401f43e0) for the user-folder base, concat via
+  `0x1408f6d10`, SSO-aware buffer select (`cmp [rax+0x18],8` at
+  `0x1401f1245`), then `DeleteFileW`. No `.bin` suffix in the deleted path.
+
+### Concrete findings
+1. **`0x1401f0f90` fully resolved — `write_encoded_bin_and_delete_original`.**
+   Signature `(mgr, base_name /*k_string16* rdx*/, source_data /*k_data16* r8*/)`.
+   Flow: copies source data into a 0x10-aligned buffer (`0x1409b6adc`), encodes
+   via `0x14017d880` (out len in `[rbp-0x79]`), computes `min` of two size
+   estimates (`0x8421085` magic path → r8d, `imul 0x6e` + `0x51eb851f` path →
+   r13d, `cmovbe` at `0x1401f105c`), allocates `r13d+0x14` bytes, formats a
+   16-byte header via `0x140184de0` (stored to `rdi+0`), writes orig len
+   `r14d` (source len) to `rdi+0x10`, copies encoded bytes to `rdi+0x14`.
+   Then appends `".bin"` (`0x140b93020` 4 bytes + `0x140b93024` NUL) to a copy
+   of base_name and writes the blob via `0x1401f1320(mgr, &name, &blob, flag=0)`
+   at `0x1401f1184` (user-folder relative, text `"w"`). On completion frees
+   temps, then deletes the original path under the user folder via DeleteFileW.
+   Returns `r13b` (the write result) at `0x1401f12e2`. This is the write half
+   of a convert-to-`.bin` + delete-original scheme; the read half is
+   `0x1401f16f0` (finding 2). Encoder identity (`0x14017d880`/`0x140184de0`)
+   not proven here — size formula suggests a text/base64-like encoding but is
+   not claimed.
+
+2. **`0x1401f16f0` fully resolved — `read_bin_sidecar_or_original`.**
+   Signature `(mgr, base_name /*k_string16* rdx*/, out_buf /*k_string16* r8*/)`.
+   Flow: builds `<base_name>.bin` (same append pattern), reads it via
+   `0x1401f1900(mgr, &name, &tmp, flag=0)` at `0x1401f17a2` (user folder,
+   text `"r"`). On success and `tmp_size >= 0x14`: copies 16 header bytes to
+   `rbp-0x18`, reads `orig_len` from `tmp[0x10]` (r15d), calls
+   `0x140184de0(rcx=tmp+0x14, rdx=size-0x14, r8=&rbp-0x28)` to decode the
+   header, then verifies the 16 header bytes equal `rbp-0x28` (memcmp loop
+   `0x1401f1800`, 16 bytes) — i.e. the sidecar's header must match the
+   requested base name. On match, allocates `r15d` bytes (`0x1409b6adc`) and
+   decompresses via `0x14017dd50` into out_buf, storing `r15d` as the result
+   length (`[r12+0x8]` at `0x1401f1871`) with NUL terminator. On any read/
+   validate failure (bl=0 at `0x1401f184f` or header mismatch), falls back to
+   reading the original `base_name` via `0x1401f1900` at `0x1401f1861` and
+   copies its bytes into out_buf. Returns `bl` (success) at `0x1401f18d7`.
+   This is the read half paired with finding 1: prefer the encoded sidecar when
+   present and valid, else the raw file. Note the sidecar read goes through
+   text-mode `0x1401f1900`, so a `.bin` containing CRLF/0x1A is subject to the
+   same translation bug as the tile side-file (session 2/3 fix 3) — the
+   16-byte header compare would then fail and it falls back to the original.
+
+3. **`0x140554680` callers mapped (dispatcher for VFS-vs-user reads).**
+   E8 census found exactly 5 call sites, attributed via pdata:
+   - `0x140573e60` — pseudo-data tile loader region (0x14057xxxx), unnamed
+     here; K-scope read helper usage.
+   - `0x1405d0b00` — unnamed (0x1405dxxxx).
+   - `0x140726f30` and `0x140727170` — unnamed (0x14072xxxx), two distinct
+     functions in the same module region.
+   - `0x140855e20` — A's host applier (already known, endpoint only).
+   The dispatcher confirms the session-2 convention: type==4 → user-folder read
+   via `0x1401f16f0` (now resolved, finding 2); type!=4 → VFS resolve via
+   `0x140182dd0` + read via `0x140183bc0`, success = `sete` on its
+   `al==0` return. All five callers feed asset/vehicle/mod data through this
+   dual path, so the `.bin` sidecar scheme (findings 1–2) is reachable from
+   tile, vehicle and mod-download pipelines, not just save files.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+- No new fix this session. The findings refine the existing convert-to-`.bin`
+  scheme (proposed fixes 1–6 from sessions 2–4 stand). One observation worth
+  recording for the human reviewer: `0x1401f0f90` deletes the original after
+  writing the `.bin` but does not check the write's return before deleting
+  (it stores `r13b` and returns it, but the DeleteFileW at `0x1401f124f` runs
+  unconditionally regardless of `r13b`). A failed write would therefore still
+  delete the source file. Proposed (low priority, defensive): gate the
+  DeleteFileW on `r13b != 0`. Risk: if a caller relies on the delete happening
+  even on partial write (unlikely given the return value), behaviour changes.
+
+### Exact next step for the following session
+1. Name the three unnamed callers of `0x140554680` (0x140573e60, 0x1405d0b00,
+   0x140726f30/0x140727170) by reading their function bodies/strings — they
+   sit in tile/vehicle/asset regions and will tell us which pipelines actually
+   exercise the `.bin` sidecar scheme. Coordinate with C (mesh) / A (vehicle)
+   before naming.
+2. Investigate whether `0x1401f0f90`'s callers pass the original path or a
+   derived name, to determine whether the scheme is a per-asset cache or a
+   save/migration step; the encoder identity (`0x14017d880`) and header format
+   (`0x140184de0`) are the keys to that.
+3. Re-check `symbols/REJECTED.txt` next session for any new K rejections
+   (none expected; last-wins correction lines are in place).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x1401f0f90`
+  (`write_encoded_bin_and_delete_original`), `0x1401f16f0`
+  (`read_bin_sidecar_or_original`), and data label `0x140a971e8`
+  (`iat_deletefilew` → KERNEL32!DeleteFileW).
+- No new types this session (layouts for `0x1401f0f90`/`0x1401f16f0` reuse
+  `k_string16`/`k_data16` already in TYPES-K.h).
+
+## 2026-12-09 02:12 UTC — session 18 (unnamed 0x140554680 callers classified; .bin sidecar encoder identity closed; MD5 header corrected)
+
+### What I looked at this session
+- Re-read session-17 next steps and the .bin writer/reader slices. No new r2
+  run; objdump slices + python PE/.pdata censuses only. Binary sha256 unchanged
+  (`d854d698…c86e0`).
+- Classified the five call sites of the dual-path dispatcher `0x140554680`
+  (session-17 finding 3) by function body/strings.
+- Traced the writer's compression/header calls to close encoder identity:
+  `0x14017d880` (deflate, shared with PNG core) and `0x140184de0` (MD5).
+- Re-checked `REJECTED.txt` (still only the pre-fixed K line; no new
+  rejections). CONFLICTS/overrides: no K action.
+
+### Corrections to earlier sessions
+- **Session-17 finding 2 wording corrected:** the 16-byte `.bin` header is
+  the **MD5 of the compressed payload**, not a match against `base_name`.
+  Writer calls `0x140184de0(rcx=rbx compressed buf, rdx=r13d compressed
+  len, r8=&rbp-1)` at `0x1401f10c8` and stores the 16 digest bytes to
+  `rdi+0`; reader copies `sidecar[0..15]` to `rbp-0x18`, computes
+  `MD5(sidecar+0x14, size-0x14)` into `rbp-0x28`, then memcmps 16 bytes
+  at `0x1401f1800`. Session-17's "validates 16-byte header against base
+  name" is wrong; the integrity check is payload-MD5. Symbol line for
+  `0x1401f16f0` corrected (last-wins) this session.
+
+### Concrete findings
+1. **Dispatcher callers classified (`0x140554680`, 5 sites).**
+   - `0x140573e60` (tile/debris region): strings `'data/debris/'`
+     (`0x140b93bf8`) and `'.xml'` (`0x140b0f11c`); calls the dispatcher
+     at `0x140574566`. Uses type-4 → user-folder read/write path.
+   - `0x1405d0b00` (0x1405dxxxx helper): no asset strings in the
+     inspected window (only constants); calls dispatcher at
+     `0x1405d1721`. Pipeline unnamed this session.
+   - `0x140726f30` / `0x140727170` (vehicle/asset region): the latter
+     references `'vehicle_%u.xml'` (`0x140ba3520`) and calls dispatcher at
+     `0x140727003`/`0x14072754d`. Both feed asset data through the dual
+     path.
+   - `0x140855e20`: A's host applier (already known; endpoint only).
+   Conclusion: the `.bin` sidecar scheme is reachable from tile/debris,
+   vehicle and save/scene pipelines, not only save files (session-17
+   finding 3 stands, with names attached to two of the four unnamed
+   callers).
+
+2. **`.bin` sidecar encoder identity closed.**
+   - `0x14017d880` = **deflate compressor** (shared core with the PNG
+     encoder): init `0x1401821b0` at `0x14017d91b`, process
+     `0x140181e80` at `0x14017d98e`/`0x14017d9fc`; allocates a
+     `0x4df78` state and uses a `0x7080` window; returns compressed
+     length in `[rbp-0x79]` (write side) / out-len. Same core used by
+     MP compressor `0x14021ce40` and PNG `0x140182380`.
+   - `0x14017dd50` = **inflate decompressor** (counterpart; calls
+     `0x14017da90` + callback trampolines `0x14017d850`/`0x14017d870`);
+     used by the sidecar reader and MP decompressor `0x14021cf70`.
+   - `0x140184de0` = **MD5 hash** of `(src, len)` into a 16-byte digest
+     (constants `0x67452301`/`0xefcdab89`/`0x98badcfe`/`0x10325476`,
+     update `0x140184a50`, finalize `0x140184b40`, copy `0x140184bf0`).
+     This is the sidecar's header, i.e. an integrity digest of the
+     compressed payload — not a name hash.
+   - Layout confirmed: `md5[16] @ +0`, `orig_len u32 @ +0x10`,
+     `deflate payload @ +0x14`. Writer allocates `compressed_len + 0x14`
+     (`0x1401f109c`/`0x1401f10a2`), fills digest + orig len, memcpy
+     payload (`0x1401f10db`); reader requires size ≥ 0x14, verifies digest,
+     then inflates payload into `out_buf` (storing `r15d` orig len at
+     `out+8`).
+
+3. **`0x1401f0f90` write sites inside the dispatcher (`0x140554680`).**
+   Two of the five `0x1401f0f90` calls are inside the dispatcher itself
+   (`0x140554c96`, `0x140555354`), one per branch of its type switch:
+   each builds a `.bin` sidecar from data already loaded through the
+   dual path. So the dispatcher both reads (type 4 vs VFS) and
+   convert-and-replaces the original with a compressed sidecar.
+
+4. **Remaining `0x1401f0f90` callers.**
+   - `0x1405f4c50` (already named save/scene thread task): writes
+     `oil_spill_state.bin` / `tree_state.bin` under `saves/…/scene`
+     (session-17 finding 3).
+   - `0x140784e30` and `0x1407857d0`: unnamed asset pipelines in the
+     `0x14078xxxx` region (the latter references `active_research` /
+     pyramid/wedge names via `0x140b7a9a8`). Pipeline identity and
+     whether the sidecar is read back on load remain open.
+
+### Proposed fixes (write-ups only — nothing applied, per GOAL.md)
+1. Session-17 proposed fix (gate `DeleteFileW` on `r13b`) still stands
+   and is now sharper: the writer computes the payload MD5 *before*
+   deleting, so a failed deflate/write leaves the original deleted while
+   the (possibly partial) sidecar remains. Gate the delete at
+   `0x1401f124f` on `r13b != 0`. Risk: low.
+2. Sidecar read path `0x1401f16f0` uses text-mode `0x1401f1900` ("r"):
+   a sidecar whose deflate stream contains CRLF/0x1A would fail the
+   MD5 check and fall back to the original — benign, but it means the
+   optimization silently no-ops on those inputs. Either open the sidecar
+   in binary mode or document the fallback. Extends session-2/3 fix 3.
+3. Sessions 2–17 fixes stand unchanged.
+
+### Exact next step for the following session
+1. Name `0x140784e30` / `0x1407857d0` and determine whether their
+   `.bin` sidecars are read back on the load path (coordinate A/C before
+   naming; K endpoint only). Also settle `0x1405d0b00`'s pipeline.
+2. Audit the dispatcher's two write sites (`0x140554c96`/`0x140555354`)
+   for which asset types get sidecarred and confirm the original-delete
+   safety against the type-4 vs VFS branch.
+3. Slot42 family stays shapes-only (low priority); 0x1401b19f0
+   one-step caller contexts remain the only unbudgeted-drain exception
+   to verify (coordinate C/H).
+
+### Symbols/types written this session
+- `symbols/SYMBOLS-K.txt`: new entries for `0x14017d880`
+  (`deflate_compress_bytes`), `0x14017dd50`
+  (`inflate_decompress_bytes`), `0x140184de0` (`md5_hash_bytes`); corrected
+  last-wins line for `0x1401f16f0` (MD5 of compressed payload, not
+  base-name match).
+- `types/TYPES-K.h`: session-18 block — `k_bin_sidecar_blob` layout,
+  MD5 helper signature, deflate helper sharing note.
+- Scratch: reused `scratch/s17_*.txt`; new slices
+  `scratch/s18_573e60.txt`, `s18_5d0b00.txt`, `s18_726f30.txt`,
+  `s18_727170.txt`.

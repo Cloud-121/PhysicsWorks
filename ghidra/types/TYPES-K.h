@@ -624,3 +624,15 @@ struct k_deferred_event_owner_30 {
      512x512 (0x140603e9f/ead) into caller desc via unchecked
      get/set 0x140193150/0x1401932c0 — OOB if caller desc <512
      (placeholder_file.txtr desc is 128x128, file-verified). */
+
+/* SESSION 18 additions:
+   - k_bin_sidecar_blob layout (user-folder <name>.bin):
+       +0x00  uint8_t  md5_of_compressed_payload[16]  (written/checked by
+              0x140184de0; NOT a name hash)
+       +0x10  uint32_t original_length                (r14d in writer)
+       +0x14  uint8_t  deflate_payload[]              (0x14017d880 output)
+     reader 0x1401f16f0 requires blob size >= 0x14, verifies the MD5, then
+     inflates the payload into out_buf via 0x14017dd50.
+   - MD5 helper 0x140184de0 signature: (src=rcx, len=rdx, digest16=r8).
+   - deflate helpers 0x14017d880 (compress) / 0x14017dd50 (inflate) share
+     the PNG deflate init/process cores (0x1401821b0 / 0x140181e80). */

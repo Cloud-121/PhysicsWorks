@@ -494,3 +494,25 @@ struct pw_h_render_state_descriptor_slot {
     void    *program_res;    /* +0x08 mm_resource_program* from 0x1401b2db0 lookup (inline: at slot_abs = base+8) */
     void    *holders[32];    /* +0x10.. attrib ([res+0x460] array) and uniform ([res+0x58] array) holder ptrs; count varies (ocean 32, ssao_blur 4) */
 };
+
+/* H session 2026-12-09 02:15: upload + program layouts (evidence in scratch/objdump_geom24.txt, objdump_prog8.txt). */
+struct pw_h_mm_resource_geometry_partial {
+    void    *data_ptr;          /* +0x28 vertex staging data ptr (freed after upload) */
+    uint32_t vertex_count;      /* +0x30 vertex staging size/count gate (freed when nonzero) */
+    void    *index_data_ptr;    /* +0x38 index staging data ptr */
+    uint32_t index_count;       /* +0x40 index staging size/count gate */
+    uint32_t width_cached;      /* +0x48 current width (cached compare lhs) */
+    uint32_t height_cached;     /* +0x4c current height (cached compare lhs) */
+    uint32_t width_prev;        /* +0x54 cached/previous width */
+    uint32_t height_prev;       /* +0x58 cached/previous height */
+    uint32_t binding_target;    /* +0x60 GL buffer object bound as GL_ARRAY_BUFFER (0x8892) / ELEMENT_ARRAY_BUFFER (0x8893) */
+};
+struct pw_h_mm_resource_program_partial {
+    uint32_t program_id;        /* +0x50 glCreateProgram result */
+    uint32_t vertex_shader_id;  /* +0x44 attached shader id (vertex, if [this+0x40]!=0) */
+    uint32_t geometry_shader_id;/* +0x48 attached shader id (geometry) */
+    uint32_t fragment_shader_id;/* +0x4c attached shader id (fragment) */
+    uint32_t frag_data_count;   /* +0x560 count of glBindFragDataLocation entries */
+    uint32_t uniform_holder_count; /* +0x458 count of glGetUniformLocation entries */
+    uint32_t attrib_holder_count;  /* +0x4e0 count of attrib location entries */
+};
