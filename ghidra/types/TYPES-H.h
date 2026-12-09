@@ -1739,3 +1739,1064 @@ struct pw_h_mm_resource_target_partial {
      SYMBOLS-H dispatcher UPDATE line.
    Evidence: scratch/scan_h85.py, scan_h85b.py,
      objdump_oceantype_fn_s85.txt, objdump_cargo_fn_s85.txt. */
+
+/* --- H s86: dispatcher delegate table (16 section fns) + cargo holder (0x1b0) ---
+   settings_section_apply_dispatcher 0x1405eba00 (18 applies, s84/s85 offsets).
+   Section-fn -> delegate(s) (E8/E9 sites this session, scan_h86 + objdumps):
+     0xbba08 0x140927640 game_data      -> 0x140297840 (E9 @0x1409276f1/@0x14092785c, E8 @0x1409277bd)
+     0x6478  0x140927870 tiles(+seed)  -> 0x140579e60 + 0x140922ee0 (see below)
+     0x10    0x140927c00 vehicles      -> 0x1405571f0 (E9 @0x140927cb1/@0x140927e1c, E8 @0x140927d7d)
+     0x6378  0x140927e30 dynamics      -> 0x140546910 (E8 @0x140927edb/@0x140927fa0, E9 @0x140928043)
+     0x62c0  0x140928e70 ropes         -> 0x14051f890 (E9 @0x140928f21/@0x14092908c, E8 @0x140928fed)
+     0xbaef0 0x1409290a0 env_data      -> 0x140310b10 (E9 @0x140929151/@0x1409292bc, E8 @0x14092921d)
+     0xbb3a0 0x1409292d0 volcano_mgr   -> 0x140918200 (E9 @0x140929386/@0x140929500, E8 @0x140929462)
+     0xbb3c8 0x140929510 mineral_mgr   -> *(*[stack+0x60]) vcall slot0 only (no direct delegate)
+     0xbd8   0x140929730 wildlife      -> inline fish_uid only (0x1408bb0c0 + 0x1408f36c0 + 0x140923110 + 0x140923650)
+     0xbb3f0 0x140929b30 oil_spill     -> 0x140312750 (E9 @0x140929be1/@0x140929d4c, E8 @0x140929cad)
+     0x218   0x140929d60 test_location -> 3x 0x1408fe900 ("vehicle"/"object"/"zone" targets @rbx+0x110/+0x128/+0x140)
+     0x188   0x14092a0d0 scripts       -> 0x140926380 (E9 @0x14092a186/@0x14092a300, E8 @0x14092a262)
+   (weather/missions_global/ocean/tech_tree/cargo delegates already in s83-s85.)
+   Tiles delegate pair (0x140927870, mode0 scan finds "tiles" node @0x140ba4b20,
+     then child keys "seed" @0x140b17bb0): seed int via 0x1408f36c0 @0x14092792e
+     into *([stack+0x70]); idx=[seed?]... [rbx+0x4c]%[rbx+0x48] divl @0x140927938;
+     0x140579e60(rcx=rbx-base+idx*0x270, r8=entry, r9=node) @0x14092794e = per-tile apply
+     (pdata 579e60-57a144, 740b; keys discovered_tiles @0x140b93d60 / purchased_tiles
+     @0x140b93dc8); then 0x140922ee0(rcx=entry, r8=node, stack=&next-elem) @0x140927975
+     = 25b stub (iterate-helper tail; same pair in create path @0x140927ac6/@0x140927aed
+     and mode1 path @0x140927bc5 + jmp @0x140927bf4). So tiles section = seed scalar +
+     per-tile iterate over discovered/purchased tile ring (0x270 elems).
+   mineral_mgr delegate: mode0 scan finds "mineral_manager" @0x140ba4f90; match ->
+     call *(*[ctxarg+0x60]) @0x1409295be with (rcx=[stack+0x60] obj, rdx=ctx,
+     r8=entry, r9=node); create path same vcall @0x140929683; mode1 tail ->
+     jmp *(*[stack+0x60]) @0x140929726 (rex.W jmp *(%rax) @0x140929726 objdump-verified).
+     No direct E8/E9 delegate exists; the concrete target is a vtable slot0 on the
+     5th-arg stack object -- do not cite a delegate address for mineral_manager.
+   wildlife inline (0x140929730, 40b head fragment): mode0 scan finds "wildlife"
+     @0x140b51590 node rbx; match -> 0x1408bb0c0(lea [r13+0x20]) @0x1409297d7 (clear/reset),
+     then fish_uid int into [r13+0x738] via 0x1408f36c0 @0x14092980b (mode0, gated
+     byte [entry+0x24]==1 && field==0 skip @0x1409297e3-f0); mode1 stream copy of the
+     same int @0x140929837-868 (remaining>=4, dir byte [stream+0x14]).
+     Create path @0x14092989a: node allocs (0x1408ed140 x2) + 0x140923110("fish"
+     group apply @0x14092313c) + 0x140923650(fishing_hotspots @0x14092367c) @0x14092987c/893.
+     Fish/fishing-hotspot helpers appear ONLY in the create path, not the mode0/mode1
+     field paths. Second fish_uid lea @0x140929977/@0x140929ab1 belong to the NEXT
+     section fn (oil_spill 0x140929b30 window bleed in raw scan -- not wildlife keys).
+   test_location (0x140929d60): NO struct delegate; mode0 scan finds node, then
+     3x 0x1408fe900(rcx=entry, r8=node, r9="test_location", stack0=child-key,
+     stack1=&[obj+0x110/+0x128/+0x140]) @0x140929e2a/e50/e76 with child keys
+     vehicle @0x140b858f8 / object @0x140b91c40 / zone @0x140b92fb8 (lea-verified).
+     Mode1 arm reuses the same 3x call shape @0x140929f68/f8e/fb4 (objdump-verified).
+     0x1408fe900 = generic child-node normalizer (pdata 8fe900-8fefe6, 1766b;
+     first lea "value" @0x1408feaa4).
+   cargo holder object (0x1b0, ctor 0x1405cfa20 488b pdata 5cfa20-5cfc08; E8 x10
+     binary-wide: 0x1405e9259/2cc, 0x1405ea237/2af, 0x140731a5c/8a, 0x140732aab/b19,
+     0x140928a74/d46 -- G/B/K/G-script cargo spawn sites + cargo dispatch; qword x0):
+     floats 1.0f at +0x18/+0x2c/+0x40/+0x54 (@0x1405cfa43/52/61/70); two "%s: %s"
+     @0x140ae18ee string slots at +0x58/+0x68 (reserve+copy @0x1405cfa86-af);
+     doubles 1.0 at +0x98/+0xc0/+0xe8/+0x110; float 10.0 (0x41200000) at +0x150;
+     tail string slot at +0x170 via 0x14017b550 @0x1405cfbc0; zeroed rest.
+     Apply 0x1405cfc10 (2059b pdata 5cfc10-5d041b; E8 x4 all in cargo dispatch
+     @0x140928abe/ca1/d95/e48; qword x0): fields (holder=rdi, entry=rbx):
+       +0x00 unique_id @0x140b85770 (0x1408f36c0 @0x1405cfc61; mode1 stream 4B @0x1405cfc76)
+       +0x04 (NO lea key in body; mode0 via 0x140952290 @0x1405cfcc9 -- key string unlocated, do not cite)
+       +0x08 vehicle_parent_id @0x140ba22f0 (0x1408f36c0 @0x1405cfd3e)
+       +0x58 display_name @0x140ba23d0 (0x1408f7410 @0x1405cfda4, temp-string via 0x14017b550)
+       +0x68 tags @0x140af3078 (0x1408f7410 @0x1405cfde8)
+       +0x78 spawn_position_world @0x140ba3720 (vec3d 24B: mode0 0x140191470 @0x1405cfe63;
+         mode1 24B stream copy @0x1405cfe78-ebb; zero-skip via ucomisd @0x1405cfe29-54)
+       +0x18,-0x69(rsbp) parent_relative_transform @0x140b91a68 (identity-default
+         stack temp from consts 0x140bb54d0/5520/5830/5d90 @0x1405cfec4-eec -> 0x140911670 @0x1405cff0a)
+       +0x98 transform @0x140b86c30 (identity-default stack temp from consts
+         0x140bb5630/60c0 @0x1405cff0f-4d -> 0x1408ffe60 @0x1405cff6e)
+       +0x118 (NO lea key; mode0 via 0x140940ef0 @0x1405cff9b -- key string unlocated, do not cite)
+       +0x120 zone_box @0x140ba3700 (6x double zero-skip @0x1405d0020-6b; mode0 0x140192af0
+         @0x1405d0087; mode1 via 0x140188c60 @0x1405d0097)
+       +0x150 zone_radius @0x140ba29e0 (float; mode0 0x1408f3de0 @0x1405d00d6 def 0.0;
+         ctor default 10.0f; mode1 4B stream @0x1405d00dd)
+       +0x154 dynamic_object_id @0x140b12cd0 (0x1408f36c0 @0x1405d0136)
+       +0x164 global_vehicle_id @0x140ba37f8 (lea @0x1405d01a4; 0x1408f36c0 @0x1405d01b2)
+       +0x160 global_group_id @0x140ba3768 (lea @0x1405d0212; 0x1408f36c0 @0x1405d0220)
+       +0x170 vehicle_button_name @0x140ba3110 (0x1408f7410 @0x1405d0281; ctor slot @0x14017b550)
+       +0x180 vehicle_button_position @0x140ba38e0 (vec3: mode0 0x140191910 @0x1405d02df;
+         mode1 12B stream (2x f64 + f32) @0x1405d02f9-338)
+       cargo_zone_import_cargo_type_string @0x140ba3820 (via 0x1408fe350 @0x1405d0361,
+         key lea @0x1405d0354; field ptr [rsp+0x28]=lea [holder+0x190] @0x1405d033c-43)
+       +0x1a8 show_zone_on_map @0x140ba2600 (byte; mode0 0x140192ce0 @0x1405d0387;
+         mode1 1B stream @0x1405d039c-f3)
+     Mode word [rbx+0x20] per field (0=settings lookup with byte+0x24==1-and-equal
+     default-skip, 1=stream copy with direction byte [stream+0x14]); unique_id arm
+     reads mode from [r8+0x20] (rbx=r8 pre-swap, same entry object).
+   Delegate first-leas (this session): 297840 difficulty_settings @0x140297875/game_mode_settings
+     @0x140297891/player_pos @0x1402978fb/day_tick @0x140297976; 51f890 ropes-group keys
+     inactive_ropes/active_ropes/inactive_nets/active_nets @0x14051f904/91b/932/949;
+     918200 volcanos/volcano @0x14091822c/2a0; 312750 oil_chunk_index/oil_data_src/
+     oil_data_dst/oil_texture_src @0x14031277f/7e5/84b/8b0; 579e60 discovered_tiles/
+     purchased_tiles @0x140579f17/35; 8fe900 "value" @0x1408feaa4.
+   Evidence: scratch/scan_h86.py/.txt + scan_h86b.py,
+     objdump_{tiles, mineral_wildlife, testloc, cargoctor, cargoapply, gamedata,
+     ropes_env_volc, oil, scripts}_s86.txt. */
+
+/* s87: cargo NO-lea keys located + mineral interface depth + env no-key proof.
+   cargo holder +0x04 = "component_type" @0x140ba21f8 via shared helper
+     component_type_get_set 0x140952290 (E8 x2: fn5cb390 + cargo @0x1405cfcc9;
+     mode0 atoi @0x1409522e7 -> *field, create "%lld" @0x140ae2d18 @0x14095240f).
+   cargo holder +0x118 = "zone_type" @0x140b644c8 via shared helper
+     zone_type_get_set 0x140940ef0 (E8 x4: fn315eb0/315fe0/5cb390 + cargo
+     @0x1405cff9b; same skeleton). Both helpers: find via 0x1408da990, create
+     via 0x1408ed140 + 0x1408da900, gate byte [obj+0x498].
+   mineral_manager: slot0 interface object = 5th-arg [rsp+0x60] inherited
+     unchanged through scene_settings_section_dispatch 0x140927400 ->
+     settings_section_apply_dispatcher 0x1405eba00 -> mineral 0x140929510
+     (reads @0x1409295b0/683/726). Concrete class UNLOCATED (bounded neg):
+     wrapper caller windows (fn5eac20 @0x1405eb2b0, fn5f4c50 @0x1405f4d5c/dc2,
+     fn777700 @0x140777a5d) store r9 key but never the 5th arg in-window.
+   env_data_apply 0x140310b10: ZERO string leas in full 2234b body (final).
+     Rings obj+0x128/obj+0x208, 0x28-nodes (float 1.0f +0x18, +/-200.0 box
+     via 0x140bb48a8), 0x70-nodes (apply 0x14030f1a0). No key census needed.
+   Evidence: scratch/objdump_{comp_type,zonetype,envapply,dispatch_wrap}_s87.txt,
+     scratch/scan_h87.txt. */
+
+/* s88: mineral_manager concrete class SOLVED (closes s86/s87 bounded negative).
+   c_scene (ctor 0x1405e6940, alloc 0xbbbe0) embeds c_mineral_manager at +0xbb3c8:
+     ctor stores vt 0x140ba7038 (COL 0x140bc78d0, TD .?AUc_mineral_manager@@) at
+     [obj+0xbb3c8] @0x1405e7365, zeroes +8/+0x10/+0x18, dword +0x20=0x4650.
+   Dispatcher 0x1405eba00 passes arg5=&[rbp+0xbb3c8] (mov @0x1405ebbb8 -> E8 @0x1405ebbc0)
+   to mineral fn 0x140929510, which vcalls slot0 of that embedded object:
+     call *(%rax) @0x1409295be (mode0), @0x140929683 (create), jmp @0x140929726 (mode1),
+     rax=[rcx], rcx=[rsp+0x60]=&field.
+   slot0 = c_mineral_manager::slot0_apply_forward 0x140516ea0 (32b):
+     forwards (entry=r8in, ctx, node=r9in, stack0=&[this+8]) -> minerals_section_apply.
+   minerals_section_apply 0x1409143f0 (446b head frags): mode [rcx+0x20] template;
+     mode0: "minerals" @0x140b90218 child-chain scan, then "r" @0x140ae2194 child scan,
+     per child mineral_rock_ring_push 0x1408bb7d0 (stride 0x98, vt 0x140b170b0
+     .?AUc_mineral_rock@@ slot0 0x140516c70) + [elem.vt+0] @0x14091451f;
+     mode1 tail @0x14091478f: u16 count + per-elem [elem.vt+0] @0x1409148e2.
+   CORRECTION to s87 framing: mineral arg5 is NOT an inherited pass-through host;
+   it is the dispatcher's own field-pointer store (&obj+0xbb3c8). The wrapper->
+   dispatcher arg1 (c_scene*: embedded state+0x120c0 via fn84b0d0/fn777700 paths,
+   heap via fn5f4c50 save-thread task slot1) is the settings object; all wrapper
+   callers converge on c_scene (fn5eac20 arg1=state+0x120c0 lea @0x14084b3b2;
+   fn777700 arg5=[sim+0x38]=state+0x120c0 via sim ctor 7418a0 storing r9;
+   fn5f4c50 rdi=ctor 0x1405e6940 result). c_scene vt 0x140b6a1f8 slot0 thunk
+   0x1405f2e60->0x14058f920 is the BIRD spawn, unrelated (does not consume entry/node).
+   Evidence: scratch/objdump_{mineral,9143f0,5eba00,5e6940}_s88.txt,
+     objdump_{5eac20,5f4c50,777700,84b0d0}_s88.txt. */
+
+/* H s89 (2026-12-09 18:2x): mineral-rock + fn777700 key identities.
+   c_mineral_rock (vt 0x140b170b0 single-slot, slot0 0x140516c70, stride 0x98):
+     +0x00 vptr | +0x08 8 doubles (transform block, passed as r9 to 0x1408ffe60) |
+     +0x88 int "type" (settings_int_get_set 0x1408f3920, key @0x140ae2564) |
+     +0x8c int "count" default 0x64 (settings_int_get_set_defaulted 0x1408f36c0, key @0x140ae23d0) |
+     +0x90 float "cooldown" default 120.0f (settings_float_get_set 0x1408f3de0, key @0x140b90270).
+     mode1: 4-byte verbatim stream copies via [entry+0x10] {ptr@+8,cnt@+0x10,dir@+0x14}.
+   fn777700 @0x140777700 (scene_settings_section_dispatch wrapper-caller #4):
+     E8 x5 = @0x140742245 (fn741cf0, key stack-built via "%s: %s" @0x140ae18ee+1 @0x14074221f,
+       r9b=1), @0x14074276a (host 7425a0 serializer_b, same build @0x14074273e, r9d=0),
+       @0x140790aad (fn790850 holder, same build @0x140790a84, r9d=0),
+       @0x14084fd31 (fn84f550, key lea[rbp-0x31] pre-built, r9d=0),
+       @0x14086de68 (fn86dd80, key stack-built @0x14086de3f, r9b=1).
+     In all 5, [rsp+0x20]=lea key string; arg1 = &[obj+0x38] (.data qword) except
+     @0x14086de68 (&[obj+0x38] via lea 0x38(%rdi)) -- all converge on the c_scene
+     embedded at state+0x120c0 (finding 2). r9 byte (mode flag) = 1 at 742245/86de68,
+     else 0. Evidence: scratch/windows_h89.txt, scan_h89.py/.txt,
+     objdump_{516c70,8f36c0}_s89.txt. */
+
+/* H s90 (2026-12-09 18:3x): transform-compare tail + [rbp-0x31] event key.
+   settings_transform_double_compare_apply @0x1408ffe60 (NO pdata; E8 x10):
+     mode [entry+0x20]==0 && byte [entry+0x24]==1: 16-double (0x80B) elementwise
+       ucomisd compare [r9+0x00..0x78] vs [rsp+0x28] array; all-equal -> ret;
+       any jp/jne -> rcx=[entry+0x18]; jmp 0x140192430 (chain-find apply).
+     mode==1: rcx=[entry+0x10] stream, rdx=r9, jmp 0x140188bb0 (0x80B directional
+       stream copy, dir byte [stream+0x14], advances ptr/cnt by -0x80).
+     other modes: ret. Full body scratch/objdump_8ffe60_full_s90.txt.
+   fn777700 @0x14084fd31 arg5 ([rsp+0x20]=lea [rbp-0x31]): NOT a format string.
+     [rbp-0x31] = heap event obj (alloc 0x10 @0x14084f601/629): stamp base vt
+     0x140ba3160 (c_event_game_to_logic) then derived vt 0x140b5ad68
+     (c_event_game_to_logic_set_is_simulation_paused); byte+8 = paused flag
+     (1 iff gate [0x14084f5f3] cmp [state+0xce390]==edi class passes, else 0).
+     Same stack slot later reused as string {buf@-0x31,len@-0x29} (build
+     @0x14084f98d-a4, copy @0x14084fdb5-dc7, free @0x14084fdee-f2).
+     Evidence: scratch/objdump_84fd31_key_s90.txt. */
+
+/* H s91 (2026-12-09 18:27): chain-find tail + fn777700 arg5 resolution.
+   settings_string_chain_find_apply @0x140192430 (pdata frag 192430-192523; E8 x1 @0x1402a73cb, E9 x1 @0x1408fffa9):
+     mode0 find: strlen(key) @0x140192462, walk [rdx+0x30] {name@+0x10,next@+0x58,sentinel 0x140cfe398}
+       @0x140192490-4c8. Match -> fall @0x1401925f3: 16x settings_double_get_set 0x1408f40d0
+       keys "00".."33" (pair-indexed @0x140ae2ce0/0x140b86cb0/.../0x140b86fe4), r9=&[field+8*i],
+       default double from [rsp+0x70] array [rbx+8*i]. Chain-exhaust ([rdx+0x30]==0 @0x140192480
+       or walk-out @0x1401924d3) -> @0x1401924e2: 4x4 qword copy (16 qwords=0x80B) [rsp+0x70]->field
+       @0x1401924f0-515, jmp epilogue @0x140192806. Create arm @0x14019251c ([entry+0x498]!=0):
+       name-node alloc 0x1408ed140 @0x140192545 + 0x60 node ({+0x28}=1 @0x140192591),
+       insert [r15+0x30/0x38] @0x1401925c7-5ef, then same 16-double loop.
+   settings_double_get_set @0x1408f40d0 (pdata 8f40d0-8f4154 frag; E8 x21):
+     find [node+8] via 0x1408da990 @0x1408f4107, strtod 0x1409b8a0c @0x1408f4123 -> *field @0x1408f4128;
+     create path @0x1408f41dc. Double analogue of int/float get-sets.
+   fn777700 @0x140777700 arg5 (closes s90 residual): head saves r9b->[rsp+0x20] @0x140777705,
+     rdx->[rsp+0x10] @0x14077770a, rcx->[rsp+0x8] @0x14077770f; body NEVER reads [rsp+0x20] as a
+     string -- overwritten @0x140777a48 (mov %rax,0x20(%rsp), rax=[(*r12)] @0x140777a38) before
+     sole wrapper call 0x140927400 @0x140777a5d (r9="scene" @0x140ba4a44, rdx=lea[rbp+0x67],
+     rcx=lea[rsp+0x58]). The @0x14084fd31 event-object key ptr is a pass-through stack-slot
+     value, not deref'd as a string inside fn777700. Evidence: scratch/objdump_{192430_tail,192430_tail2,777700_arg5,777700_full}_s91.txt. */
+
+/* H s92 (2026-12-09 18:28): double get-set create arm + wrapper arg5.
+   settings_double_get_set @0x1408f40d0 (E8 x21; head frag 8f40d0-8f4154, ret @0x1408f439e):
+     find ([entry+0x498]==0): 0x1408da990 find -> strtod 0x1409b8a0c [node+8] (sentinel 0x140cfe398)
+       -> *field; miss manual [ctx+0x30] walk -> strtod @0x1408f41cd or default [rsp+0xe0] @0x1408f41a3.
+     create ([entry+0x498]!=0 @0x1408f41dc): equal-skip (ucomisd field vs default) @0x1408f41e1;
+       name copy lea[entry+0x60] @0x1408f422b; "%f" @0x140ae2218 via 0x1400923b0 @0x1408f4266 into
+       [rsp+0x30]; trailing 0/. strip (0x40 guard) @0x1408f4270-34d; second copy @0x1408f42de;
+       insert 0x1408da900 @0x1408f431b; tailinsert [ctx+0x40/0x48] {node+0x20=ctx,+0x28=oldtail,+0x30=0}
+       @0x1408f4320-85. Evidence: scratch/objdump_8f40d0_full_s92.txt, scan_h92.txt.
+   scene_settings_section_dispatch @0x140927400 (E8 x4):
+     arg5 = [rsp+0x60] forwarded unchanged to dispatcher 0x1405eba00 at all 3 sites
+     (@0x1409274bd/c8 match, @0x140927582/590 create, @0x14092761f/638 mode1 tail-jmp);
+     NEVER deref'd in this fn. The r9 key (rsi) IS string-deref'd (strlen @0x140927440,
+     compare @0x140927490). Head save rsi->[rsp+0x20] @0x140927400 is caller-arg staging.
+     Evidence: scratch/objdump_927400_full_s92.txt. */
+
+/* s93: render tail-gate + light-pass helpers + int/float partners.
+   Tail gate (render_submit_pass chunk 0x1406ddaa6): global dword [0x140cfe3a4]
+   (file value 0x00294673; inc/store per call @0x1406ddad0) modulo 120 (0x78)
+   via mul 0x88888889/shr 6; hit walks the 20-entry resolver ring
+   {buckets@+0x2c10,cap+0x2c18,start+0x2c1c,count+0x2c20} with begin/end
+   iterators [rsp-0x80]/[rsp-0x50] and discards each ring_elem_at_index_zero
+   result (no draw). Then clears dirty byte [state+0x2bf0].
+   Light-pass pairs (descriptor +0x1760 / +0x1ea0): setup (UseProgram +
+   enable loop + Uniform1i/Matrix writes, zero draws) then bind+draw
+   (units 0..5 with div-modulo ring fetch, Uniform2f/3f, BindBuffer,
+   VertexAttribPointer stride 0x14, DrawElements). Jitter helper
+   0x1406901b0 refreshes [desc+0x50] from rand()/32767 on alternate calls
+   (toggle byte [0x140cc56a8], sete=(byte==0) @0x1406902b8).
+   int get-set @0x1408f3920 (+twin @0x1408f3b80): "%lld" create, no strip;
+   float get-set @0x1408f3de0: cvtps2pd + "%f"+strip (same as double s92). */
+
+/* H s94 (2026-12-09 18:34): errtail + signed frame index.
+   crt_gs_failure_wrapper @0x14095c4c8 (18b): ecx=8 -> __GSFailure @0x14095c4dc,
+     which checks IsProcessorFeaturePresent (KERNEL32 [0x140a972b8]) via the
+     guard-dispatch qwords at 0x140a97e00 (file qwords 0x140ce5ce0-class) and
+     either int 0x29 fastfails (0xc0000409 STATUS_STACK_BUFFER_OVERRUN stored
+     at 0x140ce5ce0) or fills _guard_ss_report-ish struct 0x140ce5d80 and calls
+     terminator 0x14095c3c0. E8 x16 binary-wide; the get-set strip guards
+     (float @0x1408f3fc3->0x1408f40bf, double @0x1408f4270-loop->0x1408f439f)
+     tail-jump here only when the "%f" buffer length >= 0x40 -- unreachable
+     for normal settings values (double "%f" of finite values < 30 chars;
+     only inf/nan/huge exponents could trip it). Shared CRT, not H-lane code;
+     recorded so the guard is not mistaken for a settings error path.
+   render_state +0x2e60 (int32): seeded -1 by render_state_subobject_ctor
+     @0x140899415; written per sim frame by sim core @0x1407b0780 from
+     sim+0x3b4c; read signed in dispatcher chunk @0x1406dd3a1 (cmp/jge) and
+     modulo-6 for the frame byte @0x1406dd9cc. Neighbours +0x2e64/+0x2e68
+     written alongside @0x1407b07b3/7e6 from ring-index computations over
+     sim+0x2938/0x2940 (units 0x50/0x54/0x58/0x60 ring headers) -- same
+     per-frame phase-index triple. Editors/menu never write +0x2e60
+     (state stays -1 -> diag path only). Evidence:
+     scratch/{scan_h94b.py,scan_h94.txt,objdump_gate2e60_s94.txt,
+     objdump_writer2e60_s94.txt,objdump_errtail_s94.txt}. */
+
+/* --- s95: sim debug-gate triplet + render_state mode ladder --- */
+/* c_game_state_simulation debug triplet (sim object base r14/rdi/r13 by site):
+   +0x3b48 byte   seeded 0 @0x1407a2f43 in c_game_state_simulation init @0x1407a2e40
+                  (r13=sim arg rcx; r15d=0 xor @0x1407a2ecd); byte stores only that one site
+                  (anchored census scan_h95: 11 hits, only writer @0x1407a2f43). Tests: byte==0
+                  in all three sim-core gates (@0x1407b0374, @0x1407b106d, @0x1407b1335).
+   +0x3b4c int32  seeded -1 @0x1407a2f52 (same init); ONLY disp32 store binary-wide (anchored
+                  census scan_h95: 1 store). Tests: !=-1 routes; value copied to rst+0x2e60
+                  @0x1407b0779/780. NO other writer located statically (no other disp store,
+                  no overlap disp32 0x3b49/4b/4d/4f hits) -- treat as set-once -1 sentinel
+                  unless a computed-base writer exists (invalidates if found).
+   +0x3b50 int32  seeded 0 via qword store @0x1407a2c5c in c_game_state_simulation::ctor
+                  @0x1407a2a80 (rdi=this; covers +0x3b50/+0x3b54; ctor reads +0x3b48/+0x4c
+                  from the zeroed ctor mem, writes neither -- init @0x1407a2e40 seeds them).
+                  F2-cycle 0<->1 (dim) via c_game_state_simulation::debug_f2_cycle_handler
+                  @0x1407b2110 @0x1407b21fd-207 (esi==0x31 && ebx==1); downstream values
+                  2/3 tagged into [sim+0x1b04] bits 2/0 @0x1407b2250/2295 and prompt
+                  strings (Vehicle Physics / Buoyancy Mesh / Buoyancy Volume).
+   Gate shape (all three sim-core sites identical):
+     if (byte[+0x3b48]==0 || [+0x3b4c]==-1) { if ([+0x3b50]==0) skip; }
+     else proceed.  I.e. blending @0x1406a9930 (@0x1407b1335-36b), debug-pass host call
+     @0x1405f1c10 (@0x1407b106d-b8), and the [r15+0x89c]=1.0f clamp (@0x1407b0374-3b2,
+     requires [sim+0x1b04] bits 0x80|0x2000|0x200|0x10) all fire only when the triplet
+     is armed ([+0x3b48]!=0 && [+0x3b4c]!=-1) OR [+0x3b50]>0.
+   render_state phase/mode dwords (render_state base r13/rbx):
+   +0x2e60 int32  seeded -1 @0x140899415; written @0x1407b0780 from sim+0x3b4c.
+                  Readers: chunk 0x1406dd2de sign branch @0x1406dd3a1 (%6 frame byte
+                  @0x1406dd9cc) + this ladder's mode family neighbours. Physical name
+                  of sim+0x3b4c NOT assigned (see PROGRESS-H s94/s95) -- do not invent.
+   +0x2e64 int32  seeded 0 (qword @0x14089941f covers +0x2e64/+0x2e68); written
+                  @0x1407b07b3 from sim+0x2938 ring elem+0x10. Readers: ONLY the
+                  six-stage ladder in render_submit_pass (cmp 1..6 @0x1406d5c8a/
+                  6354/64c9/67b0/686e/694e). Early-finalize stage selector; 0/>6 =
+                  full body. NOT a %6 operand (that is +0x2e60).
+   +0x2e68 int32  seeded 0 (same qword); written @0x1407b07e6 from sim+0x2940 ring.
+                  Readers: ONLY stage-4/5 ordinal compares (@0x1406d67ba/6878,
+                  cmp [+0x2e68], r12d where r12d = current [r15+0x3d8] ring index).
+                  Non-matching ordinal falls through to the mode-5/6 bodies.
+   Rings: sim+0x2938 / sim+0x2940 are PTR-to-ring headers (loads @0x1407b0787/07ba:
+                  [r14+0x2938]->r8, fields +0x48 buckets, +0x50 cap divl, +0x54 head,
+                  +0x58 count, +0x60 addend; stride 24B: idx*3*8, value @+0x10).
+                  Anchored 0x2938 census (scan_h95) is dominated by unrelated structs;
+                  only the sim-core pair @0x1407b0787/07ba are this ring family. */
+/* s96: +0x3b50 values 2/3 writer census + handler base string (PROGRESS-H s96). */
+/* s96 block (+0x3b50 writer census; scan_h96.txt anchored disp32):
+   sim+0x3b50 stores binary-wide: ctor seed mov [rdi+0x3b50],rsi @0x1407a2a80
+   (rsi=xor-zero @0x1407a2aab, covers +0x3b50..+0x3b57) + handler toggle
+   mov [rdi+0x3b50],ebx @0x1407b2207 (ebx=(old==0)). NO writer of 2/3 located.
+   Handler state arms ==1/2/3 @0x1407b223f-36c are read-only on entry value;
+   ==2 prompt "Debug Buoyancy Mesh" @0x140b0f770 (30 chars), ==3 "Debug
+   Buoyancy Volume" @0x140b0f7d8 (32 chars) unreachable via located stores.
+   Handler base string @0x140ae18ee is EMPTY (8B zero padding 0x140ae18e8-ef
+   after "to UTF-8" @0x140ae18e0 -- first byte 0x00 verified). Build-empty +
+   append-suffix shape: state 0/else stores/passes empty; 1/2/3 appends
+   @0x140b0f798 (32) / @0x140b0f770 (30) / @0x140b0f7d8 (32).
+   disp32 0x3b54: 9 hits, sim-family stores only @0x1407adca2 (imm -0x22c,
+   fn 0x1407acc30) + @0x1407ae595 (readback, fn 0x1407adf10); overlap disp32
+   0x3b52 = 0 hits (no unaligned +0x3b50 writer via +0x3b52 overlap). */
+
+/* s97 block (PROGRESS-H s97): subpass nested-ring gates + sim+0x3c80 ctor-zero.
+   render_simulation_subpass @0x1406aa040 nested rings (stride 0x5e0 entry):
+     +0x5b0 ptr-ring {array@+0x5b0,cap@+0x5b8,head@+0x5bc,count@+0x5c0}:
+       gate cmp 0,[entry+0x5c0] / jbe skip @0x1406ababa-ac2 BEFORE
+       divl [r8+r9+0x5b8] @0x1406abaee; entry null-check [rdi+0x78] @0x1406abb02.
+     +0x5c8 ptr-ring {array@+0x5c8,cap@+0x5d0,head@+0x5d4,count@+0x5d8}:
+       gate cmp 0,[entry+0x5d8] / jbe skip @0x1406ab887-8bf BEFORE
+       divl [r8+r9+0x5d0] @0x1406ab8be; entry null-check [rbx+0x48] @0x1406ab8d2.
+   Both gates proven in H objdumps this session (s97); B 18:47 writer-side
+   (executor appends via computed LEA bases, resize8 max(2cap,0x20) +
+   gated cap/2 shrink) + entry-init zeroing complete the pow2-or-0 proof.
+   c_game_state_simulation fields (ctor @0x1407a2a80):
+     +0x3c80 ptr ring-header (ctor-nulled qword @0x1407a2d5f, rsi=0);
+     +0x3c88 embedded c_scene_object_edit_grid (vt 0x140b0d2e0 stamped
+       @0x1407a2dc5, ctor call 0x1402a6a00 @0x1407a2db8). */
+
+/* H s98 (2026-12-09) core-GLEW census closure block -- scan_h98.
+   The three core globals absent from scan_h76's glew_map2-derived set,
+   now censused in the identical bounded form (FF15/FF25 + rip-load +
+   loader-store, loader region 0x140985530-0x14099f955 excluded):
+     glActiveTexture    [0x140ceb7a0] FF=138 loads=0 stores=2(loader)
+     glBindVertexArray  [0x140ceb1c0] FF=1   loads=0 stores=2(loader)
+       sole site @0x1401bda18 (graphics_context_init @0x1401bd750);
+       SGIX sibling [0x140ce8fb8] FF=0 loads=0 -- VAO surface is the
+       single init-time bind, full stop.
+     glBindFramebuffer  [0x140ce95d8] FF=44  loads=6 stores=2(loader)
+       loads are the slot20 dual-bind pairs (READ 0x8ca8 / DRAW 0x8ca9)
+       in 0x1401ae700 / 0x1401aeef0 / 0x1401af800; FF tops
+       0x1406e24b0 x5, 0x1406e66e0 x4. Control glGenerateMipmap
+       [0x140ce9700] FF=4 reproduces s76 exactly (method validated).
+   Consequence (recorded, no new cost claim): the "single VAO + per-draw
+   attrib re-specification" proposal and the "138 ActiveTexture sites
+   paired 1:1 with BindTexture" observation now rest on the bounded
+   census form, closing the s76 caveat "their counts rest on prior
+   sessions (138 sites / 1 site respectively, s23-s24)". */
+
+/* H s99 (2026-12-09) texture-cluster adjudication block -- CONFLICTS rows
+   0x1401ad4a0 / 0x1401ad6d0 (H free names vs I c_-prefixed names), settled
+   first-party from the binary (scratch/objdump_1ad350_s99.txt,
+   objdump_1ad650_s99.txt, objdump_1ad6d0_s99.txt; E8/qword/lea censuses):
+     - mm_resource_texture vtable 0x140baddb8 (COL 0x140bd7ba0, TD
+       .?AUmm_resource_texture@@ @0x140ce0088+0x10) has exactly FOUR slots:
+       +0x00 0x1401add20, +0x08 0x1401ad350 (slot8 load, E8=0/qword=vt+0x08),
+       +0x10 0x1401ad650 (slot10 release, fresh body this session:
+       glDeleteTextures(1,&[this+0x28]) IAT [0x140a976a0] @0x1401ad666,
+       counter dec via 0x1401ad020, [this+0xc]=0),
+       +0x18 stub 0x14008fce0; +0x20 qword = 0 (null), +0x28 = string bytes.
+     - 0x1401ad4a0 (pdata 1ad4a0-1ad64f, E8 x12 @0x1401b9e36/0x14020f33e/
+       0x140247879/0x140252e6f/0x140603cab/0x14068f502/0x1407c5527/
+       0x14080192a/0x140825a98/0x140845891/0x14084d62f/0x14084d6da, qword=0,
+       lea=0) is NOT in that vtable: a free helper building the 0x28 image
+       descriptor at [tex+0x30] (supersedes the stale SYMBOLS-H:183
+       texture_image_object_build_pixels name; its own "NOT a promise
+       slot+0x20 body" verdict stands).
+     - 0x1401ad6d0 (pdata 1ad6d0-1adc81, E8 x2 @0x1401ad3fd/0x1401ad43d
+       inside slot8 load, qword=0) is NOT in that vtable either: the GL
+       upload free helper (glGenTextures/bind/sampler/TexImage2D switch).
+     - The adjacent free helper 0x1401ad6a0 (pdata 1ad6a0-1ad6cc, between
+       slot10's 0x1401ad650-691 body and the upload fn) binds a texture to
+       an active unit (GlActiveTexture [0x140ceb7a0] + tail-jmp IAT
+       glBindTexture [0x140a97710]) -- also not a vtable slot.
+   Verdict for the overrides human: the free-function names
+   (texture_set_raw_data_descriptor, texture_upload_to_gl) are the
+   best-supported names for 0x1401ad4a0 / 0x1401ad6d0; I's
+   mm_resource_texture::-prefixed forms misattribute non-slot helpers to
+   the class. No code-layout change; no new cost claim. */
+
+/* H s100 (2026-12-09) graphics-API + stall-surface closure block --
+   first-party PE import enumeration + bounded censuses
+   (scratch/scan_h100.py/.txt, scan_h100b.txt inline; binary SHA-256
+   d854d698...86e0 verified):
+     - Import directory: 11 DLLs, 373 imported names. OPENGL32.dll is
+       the ONLY graphics API: 42 imports = 40 gl* (IAT 0x140a97600-
+       0x140a97738) + wglGetCurrentDC [0x140a975f0] (FF=1 @0x14099ef9a)
+       + wglGetProcAddress [0x140a975f8] (FF=2730, loader-only).
+       GDI32.dll supplies the pixel-format/present family:
+       DescribePixelFormat [0x140a97050] FF=3, ChoosePixelFormat
+       [0x140a97058] FF=1, SetPixelFormat [0x140a97068] FF=2,
+       SwapBuffers [0x140a97060] FF=1 (tail-jmp only, in the GLFW
+       win32 shim @0x1400907bd). No d3d11/d3d12/dxgi DLL or name;
+       raw-file counts d3d11=0/d3d12=0/dxgi=0/vkCreate=0/DrawIndexed=0.
+       The sole "vulkan" raw hit is the GLEW extension-name string
+       GL_NV_draw_vulkan_image; all 17 "present" hits are
+       Is*Present / glPresentFrame*NV / "represented" prose / the
+       "Collect Present" HUD string -- no DXGI Present exists.
+     - Stall/readback/query surface (bounded census, game = outside
+       loader 0x140985530-0x14099f955):
+       glFinish/glFlush/glReadPixels: NO IAT slot AND no GLEW global
+       (never loaded -- the s76 "zero-use families" list extends to
+       these three). Query family glBeginQuery [0x140cec328] /
+       glEndQuery / glGetQueryObject{iv,uiv,ui64v} / glClientWaitSync
+       [0x140ceada0] / glWaitSync [0x140ceae08] / glFenceSync /
+       glGetBufferSubData / glMemoryBarrier: all FF=0 loads=0
+       stores=2 (loader-only). Readback present: glGetTexImage
+       (IAT [0x140a97660]) FF=13 (11 call + 2 jmp; top fns
+       0x1406e66e0 x3, 0x1407c4720 x2, 0x140840b50 x2) and glReadBuffer
+       (IAT [0x140a97698]) FF=3. Controls reproduce s76 exactly:
+       glDrawElements FF=84 (82 call + 2 jmp), glDrawArrays FF=7,
+       glGetError FF=44 (all call). Verdict: the renderer has no
+       synchronizing readback or GPU-query path in shipped code;
+       the only readbacks are texture-sized (GetTexImage) and
+       offscreen-target setup (ReadBuffer).
+     - Present chain: frame loop @0x1408e1109 call *0x248(%rax)
+       (win=[app+0xda0], GLFW guards verified against s78 dump:
+       [0x140ced670] + [win+0x1f8], error fn 0x14008e2b0) -> GLFW
+       win32 shim @0x1400907b1 (swap-interval retry on [win+0x280]
+       via IAT [0x140cef408], then HDC [win+0x270] tail-jmp
+       SwapBuffers IAT [0x140a97060]). One dynamic present per
+       loop pass; SwapBuffers IAT count (1 jmp) is NOT the rate.
+     - Wrapper vtable 0x140b83b98 decoded (s78 residual closed):
+       COL 0x140bc9160 -> TD ".?AUevent_destroy_object@
+       c_resource_manager_deferred@@" (name at TD+0x10). Exactly
+       2 slots: +0x00 0x140210d80 deleting-dtor (base vt 0x140bb02b0
+       stamp, 0x10 free on flag), +0x08 0x14020f1c0 slot1 execute
+       (vcall+0x08, tail-jmp slot0). +0x10.. is string data.
+       Same wrapper stamped by move_owned_ptr_fields_to_list
+       @0x1406bccd0. TD name offset correction: c_scene_object_
+       edit_grid TD 0x140ccc2e0 name is at TD+0x10, not TD+0x30
+       (s97 gloss corrected; TD+0x30 is the next TD header).   */
+
+/* H s101 (2026-12-09) frustum-plane family block --
+   first-party bodies + censuses (scratch/scan_h101.py/.txt,
+   objdump_{185d80,186ab0,2fa570,6df180,simcore_cull}_s101.txt;
+   binary SHA-256 d854d698...86e0 verified):
+     - Plane record (0x18 stride): { double d @+0x00;
+       float nx @+0x08; float ny @+0x0c; float nz @+0x10; }
+       padding @+0x14..0x17. Written ONLY by the two compute
+       fns (0x1402fa570 trig / 0x1402fae20 basis) and zeroed/
+       defaulted by 0x140185d80 (d=0, nx=1.0f, ny/nz=0) inside
+       the x6 init loops (advance 0x18).
+     - AABB record (0x30): { double minx/miny/minz @+0/+8/+10;
+       double maxx/maxy/maxz @+0x18/+0x20/+0x28; } -- input to
+       plane_vs_aabb_outside_test 0x140186ab0 (rcx) and output
+       of aabb_compute_from_box_and_transform 0x140185020.
+     - vec3_color_init_001 (B) at 0x140185d80 is the same bytes
+       misread as a 0x10 vec3; all 8 E8 callers advance 0x18 and
+       feed the plane fill -- plane interpretation wins.
+     - Neighbours 0x140185f20 (1.0 double @+0x18) and
+       0x140185f50 (1.0f @+0x18) are gap-fn defaults for wider
+       records, NOT members of the plane-init family. */
+
+/* H s102 (2026-12-09) texture-loader + network-name-field adjudication
+   block -- first-party bodies + censuses (scratch/objdump_193490_s102.txt,
+   objdump_1935c0_s102.txt, objdump_237a90_{3c80}_s102.txt; 26482-entry
+   pdata census, binary SHA-256 d854d698...86e0 verified):
+     - texture_stream_block_decode 0x140193490: NO pdata entry
+       (prologue-less leaf, int3 @0x1401935b6); sole E8 @0x1401936d9.
+       Stream {ptr@+8, remaining@+0x10, dir@+0x14} <-> 0x10 block
+       {u32 format@+0, bool flag@+4, u16 w@+6, u16 h@+8}; dir==0
+       reads, dir!=0 writes; tail-jmp advance 0x1408f43e0 = next
+       block. Both H/K names denote it; H form preferred.
+     - texture_image_file_load 0x1401935c0: pdata 1935c0-1937ed exact;
+       E8 x5 (@0x1401ad3df/@0x1402c1e81/@0x1402c1ed5/@0x140560e62/
+       @0x140560f88). Name copy -> cache 0x140183600 -> header
+       0x1401937f0 -> TXTR magic + type==3 -> 0x140193490. H/K names
+       synonymous; H form better scoped (cache precedes magic test).
+     - fn 0x140237a90 +0x3c80 pair: NOT a ring/sim field. reg=rbx is
+       the packet-logger string object: lea [rdi+0x3c80] @0x14023b424
+       + dword [rdi+0x3c88]=0x1b @0x14023b41a + reserve 0x14017ca10
+       @0x14023b42b + memcpy of "sync_creative_menu_settings"
+       @0x140b14358 @0x14023b448 (len from [rdi+0x3c88] @0x14023b430).
+       One of 328 name-str16 fields (stride 0x30); sole E8 caller
+       @0x14023e961 in mm_network_api_ctor 0x14023e580 (ctor-time,
+       pdata 237a90-23c09d / 23e580-23ea19 exact). Concurs J:586. */
+
+/* H s103 (2026-12-09) three .data render counters -- anchored
+   rip-relative censuses (scratch/scan_h103.txt; 26482 pdata ranges;
+   binary SHA-256 d854d698...86e0 verified) + boundary-verified objdump
+   windows (objdump_{spotvol_tail,jitter,tailwalk}_s103.txt):
+   1. spot_volume_time_accumulator [0x140cfe3c4] float: exactly 3 true
+      insns, all in light_spot_volume_draw_setup 0x14068a590 (movss load
+      @0x14068a751 for a Uniform1f via [0x140ce7060] @0x14068a75f, movss
+      load @0x14068a765, addss const [0x140bb3e0c]=1/60 @0x14068a76d,
+      movss store @0x14068a78e). Read-modify-write +=1/60 per call; the
+      uniform gets the pre-increment value (one-step lag). No other
+      reader/writer binary-wide. File dword 0x4229cf is .data bleed
+      (.data raw 0x2ce00 < virtual 0x66820; zero-fill at load).
+   2. alternating_jitter_call_counter [0x140cfe3a0] u32 + toggle byte
+      [0x140cc56a8]: exactly 3 insns to the counter (load @0x140690259,
+      inc/store @0x14069026d/f, load @0x140690284) and 3 to the toggle
+      (cmp @0x14069024b, cmp @0x1406902a7, sete @0x1406902b8), all inside
+      render_pass_setup_alternating_jitter 0x1406901b0. Refresh branch
+      (toggle!=0): counter increments; parity `and eax,1` reads the
+      PRE-increment copy (@0x140690268) on refresh and the loaded value
+      on reuse (@0x140690284) -- read-before-write. Toggle flips every
+      call (sete), so refresh fires every other call.
+   3. tail_resolver_walk_counter [0x140cfe3a4] u32: exactly 2 true insns
+      (load r8d @0x1406ddab5, store @0x1406ddad0), both in the tail-walk
+      chunk 0x1406ddaa6. Increments on EVERY tail visit before the
+      %120 test; walk fires when pre-increment value %120==0 (0,120,...).
+      No other access binary-wide. File dword 0x422973 is .data bleed.
+   Aliases note: printed census hits count REX-prefixed decode aliases
+   (the 9/4/3-printed form); true insn counts are 3/2/3 above. */
+
+/* H s104 (2026-12-09) shader-compile + vfs-loader adjudications --
+   fresh bodies (scratch/objdump_1b0740_s104.txt,
+   objdump_1b0740_tail_s104.txt, objdump_183600_s104.txt; pdata
+   exact 1b0740-1b130e / 1b0250-1b064e / 183600-1838c8; E8 censuses
+   this session; SHA-256 d854d698...86e0 verified):
+     - shader_prepend_version_and_compile 0x1401b0740: ONE stage
+       per call. File read via 0x140183bc0 @0x1401b094d; source =
+       "#version 330\n\n" @0x140b87c20 (14B memcpy @0x1401b098e)
+       + "#define " @0x140b87d10 + name + " " + value + "\n" per
+       define-ring entry (ring @[rbp+0x918], stride 0x20, divl
+       @0x1401b09e4) + user source verbatim @0x1401b10d1-e2.
+       "#include" @0x140b87d58 marker tested @0x1401b0b3c (strstr
+       0x14099f958) with a 3-byte filter loop @0x1401b0bb0; NO
+       recursive include resolution (no second file read).
+       GL: Create [0x140cec598] @0x1401b10fb, ShaderSource
+       [0x140ce6f88] @0x1401b1114, Compile [0x140cec558]
+       @0x1401b111c, Getiv 0x8b81 [0x140ce6e88] @0x1401b1131,
+       InfoLog [0x140ce6e48]/Delete [0x140cec5c0] on fail.
+       E8 x3 sole, all in create_and_link. H name wins over K
+       load_shader_source_with_includes (no recursion).
+     - mm_resource_program::create_and_link 0x1401b0250: 3x
+       0x1401b0740 compiles + CreateProgram/Attach x3/Link/
+       GetProgramiv/BindFragDataLocation + uniform table
+       (name@+0x58+16i, loc glGetUniformLocation [0x140ce6ea0])
+       + attrib table (name@0x460+16i, loc@0x468+16i via
+       glGetAttribLocation [0x140ce6e08], count [obj+0x4e0]).
+       K load_and_compile_shaders omits link half. H name wins.
+     - vfs_named_blob_try_load_by_kind 0x140183600: mutex-locked
+       (this+0x98/0x9c), type 0..5 jump switch @0x1401836b7,
+       key build 0x140182dd0, resolve 0x140182d10. Generic --
+       no audio/texture specificity in body. E8 x13 callers.
+       H's prior texture_file_cache_lookup_or_load RETRACTED;
+       F/I generic form adjudicated best. */
+
+/* H s105 (2026-12-09) camera-controller trio + sim+0xce8 owner block --
+   first-party bodies (scratch/objdump_71b630_s105.txt,
+   objdump_71a170_s105.txt, objdump_71be90_s105.txt,
+   objdump_7b01a0_s105.txt; E8 censuses this session, SHA-256
+   d854d698...86e0 verified; pdata multi-chunk bodies):
+     - three E8 x1 sole callers, all in
+       simulation_render_submit_core 0x1407b01a0 (@0x1407b0421/441/450),
+       rcx=lea [r14+0xce8] (r14=rcx sim object @0x1407b0226) at all
+       three sites (lea bytes @0x1407b041a/43a/449, binary-unique
+       pattern); zero E9/qword for all three fns. ZERO direct GL
+       calls in any of the three bodies (popcount of IAT/GLEW
+       rip-indirect = 0 per body).
+     - freefly 0x14071b630 (logical 71b630-71be81 via contiguous
+       pdata chain): produces [self+0x310] dt-seconds, [self+0x2a0]/
+       [self+0x2a4] rates, position doubles [self+0x1e0..0x1f8];
+       arg10 byte (sim ctx byte [r15+0x83d] movzbl @0x1407b0412)
+       gates the decay tail [self+0x2cc..0x2d4] (test @0x14071bc9d
+       jne epilogue; when byte==0 the block runs via 0x1408d27c0).
+     - orbit 0x14071a170 (logical 71a170-71af77): produces four
+       0x80 double banks at self+0x330 / +0x830 / +0x5b0 / +0xab0
+       (bank 4 gated by arg9 byte r9b->r13b: test @0x14071ad99 je
+       skip; sim byte [sim+0x3c42] movzbl @0x1407b0426 r9d, ctor
+       dword 0x10100 @0x1407a2d24 per B); each bank smoothed by
+       0x140719f50; tail angle fields [self+0x2b8]/[0x2bc].
+       Controller extent >= self+0xb30 (bank4 end); sim ctor next
+       zero +0x1a10 = self+0xd28 -- size unclosed, do not cite.
+     - status 0x14071be90: copies [self+0x330..0x3a0] +
+       [self+0x2a0..0x2bc] scales into a fresh 0x58 event object
+       (final vt 0x140b4fc00), enqueues via 0x140236ed0(arg2 queue).
+       Unconditional alloc per invocation (no branch to the alloc
+       site @0x14071c0f4 in the body).
+     - ctor 0x140719bc0 (sole E8 @0x1407a2ad4, rcx=[sim+0xce8]):
+       1.0-double identity-diagonal init through at least +0x160
+       (extent open). [sim+0xce0]=1 seeded by sim ctor @0x1407a2ac6
+       (separate byte, read @0x1407b02d5).
+   No new pw_h_ struct: field offsets are recorded in SYMBOLS-H
+   lines; a full controller layout needs the ctor tail + bank
+   consumers (recorded open in PROGRESS-H). */
+
+/* H s106 (2026-12-09) camera-controller layout closure --
+   fresh bodies (scratch/objdump_719bc0_full_s106.txt,
+   objdump_simctor_window_s106.txt, objdump_8d2880_s106.txt,
+   objdump_8de590_s106.txt, objdump_194310_s106.txt,
+   objdump_176860_s106.txt, objdump_71c210_s106.txt; pdata exact
+   719bc0-719f47 / 719f50-71a16f / 71c210-71c3c9 / 176860-1768b9;
+   E8 censuses this session; SHA-256 d854d698...86e0 verified):
+     - camera_controller_object_ctor 0x140719bc0 (903b, straight
+       line, E8 x1 sole @0x1407a2ad4): FULL extent [self,self+0xd1c).
+       Sim embedding [sim+0xce8, sim+0x1a04); next sim zero
+       [sim+0x1a10] @0x1407a2ada. Do NOT cite 0xd28 (that is
+       self-relative to the next sim zero, includes 12B gap).
+     - Four level subobjects (mm_camera_perspective, size 0x274):
+       L0 @self+0x328, L1 @self+0x5a8, L2 @self+0x828, L3 @self+0xaa8
+       (stride 0x280; 12B unwritten gap after each). Each: vt
+       0x140b03a70 (2 slots: build_basis 0x140194680 / virtual_8
+       0x140194bc0), 1.0-double matrix diag, +0x278 float = 1.0f at
+       birth then overwritten by bank_update with blend+0x14.
+       Ctor 0x140194310 (no pdata, E8 x61): base vt 0x140b0d4e8
+       (mm_camera) + identity + [this+0x26c]=0.1f, [this+0x270]=
+       1024.0f; last writes +0x270 dword -> size 0x274.
+     - Orbit banks = level+0x08 (self+0x330/0x5b0/0x830/0xab0,
+       0x80 doubles each); bank_update 0x140719f50 (E8 x4)
+       recomputes level translation [level+0x68/0x70/0x78] by
+       mode byte [self+0x1a6] (arm-A -40.0-scaled rows /
+       arm-B [self+0x214]-weighted / arm-C freefly pos), stamps
+       [level+0x278]=[self+0x1c4], tail-jmps slot0 basis build.
+     - Embedded blend at [self+0x1b0..0x1e0) c_math_blend_value
+       <float> (vt 0x140b9fbd8, 2 slots; size 0x30). Field map
+       (self-relative): +0x1b0 vt, +0x1b8 blend+0x08=0, +0x1c0
+       blend+0x10=0.0f, +0x1c4 blend+0x14=0.0f, +0x1c8 blend+0x18=0,
+       +0x1cc blend+0x1c=20.0f (qword; +0x1d0 blend+0x20 high=0),
+       +0x1d4 blend+0x24=0.0f (slot1 fabs>0.001 test + status ratio
+       denominator), +0x1d8 blend+0x28=1.7f, +0x1dc blend+0x2c=2.
+       Slot1 0x1408d2880 (23b, NO pdata, E8 x0): virtual-only.
+     - Controller scalars: mode bytes +0x1a0/+0x1a2/+0x1a4/+0x1a5/
+       +0x1a6/+0x1a7/+0x1a8 (all 0 at birth; writers unlocated);
+       validity float +0x1ac (0 at birth); freefly pos doubles
+       +0x1e0/+0x1e8/+0x1f0 (0); +0x1f8=0.25f, +0x1fc=0.035f,
+       +0x200..+0x213=1.22173 x5, +0x214 (high dword of qword
+       +0x210)=1.22173, +0x218=3.0f, +0x21c=10.0f; rates
+       +0x2a0/+0x2a4 (0); decay +0x2cc (0); mat3 identity
+       [self+0x2dc] via 0x140176860 (0x24); QPC stamp +0x308,
+       dt +0x310; key bytes +0x314..0x317 (in +0x310 qword tail?
+       NO — +0x310 dword-write covers, bytes +0x314.. are past
+       the qword; ctor zeroes +0x310/+0x318 qwords, bytes see
+       s105 freefly).
+     - Unwritten-by-ctor gaps (do not assume zero without the
+       sim alloc proof): +0x101..0x107, +0x19c..0x19f (orbit
+       tail gate!), +0x1a9..0x1ab, 12B after each level,
+       12B tail [self+0xd1c..0xd28 rel sim+0x1a04..0x1a10).
+   No new pw_h_ struct field named beyond this comment block:
+   offsets are recorded here + SYMBOLS-H lines; a .h struct
+   would need the mode-byte writers (recorded open). */
+
+/* H s107 (2026-12-09) camera-controller mode-byte writers + sim alloc --
+   fresh bodies (scratch/objdump_mode_writer_s107.txt,
+   objdump_mode_writer2b_s107.txt, objdump_mode_writer2_s107.txt,
+   objdump_factory_s107.txt, objdump_alloc_s107.txt,
+   objdump_memset_s107.txt; pdata exact 71b4c6-71b62a /
+   71f9f0-71fd4c; E8 censuses this session; anchored disp32 census
+   scratch/scan_h107.py/.txt over sim-frame 0xe84..0xe96 + self-relative
+   cluster 0x19c..0x1ac/0x314..0x317; SHA-256 d854d698...86e0 verified):
+     - Mode-byte WRITERS SOLVED: the orbit logical body's tail chunk
+       @0x14071b4c6 (pdata 71b4c6-71b62a, E8 x0 zero -- fallthrough of
+       orbit chunk 0x14071b451, logical body 71a170..71b62a) copies
+       cfg bytes [cfg+0x108..0x10f] -> self mode bytes (scrambled order:
+       +0x10a->+0x1a0 @5b0, +0x109->+0x1a2 @5bd, +0x10d->+0x1a3 @5ca,
+       +0x108->+0x1a1 @5d7, +0x10b->+0x1a4 @5e4, +0x10c->+0x1a5 @5f1,
+       +0x10e->+0x1a6 @5fe, +0x10f->+0x1a7 @60b) + cfg dwords
+       +0x104/0x110/0x114/0x118/0x11c -> self+0x188/0x18c/0x190/0x194/
+       0x198. Change-gated by +0x1a5/@519 and +0x1a4/@4be compares.
+       +0x1a8 has NO writer here; its only post-birth writes are the
+       sim-core word-zero @0x1407b03d1 (covers +0x1a7 equally).
+     - cfg object (rsi at the writer): fields +0x104..+0x11c dwords,
+       +0x108..0x10f bytes, +0x570-basis reads [rdi+0x570] at @1d9 --
+       class unidentified (not named here); mode-byte setter side
+       (who fills cfg) untraced.
+     - Sim alloc NEGATIVE zero-fill: factory @0x14084ba69 does
+       mov ecx,0x3f00; call operator-new 0x14095ca68 (malloc retry
+       @0x14095ca82, NO memset) then ctor 0x1407a2a80 @0x14084baa4.
+       Controller gaps hold heap residue at birth. The angle-block
+       init 0x14071f9f0 (sole E8 @0x1407cd1f6, dst=owner+0xfe8) zeroes
+       [dst+0x19c] -- aliasing to controller [self+0x19c] UNPROVEN.
+     - Key bytes +0x314..+0x317: freefly reads only; tier-2 census
+       = 1 load each, zero stores binary-wide. Input path unlocated
+       (likely via cfg/other struct or computed base -- recorded open).
+   No new pw_h_ struct: mode-byte offsets recorded here + SYMBOLS-H. */
+
+/* H s109 (2026-12-09) camera-controller key bytes + editor_widget_move
+   aliasing resolution -- fresh bodies (scratch/objdump_keywriter_s109.txt
+   0x1409473a0-0x14094759b, objdump_keyhandler_s109.txt 0x14092cdf0-0x14092d52f,
+   objdump_keycaller_s109.txt 0x1407b2ed0-0x1407b30fc, objdump_721850_full_s109.txt
+   0x140721850-..., objdump_7cca80_head_s109.txt 0x1407cca80; anchored disp32
+   census scratch/scan_h109.txt; SHA-256 d854d698...86e0 verified):
+     - Key bytes +0x314..+0x317 WRITERS SOLVED: sole writer fn
+       0x1409473a0 (E8 x1 @0x14092d50a), called from key-event handler
+       0x14092cdf0 (E8 x1 sole @0x1407b30d8 in sim dispatcher
+       0x1407b2ed0), rcx=lea [sim+0xce8] @0x14092d4f7. Per key: singleton
+       0x14021abb0 pair compare (ebp,esi) + sete(edi==1) -> byte store.
+       Supersedes s107 "readers only / input path unlocated" and s108
+       tier-2 negative (anchored census missed the fn because its stores
+       use rbx=rcx alias -- NOT a census bug, a s107 tier-2 cluster-range
+       miss: 0x14094xxxx outside the 0x14071/0x1407a clusters scanned).
+     - Angle-block aliasing NEGATIVE CLOSED: 0x14071f9f0 dst=[r14+0xfe8]
+       with r14=rcx=this @0x1407ccac1 in 0x1407cca80 = c_editor_widget_move
+       ctor (vt 0x140b86750). [dst+0x19c] is editor-widget +0x1184, NOT
+       controller [self+0x19c]. Controller +0x19c birth writer STILL
+       unlocated (heap residue, s107 stands) -- now the ONLY controller
+       residual of this family.
+     - cfg object (rsi at orbit tail): fields +0x104..+0x11c class still
+       unidentified; cluster census (scan_h109) shows no other
+       +0x109..+0x10f byte writer in 0x14071/0x1407a/0x14084b clusters.
+       Setter side still open (recorded, not queued).
+     - Editor-widget slot0 0x140721850: byte selects [this+0x14..0x17]
+       are widget-local (r13=rcx), NOT controller key bytes -- do not
+       conflate the two disp families (+0x14 vs +0x314 on different bases).
+   No new pw_h_ struct field named beyond this comment block. */
+
+/* H s110 (2026-12-09) cfg object + controller +0x19c gap -- fresh bodies
+   (scratch/objdump_orbit_s110.txt 0x14071af80-0x14071b62a,
+   objdump_ctrlctor_s110.txt 0x140719bc0-0x140719f47,
+   objdump_simcore_wrapper_s110.txt 0x1407b1fc0-0x1407b2099,
+   objdump_slot7_pre_s110.txt @0x1407b1f3c-51, objdump_719f50_s110.txt;
+   SHA-256 d854d698...86e0 verified):
+     - cfg object (rdx arg through render_slot_7 -> sim_core -> orbit):
+       fields +0x80.. (0x80-byte camera state block copied to ctrl+0x80),
+       +0x100 dword -> ctrl+0x200, +0x104/+0x110/+0x114/+0x118/+0x11c
+       dwords -> ctrl+0x188/+0x18c/+0x190/+0x194/+0x198, mode bytes
+       +0x108..+0x10f -> ctrl+0x1a1/+0x1a0/+0x1a2/+0x1a3/+0x1a4/+0x1a5/
+       +0x1a6/+0x1a7 (mapping @0x14071b5a9-60b). Concrete cfg =
+       [sim+0x5c0]+0x5e8 (ptr at sim+0x5c0 loaded @0x1407b1f43). Only
+       writer family located for ctrl mode bytes +0x1a0..+0x1a7 is the
+       cfg-apply fn 0x14071af80 tail; cfg-side setter of +0x108..+0x10f
+       still open (input/settings path outside sim-core).
+     - Controller [self+0x19c]: PROVEN ctor gap -- ctor 0x140719bc0
+       writes +0x198 (dword 1.0f @0x140719d16) then +0x1a0 qword zero
+       @0x140719d20, leaving +0x19c..+0x19f unwritten; birth = heap
+       residue (s107). Orbit reads @0x14071a8c8/aee9/b1c4 (test 0 /
+       cmp 2). No writer in orbit main (48 calls, none store +0x19c),
+       freefly, or key_state_update. Binary-wide +0x19c dword stores
+       0x140214248 / 0x1402794aa bases unproven (r14/rcx untraced).
+       Subobject +0x19c-relative stores (mm_camera ctor 0x140194310)
+       land at ctrl+0x4c4/+0x744/+0x9c4/+0xc44, not ctrl+0x19c.
+     - render_slot_7 (vt slot7 0x140b1b7b0, fn 0x1407b1fc0): timed push
+       on [rdx+0x1a0] @0x1407b1fd4-ec, cfg apply @0x1407b1f51, ring pop
+       0x1407b1e50, sim_core call @0x1407b2070 gated [rdi+0x5c0]!=0
+       (Sleep 10 when bl==0 @0x1407b2079-7e), ret @0x1407b2098.
+   No new pw_h_ struct field named beyond this comment block. */
+
+/* H s111 (2026-12-09 20:17 UTC) cfg producer + controller +0x19c
+   provenance closure -- fresh bodies (scratch/objdump_{213e30,278e40,
+   cfgcopy,74cc,74c470_head,6be2ac,21abb0_window,6fc3ca_window}_s111.txt;
+   full-.text objdump census scratch/objdump_text_s111.txt; SHA-256
+   d854d698...86e0 verified):
+     - [ctrl+0x19c] writer: NONE in binary (discharges s110 residuals
+       (i)+(ii)): the two dword-store candidates are proven non-controller:
+       @0x140214248 is inside input_bindings_table_init @0x140213e30
+       (this=[0x140d07a80] singleton via 0x14021abb0 @0x14021abf1, or a
+       [rbx+0xb0] UI subobject; str16 keybind fields
+       action_axis_ui_navigate_x etc.); @0x1402794aa is inside
+       colorblind_palette_init @0x140278e40 (this=[0x140d01010] global,
+       every store reloads [0x140d01018]; ARGB palette
+       Classic/Deuteranopia/Protanopia/Tritanopia).
+       Partial-width census: ZERO byte stores and ZERO word stores to
+       [reg+0x19c..0x19f] binary-wide (objdump .text); zero movz/movsx
+       forms in ctor/orbit. Birth = heap residue stands (s110).
+     - camera_cfg_copy_to_ctx @0x1406d1270 (329b): dst<-src 0x120-byte
+       copy; E8 x2 @0x14074ce07 (scene_traversal_context_build,
+       dst=[rsi+0x5e8], src=[r14+0xac0]) + @0x1406be2ac
+       (scene_render_traversal head, dst=[r13+0x5e8]).
+       Src-side fill @0x14074cc53-cc3: 8x movups stack->src+0x00..0x80,
+       movss->src+0x100 (=+0xbc0 less 0xac0), bytes 1/1/0 ->
+       src+0x10f/0x108/0x10a (@0x14074ccdc-ec). Other cfg bytes inherit
+       from src block home (unwound).
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s112 (2026-12-09 20:24 UTC) cfg src-home writer map -- fresh bodies
+   (scratch/objdump_{74bae0,366650,194310,74c470,apply}_s112.txt;
+   SHA-256 d854d698...86e0 verified):
+     - holder+0xac0 block (0x120 cfg src for camera_cfg_copy_to_ctx):
+       cfg+0x00..0x7f = builder identity/arm (0x14074bae0) then 74c470
+       movups from 366650 out+8 @0x14074cc53-cc3; cfg+0x80..0xff =
+       builder gated b40 mirror @0x14074c400; cfg+0x100 = 366650 lerp
+       via [rbp+0x3f8]=out+0x278 @0x14074cccb; cfg+0x104 = builder
+       FLT_MAX @0x14074bcfc / search distance @0x14074bfc4; cfg+0x108 =
+       74c470 force-1 @0x14074cce4; cfg+0x109 = builder 0x101-word
+       @0x14074bff6 / explicit 0 @0x14074c26c; cfg+0x10a = 74c470
+       force-0 @0x14074ccec (builder calc @0x14074bd1e clobbered);
+       cfg+0x10b/+0x10c = NO writer located (residue -> ctrl+0x1a4/1a5);
+       cfg+0x10d = builder setne @0x14074bd36; cfg+0x10e = builder read
+       @0x14074bd0f only (candidate writer 0x140742459 in 0x140741cf0,
+       provenance open); cfg+0x10f = 74c470 force-1 @0x14074ccdc;
+       cfg+0x110..0x11f = builder angles @0x14074bfff-c067 then 74c470
+       qword-zero @0x14074ccf6/ccfd.
+     - mm_camera out block: [out+0x26c]=0.1f, [out+0x270]=20100.0f
+       (0x140366650 tail) never copied by 74c470 -- dead on this path.
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s113 (2026-12-09 20:26 UTC) cfg producer order + bce writers -- fresh
+   bodies (scratch/objdump_7425a0_full_s113.txt,
+   objdump_{74c470_callwin,74bae0_callwin,74b570,74b810}_s113.txt,
+   objdump_text_s113.txt, scan_h113.txt; SHA-256 d854d698...86e0 verified):
+     - Call order in 0x1407425a0 (28755b): per-object loop head
+       0x140745a70 (cmp r12d,eax; je 0x14074621e @0x140745a73) ->
+       builder 0x14074bae0 @0x140746221 (rcx=r15 holder) -> long body
+       (world tick 0x1405ebd20 @0x1407462cb, holder matrix rewrites
+       @0x140746a18/db2, 74b810 @0x140746ddb) -> traversal 0x14074c470
+       @0x1407491c5 (rcx=r15, gated cmpb [rbp+0x910] @0x1407491aa).
+       CFG reachability (objdump graph this session): builder reaches
+       traversal (624-insn shortest path); traversal does NOT reach
+       builder (36 nodes -- tail epilogue). So builder runs BEFORE
+       traversal in the same pass; 74c470 force-writes (bc8=1/bca=0/bcf=1/
+       bd0=0) clobber builder values on that path, and the builder b40
+       mirror (@0x14074c3c5) snapshots pre-clobber matrix.
+     - [holder+0xbce] (=cfg+0x10e) writers (complete disp-0xbce census
+       over .text this session: 3 stores + 1 cmp + 1 read):
+       (a) holder_bce_toggle_from_2408 @0x14078c7a0 (r13=rcx holder):
+       [bce]==![state+0x2408] when [holder+0x4bd]!=0 (@0x1407907b1);
+       (b) holder_bce_zero_on_clear @0x14076a210 (rcx holder, caller
+       in 7425a0 @0x140743876 rcx=r15): [bce]=0 on clear arm
+       @0x14076a2bf; (c) 0x140741cf0 @0x140742459 [rsi+0xbce]=1 is a
+       DIFFERENT base (rsi=rcx wrapper, [rsi]=scene; sole caller
+       @0x1407a3004 rcx=lea[r13+0x38]) -- NOT the cfg holder.
+       0x140790f1a [r15+0xbce] toggle is wrapper-base (rcx=[sim+0xce190]
+       +0x38) -- NOT the cfg holder either.
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s115 (2026-12-09 20:33 UTC) texture-resource cache pair adjudication --
+   fresh bodies (scratch/objdump_{1b1510,1b2530}_s115.txt; SHA-256
+   d854d698...86e0 verified; COL/TD raw decode this session):
+     - mm_resource_texture vt 0x140baddb8 (COL 0x140bd7ba0, TD
+       .?AUmm_resource_texture@@ @0x140ce0088, name at TD+0x10):
+       slots +0x00 0x1401add20, +0x08 0x1401ad350 (slot8 load),
+       +0x10 0x1401ad650 (slot10 release), +0x18 stub 0x14008fce0;
+       +0x20 = 0 (null), +0x28 = string bytes. Length 4.
+       Base mm_resource vt 0x140b5b2c8 (COL 0x140becff8, TD
+       .?AUmm_resource@@): +0x00 0x1401ad0b0, rest stub.
+     - texture object (0x68): vptr, refcount @+0x08, intrusive next
+       @+0x18, type int @+0x38, name bytes @+0x40, name len @+0x48,
+       sampler ints @+0x50/+0x54/+0x58, dims @+0x60/+0x64 (=1 at
+       creation). Cache walks manager lists at +0x00 and +0x18.
+     - texture_resource_load_by_name @0x1401b2530 destroys the caller's
+       str16 buffer on both returns (free @0x1401b25f5 + zero @0x1401b260b
+       after the find-or-create call) -- callers must not reuse it.
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* s116: ctx988 funnel-ring push family (all in 0x14067xxxx, skeleton grow+div+imul+init 0x1408b03f0):
+   ring318 0x140673080 stride 0xc8 grow 0x1408e45a0 c1=[rbp+0x77] c2=[rbp+0x7f];
+   ring348 0x1406732a0 stride 0xe0 grow 0x1408e4490 c1/c2=0 (movw 0);
+   ring378 0x1406734e0 stride 0xe0 grow 0x1408e4490 c1=[rbp+0x77] c2=[rbp+0x87];
+   ring390 0x140673750 stride 0xc8 grow 0x1408e45a0 c1=0 (movb);
+   ring360 0x140673920 stride 0xc8 grow 0x1408e45a0 c1=[rbp+0x7f] (no c2).
+   Init 0x1408b03f0 writes word$1@c0 (visible=1,c1=0) + c2=0; push bodies overwrite c1/c2.
+   Funnel blocks 4/5 consume ring378 via mesh_draw_depth_anim 0x1406796c0 with cheap slot +0x2528;
+   full slot +0x1f8 (r8b=1) has no located reader. */
+
+/* H s117 (2026-12-09 20:38 UTC) resource-manager + timed-section adjudications --
+   fresh bodies (scratch/objdump_resmgr_s117.txt, objdump_ad130_s117.txt,
+   objdump_1ac120_s117.txt, objdump_1ac7e0_s117.txt, objdump_1bb820_s117.txt,
+   objdump_1b2e90_s117.txt; SHA-256 d854d698...86e0 verified):
+     - manager intrusive lists (pw_h_intrusive_list): head @+0x00/+0xc0..,
+       tail @+0x08/+0xc8.., count @+0x10/+0xd0.. (stride 0x60 per list in drain);
+       node links prev @+0x10, next @+0x18, owner @+0x20.
+     - promise rings (advance at mgr+0x240: buckets+0x00/cap+0x08/start+0x0c/
+       count+0x10, subring +0x18; step at mgr+0x270: +0x30/+0x38/+0x3c/+0x40):
+       advance dispatch slot+0x20, step dispatch slot+0x28 then slot0(1) destroy.
+     - timed section ring: buckets of 0x98 entries; entry name string @+0x00,
+       sample pairs @+0x10 (start) / +0x18 (end), 16B stride, count @+0x90 max 8;
+       ring push stack ptrs @+0x78, stack count @+0xf8, mutex/logic @+0x28.
+     - ui batch execute_b: program holder at [batch+0x08]; attrib table
+       @[holder+0x468] stride 16B, count @[holder+0x4e0] (cf funnel 8B stride).
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s118 (2026-12-09 20:40 UTC) UI slot30 family + generic ring helpers +
+   GLEW globals adjudications -- fresh bodies
+   (scratch/objdump_{6168c0,250fd0,246760,8e0750,8d2320,8e2260,8bce20,
+   8d7ef0,8db930_full,8b24c0}_s118.txt, scan_h118.txt, scan_h118b.txt;
+   SHA-256 d854d698...86e0 verified):
+     - UI slot30 (+0xf0) shared bodies: fanout_7 (3 owners: save_game_dialog
+       vt 0x140b0a678 / tooltip vt 0x140b0a300 / thumbnail vt 0x140b84c48,
+       children +0x58..+0x80 + tail +0x88); tool_shelf/data_table ring
+       (buf+0x60/cap+0x68/head+0x6c/count+0x70, no byte+0x1c store);
+       scrollbar/background (+0x58 forward + byte+0x1c store);
+       list_box slot1 (shared x33 vtables, builds bg rectangle +0x88 +
+       scroll_container +0x90); leaf mm_ui_element slot30 (81 E8 + 8 E9
+       direct, 123 qword -- alpha*scale into +0x58 child + +0x130 tail).
+     - Generic ptr ring {buckets+0x00, cap+0x08, start+0x0c, count+0x10}:
+       pop_front 0x1408d2320 (E8 x18), resize 0x1408e2260 (E8 x3060+E9 x5,
+       verbatim-cap), sorted insert 0x1408bce20 (E8 x45+E9 x2, binary
+       search + dedupe + bubble-up), sorted erase 0x1408d7ef0 (E8 x136+E9 x3
+       on set at +0x48..0x58 with [node+8] refcount), string16 ring clear
+       0x1408db930 (E8 x171+E9 x2, stride-16 {ptr,len}).
+     - ring_sort_by_fnptr_comparator 0x1408b24c0 (E8 x12): lock delegates
+       around range worker 0x1408e4e10 + recursive 0x1408e4f10; comparator
+       via [elem.vt+0x10].
+     - GLEW globals (anchored census): EnableVertexAttribArray FF15 x93,
+       Uniform1i x160+8jmp, UniformMatrix4fv x247+13jmp, UseProgram
+       x202+4jmp, DisableVertexAttribArray x114; loads x0 all; single
+       loader store each (0x140999743/a69/c59/c78/705).
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s119 (2026-12-09 20:45 UTC) single-owner UI slot1/slot3 adjudications,
+   background/scroll_container/editbox cluster -- fresh bodies
+   (scratch/objdump_{2465e0,246700,245430,24bd10,24be20,24c6a0,2507b0,2508f0}_s119.txt,
+   scan_h119.txt, scan_h119b.txt; SHA-256 d854d698...86e0 verified):
+     - background (vt 0x140b5cc68, COL .?AUc_ui_element_background@@):
+       slot1 0x1402465e0 (pdata, 275b) builds rectangle child into +0x58
+       then tail-jmps own slot30 with gated byte+0x6c; slot3 pulse
+       0x140246700 (NO pdata, 85b) counter +0x64 steps toward target +0x68
+       (15 by construction, s73) gated by byte+0x6c, tail-jmps slot30 with
+       trunc(255/target*counter); bg slot30 = shared 0x140246760
+       (s71/s72/s118).
+     - rectangle (vt 0x140b9d840) / icon_rectangle (0x140b12a08) / image
+       (0x140b78570) slot30 = shared 0x140245430 (NO pdata, 20b):
+       change-gated [this+0x5c]=r8b, [this+0x1c]=(r8b!=0) only on change.
+     - empty_scroll_receiver (vt 0x140b1abc0, nested in scroll_container)
+       slot30 = 0x14024bd10 (NO pdata, 10b): unconditional [this+0x1c].
+     - scroll_container (vt 0x140b75e48): slot1 0x14024be20 (pdata, 776b)
+       builds receiver +0x80 / capsule +0xa0 / scrollbar +0xa8 into +0x30
+       ring, tail-jmps scrollbar slot30 with r8d=0; slot30 0x14024c6a0
+       (pdata, 199b) forwards +0xa0 raw / +0xa8 gated (float+0x70>float+0x14)
+       / +0x80 raw / ring +0x58, then byte+0x1c.
+     - editbox (vt 0x140b08e98): slot1 0x1402507b0 (pdata, 309b) installs
+       U=[this+0x78] via editbox_content ctor 0x14024f0d0, plain ret;
+       slot30 0x1402508f0 (NO pdata, 90b) stores dword+0x6c=scale,
+       U.byte+0x102=factor(gate byte+0x68 ? 0xff : 0x80), byte+0x1c.
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s120 (2026-12-09 20:48 UTC) research/pause/settings/chat/main-panel/
+   file-grid slot1/slot30 adjudications -- fresh bodies
+   (scratch/objdump_{605520,6fd470,79f0a0,7a0f40,254420}_s120.txt,
+   scan_h120.txt, scan_h120b.txt; SHA-256 d854d698...86e0 verified):
+     - research_information (vt 0x140b4b4d0, COL
+       .?AUresearch_information@c_ui_map_research_view@@): slot1
+       0x140605520 (pdata, 113b) alloc 0xb0 scroll_container via ctor
+       0x14024bd20 (float 0.025f [0x140bb3e60] verified), register
+       0x1408fade0, stored [+0x68]; slot30 = shared forwarder
+       0x1406055a0 (NO pdata, 14b, gap 605591-6055b0).
+     - pause_menu_interface (vt 0x140b08ca0, COL
+       .?AUc_ui_pause_menu_interface@@): slot30 = same shared
+       forwarder 0x1406055a0 -> main_panel slot30; qword census x2
+       sole pair (pause @0x140b08d90, research @0x140b4b5c0).
+     - settings_view (vt 0x140b63468): slot30 0x1406fd470 (pdata,
+       335b) 11 slot30 calls (+0xe8/+0xf0/+0xf8-guarded/+0x100/+0x108/
+       +0xc0/+0xc8/+0xd0/+0xd8/+0xe0/+0x68/+0x70), tail-jmp direct
+       leaf 0x140251490 on [+0xb0].
+     - chat_box (vt 0x140ba5cf0): slot30 0x14079f0a0 (pdata, 94b)
+       calls [+0x70]/[+0x60], tail-jmp [+0x58].
+     - main_panel (vt 0x140b000a0): slot30 0x1407a0f40 (pdata, 678b)
+       27 calls + tail [+0x148]; execution order +0xc0 BEFORE
+       +0xb0/+0xb8 (corrects s59 contiguous claim).
+     - file_grid (vt 0x140afce80): slot30 0x140254420 (pdata, 477b)
+       rows ring {+0x58/+0x60/+0x64/+0x68} gated per-row, null-tested
+       +0x70/+0x78, show/hide transition (0x140255830 / 0x140252cb0
+       hide loop), tail +0x110/+0x118/+0x100/+0x108 (+0xe8/+0xf0/+0xf8
+       if dword+0xb8!=0), byte+0x1c epilogue.
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s121 (2026-12-09 20:50 UTC) single-owner UI slot1/slot3 batch +
+   file_grid show-dispatch adjudications -- fresh bodies
+   (scratch/objdump_{79edf0,79f410,7a1230,7a1da0,253490,253f20,254060,
+   8d3080,8e02c0,8e0250,255830}_s121.txt, scan_h121.txt, scan_h121b.txt;
+   SHA-256 d854d698...86e0 verified):
+     - chat_box (vt 0x140ba5cf0): slot1 0x14079edf0 (pdata, 685b)
+       builds [this+0x58] rect / [this+0x60] scroll_container (ctor
+       0x14024bd20) / [this+0x70]=T editbox (ctor 0x140250680), T text
+       via 0x1402509c0 (template @0x140ae18ee + ASCII table @0x140ba7e00);
+       plain ret, no slot30 kick.
+     - main_panel (vt 0x140b000a0): slot1 0x14079f410 (pdata, 6763b)
+       23 op-new / 19 lang / 16 push / 6 register; installs S
+       (chat_box) at [+0x160] sole store @0x1407a087d.
+     - pause_menu_interface (vt 0x140b08ca0): slot1 0x1407a1230
+       (pdata, 2915b) builds +0x60 root / +0x68 panel / +0x78
+       save-dialog / +0x88 load-view / +0x80 / +0xa8 / +0x90/98/a0,
+       tail-jmp slot30; slot3 0x1407a1da0 (pdata, 252b) alpha lerp
+       [this+0x120] *0.2 toward mode target + [this+0x11c] fade-hold
+       countdown (mode9 seeds 0x12c=300, clamp 60, *4.25f).
+     - file_grid (vt 0x140afce80): slot1 0x140253490 (pdata, 1899b)
+       4 rows (ids 0xa95/98/9c/9e) -> +0x110/118/f0/f8, editbox +0x100,
+       dropdown +0xe8 (fnptr +0xd8=0x140254600, backptr +0xe0),
+       refresh 0x140254620, gated footer +0x70/+0x78; slot33
+       0x140253f20 (pdata, 309b) mode setters 0/2 via +0x110/+0x118
+       buttons; slot3 0x140254060 (pdata, 789b) mode1 setter (search
+       text vs [+0x128], [this+0x120]=1 @0x140254291, toggle swap
+       [+0x124]<->[+0x120]); show 0x140255830 (pdata frag 6b, logical
+       508b) mode dispatch 0/1/2 -> layouts cc0/a30/ee0 + prune/
+       position loop + [+0x138] tail relayout.
+     - dropdown<uint> (vt 0x140b501d8): slot1 0x1408d3080 (pdata,
+       1846b) 9 children (head window read; final tail child beyond
+       window, same as s66).
+     - list_item<T> x33 (vt example 0x140b62160): slot1 0x1408e02c0
+       (pdata, 768b) bg/label/outline at +0x68/+0x70/+0x78; slot30
+       0x1408e0250 (pdata, 109b) forwards +0x68/+0x70 raw, gates
+       +0x78 on byte[this+0x84] (cmove) tail-jmp.
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* H s122 (2026-12-09 20:56 UTC) frustum/texture/shader re-verifications --
+   fresh censuses (scratch/scan_h122.txt, scan_h122b.txt; SHA-256
+   d854d698...86e0 verified) + body re-reads
+   (scratch/objdump_185d80_s101.txt, objdump_186ab0_s101.txt,
+   objdump_2fa570_s101.txt head, objdump_193490_s102.txt,
+   objdump_1935c0_s102.txt, objdump_1ad6d0_s99.txt head,
+   objdump_1b0740_s104.txt head, objdump_183600_s104.txt,
+   objdump_1b0250_s122.txt full):
+     - frustum plane record (stride 0x18): {double d @+0x00,
+       float n[3] @+0x08/+0x0c/+0x10}; default init
+       0x140185d80 writes d=0, n=(1.0f,0,0) (qword@d, qword@+8
+       0x3f800000, dword@+0x10=0); builder 0x1402fa570 writes six
+       planes from camera (angle @cam+0x278, basis @cam+0x248..,
+       eye @cam+0x68..), normals normalized via 0x140175690 x6;
+       test 0x140186ab0 picks farthest AABB corner per normal sign,
+       returns (d > dot) true=outside.
+     - TXTR header block (0x10): {u32 format@+0, bool flag@+4
+       (stored sete(byte==1)), u16 w@+6, u16 h@+8}; stream
+       {ptr@+8, remaining@+0x10, dir@+0x14} (dir==0 read,
+       !=0 write); converter 0x140193490 advances block stride
+       0x10 then tail-jmps stream_advance 0x1408f43e0.
+       8B file header via 0x1401937f0 (4 bytes + u32 @+4).
+       Validation in loader 0x1401935c0: format 1..5, w/h nonzero
+       pow2, w==h, [out+0x20]!=0 (level-ring count).
+     - mm_resource_texture vt 0x140baddb8 (COL 0x140bd7ba0,
+       TD .?AUmm_resource_texture@@, 4 slots): +0x00 0x1401add20,
+       +0x08 0x1401ad350 (slot8 load), +0x10 0x1401ad650,
+       +0x18 stub 0x14008fce0. Descriptor builder 0x1401ad4a0 and
+       GL upload 0x1401ad6d0 are FREE functions (E8 x12/x2,
+       zero qword) -- not vtable slots. Upload sampler consts:
+       [0x140bb4d38]=9729.0f, [0x140bb4d40]=9987.0f,
+       [0x140bb4d48]=10497.0f, [0x140bb4d9c]=33071.0f.
+     - mm_resource_program vt 0x140b14748 (COL 0x140be8048,
+       TD .?AUmm_resource_program@@, 4 slots): +0x00 0x1401b1310,
+       +0x08 0x1401b0250 (create_and_link), +0x10 0x1401b0700,
+       +0x18 0x1401b0640. Program object: handle @+0x50,
+       stage handles @+0x44/+0x48/+0x4c, uniform names
+       @+0x58+16*i (count +0x458), locs @+(i+6)*2*8+0x58;
+       attrib names @0x460+16*i (count +0x4e0), locs
+       @0x468+16*i; extra attach list @+0x4e8/+0x4f0 (count
+       +0x560). Stage compiler 0x1401b0740 (1 stage/call):
+       "#version 330\n\n" @0x140b87c20 + define-ring
+       (stride 0x20, divl) + single file read via vfs
+       0x140183bc0, "#include" marker scan only (no recursion).
+     - vfs kind loader 0x140183600: generic kind-switched
+       (kinds 0..5, jump table @0x1401838c0), mutex-guarded
+       (counters @ctx+0x98/+0x9c); kind4 arm returns 0
+       unconditionally; kinds 0/1/2/3/5 resolve via
+       0x140182dd0 + 0x140182d10. No audio/texture branch.
+     - No new pw_h_ struct field named beyond this comment block. */
+
+/* s123: mm_resource_program extra-attach list + vfs kind census.
+   Program object (alloc 0x5b0 in ctor 0x1401b16c0):
+     vt @+0x00 = 0x140b14748 (COL 0x140be8048, TD .?AUmm_resource_program@@;
+       slots +0x00 0x1401b1310 destroy, +0x08 0x1401b0250 create_and_link,
+       +0x10 0x1401b0700 delete_gl_program, +0x18 0x1401b0640 reload)
+     key type @+0x28 (dword), key str16 @+0x30 (ptr/len/capacity),
+     has-geo byte @+0x40, stage handles @+0x44/+0x48/+0x4c,
+     dirty dword @+0x54, program handle @+0x50.
+     uniform name/loc tables @+0x58 (count +0x458),
+     attrib name/loc tables @+0x460 (count +0x4e0).
+     extra-attach list @+0x4e8: vector header {ptr@buf+0, cap@+0x08?...,
+       count@+0x78 relative == [obj+0x560]}; elements 0x18 bytes
+       {int32 loc @+0x00, char* name @+0x08} (element size 0x18 confirmed
+       by vec ctor 0x14095c9f8 edx=0x18/r8d=5 and by consumer strides
+       @0x1401b04a7/af: (rcx=3*i, [rbx+rcx*8+0x4f0] name, [rbx+rcx*8+0x4e8] loc)).
+     Born EMPTY: ctor stores count 0 @0x1401b1794 and the vector header
+     qwords are never independently written -- NO store to [reg+0x560]
+     exists on any program base binary-wide (anchored census scan_h123:
+     141 disp-0x560 mem ops, only consumer cmp @0x1401b04c1 in
+     create_and_link; partial-width 0x55d/0x55e/0x55f dst-form = 0).
+     The loop @0x1401b04a1-c7 therefore iterates zero times on every
+     located path; the list is candidate-dead pending a dynamic
+     [obj+0x560] nonzero observation (standing item now static-closed).
+     Vec headers destroyed in dtor body 0x1401b1350: +0x598/+0x580/+0x568
+     via 0x1408c74c0, +0x4e8 via 0x14095c928.
+   vfs_named_blob_try_load_by_kind 0x140183600 kind census (13 sites):
+     imm5 x7, imm3 x2 (steam_api.dll/steam_api64.dll literals),
+     arg-forwarded x4 (wrapper 0x140183bc0 forwards its own dl).
+     Kind4 (return-0 arm @0x1401837e4) is never passed imm at any direct
+     site; upstream of the 4 forwarding sites unresolved this session.
+     Jump table @0x1401838c0 dwords: {0x1836d5,0x1836d5,0x18376d,0x18376d,
+     0x1837e4,0x1836d5} (file offsets -- RVA forms; add 0x140000000).
+   No new pw_h_ struct field named beyond this comment block. */

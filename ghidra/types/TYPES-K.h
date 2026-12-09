@@ -1325,3 +1325,117 @@ struct k_dual_path_text_loader_s50 {
    crt_rename 0x1409cc294 (MoveFileExW IAT 0x140a97530 @0x1409cc29e,
    r8d=2 REPLACE_EXISTING): 1 E8 site, owner 0x1409b63f0 (CRT).
    No game-cluster caller of any of the three. */
+
+/* Session 85: named-resource desc [desc+0x10] wrapper lifetime closed at
+   the tile loader 0x140564a10 (full-body re-read). There is no desc
+   destructor: descs are stack structs, callers clean up inline. At
+   0x140564a10 the pre-built 0x18 wrapper is sized-freed (0x14095c65c,
+   edx=0x18) and [desc+0x10] zeroed BEFORE the install store; after the
+   mode-1 publish + consume the REWRAPPED wrapper is sized-freed again
+   and [desc+0x10] zeroed (twice). The read-fail skip path falls through
+   to the same sized-free. Same discipline at 0x14054a120's pre-build
+   leg (0x14054a208-216). Session-41's "leaked-by-overwrite unless the
+   desc destructor frees [desc+0x10]" caveat is closed at these sites;
+   session-41 fix 1 (remove the pre-build) stands as a waste removal,
+   not a leak fix.
+
+   Session 85: mega-fn console-redirect handle. Owner 0x14088ba90
+   (pdata 19,036 B) opens a console for a 'Resave All' confirm flow
+   (MessageBoxW IAT 0x140a979d8, title 0x140b4df90 / text 0x140b4dfe0
+   wide literals, cancel cmp $6 at 0x14088c85c), AllocConsole (IAT
+   0x140a97290), SetStdHandle-family helper 0x1409afdd8(ecx=1),
+   freopen-family helper 0x1409afa48 (pdata 22 B, stack dword 0x80 at
+   +0x20, tail to 0x1409af920) with out-param &[rbp+0x2d8], path
+   "CONOUT$" (0x140b4e0e8), mode "w" (0x140ae2cc4). The [rbp+0x2d8]
+   slot has exactly 2 disp32 hits in the owner: the lea store and the
+   close load (fclose 0x1409b0454 then FreeConsole IAT 0x140a97208,
+   no null test, slot never zeroed). This is the sole game-cluster
+   freopen-shaped open; it is inventoried here as a console handle,
+   not a game asset path. */
+
+/* Session 89: _freopen family + its std-stream accessor. Core
+   0x1409af920 takes (out FILE** rcx, narrow path rdx, mode r8, stream r9),
+   stores the open result to (*out) incl. null on failure, and zeroes the
+   out slot's stream fields before the open (andq $0,(%rbx)/+8/+0x10 at
+   0x1409af9b9-c2); narrow heads build a stack fp temp and pass a flagword
+   (0x40 = _fopen_s flagword at 0x1409afa28, 0x80 = _freopen_s flagword at
+   0x1409afa4c) via [rsp+0x20] to the core. Heads: 0x1409afa18 (1 site,
+   lua-auxlib owner 0x14009a7f5, path 'rb') and 0x1409afa48 (1 site, the
+   mega-fn console leg 0x14088c88f). Accessor 0x1409afdd8 returns the
+   std stream block at 0x140cbc310 + index*0x58 (0x58 stride); 24 sites,
+   1 game-cluster (0x14088c872, ecx=1). */
+/* Session 76 (2026-12-09 17:49 UTC) — c_debug_logger installer closed.
+   WinMain 0x14089bf90 stack object at rsp+0x50 (size 0x48 incl. ring at
+   +0x18/rsp+0x68): +0x00 vptr 0x140b99640 (lea @0x14089c022), +0x08 dword 1
+   (@0x14089c01a), +0x10 FILE* (rsp+0x60, store @0x14089c068 after narrow
+   fopen 0x1409afcac @0x14089c063, mode "w" @0x140ae2cc4, path "log.txt"
+   @0x140b4e3f8 built in rsp+0x38 buffer), +0x18 ring (items rsp+0x68,
+   cap/head/count zeroed @0x14089c031-3c), +0x38 buf (rsp+0x88, string-init
+   @0x14089c04f-53), +0x40 len (rsp+0x90). Published to global 0x140cfe3b8
+   (@0x14089c088); SteamAPI_Init failure branch closes [+0x10] via fclose
+   0x1409b0454 @0x14089c1c9 and ring-clears 0x1408db930 @0x1401eec1e-shape.
+   FILE* is never tested after open (NULL stored verbatim). */
+
+/* Session 77: c_debug_logger vtable correction (python qword read
+   this session). Vtable 0x140b99640 has exactly 2 code slots:
+   slot0 = 0x1401eec30 (ring-append at this+0x18; mode==3 flush leg
+   via the [+0x10] FILE* member, calls 0x1409b86e4 @0x1401eed89 +
+   0x1409b0230 @0x1401eed92), slot1 = 0x1401eedc0 (dumps
+   "Last log messages:\n" + per-entry "\n"+text into the this+0x38
+   string, in-memory only — no file helper). Session-74's gloss
+   naming 0x1401eebe0 as slot0 was off by one: 0x1401eebe0 is the
+   preceding pdata function (the dtor body that closes [+0x10]).
+   Slot>=2 qwords are string data. */
+
+/* Session 90: mega-fn console close leg reachability (fresh objdump
+   0x14088c800-0x14088d100). [rbp+0x2d8] FILE* is written only by the
+   freopen leg (lea @0x14088c888 -> 0x1409afa48 @0x14088c88f, result
+   stored incl. null by core 0x1409af920). The close at 0x14088d04d
+   (mov 0x2d8(%rbp),%rcx; call 0x1409b0454 fclose @0x14088d054, then
+   FreeConsole IAT 0x140a97208) is reached on BOTH the empty-list
+   straight-line path (jbe @0x14088c9cd) and the loop-exit fallthrough
+   (jb back-edge @0x14088d047), with no null test between the open and
+   the close, and the slot is never zeroed. A failed CONOUT$ open
+   therefore passes NULL to fclose unconditionally. */
+
+/* Session 92 (2026-12-09 18:21 UTC) — fgetc/getc FILE* primitive closed.
+   Core 0x1409b0538 (pdata) / stub 0x1409b064c (label, jmp core) /
+   internal 0x1409b04ec (pdata): single-char read over the session-49/67
+   stream objects. Census: core 24 E8 + 1 E9 (stub), stub 19 E8, internal
+   2 legs; every owner is CRT-region (0x1400cxxxx stream helpers, 0x1400c7940
+   ogg-init family) or the session-23 LodePNG stream getc fallbacks
+   (0x14017195d/0x14017199c in 0x1401718b0) or lua-auxlib io (0x14009a7f5
+   family). Zero game-cluster callers of any leg; no putc-family body
+   exists (the stream xsputn fallback is the vtable slot+0x18 per-char
+   leg, session 49/67). FILE* lifecycle now closed at every primitive:
+   open (_fopen/_wfopen/_wfopen_s/_freopen), size/seek/tell/rewind,
+   fread/fread_s/fwrite/fprintf/fputs/fflush/fgetc, close. */
+
+/* Session 94: fwrite core + fgets correction (band extended past session-93's
+   0x1409b0400-0x1409b0900 window). Core 0x1409b1678 (pdata ...-1889, 529 B):
+   fwrite inner — (buf,size,count,stream); overflow div-check, mode gate
+   0x4c0 at [stream+0x14], buffered memcpy or flush+write legs; exactly 2 E8
+   legs (helper 0x1409b155c @...15ac, fputs body 0x1409b8660 @...86ae).
+   Fgets body 0x1409b1930 (214 B) + stub 0x1409b1a08: per-char loop over
+   internal fgetc 0x1409b0530, stop-after-0x0a, NUL-terminate; stub's 2 E8
+   sites are lua-auxlib debug-REPL owners only — session-93 "no fgets body"
+   was band-bounded and is corrected; no game-cluster line reader exists. */
+
+/* Session 95 (2026-12-09 18:28 UTC) — 64-bit/wide seek + fdopen/setmode/locale
+   band 0x1409b2010-0x1409b3700 closed (the session-94 band lesson applied:
+   census bounded to the searched range, stated here). _ftelli64 wrapper
+   0x1409b32bc (154 B) -> ftelli64-inner 0x1409b2dc8 (107 B) -> shared
+   seek/tell inner 0x1409b2e34 (336 B, 2 E8 + 1 E9 tail); _fseeki64 wrapper
+   0x1409b3668 (152 B) -> fseeki64-inner 0x1409b33f8 (155 B). Text-mode
+   translation legs: offset 0x1409b30e0 (386 B, ReadFile IAT 0x140a970d8
+   0x1000-chunk, locale 0x140cecf30 rows) + LF-count fragment 0x1409b3264
+   (no .pdata, wide cmpw $0xa / narrow cmpb $0xa arms). _fdopen body
+   0x1409b2264 (213 B, sole leg lua-auxlib 0x1400a69e0); fd-table lookup
+   0x1409b21dc (135 B, CRT stream table 0x140cecac0/cab8); _setmode inner
+   0x1409b2378 + open 0x1409b241c (sole-leg chain); tmpnam-family
+   0x1409b25dc/0x1409b2620/0x1409b2748/0x1409b28c0 (0x140cecad0 pointer
+   array, 0x104 buffers, 't'/'u' suffixes); decimal-point accessor
+   0x1409b2344 (25 sites, 2 game string-format hits, zero FILE* contact).
+   Census: ftelli64 2 sites, fseeki64 2 E8 + 1 E9, fdopen 1 site — zero
+   game-cluster legs for the 64-bit family; helper-caller closure now
+   holds at 64-bit/wide level too. */

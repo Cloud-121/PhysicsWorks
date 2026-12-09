@@ -5621,3 +5621,295 @@ struct c_ui_element_rotation_image_build92 {
     void *elem_58;               /* +0x58 registry texture slot (this=rdi store) */
     float bounds_60[4];          /* +0x60 xmmword store dst (registry +0x14 copy) */
 };
+
+/* Dev-UI layout containers (mm_dev_ui_layout_column/row virtual_24, 18:57
+   session): children ring at +0x28 {buf+0x28, cap+0x30, head+0x34,
+   count+0x38} (div (head+i)/cap index), cursor fields +0x1c/+0x20/+0x40/+0x44
+   (column writes child+0x10/+0x14/+0x18/+0x1c per entry; row writes
+   +0x1c/+0x10/+0x14/+0x18 + running max into +0x20). Zero string/format. */
+struct mm_dev_ui_layout_container_107 {
+    uint8_t opaque_00[0x1c];
+    int32_t field_1c;           /* +0x1c cursor/stride input */
+    int32_t field_20;           /* +0x20 accumulating cursor (column) / running max (row) */
+    void *ring_buf_28;          /* +0x28 children ring buffer */
+    int32_t ring_cap_30;        /* +0x30 ring capacity (divisor) */
+    int32_t ring_head_34;       /* +0x34 ring head (div numerator (head+i)) */
+    int32_t ring_count_38;      /* +0x38 ring count (loop bound) */
+    int32_t field_3c;           /* +0x3c ucomiss/cmp scratch */
+    int32_t field_40;           /* +0x40 per-child step (row accumulates max) */
+    int32_t field_44;           /* +0x44 per-child offset (column reads) */
+};
+/* Game-state settings-view alias (18:57): [game+0xce2e0] is stored once in
+   game virtual_16 at 0x14084ba62 as [rbx+0xa8] where rbx=[game+0xce150];
+   ce150 is the pause/game sub-object whose +0xa8 field raises the settings
+   view. All 28 disp32 ce2e0 hits are loads (game virtual_16 x2, virtual_48
+   x1 gate byte+0x1c + 0x1406fbc60 arg, tick-update x14 slider chains
+   [[ce2e0]+0xc0]+0xf8/+0x100/+0x108 -> 0x14024ea40, request dispatch x4,
+   pollers x6 with first-hit +0x78). No other store exists. The pointee is
+   the same settings-view object menu reaches via [menu+0xbdbb8]=[root+0x68]. */
+struct c_application_state_game_ce2e0_alias_107 {
+    uint8_t opaque_00[0x78];
+    void *field_78;             /* +0x78 poller first-load ([[ctx]+0x78] in 0x14092dc10 chain) */
+    uint8_t opaque_80[0x40];
+    void *settings_view_c0;     /* +0xc0 sub-object (tick-update slider chain head) */
+};
+
+/* Dev-ui graph build heads (19:0x session, worker-C 18:58): graph and
+   section-chart builds share the +0x28 height / +0x30 sub-object / +0xb8
+   axis-title / +0x100 series-buffer shape. Layered-2 is the two-series
+   twin (series buffers at +0x100/+0x110 step 0x10, axis at +0xb8,
+   count +0x130 = [this+0x1c]-0x28, row count hard-coded 2). */
+struct c_ui_dev_graph_build_108 {
+    uint8_t opaque_00[0x28];
+    float height_28;            /* +0x28 height ([this+0x114] writes in graph build) */
+    uint8_t opaque_2c[0x4];
+    void *sub_30;               /* +0x30 sub-object (vertex buffer owner) */
+    uint8_t opaque_38[0x80];
+    void *axis_b8;              /* +0xb8 axis/title sub-object (0x1408d6980 callee) */
+    uint8_t opaque_c0[0x40];
+    void *series_a100;          /* +0x100 series buffer (layered: +0x100 and +0x110) */
+    uint8_t opaque_a8[0x60];
+    int32_t count_108;          /* +0x108 count (graph: [this+0x1c]-0x28; layered: +0x130) */
+};
+/* Dev editbox value strings (19:0x session): editbox build reads the value
+   from this+0x78 (ptr) / +0x80 (len) and the caret index at +0x88; key
+   handler slot+0xa0 (0x1401d3aa0) edits the len at +0x80 and pushes the
+   caret onto the ring at +0x30 via 0x1408e7fa0. */
+struct c_ui_dev_editbox_value_108 {
+    uint8_t opaque_00[0x30];
+    void *ring_30;              /* +0x30 caret ring {buf+0, cap+8, head+0xc, count+0x10} */
+    uint8_t opaque_38[0x40];
+    void *text_78;              /* +0x78 value string ptr */
+    int32_t text_len_80;        /* +0x80 value string length (backspace decrements) */
+    uint8_t opaque_84[0x4];
+    int32_t caret_88;           /* +0x88 caret index pushed on enter */
+};
+
+/* Splash/menu state residue batch (2026-12-09 19:02 session): vtable
+   slot+0x28 per-step updates and slot+0x38 renders for the splash state
+   (vtable 0x140b6c900) plus the shared menu/splash slot+0x08 build.
+   Splash fields read below are from virtual_40 0x14083a230 / virtual_56
+   0x14083a410 / virtual_24 0x14083a110 own bodies (res108_* extracts). */
+struct c_application_state_splash_fields_108 {
+    uint8_t opaque_00[0x2f0];
+    uint8_t navctx_2f0[0x150];   /* +0x2f0 navctx (0x1401e4100 called with this+0x2f0) */
+    void *audio_440;             /* +0x440 unused pad marker */
+    uint8_t opaque_448[0x5f0];
+    double field_818;            /* +0x818 init -1.0 quad in virtual_16 (0xbff0000000000000) */
+    uint8_t opaque_820[0x178];
+    void *elem_a38;              /* +0xa38 audio/queue helper target field (virtual_16 0x140839b20) */
+};
+struct c_application_state_splash_fade_108 {
+    uint8_t opaque_00[0xa40];
+    uint8_t flag_a40;            /* +0xa40 one-shot audio update gate (cleared after 0x1401ac300) */
+    uint8_t opaque_a41[0xaf];
+    float fade_af0;              /* +0xaf0 += 0.008f [0x140bb3dc8] per virtual_40 step */
+    uint8_t opaque_af4[0x4];
+    void *elem_af8;              /* +0xaf8 byte+0x1c=1 + slot+0xf0 scale target */
+    void *elem_b00;              /* +0xb00 same */
+    void *elem_b08;              /* +0xb08 same */
+    float clock_b10;             /* +0xb10 += 0.016f [0x140bb3e00] per step; 2.5/3.0 thresholds */
+};
+/* Splash-state texture rings freed by virtual_24 0x14083a110 (slot+0x18):
+   two rings {buf+0xaa8/cap+0xab0/head+0xab4/count+0xab8} and
+   {buf+0xac0/cap+0xac8/head+0xacc/count+0xad0}, single tex +0xad8,
+   single tex +0xa98/+0xaa0; each freed via 0x1408d7ef0 with owner
+   this+0x188, then tail-jmp base slot+0x20. */
+struct c_application_state_splash_tex_108 {
+    uint8_t opaque_00[0xa98];
+    void *tex_a98;               /* +0xa98 */
+    void *tex_aa0;               /* +0xaa0 */
+    void *ring1_buf_aa8;         /* +0xaa8 */
+    int32_t ring1_cap_ab0;       /* +0xab0 */
+    int32_t ring1_head_ab4;      /* +0xab4 */
+    int32_t ring1_count_ab8;     /* +0xab8 */
+    void *ring2_buf_ac0;         /* +0xac0 */
+    int32_t ring2_cap_ac8;       /* +0xac8 */
+    int32_t ring2_head_acc;      /* +0xacc */
+    int32_t ring2_count_ad0;     /* +0xad0 */
+    void *tex_ad8;               /* +0xad8 */
+};
+/* Paint-slider toolshelf build/pulse fields (virtual_8 0x140618060 /
+   virtual_24 0x1406187b0 / virtual_264 0x140618730 / virtual_304
+   0x140618920 / virtual_296 0x140618ad0; existing _312 struct at line
+   ~3064 carries slot+0x138 layout). This struct covers the row ring at
+   +0xa0/+0xb0..+0xcc read by the 264/304 own bodies. */
+struct paint_slider_toolshelf_fields_108 {
+    uint8_t opaque_00[0x58];
+    void *elem_58;               /* +0x58 (slot+0x110 tail target in _312) */
+    uint8_t opaque_60[0x8];
+    float field_68;              /* +0x68 (304 mode chain read) */
+    float field_6c;              /* +0x6c (pulse float store) */
+    float field_70;              /* +0x70 (pulse float store) */
+    uint8_t flag_74;             /* +0x74 (304 byte store / pulse gate) */
+    uint8_t opaque_75[0x3];
+    void *elem_78;               /* +0x78 (296 pos target) */
+    uint8_t opaque_80[0x20];
+    void *rows_a0;               /* +0xa0 rows container (build pushes children via 0x1408fade0) */
+    uint8_t opaque_a8[0x8];
+    void *rows_buf_b0;           /* +0xb0 rows ring buffer */
+    int32_t rows_cap_b8;         /* +0xb8 */
+    int32_t rows_head_bc;        /* +0xbc */
+    int32_t rows_count_c0;       /* +0xc0 */
+    uint8_t pad_c4[4];           /* +0xc4 gap before found pair (pdf stores +0xc8/+0xcc) */
+    int32_t found_idx_c8;        /* +0xc8 (264: found elem+0x68 -> here) */
+    int32_t found_idx_cc;        /* +0xcc (264: found elem+0x70 -> here) */
+    uint8_t flag_d0;             /* +0xd0 (304 clear byte) */
+};
+/* Vehicle-editor rotation-labels UI (virtual_8 0x140725a20 3073 B /
+   virtual_0 0x140726d60): label strings at +0xb0 (rotate_right) and
+   +0xc0 (rotate_left), children +0x58..+0x90 built in the loop, two
+   freed strings +0xb0/+0xc0 in the dtor. */
+struct c_vehicle_editor_rotation_labels_ui_108 {
+    uint8_t opaque_00[0x58];
+    void *elem_58;               /* +0x58 container */
+    void *elem_60;               /* +0x60 */
+    void *elem_68;               /* +0x68 */
+    void *elem_70;               /* +0x70 */
+    void *elem_78;               /* +0x78 */
+    void *elem_80;               /* +0x80 */
+    void *elem_88;               /* +0x88 (keybind label via 0x140213c70 in build) */
+    void *elem_90;               /* +0x90 */
+    uint8_t opaque_98[0x18];
+    const char *str_b0;          /* +0xb0 "rotate_right" 0x140ba6e68 */
+    int32_t str_len_b8;          /* +0xb8 */
+    const char *str_c0;         /* +0xc0 "rotate_left" 0x140b07150 */
+    int32_t str_len_c8;          /* +0xc8 */
+};
+
+/* properties-element value objects (batch 111; value stored at +0x20/+0x28 in the wrappers,
+   value text is built into the container's +0x68 string via 0x1401d3cc0) */
+struct c_properties_element_base {
+    uint64_t vtable_00;          /* +0x00 */
+    uint8_t pad_08[0x18];        /* +0x08.. */
+    uint64_t value_ptr_20;       /* +0x20 -> value object (dword at +0x00) */
+    uint64_t value_ptr_28;       /* +0x28 -> second value object or NULL */
+    uint8_t pad_30[0x10];        /* +0x30.. */
+    uint64_t out_obj_40;         /* +0x40 set-text target for string-kind */
+};
+
+struct c_properties_element_string_value {
+    int32_t field_00;            /* +0x00 element index/kind word */
+    uint8_t pad_04[0x04];
+    char *buf_08;                /* +0x08 string ptr */
+    int32_t len_10;              /* +0x10 */
+    uint8_t pad_14[0x78];        /* to +0x8c */
+    uint8_t dirty_8c;            /* +0x8c value-dirty byte (0 = clean: formatter skips rebuild) */
+    uint8_t pad_8d[0x03];
+};
+
+struct c_properties_element_f32_value {
+    float value_00;              /* +0x00 */
+    uint8_t pad_04[0x88];
+    uint8_t dirty_8c;
+    uint8_t pad_8d[0x03];
+};
+
+struct c_ui_properties_element_text_build {
+    uint64_t vtable_00;
+    uint64_t pad_08_18[3];
+    uint64_t value_ptr_20;
+    uint64_t value_ptr_28;
+    uint8_t pad_30[0x08];
+    uint64_t label_38;
+    uint64_t out_40;
+};
+
+struct c_ui_properties_element_text_alt_build {
+    uint64_t vtable_00;
+    uint64_t pad_08_18[3];
+    uint64_t value_ptr_20;
+    uint64_t value_ptr_28;
+    uint8_t pad_30[0x18];
+    uint64_t target_48;
+    uint8_t pad_50[0x08];
+    uint64_t target_58;
+    uint64_t target_60;
+};
+
+struct c_ui_properties_element_flag_build {
+    uint64_t vtable_00;
+    uint64_t pad_08_10[2];
+    uint64_t source_18;
+    int32_t bit_index_20;
+    uint8_t pad_24[0x04];
+    uint64_t source_28;
+    uint64_t source_30;
+    uint64_t mask_src_38;
+    uint64_t out_mask_40;        /* +0x40 */
+    uint64_t out_elem_48;
+    int32_t selector_50;
+    uint8_t pad_54[0x04];
+    uint64_t src_58;
+    uint64_t src_60;
+    uint64_t src_68;
+    uint64_t src_70;
+    uint64_t src_78;
+    uint64_t src_80;
+    uint64_t src_88;
+};
+
+struct c_properties_element_container {
+    uint64_t vtable_00;
+    uint64_t str_ptr_08;         /* +0x08 child string vector head */
+    int32_t count_10;            /* +0x10 */
+    int32_t head_14;             /* +0x14 */
+    int32_t cap_18;              /* +0x18 */
+    uint8_t pad_1c[0x04];
+    uint64_t next_20;            /* +0x20 */
+};
+
+/* toolshelf builds: value floats at +0x58/+0x5c feed the child ctor chain */
+struct c_camera_toolshelf_build {
+    uint64_t vtable_00;
+    uint8_t pad_08[0x50];
+    float f_58;
+    float f_5c;
+    uint64_t elem_60;
+    uint64_t elem_68;
+    uint64_t elem_70;
+    uint64_t elem_78;
+    uint64_t elem_80;
+    uint64_t elem_88;
+    uint64_t elem_90;
+    uint64_t elem_98;
+    uint64_t elem_a0;
+    uint64_t elem_a8;
+};
+
+/* editor widget dtors: base 0x1401e0530 + sized-delete; sizes from sized-delete edx */
+struct c_editor_widget_box_head {
+    uint64_t vtable_00;
+    uint64_t str_ptr_08;
+    int32_t len_10;
+    uint8_t pad_14[0x04];
+    uint64_t head_18;
+    uint64_t head_20;
+};
+
+/* microprocessor component property value objects (slider/toggle/number/text + output families; v40 serialise str fields, v104 label builds, v128 string copy-out, v80/v120 value syncs):
+   slider object ~0xe8 (sized-delete edx=0xe8 in v32), toggle ~0xb0 (edx=0xb0), number ~0xa0 (edx=0xa0),
+   output_number ~0xe8 (edx=0xe8), output_bool ~0xb0-members. Shared head fields below are the
+   union of offsets read by the 36 bodies decompiled this session; families differ in which are live. */
+struct c_microprocessor_component_property_head {
+    uint64_t vtable_00;
+    uint8_t pad_08[0x70];
+    uint64_t str_78;          /* +0x78 name/min source string (ptr), len +0x80 */
+    int32_t len_80;           /* +0x80 */
+    int32_t len_84;           /* +0x84 */
+    uint64_t str_88;          /* +0x88 (on-label / min / value str), len +0x90 */
+    int32_t len_90;           /* +0x90 */
+    float f_94;               /* +0x94 min (slider) / float pad */
+    float f_98;               /* +0x98 min-value float (slider) / value dword (number) */
+    uint64_t str_a0;          /* +0xa0 max / toggle byte +0xa8 alias region */
+    uint64_t elem_a8;         /* +0xa8 toggle state byte / slider value byte region */
+    float f_b0;               /* +0xb0 max float (slider) */
+    float pad_b4;             /* +0xb4 pad to elem_b8 */
+    uint64_t elem_b8;         /* +0xb8 rounding element */
+    uint64_t elem_c0;         /* +0xc0 (gap) */
+    uint64_t str_c8;          /* +0xc8 (slider rounding value ptr) */
+    uint64_t str_d0;          /* +0xd0 (slider/toggle/text value str), len +0xd8/+0xdc */
+    int32_t len_d8;           /* +0xd8 */
+    int32_t len_dc;           /* +0xdc */
+    float value_e0;           /* +0xe0 slider value float (clamped in v40) */
+};

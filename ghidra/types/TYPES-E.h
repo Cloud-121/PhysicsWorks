@@ -3026,3 +3026,1690 @@ struct e_remote_damage_bbox { /* stack union bbox [-0x18..-0xc],0x88 */
     int32_t max_y;           /* [-0x0c] */
     int32_t max_z;           /* [rsp+0x68] */
 };                            /* size 0x18 */
+
+/* --- session 74 additions (neighbour makers + clear twins) --- */
+
+/* s2c_kill_character payload (0x18 alloc, wire 100, vt 0x140b582f0):
+   {wire@+8, id@+0x10}. Maker 0x14022e9c0. */
+struct e_wire100_kill_character_payload {
+    void* vtable;            /* +0x00 0x140b582f0; slot0 0x14021de90 */
+    uint64_t wire_tag;       /* +0x08 = 100 (0x64) */
+    int32_t id;              /* +0x10 <- edx */
+};                            /* size 0x18 */
+
+/* s2c_set_wildlife_enabled payload (0x18 alloc, wire 165, vt
+   0x140ba6b38): {wire@+8, enabled byte@+0x10}. Maker 0x140230e50.
+   Read-side factory twin 0x1408f9b80 (s48). */
+struct e_wire165_set_wildlife_enabled_payload {
+    void* vtable;            /* +0x00 0x140ba6b38; slot0 0x140220640 */
+    uint64_t wire_tag;       /* +0x08 = 165 (0xa5) */
+    uint8_t enabled;         /* +0x10 <- dl */
+};                            /* size 0x18 */
+
+/* s2c_sync_mineral_deposit payload (0x18 alloc, wire 173, vt
+   0x140bab2b8): {wire@+8, id word@+0x10, amount@+0x14}. Maker
+   0x1402310c0. Read-side factory twin 0x1408f9e20 (s48). */
+struct e_wire173_sync_mineral_deposit_payload {
+    void* vtable;            /* +0x00 0x140bab2b8; slot0 0x14021f310 */
+    uint64_t wire_tag;       /* +0x08 = 173 (0xad) */
+    uint16_t id;             /* +0x10 <- dx (low 16 of edx) */
+    uint8_t _pad_12[2];
+    int32_t amount;          /* +0x14 <- r8d ([obj+0x8c] at callers) */
+};                            /* size 0x18 */
+
+/* s2c_sync_tree_velocity payload (0x20 alloc, wire 174, vt
+   0x140b99678): {wire@+8, id@+0x10, vec3 dwords @+0x14/+0x18/+0x1c
+   from [r8+0/+4/+8]}. Maker 0x140231170; sole caller 855e20.
+   Read-side factory twin 0x1408f9e80 (s48). */
+struct e_wire174_sync_tree_velocity_payload {
+    void* vtable;            /* +0x00 0x140b99678; slot0 0x140226980 */
+    uint64_t wire_tag;       /* +0x08 = 174 (0xae) */
+    int32_t id;              /* +0x10 <- edx ([elem+0x10] at caller) */
+    int32_t vec_0;           /* +0x14 <- [r8+0x00] */
+    int32_t vec_1;           /* +0x18 <- [r8+0x04] */
+    int32_t vec_2;           /* +0x1c <- [r8+0x08] */
+};                            /* size 0x20 */
+
+/* Link-object forced-clear fields for 543460 (link in rdi, rdx input)
+   and 5430b0 (body in rbx, rdx input) -- offsets only, semantics B's.
+   543460: entry link+0x2110 ptr (*0xf0 gate), +0x2130 (1a6280 detach +
+   zero), +0x2138 byte (mode r8b pre-clear gate vs 0), detach lists
+   [link+0x490]/[+0x498]/[+0x4a0] sources, tail byte[link+0x240d]=0,
+   [[link+0x258]+0x438]=0 / byte+0x43c=0. Detach-wave parent (r14 =
+   *0xf0 result @0x140543614) contributes +0x478/+0x480/+0x488/+0x490/
+   +0x498 as r8 and receives +0x6e8 = 0xa (@0x1405438ba) before the
+   tail jump. *0xa0-path body (r15) receives [body+0x248]=0, byte
+   +0x379=0, [[body+0x210]+0x424]=0 (@0x140543917-2c).
+   5430b0: body+0x350 (1a6280 + zero), body+0x358 (217-type slot;
+   parent = *0xf0 result), parent+0x28c==6 gate (zeroed), parent+0x258
+   float +0x3f4 (>0 -> 0x1404e0660), parent+0x2158 (zeroed @==6 path),
+   [parent+0x258]+0x448 dword / +0x44c byte zeroed unconditionally,
+   creature-state reset block on body+0x3c8/470/478/480/3f0/43c/3d4/
+   440/448/44c/458 when global 0x140cef64f != 0. */
+struct e_vehicle_link_clear_fields {
+    void* link_2110;         /* +0x2110 (543460 entry gate; zeroed
+                                @0x140543601 / @0x140543910) */
+    void* link_2130;         /* +0x2130 (1a6280 detach target; zeroed
+                                @0x1405435f3 / @0x1405438f3) */
+    uint8_t link_flag_2138;  /* +0x2138 (0-check; mode path) */
+    float link_angle_2400;   /* +0x2400 (sin/cos input @0x140543633/962) */
+    uint8_t link_flag_240d;  /* +0x240d (zeroed in 543460 tail @0x140543e9e) */
+    int32_t link_state_244c; /* +0x244c (<=0xa jbe tail in 543460
+                                @0x140543933-3a) */
+    void* parent_258;        /* +0x258 (id/flag pair +0x438/+0x43c,
+                                float +0x3f4, dword +0x448, byte +0x44c) */
+    int32_t parent_state_28c;/* +0x28c (==6 gate in 5430b0; ==0 in
+                                543460 @0x1405435fa/8fa) */
+    void* parent_2158;       /* +0x2158 (zeroed in 5430b0 ==6 path) */
+    void* det_parent_478;    /* +0x478 (detach-wave r8 sources in
+                                543460, via 1a8370/1a8430) */
+    void* det_parent_480;    /* +0x480 */
+    void* det_parent_488;    /* +0x488 */
+    void* det_parent_490;    /* +0x490 */
+    void* det_parent_498;    /* +0x498 */
+    int32_t det_state_6e8;   /* +0x6e8 (set 0xa in 543460 @0x1405438ba) */
+};
+
+/* --- session 75 additions (22e670/22e730 makers + wrapper/helper fields) --- */
+
+/* s2c_set_ocean_wave_params payload (0x20 alloc, wire 139, vt
+   0x140b664e0, slot0 0x140220200 no .pdata): {wire@+8, pair dwords
+   @+0x10/+0x14 from [rdx+0/+4], float @+0x18 from xmm2}. Maker
+   0x14022e670 (183B). Callers: E8 @0x1405e4db3 in 0x1405e4b00
+   (rdx=lea [r14+0x200], xmm2=[r14+0x208], gated [r14+0x118]==2) +
+   E9 tail @0x140855e0e in 0x140852eb0. */
+struct e_wire139_set_ocean_wave_params_payload {
+    void* vtable;            /* +0x00 0x140b664e0 */
+    uint64_t wire_tag;       /* +0x08 = 139 (0x8b) */
+    int32_t pair_0;          /* +0x10 <- [pair+0x00] */
+    int32_t pair_1;          /* +0x14 <- [pair+0x04] */
+    float value;             /* +0x18 <- xmm2 */
+};                            /* size 0x20 */
+
+/* s2c_set_daylight_hours payload (0x18 alloc, wire 140, vt
+   0x140b6d2d8, slot0 0x14021de90 shared with kill vt, no .pdata):
+   {wire@+8, hours@+0x10}. Maker 0x14022e730 (145B); sole caller
+   0x1408589ed in 0x140855e20 (edx=[rsi+0x10]). */
+struct e_wire140_set_daylight_hours_payload {
+    void* vtable;            /* +0x00 0x140b6d2d8 */
+    uint64_t wire_tag;       /* +0x08 = 140 (0x8c) */
+    int32_t hours;           /* +0x10 <- edx */
+};                            /* size 0x18 */
+
+/* Kill-broadcast wrapper 0x14078a4e0 (237B) field map (E claims shape;
+   F/G own death semantics). Args: rcx=ctx (pre-head self-notify base
+   [[rcx]+0x188] -> 0x1405d45e0), rdx=peer container (pre-head scan ring
+   +0x190/+0x198/+0x19c/+0x1a0, broadcast ring +0x1c0/+0x1c8/+0x1cc/+0x1d0),
+   r8 unused in body, r9 character (REQUIRED, null -> ret @0x14078a4e3).
+   Pre-head: [character+0x128]==0 AND scan hit elem+0x80 ==
+   u16[character+0x42c] AND elem!=0 -> self-notify. Broadcast: id =
+   [character+0x98], per-peer rcx=[peer]+0x108+0x18 -> maker 0x14022e9c0.
+   Contrast recover twin 0x14078a5d0 (157B, verified s75): r8 ring,
+   caller id/amount/flag, no pre-head. */
+struct e_kill_broadcast_fields {
+    void* character_98_id;   /* r9+0x98 = maker edx @0x14078a5a0 */
+    uint16_t character_42c;  /* r9+0x42c u16 scan key @0x14078a51b */
+    int32_t character_128;   /* r9+0x128 self gate (==0) @0x14078a503 */
+    void* scan_buf_190;      /* [rdx+0x190] ring buf @0x14078a535 */
+    int32_t scan_cap_198;    /* [rdx+0x198] @0x14078a52a */
+    int32_t scan_head_19c;   /* [rdx+0x19c] @0x14078a523 */
+    int32_t scan_count_1a0;  /* [rdx+0x1a0] @0x14078a50c */
+    void* peer_buf_1c0;      /* [rdi+0x1c0] broadcast ring @0x14078a595 */
+    int32_t peer_cap_1c8;    /* [rdi+0x1c8] @0x14078a58f divl */
+};
+
+/* Release helper 0x1404e0660 (352B) body fields (E claims shape; B owns
+   parent-object semantics). Args: rcx=body/parent (rbx), rdx=ctx (rsi).
+   Ring header at body+0x20e8 {buf@+0x20e8, cap@+0x20f0, head@+0x20f4,
+   count@+0x20f8}, 0x48B stride: loop1 drains elem=+0x18 field via
+   0x1401a6600, loop2 drains elem=+0x10 field via 0x1401a54e0, then frees
+   buf (0x1409b6ac0) + zeroes cap/head. Pose-zero: word[body+0x5a8]=0x100,
+   1a7d10/1a7250 zero-passes on [body+0x478]/[body+0x480], tail-jmp
+   0x1404e1a80(body, ctx). Entry gate: [body+0x20f8]!=0 -> 0x1404e0090 first. */
+struct e_body_link_ring_20e8 {
+    void* buf;               /* +0x20e8 */
+    int32_t cap;             /* +0x20f0 */
+    int32_t head;            /* +0x20f4 */
+    int32_t count;           /* +0x20f8 */
+    uint16_t state_5a8;      /* +0x05a8 = 0x100 after drain */
+    void* pose_478;          /* +0x0478 (1a7d10/1a7250 zero pass) */
+    void* pose_480;          /* +0x0480 (1a7d10/1a7250 zero pass) */
+};
+
+/* --- s76 (2026-12-09 session 76): 22ec40-block makers + 5d45e0 + 4e1a80 --- */
+
+/* s2c_add_vehicle_damage payload (0x30 alloc, wire 53, vt
+   0x140b83960, slot0 0x1402224d0, no .pdata): {wire@+8, id@+0x10,
+   aux@+0x14, triple@+0x18/1c/20, f@+0x24, f@+0x28, flag@+0x2c,
+   flag@+0x2d}. Maker 0x14022ec40 (248B); callers 0x1405991e0
+   (flags 0/al) + 0x14059a5f0 (flags 1/0 swapped) -- distinct fields. */
+struct e_wire53_add_vehicle_damage_payload {
+    void* vtable;            /* +0x00 0x140b83960 */
+    uint64_t wire_tag;       /* +0x08 = 53 (0x35) */
+    int32_t id;              /* +0x10 <- edx */
+    int32_t aux;             /* +0x14 <- r8d */
+    int32_t triple_0;        /* +0x18 <- [r9+0] */
+    int32_t triple_1;        /* +0x1c <- [r9+4] */
+    int32_t triple_2;        /* +0x20 <- [r9+8] */
+    float f_24;              /* +0x24 <- stack [rsp+0x60] */
+    float f_28;              /* +0x28 <- stack [rsp+0x68] */
+    uint8_t flag_2c;         /* +0x2c <- stack byte [rsp+0x70] */
+    uint8_t flag_2d;         /* +0x2d <- stack byte [rsp+0x78] */
+};                            /* size 0x30 */
+
+/* s2c_spawn_fish payload (0x40 alloc, wire 104, vt 0x140b6adb0,
+   slot0 0x1402226d0, no .pdata): {wire@+8, id@+0x10, type@+0x14,
+   vec24@+0x18/20/28 (qwords), triple@+0x30/34/38, f@+0x3c}.
+   Maker 0x14022ed40 (249B); sole caller 0x140859295 in 855e20. */
+struct e_wire104_spawn_fish_payload {
+    void* vtable;            /* +0x00 0x140b6adb0 */
+    uint64_t wire_tag;       /* +0x08 = 104 (0x68) */
+    int32_t id;              /* +0x10 <- edx ([rsi+0x10]) */
+    int32_t type;            /* +0x14 <- r8d ([rsi+0x14]) */
+    void* vec24_0;           /* +0x18 <- [r9+0] (r9=[rsi+0x18]) */
+    void* vec24_1;           /* +0x20 <- [r9+8] */
+    void* vec24_2;           /* +0x28 <- [r9+0x10] */
+    int32_t triple_0;        /* +0x30 <- [stack5+0] (stack5=[rsi+0x30]) */
+    int32_t triple_1;        /* +0x34 <- [stack5+4] */
+    int32_t triple_2;        /* +0x38 <- [stack5+8] */
+    float f_3c;              /* +0x3c <- stack [rsp+0x68] ([rsi+0x3c]) */
+};                            /* size 0x40 */
+
+/* s2c_despawn_fish payload (0x18 alloc, wire 105, vt 0x140b11648,
+   slot0 0x14021de90 shared generic stub, no .pdata):
+   {wire@+8, id@+0x10}. Maker 0x14022ee40 (145B); 5 callers
+   (591820 x2, 78b5d9, 86a4c0 x2). */
+struct e_wire105_despawn_fish_payload {
+    void* vtable;            /* +0x00 0x140b11648 */
+    uint64_t wire_tag;       /* +0x08 = 105 (0x69) */
+    int32_t id;              /* +0x10 <- edx */
+};                            /* size 0x18 */
+
+/* Kill pre-head helper 0x1405d45e0 (250B) field map (E claims shape;
+   G/F own onPlayerDie semantics; CORRECTION of I s135 provisional
+   seat-notify name -- callee is 0x1405bc150 = G's
+   dispatch_on_player_die_to_playlist_script, SYMBOLS-G:1095).
+   Args: rcx=peer ring {buf@+0, cap@+0x8, head@+0xc, count@+0x10}
+   (at 78a4e0 site rcx=[[ctx]+0x188]; at thunk site rcx=[obj+0x10]+0x188),
+   rdx=sender/character (REQUIRED, null -> ret @0x1405d45e3).
+   Per peer: str16 temp from sender+0x90 (ptr@+0x88, len@+0x90),
+   dispatch 0x1405bc150(peer+0x18, [sender+0x140], &temp,
+   u16[sender+0x80], byte[sender+0xa2], byte[sender+0xa3]). */
+struct e_player_die_dispatch_fields {
+    void* peer_buf;          /* +0x00 [rcx+0] */
+    int32_t peer_cap;        /* +0x08 [rcx+0x8] divl */
+    int32_t peer_head;       /* +0x0c [rcx+0xc] */
+    int32_t peer_count;      /* +0x10 [rcx+0x10] loop bound */
+    uint16_t sender_80;      /* [rdx+0x80] u16 -> r9d/sender id word */
+    uint8_t sender_a2;       /* [rdx+0xa2] byte -> stack+0x20 */
+    uint8_t sender_a3;       /* [rdx+0xa3] byte -> stack+0x28 */
+    int32_t sender_90_len;   /* [rdx+0x90] str16 len -> reserve */
+    void* sender_88_ptr;     /* [rdx+0x88] str16 ptr -> memcpy src */
+    void* sender_140;        /* [rdx+0x140] qword -> dispatch rdx */
+};
+
+/* Body-link pose selector 0x1404e1a80 (230B) state fields (E claims
+   shape; B owns semantics). Args: rcx=body, rdx=ctx. Sole callee
+   0x1401a70d0(ctx, obj, mode) x4 + tail-jmp. Selector bytes:
+   [+0x5a8]!=0 -> both [478]/[480] mode 6; else [+0x5a9]==0 -> both
+   mode 4; else [+0x261]!=0 or float[+0x60c]>0 -> [478]=4,[480]=0;
+   else [480]=4,[478]=0. Tail on [488] mode = ([+0x2454]!=0 ? 4 : 0)
+   (neg/sbb/and4 @0x1404e1b37-42), or 6 on the 5a8 path. */
+struct e_body_link_pose_state {
+    uint8_t byte_5a8;        /* +0x5a8 selector (s75 zeroed to 0x100 word) */
+    uint8_t byte_5a9;        /* +0x5a9 second selector */
+    uint8_t byte_261;        /* +0x261 branch selector */
+    float f_60c;             /* +0x60c >0.0f branch test */
+    void* obj_478;           /* +0x478 mode-applied obj */
+    void* obj_480;           /* +0x480 mode-applied obj */
+    void* obj_488;           /* +0x488 tail mode-applied obj */
+    uint8_t byte_2454;       /* +0x2454 tail mode selector (!=0->4) */
+};
+
+/* --- s77: 22eee0 sync_fish payload (0x38 alloc, wire 0x6a) --- */
+struct e_s2c_sync_fish_event { /* vt 0x140b5a2b8, slot0 0x140222810 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x6a */
+    int32_t id;              /* +0x10 edx */
+    int32_t a;               /* +0x14 r8d */
+    float f18;               /* +0x18 xmm3 */
+    float f1c;               /* +0x1c stack@0x60 */
+    int32_t triple0;         /* +0x20 [stack0x68]+0 */
+    int32_t triple1;         /* +0x24 [stack0x68]+4 */
+    int32_t triple2;         /* +0x28 [stack0x68]+8 */
+    uint16_t u16_2c;         /* +0x2c u16 stack@0x70 */
+    uint16_t u16_2e;         /* +0x2e u16 stack@0x78 */
+    uint16_t u16_30;         /* +0x30 u16 stack@0x80 */
+};
+/* --- s77: 22eff0 set_animal_dragging payload (0x20 alloc, wire 0x6d) --- */
+struct e_s2c_set_animal_dragging_event { /* vt 0x140b65a90, slot0 0x140221180 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x6d */
+    int32_t id;              /* +0x10 edx */
+    int32_t a;               /* +0x14 r8d */
+    uint8_t flag;            /* +0x18 r9b */
+};
+/* --- s77: 1a70d0 collision-flags event (0x18 alloc) + obj field write --- */
+struct e_event_set_collision_flags { /* vt 0x140b74dc0 */
+    void* vtable;            /* +0x00 (overwrites base vt 0x140b560a8) */
+    void* obj;               /* +0x08 */
+    int32_t mode;            /* +0x10 r8d */
+};
+struct e_collidable_obj_mode { /* obj passed to 1a70d0 */
+    uint8_t _pad00[0x14];
+    int32_t mode;            /* +0x14 stored verbatim from r8d */
+};
+/* --- s78: 22f790 spawn_explosion (0x30 alloc, wire 0x75) --- */
+struct e_s2c_spawn_explosion_event { /* vt 0x140b879f0, slot0 0x140223ed0 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x75 */
+    uint64_t a;              /* +0x10 [rdx+0] */
+    uint64_t b;              /* +0x18 [rdx+8] */
+    uint64_t c;              /* +0x20 [rdx+0x10] */
+    float x;                 /* +0x28 xmm2 */
+    float z;                 /* +0x2c xmm3 */
+};
+/* --- s78: 22fac0 add_map_object (0x80 alloc via ctor 0x140224450, wire 0x3a) --- */
+struct e_s2c_add_map_object_event { /* vt 0x140b56328, slot0 0x1402244e0 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x3a (ctor) */
+    int32_t a;               /* +0x10 r8d */
+    int32_t b;               /* +0x14 r9d->esi */
+    uint64_t t0;             /* +0x18 triple[stack60+0] */
+    uint64_t t1;             /* +0x20 */
+    uint64_t t2;             /* +0x28 */
+    uint64_t u0;             /* +0x30 triple[stack68+0] */
+    uint64_t u1;             /* +0x38 */
+    uint64_t u2;             /* +0x40 */
+    int32_t v4c;             /* +0x4c stack70 */
+    int32_t v50;             /* +0x50 stack78 */
+    /* +0x58 str16 (buf,len@+0x60,cap) from stack80 ptr */
+    /* +0x68 str16 from stack90 ptr -- buffer TRANSFERRED (source freed s78) */
+    float f78;               /* +0x78 stack88 f32 */
+    int32_t id;              /* +0x7c edx */
+};
+/* --- s78: 22fc40/22fce0 remove singles (0x18 alloc) --- */
+struct e_s2c_remove_map_object_event { /* vt 0x140afab08, slot0 0x14021de90, wire 0x3b @22fc40 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x3b */
+    int32_t id;              /* +0x10 edx */
+};
+struct e_s2c_remove_map_line_event { /* vt 0x140ba4fc0, slot0 0x14021de90, wire 0x3d @22fce0 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x3d */
+    int32_t id;              /* +0x10 edx */
+};
+/* --- s78: editor+0x1588 microprocessor grid subobject (embedded working copy) ---
+   Editor object embeds the 0x210 grid subobject (ctor 0x14038fcf0 shape, s17)
+   at editor+0x1588; editor+0x1580 holds the live component ptr ([editor+0x9c98]).
+   Seeded by 391530 (38ffb0 reset to 2x2 @0x140390019-20, then 90cee0 exchange
+   def<->grid), rebuilt by 3921c0, flip-applied by 3923e0. Full grid layout in
+   TYPES-E s17/s18 blocks (e_microprocessor_grid_subobject). */
+/* --- s79: 230020 on_use_inventory_equipment (0x40 alloc, wire 0x28) --- */
+struct e_s2c_on_use_inventory_equipment_event { /* vt 0x140b0bf28, slot0 0x140225240 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x28 */
+    int32_t id;              /* +0x10 edx */
+    int32_t item;            /* +0x14 r8d */
+    /* +0x18 str16 via 0x14021d3f0 (buf@+0x18, len@+0x20, cap@+0x24) */
+    double vec_lo;           /* +0x28 (maker: [r9+0x10] movsd; codec: 12B block second half) */
+    int32_t vec_hi;          /* +0x30 ([r9+0x18] dword) */
+    int32_t a;               /* +0x34 stack-triple[0] */
+    int32_t b;               /* +0x38 stack-triple[1] */
+    int32_t c;               /* +0x3c stack-triple[2] */
+};
+/* --- s79: 230130 play_equipment_sfx (0x38 alloc, wire 0x29) --- */
+struct e_s2c_play_equipment_sfx_event { /* vt 0x140b93350, slot0 0x140225310 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x29 */
+    int32_t id;              /* +0x10 edx */
+    int32_t item;            /* +0x14 r8d */
+    /* +0x18 str16 via 0x1401889c0 (buf@+0x18, len@+0x20, cap@+0x24) from r9 */
+    uint8_t flag;            /* +0x28 stack byte */
+    float f0;                /* +0x2c stack f32 (codec: raw i32) */
+    float f1;                /* +0x30 stack f32 (codec: raw i32) */
+};
+
+/* --- s80: 22e030-block makers (allocs via 0x14095ca68, ring push grow 0x1408e2260) --- */
+struct e_s2c_set_sleep_event { /* 0x18 alloc, vt 0x140b64508, slot0 0x140220640 bool codec, wire 0xa */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0xa */
+    uint8_t flag;            /* +0x10 edx byte (dead zero-init first) */
+};
+struct e_s2c_remove_map_label_event { /* 0x18 alloc, vt 0x140b1eb78, slot0 0x14021de90 shared codec, wire 0x4c */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x4c */
+    int32_t id;              /* +0x10 edx (zeroed first; maker returns obj ptr) */
+};
+struct e_s2c_update_tree_event { /* 0x28 alloc, vt 0x140b128a0, slot0 0x140220e80 NO-.pdata, wire 0x3f */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x3f */
+    int32_t a;               /* +0x10 edx (edi) */
+    uint64_t b;              /* +0x14 r8 FULL qword -- UNALIGNED, spills into +0x18.. */
+    int32_t c;               /* +0x1c r9d (esi); codec field @+0x1c */
+    int32_t d;               /* +0x20 stack60 dword */
+    uint16_t e;              /* +0x24 stack68 word */
+};
+struct e_s2c_clear_fow_event { /* 0x10 alloc, vt 0x140b4ca38, slot0 0x14008fce0 ret-0 stub, wire 0x5c */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x5c (header only, no payload fields) */
+};
+struct e_s2c_set_weather_stepping_event { /* 0x18 alloc, vt 0x140b7a9c8, slot0 0x140220640, wire 0x5d */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x5d */
+    uint8_t flag;            /* +0x10 edx byte */
+};
+struct e_s2c_set_time_of_day_stepping_event { /* 0x18 alloc, vt 0x140b72480, slot0 0x140220640, wire 0x59 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x59 */
+    uint8_t flag;            /* +0x10 edx byte */
+};
+struct e_s2c_set_wind_direction_stepping_event { /* 0x18 alloc, vt 0x140b8cbd8, slot0 0x140220640, wire 0x8a */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x8a */
+    uint8_t flag;            /* +0x10 edx byte */
+};
+struct e_s2c_set_wind_direction_event { /* 0x18 alloc, vt 0x140b4e500, slot0 0x14021de90 shared codec, wire 0x89 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire_id;        /* +0x08 = 0x89 */
+    float dir;               /* +0x10 xmm1 f32 (zeroed first; codec reads raw i32 @+0x10) */
+};
+/* --- s80: slot67 c_script_operators peer-registry lookup (213B self-.pdata) ---
+   host=[this+0x10]; ring {[host+0x6380] buf, +0x6388 head/off, +0x638c cap,
+   +0x6390 cnt}; binary search on [elem+0x98]==peer_id; hit chain
+   [elem+0x90]->[0]->[+0x2100]->[+0x1544] dword -> *out_r8, returns bool al. */
+struct e_c_script_operators_slot67_registry { /* host ring at host+0x6380 */
+    void* buf;               /* +0x6380 */
+    int32_t head;            /* +0x6388 (divisor in binary search) */
+    int32_t cap;             /* +0x638c */
+    int32_t cnt;             /* +0x6390 */
+};
+
+/* --- s81: c_script_operators tile/heightfield accessors (vt 0x140b1d128 slots 68-73,79,81-84,86) ---
+   host = [this+0x10]. Tile array at host+0x64b8 {buf@+0x64b8, cap@+0x64c0, head@+0x64c4},
+   entry stride 0x270. World->grid quantize (shared by slots 68/82/83/84):
+   gx = cvttsd2si(floor(floor(x*0.001+0.5)*1000.0/1000.0+0.5)) -- globals
+   0x140bb4260=0.001 f64, 0x140bb4580=0.5 f64, 0x140bb4938=1000.0 f64 (pefile-verified s81);
+   ring adj = (gx*1000 > 156000.0f [0x140bb4de0]) ? 1 : 0. */
+struct e_c_script_operators_host_tile_array { /* host+0x64b8 */
+    void* buf;               /* +0x64b8 tile entries, stride 0x270 */
+    int32_t cap;             /* +0x64c0 (div divisor) */
+    int32_t head;            /* +0x64c4 */
+};
+/* slot72/73 tag-0xc logic event (vt 0x140afe0c8, alloc 0x28, tag qword 0xc @+8):
+   class name UNIDENTIFIED s81 (COL/TD not parsed -- F/G to name); payload below is
+   the s81-verified builder writes for slot72 (slot73 identical except [+0x18] source). */
+struct e_script_ops_tag0c_event { /* 0x28 alloc via 0x14095ca68 */
+    void* vtable;            /* +0x00 = 0x140afe0c8 */
+    uint64_t tag;            /* +0x08 = 0xc */
+    int32_t peer_id;         /* +0x10 [elem+0x98] */
+    int32_t vehicle_ref;     /* +0x14 [r13+4] tile-object slot */
+    int32_t seat_index;      /* +0x18 slot72: [rbp+0x40] voxel-ring eax; slot73: [rbp+0x40] via 0x14092bd30 */
+    double pos_d;            /* +0x1c [rbx+0x18] movsd */
+    uint32_t tail_d;         /* +0x24 [rbx+0x20] */
+};
+/* slot86 vehicle subobject write block (elem2 matched by vehicle_id + voxel12 triple);
+   8 clamped floats (4 caller + 4 zeroed lanes, clamp [-1.0,1.0] via maxss/minss) +
+   7 flag bytes. Field semantics UNPROVEN (structure only). */
+struct e_script_ops_slot86_match_block {
+    float f[8];              /* +0x1568..+0x1584 step 4 (clamp [-1.0,1.0]) */
+    uint8_t b_1540;          /* +0x1540 = 0 (written alone) */
+    uint8_t flag_a2;         /* stack byte [rsp+0x78] -> +0x15a2 */
+    uint8_t flag_a3;         /* [rsp+0x80] -> +0x15a3 (over the zero qword at +0x15a3) */
+    uint8_t flag_a4;         /* [rsp+0x88] -> +0x15a4 */
+    uint8_t flag_a5;         /* [rsp+0x90] -> +0x15a5 */
+    uint8_t flag_a6;         /* [rsp+0x98] -> +0x15a6 */
+    uint8_t flag_a7;         /* [rsp+0xa0] -> +0x15a7 */
+    uint8_t flag_a0;         /* [rsp+0xa8] -> +0x15a0 */
+    /* qwords @+0x15a3/+0x15ab/+0x15b3/+0x15bb/+0x15c3, dword @+0x15cb,
+       word @+0x15cf, byte @+0x15d1 all zeroed before the flag-byte stores */
+};
+/* s82: maker-block continuation payloads (230250 use_rope_hook family).
+   Offsets are obj+disp stores in the maker; codec field order per slot0 dump.
+   Vec/str16 overlap note: makers write vec24 to +0x2c (16B) + movsd to +0x3c
+   immediately before exchange reads str16 header at +0x2c -- the struct is the
+   union of those writes; F/G to reconcile in codec table. */
+struct e_s2c_use_rope_hook_event { /* 0x58 alloc, wire 0x22, vt 0x140b7ec50 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x22 */
+    uint16_t id_word;        /* +0x10 movzwl edx */
+    int32_t a;               /* +0x14 r8d */
+    int32_t b;               /* +0x18 r9d */
+    double vec12_d;          /* +0x1c [stack60+0] movsd */
+    int32_t vec12_tail;      /* +0x24 [stack60+8] */
+    int32_t stack68;         /* +0x28 */
+    /* +0x2c..+0x43: vec24 stack70 (16B movups + 8B movsd @+0x3c + dword @+0x44
+       is at +0x44, outside); str16 header ALSO at +0x2c in codec (buf+len) --
+       maker bytes at +0x38 (dead 0xffffff00 init overwritten) / +0x3c become
+       str16 tail; see SYMBOLS-E s82 225440 line. */
+    uint8_t vec24[24];       /* +0x2c..+0x43 (maker writes 16B+8B; +0x44 dword separate) */
+    int32_t vec24_dword_44;  /* +0x44 [stack70+0x18] */
+    uint8_t flag_byte;       /* +0x48 stack78 byte (bool in codec) */
+    int32_t triple_4c;       /* +0x4c [stack80+0] */
+    int32_t triple_50;       /* +0x50 [stack80+4] */
+    int32_t triple_54;       /* +0x54 [stack80+8] */
+};
+struct e_s2c_reload_ammo_belt_event { /* 0x50 alloc, wire 0x23, vt 0x140b6b558 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x23 */
+    uint16_t id_word;        /* +0x10 */
+    int32_t a;               /* +0x14 */
+    int32_t b;               /* +0x18 */
+    double vec12_d;          /* +0x1c */
+    int32_t vec12_tail;      /* +0x24 */
+    int32_t stack68;         /* +0x28 */
+    uint8_t vec24[24];       /* +0x2c..+0x43 (str16 @+0x2c in codec, same note) */
+    int32_t vec24_dword_44;  /* +0x44 */
+    uint8_t flag_byte;       /* +0x48 */
+    /* alloc 0x50 ends at +0x4f -- no +0x4c triple (cf. use_rope_hook) */
+};
+struct e_s2c_load_coal_event { /* 0x50 alloc, wire 0x24, vt 0x140bae8b0 -- byte-identical shape to reload_ammo_belt */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x24 */
+    uint16_t id_word;        /* +0x10 */
+    int32_t a;               /* +0x14 */
+    int32_t b;               /* +0x18 */
+    double vec12_d;          /* +0x1c */
+    int32_t vec12_tail;      /* +0x24 */
+    int32_t stack68;         /* +0x28 */
+    uint8_t vec24[24];       /* +0x2c.. */
+    int32_t vec24_dword_44;  /* +0x44 */
+    uint8_t flag_byte;       /* +0x48 */
+};
+struct e_s2c_set_manual_door_event { /* 0x30 alloc, wire 0x92, vt 0x140b823a0 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x92 */
+    uint16_t id_word;        /* +0x10 */
+    int32_t a;               /* +0x14 */
+    int32_t b;               /* +0x18 */
+    double vec12_d;          /* +0x1c */
+    int32_t vec12_tail;      /* +0x24 */
+    uint8_t byte_28;         /* +0x28 stack68 byte (bool) */
+    uint8_t byte_29;         /* +0x29 stack70 byte (bool) */
+};
+struct e_s2c_launch_flare_event { /* 0x38 alloc, wire 0x93, vt 0x140ba36a0 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x93 */
+    uint8_t vec24[24];       /* +0x10..+0x27 [rdx+0/+8/+0x10] qwords */
+    int32_t triple_28;       /* +0x28 [r8+0] */
+    int32_t triple_2c;       /* +0x2c [r8+4] */
+    int32_t triple_30;       /* +0x30 [r8+8] */
+    float f_34;              /* +0x34 xmm3 (codec reads raw i32) */
+};
+struct e_s2c_set_map_vehicle_popup_event { /* 0x18 alloc, wire 0x94, vt 0x140b6c840 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x94 */
+    int32_t id;              /* +0x10 edx (codec is shared two-int32; +0x14 unwritten by maker) */
+};
+struct e_s2c_set_vehicle_data_event { /* 0x20 alloc, wire 0x97, vt 0x140b66830 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x97 */
+    int32_t vehicle_id;      /* +0x10 edx */
+    int32_t subtype;         /* +0x14 r8d in {0,1,2} at call sites */
+    uint8_t flag;            /* +0x18 r9b (bool) */
+};
+struct e_s2c_spawn_impact_event { /* 0x68 alloc, wire 0x9e, vt 0x140b8e370 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x9e */
+    int32_t id;              /* +0x10 edx (call sites: 0xc, 0xe -- F/G to name) */
+    int32_t kind;            /* +0x14 r8d = edx-0xa (2 or 1 at call sites) */
+    uint8_t vec24[24];       /* +0x18..+0x2f [r9+0/+8/+0x10] */
+    int32_t triple_a;        /* +0x30 [stack60+0] */
+    int32_t triple_b;        /* +0x34 [stack60+4] */
+    int32_t triple_c;        /* +0x38 [stack60+8] */
+    float f_48;              /* +0x48 stack68 f32 (codec i32 raw) */
+    uint8_t byte_4c;         /* +0x4c stack70 byte */
+    uint16_t word_4e;        /* +0x4e = 0xffff constant in maker */
+    int32_t i_50;            /* +0x50 stack80 dword (init -1 overwritten) */
+    int32_t i_54;            /* +0x54 stack88 dword */
+    int32_t triple2_a;       /* +0x58 [stack98+0] */
+    int32_t triple2_b;       /* +0x5c [stack98+4] */
+    int32_t triple2_c;       /* +0x60 [stack98+8] */
+};
+struct e_s2c_play_sfx_event { /* 0x48 alloc, wire 0xa3, vt 0x140b9f360 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0xa3 */
+    int32_t id;              /* +0x10 edx (incl. [rdi+0x88] lea sites -- F/G name) */
+    uint8_t vec24[24];       /* +0x18..+0x2f [r8+0/+8/+0x10] */
+    float f[5];              /* +0x30..+0x40 xmm3 + stack60/68/70/78 (codec raw i32) */
+};
+struct e_s2c_assign_fishing_event { /* 0x20 alloc, wire 0xb3, vt 0x140b6b580 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0xb3 */
+    int32_t id_a;            /* +0x10 edx (-1 clear leg / [obj+0x98] assign leg) */
+    int32_t id_b;            /* +0x14 r8d */
+    int32_t character_id;    /* +0x18 r9d ([obj+0x98] at both sites) */
+};
+/* s83: c_script_operators vt slots 60-62 (host dword accessors) + 87-110
+   (vehicle color/broadcast set). vt 0x140b1d128 COL 0x140bd4cd8 sig=1 off=0
+   cd=0 TD ".?AUc_script_operators@@" (pTD RVA 0xcd4b48 -> VA 0x140cd4b48,
+   name @0x140cd4b5c) pefile-verified s83. Vt extent: slots 0..150 all .text
+   pointers; slot151 = 0x746f7073 ("stop" tail bytes) = end marker.
+   Ring field offsets below are on the per-vehicle chain object reached via
+   [peer_elem+0xe0]+8 (host=[this+0x10]; peer ring [host+0x30] buf /
+   [host+0x38] cap / [host+0x3c] head / [host+0x40] count, divl indexing --
+   same shape as s81 slots 72/73). Inner component rings are 16B-entry
+   ({id, obj_ptr}) or ptr rings depending on slot family (see PROGRESS s83). */
+struct e_s83_script_ops_color_target { /* slots 88/90/92/94/96/98/100/102/104 inline scans */
+    void* vtable;            /* +0x00 */
+    /* inner ring at chain+{buf,cap,head,count}: used offsets per slot (s83 grep-verified):
+       slot102: +0x318/+0x320/+0x324/+0x328 ; slot90: +0x330..+0x340 ;
+       slot92: +0x360..+0x370 ; slot88: +0x348..+0x358 ; slot94: +0x378..+0x388 ;
+       slot96: +0x390..+0x3a0 ; slot98: +0x3a8..+0x3b8 ; slot100: +0x3d8..+0x3e8 ;
+       slot104: +0x3f0/+0x3f8/+0x3fc(+cap). Component identities UNPROVEN. */
+    int32_t voxel_x;         /* +0x18 on inner obj (cmp vs arg triple [0]) */
+    int32_t voxel_y;         /* +0x1c */
+    int32_t voxel_z;         /* +0x20 */
+    /* name[16] at +0xa8 (ptr) / count at +0xb0 -- used by named twins
+       (slots 89/91/93/95/97/99/101/103/105) via 0x1409a1850 / resolvers
+       0x14092b9c0 (ring +0x330 set), 0x14092ba70 (+0x378 set),
+       0x14092bb20 (+0x3b4 set), 0x14092bbd0 (+0x39c set),
+       0x14092bc80 (+0x3e4 set), 0x14092bd30 (+0x320 set; 161B) */
+};
+struct e_s83_s2c_wire1a_event { /* alloc 0x40, wire 0x1a, vt 0x140b8bd00 (slots 106/107) */
+    void* vtable;            /* +0x00 = 0x140b8bd00 (COL 0x140bf3dc0 sig=1; TD name NOT recovered s83) */
+    uint64_t wire;           /* +0x08 = 0x1a (26) */
+    uint16_t word_10;        /* +0x10 = 0xffff constant */
+    int32_t peer_id_14;      /* +0x14 [peer_elem+4] */
+    int32_t entry_id_18;     /* +0x18 [ring_entry+0] */
+    double pos_1c;           /* +0x1c movsd [obj+0x18] */
+    int32_t field_24;        /* +0x24 [obj+0x20] */
+    uint8_t byte_28;         /* +0x28 stack-arg byte */
+    /* +0x2c..+0x38 zeroed */
+};
+struct e_s83_color_obj_tail { /* slot87 target object writes (resolver 0x14092bd30 hit) */
+    /* floats clamped [-1.0f @0x140bb50b0, 1.0f @0x140bb434c] -> */
+    float f_1568;            /* +0x1568 [rsp+0x90] */
+    float f_156c;            /* +0x156c xmm3 arg */
+    float f_1570;            /* +0x1570 [rsp+0x98] */
+    float f_1574;            /* +0x1574 [rsp+0xa0] */
+    float f_1578;            /* +0x1578 xmm0(=0) pass */
+    float f_157c;            /* +0x157c xmm1(=0) pass */
+    float f_1580;            /* +0x1580 xmm0(=0) pass */
+    float f_1584;            /* +0x1584 xmm4(=0) pass */
+    uint8_t b_1540;          /* +0x1540 = 0 */
+    uint8_t bytes_15a0;      /* +0x15a0 stack byte [rsp+0xd8] */
+    uint8_t bytes_15a2;      /* +0x15a2..+0x15a7 stack bytes [rsp+0xa8..0xd8 step8] (six, in order) */
+    /* +0x15a3..+0x15d1 zeroed before byte stores */
+};
+struct e_s83_host_dwords { /* host = [this+0x10]; slots 60/61/62 (+63 already E s78) */
+    /* ... */
+    int32_t dword_bbb28;     /* host+0xbbb28 slots 60(set)/61(get); semantics UNPROVEN */
+    int32_t dword_bbb2c;     /* host+0xbbb2c slot62(set); slot63 get = 0x140733550 E s78 */
+};
+/* s84: s2c vehicle-component level makers (wires 27-31) + create_rope wire185 +
+   c_script_operators vt slots 111-150 (vt 0x140b1d128 COL 0x140bd4cd8, TD
+   ".?AUc_script_operators@@" -- pTD is DWORD RVA at COL+12 (0xcd4b48 ->
+   VA 0x140cd4b48); COL layout: sig@+0 I32, off@+4, cd@+8, pTD_rva@+12 U32,
+   pCH_rva@+16 U32, then qword self-ptr (s84 pefile-verified on 4 COLs).
+   Extent re-verified s84: slots 0..150 all point into .text; slot151 =
+   0x746f7073 end marker. Slot138 (0x140739a20) = G get_world_tick_scale,
+   slot145 (0x140732f60) = E s4 get_ocean_floor_height, slot148
+   (0x140735c90) = B route_point_gather_via_ring0x10 -- pre-claimed, not
+   re-opened s84. Inner component rings are 16B entries {id, obj_ptr}. */
+struct e_s84_s2c_button_float_input_event { /* alloc 0x30, wire 0x1b=27, vt 0x140b01550 (COL 0x140be2688, TD 0x140ce3e50) maker 0x14022c540 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x1b */
+    uint16_t word_10;        /* +0x10 dx arg */
+    int32_t a_14;            /* +0x14 r8d ([peerobj+4] at slot108/109 loops) */
+    int32_t b_18;            /* +0x18 r9d */
+    double vec_1c;           /* +0x1c movsd [stack60] ([obj+0x18] at call sites) */
+    int32_t vec_tail_24;     /* +0x24 [stack60+8] ([obj+0x20]) */
+    float f_28;              /* +0x28 stack68 f32 */
+    int32_t i_2c;            /* +0x2c stack70 */
+    /* slot0 0x14021ee90 shared NO-.pdata codec: u16@+0x10 + i32s @+0x14/18/1c/20/24/28 (dump e84_slot0_4021ee90.txt) */
+};
+struct e_s84_s2c_tank_level_event { /* alloc 0x30, wire 0x1c=28, vt 0x140b0f818 (COL 0x140bdca30, TD 0x140cd89b0) maker 0x14022c630 */
+    void* vtable;            /* +0x00 */
+    uint64_t wire;           /* +0x08 = 0x1c */
+    uint16_t word_10;        /* +0x10 = 0xffff const */
+    int32_t a_14;            /* +0x14 r8d */
+    int32_t b_18;            /* +0x18 r9d */
+    double vec_1c;           /* +0x1c movsd [stack50] */
+    int32_t vec_tail_24;     /* +0x24 [stack50+8] */
+    float f_28;              /* +0x28 stack58 f32 movss */
+    int32_t i_2c;            /* +0x2c stack60 */
+};
+struct e_s84_s2c_hopper_level_event { /* alloc 0x30, wire 0x1d=29, vt 0x140af12b8 (COL 0x140be2f28, TD 0x140ce3390) maker 0x14022c720 */
+    void* vtable;
+    uint64_t wire;           /* +0x08 = 0x1d */
+    uint16_t word_10;        /* +0x10 = 0xffff */
+    int32_t a_14; int32_t b_18;
+    double vec_1c; int32_t vec_tail_24;
+    float f_28;              /* +0x28 cvtsi2ss(stack58 int) @0x14022c7a1-ad -- int->float differs from tank */
+    int32_t i_2c;
+};
+struct e_s84_s2c_battery_level_event { /* alloc 0x30, wire 0x1e=30, vt 0x140afd110 (COL 0x140bd1838, TD 0x140cdeab0) maker 0x14022c820 */
+    void* vtable;
+    uint64_t wire;           /* +0x08 = 0x1e */
+    uint16_t word_10;        /* +0x10 = 0xffff */
+    int32_t a_14; int32_t b_18;
+    double vec_1c; int32_t vec_tail_24;
+    float f_28;              /* +0x28 movss stack58 f32 */
+    int32_t i_2c;            /* +0x2c stack60 (no explicit zero-init in maker) */
+};
+struct e_s84_s2c_gun_event { /* alloc 0x30, wire 0x1f=31, vt 0x140af7b70 (COL 0x140bee5d0, TD 0x140cd4878) maker 0x14022c900 */
+    void* vtable;
+    uint64_t wire;           /* +0x08 = 0x1f */
+    uint16_t word_10;        /* +0x10 = 0xffff */
+    int32_t a_14; int32_t b_18;
+    double vec_1c; int32_t vec_tail_24;
+    int32_t i_28;            /* +0x28 stack58 dword (int form; +0x2c zero-only, dead tail) */
+};
+struct e_s84_s2c_create_rope_event { /* alloc 0x40, wire 0xb9=185, vt 0x140b06fc8 (COL 0x140bf3c08, TD 0x140cd57e8) inline in slot118 0x140738700 (NOT a standalone maker) */
+    void* vtable;
+    uint64_t wire;           /* +0x08 = 0xb9 */
+    int32_t id_a_10;         /* +0x10 rec+0xd0 (vehicle A id) */
+    int32_t id_b_14;         /* +0x14 rec+0xd4 */
+    double triple_a_18;      /* +0x18 movsd rec+0xd8 */
+    int32_t triple_a_tail_20;/* +0x20 rec+0xe0 */
+    int32_t id_c_24;         /* +0x24 rec+0x108 */
+    int32_t id_d_28;         /* +0x28 rec+0x10c */
+    double triple_b_2c;      /* +0x2c movsd rec+0x110 */
+    int32_t triple_b_tail_34;/* +0x34 rec+0x118 */
+    int32_t arg_38;          /* +0x38 slot arg [rsp+0x128] */
+    /* +0x3c zero */
+};
+struct e_s84_host1f0_record36 { /* host+0x1f0 queue element (36B, ring36_append_zeroed 0x1408b8840, slots 119/121/123/125/127/129) */
+    double vec_00;           /* +0x00 movsd [triple_r8] */
+    int32_t vec_tail_08;     /* +0x08 [triple_r8+8] */
+    int32_t id_0c;           /* +0x0c edx (vehicle id) */
+    uint8_t packed_10[16];   /* +0x10..+0x1f: kind-dependent float pack (shufps -- see PROGRESS s84; kinds 1/2/4 insert two arg floats + zeros, kinds 3/5 zeros + xmm3 only) */
+    int32_t kind_20;         /* +0x20: 0 (slot119), 1 (121), 2 (123), 3 (125), 4 (127), 5 (129) -- immediate-dispatch twins slots 120/122/124/126/128/130 call this vt +0x3b8/+0x3c8/+0x3d8/+0x3e8/+0x3f8/+0x408 */
+};
+struct e_s84_ring36 { /* generic ring header used by 0x1408b8840 + peer queues */
+    void* buf;               /* +0x00 */
+    int32_t cap;             /* +0x08 */
+    int32_t head;            /* +0x0c */
+    int32_t count;           /* +0x10 (append counter; slot idx = ((head-1)+count)%cap) */
+};
+/* host ring field map (host = [this+0x10]) added by s84 slots 131-150:
+   peer ring {+0x30 buf, +0x38 cap, +0x3c head, +0x40 count} (elem+4=id, elem+0xe0->+8=chain);
+   registry ring {+0x6380 buf, +0x6388 cap, +0x638c head, +0x6390 count} (elem+0x98=id, binary-searched);
+   tile grid {+0x64b8 array(0x270 stride), +0x64c0 cap, +0x64c4 head};
+   octree {+0x63c8} insert / {+0x64d0} vehicle ctx;
+   vehicle ring {+0x4cb0 buf, +0x4cb8 cap, +0x4cbc head, +0x4cc0 count} (elem+4=id, name @+0x58/+0x60);
+   name ring {+0xbb4d0 buf, +0xbb4d8 cap, +0xbb4dc head, +0xbb4e0 count} (elem+0x18 name, +0x20 len);
+   weather subobj {+0xbade8}; time dwords {+0xbaec0 ticks, +0xbaec4, +0xbaec8, +0xbaecc};
+   tick scale {+0xbaeb8} (G slot138); host+0xbd8 subobject (slot150 thunk);
+   host+0x62c0 / +0x62e0 rings (slot118 link: attach ctx / pending-link records);
+   host+0x1f0 record36 queue (slots 119-130). */
+/* --- session 85 (tile holder scans): appended to TYPES-E --- */
+/* Holder-name match field pair (e_tile_holder_state extension, s85):
+   the holder's name string lives at +0xd8 (buf) / +0xe0 (len) -- the
+   same fields 57a3b0 matches against. Already in the s11 struct; this
+   note records the 57a3b0 consumer (strcmp via 0x1409a1850 gated on
+   len equality [holder+0xe0]==[name+8] @0x14057a5d0-ec) and the
+   57a7a0 inverse gate ([holder+0xd8] byte0==0 @0x14057a9a0-a3). */
+struct e_tile_entry_holder_scan_args {
+    /* tile_entry_find_nearest_holder_by_name 0x14057a3b0 stack args */
+    void* exclude_or_pick_ring; /* arg5: ptr-ring {buf@+0,cap@+8,off@+0xc,size@+0x10}
+                                   of packed grid pairs (gx,gy) to skip; probed linearly */
+    void** out_holder;          /* arg6: written only on improvement @0x14057a6a5 */
+    float* out_dist2;           /* arg7: written only on hit @0x14057a772 */
+    /* tile_entry_collect_holders_then_pick_random 0x14057a7a0 stack args */
+    void* exclude_ring;         /* r9: same packed-pair ring shape, probed @0x14057aa40-60 */
+    void** out_holder_b;        /* arg6: written on the random pick @0x14057ab19 */
+    float* out_dist2_b;         /* arg7: written on pick @0x14057ab76 (dist2 vs world) */
+};
+/* --- session 86 (tile-grid gaps 578380/578e00/579060/579e60): appended to TYPES-E --- */
+/* Holder TTL field (0x140579060 walk): holder+0xb8 int32 TTL/refresh=60
+   set on radius refresh @0x1405792a0; decayed once per stamped call
+   @0x1405793d2; holder+0x98 byte active flag (set 1 @0x1405792f1,
+   cleared 0 @0x1405793f7 on expiry). Extends e_tile_holder_state
+   (s11) -- recorded here, not redefined. */
+/* Entry refresh ring (0x140579060): ptr ring at entry+0x40
+   {array@+0x40, cap@+0x48, head@+0x4c, count@+0x50} of holder ptrs
+   with grid ints at holder+0xc (gx) / holder+0x10 (gy) -- dedup
+   compare @0x1405792dc-e4, swap-remove on expiry. Grow/shrink via
+   0x1408e2260 max(2cap,0x20) / shrink-half @0x14057947c. */
+/* Corridor-walk locals (0x140578380): two local rings
+   [rsp+0x48] ptr-ring (nodes {holder@+0, pairq@+8} 0x10B) grow
+   0x1408e2260 and [rsp+0x60] 12B ring {double@+0, int@+8} grow
+   0x1408e5170; node insert payload {holder@+0, pairqword@+8} 0x10B
+   alloc'd via 0x14095ca68 @0x14057889c/@0x1405789f2 -- same 16B
+   node shape as insert twin 0x1408e2840 payload. Stack arg5 =
+   &[rbp-8] shared ctx, arg6 = [rbp+0x300] from 584a80 caller. */
+
+/* --- session 87 (578380 callees 577220/8e5cd0 + helper framing): appended to TYPES-E --- */
+/* tile-container elem (0x140577220 container rcx; ring {buf@+0,cap@+8,
+   head@+0xc,count@+0x10}, stride 0x28 via lea (i*5)<<3 @0x140577289):
+   +0x08 mask dword gated (elem&mask)==mask @0x14057728d-95 and
+   popcount(elem^mask bits within 32) == want r8d @0x1405772b0-cc;
+   +0x21 refresh byte tested only when query pair [rsp+0xb4]>0x46
+   (cmpb $0,[elem+0x21] @0x140577348; nonzero skips candidate);
+   +0x24 weight dword summed for the weighted-random pick
+   @0x1405773ed (sum>0xffff aliases via movzwl @0x14057741b -- grid
+   counts make it safe in practice). Local result ring [rsp+0x30]
+   {buf,cap@+0x38,head@+0x3c,count@+0x40} grow 0x1408e2260.
+   want==2 (funnel B) vs 3 (funnel A) from 578380; pair/third arg
+   semantics belong to 578380's caller context. */
+/* best-direction helper 0x1405774b0 (496B self-.pdata, NOT claimed
+   s87): rcx=pair {int x@+0,int y@+4}; returns eax dir idx 0..7 =
+   argmax over 8 dirs of dot(normalize(pair), normalize(dir_vec))
+   (dirs: idx0=(1,0)@0x1405775b2, idx1=(0,1)@0x140577573,
+   idx2=(-1,0)@0x14057757c? table in dump; fallback (1,0) with
+   movss 1.0 @0x140bb434c @0x140577537/607, best-init -1.0 movss
+   @0x140bb50b0 @0x140577543; sqrt via 0x1409db3e4 log path when
+   ucomiss/ja negative-sum @0x14057751d/5f1 -- recorded, helper body
+   NOT claimed s87). Consumed by 577220 as bts flags @0x140577301-17. */
+/* octree child node (0x1408e5cd0): 0x20B node {child0@+0,child1@+8,
+   child2@+0x10,child3@+0x18} (4 qwords); leaf payload at [node+0x10]
+   is the 16B holder node {holder@+0,pairq@+8} freed with edx=0x10
+   @0x1408e5d01; node freed edx=8 (leaf path @0x1408e5d0e) / edx=1
+   (prune path @0x1408e5dc5) -- size args recorded as dumped.
+   Span halving (span-[bounds])/2 sar @0x1408e5d30-32 matches the
+   span-0x80 walk in 578f80/578e00/8e2770. */
+
+/* ---- s88 (worker-E): 5774b0 / 545250 / 493310 / 590ca0 ---- */
+/* 0x1405774b0: pair {int32 x@+0, int32 y@+4} read as cvtsi2ss -- the
+   r9 pair 578380 passes down ([rbp-0x60] in the caller, [rsp+0xa8] in
+   577220). Direction table (dx,dy): 0=(0,1) 1=(1,1) 2=(1,0) 3=(1,-1)
+   4=(0,-1) 5=(-1,-1) 6=(-1,0) 7=(-1,1); jump table VA 0x140577680
+   (RVA dwords from imagebase). Fallbacks: input-zero -> (1.0f,0.0f)
+   globals 0x140bb434c=1.0f; best-init -1.0f @0x140bb50b0. */
+/* 0x140545250 ring_rdx: {void** buf@+0x00, cap@+0x08, head@+0x0c,
+   count@+0x10}; outer elem rbp inner ring {buf@[+0x408],cap@[+0x410],
+   head@[+0x414],count@[+0x418]}; trailer ring {buf@[+0x14e0],
+   cap@[+0x14e8],head@[+0x14ec],count@[+0x14f0]} + stride dword
+   [+0x147c]. vcall outputs: +0x50 obj {linkA@[+0x148], linkB@[+0x150]};
+   +0x98 obj {ring@[+0xb8]{buf@+0x68,cap@+0x70,head@+0x74,count@+0x78}};
+   +0xa0 obj ring {buf@[+0x148],cap@[+0x150],head@[+0x154],count@[+0x158]};
+   +0x1c0 obj {chain@[+0x328]}; +0x1f0 obj {sub@[+0x410]}; detach targets
+   {ptrA@[+0x2180], ptrB@[+0x2178], bytes[+0x262]/[+0x263], sub258@[+0x258]
+   with zeroed qwords @+0x480/488/490/498/4a0/4a8/4b0/4b8 and dwords/bytes
+   @+0x490/494/4a8/4ac/4c0/4c4}; backlink {prev@[+0x2188], ptr@[+0x410]}. */
+/* 0x140493310 ring_rcx: {rec* buf@+0x00, cap@+0x08, seed@+0x10}; rec
+   stride 0x68, summed dword rec+0x00 only. */
+/* 0x140590ca0 subobject_rcx: {rec* buf@[+0x710], cap@[+0x718],
+   head@[+0x71c], count@[+0x720]}; rec stride 0x28 {qword x@+0x00,
+   qword y@+0x08, qword z@+0x10, float r@+0x1c, int32 type_idx@+0x24};
+   resource_type lookup table base 0x140cefea4 (.data), stride 0x100
+   indexed by (sign-extended type_idx << 8), dword -> double.
+   lua_State_rdx (G lane): {top@[+0x10], base chain @[+0x20], gc@[+0x18]}. */
+
+/* --- session 89 (worker-E): 544ab0 / 549c30 / 578380 mid-loop): appended to TYPES-E --- */
+/* 0x140544ab0 vehicle_trailer_link_detach_and_clear(ctx_rcx, elem_rdx,
+   ring_r8, stride_r9d): ring_r8 {void** buf@+0x00,cap@+0x08,head@+0x0c,
+   count@+0x10} of trailer owners; match key = [owner+0x147c]==stride_r9d;
+   inner ring at owner+0x14e0 {buf,cap@+0x14e8,head@+0x14ec,count@+0x14f0}
+   of elem ptrs (erase elem by pointer equality, then pop-shrink/free).
+   elem cleared fields: linkA@[+0x3b0] (nulled after 0x1401a6280),
+   ptr@[+0x3b8]=0, dword@[+0x3c0]=-1, ptr@[+0x3c8]=0; type gate
+   [elem+0x260]==0x63 (99) -> sub=[elem+0x210] reset {[-1]@+0xe8/of,
+   [-1]@+0xec, byte0@+0x100, 0.0@+0x104 (double), 0@+0x10c, [-1]@+0xf0};
+   tail callees on [elem+0x268]: 0x1401a70d0 mode 0 + jmp 0x1401a7600. */
+/* 0x140549c30 vehicle_registry_remove_by_id(registry_rcx, id_edx,
+   ctx_r8, ctx_r9): registry ring at registry+0x320
+   {buf@[+0x320],cap@[+0x328],head@[+0x32c],count@[+0x330]} of vehicle
+   ptrs {id@[+0x4], task_or_obj@[+0x18] (waited 0x14017d120, then
+   vtbl[0](edx=1) + zeroed), object_ring@[+0x8] (walked by 0x140545250
+   then rebuilt by 0x1404bfa60)}; erase = shift-left + pop-shrink/free
+   (0x1408e2260 shrink when count<cap/2 && cap>0x20). */
+/* 0x140578380 mid-loop locals (s89 addendum): direction index source
+   [rsp+0x38] (low32 of the {double@+0,int@+8} saved pair -- actually
+   grid-pair low dword) feeds T1 idx directly, T2 idx=signed-mod-8(idx+7),
+   T3 idx=signed-mod-8(idx+1); funnel-B bit-hit overwrites [rsp+0x38]
+   with the found bit idx @0x140578b7b (next-step direction). Probe
+   pairs: pair0 [-0x48/-0x44], pair1 [-0x68/-0x64] (+[-0x70] echo),
+   clamped keys [-0x50/-0x4c] / [-0x40/-0x3c]; skip-flag byte [rsp+0x78]
+   (probe-A (idx+2)-bit in [holderA+8] -> 1 -> fail-drain); gates use
+   [rsp+0x38] bits (idx+2) on probeA leaf, (idx+6) on probeB leaf.
+   Drain counter r12d 0..9 @0x140578d02-09 then falls into the outer
+   0x800 increment @0x140578d1f (does not exit). */
+
+/* --- session 90 (worker-E): 1a6280/1a7600/1a5f50 enqueue clones + 544ea0 +
+   545700 + 544260 + 543fc0 + 8ddee0 + 8deb70 + 4bfa60): appended to TYPES-E --- */
+/* Deferred-event enqueue family (0x1401a6280/0x1401a7600/0x1401a5f50 E s90;
+   7x 145B clones 1a5f50/1a6280/1a6420/1a6600/1a67f0/1a69e0/1a7600 + 168B
+   1a70d0 mode sibling): alloc 0x10 (0x14095ca68), event record
+   {vtbl@+0x00 (dead 0x140b560a8 store then derived-vt store), payload@+0x08}
+   pushed into owner ring at owner+0x30 {buf@+0x00,cap@+0x08,head@+0x0c,
+   count@+0x10} (grow 0x1408e2260 min-cap 0x20, slot=((head-1+count)%cap)).
+   Derived vts (final lea): 1a6280->0x140b571e0, 1a7600->0x140af9f20,
+   1a5f50->0x140b1e728, 1a6420->0x140b8bb88, 1a6600->0x140b63c38,
+   1a67f0->0x140b03ba8, 1a69e0->0x140b8b4d0 (all .rdata string-adjacent,
+   2 code slots only -- event class names A/B lane). Base vt 0x140b560a8
+   slot0 0x1401a8ea0 (43B dtor, free 8) vs derived slot0 0x1401a8f40 (47B
+   dtor, free 0x10) -- recorded. */
+/* 0x140544ea0 vehicle_trailer_sibling_chain_detach(ctx_rcx, elem_rdx,
+   host_r8): host ring at host+0x5c8 {buf@+0x5c8,cap@+0x5d0,head@+0x5d4,
+   count@+0x5d8} of elem ptrs (erase elem by pointer eq, then pop-shrink);
+   phase-2 tail identical to 544ab0 (linkA@+0x3b0 enqueued via 1a6280 then
+   nulled, +0x3b8=0,+0x3c0=-1,+0x3c8=0, type99 sub@+0x210 reset +0xe8/-1,
+   +0xec/-1, byte+0x100=0, dbl+0x104=0.0, +0x10c=0, +0xf0=-1; tail
+   1a70d0 mode0 on [+0x268] then jmp 1a7600). */
+/* 0x140545700 vehicle_body_full_teardown_sweep(arg_rcx, entry_rdx,
+   ctx_r8, ctx_r9): entry fields {sub@+0x90 {p0@[+0x0],p10@[+0x10],
+   body@[+0x18] {links@+0x248/+0x250/+0x258, trailer@+0x3b0/+0x3b8/+0x3c0/
+   +0x3c8, link@+0x3d8 {+0xc4=1,+0x38,+0x40,+0xc8,-1,+0xcc/-1}}, next@+0x8
+   {linkA@+0x238, linkB@+0x240, ptr@+0x248}}, ring20@+0x118->{buf@+0x40,
+   cap@+0x48,head@+0x4c,count@+0x50} 0x20B recs {obj@+0x18->{+0x28}}, ring8
+   @+0x5c8 {buf,cap@+0x5d0,head@+0x5d4,count@+0x5d8} drained via 544ea0};
+   arg5 byte [rsp+0x60] gates phases (never written in body). */
+/* 0x140544260 clear_body_link_ring_and_pose_link(ctx_rcx, body_rdx): body
+   {linkA@+0x238 (enqueue 1a6280+null), linkB@+0x240 {type@+0x28c (6-gate),
+   sub@+0x258 {float@+0x3f4, dword@+0x448=0, byte@+0x44c=0}, +0x2150=0}}.
+   0x140543fc0 clear_vehicle_link_holder_1e0(ctx_rcx, body_rdx): body
+   {holder@+0x1e0 (vcall *0xa0), link@+0x1d8 (enqueue 1a6420+null)}. */
+/* 0x1408ddee0 sized_body_holder_free(holder_rcx) -> holder (dangling):
+   holder {p8@+8 (8df050+delete 0x408), p18@+0x18 (slot0 edx=1), p20@+0x20
+   +cnt@+0x28 (free iff cnt!=0), p58@+0x58{+0x60}, p68@+0x68{+0x70}};
+   self delete size 0x98. 0x1408deb70 release_entry_subobject_buffers(
+   entry_rcx): entry {vt0@+0x0, p8@+8, p10@+0x10, p18@+0x18 (slot0 edx=1
+   destroys), p20@+0x20 (8eafa0+del8), p28@+0x28 (8eb170+del8), p30@+0x30
+   (30e130+del8)} all zeroed. */
+/* 0x1404bfa60 vehicle_object_ring_rebuild(ring_rcx, ctx_rdx, ctx_r8,
+   ctx_r9 + stack slots): ring {buf@+0,cap@+8,head@+0xc,count@+0x10} of
+   elems {iring@+0x408 {buf,cap@+0x410,head@+0x414,count@+0x418} -- vcall
+   *0x2d0 phase A; gated *0x300/*0x2f8 phases A2/A2r (flag word
+   [[elem2+0x58]+0x2b8]&0x40)}; ring2 @+0x50 {buf@+0x50,cap@+0x58,head@+0x5c,
+   count@+0x60} of 0x30B records {pairA@+0x0 dbl/+0x8 dword, pairB@+0xc/
+   +0x14, outA@+0x18, outB@+0x20, key@+0x28} resolved via 4aca40 + linked
+   via 4c4cd0; free slot @+0xc8 {buf@+0xc8,count@+0xd0,zero@+0xd4};
+   aux dword @+0x178. Stack-arg slots read at body [rsp+0xd8..0x118]
+   (549c30 passes &[reg+0x28]/[+0x40]/[+0x58] + 3 caller-stack qwords). */
+
+/* 0x140458f00 clear_body_holder328_links_and_type_fields(body_rcx,
+   ctx_rdx) s91: body {holder@+0x328 {head@+0 {link60@+0x60, link68@+0x68,
+   ring20@+0x40 {buf,cap@+0x48,head@+0x4c,count@+0x50}}, refcnt@+8}
+   (holder 0x10B alloc, head 0x70B), typeobj@+0x58 {type@+0x2cd4},
+   ev2@+0x2f8 (type2->1a6280), ev3@+0x300 (types 0/1/3 unguarded,
+   5 guarded ->1a67f0), ev4@+0x308 (type4->1a69e0), ev6@+0x310
+   (type6->1a6420)}; link targets {+0x490=0,+0x4c8=0} + vcall *0x3c8.
+   Global gate byte 0x140cef64f (checked @0x140459087). */
+/* 0x1401a6420/6600/67f0/69e0 enqueue_physics_link_event_d/e/f/g s91:
+   145B clones of 1a6280 (ring @scene+0x30, alloc 0x10, payload @+8);
+   derived vts 0x140b8bb88 (1a6420), 0x140b63c38 (1a6600),
+   0x140b03ba8 (1a67f0), 0x140b8b4d0 (1a69e0); base dead-store vt
+   0x140b560a8 in all. Family complete s91 (7 clones + 1a70d0). */
+/* 0x1404c4cd0 vehicle_object_link_resolve(ring_rcx, idx_edx,
+   point_r8, key_r9d) s91: ring {buf@+0,cap@+8,head@+0xc,count@+0x10};
+   elem {sub@+0x3a8 (cell-lookup tree arg), origin@+0x3b0};
+   point {x@+0 dword, y@+4 dword, z@+8 int (also hi/lo of pair qword
+   copied to [rsp+0x30])}; node {origin@+0x18/+0x1c/+0x20, matrix
+   rows i32 @+0x30..0x50}; octree_cell_lookup 0x1408e15a0 (B/J) with
+   flags [rsp+0x40..0x48] = sign? -256:0, span [rsp+0x20]=0x100;
+   candidate {key@+0x34, out@+0x20/+0x24/+0x28, sub@+0x10}. */
+/* 0x1404c01a0 clear_vehicle_object_ring_and_buffers(ring_rcx,
+   ctx_rdx) s91: owner {ring@+0 {buf,cap@+8,head+cnt qword@+0xc,
+   count@+0x10}, ring2@+0x50 {buf@+0x50,cap@+0x58,headcnt@+0x5c},
+   sub@+0x2b0 (8bb990 clear), p2d8@+0x2d8, d2e0@+0x2e0}; elems 0x14f8B
+   (49bb80 reset + 4bce00 destroy + sized_delete). */
+/* 0x1404c6290 remove_ring_elems_by_inner_ref(outer_rcx, inner_rdx)
+   s91: outer elems {iring@+0x408}; inner holds &vcall*0x158(elem2)
+   +0x9b0 addresses; erase-by-address (shift/pop/shrink). Sole
+   caller 4bfa60 @0x1404bfbbf. */
+/* 0x1404c5b70 vehicle_object_ring_unlink(ring_rcx(rcx->r8), ctx(rdx
+   ->r13), ring2(r8->rbp), ring3(r9->r14), stack20([rsp+0x80]->r12),
+   stack28([rsp+0x88]->r15)) s91: 5 vcall legs per elem2
+   (*0x88->ring2 erase via 1a7810+3d3ab0; *0x130 type3/2gate ->
+   ring3 erase; *0xf8 chain ->0x300 ->stack20(r12) erase via
+   1a7810+3dda00; *0x1a8 ->0x4a0/0x4a8 1a6280+nulls ->stack28(r15)
+   erase; *0x170 ->0xa98/0xaa0 1a7810 x2 + 3b7fc0) + trailer ring
+   @elem+0x1320 {buf,cap@+0x1328,head@+0x132c,count@+0x1330}
+   slot8 enqueue 1a6280 (gate 0x140cef64f) + null. Sole caller
+   4bfa60 @0x1404bfbaf. */
+/* 0x140557520 vehicle_registry_remove_one_by_id_via_save(reg_rcx,
+   ctx_rdx(r12), ...) s91: registry {ring@+8 {buf,cap@+8,head@+0xc?
+   (head@+0x14 on rcx home), count@+0x10(=reg+0x18 rcx home)}} of
+   0xc8B recs {ids@+0 {buf,cap@+8,head@+0xc,count@+0x10}, id4@+0xc4?...
+   rec+0xc4 compared vs arg6+8; subcnt@+0x10}; arg6(r15=[rbp+0x60])
+   {id@+4, key@+8, ctx@+0xe0 (gate for 549c30)}; save-name from
+   4c9060/4c8b50/4c8d00 423B clones + ".bin" (0x140b93020) via
+   1f37a0 deletes x4; vcall *0x18 on registry this @0x1405577b7.
+   Sole caller B 5ddc50 @0x1405e17cf. */
+
+/* ---- s92 additions: 1a7810 event (0x18B alloc {vt@0, payload@8, zero@0x10});
+   3dda00 partner/part field-clear offsets (partner=[part+0x300]);
+   4c9060-family storm_str16 temp layout (rbp-relative) ---- */
+struct pw_e_link_event_h { /* alloc'd by 0x1401a7810 (0x18B) */
+  void *vt;          /* +0x00 final 0x140aef448 (dead-store base 0x140b560a8 first) */
+  void *payload;     /* +0x08 = rdx arg */
+  void *field_10;    /* +0x10 = 0 (extra vs 145B clones) */
+};
+struct pw_e_partner_link_fields { /* partner/part shared clear offsets (3dda00) */
+  /* +0x1d0 qword=0 both; +0x2f0 ptr->obj with [+0x70]=0; +0x300 partner-ptr=0 (self);
+     +0x308 link=0 (enqueue-then-null via 1a6280); +0x348 byte=0; +0x3a0 byte=0;
+     +0x3f8 dword=0; +0x4d0..0x548 qwords=0 (16x); +0x550 dword=0;
+     part+0x590 = init src for 290c10; part+0x1f0 = init dst */
+  uint8_t _pad[0x1d0];
+  void *f_1d0;
+};
+struct pw_e_savepath_temps { /* 4c9060-family locals (rbp-relative storm_str16) */
+  /* flag dword @rbp-0x29 (=1 armed before frees);
+     strA @rbp-0x11 {buf@-0x11, len@-0x9, cap@-0x29-overlap}; strB @rbp-0x21 {buf@-0x21,len@-0x19};
+     strC @rbp-0x01 {buf@-0x01,len@+0x07}; fmtOut str16 @rbp+0x1f; tmp @rbp+0x0f; tmp2 @rbp+0x2f.
+     Path = "working" + seg2 + "%u"(id) + suffix (see SYMBOLS-E s92 lines). */
+  uint8_t _pad[0x10];
+};
+
+/* ---- s93 additions: partner-clear family field maps (3d3ab0 v2 / 3b7fc0 twin /
+   290c10 presence-query reset) ---- */
+/* 0x1403d3ab0 clear_linked_partner_pair_fields_v2(part_rcx, ctx_rdx) s93:
+   part {link950@+0x950 (bidirectional, nulled both ways at tail),
+   ev958@+0x958 (1a6420), ev960@+0x960 (1a6280), ev968@+0x968 (1a69e0),
+   ev9b0@+0x9b0 (1a67f0), ring998@+0x998 {buf,cap@+0x9a0,head@+0x9a4,
+   count@+0x9a8} 8B ptrs keyed by [elem+0x950]==part, def@+0x58 (type int
+   [+0xe7c] 0..9 switch), byte970@+0x970, f228@+0x228, f280@+0x280 dword,
+   blk358@+0x358..0x3d0 qwords x15 + dword@+0x3d8, sub648@+0x648 (2ec300),
+   p8b8@+0x8b8 {+0x38 gated-null}, f938@+0x938 (case7/8+case1-type4),
+   qry_a18@+0xa18 (290c10 src), qry_a38@+0xa38 (290c10 dst)};
+   linked=[part+0x950] mirrors same offsets for 950/958/960/968/9b0/938/228/
+   280/358..3d8/648/970/8b8. Case map (def+0xe7c): 0->ev960(1a6280),
+   1/3/4/9->ev958(1a6420)(+938 if type==4 re-read), 2->ev968
+   (1a69e0), 5->ev9b0(1a67f0)+ring-erase self, 6->full ring drain,
+   7/8->ev960(1a6280)+f938. Post-init type==6 full drain repeats. */
+/* 0x1403b7fc0 clear_linked_partner_pair_fields_twin(part_rcx) s93:
+   part {word_aa8@+0xaa8 (cleared pre-gate), partnerA@+0xa98, partnerB@+0xaa0,
+   byte_c8@+0x3c8, qblk_2f0@+0x2f0..0x368 x16 + dword@+0x370,
+   sub638@+0x638 (2ec300), buf8d0@+0x8d0 {buf,count@+0x8d8, +0x8e0/8/ f0
+   qwords, dword@+0x8f8}, byte_cd8@+0xcd8, subce0@+0xce0 (2ec300),
+   subf00@+0xf00 (2ec300), buf1120@+0x1120 {buf,count@+0x1128,
+   +0x1130/38/40, dword@+0x1148}, buf1150@+0x1150 {buf,count@+0x1158,
+   +0x1160/68/70, dword@+0x1178}, qblk1180@+0x1180..0x11f8 x16 +
+   dword@+0x1200, qblk1204@+0x1204..0x127c x16 + dword@+0x1284,
+   dword_9a0@+0x9a0, q_1d8@+0x1d8, q_220@+0x220, dword_940@+0x940,
+   dword_978@+0x978 (phaseB only), dword_9d8@+0x9d8 (phaseB only)};
+   partner objects mirror all above offsets (A phase writes +0x97c x2
+   duplicate; B phase writes +0x978/+0x97c once each -- recorded asymmetry);
+   backlinks [partner+0xa98]/[partner+0xaa0] nulled iff == part. Sole caller
+   4c5b70 LEG5; rdx unused. */
+/* 0x140290c10 presence_query_init_or_reset(dst_rcx, src_rdx, fA_xmm2, fB_xmm3,
+   flag_stack) s93: dst {child pairs @+0x00/+0x08,+0x10/+0x18,+0x20/+0x28,
+   +0x30/+0x38,+0x40/+0x48,+0x50/+0x58 (28fd10 reset), src@+0x60 (28b2e0 mgr),
+   cont@+0x68 {buckets@+0x20,cap@+0x28,count@+0x2c,byte@+0x1c,f@+0x10/
+   +0x14/+0x18}, mode@+0x70 (3 if flag!=0 / 1 if flag==0), flag74@+0x74=1,
+   srcCopy@+0x78..0x88 (3 qwords from src), fA@+0x90, fB@+0x94};
+   flag!=0: elem64=cont.buckets[idx*96+0x40]->spawn->[dst+0x40]/[+0x48];
+   flag==0: elem64=cont.buckets[idx*96+0x10]->spawn->[dst+0]/[+8]. E callers
+   (3dda00/3d3ab0) pass flag=0. 28b2e0 name CONFLICTED (F audio_positional_
+   channel_create) -- body reused as query spawn here; A/B/F adjudicate. */
+/* 0x14028fd10 presence_query_reset_children(dst_rcx) s93: six (holder,owned)
+   pairs (+0x00,+0x08),(+0x20,+0x28),(+0x40,+0x48),(+0x10,+0x18),(+0x30,+0x38),
+   (+0x50,+0x58): if owned!=0 vcall slot0(owned, holder?*holder:0) +
+   8ec420(&holder,0) + owned=0; tail dword [+0x70]=0. */
+/* 0x14017c450 pw_str_format_unsigned(out_rcx, val_edx, fmt_r8) s93:
+   out = storm_str16 {buf@+0,len@+8,cap@+0xc} (shares pw_str16 layout);
+   body zeroes [out]/[out+8], pw_str_reset_empty(out), then
+   pw_str_append_formatted(out,val,fmt,stackmode=1) 0x14017c2c0; rax=out.
+   E sites: "%u" 0x140b915f8 (save paths). */
+
+/* ---- s94 additions: 17c2c0 append-formatted (dead mode arg) / 290e40 mode4 +
+   290f90 gap dispatcher / 54a930 select-unlink (6 fragments, ONE fn) /
+   1a7f20 poll-float enqueue ---- */
+/* 0x14017c2c0 pw_str_append_formatted(out_rcx, val_edx, fmt_r8,
+   mode_stack_arg_IGNORED) s94: out storm_str16 {buf@+0,len@+8,cap@+0xc};
+   stack buf@rsp+0x20[64? snprintf 0x1400923b0]; strlen->len+1 reserve
+   0x14017ca10; memcpy n=len+1 0x1409a1120; cookie. Mode byte passed by
+   17c450 (0->1 flip) is NEVER READ -- dead arg recorded. Census E8 x179. */
+/* 0x140290e40 presence_query_init_or_reset_mode4(dst_rcx, src_rdx,
+   fA_xmm2, fB_xmm3) s94: dst {mode@+0x70=1, flag74@+0x74=4, fA@+0x90,
+   fB@+0x94, srcCopy@+0x78..88, cont@+0x68, mgr@+0x60, holder pair @+0x00};
+   elem64 offset +0x10 (flag==0 leg of 290c10 only); spawn 28b2e0 ->
+   [dst+0]/[dst+8]. No stack flag. Census E8 x37 + gap E9. */
+/* 0x140290f90 presence_query_init_or_reset_dispatch(dst_rcx, flag_dl,
+   src_r8, fB_stack28) s94 [NO-.pdata, validator may reject]: dl!=0 &&
+   mode[+0x70] in {0,3} -> tail-jmp 290e40 (xmm2=xmm3, xmm3=[rsp+0x28]);
+   dl==0 && mode in {1,2} -> [+0x70] = ([+0x74]-4<=1 ? 3 : 0). Callers x2 in
+   B 3f1fa0 water tick. */
+/* 0x14054a930 vehicle_object_ring_unlink_via_select(list_rcx, ctx_rdx,
+   key_r8d, obj_r9) s94 [945B, 6 .pdata fragments 54a930..54ace1, CORRECTS s93
+   fragment row 54a9cc]: list {buf@+0x320, cap@+0x328, head@+0x32c,
+   count@+0x330} recs {key@+4, sub@+8}; rbx=4be090([rec+8], r9);
+   LEG-A slot*0x88 && [obj+0x950]!=0: 2x 1a7810([[obj+0x28]+0x718] chains) +
+   3d3ab0(obj,ctx) + 2 ring scans (flag=any [elem+0x950]!=0 over
+   [rbx+0x28]/[obj+0x950] rings @+0x408) -> 1a7f20(ctx,[ring+0x718],
+   f=[ring+0x72c]) gated flag==0 && [ring+0x1478]==0;
+   LEG-B slot*0xf8 && [obj+0x300]!=0: 2x 1a7810 -> tail-jmp 3dda00(obj,ctx);
+   LEG-C slot*0x1a8 && [obj+0x4a0]!=0: 2x 1a7810 + [obj+0x4a8]->1a6280 +
+   nulls {+0x4a8,+0x4a0} self+partner. Zero const rdi (xor @54a93f) is the
+   null compared/stored throughout. Census E8 x4 (54e930 x3, 85f6a0 x1). */
+/* 0x1401a7f20 enqueue_physics_link_event_poll_float(scene_rcx, obj_rdx,
+   poll_xmm2) s94: obj {f@+8=xmm2, recip@+0xc = xmm2>0 ? 1.0f/xmm2 : 0};
+   alloc 0x10 vt final 0x140b5feb8 (slot0 0x1401a8f40, slot1 0x1401a1d60);
+   ring @scene+0x30. 9th family member. Census E8 x21. */
+
+/* s95 NO-.pdata slot0 run (225ae0..226510): shared exchange shape
+   (stream {cursor@+0x08, remaining@+0x10, mode@+0x14: 0=read else write},
+   per-field remaining>=size guards; obj @rcx). All entries verified
+   bodies in e95_run.txt; alloc = field-end in every case.
+   set_vehicle_tooltip (0x28, wire 0x96): i32@+0x10, str16@+0x18
+     {buf,len@+0x20,cap@+0x24} via tail-jmp 0x1401889c0.
+   set_vehicle_team (0x18, wire 0x98): i32@+0x10, i32@+0x14 (read 0-default).
+   spawn_projectile (0x50, wire 0x9d; SHARED s2c+c2s): i32,i32,24B@+0x18,
+     12B@+0x30,12B@+0x3c,i32@+0x48,i32@+0x4c.
+   detonate_bomb (0x18, wire 0x9b): i32@+0x10, u16@+0x14 (>=2 guard).
+   pfx_play_once (0x38, wire 0xa4): i32,24B@+0x18,i32@+0x30,i32@+0x34.
+   vehicle_weapon_detonate (0x28, wire 0xa6; SHARED +2 c2s requests):
+     5x i32 @+0x10..+0x20.
+   Next body 226510 = sync_creature_state slot0 (F, not claimed s95). */
+
+/* ---- s96 additions: NO-.pdata slot0 run 226510..228b30 (closes the s95
+   "decode 226510-side neighbours" follow-up; run ends at factory 228c00) ---- */
+/* Shared exchange shape for the whole run (stream {cursor@+0x08,
+   remaining@+0x10, mode@+0x14: 0=read else write}; per-field
+   remaining>=size guards; short stream skips remaining fields; sync-mode
+   (read) legs interleave the mirror write legs inline in every body --
+   unlike s95's mode-split bodies). E s48 maker alloc = field-end in
+   every case (verified s96, see PROGRESS); trailing pad bytes where
+   noted are zero-init only.
+   sync_creature_state (alloc 0x48 wire 0xab): i32x3, 24B@+0x20, i32x4
+     @+0x38..+0x44. Last field tests remaining BEFORE mode dispatch.
+   play_creature_sfx (0x18, 0xac): i32, byte@+0x14, byte@+0x15.
+   set_input_buttons (0x28, 0xa7): u16, qword@+0x18, qword@+0x20
+     (+0x12..+0x17 pad).
+   set_input_axis (0x18, 0xa8; F entry row session99 PRESERVED, E framing
+     only): u16, byte@+0x12, i32@+0x14 (remaining-before-mode quirk).
+   set_input_move (0x28, 0xa9): u16, qword@+0x14, qword@+0x1c (field end
+     0x24, alloc 0x28 tail pad).
+   sync_tree_velocity (0x20, 0xae; SHARED x3 +c2s detach_from_ladder /
+     set_fishing_state-request): i32, 12B@+0x14.
+   update_drill_rod_constraints (0x98 s48 / 0x28 F-host maker, 0xb0):
+     i32@+0x10 then tail-jmp 0x14021b7f0(stream, obj+0x18) -- inline
+     fields end +0x14; remainder owned by 21b7f0 (NOT claimed s96).
+   component_drill_rod_constraint (0x30, 0xb1): i32x4, 12B@+0x20,
+     bool@+0x2c sete-normalized both directions.
+   snap_rope (0x30, 0xb8): u16, i32x5 @+0x14..+0x24, bool@+0x28 sete.
+   sync_rope (0x40, 0xba): 11x i32 @+0x10..+0x38 (last remaining-first).
+   create_rope (0x40, 0xb9): 11x i32 @+0x10..+0x38, boolx4 @+0x3c..+0x3f
+     sete (last bool precomputes flag then shared tail).
+   destroy_rope (0x40, 0xbb): 10x i32 @+0x10..+0x34, bool@+0x38 sete
+     (ends +0x39, 3B pad).
+   create_net (0x60, 0xbc; SHARED +net_release 0xbf): 20x i32
+     @+0x10..+0x5c (last remaining-first).
+   sync_net (0x70, 0xbd; SHARED +sync_sail 0xc1): 24x i32 @+0x10..+0x6c.
+   net_capture (0x90, 0xbe): 20x i32 @+0x10..+0x5c, qword@+0x60,
+     36B@+0x6c (>=0x24 guard: movups x2 + dword@+0x8c).
+   create_sail (0x68, 0xc0): 21x i32 @+0x10..+0x60 (last
+     remaining-first; field end 0x64, alloc tail 4B). MULTI-SLOT
+     vtable (vt+8 is a .rdata COL ptr, vt+0x10 code ptr).
+   hook_fish (0x68, 0xb4): 5x i32 @+0x10..+0x20 (last remaining-first),
+     then tail-jmp 0x140188b50(stream, obj+0x24) = generic 64B block
+     exchange (remaining>=0x40; sibling 0x140188bb0 = 128B variant).
+     Field end 0x64 within alloc 0x68.
+   set_fishing_state (0x28, 0xb5; SHARED +c2s spawn_drill_rod_storage):
+     i32, i32, 12B@+0x18 (ends 0x24, tail pad).
+   generate_fish (0x30, 0xc3): u16, i32x5 @+0x14..+0x24, i32@+0x28 with
+     xor-default-0 read leg (short stream zeroes field).
+   set_character_orientation_target (0x20, 0xc4): i32, qword@+0x14,
+     bool@+0x1c sete.
+   Run terminus: factory 0x140228c00 (E s47 network_event_ring_serialize,
+   .pdata 0x140228c00..0x14022b6d4) -- the NO-.pdata slot0 run is now
+   CLOSED end-to-end (225ae0..228b30 bodies all framed; 226510+ claimed
+   s96 except F-owned 226820 entry preserved). */
+/* ---- session 97 (E): generic stream block-copy family + transform codec ---- */
+   Stream ctx shared by 0x140188b50 / 0x140188bb0 / 0x14021b7f0 (F/G names for
+   0x1401889c0-family; E adds the two block copies + codec framing):
+     +0x08 void* cursor (advance-on-consume);
+     +0x10 int32_t remaining;
+     +0x14 uint8_t mode (0=read, 1=write, other=codec-specific fallback).
+   0x140188b50 net_stream_block_copy_40(stream, buf64): remaining>=0x40 gate
+     (cmpl $0x40 @0x140188b50), read/write 4x movups @+0x00/0x10/0x20/0x30,
+     cursor+=0x40, remaining-=0x40. NO-.pdata; int3 pad before/after.
+   0x140188bb0 stream_matrix_copy_80 (F s114 / H s90 name preserved; E s97
+     framing only): remaining>=0x80 gate, 8x movups @+0x00..0x70, cursor
+     advance via subq $-0x80 (@0x140188c05/c4d quirk), remaining-=0x80.
+     NO-.pdata; int3 pad after (0x140188c57-5f to 188c60).
+   0x14021b7f0 network_transform_block_stream_codec_3d5(stream, out):
+     out is a 0x78B block (12 doubles): lanes written [0x00..0x58] step 8
+     EXCEPT +0x18/+0x38 never stored, plus tail [0x60][0x68][0x70] (the
+     read triple). Lanes [+0x60..0x78] are also READ in write mode as the
+     source triple (movsd @0x14021b845/84e/854) BEFORE the exchange legs.
+     Local frame: 16B seed at rbp-0x29 = global 0x140bb5d90 {0,0,0,1}
+     (pefile-verified s97: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 3f);
+     12B vec at rbp-0x19 zeroed. Wire per call: mode0 read 0x18B (3 doubles:
+     movups+moved qword @0x14021b884-8a6 into vec) then 0x10B (movups into
+     mat[0..1] @0x14021b8f3-908); mode1 write 0x18B (3 movsd @0x14021b8c7-d4)
+     then 0x10B (movups of seed/recomposed mat @0x14021b917). Both legs
+     gated remaining>=size (0x18 cmp @0x14021b87f/c2, 0x10 cmp @0x14021b8ee/90e);
+     short-stream READ still normalizes (0x140175500 x3, step 0xc) + rebuilds
+     (0x14017acd0, 1.0f dwords @0x14021b966/971/978) + stores 9 lanes.
+/* s98: 21b7f0 callees + 188c60 framing (E claims shapes only; canonical names F/H/J/K). */
+struct e_transform_block_78 {
+    /* 0x78B block exchanged by network_transform_block_stream_codec_3d5 0x14021b7f0 (E s97).
+       Layout here adds the s98 callee resolution. Write mode reads the tail triple
+       as the INPUT rotation (9 doubles @+0x00..+0x58 = matrix) and 188-family
+       16B seed; read mode overwrites [0..0x58] from the rebuilt frame. */
+    double rot9[9];      /* +0x00..+0x48: 9 doubles written (lanes +0x00/08/10/20/28/30/40/48/50); +0x18/+0x38 gap lanes NEVER stored by codec */
+    double tail3[3];     /* +0x60/+0x68/+0x70: stored from vec lanes (merge @0x14021b931); read back as write-mode source @0x14021b845-854 */
+    /* total 0x78 */
+};
+struct e_quat_f { float x, y, z, w; }; /* 16B: 8f2da0 output / 17acd0 input (frame-local seed in 21b7f0) */
+/* 0x1408f2da0 matrix3x3_double_to_quaternion_f(out_quat_f* rcx, mat9_double* rdx):
+   dominant-axis branch (si 0/1/2) picks the largest diagonal lane; scale = 0.25/sqrt(|dom|+1);
+   writes {sqrt-term, diff*scale, diff*scale, diff*scale} permuted per branch. No null tests. */
+/* 0x14017acd0 quaternion_to_matrix3x3_f(quat_f* rcx, out_float* rdx):
+   classic quat->mat3, 9 float stores @rdx+0x00..0x20; twin @0x14017ae10 permutes store order. */
+/* 0x140175500 vec3_zero_12b_f(out_rcx): zeroes 12B (8B+4B), returns rcx. NOT a normalize
+   (CORRECTS s97's "row normalizer" framing of the 21b7f0 3x loop). */
+/* 0x140188c60 stream_read_two_vec3f_to_doubles(stream_rcx{k_stream_desc}, out6_rdx):
+   mode0 = 2x (12B f32 vec3 -> 3 doubles), mode1 = reverse (cvtpd2ps). .pdata 26B thunk header;
+   body 0x140188c60..0x140188e0c. Mesh caller 2cd680 @0x1402cdada fills rec+0x40 box. */
+/* ---- session 99 (E): 0x14017ae10 4x4 quat->mat sibling + vec3 leaf run ---- */
+/* 0x14017ae10 quaternion_to_matrix4x4_f(quat_f* rcx, out_float* rdx):
+   Same lane math as 0x14017acd0 (quaternion_to_matrix3x3_f), different store
+   stride. Stores lanes at +0x00/+0x04/+0x08, +0x10/+0x14/+0x18, +0x20/+0x24/+0x28
+   (36B span); +0x0c/+0x1c/+0x2c are NOT written. Callers prime those gap lanes
+   before the call (lua_matrix_lerp 0x1401e7ec0 basis rows @globals 0x140bb54d0/
+   0x140bb5520/0x140bb5830/0x140bb5d90; 0x1406d1030 1.0f stamps @+0x0c/+0x1c/+0x2c),
+   so the callee writes ONLY the 3x3 core of a 4x4 row-major matrix. The
+   contiguous 3x3 writer is 0x14017acd0 (E s98). Do NOT merge the two: they
+   differ beyond instruction scheduling -- 17ae10 skips every fourth lane. */
+/* NO-.pdata vec3 leaf run 0x1401754c0..0x140175680 (all containing()==None,
+   prev .pdata 0x1401752b0, next 0x140175690; dump e99_175xxx_run.txt).
+   Every leaf returns rcx, touches exactly 12B (lanes @+0/+4/+8) except the
+   two 8B vec2 leaves (1754c0/1754e0 write only @+0/+4). SIGHTED s99, NO
+   competing E entry rows -- the F/H/J vec3 family (175500 already canonical
+   rows in SYMBOLS-F/H/J) owns this region; census/geometry below is recorded
+   so nobody re-traces or renames.
+   1754c0 vec3_from_vec2_scaled (8B): out[0..1]=src0..1 * (*r8) @0x1401754cb/d0,
+     scale loaded from ([r8]) @0x1401754c0; E8 x2.
+   1754e0 vec3_from_vec2_divided (8B): out[0..1]=src0..1 / (*r8) @0x1401754ec/f1,
+     divisor from ([r8]+0x00/+0x08 read-modify?) -- dump @0x1401754ec divss (%r8),xmm0 / @f1 divss 8(%r8),xmm1: divisor lanes are two dwords of r8's pointee, NOT one scalar (*) -- recorded as dumped; E8 x2.
+   175500 vec3_zero_12b_f (SIGHTED s98, F/H/J rows stand): zeroes @+0/+4/+8; E8 x544.
+   175510 vec3_set_from_xmm (12B): out=xmm1/xmm2/xmm3 @0x140175510/517/51c; E8 x2197 (hottest leaf in run).
+   175530 vec3_copy_from_ptr (12B): dword z3 copy [rdx]->[rcx] @+0/+4/+8 @0x140175530-53d; E8 x329.
+   175550 vec3_add_inplace (12B): out+=src[rdx] lane-wise @0x140175557/564/573; E8 x4.
+   175580 (sighted, not claimed): mul-shaped sibling out*=src? @0x140175587/594/5a3 mulss lane-wise -- dump only.
+   1755b0 (sighted): second mul-shaped sibling (mulss with operand-order swap @0x1401755c4) -- dump only.
+   1755e0 (sighted): divss sibling out/=src lane-wise @0x1401755e7/f4/602 -- dump only.
+   175610 (sighted): swap-to-rdx 8B leaf (*rdx=x, [rdx+4]=z) -- note +8 lane lands at [rdx+4], NOT [rdx+8] (packed-pair shape; dump @0x140175614-17). Do not assume 12B.
+   175620 (sighted): vec3_length_f (sqrtss lane @0x140175645/64a/d-f, slow leg tail-jmp 0x1409db3e4 @0x140175659) -- returns xmm0, NOT rcx.
+   175660 (sighted): vec3_len2_f (x*x+y*y+z*z, ret xmm0) @0x14017566e-67e.
+   Region ends at 0x140175690 (.pdata). */
+/* --- session 100 addendum: 17axxx matrix-neighbour run ---
+   All entries .pdata-self verified e100_scan.py (containing()==self).
+   Integer kernels read 9 int32 lanes @rcx/r8, write 9 int32 lanes @rdx.
+   Float kernels: rcx = float quat {x,y,z,w}@+0/+4/+8/+0xc.
+   e_quat_f already in TYPES-E (s98). No new struct needed; stance notes:
+   - int_mat3x3_mul_vec3 (17aad0): out3 lanes only, rax=rdx.
+   - int_mat3x3_mul_mat3x3 (17ab40): out9 lanes, rax=out, B tick path.
+   - quaternion_to_matrix3x3_d (17af50): 9 doubles @+0/8/10/20/28/30/40/48/50,
+     gaps +0x18/+0x38 caller/w-lane owned (same stance as 21b7f0 + s99 17ae10).
+   - quaternion_slerp_f (17b0c0) + FRAGMENT 17b18b..17b1f0 (E8x0, fallthrough
+     continuation -- do not claim as entry); globals 0x140bb434c=1.0f,
+     0x140bb6380=-0.0 signmask, 0x140bb3d18=1e-4f (pefile-verified s100).
+   - quaternion_slerp_to_matrix4x4 (6d1030): composes 8f2b90 x2 + 17b0c0 +
+     17ae10; caller owns w-lanes +0x0c/+0x1c/+0x2c. */
+/* --- session 101 addendum: slerp tail + blob-ptr-len family + 178570 + 4749f2 host ---
+   All entries .pdata-self verified e101_scan.py (containing()==self) unless noted.
+   Float globals pefile-verified s101: 0x140bb434c=1.0f, 0x140bb413c=0.5f,
+   0x140bb403c=0.25f, 0x140bb6380=-0.0 signmask, 0x140bb3d18=1e-4f.
+   - quaternion_slerp_f (17b0c0) CONTINUATION: fragment 17b18b..17b1f0 (sin/cos
+     leg: calls 0x1409d71ec @0x14017b19e / 0x1409dac20 x3 @0x14017b1a6/b7/cd,
+     divss by sin(theta) @0x14017b1c5/de) + tail 17b1f0..17b289 (153B .pdata
+     self, E8/E9/qword ALL 0 -- NOT callable; reached only by fallthrough
+     from 17b18b and jbe @0x14017b189. Stores lerp quat to [rdi]=out_r9
+     @0x14017b226/252/260/279, restores xmm8-xmm14 + rbx/rdi, ret @0x14017b288.
+     Do NOT claim 17b18b or 17b1f0 as entries. Both are fragments of the ONE
+     slerp; the s101-proven branch target @0x14017b189 lands at 17b1f0.)
+   - NO-.pdata tiny-leaf run 0x14017b290..0x14017b32f (sighted in e101_17b1f0.txt
+     dump tail; containing()==None): 17b290 *(int*)rcx=edx ret; 17b2a0
+     *(int*)rcx=0 ret; 17b2b0 bit-test seta; 17b2d0 bit-set/clear; 17b300
+     qword bit-test seta; 17b320 {ptr,len}=pair store. All E8/E9 x0 expected
+     (unwind-less thunks target 17b330/17b520 instead). Sighted only -- NOT
+     claimed; A/B to census if wanted.
+   - blob_ptr_len_clear (17b330): struct pw_f_blob_ptr_len {void *ptr@+0;
+     uint32_t len@+8} (F layout adopted). if len==0 ret; if ptr call
+     0x1409b6ac0; zero {ptr,len}. E8 x24 + E9 x717 (unwind-less thunk block
+     0x1409e1ca3..0x140a92a1b, .pdata-less CRT/static-dtor thunks).
+   - blob_ptr_len_realloc_to_len (17b360, CONFLICTED D/F/I -- E endorses
+     NOTHING new; body re-verified s101 e101_17b360.txt): if newlen==[+8]
+     early-out @0x14017b372; free via 0x1409b6ac0 + zero; if newlen!=0 alloc
+     via 0x1409b6adc(align 0x10) @0x14017b395 store UNCHECKED @0x14017b39a,
+     len @0x14017b39d. E8 x6 (85f6a0 x4 voice, 7fdf70, 840b50).
+   - blob_ptr_len_assign (17b3c0, F-claimed; body re-verified s101
+     e101_17b3c0.txt): same realloc prologue (cmp @0x14017b3d8) then
+     tail-jmp memcpy 0x1409a1120 @0x14017b422 with (dst=[rbx], src=[rsi],
+     n=[rsi+8]). E8 x30 incl E-lane host 0x140852eb0 x3 @0x14085337c/54ff2/55755.
+   - float_mat4x4_mul_compose (178570): out16 = identity-stamp then 4-row
+     loop a(rdx)x b(r8), 36 mulss/row, rax=out. Pure leaf, E8 x195.
+   - matrix4x4_to_quaternion_f (8f2b90): dominant-diag branch (esi 0/1/2),
+     0.5f*sqrt(1+...) scale, 0.25f/scale; writes quat {x,y,z,w}@+0/+4/+8/+0xc.
+     E8 x7. Inverse-pair of 17ae10/17acd0 family.
+   - HOST 0x1404749f2 (39,964B .pdata 0x1404749f2..0x14047e60e, unw
+     0x140c4cad0) -- SIGHTED ONLY, NOT claimed (A/B owned per s100): 152 of
+     17aad0's 196 E8 sites; head shows emitted per-voxel transform records
+     (324f60 + 17a780 + 17aad0 + 17a7d0 pattern @0x140474a0e-0x140474af2,
+     36B dominant stride x76). Entry jumps ... jmp @0x1404749ed -> 0x14047e60e.
+     Do not race A/B. */
+/* --- session 102 addendum: int3 leaf run (NO-.pdata) + 4749f2 head companions ---
+   int3 lanes are 3x int32 @+0/+4/+8 throughout. NO-.pdata run
+   0x14017a4d0..0x14017a9a0 (prev .pdata 0x14017a3e0, J 0x14017a9a0 next;
+   containing()==None for all leaves below; int3 pads between every ret --
+   do not merge). All leaves return the out pointer in rax.
+   - int3_set (17a780): out[0..2]={edx,r8d,r9d} @0x14017a780/785/789. E8 x141.
+   - int3_add (17a790): out=a[rcx]+b[r8] lane-wise @0x14017a793/79b/7a5. E8 x88.
+   - int3_sub (17a7b0, SIGHTED): out=a-b lane-wise @0x14017a7b2/7ba/7c4. E8 x4.
+   - int3_component_mul (17a7d0): out[i]=a[i]*b[i] @0x14017a7d3/dc/e7. E8 x86.
+   - int3_div_scalar (17a800): out[i]=a[i]/(*r8) via cltd/idiv @0x14017a808/812/81d;
+     TRAP on divisor 0, no guard. E8 x39 (all in 4749f2/4741a4).
+   - in-place add/sub/equal/negate siblings (17a830/850/870/890/8b0,
+     SIGHTED): E8 x3/x1/x24/x3/x2. Not claimed.
+   HOST 0x1404749f2 (39,964B, SIGHTED ONLY -- E claims no entry row):
+   leg ebx==6 @0x1404749fb jne 0x140474e7c; per-face shape:
+   324f60 signs -> 17a780 axis vec -> 17aad0 matmul -> 17a7d0 sign-mul ->
+   17aad0 matmul -> store lanes into [rdi+0x1c..0x24] @0x140474a70/78;
+   then 17a790 add ([rdi+0x10] + ...) @0x140474b05, 17a800 div-by-2
+   @0x140474b21, 17a790 add @0x140474b33, [rdi+0xa4]=8 @0x140474b69.
+   Float tail x6 groups: 175510 set-from-xmm + 177310 + 175bb0 + 175530
+   copies into [rdi+0x2c..0x80] (0x0c stride), xmm7=-0.5 [0x140bb5028],
+   xmm8=0.5 [0x140bb413c] (pefile-verified s102). Census: host holds
+   324f60 x76 / 17aad0 x152 / 17a780 x114 / 17a7d0 x76 / 17a790 x76 /
+   17a800 x38. Entry itself: E8/E9/qword x0 (reached via tail-jmp from
+   4741a4 @0x1404749ed jmp 0x14047e60e at span end). */
+/* --- session 103 addendum: vec2/int3 NO-.pdata run completion + string16 init/copy ---
+   All run leaves NO-.pdata (containing()==None, prev .pdata 0x14017a3e0 / next
+   J 0x14017a9a0; int3 pads between every ret). vec2 lanes are 2x int32 @+0/+4;
+   int3 lanes 3x int32 @+0/+4/+8. Arg orders differ by family -- recorded:
+   - vec2_set (17a6b0): out=rcx, x=edx, y=r8d. E8 x15.
+   - vec2_min/max (17a6c0/17a6f0): out=rcx, a=rdx, b=r8; cmovl/cmovg. E8 x1 each.
+     17a700 is the TAIL of 17a6f0 (no entry -- do not claim).
+   - vec2_add/sub (17a720/17a740): out=rdx, a=rcx, b=r8. E8 x34/x5.
+   - vec2_equal (17a760): a=rcx, b=rdx (no out). E8 x1.
+   - int3_add/sub (17a790 s102 / 17a7b0 s103): out=rdx, a=rcx, b=r8. E8 x88/x4.
+   - int3_add_inplace/sub_inplace (17a830/17a850): a=rcx (mem-mutated), b=rdx. E8 x3/x1.
+   - int3_equal/not_equal (17a870/17a890): a=rcx, b=rdx. E8 x24/x3.
+   - int3_negate (17a8b0): out=rdx, a=rcx (unary). E8 x2.
+   - int3_to_float3 (17a8d0): out f32 rdx, a int rcx (unary). E8 x46.
+   - int_mat3x3_identity_pack (17a900): 9 lanes scrambled identity store. E8 x6.
+   - int_vec3_to_mat3x3_column_pack (17a930): vec -> diag lanes +0/+0x10/+0x20
+     of a 0x24-byte record, rest zero. E8 x3 (all 40f3a0).
+   - int_mat3x3_column_extract (17a960): 0x24 record -> 9 sequential ints
+     (gather order +0,+0xc,+0x18,+4,+0x10,+0x1c,+8,+0x14,+0x20). E8 x1.
+   Float globals pefile-verified s103: none new (0x140bb413c=0.5f re-confirmed).
+   - pw_str16_init_empty (17b430): zero {buf,len} + pw_str_reset_empty reserve.
+     .pdata self 32B, E8 x7. Zero-then-reserve ctor; cf. 17b550 reserve-only.
+   - pw_str16_assign_copy (17b450): zero dst, len=src len, reserve len+1,
+     memcpy len+1 (incl NUL). .pdata self 70B, E8 x105. Prior dst buffer leaks
+     by design (caller owns release). Sibling of J 17b4a0 pw_str_assign_cstr. */
+/* --- session 104 addendum: 17a3e0/17a4d0 remainder + NO-.pdata tiny-leaf run 17b290..17b32f ---
+   - double_mat3x4_transform_vec3d (17a3e0, .pdata self 234B): out 3x f64 @+0/+8/+0x10
+     (stores scrambled: out[2] @+0x10 first @0x14017a490, out[1] @+8, out[0] @+0);
+     vec = 3x f64 @r8+0/+8/+0x10; matrix built into a 16-double stack temp by
+     unclaimed 0x140178d90 (0x138 frame) from mat@rdx; 9 mulsd + adds of temp
+     +0x60/+0x68/+0x70 (translation row). rax=out. E8 x24 (86a4c0 x3 top host).
+   - double_mat4x4_not_equal (17a4d0, NO-.pdata 272B): 16 f64 lanes @+0x00..+0x78;
+     returns 1 on differ OR NaN (jp->1 @0x14017a5e9), 0 on all-equal (@0x14017a5e6).
+     Callers treat al!=0 as differ (4de4b0, 53fd96 bail on je=equal). E8 x7.
+   - int32_set (17b290, NO-.pdata 6B): [rcx]=edx, rax=rcx. E8 x51 (3f1fa0 x31).
+   - int32_zero (17b2a0, NO-.pdata 7B): [rcx]=0, rax untouched. E8 x1 (7a2e40).
+   - flag_bit_test (17b2b0, B/H-claimed, NOT re-claimed): 32-bit (1<<edx) test
+     @0x14017b2ba, seta. E8 x82 re-censused s104 (6be1b0 x47, 3f1fa0 x20).
+   - flag_bit_assign (17b2d0, NO-.pdata 41B): value!=0 -> bts+store; value==0 ->
+     test mask, btr+store only if set, else no-store ret. E8 x37.
+   - qword_flag_bit_test (17b300, NO-.pdata 20B): 64-bit (1<<edx) test
+     (48 d3 e0) @0x14017b30a. E8 x1 (7d6740 @0x1407d8bb0, bit 0x16).
+   - ptr_len_pair_set (17b320, NO-.pdata 11B): {ptr@+0=rdx, len@+8=r8}, rax=rcx.
+     Semantics = TYPES-E pw_f_blob_ptr_len setter, sibling of 17b330 clear. E8 x1.
+   Run framing: prev .pdata 0x14017b1f0 (slerp tail frag, s101 closure, do not
+   claim), leaves containing()==None, int3 pads between every ret, next .pdata
+   0x14017b330. Ratifies s101 sighting ("17b290 arr *(int*)rcx=edx" etc.) with
+   full census; 17a3e0 is .pdata-self (validator-safe), the rest NO-.pdata. */
+/* --- session 105 addendum: 17a110/17a1b0 .pdata neighbours + 17b5c0/17b6b0 tail ---
+   - double_mat3x4_transform_point_vec_mat (17a110, .pdata self 152B):
+     out 3x f64 @+0/+8/+0x10; vec = 3x f64 @r8+0/+8/+0x10; mat = 9x f64
+     @rdx+0x00..+0x50 step 8 + translation @rdx+0x60/+0x68/+0x70. Pure leaf.
+     E8 x69 (3f1fa0 x22, 40f3a0 x13, 3c72c0 x11).
+   - double_mat3x4_transform_point_mat_vec (17a1b0, .pdata self 161B):
+     same math, vec/mat registers swapped (vec @rdx, mat @r8). E8 x2,
+     both in 7d6740 with mat=[editor+0x13c8]+0x190. Do NOT merge with 17a110.
+   - matrix4_mul_compose (17a260, B/J CONFLICTED, NOT re-claimed):
+     E8 x1183 re-censused s105 (top hosts 415e4d-frag x86, 6be1b0 x66,
+     7e57d0 x51). Head verified: identity-init 1.0 doubles
+     (3ff0000000000000 @0x14017a26b) at +0/+0x28/+0x50/+0x78. B/J names stand;
+     human/overrides to settle.
+   - convert_narrow_string16_to_wide (17b5c0, A/K, NOT re-claimed):
+     .pdata self 235B; callees 8dc050/8ed7f0/8edb20 @0x14017b5f7/625/652.
+     E8 x52 (1f1fa0 x4 top). A/K rows stand.
+   - convert_wide_string_to_narrow_string16 (17b6b0, A/K, NOT re-claimed):
+     .pdata self 419B; callees 8dc050/8ed5d0 @0x14017b6f3/716. E8 x103
+     re-censused s105 (top hosts 621580 x8, 6325f0 x6) -- supersedes A's
+     REA '49 callers' figure (raw rel32 census); function semantics owned
+     by A/K. Next .pdata after 17b6b0 is 0x14017b870 (s105 scan).
+   Run framing: .pdata begins 17a110/17a1b0/17a260/17a3e0 back-to-back after
+   179da0 (s103/s104 closures); no NO-.pdata run between them (int3 pads only). */
+
+/* --- session 106 addendum: 17b870+ string16 run tail + 179c80 neighbour ---
+   - pw_f_net_string16 {buf@+0, len@+8 (i32), cap@+0xc (i32)} (existing TYPES-E,
+     unchanged): this run reads cap @+0xc in 17b870 only (reserve-from-src-cap);
+     every other entry touches buf/len. Sizes: 17b870 68B, 17b8c0 75B,
+     17b910 44B, 17b940 43B (NO-.pdata), 17b970 42B, 17ba30 75B, 17ba80 159B,
+     17bb20 8B (NO-.pdata), 17bb30 138B, 17bbc0 116B, 17bc40 144B,
+     17bf60 207B, 17c030 143B (copy + A-Z->a-z), 17c0c0 143B (copy + a-z->A-Z).
+     All .pdata-self except 17b940/17bb20 (containing()==None, int3-padded gaps).
+   - 17c150 trim-trailing-char copy SIGHTED (e106_17c030_c1f0.txt lines 99-147):
+     copy then `while len>0 && buf[len-1]==trim_byte: len--; reserve; buf[len]=0`.
+     NO entry row this session (no .pdata bounds/census verified) -- framed only.
+   - quat_to_mat3_from_vec_12b (179c80, 277B .pdata self): out = 12-lane double
+     frame (3x4, lanes @+0/+8/+0x10/+0x20/+0x28/+0x30/+0x40/+0x48/+0x50,
+     gaps +0x18/+0x38 unwritten) widened from an 8-float build; input = 12B
+     vec (qword @+0 + dword @+8). Callee 177730 builds the float frame from the
+     12B vec over a 1.0f-stamped seed -- NOT claimed (A/B/J). */
+
+/* --- session 107 addendum: 17c150+ run tail + 179850 neighbours ---
+   - pw_f_net_string16 {buf@+0, len@+8 (i32), cap@+0xc (i32)} (existing TYPES-E,
+     unchanged): this run touches buf/len only (17c150 trim, 17c1f0/17c220
+     parse reads buf+len, 17c340/17c3a0 format writes buf/len via 17ca10
+     reserve, 17c4b0 assigns via J 17b4a0, 17c5d0 appends 1-4B UTF-8).
+     Sizes: 17c150 160B, 17c1f0 35B, 17c220 21B (NO-.pdata to int3 @17c236),
+     17c340 89B, 17c3a0 175B, 17c4b0 286B, 17c5d0 180B (legs 17c684/17c6c7
+     internal), 17c6e0 629B (A/F str16_split_by_substring -- NOT re-claimed).
+     17c240 format core (126B, A/K/J-mentioned, E8 x133) -- NOT claimed s107.
+   - pw_str16_parse pair (17c1f0 float / 17c220 int): both guard len==0 ->
+     0; float uses atof-family 0x1409b8a0c (E8 x56) + cvtsd2ss; int tails
+     into strtol-family 0x1409ae86c (E8 x38 + E9 x1 from 17c220 itself).
+   - double_mat3x4 frame (12-lane doubles, lanes @+0/+8/+0x10/+0x20/+0x28/
+     +0x30/+0x40/+0x48/+0x50, gaps +0x18/+0x38 unwritten in rot/diag
+     builders): 179850 general-axis Rodrigues (330B), 1799a0/a20/aa0
+     single-axis (115-118B, 1.0 at [0]/[+0x28]/[+0x50] resp.), 179b20
+     diag-triple (NO-.pdata), 179b50 diag-uniform (NO-.pdata), 179b80
+     point+basis transform (NO-.pdata, writes +0x58..+0x78 too). sin/cos
+     callees 0x1409d8600/0x1409da6b0 (1402B/1386B .pdata-self) NOT claimed. */
+
+/* --- session 108 addendum: 1794d0/1795a0 neighbours + gap leaves 1797a0/17c960 ---
+   - double_mat3x4 frame (12-lane doubles, lanes @+0/+8/+0x10/+0x20/+0x28/
+     +0x30/+0x40/+0x48/+0x50, gaps +0x18/+0x38 unwritten): 1794d0 euler
+     extraction (196B .pdata self, E8 x2 in 3c72c0 -- reads +0x10/+0x30/
+     +0x50/+0/+8, writes 3 out-doubles via rdx/r8/r9 ptried, pi/2-gated
+     wrap), 1795a0 euler build (320B .pdata self, E8 x11 -- float seed via
+     176f20 then widen), 1797a0 scaled float36 widen (NO-.pdata gap leaf,
+     E8 x3 in 6be1b0 -- 9 lanes mulss xmm2). 1796e0 float36_to_double36_
+     matrix (E/I rows) stands between them -- NOT re-claimed s108.
+     atan2-family callees 0x1409d7418/0x1409d7888 (E8 x8/x29) and float
+     builder 0x140176f20 (sinf 0x1409d8b80 x343 / cosf 0x1409dac20 x398
+     families) NOT claimed s108 -- A/B/J own semantics.
+   - pw_f_net_string16 {buf@+0, len@+8 (i32), cap@+0xc (i32)} (existing
+     TYPES-E, unchanged): 17c960 is_valid_utf8 gap leaf (NO-.pdata, E8 x2
+     in 79f100) reads buf/len only; lead-byte tiers 0x7f / (b&0xe0)==0xc0
+     ->1 / 0xed surrogate guard / (b&0xf0)==0xe0 ->2 / (b&0xf8)==0xf0 ->3,
+     cont bytes (b&0xc0)==0x80. Neighbours 17c6e0 (A/F split) and 17ca10
+     (B/J pw_str_reserve: 32B start, +0x20 growth loop, realloc 0x1409b6b5c
+     / malloc 0x1409b6adc -- re-censused E8 x13748 s108) stand unchanged.
+   - Thread-object tail framed only (A/B/F/I rows stand, NO-.pdata gaps
+     between them athwart): 17ca90 join (E8 x2 + E9 x1 tail @17cd90),
+     17cb00 set-description (E8 x2), 17cef0/17cf10/17cf30 tiny guards
+     (E9-only thunk-block callers x7/x50/x74 in 0x1409e1xxx-0x140a9xxxx),
+     17cf50 task dtor (E8 x13 + E9 x24 incl. x20 thunk-block). */
+
+/* ---- worker-E session 109 (2026-12-09 20:03 UTC): 178030/178250 + 178890/1789a0/178c60/178d00 cluster + 176f20/177730 float builders; 17d010+ tail sighted only ---- */
+struct e_mat3x4_f_12lane { /* float 3x4 (9 lanes written, row-end lanes +0x0c/+0x1c/+0x2c unwritten) */
+  float m[9];           /* +0x00..+0x2c sparse: [0][1][2] @+0/+4/+8; [3][4][5] @+0x10/+0x14/+0x18; [6][7][8] @+0x20/+0x24/+0x28 */
+};
+struct e_mat3x4_d_12lane { /* double 3x4 (same sparse map at 8B stride: rows @+0/+0x20/+0x40, ends @+0x18/+0x38 unwritten) */
+  double m[9];          /* +0x00/+8/+0x10; +0x20/+0x28/+0x30; +0x40/+0x48/+0x50 */
+};
+struct e_mat4x4_d { double m[16]; }; /* 178890 in-place operand (rows at +0x00..+0x78) */
+
+/* ---- worker-E session 110 (2026-12-09 20:08 UTC): 176bd0 inverse + 176e90/177310 transforms + 177070 float axis-angle + 1771c0/177230 float rotations + 1768c0/1769a0/176960/176950 + gap leaves 1772a0/1772c0/1772e0/178150/178190/1781d0/1783a0/1783c0/1783e0; 176860/175690 endorsed stand ---- */
+struct e_mat3x3_f_contig { /* float 3x3 packed contiguous (9 lanes @+0x00..+0x20 step 4) */
+  float m[9];           /* row-major: rows [0,1,2] [3,4,5] [6,7,8] */
+};
+struct e_mat3x4_f_sparse12 { /* float 3x4 sparse 12-lane (same stance as s109 e_mat3x4_f_12lane -- alias recorded for the gap-leaf copy/scale) */
+  float m[9];           /* [0][1][2] @+0/+4/+8; [3][4][5] @+0x10/+0x14/+0x18; [6][7][8] @+0x20/+0x24/+0x28; row-ends +0x0c/+0x1c/+0x2c unwritten */
+};
+/* 176bd0 float_mat3x3_inverse: singular fallback = identity (zero 3x12B via 175500 then diagonal 1.0f qwords @[0]/[+0x10] + dword [+0x20]); general leg = adjugate/det per lane. Caller contract: rcx=mat lanes, rdx=out. */
+/* 177070 float_mat3x3_from_axis_angle: axis floats [r8]/[r8+4]/[r8+8], angle xmm1; unused stack arg5 homed rbx then dropped. */
+/* 1771c0/177230 single-axis float rotations (cos/sin pairs, 1.0 at [0] / [+0x10] resp.); no contiguous about_z sibling in the gap (1772a0 diag3 instead). */
+/* Gap leaves all NO-.pdata (check-in validation unproven; framing in PROGRESS s110 stands regardless). */
+
+/* ---- worker-E session 111 (2026-12-09 20:17 UTC): 1773a0 float mat compose + 176600 HSV colour packer run + 177660 inverse-mul; 1784d0 J-row endorsed stand ---- */
+/* 1773a0 float_mat3x3_mul_compose: out = A*B contiguous float 3x3 (9 lanes @+0x00..+0x20 step 4, out-of-place; A/B fully loaded before first store -- out must not alias A/B). 1769a0 in-place sibling -- do NOT merge. */
+/* 176600 color_rgb_bytes_from_hsv_floats: out RGBA8 {r@+0,g@+1,b@+2,a@+3=0xff}; inputs hue/sat/val floats clamped to [0,1] (NaN->0 via comiss-ja idiom); sextant gates 1/6,1/3,1/2,2/3,5/6; *255 cvttss2si. 1767c0 sibling: float3*255 packer, NO clamp (out-of-range wraps via cvtt+al truncate -- recorded). 176800/176830: 4B equality twins (equal / not-equal sense). */
+/* 177660 float_mat3x3_inverse_mul_vec3: out = M^-1 * v (float contiguous; singular M inherits 176bd0 identity fallback). */
+/* 1784d0 float sparse-3x4 affine point transform (J vec3_transform_point_mat4x4 row stands; census E8 x57 s111 -- J to update count if wanted; no E row). */
+struct e_color4_u8 { uint8_t rgba[4]; }; /* 176600/1767c0 out; 176800/176830 equality operands */
+
+/* ---- worker-E session 112 (2026-12-09 20:2x UTC): 175820/1758b0 float plane rotations + 175940/175990/175c70 angle/lerp + 1759e0..175c30 float vec3 scalar/component leaves + 175e40..175f80 double vec3 run + 175fb0 double-normalize + 176060/1760b0/1760f0 double distance/dot + 177930 sparse transpose + 1779c0 float 4x4 inverse; H 175690 endorsed stand ---- */
+struct e_vec3_f { float v[3]; };   /* 175820/1758b0 float vec3 (x@+0,y@+4,z@+8); 175940/175990/175c70 operands; 1759e0..175c30 scalar/component run */
+struct e_vec3_d { double v[3]; };  /* 175e40 setter (from xmm1/2/3), 175e60 copy, 175e80/175eb0/175ee0/175f10 in-place ops, 175f40 length, 175f80 length-squared, 175fb0 normalize (fallback (1,0,0)), 176060/1760b0 distance(pair), 1760f0 dot(pair) */
+/* 175820 float_vec3_rotate_about_z: out.x=in.x, out.z=in.z verbatim; out.y=in.y*sin(a)-in.z*cos(a), out.(z-lane)=in.z*sin(a)+in.y*cos(a) -- rotation in the y/z lanes (x preserved). 1758b0 about_y: rotation in the x/z lanes (y preserved). Axis labels by preserved lane; A/B/J to adjudicate -- byte evidence decisive for lane. */
+/* 175c70 float_vec3_angle_between_robust: clamp01-style [-1,1] dot clamp (bounds -1.0f[0x140bb50b0]/1.0f[0x140bb434c]) -> acos-family 0x1409d71ec * scale; residual d=b-a*dot normalized via H 175690 when |d|^2>0; out=a*cos(theta-scaled)+d*sin(...). 175940 clamped: plain acos(clamp(dot)) tail-jmp, no scale/rebuild. */
+/* 175990 float_vec3_lerp_t: out=a+(b-a)*t per lane, t_xmm2 unclamped (extrapolation allowed). */
+/* 1759e0/175a20 componentwise min/max (minss/maxss); 175a60 add-scalar-broadcast (s=[r8]); 175a90 add; 175ad0 sub-scalar; 175b10 sub; 175b50 scale-by-scalar (E8 x110); 175b80 mul-componentwise; 175bb0 mul-reversed-operands (same lane formula, distinct entry, E8 x305 in 4749f2 dispatcher); 175bf0 div-by-scalar (no zero-guard); 175c30 negate (xorps [0x140bb6380]). All gap leaves NO-.pdata (check-in validation unproven; framing in PROGRESS s112 stands regardless). */
+/* 175fb0 double_vec3_normalize_in_place: len2 sum-of-squares, sqrt via inline sqrtpd or callee 0x1409db318 on NaN/neg arm; len<=0 (or NaN, comisd jbe) writes (1,0,0). Double twin of H 175690 float vec3_normalize_in_place (unwind sister 0x140c09580; that row stands). */
+/* 176060 double distance (sqrt), 1760b0 distance-squared (no sqrt), 1760f0 dot -- double pair leaves ([rcx]/[rdx] vec3 pairs, lanes @+0/+8/+0x10). */
+/* 177930 float_mat3x4_transpose_mul_vec3: sparse 3x4 transpose times vec (out[rdx], mat[rcx] lanes +0/+4/+8/+0x10/+0x14/+0x18/+0x20/+0x24/+0x28 transposed, vec[r8]). Distinct from 1784d0 plain sparse point transform (J row) and 177310 contiguous transpose (E s110). */
+/* 1779c0 float_mat4x4_inverse: full 4x4 float inverse, 16 contiguous lanes [rcx]+0..+0x3c -> [rdx]+0..+0x3c; cofactor minors on stack, det via alternating -1.0f[0x140bb50b0]-weighted sum, inv-det=1.0f/det with NO singular guard (det==0 -> inf/NaN lanes; contrasts 176bd0 3x3 identity fallback). Largest leaf (1569B). Caller ctx: 1e7ec0 lua_matrix_lerp @0x1401e7ef4 (G row stands). */
+
+/* ---- worker-E session 113 (2026-12-09 20:23 UTC): float vec2 run head 175110-1752b0 + float vec3 gap leaves 175460-1757c0 + NO-.pdata double vec3 gap 176120-176350 + vec4/swap/copy-out leaves 176380-1763d0 + colour leaves 176410/1764a0/176500; 175500/175690 endorsed stand ---- */
+struct e_vec2_f { float v[2]; };   /* 175190 setter (x@xmm1,y@xmm2), 1751a0 zero-8B, 1751b0 copy, 1751c0 length, 1751f0 length-squared, 175210 normalize (fallback (1,0)), 1752b0 angle-robust (returns signed angle in xmm0), 175460 add, 175490 sub, 1754c0 mul-componentwise, 1754e0 div-componentwise, 1763c0 copy-to-out (rcx=src,rdx=dst) */
+/* 175110/175140: 1-slot vtable-object dtor pair (vt 0x140b10258, slot0=175140, obj size 0x50 via deleting-dtor free leg; base dtor callee 0x14095ebdc, delete 0x14095c65c -- NOT claimed). Thread-task family sighting only (sisters 17cf50/17d220/17d3c0 lea same vt -- B/I lane owns class semantics). */
+struct e_trigger_stub_obj_50 { void *vt; uint8_t pad[0x48]; }; /* framing only: vt@+0 = 0x140b10258, size 0x50 */
+/* 175510 float_vec3_set_from_sse: [rcx]=xmm1,[+4]=xmm2,[+8]=xmm3 (float sibling of 175e40 double setter, E s112). 175530 float_vec3_copy: 3x dword. 175550 add_inplace (dst[i]+=src[i], alias-safe per-lane), 175580 mul_inplace_from_src (ALL lanes multiply dst by src[0] -- verbatim bytes, cf. sibling 1755b0 per-lane), 1755b0 mul_inplace_by_vec (dst[i]*=src[i]), 1755e0 div_inplace (dst[i]/=src[i], NO zero-guard). 175610 swap-projection (rcx=src vec3, rdx=dst vec2: dst[0]=src[0], dst[1]=src[2]). 175620 length (sqrt), 175660 length-squared (no sqrt). 175740 distance (pair sqrt), 175790 dot (pair). 1757c0 cross: out0=a1*b2-a2*b1, out1=a2*b0-a0*b2, out2=a0*b1-a1*b0 (new op family in this run). All gap leaves NO-.pdata (check-in validation unproven; framing in PROGRESS s113 stands regardless). */
+/* 176120 double_vec3_componentwise_min (minsd), 176160 max (maxsd). 1761a0 float->double widen (cvtps2pd), 1761d0 double->float narrow (cvtpd2ps). 176200 double add out-of-place, 176240 sub out-of-place. 176280 scale-by-scalar-ptr ([r8] scalar, movups+mulpd+unpcklpd broadcast), 1762b0 scale-reversed-operands (scalar in rdx, vec in r8). 1762e0 mul-componentwise. 176320 div-by-scalar-ptr (divpd/divsd, NO zero-guard). 176350 negate (movaps mask [0x140bb6350] = 0x8000000000000000 x2 pefile-verified s113; float sibling mask 0x140bb6380). */
+/* 176380 float_vec4_set_from_sse_stack: x/y/z via xmm1/2/3, w via stack arg5 [rsp+0x28]->[rcx+0xc] (first 4-lane leaf in run). 1763a0 float_vec4_copy (4x dword). 1763c0 float_vec2_copy_to_out (rcx=src,rdx=dst -- arg roles swapped vs 1751b0), 1763d0 float_vec3_copy_to_out (same swap vs 175530). */
+struct e_vec4_f { float v[4]; };   /* 176380 setter, 1763a0 copy; lanes @+0/+4/+8/+0xc */
+/* 176410 color4_lerp_bytes: out[r8] byte i = (uint8)(a[i] + (int)((float)((int)b[i]-(int)a[i]) * t_xmm3)), i=0..3, t unclamped (wraps via byte store). 1764a0 color4_close_rgb: |a[i]-((rgb>>(8*i))&0xff)| <= 2 for i=0..2 (cmp $3 / jge -> false; abs via cltd idiom), alpha byte +3 never compared. 176500 color_rgba_from_index16: idx&=0xf, 16-dword RVA table @0x1401765b8 (idx0->0x1401765ad default 0xffe8f1ff; idx1..15 -> legs storing ARGB immediates, e.g. idx1=0xff532b1d, idx8=0xff00a3ff, idx15=0xffaaccff -- full list in dump e113_176120_600.txt). */
+struct e_color4_u8b { uint8_t rgba[4]; }; /* 176410 operands/out, 1764a0 operand a; 176500 out is uint32 ARGB dword */
+/* --- session 114 additions: LCG state + ticket-gate sync block (framing only) ---
+   LCG: caller-owned int32 state cell. Advance: state = state*0x343fd + 0x269ec3
+   (imul/add @0x140174c90-9b and twins), output word = (state>>16)&0x7fff
+   (0..32767). Shared by crt_rand 0x1409b379c (TLS state+0x28, rows stand,
+   NOT claimed) and the caller-state family 174c90/174cc0/174d00/174d30.
+   Divisor normalization constant 32767.0f at 0x140bb4d94 (u32 0x46fffe00,
+   pefile-verified s114) maps the word to [0,1]. */
+struct e_lcg_state {
+    int32_t state;              /* +0x00: advanced in place each draw */
+};
+
+/* Ticket-gate sync block (ctor 0x140175000 / dtor 0x1401750a0 I-claimed,
+   rows stand; waiter 0x140174f30 / notify 0x140174fb0 E-claimed s114).
+   Layout from dumps e114_174c00_5110.txt + e113_174800_175820.txt:
+   +0x00 lock block (crt_lock_acquire/release via 0x14095e8d0/0x14095e8f4),
+   +0x50 condition variable (wait 0x14095ec38 / signal 0x14095ebc4),
+   +0x98 serving ticket (incremented by notify, compared by waiter),
+   +0x9c next ticket (incremented by waiter). Guard wrapper (175000/1750a0
+   storage) holds a sync-block pointer at +0x00. */
+struct e_ticket_sync_block {
+    uint8_t lock_00[0x50];      /* +0x00..0x4f: mutex/lock state */
+    uint8_t cv_50[0x48];        /* +0x50..0x97: condition variable */
+    int32_t serving_ticket;     /* +0x98: current turn */
+    int32_t next_ticket;        /* +0x9c: ticket dispenser */
+};
+
+/* ---- worker-E session 115 (2026-12-09 20:30 UTC): codecvt_wchar base-vt block + msvc int-to-string + round/wrap leaves ---- */
+/* codecvt_wchar family (std::codecvt<wchar_t,char,Mbstatet>, 0x40-byte facet object; vt chain 0x140a9a148 -> 0x140a99738 -> 0x140a98560 -> 0x140a98540, TDs pefile-verified s115): slot0 scalar-deleting dtor 1748a0 (size 0x40), slot5 field14_is_one 174890 (NO-.pdata), slot6 narrow->wide loop 174570, slot7 wide->narrow loop 174630, slot8 single convert 174740, slot9 length-count loop 1747e0 (split .pdata fragments 174811/174859 are one function). Derived vt 0x140b105c0 codecvt_utf8_utf16 do_in/do_out slots 6/7 A-claimed stand. Convert helper 0x140963e38 + length helper 0x14095e91c sighted only (unclaimed). */
+/* 1748f0/174a00: MSVC-std::string from int32/uint64 (backwards digit build + assign 0x140172fb0 sighted-only + SSO tail stores). Out layout = pw_msvc_string (base header). */
+/* Rounding leaves: 174af0 float (int)floor(x+0.5f), 174b10 double twin, 174b30 float round(x/period)*period, 174b70 double twin, 174bb0 float wrap into [base,end) via floor. Constants 0.5f@0x140bb413c, 1.0f@0x140bb434c, 0.5@0x140bb4580, 1.0@0x140bb4640 all pefile-verified s115. Callees floor_float 0x1409d97d8 / floor_double 0x1409d9728 rows stand (9d97d8 dual-claim D/E noted in PROGRESS s115). */
+
+/* ---- worker-E session 116 (2026-12-09 20:32 UTC): std exception ctor cluster 174020/174070/1740f0 + system_error pair 174150/174170/174220 + category/message cluster 174280/174300/174390/174400 + fabs/thunk leaves 173fd0/173fe0/173ff0/174000/174010/174140/174260/174270/1742f0/1743f0 + codecvt base-dtor tail 174540; A 1740d0 endorsed-only ---- */
+/* Exception objects (MSVC std): vts 0x140a97eb0 exception / 0x140a97f98 runtime_error / 0x140b8e330 range_error / 0x140a99698 system_error (COLs 0x140bc0040/0x140bc0168/0x140bd5390/0x140bc0380, TDs .?AVexception@std@@/.?AVruntime_error@std@@/.?AVrange_error@std@@/.?AVsystem_error@std@@ pefile-verified s116 @TD+0x10). Layout: {vtbl@+0x00, msg_string@+0x08 (pw_msvc_string shape: buf@+0x00,len@+0x08,cap@+0x10)}; ctors install vt chain exception->runtime_error[->range_error] then copy msg via assign 0x1409a09f4 (unclaimed). ThrowInfos: 0x140cb6008 range_error CATA{range,runtime,exception}, 0x140cb5f88 system_error CATA{system,_System,runtime,exception}, 0x140cb5ae0 runtime_error CATA{runtime,exception} (all pefile CATA-walked s116). */
+/* error_code/category pair: 174150 stores {code=0x16@+0x00, category*=@+0x08=0x140cc5648 (.data, first qword 0x140a996b0 system vt region)}; 174390 (generic slot1) returns {code-or-eax@+0x00, category*=0x140cc5638(x=0)/0x140cc5648(eax!=0)@+0x08} via table-lookup 0x14095e2f4 (unclaimed). Category vts: system @0x140a99698 slots[4]=174270 "generic" getter, [5]=174280 message (table 0x140a988e0 via 0x14095e2cc); generic @0x140affc08/0x140affc10 slots[0]=174300 FormatMessage-message (0x14095eab8 + IAT FormatMessageA 0x140a970b8, LocalFree 0x140a97240 via 0x14095eb18), [1]=174390 name/code; strings "generic"@0x140b84478 / "system"@0x140b845e8 / "unknown error"@0x140b15b18 / "bad conversion"@0x140b4ffe8 pefile-verified s116. 174400 is the {category* @obj+0x08 -> string @cat+0x28/+0x30} accessor twin. */
+/* Math leaves: 173fd0 fabs mask [0x140bb6310]=0x7fffffff; jmp thunks 173fe0->9d97d8 floor, 173ff0->9da2b0 sin, 174000->9bdfc0 atan2, 174010->9dbcb0 cos, 174140->9b652c time-ms (C row); 174260 deref+LocalFree-thunk tail; 174540 codecvt base-dtor (vt chain a9a148->a99738->a98560->a98540, no delete leg). */
+
+/* ---- worker-E session 117 (2026-12-09 20:4x UTC): pre-173fb0 neighbours run 173610..173fb0 (locale facets 1736c0/1738c0 + byte-vector pair 173b20/173d60 + alloc/throw/memmove leaves + stream wrappers 173f50/173fb0); C 173aa0 endorsed stand ---- */
+/* Locale facet objects (MSVC std::locale facet cache, framing only): get-or-create helpers 1736c0 (ctype<char>: object 0x30B, body32 @+0x10 from 0x14095e318, cache global 0x140cfe388, id global 0x140ce6478, vt chain _Facet_base 0x140a98540 -> facet 0x140a98560 -> ctype_base 0x140a99770 -> ctype<char> 0x140a99790) and 1738c0 (codecvt<char,char,Mbstatet>: object 0x10B header-only, NO body copy, cache 0x140cfe380, id 0x140cfed00, shared counter 0x140ce6460; chain ... -> codecvt_base 0x140a99738 -> codecvt<char,char> 0x140a99938). Facet array header ([locale+0x8] -> {+0x10 ptr array, +0x18 count, +0x24 flag byte, +0x28 name-or-buffer, +0x30 alt name}) -- field offsets verbatim from dumps e117_1736c0_4030.txt; TD names pefile-verified s117 (COL @vt-8, name @TD+0x10). Facet field +0x08 zeroed at install (@0x140173842/140173a3e). 173610 dispatcher reads holder+0x40 -> +0x8 facade obj, facet slot+0x40 fn-ptr bool call (offset verbatim; semantics unclaimed). 173540 ctor neighbour (unclaimed, sighted only, NO row): fields @+0x18=0x201, @+0x20=6, alloc 0x10 facade, [facade+8]=95dd38() result, call 173610(dl=0x20) -> [+0x58]. */
+/* Byte-vector (std::vector<uint8_t>-shaped, 3-qword {begin@+0x00, cursor/last@+0x08, cap_end@+0x10}): 173b20 insert-range (in-place memmove leg vs growth leg; growth = max(needed, cap+cap/2) via >>1, overflow -> throw_vector_too_long 173ea0; free leg does 0x1000-size branch + [-8] aligned-header check (cmp 0x1f) else sized-delete 0x14095c65c). 173d60 resize(new_size) zero-fill twin (memset-zero gap via 0x1409a0e90 unclaimed, then memcpy; new_size>0x7fffffff -> throw). Growth allocator = C aligned_alloc_32 0x140173aa0 (endorsed-only, row stands; its >=0x1000 core factored standalone as 173e60 aligned_alloc_32_core E-claimed s117). */
+/* Throw leaves: 1736a0 throw_out_of_range_string ("invalid string position" via 0x14095db24, TI 0x140cb5a78 sighted), 173ea0 throw_vector_too_long ("vector too long" via 0x14095db00, TI 0x140cb5a10 sighted) -- caller's msg arg dead in both (literal always thrown). Memmove-return leaves 173ec0 (dst=r9) / 173ef0 (dst=r8): both call crt_memcpy 0x1409a1120 (J-row) and return dst+len; arg roles/swaps verbatim in dump. This-adjust thunks 173f20/173f2c/173f38: rax=(i64)[rcx-4]; rcx-=rax; jmp callee (172540/172680/1726f0 unclaimed); hosting blocks @0x140a99928 (basic_ostream vt region COL-verified) vs data qwords @0x140ae79d8/0x140ae7998 (NOT vt slots -- recorded). Stream wrappers: 173f50 compare-vs-global (singleton getter 0x14008df20 -> 0x140d1f810; 0x1409ad934 compare; sign-normalize cmovs to -1) vs 173fb0 fetch (0x14008df30). Callee 0x14095ca68 = op-new-shaped (retry loop via 0x1409b6ab8, sighted only, unclaimed). Strings "bad locale name"@0x140ae78f0 / "invalid string position"@0x140ae7950 / "vector too long"@0x140ae7968 pefile-verified s117. */
+struct e_locale_facet_array_hdr { /* [locale+0x08] target, framing only */
+    void *facets;               /* +0x10: ptr array [id] */
+    uint64_t facet_count;       /* +0x18: count bound (cmp/jae) */
+    uint8_t flag_24;            /* +0x24: fallback-array gate byte */
+    void *name_buf;             /* +0x28: name string buffer (or +0x30 alt) */
+};
+struct e_byte_vector3 { /* 173b20/173d60 vec object */
+    uint8_t *begin;             /* +0x00 */
+    uint8_t *cursor;            /* +0x08: current fill end */
+    uint8_t *cap_end;           /* +0x10: allocation end */
+};
+
+/* ---- worker-E session 118 (2026-12-09 20:4x UTC): pre-173610 neighbours run 1732c0..173540 (codecvt<char,char> dtor 1732c0 + holder helpers 173310/1733b0/1734d0 + ctor 173540 + streambuf ctor 173440 + sized-delete wrapper 173400); C/F 95c65c + J 9a1120 + C 173aa0 endorsed stand ---- */
+/* codecvt<char,char,Mbstatet> facet (0x10B header-only per s117 1738c0): vt 0x140a99938 slot0=1732c0 scalar-deleting dtor (chain a99938 -> a99738 codecvt_base -> a98560 facet -> a98540 _Facet_base, TDs pefile-verified @TD+0x10 s118: .?AV?$codecvt@DDU_Mbstatet@@@std@@ / .?AVcodecvt_base@std@@ / .?AVfacet@locale@std@@ / .?AV_Facet_base@std@@). Unlike s116 wchar base-dtor tail 174540 (no delete leg), 1732c0 deletes size 0x10 when flags&1 via sized-delete 0x14095c65c (C/F rows stand). */
+/* Facet-holder object (173310/1733b0/1734d0/173540 share the MI-adjust idiom): primary ptr at obj+0x00 -> vt-reg where (s64)[vt+4] is the this-adjust offset to the holder base (rcx_adj = obj + adjust). Fields verbatim from dumps e118_1732c0_3610.txt: +0x08 (173540 zeroed; 1728e0 writes bool here), +0x10 flag dword (1733b0/1734d0 gate; 16aa70 masks edx&0x17 -> [adj+0x10]), +0x14 dword (173540 zeroed), +0x18 mode (173540=0x201), +0x20 (173540=6), +0x28/+0x30/+0x38 zeroed ptrs, +0x40 alloc-0x10 facade-holder (173540; [+8]=95dd38(1) result), +0x48 facade ptr (173310 slot0x68 probe; 173540 stores rdx arg), +0x50 secondary ptr (1734d0 rcx=[adj+0x50] leg -> 173310), +0x58 bool (173540 stores 173610 dl=0x20 result al). Slot calls: slot+0x68 (173310/1733b0, eax==-1 -> flag|4) and slot+0x10 (173310 cleanup on adjusted [local+0x48]). Helper 0x14016aa70 (unclaimed, sighted-only: edx&=0x17; [rcx+0x10]=edx; and [rcx+0x14],edx; je ret / test r8b fallthrough). 173540 flag byte r8b (ebp) gates 0x14095e044(obj) call. */
+/* basic_streambuf<char> ctor 173440: vt 0x140a99818 (COL bc0ad8, TD .?AV?$basic_streambuf@DU?$char_traits@D@std@@@std@@ pefile-verified s118); alloc 0x10 via 95ca68 unclaimed, [+8]=95dd38(1); stored @obj+0x60. Self-link fields: [obj+0x18]=obj+8, [+0x20]=obj+0x10, [+0x38]=obj+0x28, [+0x40]=obj+0x30, [+0x50]=obj+0x48, [+0x58]=obj+0x4c; then zeroes *{+0x10,+0x30} qword, *{+0x4c,+0x48} dword, *{+8,+0x28} qword -- offsets verbatim from dump. */
+/* Sized-delete aligned wrapper 173400 (standalone entry): size<0x1000 tail-jmps to sized-delete 0x14095c65c (edx=size); else reads header [rdx-8], adds 0x27 to size, validates (ptr-hdr-8)<=0x1f else failfast-helper 0x1409b74e0 (unclaimed), else frees header ptr. = free leg inlined in byte_vector_grow_insert 173b20 / resize 173d60 (s117) factored standalone; those call 95c65c directly, NOT 173400 -- separate entries, do NOT merge. */
+/* Throw helper sighted (NOT claimed): 0x140169f30 (17B .pdata) loads "string too long" @0x140ae78b8 (pefile-verified s118) then calls 95db00 (TI cb5a10 family, s117) -- likely std::string length_error thrower; left unclaimed (outside band, A lane). */
+struct e_facet_holder {
+    void *vt_primary;           /* +0x00: [vt+4] s64 adjust -> holder base */
+    uint8_t pad_08[0x08];       /* +0x08: bool (1728e0) / zeroed (173540) */
+    int32_t flag_10;            /* +0x10: flag dword (1733b0/1734d0) */
+    int32_t field_14;           /* +0x14 */
+    int32_t mode_18;            /* +0x18: 0x201 in 173540 */
+    uint64_t field_20;          /* +0x20: 6 in 173540 */
+    void *ptr_28;               /* +0x28 */
+    void *ptr_30;               /* +0x30 */
+    void *ptr_38;               /* +0x38 */
+    void *alloc_40;             /* +0x40: 0x10 alloc, [+8]=95dd38(1) */
+    void *facade_48;            /* +0x48: slot0x68 probe target */
+    void *secondary_50;         /* +0x50: 1734d0 leg */
+    uint8_t bool_58;            /* +0x58: 173610 result cache */
+};
+struct e_streambuf_obj { /* 173440, framing only */
+    void *vt;                   /* +0x00: 0x140a99818 */
+    void *self_08_link;         /* +0x08 slot written to +0x18 */
+    uint8_t pad[0x50];
+    void *alloc_60;             /* +0x60: 0x10 alloc */
+};
+
+/* ---- worker-E session 119 (2026-12-09 20:4x UTC): pre-1732c0 run 1730c0..173220 (std::string append-range split entry 1730c0 head / 17312e grow tail / 173200 shared epilogue / 17321a free-fail stub + string copy 173220); 173fd0 gap neighbours = s116 thunks only, closed; C 173aa0 + J 9a1120 + C/F 95c65c endorsed stand ---- */
+/* MSVC std::string (pw_msvc_string base shape; SSO threshold 0x10): union { char buf[16] @+0x00 | char *ptr @+0x00 }, size @+0x10, cap @+0x18 (SSO cap = 0xf). Append-range split across FOUR .pdata entries (chained unwinds c08d90 -> c08da4 -> c08dbc -> c08dcc): head 1730c0 (110B, E8 x34) -- in-place leg when count <= cap-size: [str+0x10]=size+count, memcpy(buf+size,src,count) via J 9a1120, NUL-terminate, jmp epilogue 173200; overflow -> 173115 guard (0x7fffffffffffffff-size < count -> interior call 169f30 "string too long" @173214 inside entry 173200) then FALLTHROUGH into grow tail 17312e (210B, E8 x0 -- no direct callers). Grow tail: newcap = clamp(needed|0xf, 1.5*cap heuristic) capped at 0x7fffffffffffffff; alloc(newcap+1) via C 173aa0; memcpy old (heap [str] vs SSO str) + memcpy src; NUL; free old via aligned leg (>=0x1000: [old-8] header, +0x27, (ptr-hdr-8)<=0x1f else stub 17321a call 9b74e0) / sized-delete 95c65c; [str]=newbuf; fallthrough epilogue 173200 (26B: rbx-restore, rax=str, ret). Staging regs across head->tail seam: rdi=str, r13=src, rsi=count, r14=size, rbp=cap, rbx=max. Do NOT merge the four entries (each is its own .pdata start; grow tail + fail stub have zero E8/E9 callers and are reachable only by fallthrough/branch from the head). */
+/* String copy 173220 (160B, E8 x3 unclaimed hosts 98293c/983fd0/984248): src heap ptr if [src+0x18]>=0x10 else SSO addr; len=[src+0x10]; len<0x10: movups 16B copy, [dst+0x10]=len, [dst+0x18]=0xf; else alloc((len|0xf clamped 0x7fffffffffffffff)+1) via C 173aa0, memcpy(newbuf,srcbuf,len+1), [dst+0x10]=len, [dst+0x18]=cap. No return value set (rax side-effect only). Sibling of append trio -- assign-from vs append-range, do NOT merge. */
+/* 173fd0 sqrt-gap: gap bytes 173fcd..174020 = exactly five s116-claimed gap leaves (173fd0 float_abs_mask andps [0x140bb6310], 173fe0 floor jmp 9d97d8, 173ff0 sin jmp 9da2b0, 174000 atan2 jmp 9bdfc0, 174010 cos jmp 9dbcb0) separated by int3 pads -- NO sqrt leaf exists in this gap (sqrt bodies live elsewhere; s116/s117 census stands). Recorded closed; do not re-census. */
+struct e_msvc_string_append_regs { /* staging for 1730c0->17312e seam (not a memory layout) */
+    void *str_rdi;          /* dst string obj */
+    const char *src_r13;    /* append source */
+    uint64_t count_rsi;     /* append count */
+    uint64_t size_r14;      /* [str+0x10] at entry */
+    uint64_t cap_rbp;       /* [str+0x18] at entry */
+    uint64_t max_rbx;       /* 0x7fffffffffffffff */
+};
+
+/* ---- worker-E session 120 (2026-12-09 20:4x UTC): pre-1730c0 run 0x140171000..0x1401730bc, STRING CLUSTER portion claimed (172de0/172e40/172fb0 + gap leaf 172f90); MSVC streambuf/istream/ostream/facet bodies in the same band are K/A/B-owned, sighted only (see PROGRESS s120) ---- */
+/* String cluster (std::string {buf-or-ptr @+0x00, size @+0x10, cap @+0x18, SSO cap 0xf}, same layout as s119):
+   clear/free 172de0 (94B, E8 x205): cap>=0x10 -> free heap via sized-delete 95c65c (aligned leg >=0x1000 with [p-8] header/(ptr-hdr-8)<=0x1f validation, else fail stub 9b74e0); always reset {size=0, cap=0xf, buf[0]=0}. Hottest string free in band.
+   push_back 172e40 (73B head, E8 x23): head+continuations 172e89/172ea8 = one logical fn in 3 .pdata entries; fast leg [str+0x10]=size+1, buf[size]=ch, buf[size+1]=0; grow leg max-check 0x7fffffffffffffff -> thrower 169f30 ("string too long" @0x140ae78b8 + call 95db00, NOT claimed), 1.5x-cap heuristic, alloc C 173aa0, memcpy old+free legs (same as s119 grow tail shape).
+   assign-from-cstr-len 172fb0 (91B head, E8 x100): head+continuations 17300b/17309a/1730b0/1730b6 = one logical fn; fast leg iff len<=cap: [str+0x10]=len, memcpy(buf,src,len) via J 9a1120, NUL; grow leg same heuristic. Interior thrower stub 1730b6 (call 169f30) recorded inside fragment 1730b0 family -- NOT separately rowed (interior/pad shape, cf. s119 173214).
+   strlen fused leaf 172f90 (NO-.pdata gap, E8/E9/qword x0): r8=-1; loop inc/cmpb (rdx+r8),0; jmp 172fb0. Inlined-only (172460 replicates the loop inline and tail-jumps to 172fb0 directly). Do NOT claim 172f90 merges into 172fb0 (distinct gap head).
+   Thrower 169f30 sighted (NOT claimed): 17B .pdata self head: lea rcx,"string too long" @0x140ae78b8 (pefile-verified s120); call 95db00 (TI family cb5a10). A-lane.
+   Stream cluster sighted-not-claimed (K-owned): basic_streambuf vt 0x140a99818 (COL bc0ad8), basic_filebuf vt 0x140a99898 (COL bc0750), basic_ios vt 0x140a99918 (COL bc04a0), basic_ostream vt 0x140a99928 (COL bc00d8) -- TDs pefile-verified s120; bodies 171070..172c40 range into K decode_png_file_to_rgba_buffer + K xsputn/xsgetn rows (SYMBOLS-K:1715c0/171726 stand). E adds NO rows there; full band census in e120_scan_out.txt. */
+struct e_msvc_string_ops_s120 {
+    void *buf_or_ptr;      /* +0x00: SSO buffer or heap ptr */
+    uint64_t pad_08;       /* +0x08 */
+    uint64_t size;         /* +0x10 (172e40 push_back increments) */
+    uint64_t cap;          /* +0x18 (SSO cap 0xf) */
+};
+
+/* ---- worker-E session 121 (2026-12-09 20:5x UTC): pre-171070 run neighbours 0x1401708e0..0x140171070 (PNG decode wrapper 1708e0 + streambuf open/prime 170c10 + holder teardown 170f40 + lodepng State dtor/init pair 170ff0/170a90); K 1710d0 + E s117/s118 holder/vector rows endorsed stand ---- */
+/* LodePNG State object (0x1a8 bytes; vptrs ae7980 State / ae79b0 LodePNGState, COLs bc0c28/bc09d8 TDs .?AVState@lodepng@@ / .?AULodePNGState@@ pefile-verified s121 -- slot+8 is DATA (0xb000000000) not a function, do NOT walk as MSVC vt): init 170a90 (gap leaf) zero-defaults {+0x2c=1, +0x30=1, +0x38=2, +0x3c=1, +0x40=0x800, +0x44=3, +0x48=0x80, +0x4c=1, +0x68/6c/70=1, +0x88=1, +0x90=6, +0x94=8, +0xc8=6, +0xcc=8, +0x1a0=1(err=0)}, vec @+0x98 (freed by 170ff0), subobj @+0xb8 (destroyed via 16cdf0 there). Dtor pair: base 169f60 (install ae79b0 + delete 0x1a8, sighted only) vs derived 170ff0 (install ae7980, free +0x98, zero +0x98/+0xa0, destroy +0xb8, overwrite ae79b0, delete -- chain overwrite shape). Decode: 1708e0 stages ae79b0 pair + calls walker 16f9c0 (3872B, sighted only; chunk dispatch IHDR/zTXt/tEXt/iTXt/pHYs, CRC table 0x140adf810, error ladder to +0x1a0) then rasterizer 16dd20 after bounds gates ([rsi]/[r14]<=0x1000) + stride 16c6c0 (K-cited) + alloc 9b6ab8; returns ebx error (0/0x38/0x53/0x5e). 16f4f0 (140B, sighted only, called by walker tail @170891) channel-count dispatch {0,2->1, 3->2, 4->3, 6->4} * bitdepth @[rdx+0x14] -- K stride cite stands. */
+/* Streambuf holder (170c10 stack object; vt/data words ae7988=raw0xb000000000 data / a99808 ios_base COL bc0358 / a99918 basic_ios COL bc04a0 / ae7998 basic_istream COL bc0db8 / ae79d8 basic_ifstream COL bc0680 -- all pefile-verified s121 @-8 COL -> TD-RVA @COL+0xc -> name @TD+0x10): open/prime 170c10 = holder ctor (173540 E s117 shape) + filebuf-set 172d10 + open 172c40 (both unclaimed sighted) + TWO flag-prime legs (1721d0 probe + slot8 + 1734d0 reset + slot+0x50/slot+0x10, flag bit2 of [adj+0x70] gate; second-leg delta rdi) + byte-vec grow (173d60 E s117 resize endorsed via [rsi] {begin@+0,cursor@+8,cap_end@+0x10}) + append 1722c0. Teardown 170f40 walks adj chain backwards (ae79d8 -> 171e40 -> ae7998 -> a99918 -> a99808 -- last two stores back-to-back, final=vbase) then 95e0bc(rcx=rbx+0xb0 subobj). Facet-holder helpers 1721d0/1722c0 + 1734d0/173540 interplay is s118 E territory -- endorsed sightings only. */
+struct e_lodepng_state_s121 { /* 0x1a8, framing only */
+    void *vptr;            /* +0x00: ae7980 (State) -> ae79b0 (LodePNGState) */
+    uint8_t pad_08[0x90];
+    void *vec_98;          /* +0x98: freed by 170ff0 */
+    uint32_t field_a0;     /* +0xa0: zeroed by 170ff0 */
+    uint8_t pad_a4[0x14];
+    uint8_t subobj_b8[0x50]; /* +0xb8: destroyed via 16cdf0 */
+    int32_t err_1a0;       /* +0x1a0: walk error code (170a90 init=1?? actually 1) */
+};
+
+/* ---- worker-E session 122 (2026-12-09 20:53 UTC): pre-1708e0 run neighbours 0x14016ef70..0x14016f9c0 + walker callees sighted (LodePNG convert/Adam7/bitpack/text family; walker 16f9c0 sighted-only, K rows stand) ---- */
+/* LodePNG pixel-convert family (sighting frame, NOT a claimed struct): convert orchestrator 16f4f0 (head 140B .pdata + continuation 16f57c 361B + canary epilogue 16f6e5 31B = one logical fn; channel dispatch on info[+0x10] {0,2->1,3->2,4->3,6->4} * bitdepth info[+0x14] = bpp; interlace gate info[+8]; zero-bpp early return 0x1f; walker 16f9c0 call site @0x140170891 result->[state+0x1a0]). Adam7 reconstruct 16f020 (1034B; >=8-bit byte-copy leg vs <8-bit bit-extract leg; stack pass tables @[rsp+0x98/0xb8/0xe0/0x120/0x160] from 16e190 (1069B sighted); static tables @0x140adfc10/@adf c30/@adf7d8/@adfdc8 pefile-verified s122, first dwords [8,8,8,4,4,2,2,0..]/[0,0,4,0,2,0,1,0..]/[8,8,4,4,2,2,1..]/[0,4,0,2,0,1,0..] -- xstep/ystep/pass-offset semantics K-lane, do NOT re-derive). Bitpack leaf 16f430 (head 46B + continuation 16f45e 114B incl epilogue @16f4d0; btr/bts gather-scatter). Pixel-copy 16ef70 (167B; row loop via 16ea70 (358B sighted) with [rsp+0x20]=cl first-byte). Text-chunk parser 16f710 (head 69B + continuation 16f755 551B + free-quad epilogue 16f97c 63B; error ladder 0x1e/0x48/0x4b/0x53/0x59; callees 16c330 utf8 (372B sighted) / 16ac90 vec-push (114B sighted) / 16cae0 text-insert (777B sighted) -- ALL sighted-only this session, NO rows). Walker 16f9c0 (3872B) + helpers 16c6c0 (NO-.pdata gap leaf between 16c631/16c7f0, K-cited stride)/16cdf0 (94B .pdata sighted)/16dd20 (138B .pdata sighted) remain K-lane; CRC table @0x140adf810 (256 dwords) pefile-verified s122. LodePNG State layout unchanged from s121 (0x1a8, +0x98 vec / +0xb8 subobj / +0x1a0 err). */
+struct e_lodepng_info_s122 { /* info operand of 16f4f0 (rdx), framing only */
+    uint8_t pad_00[0x08];
+    uint32_t interlace_08;     /* +0x08: ==0 gate @0x16f594 */
+    uint8_t pad_0c[0x04];
+    uint32_t color_type_10;    /* +0x10: {0,2->1,3->2,4->3,6->4} @0x16f533-566 */
+    uint32_t bitdepth_14;      /* +0x14: bpp multiplier @0x16f56c */
+};
+struct e_byte_vec_s122 { /* same {begin,cursor,cap_end} shape as s117 (16f710 [rsp+0x30]; cited sighted only) */
+    uint8_t *begin;            /* +0x00 */
+    uint8_t *cursor;           /* +0x08 */
+    uint8_t *cap_end;          /* +0x10 */
+};
+
+/* ---- worker-E session 123 (2026-12-09 20:56 UTC): pre-16ef70 run neighbours 0x14016dd20..0x14016ef70 (LodePNG rasterise head 16dd20 + continuation 16ddaa/free-frag 16e0b1, Paeth predictor 16e100, Adam7 geometry 16e190, IHDR header parse 16e5c0 + cont 16e72f/validation 16e94b/error-epilogue 16ea12, scanline unfilter 16ea70 + tail-frag 16ebd6 + second-half 16ec2c); 16c570/16c640/16c6c0/16cdf0/16ce50/16ce90/16cf70/16d250/16d5e0/16db10 helpers sighted-only ---- */
+/* LodePNG rasterise/convert cluster (sighting frame, NOT a claimed struct): rasterise 16dd20 (head 138B .pdata + continuation 16ddaa 775B + palette-free fragment 16e0b1 67B = one logical fn; head gates info-equality via gap-leaf 16c640 (0x14016c640..ret @c6b6: field compare {+0,+4,+0x10,+0x18..} + palette byte loop), equal leg byte-copy via gap-leaf output-size 16c6c0 (0x14016c6c0..ret @c754/c70c/c724/c73c: (((bpp-channels)*w*h +7)>>3) with channel dispatch {0,1->1,2->3,3->2,4->4? verbatim per-leg @c6c0} -- K-cited stride helper, sighted only, NO row; twin 16c760 is the w-only variant). Unequal leg: palette build 16ce90 (211B sighted) + three assemble legs (16-bit via 16db10 154B sighted, 8-bit via 16d5e0 1324B sighted, sub-byte via 16d250 197B + 16cf70 726B sighted). Caller 1708e0 @0x140170a0b (E s121) passes out-buf in rcx=[rdi], src rdx=rbx, info r8=&pair, w [rsp+0x20], h [rsp+0x28]; result -> [rbp+0xd0] @0x140170a10. Paeth predictor 16e100 (136B): signed-16 a/b/c, p=a+b-c, returns (u8)b if |p-a|,|p-b|,|p-c| min is a-side else (u8)l/u by pb<=pc @0x14016e149-174; sole caller unfilter tail-frag 16ebd6 @0x14016ebfd. Adam7 geometry 16e190 (1069B, zero calls): stack args w@[rsp+0x78]/h@[rsp+0x80]/bpp@[rsp+0x88], fills 8-pass width/height arrays ((x+7)>>3,(x+3)>>3,(x+1)>>2,>>1,>>0 cascades) + per-pass byte sizes (+0x08..+0x38) into three out structs; fed by §16f020 @0x14016f09c + 16f57c @0x14016f637 (E s122). IHDR header parse 16e5c0 (head 367B + cont 16e72f 540B + validation 16e94b 199B = one logical fn; head: len==0/r9==0 -> 0x30, len<0x21 -> 0x1b @[state+0x1a0], 16cdf0(state+0xb8) + zero subobj {+0x10=6,+0x14=8} @0x14016e623/63a, PNG sig 8B -> 0x1c, "IHDR" -> 0x1d; cont: BE32 w/h decode -> *out_w/*out_h @0x14016e750/772, info fields {bitdepth@+0x14,color@+0x10,comp@+0,filt@+4,interl@+8}, CRC32 unrolled @0x14016e7bf-920 vs table 0x140adf810 (mismatch -> 0x39 @0x14016e922); validation: color-type/bitdepth gates -> 0x20/0x21/0x22 + comp/filt/interlace gates -> 0x1f/0x25, error epilogue 16e930 (interior of 16e72f range tail, mislabel risk -- do NOT row separately). Caller walker 16f9c0 @0x14016fa21 result->[state+0x1a0]. Scanline unfilter 16ea70 (head 358B + tail-frag 16ebd6 86B + second-half 16ec2c 835B = one logical fn; filter byte dispatch {0 copy@16ef42,1 Sub@16eedf,2 Up SIMD paddb@16ee00,3 Avg@16ec92,4 Paeth@16eac4+16ebd6+16e0b1-tail?,default 0x24@16eab2}; per-leg guard [stack+0x68]=rowlen-cap vs rdi @0x14016ebc5/ec51 ecd0/ed42/ef01 style; sole caller 16ef70 @0x14016efe2 (E s122) per-row with [rsp+0x20]=first-byte. Error codes recorded verbatim (0x1b/0x1c/0x1d/0x1f/0x20/0x21/0x22/0x24/0x25/0x30/0x39) -- do NOT renumber. LodePNG State layout unchanged from s121 (0x1a8). */
+struct e_lodepng_ihdr_s123 { /* info operand @state+0xb8 (rbx in 16e5c0), framing only */
+    uint32_t color_type_00;    /* +0x00: @0x14016e78c ([rbx]=byte@data+0x1a) */
+    uint32_t filter_04;        /* +0x04: @0x14016e794 (byte@data+0x1b) */
+    uint32_t interlace_08;     /* +0x08: @0x14016e79c (byte@data+0x1c) */
+    uint8_t pad_0c[0x04];
+    uint32_t bitdepth_10;      /* +0x10: @0x14016e783 (byte@data+0x19) -- verbatim offsets, see cont decode */
+    uint8_t pad_14[0x04];
+    uint32_t field_18;         /* +0x18: zeroed @0x14016e632 */
+};
+struct e_lodepng_unfilter_s123 { /* 16ea70 operands, framing only */
+    unsigned char *dst_rcx;    /* dst row */
+    const unsigned char *src_rdx; /* src row +1 (caller) */
+    const unsigned char *prev_r8; /* prev row or 0 */
+    uint64_t rowlen_r9;        /* bpp-bytes per row from 16ef70 */
+    uint8_t filter_stack60;    /* stack arg5 @0x60(rsp) -- 0..4 dispatch */
+};
+
+/* ---- worker-E session 124 (2026-12-09 21:0x UTC): pre-16dd20 run neighbours 0x14016c000..0x14016dd20 (zlib wrapper 16c330 + DEFLATE block 16c080 + adler32 16c270 + stored-copy 16c4b0 + free-quad frag 16c022; info copy 16c570 / info-equal gap 16c640 / info destroy 16cdf0; palette clears 16c7f0/16ca20 + insert 16c870 + recursive-free 16ce50 + build-entry 16ce90; text-kv insert 16cae0; put-pixel 16cf70 / get-pixel 16d250 / convert-block 16d5e0 / expand16 16db10); gap heads 16c6c0 out-size + 16c760 w-only size sighted endorsements only (K rows stand) ---- */
+/* zlib/DEFLATE cluster (sighting frame): wrapper 16c330 (372B) -- cb stack-arg at [rsp+0x80] {+0x08 custom-inflate fn-ptr? no: +0x8 indirect-call ptr @0x14016c35e, +0x10 custom-inflate ptr @0x14016c3e4} dispatch; CMF/FLG validation (err 0x18/0x19/0x1a), local desc @[rsp+0x30] {begin@+0x30, len@+0x38/0x40} -> DEFLATE block 16c080 (495B); trailing BE32 adler check vs 16c270 (err 0x3a). Block reader 16c080: 3-bit header decode loop head @16c0c0 (jmp target @16c227), stored leg byte-align+BE16-len+0xffff-sum (err 0x15), dynamic leg via 16bc70 (sighted only; stack args {[rsp+0x28]=code, r9=&[rsp+0x88], r8=&[rsp+0x30], [rsp+0x20]=r12-bitlen} @0x14016c1e8-204), reserve via 16ac90 (sighted), final-block bit r13b gate @16c21a. Adler32 16c270 (multi-entry: head 16c270 25B + cont 16c289 143B + epilogue 16c318 15B; a-init=1 @16c27d, chunk cap 0x15ae @16c28e, pairwise byte sums, mod-65521 magic 0x80078071 @16c2e9/2fd, result (b<<16)|a @16c318). Stored-copy 16c4b0 (192B): BE32 len @in+0..3, total+12 @16c4f6, reserve 9ada48, copy in+4->out+4 (err 0x4d/0x53). Free-quad frag 16c022 (86B, fallthrough-only tail of preceding off-window fn): six 9aa8a4 frees of [rsp+0x38/40/48/58/60/68]. Error ladders recorded verbatim -- do NOT renumber. */
+/* LodePNG info/palette/text cluster (info operand = state+0xb8 subobj, same as s123 e_lodepng_ihdr_s123 frame): info-copy 16c570 (193B): free old [dst+8] @16c585, zero +0x8/+0x10, 0x28B xmm copy @16c59d-b0, palette deep-copy alloc 0x400 @16c5bb-c0 + count*4 byte copy @16c5eb-61d (err 0x53). Info-equal gap 16c640 (head @16c640..ret 1 @16c6ae / ret 0 @16c6b4; NO-.pdata): dwords {+0,+4} always, {+0x1c,+0x20,+0x24} only when [+0x18]!=0 @16c64e-670, qword +0x10, palette bytes count=[+0x10]*4 @16c67c when nonzero -- s124 gap-row claim (s123 sighted-only; validator-risk framing stands). Info-destroy 16cdf0 (94B, E8 x5): free [+0x18], zero +0x18/+0x20, calls clears 16c7f0+16ca20, frees 3 strings at info+0xb8/+0xc0/+0xc8 (rbx+=0xb8 loop @16ce25-41). Palette clear-A 16c7f0 (28B head; arrays {[state+0x50], [state+0x58]}, count [state+0x48]) + clear-B 16ca20 (28B head; arrays {[+0x68],[+0x70],[+0x78],[+0x80]}, count [+0x60]) -- interior fragments 16c80c/16c847 (A) and 16ca3c/16caa2 (B) NOT rowed. Palette-insert 16c870 (4-entry logical head+conts 16c8e0/16c8f2/16c98d/16c9ed; arrays at +0x48/+0x50/+0x58, NUL-scan key/val copies, err 0x53). Recursive palette-free 16ce50 (60B, self-recursive E8 @16ce6a; 16 qword slots @node+0x00..+0x78). Palette-build-entry 16ce90 (211B): 4-channel bit-pack idx= b1+2*b0+4*b2+8*b3, node alloc 0x88 zeroed + [+0x80]=-1 sentinel, final [node+0x80]=index @16cf52. Text-kv-insert 16cae0 (777B): four lists at +0x60(count)/+0x68/+0x70/+0x78/+0x80, growth (count+1)*8+8, per-string NUL-scan+copy (key/val/val2/extra), err 0x53. Put-pixel 16cf70 (726B): color dispatch {0,2,3,4,6} x bitdepth {8,0x10,sub1/2/4} stores incl sub-byte bitfield @16d00c-34, palette-miss err 0x52 @16d181, epilogue 16d22b. Get-pixel 16d250 (3-entry logical head+16d315+16d359; color legs mirror put, sub-byte scale *0xff/div @16d359-362, transparency key zero-alpha writes, epilogue 16d5c0 interior). Convert-block 16d5e0 (1324B): bulk per-pixel loops mirroring put/get inline (color {0,2,3,4,6} x bd {8,0x10,sub}), out-stride 3+alpha-flag @16d634. Expand16 16db10 (3-entry logical head+16dbaa+16dc65; per-channel (hi*0x100+lo) BE16 expands @16db4e/dbe1/d87, transparency key compares vs [+0x1c/+0x20/+0x24] -> alpha 0/0xffff). Gap sizes sighted only: 16c6c0 out-size (E8 x4, K rows stand), 16c760 w-only size (E8 x8 walker IDAT-path, sighted). */
+struct e_lodepng_info_s124 { /* info operand (rcx in 16c570/16c640/16cdf0; rbx+0xb8 in walker calls), framing only */
+    uint32_t colortype_00;    /* +0x00 */
+    uint32_t bitdepth_04;     /* +0x04 */
+    void *palette_08;         /* +0x08: byte array, count*4 bytes (16c640 @16c689) */
+    uint64_t palette_count_10;/* +0x10: qword count (16c640 compare @16c676; 16c570 copy loop bound) */
+    uint32_t key_present_18;  /* +0x18: !=0 gates key compares (16c640 @16c64e) */
+    uint32_t key_r_1c;        /* +0x1c: transparency key R (16db10 @16db6f) */
+    uint32_t key_g_20;        /* +0x20 */
+    uint32_t key_b_24;        /* +0x24 */
+    uint8_t pad_28[0x20];
+    uint64_t pal_count_a_48;  /* +0x48: palette list-A count (16c7f0) */
+    void **pal_a_50;          /* +0x50: list-A ptr array A */
+    void **pal_a_58;          /* +0x58: list-A ptr array B */
+    uint64_t txt_count_60;    /* +0x60: text count (16cae0) */
+    void **txt_68;            /* +0x68: text keys */
+    void **txt_70;            /* +0x70: text vals */
+    void **txt_78;            /* +0x78: text vals2 */
+    void **txt_80;            /* +0x80: text extra */
+    uint8_t pad_88[0x30];
+    char *str_b8;             /* +0xb8: freed by 16cdf0 loop */
+    char *str_c0;             /* +0xc0 */
+    char *str_c8;             /* +0xc8 */
+};
+struct e_lodepng_palette_node_s124 { /* 0x88 node allocated by 16ce90 */
+    void *slots_16[16];       /* +0x00..+0x78: child ptrs, idx 0..15 (16ce50 recursive) */
+    int32_t index_80;         /* +0x80: -1 sentinel @16cf2b, else palette index @16cf52 */
+    uint8_t pad_84[4];
+};
+struct e_zlib_cb_s124 { /* stack arg5 of 16c330 (rbx), framing only */
+    uint32_t err_00;          /* +0x00: compared vs 0 @0x14016c441 */
+    uint8_t pad_04[4];
+    void *fn_08;              /* +0x08: indirect-call ptr @0x14016c35e (custom path) */
+    void *fn_10;              /* +0x10: custom-inflate ptr @0x14016c3e4 */
+};
+
+/* ---- worker-E session 125 (2026-12-09 21:0x UTC): pre-16c022 run neighbours 0x14016ac10..0x14016c080 (zlib inflate helpers: vec grow pair 16ac10/16ac90, canonical-code build 16ad10, counting-sort builder 16aea0, fixed-tree fills 16b080/16b270, dynamic-Huffman header 16b330 + continuation 16b5a7, free tail 16bc18, inflate dispatcher 16bc70 + decode continuation 16bd20); 16c022 free-quad cited (s124, not re-claimed) ---- */
+/* zlib inflate cluster (sighting frame): vec-grow pair (16ac10 elem-size-4 vs 16ac90 elem-size-1; shared {begin@+0x00, count@+0x08, cap@+0x10} vector shape, 1.5x growth via 9ada48, ret 1/0). Canonical build 16ad10 (tree {+0x10}=lengths [nsyms], {+0x18}=counts, {+0x1c}=nsyms, {[tree]=codes out}; 0x7fff sentinel fill, per-symbol bit-walk with 0x7fffffff node cap -> err 0x37). Counting-sort builder 16aea0 (tree {+0x08}=sorted-out, {+0x10}=order-in, {+0x18}=maxlen, {+0x1c}=nsyms; alloc nsyms*4 via 9b6ab8, temp vecs via 16ac10 x2 + 9a0e90 zeroing, histogram/prefix/assign, then 16ad10@b012; err 0x53). Fixed fills: 16b080 litlen (0x480 temp; bands 0..143=8 @bb5960, 144..255=9 @bb5990, 256..279=7 @bb5950, 280..287=8; [tree+0x1c]=0x120/[0x18]=0xf, then 16aea0) / 16b270 dist (0x80; len 5 @bb5930 x32; [0x1c]=0x20/[0x18]=0xf, then 16aea0). Dynamic header 16b330 head (631B) + 16b5a7 continuation (1649B) + free tail 16bc18: HLIT 5b / HDIST 5b / HCLEN 4b header reads (err 0x31 @b37e truncated, 0x32 @b56f HCLEN overflow, 0x53 alloc), CL order @0x140adef30=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15] (pefile-verified s125), 19 CL lengths -> CL tree via 16aea0, litlen/dist length decode loop (repeat codes 16/17/18 with caps 0xd/0xe/0xf @ba87/ba9d/baae, trunc 0x32 @bab3, bad 0x10 @bac8), copies to [lit+0x10]/[dist+0x10] + 16aea0 each. Dispatcher 16bc70 head (176B; btype stack arg; fixed->16b080+16b270 jmp 16bd20, dynamic->16b330 then err->16c022) + decode continuation 16bd20 (770B; lit<=0xff push inline grow, ==256 end -> 16c022, len/dist copy via tables @0x140adfcd0 (lenbits [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5] + [1,1..] tail) / @0x140adfd50 (lenbase [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13]) / @0x140adfcf0 (distbits) / @0x140adfc50 (distbase [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,...]) pefile-verified s125; dist-too-far 0x12 @bee8, trunc 0x33/0x34 @bff5/bfee, grow-fail 0x53 @bfe7; sbb+0xb truncated err @bdad/c004 recorded verbatim (0xa/0xb by direction -- do NOT renumber)). Error ladders recorded verbatim -- do NOT renumber. */
+struct e_zlib_bytevec_s125 { /* {begin,count,cap} operand of 16ac10/16ac90 */
+    unsigned char *begin_00;    /* +0x00 */
+    uint64_t count_08;          /* +0x08 */
+    uint64_t cap_10;            /* +0x10 */
+};
+struct e_zlib_huftree_s125 { /* tree operand of 16ad10/16aea0/16b080/16b270 (rcx) */
+    int32_t *codes_00;          /* +0x00: canonical codes out (16ad10) */
+    uint32_t pad_04[1];
+    int32_t *sorted_08;         /* +0x08: sorted symbols out (16aea0) */
+    int32_t *lens_10;           /* +0x10: code lengths in (16ad10 @adae) */
+    int32_t maxlen_18;          /* +0x18: max code length (16aea0 histogram bound @af90) */
+    int32_t nsyms_1c;           /* +0x1c: symbol count (16ad10 @ad1e) */
+};
+
+/* ---- worker-E session 126 (2026-12-09 21:xx UTC): pre-16ac10 run neighbours 0x140169e90..0x14016ac10 (std exception/ios_base/streambuf scaffolding: exception copy ctors 169e90/169ee0/169f90/16a4b0 + scalar-deleting dtors 169f60/16a430/16a510/16ab20; string thrower 169f30; error_code equal 169ff0; system_error full ctor 16a070 + msg-only wrapper 16a9b0 + code-string wrapper cite 174170(E s116); runtime_error/system_error copy+v2/v3 16a2b0/16a320 + deleting dtors 16a1e0/16a230/16a280/16ab70; ios_base failure ctor 16a390 + flag setter 16aa70 + bad_cast ctor/failfast 16a460/16a490 + bad_locale throw 16a540 + locale facet dtor 16a5c0; streambuf sputc/sputn pairs 16a820/16a835 + alt 16a880/16a895 + repeat stubs 16a85a/16a8ba + write-range a/b 16a8e0/16a900 + holder dtor 16a920; a98540/a98560/a99738/a99770 dtor stubs+deleting twins 16a680/16a6d0/16a710/16a740/16a790/16a7c0 + held-facet release 16a6a0; ios vt holder dtors 16ab00/16abd0 + v3 wrapper 16aba0); gap stubs 169f50/169fe0/16a030/16a050/16a380 + callees 95c65c/95e2cc sighted only (NO rows); C 169e70 crt_fatal_failfast row stands untouched ---- */
+/* std scaffolding cluster (sighting frame): exception object {vt@+0x00, msg-string@+0x08 (16B SSO: buf/cap/len), code-pair@+0x18 for system_error} -- copy ctors install exception vt 0xa97eb0, zero/copy string via 9a09f4, then re-stamp derived vt (a97ec8/a97ef0/a97f98/a99720 family). Scalar-deleting dtors: vt-stamp + optional sized-delete via gap thunk 95c65c (jmp 15a780) with sizes {0x1a8 exp-169f60, 0x28 runtime/system 16a1e0/16a230/16ab20, 0x10 system-16a430, 0x08 a98540-16a510, 0x10 a98560/a99738/a99770, 0x30 holder-16a920, 0x48 ios-16abd0} -- recorded verbatim, do NOT renumber/unify. system_error full ctor 16a070: {local what-string built from category message (vcall [vt+0x10]) + ": " separator 0x140ae78c8, steals into obj+8, stamps runtime_error vt a99680 then obj+0x18=code-pair}. Msg-only wrapper 16a9b0 builds SSO empty-prefix string from const 0x140bb5820 (16B pattern: qword0=0, qword1=0x0f00000000000000 then 1.0f tail -- framing only) + 172fb0 assign, then calls 16a070. ios_base failure ctor 16a390 (code==1 -> "iostream stream error" @ae79b8; else table 95e2cc). Flag setter 16aa70: mask 0x17, hit-test vs [+0x14], exception-mask gate r8b, bit->{badbit@ae7900/failbit@ae7930/eofbit@ae7918} strings. bad_cast 16a460 ("bad cast" @ae78e0 stored at obj+8), failfast 16a490 (TI cb5ca0). bad_locale 16a540: base-init 95d5c4 + zero-block +8..+0x60 + copy-or-throw ("bad locale name" @ae78f0 via 95db6c). Locale facet dtor 16a5c0: base 95df18 + six ptr frees +8..+0x58 + tail-jmp 95d63c. Streambuf facet pairs: sputc/sputn via facet at rcx+0x10 calling gap primitives 95e3d8 (16a820/16a835) vs 95e508 (alt 16a880/16a895); repeat stubs 16a85a/16a8ba are 14B rbx-spill rets (framing only). Write-range a/b 16a8e0(r9 dst)/16a900(stack dst): memcpy 9a1120 len=r8-rdx. Error ladders / string constants recorded verbatim -- do NOT renumber. */
+struct e_std_exception_obj_s126 { /* std::exception-family operand (rcx in 169e90..16a540) */
+    void *vt_00;              /* +0x00: 0xa97eb0 base -> derived stamps */
+    uint8_t msg_08[0x10];     /* +0x08: pw_msvc_string (16B SSO) */
+    uint64_t code_pair_18;    /* +0x18: system_error code dword (16a070 @a1bd movups from src) */
+    uint64_t code_pair_20;    /* +0x20 */
+};
+struct e_std_error_code_s126 { /* error_code operand (rcx in 169ff0; rdx in gap 169fe0) */
+    uint32_t value_00;        /* +0x00: error value (cmp @a01b) */
+    uint8_t pad_04[4];
+    void *category_08;        /* +0x08: category ptr, id at [cat+8] compared @a013 */
+};
+struct e_ios_base_holder_s126 { /* ios_base/streambuf holder operand (rcx in 16a920/16ab00/16abd0) */
+    void *vt_00;              /* +0x00: 0xa99808 ios_base vt */
+    uint8_t pad_08[0x10];
+    void *buf_18;             /* +0x18: freed conditionally on [+0x20] sign (16a920) */
+    int32_t state_20;         /* +0x20 */
+    uint8_t pad_24[4];
+    void *buf_28;             /* +0x28: freed @a95f */
+};

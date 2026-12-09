@@ -896,3 +896,889 @@ typedef struct i_fs_ticket_gate {
    repair fn 4a2de0 (1958B, blocking=[] ticket=[]) virtual-gated owners
    {7330e0, 77ac70}. Both drains ride the caller thread; no lock held
    across the voxel walk. Sync-block header unchanged. */
+
+/* session-49 (2026-12-09 18:2x UTC): session130 -- post-18:04-cycle peer-tail
+   thread attributions, no new layouts. B18:03 profiler bar setter 66c940
+   virtual-only dispatch thread (sole owner slot3 66d120), zero blocking/
+   ticket. B18:03 heightfield pair 312a90/312ca0: plain SRWLOCK on
+   [field+0x78] (95e8d0/95e8f4, no ticket++/CV) held across the full
+   index+float/accumulate+ring-append work -- WORKER tick-frag legs vs
+   script-virtual_640 / water-virtual_856 / UPDATE dispatcher legs;
+   contention surface is that one lock, B no-drop verdict stands.
+   D s103 music path: writers 289590 (MAIN v16) + inline v40 @83e746 +
+   case-28 @79366c all unlocked; creation store [chan+0x48] @1ab752 inside
+   ac4f0's unlocked ab5e0 leg (ticket released @1ac577, re-acquired
+   @1ac630) -- D-fix #105 resync needs no lock. G sess113: terrain
+   singleton 2f2970 magic-static once-lock (147 E8, WORKER builders,
+   TLS-fast hot path); fraction-remaining 2f11b0 UPDATE-family virtual_856
+   unanimity (65 sites); quad-clear 2f13e0 caller-thread frees. K s83
+   wide-open helper 95e1b4 E8=0 CRT library, caller-thread local.
+   Sync-block header unchanged (sessions 30-48). */
+
+/* session-51 (2026-12-09 18:2x UTC): session132 -- post-18:08-cycle peer-tail
+   thread attributions, no new layouts. B18:11: water slot107 sampler leg
+   UPDATE-side (cached fast path intact); world-init 770bf0 = serializer-loop
+   body (one sample/pass, UPDATE thread) -- frequency is loop-count (dynamic);
+   setting-apply 76d150 / ring40-append 8cb640 / shrptr-reset 8eab10 all
+   UPDATE-family caller-local. D s105: slider reader 24ea40 + setter-head
+   24eb10 + gate 24ead0 MAIN/UPDATE dispatch-local (no settings access); #106
+   downgrade concurred threading-side (no lock needed for any mute resync).
+   E s74 makers: wildlife/mineral/tree UPDATE-proven; kill-char legs
+   virtual-bound (recorded bound). F s119 case-0x29 makers/lookups all
+   UPDATE-host (sender-ring CTXs verified); ungated + recipient-only stands.
+   G s115: lua raisers 1e5830/2e8320 + matrix reader 1e5910 VM-thread local;
+   tls_set_contains 1e6a80 magic-static once-lock (CTX @1e6ac4, same class
+   as singleton 2f2970) + init 1e67c0 under-lock build; glfwCreate 95fb0
+   MAIN-init once. H s87: comp/zone get-sets save-section locals; wrapper
+   927400 three-leg (game-v16 MAIN-init / save-task virtual_8 / 777700
+   UPDATE-main); env-apply 310b10 keyless positional, caller-thread local.
+   J18:10 heightfield ring: sibling1 313010 = THIRD [field+0x78] SRWLOCK
+   holder (script virtual_624 leg, grow-under-lock); sibling2 313370 =
+   the one UNLOCKED hf+0xc8 appender (UPDATE world-tick leg) -- asymmetry
+   recorded for B lock-drop dynamic readout. sim-ctor 7a2a80 MAIN-init.
+   Sync-block header unchanged (sessions 30-50). */
+
+/* session-54 (2026-12-09 18:19 UTC): session134 -- post-18:18-cycle peer-tail
+   thread attributions, no new layouts. B18:20: Branch-B 776640 = UPDATE-side
+   throttled shared-ptr update (timer @ent+0xc4 rate-limits; sized-free x6,
+   ticket=[]); ring18 8e1930 caller-local verbatim-cap realloc; water ctor
+   3f0a30 E8=2 creation-only, [comp+0x4b0] ctor-nulled @3f0d1e (born-null,
+   census-negative populator hunt stands -- session-53 Sec1 bound now closed-
+   negative static-side; dynamic occupancy is the only settler left).
+   F s120 spawner chain: spawn 546360 / register 546400 / active-byte
+   53c8c0 / lookups 4be110,4acb20,54c8a0,5493d0 / makers 22d560,231350 --
+   all UPDATE network-dispatch (855e20 host), sync, ticket=[]; ungated
+   0x5f/0x60/0x6b cases stay F-lane wire-correctness. H s86 18:20 delegate
+   table: section-dispatch sync on the wrapper's caller thread (no new
+   thread). Sync-block header unchanged (sessions 30-50). */
+
+/* session-56 (2026-12-09 18:26 UTC): session136 -- post-session-55 peer-tail
+   thread attributions, no new layouts. E s76: makers 22ec40/22ed40/22ee40
+   UPDATE-family sync; 5d45e0 CORRECTED to onPlayerDie dispatch (session135
+   seat-notify name superseded -- threading verdict unchanged); thunk 726f20 =
+   c_script_operators slot66 tail-jmp to 5d45e0; selector 4e1a80 + applier
+   1a70d0 caller-thread sync; dispatcher 5bc150 time_ms legs are forward
+   skips, not spins (session136b). F s122: 10 makers + 5 spawners (5d5150..
+   5d58a0, time_ms forward-skips only) + 2bca30/89dbf0/8cc100 all UPDATE-host
+   sync; 855e20 gate census 39x 296910 sites (7 weather heads gated,
+   0x41-0x44/0x5e/0x61 ungated -- F-P1 tail split, threading is precondition
+   only). B 18:21: finder bodies resolved by vtable walk -- 363760 =
+   camera slot3 (COL 0x140bcbb50), 3e5240 = winch slot3 (COL 0x140bcaf68),
+   NOT water (vt 0x140b148b0); finder 324a70 E8=372 caller-thread local;
+   world-pos 4e33a0 (573B pdata, not 833B) UPDATE serializer legs.
+   D 18:24: 289de0 mute byte [vol+0x10] read inside ticket window (session131
+   CTX) -- #110 re-sync must be ticket-ordered; #109 flush census raw-checked
+   128 total (124 FF15 + 4 FF25 tail-flushes), aa310=30/abbd0=15/ab5e0=9
+   concur D verbatim, a9890 raw +1 artifact at @1a9910 recorded.
+   G sess117: lerp/raycast-pair/slot-ring/microcomp/vfprintf caller-thread
+   local. H s89: rock slot0 516c70 virtual-only section-dispatch sync;
+   get-sets 8f3920/8f36c0/8f3de0 save/load-rate local. Sync-block header
+   unchanged (sessions 30-54). */
+
+/* session-57 addendum (2026-12-09 18:34+ UTC): post-18:26 peer cycle threading.
+   A language/UI (MAIN virtuals sync), C batch-10 dtors (destroying-thread),
+   D voice-life (holder refcount unlocked; device teardown ticket claim only),
+   E s78-s80 + F s123-s125 makers (UPDATE sync alloc+push, no lock),
+   G rings/catalog (caller-thread), H render light pairs (MAIN render sync),
+   K fd core (caller-thread, CRT internals). Sync-block header unchanged
+   (sessions 30-56). See PROGRESS-I session-57 Secs1-6. */
+
+/* session-58 addendum (2026-12-09 18:36+ UTC): post-18:34 peer cycle threading.
+   A 18:45 language_option slot1/slot30 (MAIN virtuals sync; ::build sole +0xb0 writer),
+   B 18:33/J 18:35 growers (694130/8efb30/8efa30 caller-thread reallocs; R14D floor
+   0x20 @0x140302836 discharged) + water slot3 (virtual-only, no +0x4b0 bind),
+   E s81 script-operators slots 68-73/79/81-84/86 (Lua-VM virtual-only sync accessors;
+   236ed0 insert-only ticket class), H s94 (errtail /GS abort cold path + 6dd2de
+   signed-frame-index chunk on MAIN render + sim-core 7b01a0 writer @0x1407b0780).
+   Floor pins: 174e40/174d60 spin-check over all session138 targets = zero do/while
+   polls (sim-core 6 time_ns sites are profiler joins, objdump-verified). P-I1 byte-exact
+   re-confirmed. Sync-block header unchanged (sessions 30-57). See PROGRESS-I session-58. */
+
+/* session-60 addendum (2026-12-09 18:42+ UTC): post-18:40 peer cycle threading.
+   B 18:40 slot_array1504_entry_init 8dd2c0 (UPDATE sync zeroing, 0 callees) +
+   T32 host chain 54bb20->54e930 (UPDATE, ticket-free, 56 divs); F s126 host
+   855e20 + appliers 78a7d0/78ab50/78b4d0 (UPDATE sync, ticket-free);
+   E s82 s2c makers 230250..231520 (UPDATE sync alloc+push, 2 callees ea.) +
+   slot0 codecs 225440..220200 (virtual-only codec legs, 0-1 callees).
+   Spin-check over all session140 targets: zero 174e40/174d60 sites.
+   P-I1 byte-exact re-confirmed. Sync-block header unchanged (sessions 30-59).
+   See PROGRESS-I session-60. */
+
+/* session141 (Worker-I session 62): post-18:42 peer cycle threading attributions.
+   No new struct layouts minted (all layouts B/J/A/F-owned; recorded here only as
+   threading bounds). 596900 particle_state_tick_104: T104 elem 0x68, life @+0x1c,
+   per-tick on UPDATE (sole owner 5ebd20). 54e930 vehicle_contact_spatial_pass:
+   ptr-ring objects {array@+0x10,cap@+0x18,head@+0x1c,count@+0x20} on holder, T32
+   float entries {d3@+0/+8/+0x10,f@+0x18} appended at [obj+0x5b0]; thread UPDATE via
+   54bb20->5ebd20->7425a0. 7b6060 sim chunk: fn @0x1407b6060 (12980B), 1 E8 owner
+   84d380 virtual_48 @0x14084d572 = MAIN; nested count gates guard DIVs (B next-step,
+   thread MAIN sync). 8afb20 getter NO-.pdata (16 sites in mega 85f6a0 -> UPDATE),
+   8afb40 clear_all entry==self (6 owners incl 7b6060 MAIN + 694f10/fb0/b30 UPDATE).
+   186000 OBB predicate: matrices = 12 doubles @+0x00..+0x58 + translation
+   @+0x60/68/70 (0x78B); caller-local, no publication. 7c3a90 mode-9 helper:
+   entries {fn0@+0,fn1@+8,owner@+0x10,embedded ring@+0x18[,ring2@+0x30]}; thread
+   unproven beyond caller-thread (owner 7f6c10 E8=0). 8fa7e0 spawn-cost transfer:
+   ring elem {str16@+0,len@+8,unused@+0xc,i32@+0x10}; thread unproven (owner 23c5a0). */
+
+/* session143 (Worker-I session 65): post-18:50 peer cycle threading attributions.
+   No new struct layouts minted (all layouts B/J/K/H-owned; recorded here only as
+   threading bounds). 2a6a00 sim_ctx6_subobj_init: 591B, {17b550,17ca10 x2,9a1120 x2,
+   9b6ac0 x1}, ticket=[]; E8=25 (sim ctor 7a2a80 factory stack + 21x 91xxxx GUI via
+   5672b0=1405672b0 ctor fan-out) -- caller-thread in-memory init, K s106 concurred.
+   694130 slot_array1504_append_init: 188B ring {array@+0,cap@+8,head@+0xc,count@+0x10},
+   entries 0x5e0 via 8dd2c0, grow 8efb30; E8=2 mega 85f6a0 -> UPDATE. 48d5b0 water tick:
+   logical 48d5b0..48f8f2, sole E8 @49a264 in threaded_tick_task::run 49a1f0 =
+   vehicle_tick WORKER (LOWEST); RingA/B caps pow2-or-0 (B/J proofs), no lock.
+   H s98 GLEW: BindVertexArray@ceb1c0 FF=1 @1bda18 in 1bd750 (MAIN init chain
+   89bf90->89c690->1bd750); ActiveTexture@ceb7a0 FF=138; BindFramebuffer@ce95d8 FF=44
+   (+6 loads slot20 bodies); GenerateMipmap@ce9700 FF=4 control. Spin-check over all
+   session143 targets: zero 174e40/174d60 sites. P-I1 byte-exact re-confirmed.
+   Sync-block header unchanged (sessions 30-64). See PROGRESS-I session-65. */
+
+/* session-66 addendum (2026-12-09 19:03+ UTC): post-18:54 peer cycle threading.
+   D 19:05 #117 refined threading-side CORRECTION: setter 1e0ee0 dirty-check +
+   updaters 28f0b0/28cb40 (temp-key builds) are sync on host 7aec00; host is
+   virtual_48 @84d746 (MAIN-family dispatch per session-64 pin), NOT the UPDATE
+   tick thread as D labelled -- sfx legs ride MAIN sync. Host gate [rbp+0x40]
+   set by 16 ms throttle read @7aec31 (backward-near scan empty, NOT a poll);
+   game+0x3c70 byte gate @7af200. J 18:55 vec3 grower in builder 489520
+   (WORKER load) + radar ring_478 grower in 3bc5e0 (virtual-only, qword
+   @140b9f790) both objdump-verified; both appends caller-sync, no lock.
+   E tile family: 57a3b0 (4-frag logical 1004B) / 57a7a0 (1090B) /
+   579060 (5-frag logical, UPDATE via 7425a0) / 578380 funnel callees; all
+   ticket=[] blocking=[]. A def0 family: wrappers virtual-only (E9/qword),
+   7d4000 slot4 ({def0 +2ac0, typed_e0 +370}), octree pair, stream 910730 --
+   all caller-thread destroying-thread locals. F respawn apply 78a0d0 UPDATE
+   sync. Sync-block header unchanged (sessions 30-65). See PROGRESS-I
+   session-66 Secs1-4. */
+
+/* session-67 addendum (2026-12-09 19:0x+ UTC): post-19:03 peer cycle threading.
+   B 19:00: 237a90 name-registry filler (17933B, E8=1 init-stack) + builder
+   489520 null-write @48ad47/4b + tick 48d5b0 null-deref @48e1aa bug pair
+   (WORKER build/tick; gateobj class is B next-step, not claimed here).
+   E s88: 5774b0 facing-dir leaf (worldgen via 578380), 545250 removal walker
+   (logical 1187B, UPDATE/virtual legs), 493310 contrib sweep (logical 396B,
+   0 callees), 590ca0 subobject push (logical 911B, Lua-VM dispatch).
+   F s132: client dispatcher 85f6a0 -> UPDATE pins kill 77e7d0 / recover
+   77e920 / health 77f7e0 applies + producer 77ed00; producers 7632d0/
+   765ca0/76add0 all -> UPDATE legs; translator 7b3100 E8=0 dispatch class.
+   H s102: texture loader 1935c0 (557B, 5 callers) + pdata-less converter
+   193490 (label-kind). A 19:02: 89dfb0 typed-0c clear (151B, 3 owners),
+   7cb5e0 tail-member (E9-only), 8c6690 vtable-per-elem (131B, 9 sites).
+   G 19:02: 33-name tranche + 3 giants all ticket=[] blocking=[].
+   Sync-block header unchanged (sessions 30-66). See PROGRESS-I session-67. */
+
+/* session147 (Worker-I session 68): post-19:05 peer cycle threading attributions.
+   No new struct layouts minted (all layouts B/F/H/J-owned; recorded here only as
+   threading bounds). 49e850 node sanit toggle (3048B): sole [+0x7a] writer on the
+   source-ring node class (B 19:05); hysteresis stores @49ee49 (=0 far)/@49ee55 (=1
+   near), tail re-read @49ee85; E8 chain 49c03b <- 49be30 <- 4bd460 <- 5ebd20 =
+   vehicle_tick WORKER; unlocked plain byte stores, ticket=[]. 48c370 guarded
+   finder (head-frag pdata 39B; logical 202B): null-guard @48c40b-0e returns on
+   miss; callees 2f5860 x1 @48c42f; owners 486db0/488260 both sole-owned by builder
+   489520 (WORKER load). 77f3d0 damage scale helper (1027B): 3x normalize + setup
+   3050c0; E8=3 in 77ed00 -> UPDATE; ticket=[]. 3050c0 basis setup (4140B): generic
+   caller-sync body, resize96 legs; no lock. 6b0d50 map prompt dispatch (4080B):
+   MAIN via 6a7a50<-7aec00; map+0xd0 single MAIN writer class. 68a590 spot volume
+   (525B) + 6901b0 jitter: MAIN render, fn-private counters (H s103). 546e20 holder
+   collect (549B, 34 sites) + 578f80 cell lookup (210B, 32 sites): caller-sync, no
+   lock. Spin-check over all session147 targets: zero 174e40/174d60 sites, pause 0.
+   P-I1 byte-exact re-confirmed. Sync-block header unchanged (sessions 30-67).
+   See PROGRESS-I session-68. */
+
+/* session149 (Worker-I session 70): post-19:11 peer cycle threading attributions.
+   No new struct layouts minted (all layouts A/B/D/E/F/G/H/J-owned; recorded here
+   only as threading bounds). 2f5860 attach (5257B): 5-owner reuse geometry
+   primitive, WORKER load-time sync, ticket=[]. 4829b0 register (1303B): sole
+   +0x7a0 grower, add-computed hdr, WORKER load via 483040/486db0<-489520.
+   cb460 (head-frag 234B) + 193960 (1007B): decoder-contract legs, 183600 ticket
+   turn on X stands (SYMBOLS-I:185); parsers hold no lock across legs.
+   1a7810 enqueue-h (153B): 8th clone, wrapper holds no lock. 8bd290/8bb990:
+   one-shot ring erase/clear, caller-sync. A 0x408 family: ctor 4be240 (958B,
+   no vtable) + attach-push 4b6f50 (510B) via 4be600 <- 5493f0 load-task run()
+   = vehicle-load queue thread; clearer 8df050 (759B, 26 sites) destroying-
+   thread locals. 306660 pick (34B head-frag): color8 blend, UPDATE damage
+   chain. 719f50 bank_update (543B) + 71c210 compose (441B): MAIN/render
+   sim-frame legs, zero lock. 3517c0 audio mode apply (2500B): caller-thread
+   class bound (L2 E8=0). 1ec260 str collapse (3316B) + 300e60 box fill (144B
+   head-frag): caller-thread class, ticket=[]. Spin-check over all session149
+   targets: zero 174e40 sites; one 174d60 dt-read site (719bc0 ctor, session-69
+   class); pause 0. P-I1 byte-exact re-confirmed. Sync-block header unchanged.
+   See PROGRESS-I session-70. */
+
+/* session150 (Worker-I session 71): E s93+s94 threading attributions.
+   No new struct layouts minted (all layouts E/B/J/F-owned; recorded here
+   only as threading bounds). 3d3ab0 clear-v2 (1396B logical, head 404B):
+   2 owners {host 4c5b70 LEG1, unlink-via-select 54a930 LEG-A @54aa38};
+   callees incl 1a6280/1a6420/1a67f0/1a69e0 enqueues + 290c10 init; ticket=[].
+   3b7fc0 twin (2132B): sole owner host LEG5; straight-line frees, ticket=[].
+   Presence family 290c10 (555B, 21 owners) / 290e40 mode4 (332B, 37 owners) /
+   28fd10 reset (337B, 51 owners): holder-assign 8ec420 (176B, ticket=[]) +
+   spawn 28b2e0 caller-local; 290f90 gap dispatch (66B, NO-.pdata, 2 E8 in
+   water tick 3f1fa0) tail-jmps 290e40, 0 callees in span -- mode shim sync
+   on water-tick caller thread (UPDATE via tick_all 54bb20 <- 5ebd20 pin).
+   String pair 17c450 (87B) / 17c2c0 (117B, 179 owners): snprintf+reserve+
+   memcpy sync, no lock. 54a930 unlink-via-select (945B 6-frag, 4 owners):
+   spatial pass 54e930 x3 + dispatcher 85f6a0; L2 tick_all/world-tick =
+   UPDATE thread; selector 4be090 (124B, 35 owners) ticket=[]. 1a7f20
+   enqueue-poll-float (175B): 9th clone, payload-first + ring push, no lock.
+   Spin-check over all session150 targets: zero 174e40/174d60 sites, pause 0.
+   P-I1 byte-exact re-confirmed. Sync-block header unchanged.
+   See PROGRESS-I session-71. */
+
+/* session151 (Worker-I session 72): post-19:23 peer cycle threading attributions.
+   No new struct layouts minted (all layouts A/B/F/G-owned; recorded here
+   only as threading bounds). Load-task chain: execute 5493f0 (156B, 0 E8,
+   vt slot1 only) -> finalize 4be600 (2648B) -> populate 4aaa00 (733B) +
+   graph-build 4c0af0 (2633B, 3 owners incl editor leg) + rebuild 4cd680
+   (2661B) all on the vehicle-load queue WORKER thread, ticket=[].
+   Enqueue 549660 (834B): ticket-census hits are task mutex/signal
+   CONSTRUCTION (95e8a0/95ebec on fresh 0x128 task), nothing held across
+   legs; terminal queue-push 17d580 (219B, 13 sites) is the sole handoff.
+   Request-alloc 5499b0 (636B) UPDATE via dispatcher leg @860f78.
+   Drain 868620 (39B head-frag; logical to 868766): UPDATE via
+   86a4c0/86cfa0 <- 84cc80 tickmain. Wrapper 483040: 0 intdivs / 3 fpdivs
+   (B 19:25 reconcile: session149 divs=3 were divss only). Attach 2f5860
+   re-confirmed 41 intdivs. Respawn apply 77e4f0 (727B) + teleports
+   7818f0 (1268B) / 781df0 (1393B) + sit-clear 769340 (587B): UPDATE-sync,
+   ticket=[], short-turn enqueue class. 76add0 (9078B) sole caller
+   78c7a0 <- 790850 dispatcher-class; slot tails 72d690/72ec10 virt-only
+   (E8=0), zero time-sites. G sess127 full E3 tranche (51 addrs):
+   outbound-0 ticket hits everywhere except dispatcher/hosts; all
+   ticket=[] blocking=[] pause=0 in-span; teardown host 89b730 (1340B)
+   calls queue-shutdown 17d3c0 x2 sync on destroying thread.
+   Spin-check over all ~78 session151 target bodies: zero 174e40/174d60
+   sites, pause 0. P-I1 byte-exact re-confirmed. Sync-block header unchanged.
+   See PROGRESS-I session-72. */
+
+/* session152 (Worker-I session 73): post-19:25 peer cycle threading attributions.
+   No new struct layouts minted (all layouts A/B/D/E/F/H-owned; recorded here
+   only as threading bounds). Graph pair: link 4c1540 (160B) <-> expand
+   4c15e0 (logical 424B, head .pdata 29B) recursion on vehicle-load WORKER
+   thread (finalize chain), ticket=[]; dedup ring is sole cycle breaker.
+   Network host: create 18ae40 (379B) stats-mutex short-turn only (released
+   @18aeb1 before append); grow 8ed4d0 (6 frags, 248B logical); teardown
+   18b930 (645B) full-body scan: NO [host+0x04] store (sole +4 write is
+   alloc'd-node key @18ba92) -- key counter never reset. Tick 18bbc0 (1461B)
+   carries one 174e40 read @18bbd7 (timeout compare, not a spin).
+   Lookup/helper: count_query 483460 (logical 1688B to JT) sole callee
+   2f2970; helper 4914c0 (4936B) flag=1 builders attach / flag=0
+   grower+variant accumulate-only (B 19:26); variant 48c440 (2071B)
+   sole owner builder 489520 = WORKER; third caller 4934a0 (logical
+   1119B) sole owner 54bb20 <- 5ebd20 = UPDATE thread.
+   VFS: dispatcher 183600 (728B) seq-gate turns released before
+   resolve+read; resolver 182dd0 (1403B) mode-5 rom/+mount search;
+   reader 182d10 (logical 176B to ret @182db7) sync fopen/fread on
+   caller thread unlocked, ticket=[]. E s96 NO-.pdata slot0 run
+   226510..228b30 (20 bodies): aggregate callees {} (0 E8/E9 each,
+   stream-cursor field copies only); helpers 188b50/188bb0 NO-.pdata
+   block exchanges zero-callee. Teleports 7818f0/781df0 full re-census
+   (s2c 0x5e/0x55 dispatcher legs added, UPDATE sync). H s107:
+   orbit tail 71b4c6 (356B chunk, E8=0) + angle-init 71f9f0 (860B,
+   sole owner 7cca80 L2 E8=0 bound) sync, ticket=[].
+   Spin-check over all session152 targets: sole 174e40 hit is the
+   tick timeout read @18bbd7 (single-read compare, Sec5); pause 0
+   everywhere. P-I1 byte-exact re-confirmed. Sync-block header unchanged.
+   See PROGRESS-I session-73. */
+
+/* session153 block: B 19:28 drop/gate (494c40 1274B UPDATE-sync walk reads
+   [node+0x7a] read-only the gateobj byte -- the +0x7a writer stays toggle
+   writer 49e850 WORKER as pinned sessions 68-70; register_walk 4934a0
+   consumes both count outs (B proven), 494c40 is the drop consumer on the
+   same UPDATE thread); D 19:30 mount ring (getter 182900 TLS-once header
+   @0x140cfed30, inserter 182970 dedup-append; caller-sync, no game ticket);
+   voice holder 17b360 (75B contract; E8=6 caller-sync); E s97 codecs
+   (188b50/188bb0 NO-.pdata zero-callee block copies; 21b7f0 566B caller-sync);
+   F s138/139 (23f610/23f660 twin resolvers zero-callee linear scans with
+   #DE-on-cap==0 shape but count-gated; 1e7ce0 validator fpclass x3);
+   A 19:29 host lifecycle (18e320 dtor destroying-thread, 18b800 ctor
+   init-stack; key counter reset = ctor-zero only @18b813, teardown
+   never stores [host+0x04]). Zero new spin/wait sites (all 16 spans
+   time-sites [] except none; pause 0 everywhere). P-I1 byte-exact.
+   See PROGRESS-I session-74. */
+
+/* session154 block: B 19:30 drop-insert decode (494c40 1274B find-or-create
+   + dedup + append -- NOT walk-exclusive: callers walk 4934a0 x2 UPDATE,
+   493ba0 tick-core via logical host 49be30 <- 4bd460 physics-task host =
+   WORKER, 4a19d0 via 4a0c40/85f6a0 <- 84cc80 tickmain = UPDATE, 4f24e0
+   logical (head-frag 163B; 494c40 site @4f2a88 in tail frag 4f29d0) via
+   535d40 holder-tick fragment / 569fd0 chains (mixed caller class);
+   ticket=[] full body, WORKER-leg growth runs lock-free exactly as the
+   UPDATE legs do); gate 327ce0 decoded signed-permutation predicate
+   (pure arithmetic, 0 callees, exit-TEST-AL tail); NEW create-insert
+   8bdbf0 (211B: [tree+8] gate -> 0x48 alloc/zero or reuse, octant
+   signvec + depth 0x200, 8e8710 insert, [rbx+0x40]++ -- cell cap/head
+   init basis B-open, mask eligibility B's call);
+   E s98: NEW matrix->quat 8f2da0 (583B, sqrt-slow 9db3e4 x2 only) +
+   quat->mat3 17acd0 (320B, 0 callees) caller-sync math on codec/camera/
+   serializer legs; 175500 correction stands (ZEROES -- s97 normalize
+   framing retracted by E; census E8=544 re-derived); 188c60 sighted
+   (26B thunk header, logical body 432B to 188e10, 0 callees, 7 loader
+   legs); twin 17ae10 named E s99 -- same zero-surface class. Zero new
+   spin/wait sites (all session154 spans time-sites [], pause 0). P-I1
+   byte-exact. See PROGRESS-I session-75. */
+
+/* session155 block: B 19:34 / J 19:35 post-sweep cycle threading attributions.
+   NEW insert_recursive 8e8710 (353B, self+wrapper only, ticket=[] -- caller-sync
+   descent, 0x48 nodes are non-ring child-ptrs+count; cell-ring init is the
+   caller-zeroed 0x28 alloc in 494c40 per B/J, NOT here); holder ctor 49a390
+   (1753B, 2 owner spans {4bd280, 4c7030} = construction-thread sync; host-ring
+   zero basis READ @49a85d/861/868 -- closes B 19:34 stated-only basis);
+   J 4a19d0-second-owner amendment re-derived (sites @4a187b in 4a0c40 +
+   @863c6e in 85f6a0; L2 {4c09e8 E8=0 bound, 86a4c0/86cfa0} -> 84cc80 tickmain =
+   UPDATE on the dispatcher leg; 4a0c40 leg virtual-gated/unproven, recorded);
+   F s140 ring writers 23f930/23fa20/23fba0-head/23fe40/852eb0-window all
+   ticket=[]/blocking=[] (push/remove lock-free; cap>0-when-count>0 is F's
+   discipline claim, threading adds: no lock held across any push/remove leg,
+   producers are UPDATE-fixed-step-drain + begin-as-host + host-packet legs);
+   fixed-step 86a4c0 ce4b8 ticket gate is a HEAVY 7-primitive census but its
+   producer use is two short turns (lock 95e8d0 @bd98/[game+ce4b8] -> cond
+   95ec38 FIFO tail -> 95e8f4 unlock @bdf7, then re-lock @bf07 -> 95ebc4 signal
+   @bf25 -> 95e8f4 @bf2e; held across NO alloc/enqueue -- leg_a unlocked section
+   ends @bdf7 before the 0x30 alloc @be55); legs b/c take NO lock (F (iv) bound
+   narrowed: concurrent ring mutation vs producer scan remains unproven, but
+   the mutex itself is never held across expensive work); head time read
+   @86a53d is a SINGLE read (elapsed clamp to [ce48c], no poll -- session-66
+   class, not a spin). B 19:34 create-helper decode concurs (8bdbf0 already
+   session154-censused). D 19:33 absolute-operand 8-site census: ebd20
+   @5ec199 is UPDATE-family @5ebd20 chain (session-43 world-tick pin) but
+   reachability stays D-dynamic; other 7 owners out-of-lane, no thread claim.
+   Zero new spin/wait sites (session155 spans: only @86a53d single-read +
+   @86a4c0's inherent ticket set). P-I1 byte-exact. See PROGRESS-I session-76. */
+
+/* session156 (post-19:36 cycle): fire chain + teardown + E kernels + D absolute fns.
+   493ba0 fire-maintenance (WORKER tick-core via 49be30 frag chain):
+     L1 age-reset reads [node+0x7a]==0 (count-guarded); L2 sample-grid = 1 lookup + <=2
+     grow-first appends/aged entry; state-update 4946d0 = age+jitter+spread-emit, no appends.
+     Fire SPAWN (492bf0/910eb0/910c70/492b10/9110f0/4b04d0/4c7030) is LOAD-TIME only
+     (definition apply chain) -- not a tick feeder. Drop-insert host ring zero basis is
+     holder ctor 49a390 @49a810-876 (session 76), NOT tick-state ctor 49aa70 (zero stores
+     at tickstate+0xae0 band; memset is [tick+0x168]+0xe8 @49abb2; max disp +0xad8).
+   23ff80 teardown (destroying thread): ring190/ring2 full per-elem clears (8d3b00/8d3a10,
+     8e2260-free shape), ring1 bucket-only (non-owning view), +0x340 0x10-node sized-free.
+     2401c0 disconnect: sole 95e8d0 pair is the host cmd-ring push turn only, released
+     before the ring190 find/remove; no lock held across clear/remove legs.
+   E kernels (17aad0/17ab40/17af50/17b0c0/17b330/17b3c0/178570/8f2b90/6d1030): pure
+     caller-sync leaves, zero ticket/blocking/time-sites; thread = caller class
+     (UPDATE tick legs, MAIN camera/editor legs, Lua-VM legs -- per owner chains 156/156b).
+   D absolute family: A(2911f0)/B(3c1e80) guaranteed-null double-fault; C(50aae0) unresolved
+     r15 live-in; D(5275e0)/E(59a5f0) first-fault provably-non-null, both UPDATE-chain;
+     F(648c60) mode>5 gated likely dead. Reachability stays D-dynamic; thread pins only.
+   P-I1/P-I11/P-I15/P-I16/P-I18/P-I19 unchanged. See PROGRESS-I session-78. */
+
+/* session157 (I session 79, post-session-78 peer cycle): stream/serializer + c1b0 bracket
+   + int3 leaves + holder clears + +0x98 assigner. See PROGRESS-I session 79.
+   492960 timer serializer (421B, sole owner 910730): LOAD-TIME only, 0 divs, no lock.
+     910730 stream deserialize (1344B, sole owner 492b10): both grows max(2cap,0x20)
+     at call site (B 19:47 + J 19:40 concur; forwarding-grow reading retracted).
+     Grower 8e2260 (253B): verbatim-cap, head=0 on drain, NO pow2 forcing, ticket=[].
+   49a390 holder-ctor basis window (this session capstone): lea [rsi+0x1218] @49a81d,
+     [rcx]=0 @49a828, [rcx+0x78]=0 @49a85d, [rcx+0x80]=0 @49a861, [rcx+0x88]=0 @49a868
+     (r14=0) -- B 19:44/J 19:40 site-for-site; 49aa70 still negative (session78).
+   28c1b0 positional play (465B pdata): ticket=[95e8d0 x2, 95ec38 x1, 95e8f4 x2,
+     95ebc4 x1, 95ef7c x2]. Turn-1 (95e8d0@29d, 95ec38 loop, 95e8f4@2e7) released
+     BEFORE dead poll @28c319 (alGetSourcei IAT 140a97768; [rsp+0x68] 2 refs only);
+     turn-2 (95e8d0@333, incl [rbx+0x98], 95ebc4@34b, 95e8f4@354) AFTER poll.
+     Fix #130: delete poll+alGetError+seed/lea only; KEEP both turns. Neither turn
+     guards the poll. Callers UPDATE (28b5c0 <- 7425a0) + create-class (28b2e0).
+   1ac120 poolA (469B): ticket turns guard pool scan only; refill aa310 @1ac28e +
+     poolB a9c40 @1ac275 run UNLOCKED (D101/Session127 pin reconfirmed). [rsp+0x70]
+     poll read at @1ac218 IS consumed (vs c1b0 dead) -- do not conflate.
+   E kernels: 17a780/17a7d0/17a790/17a800/324f60 + s103 run (17a6b0..17a960,
+     17b430/17b450): all ticket=[] blocking=[] pause=0 time-sites=[]; int3_div
+     has 3 unguarded idivs (i-cache/straight-line noted by E; caller-sync).
+     4749f2 head (first 0x400): cmp ebx,6 gate; per-face sign/set/mul chain;
+     host census NOT walked (39964B, A/B-owned).
+   F clears: 8d3c20 (134B sole-owner df350), 8d8d70 (138B), 8d9470 (130B):
+     ticket=[] all; refcount dec/inc PLAIN (ff4808/ff4708, NO f0) in 8eca40 +
+     8d9470 -- single-thread holder invariant (no cross-thread sharing traced).
+     82c4a0 +0x98 assigner (514B): ticket=[]; replace+free+install lock-free on
+     caller (owners 8200b0/824490, L2 none -- caller-thread bound). Drain window
+     86cd44..86cef5 inside 86a4c0 fixed_step: ticket=[] (433B window census).
+   P-I1/P-I11/P-I15/P-I16/P-I18/P-I19 unchanged. See PROGRESS-I session 79. */
+
+/* session158 (I session 80, post-session-79 peer cycle): A holder lifecycle + D env latch
+   + E s104/s105 leaves + B 19:46 fire chain. See PROGRESS-I session 80.
+   A holder family (8dae10/8dac50 move 141B, 8daea0/8dace0 wrap 172B, 8ed340/8ed2b0 copy 142B):
+     refcount dec PLAIN ff4808, inc PLAIN ff4308 (NO f0 lock prefix anywhere; objdump
+     byte-exact @8dae46/8dac86/8daef5/8dad35/8ed367/8ed3b6) -- extends session79 plain-dec
+     invariant to network holders; single-thread-per-holder construction (destroying/init
+     callers only, no cross-thread sharing traced). 18d8e0/18db60 create (637/639B): ticket
+     turns bracket ring/cmd enqueues ONLY; grow/ctor/wrap/moves run UNLOCKED.
+     18d0c0 GC (1460B, owner 86a4c0 UPDATE fixed-step): 6 obj-mutex turns (e8d0/e8f4 pairs)
+     bracket stop-enqueues; dtor/free legs @18d3e9/f6/403 + @18d572/7f/8c UNLOCKED
+     (dec ff4808 @18d3c8 between turns, objdump window). 23ed20 cleanup (206B): ticket-free,
+     fresh-host create+move sync on restart thread.
+   D env latch: d2d0 (144B, 14 owners state-exit family) callees {a160 x2} only; latch store
+     mov BYTE [rbp+0x50],1 @28d351 bytes c6455001 (plain, NO f0) AFTER stop legs retire.
+     d410 FULL-LOGICAL 28d410..28d7d8 (968B/241 insns; .pdata head 41B only -- do not cite
+     head as body): ticket=[] blocking=[] fpdivs=8 lockprefix=[]; gate cmp BYTE [rcx+0x50],0
+     @28d41d (80795000) jne @28d427; disabled bare ret @28d7c7. [rcx+0x50] read sites in body:
+     @28d41d (cmp) + @28d449 (rsp spill, not layer) -- layer read is the gate only.
+     d7e0 (390B): TWO device turns guard AL gain writes (e8d0@28d876/ec38@28d8a7/e8f4@28d8b7
+     pre-work; e8d0@28d90d/ebc4@28d925/e8f4@28d92e post) -- consumed writes, NOT dead polls.
+     a160 (327B): turn-1 (e8d0@28a1a7/ec38@28a1d7-loop/e8f4@28a1e7) pending-wait, then
+     UNLOCKED stops (word [rdi+0xc]=0 @28a1f1, dword [rdi+4]=0 @28a1f7, alSourceStop pair
+     @28a219/21f, dec [rax+0x2fa8] PLAIN @28a232); turn-2 (e8d0@28a245, incl [rbx+0x98]
+     @28a253, ebc4@28a25d, e8f4@28a266) counter+signal only.
+   E s104/s105 leaves: 17a3e0 (234B .pdata-self, callees {178d90, 95c3a0}); 17a4d0 (272B
+     NO-pdata); 17b290/17b2a0/17b2d0/17b300/17b320 (NO-pdata tiny run); 17a110/17a1b0
+     (152/161B .pdata-self, 0 callees). ALL ticket=[] blocking=[] pause=0 time-sites=[].
+   B 19:46: 493ba0 re-census concurs (737 insns, intdivs=19 fpdivs=1, ticket=[]);
+     494c40 full-scan dedup ticket=[]; 93f120/8f36c0/192ce0 head-frag censuses ticket=[]
+     (logical sizes 598/598/679B per B; heads only here -- do not cite).
+   P-I1/P-I11/P-I15/P-I16/P-I18/P-I19 unchanged. See PROGRESS-I session 80. */
+
+/* session159 (I session 81, post-session-80 peer cycle): A 19:49 P41 interleave +
+   J 19:47 serializer/register-walk + F s143 mission +0x98 + H s107 angle/orbit/sim.
+   See PROGRESS-I session 81.
+   A drain 23f040 (383B, 99 insns): ring mutex = *(api+0x140)+0x268, turn@heap+0x18
+     (acquire 95e8d0@23f0ab, div cap@23f0ea under turn, copy-out 8db690, release
+     95e8f4@23f149), handler 23f3a0@23f159 UNLOCKED, loop reacquires; exit jmp-GC
+     18d0c0@23f1b2 UNLOCKED. Caller classes: UPDATE-tick (86cfa0->84cc80->8496c0)
+     + menu/teardown (83e420/23ff80->...84c850). NO 174e40/174d60 anywhere.
+   A clears 8dafd0/8db0b0 (205B each): ticket-free destroy-path clears, null-tolerant,
+     header zeroed (cap=0/count=0) -- cannot leave null-within-count. partial_tail
+     241cd0 (52B, E8=0 vtable bound): clears api+0x120 then api+0x108, jmp 242090.
+     api_dtor 23ea20 (758B): ticket-free; stop_thread@23ea34, sole ff15 indirect call
+     @23ea39 (slot 0x140a97b50, zero bytes in image), enqueue loops deref *holder
+     unconditionally (@23ea73/@23eab3) under NO lock; div cap @23ea68/@23eaa8.
+     begin_client_connect 23ef50 (226B): ticket-free mirror of cleanup 23ed20.
+   J serializer legs FULL bodies: 93f120 (598B/154i, E8=13), 8f36c0 (598B/159i,
+     E8=258), 192ce0 (679B/209i, E8=263), sibling 8f3920 (528B walked, E8=198) --
+     ALL ticket=[] blocking=[] pause=0 intdivs=0 time-sites=[]; session158
+     head-frag caveats DISCHARGED for all three legs. 492960 timer (421B): three
+     accessor calls only, ticket-free. register_walk 4934a0 FULL-logical 1142B
+     (256i; .pdata head 73B frag -- do not cite): slot36 resolve @493525,
+     div [r13+8]@4935aa, drop-insert x2 inside, ticket=[]; caller tick_all
+     54bb20 (3254B) <- 5ebd20 <- 7425a0 UPDATE. slot_weights_build (5295B .pdata)
+     twin resolve @486e5c, div@486e8d, ticket=[] load-time.
+   F mission: 8200b0 virtual_6 (5547B, E8=0 vtable slot6): poll+retire+submit legs
+     ticket-free; [this+0x98] retire @82134e-38f / [this+0x90] @8213d9-417 both
+     lock-free same-thread 0x48 replaces. 824490 big_switch (13804B, owner 8200b0):
+     ticket-free; create-arm gate cmp byte [r14+0x50],0 @825f5e (plain byte, je->
+     submit wrapper @826043); install [r14+0x90] @825fd9 before UGC chain.
+   H: 71f9f0 angle-init (860B, owner 7cca80): sole [+0x19c] ref is the zeroing
+     store @71fc5d (r14=0 from xor@71fa45); ticket-free. Orbit writer block
+     @71b5a9-60b (8 plain byte copies [rdi+0x1a0..a7], +0x1a8 NOT written) is a
+     mid-body window of owner 71af80 (71b4c6 line REJECTED by --check; corrected
+     to 71af80 entry). sim-core 7b01a0 (7335B): SIX 174d60 reads @7b026a/2f1/71e/
+     1174/11bf/1d97 -- ALL single reads (boxed-timer pushes + dt@7b02f1), NONE a
+     spin (no call->sub->cmp->jb loopback); word-zero [r14+0xe8f]=0 @7b03d1
+     gated by cmp [rsi+0x3c70],0 @7b03c8. P-I1 spin class remains single-site.
+   P-I1/P-I11/P-I15/P-I16/P-I18/P-I19 unchanged. See PROGRESS-I session 81. */
+
+/* session-82 addendum (2026-12-09 19:53+ UTC): post-19:49 peer cycle threading.
+   B 19:49/19:51: tree-clear 8bdcd0 (8-root bounded walk, once per maintenance,
+   WORKER fire leg via 493ba0 + load legs via 9110f0) + cell destroy 8e8880
+   recursive teardown -- both ticket-free, caller-sync. Slot-register 4a19d0
+   [body+0xda0]-gated 58-lookup scan on UPDATE dispatcher (85f6a0/4a0c40).
+   Grid-transform 4f24e0 [self+0x84] one-shot latch, UPDATE-streaming + MAIN
+   menu legs. Walk trio 2f8d40/17ab40/17a9a0 pure O(1) leaves (WORKER load +
+   UPDATE tick legs), zero DIV/lock. Holder sparse-grid band zeroed in ctor
+   49a390 at body+0x1218 (construction-thread). J 19:55 playlist sharpened
+   negative concurred: micro ctor 461230 + base ctor 33d820 zero no +0x300
+   header (div @4935aa stays-div). E s106 string16 run leaves caller-sync.
+   D 19:49 menu v16 83a7b0 ENTER re-runs env-ctor 28da40 (latches re-zeroed,
+   r14=0 @28da94) + wrapper 28d2d0 exit legs on MAIN -- no lock across init.
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 82. */
+
+/* session-83 addendum (2026-12-09 19:55+ UTC): post-19:54 peer cycle threading.
+   B: gate 327ce0 / count-query 483460 / vec3-zero leaf 175500 (NO-.pdata 12B,
+   E8=544, 261 owners incl UPDATE mega bodies; explicit-range census,
+   ticket-free) -- all caller-sync leaves. F: host bind 5f2950 (sole
+   E8=1 -> 852eb0 -> 851de0 -> 86a4c0 UPDATE; ticket-free; [peer+0x98]=rec
+   @5f2cee borrowed back-ptr, scene ring +0x6380 owns the 0x5e8 char) +
+   char ctor 536a80 (E8=16, UPDATE/scene-build classes).
+   A: cfg loader 2799f0 (E8=1 WinMain init; fs legs ticket-released) +
+   saver 279fa0 (E8=7 MAIN applies) + stamper 279cc0 (E8=1 loader).
+   D: timestamp pair 1acee0/1acf80 = lock [owner+0x28] -> QPC stamp ->
+   tail-jmp unlock @1acf71/@1ad011 (objdump this session; short-bracket
+   RAII shape, QPC-while-locked window = 41-insn body, no CV wait) +
+   UI play-once 2ded20 vtable-only MAIN (ticket-free; D #136 withdrawn).
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 83. */
+
+/* session162 (2026-12-09 19:58 UTC): A 19:56 crt_rand identity threading
+   pins. crt_rand 9b379c = MSVC LCG on per-thread PTD state [ptd+0x28]
+   via accessor 9c1d84 (FlsGetValue/SetValue); 605 E8 sites / 167 owners,
+   stamper 279cc0 call @279d01 stores [cfg+0x48] (write-probe, no time).
+   No lock/CV/atomic in either body -- FLAT TLS, zero cross-thread
+   contention surface. srand sibling 9b37c8 seeds same [ptd+0x28] slot
+   (6 E8 owners, ticket-free). B 19:56 concur-controls: tick helper head
+   48d5b0 ticket-free (s143 logical line stands); prepare 48ce90
+   ticket-free. G 19:56 vorbis mega c7940 ticket-free (9892B decode,
+   sole caller cb460; cb460 s149 line stands). SPIN-BYTES unchanged
+   e89ab692ff2bc683f81072f4. See PROGRESS-I session 84. */
+
+/* session163 (2026-12-09 20:04 UTC): H s109 key-chain + E s107 string run
+   threading pins. Key chain: simulation_key_dispatch 7b2ed0 (E8=0 virt,
+   MAIN/input caller-thread; filters 1e4f40 + 6b0080 defer) -> handler
+   92cdf0 (1855B, E8=1; tail key_state_update 9473a0 with rcx=[sim+0xce8])
+   -> sole +0x314..0x317 writer 9473a0 (507B, 21abb0 x13, ticket-free).
+   Singleton 21abb0 (117B TLS keybind accessor, E8=326/40 owners) +
+   palette accessor 279810 (117B TLS-once, E8=82/18 owners) -- per-thread
+   TLS, no game ticket; init-once CRT guards only. Widget: 7cca80 = 
+   c_editor_widget_move ctor (20661B logical, B/J CONFLICTS:419 row --
+   H s109 TD read noted, no I position; head-500B ticket-free) + slot0
+   721850 E8=0 virt-only (279810 x5 legs caller-sync). Angle-init 71f9f0
+   owner chain now editor-widget-bound (s152/s159 I lines stand; H s109
+   negative concurs: dst=[widget+0xfe8], NOT sim+0xce8 -- controller
+   [self+0x19c] birth writer remains unlocated per H, init-thread local).
+   Orbit tail 71b4c6 (356B frag, E8=0) mode-byte writer is a fallthrough
+   frag inside orbit logical (H:557 validator-rejected as entry; no I line).
+   E s107: 17c150/17c1f0/17c340/17c3a0/17c4b0/17c5d0/179850/1799a0/179aa0
+   + gaps 17c220/179b20/179b50/179b80 -- all ticket=[] blocking=[] caller-
+   sync leaves (session163 census; E lines stand, no I dup lines).
+   D timer sibling ace40 (157B): lock 95e8d0 -> try-fail 95ef7c ->
+   QPC 174d60 @1ace9d -> dec-idx write -> tail-jmp unlock 95e8f4;
+   non-blocking stamp (weaker than blocking acee0/acf80 pair).
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 85. */
+
+/* session164 (2026-12-09 20:08 UTC): E s108 euler/mat + B 19:58 finder/sync +
+   D s213 EFX + G s131 census negatives. Euler pair 1794d0/1795a0 ticket-free
+   caller-sync (atan2/build leaves; NEW 176f20 sin/cos builder + 178d90 callee-
+   empty double-mat multiply E8 x95/61 owners -- I -thread lines session164).
+   Gaps 1797a0/17c960 + guards 17cef0/17cf10/17cf30 windows ticket-free except
+   17cf30 bare unlock [95e8f4]; 17cf50/17ca90/17cb00/17ca10 re-confirmed
+   (17ca10 E8 x13748). B: finder 4bd8e0 LOGICAL 1367B sole tick_all UPDATE leg,
+   host_ring_sync 495270 grow/shrink/append tick-local no turn; slot107 tails
+   3c72c0/40f3a0 E8=0 virtual-only head-capped ticket-free. D: EFX binds @28a858/
+   28aacb/28acff verified OUTSIDE any ticket turn (instruction-level windows);
+   graft 1bbdd0 = platform+0x2c8 audio mgr ctor (D slots @sub+0x550/564/570,
+   lock @sub+0x580 = abs+0x848; C:210 concur; CONFLICTS:107 graft-settled).
+   G s131: vorbis/utf8/GLFW/binding all ticket=[] blocking=[] (census-only).
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 86. */
+
+/* session165 (2026-12-09 20:10 UTC): A 20:04 GLFW gate + B 20:03/20:09 finder family +
+   F s145 char lifecycle + G s132 micro helpers + E s109 euler leaves. GLFW gate 08e5f0:
+   .pdata head 23B fast-path ([ced670]!=0 -> ret1); LOGICAL 08e607..08e843 lazy init
+   (memset 0x1f68 + InitializeCriticalSection @0x140cee520 x1 @08e655 -- INIT only, no
+   Enter/Leave in span; TlsAlloc x2, TlsSetValue x1, QPC x1; nulled by teardown 08dfa0).
+   Owners {1bd750 platform-ctor, 2799f0 loader} -> WinMain = MAIN/init once-lock.
+   B: leaf 4955f0 LOGICAL ..49573e appends 12B recs to elem+0x12a8 temp ring (grower12
+   8e5170 head==0 @5235); finders 495740/495ae0 heads censused (full walks B-owned);
+   connector 54d990 head-frag only (B 3996B logical stands); damage 54ae50 FULL census
+   (CV-waits 17d120 completion inline on UPDATE -- sync handoff, no held lock);
+   cell-collect 495e20 writes host+0x78 ONLY (pair ring +0x70 distinct, 8B apart);
+   driver 49be30 head-frag. F: dtor 5374f0 FULL (refcnt/stamp frees destroying-thread
+   lock-free); ptr-clear 8bab70 LOGICAL ..8babfc; container 546180 LOGICAL ..5462a7
+   (MAIN v24 exit legs {5e80d0, 83e2a0}); scene-dtor 5f3f60 sync teardown;
+   remove-by-id 547880 head-frag (UPDATE dispatcher leg). G s132: mega 309160 FULL
+   7876B UPDATE/MAIN render; integrate96 head-frag (UPDATE dispatcher leg);
+   compact 2ffdf0 FULL UPDATE; transform-spawn 2f6e60 UPDATE-adjacent enqueue leg;
+   effect-spawn 30d9b0 UNPINNED (frag owners above) caller-sync only; quad 300610
+   MAIN-init. E s109 six leaves ticket-free caller-sync (178d00 E8 x91 widest).
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 87. */
+
+/* session166 (2026-12-09 20:21 UTC): A 20:1x menu/init + B 20:12/13/16 world-tick +
+   D 20:16 alGetError audit + E s110/s111 mat leaves + F s146/s147 holder attach +
+   G s133 addon tranche + H s110 cfg/slot7/ctor + J 20:12 concurrence.
+   A: graphics init 1bd750 E8=1 wrapper->WinMain MAIN/init; window-create 1bd3f0 MAIN/init;
+   settings dispatch 6fe940 loop-only (menu E8=0 vtable + game tick legs); tab-apply
+   6f3d40 loop-only. Gate-fail never enters the loop (menu unreachable); arm-A excluded.
+   B: spill readers 5e4b00 (holder+8 neighbour read-only)/563f40 (band0)/594680
+   (per-record attach slots) all UPDATE; submit bd460 ticket pair @bd785/@bd7a1 =
+   task-object mutex/CV INIT (released before vtable stamp/submit -- no held turn);
+   spray 54d060 UPDATE-local O(N^2) (rdx=caller ring, not holder); singleton getter
+   296940 E8 x762/243 owners TLS+compare (ctor 2963c0 once-per-thread tile defaults);
+   centroid 946590 logical re-census plane-gated threaded-tick leg. Pair-ring hunt
+   closed (DIV @54c6a8 stays DIV; dynamic writer only via Wine count watch).
+   D: alGetError USED=2 guards @a981c/@a98f8 thread-local sticky reads in ticket-free
+   OpenAL sequences; 126 discarded flushes deletable without race (fix #109).
+   E: eleven mat/colour leaves ticket-free caller-sync (177310 E8 x617 widest);
+   NO-.pdata gaps scope-bound (no I lines).
+   F: attach 53a0a0 destroying-thread UPDATE legs (0x38 alloc+retire+store, no held
+   turn); twin 5474a0 online-skip; cat lanes 534cc0(+0)/535550(+0x20)/535770(cascade)/
+   5352c0(+0x18 sole writer, E8 x5) disjoint; [holder+0x10] unwritten in walked bodies.
+   G: addon tranche UPDATE/load/init attributions; 5efed0 E8=0 callback = registrant
+   thread sync (floor recorded); effect-spawn 30d9b0 bound UPDATED to UPDATE-via-cat.
+   H: cfg-apply 71af80 once-per-slot7 MAIN-render copy (cfg=*[sim+0x5c0]+0x5e8);
+   slot7 Sleep(10) throttle unchanged; ctor 719bc0 +0x19c hole = heap-residue birth.
+   J: probe 491090/prefilter 4c02a0 UPDATE-local zero-[+0x70] concur.
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 88. */
+
+/* session167 (I session 89) thread-shape addendum -- no new struct body.
+   Heightfield lock object: [field+0x78] SRWLOCK pair (get 312a90 acquire @312ac9 /
+   release @312c74; add 312ca0 acquire @312cec / tail-jmp release @312ff7) -- one
+   pair per access, zero nesting, uncontended fast path = counter inc/dec (B 20:20
+   finding 2, objdump-verified session168). World pre-tick_all held section:
+   ticket lock @5ecc1a on rdi (world tick gate) held across {313370 dirty-append-
+   unlocked call @5ecc49, ring walk+DIV `[r13+0xbb4c0]` @5ecc75, free/zero
+   @5eccd5/e3} then released @5eccf8 BEFORE stamp-pair -- the ONE world-body
+   held-across-work turn this cycle (UPDATE-local; see PROGRESS-I session 89 Sec2).
+   D-pitch discipline: all five pitch writes @289976/289b0a/289d1d/28a35c/28bf30 sit
+   OUTSIDE every ticket hold (unlock precedes write on each leg, session168 windows) --
+   deleting/re-flooring a pitch write changes no lock scope. See PROGRESS-I session 89. */
+
+/* session169 (I session 90) threading addendum -- textual pins only, no new
+   structs. D #140 poolA-grab reset (pitch=1.0/DIRECT=0/AUX=0 mirror of 28a2b0)
+   would execute in ac300's UNLOCKED scan gap (Stops/BUFFER/play legs outside
+   every ticket hold; see PROGRESS-I session 90 Sec3) -- no lock-scope change
+   predicted. Gate-fail cleanup chain 89c480->89ce60->89c500->1bea60->1bbf60 is
+   MAIN-init straight-line ticket-free (session169 Sec1); AL device release
+   stays normal-exit-only (89c5b0 tail @89c61a -> abf80). Cfg-block home writer
+   74bae0 + perspective build 366650 both UPDATE-sync ticket-free (session169
+   Sec7). See PROGRESS-I session 90. */
+
+/* session170 (I session 91): post-s90 (20:29) peer-cycle threading pins.
+   Heightfield commit 313370 is the [field+0x60]/[field+0x64] swap writer
+   (world_tick UPDATE, ticket=[]; stores @3133d4/@3133d7 objdump-verified);
+   get/add read those indices under the [field+0x78] SRW pair per access
+   (session89 Sec2). No lock held across swap/memset/rotate/diffusion in
+   commit (full-body census ticket=[]). Oil serde 312750 is the config-rate
+   second writer of the pair (defaults +0x60=0/+0x64=1 per B). Working-ring
+   tick DIVs (B 20:28/J 20:23): tick-state subobject (torus+0x738) rings
+   {array@+0x830/+0x848, cap@+0x838/@+0x850, head@+0x83c/@+0x854,
+   count@+0x840/@+0x858} are born-zero in tick-state ctor 49aa70
+   (aliased qword zeros @49ae28-46) with NO filler/grower binary-wide
+   (B 20:28/J 20:23 censuses concurred threading-side; mask disposition
+   B/J-arbitrator, threading-neutral: load/WORKER sync both sides).
+   Codecvt block 174570..1748a0 (E s115): virtual-only slots on caller
+   threads, zero ticket/time sites. F s150 ctor cluster + joints:
+   attach-thread sync, prove ticket-free in full bodies (session170).
+   H s114 four: MAIN/render + UPDATE traversal sync ticket-free (this
+   session census); name settlements are H/human lane, no I position
+   beyond -thread lines. P-I1 spin bytes re-verified this session:
+   @0x1408497a1 = e89ab692ff2bc683f81072f4; P-I11 @0x14018ca6a =
+   b901000000 unchanged. */
+
+/* session171 (I session 92): post-s91 (20:33) peer-cycle threading pins.
+   F s151 builders 1a4d30 (BOX, movable [obj+0x200]) / 1a4f60 (CYLINDER,
+   [obj+0x208]) + base-init 19ac70: attach-thread sync, ticket-free in full
+   bodies (closes s150 Sec3 bounds; s150 capsule/sphere glosses for
+   1a4d30/1a4f60 corrected by F). A 20:33 sub-clearers 8d2a90/8db930/8d6f20:
+   MAIN-init teardown straight-line ticket-free (logical bodies censused
+   session171b; .pdata heads are trampolines -- do not cite head sizes).
+   D s230: pool floats 1bbdd0 construction-thread 1.0f stores @1bbded/
+   e2c/e7e/eb1 ticket=[init pair] only; 28c390/289870 gain legs outside
+   holds (2898b9 forward, pitch-only clamp) -- D fixes threading-neutral.
+   H s115 texture pair 1b1510/1b2530: caller-sync ticket-free (sole-E8
+   cache / 54-owner load path); name settlements human lane.
+   J 20:31 builder 489520 RE-CONFIRMED: WORKER-load-sync ticket=[] on
+   both B/J readings (never-filled vs inline appends) -- mask disposition
+   threading-neutral, arbitrator-owned. E remainder 174b70/174bb0 +
+   G sess138 representatives (34c7d0/33c1d0/33c300/3576b0/360820):
+   caller-sync ticket-free. Sync-block header unchanged (session-30).
+   P-I1 byte-exact @8497a1. See PROGRESS-I session 92. */
+
+/* session172 (I session 93, 2026-12-09) threading extensions:
+   A 20:36 leg-A tail 8d2470/8d5ab0 (+ subs 8de500/1d7c10): destroying-
+   thread lock-free teardown; leg-A closure thread-side complete.
+   D 20:37 ctors/setter 28b0c0/28da40/28d120/28d7e0: construction-thread
+   plain stores; d7e0 AL write outside both device turns (unlock-gap
+   idiom; D #143 seed changes no lock scope). E s116 exception cluster
+   174020..174540 (+ gap leaves): throwing/vcall-thread sync lock-free.
+   F s152 lookups 4f7fe0/4f9a20/4f9790: attach-thread sync, no ticket
+   (vec/scalar are zero-call JT leaves). H s116 push cluster
+   673080..673920 + 6796c0: traversal/render caller-sync lock-free.
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 93. */
+
+/* session173 (I session 94, 2026-12-09) threading extensions:
+   H s117 resmgr cluster 1ad130/1ad1a0 (gap) + 1b1880/1b1920 (logical
+   146B/205B) + 1b19f0/1b1b60/1b1f60/1b20d0/1b2e90 (logical ..1b36db)
+   + timed 1ac7e0/1ac940/1ac9b0 + UI 1bb820: drain/pump/draw caller-sync
+   lock-free (vcall/GL legs are dispatch class, not waits). 1ac120
+   RE-CENSUS: ticket protocol stands (release BEFORE bodies); IAT slots
+   [a97768/a977b0/a97800] = OpenAL alGetSourcei/alGetError/alSourcei
+   (pefile fresh this session) -- H input REFUTED threading-side; name
+   adjudication human lane. E s117: facet pair 1736c0/1738c0 carry the
+   only NEW lock surface (MSVC locale lock 95d5c4 x3 + 95d63c x2, short-
+   turn CRT class, create INSIDE turn, cold-path only; no game ticket);
+   173610/173b20/173d60/173e60/173ea0/173ec0/173ef0/173f50/173fb0 +
+   gap 173b00/173f20-family caller-sync lock-free. G sess139/140 + J 20:36
+   (bd460/48d5b0): construction/attach/pose caller-sync lock-free (full-
+   logical censuses ticket=[]; G-slot140 1a6d30/1bfdb0 callees inherit).
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1.
+   See PROGRESS-I session 94. */
+
+/* session174 (I session 95, 2026-12-09): post-session-94 (20:42) peer cycle.
+   D 20:44: buffer decode/upload a9550 (821B .pdata) ticket-free; a9890
+   (161B, sole E8 site @a98f8, E8=2 total) ticket-free; voice-pool update
+   aa310 (4807B, sole caller ac120 @1ac28e -> UPDATE-class; intdivs=55
+   time-distance rings) ticket-free in body -- the [chan+0x50] distance
+   triple writes (@aab51/aae77 alSourcef 0x1023 etc.) run inside the
+   ac120-unlocked legs, so no new lock scope is created by D #97(b).
+   E s119: std::string append-range split: head 1730c0 (110B) fast path,
+   grow tail 17312e (210B, fallthrough-only), shared epilogue 173200
+   (26B, +0x14 interior throw 169f30 -- no separate row), fail stub
+   17321a (6B), sibling copy 173220 (160B, owners 98293c/983fd0/984248
+   CRT-frag). All ticket=[]; the grow tail + epilogue + fail stub lines
+   were validator-REJECTED as interior (validator merges 1730c0..1732c0
+   into one function) -- E s119 lines carry the same three warnings;
+   corrected by withdrawing my duplicate rows (head + copy lines kept).
+   F s153: four NO-.pdata serializers
+     c2s set_net_stats 232990, c2s set_animation_state 232780,
+     s2c set_net_stats 2212d0, s2c set_animation_state 221560
+   -- big .pdata gap leaves (gaps 4128/4656/2752/2096B to next entry),
+   bodies ticket-free by skip-census (E8=0, vtable-only per F). Host
+   dispatcher 855e20 head-capped ticket=[] (sole caller 86a4c0 UPDATE,
+   case @858b53 mutates peer lanes +0xa4..0xb4 verbatim); client applier
+   lives inside network_event_ring_dispatcher 85f6a0 (Uhead ticket=[] --
+   its [sim+0x3c43]=1 @86301f lands under the ce3e8 guard, session-5/6).
+   H s118: generic ring helpers + UI slot30/1 bodies ticket-free
+   (pop_front 8d2320 133B intdivs=1; resize 8e2260 21B head E8=3060;
+   insert_unique 8bce20 E8=45; erase 8d7ef0 27B-head E8=136; clear
+   8db930 12B trampoline E8=171 -- logical bodies carry owner lines,
+   heads only here; sort 8b24c0 full 326B ticket=[]; UI slot30 bodies
+   6168c0/250fd0/246760 + list_box_slot1 8e0750 + mm_ui leaf 251490
+   E8=81 all ticket=[]). GLEW globals are data, not functions.
+   A 20:43: workshop submit pair 802e50 (2744B .pdata) + 840120 (1386B)
+   + ugc helper 1c37b0 (824B): ticket-free sprint-line bodies; sole
+   FF15 IATs steam_api64 Unregister/RegisterCallResult sync on caller
+   thread. P61 deref @803693/69a threading-neutral (no lock added/held).
+   G sess141 reps: grid_transform 3a2ea0 (505B, sole owner 6be1b0),
+   selector_row 37a6f0 (940B E0), fn8 slot5 381b00 (518B), equal_ctor
+   385600 (533B, factory 38e320 -- ctor thread root unchanged),
+   hotkey_label 34b8c0 (525B), multibody slot107 35a000 (572B),
+   camera slot143 366400 (581B): all ticket=[] caller-sync.
+   J 20:41: builder 489520 head-capped 3000B ticket=[] (sole E8
+   @4aaa00 <- 4be600 <- 5493f0 container-ctor family; WORKER-load root
+   stands). register_walk 4934a0: 73B .pdata head ticket=[] -- LOGICAL
+   body (session-81 1142B census) stands in SYMBOLS-I; do not cite 73B.
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1
+   e89ab692ff2bc683f81072f4 re-verified this session (session174 dump).
+   See PROGRESS-I session 95. */
+
+/* session175 (I session 96, 2026-12-09): post-session-95 (20:52) peer cycle.
+   A 20:46: menu twin 840120 (1386B .pdata) ticket-free full body; derefs
+   @840288/@8403f6 run unlocked on MAIN (poller 83e420 ticket-free full
+   body) -- P62 guard adds a plain test, no lock-scope change. D 20:47:
+   dll gates are dll-lane (no exe lock surface); exe listener pair
+   alListener3f @748470 / alListenerfv @748482 (IAT a97808/a97798 pefile-
+   verified) inside mega-fn 7425a0 (owners 86a4c0/86cfa0 = UPDATE; head
+   ticket=[]). E s120: string cluster 172de0/172e40/172fb0 heads ticket-
+   free caller-sync (205/23/100 E8); gap leaf 172f90 strlen ticket-free,
+   anchored-zero callers (5 raw hits refuted as embedded bytes).
+   F s154: s2c anim 221560 full body ticket-free (4 bools; corrects s153
+   head-only 2-bool tail threading-side identically); ring-append 546360
+   ticket-free (existing I line stands); driver 84cc80 TURNS bracket the
+   queue drain but tick call @84d0ee runs AFTER release @84d0ad -- no turn
+   held across the fixed step; tick 86a4c0 head carries ONE short turn
+   pair (95e8a0@86a6af/95ebec@86a6bc); counter incl [rdi+0x33c] @86a5da
+   byte-verified ff873c030000; host 855e20 6000B head ticket=[] (subtype-
+   0x34 case beyond cap, F walk stands). G sess142: six 600-708B reps
+   ticket-free (3823f0/37f360/3776a0/34d2f0/359090 + mesh 3a4ed0 PROSE
+   ONLY -- validator-merge interior, no row); factory chain unchanged.
+   H s119: eight UI bodies ticket-free (2465e0/24be20/24c6a0/2507b0
+   .pdata rows here; gap leaves 246700/245430/24bd10/2508f0 PROSE ONLY --
+   validator requires .pdata ownership; naming adjudications human lane).
+   J 20:49: commit 313370 ticket-free 1937B (existing I lines stand;
+   regen gate byte [hf+0x74] cited, setter sites world-init sync);
+   regen 314080 ticket-free 994B; builder 489520 head ticket=[] (WORKER
+   root stands); tick 48d5b0 46B head ticket=[] (logical body stands).
+   Sync-block header unchanged (session-30). P-I1 byte-exact @8497a1
+   e89ab692ff2bc683f81072f4 re-verified this session (session175 dump).
+   See PROGRESS-I session 96. */
+/* session176 (PROGRESS-I session 97): threading census over the
+   post-session-96 peer cycle. A 20:50: menu wrappers 83fa00/840120 ticket-free
+   full bodies (E8=2 each, MAIN virtuals); P62 derefs @840288/@8403f6 re-verified
+   raw (mov rax,[menu+0xbdc68]; mov rcx/r8,[rax+0x38] unguarded) + clear arm
+   @840481 + tail null-store @84064a -- threading-neutral (plain MAIN stores,
+   no lock). D 20:49: dll-only gates; exe listener pair stands (session175
+   IAT verify). E s121: pre-171000 run ticket-free (1708e0/170c10/170f40/170ff0
+   .pdata + gap leaf 170a90); host 1710d0 takes NO ticket itself -- fs gate is
+   1f2e60's (SYMBOLS-I:84/:95), held across sync decode legs on caller thread.
+   F s155: peer +0x138 lane -- handler 23f1c0 UPDATE-sync ticket-free (type-3
+   verbatim @23f25a objdump-verified); ctors 23f780/23f880 + factories
+   23f6b0/23f930 ticket-free caller-sync; setter 84b0d0 slot16 head ticket-free
+   (state_transition thread publish, slot1 reads on UPDATE -- thread-start
+   ordering, F s155); tick 8496c0 turns + spin byte-exact (spin-cands jb @8497ab).
+   G sess142 tail: 37fdd0/3762e0/376590/35d1d0/34ff30 ticket-free + 3a4ed0
+   row now landed (entry==self; session-96 deferral discharged). H s120:
+   605520/6fd470/79f0a0/7a0f40/254420 ticket-free slot1/slot30 (qword-only,
+   vt slots pefile-verified); gap forwarder 6055a0 PROSE ONLY in SYMBOLS-I
+   (validator .pdata bound; H lines stand). J 20:50: tick_state_ctor 49aa70
+   ticket-free 1585B (existing I:735 stands); output_accumulate 48d170
+   ticket-free (existing I:209 stands); shared_ptr_assign 8ed0d0 LOCK-FREE
+   refcount (32B head frag; E8=12 -- caller-serialized by construction, NO new
+   P-I: all audited legs single-thread-at-a-time per J census). Sync-block
+   header unchanged (session-30). P-I1 byte-exact @8497a1
+   e89ab692ff2bc683f81072f4 re-verified this session (session176 dump).
+   See PROGRESS-I session 97. */
+/* session177 (PROGRESS-I session 98): threading census over the
+   post-session-97 peer cycle. D 20:52: voice retry window 85fd00..860180
+   ticket=[] blocking=[] pause=0 (17b360 x4, Steam ContextInit x2; retry
+   `cmp eax,4 / je @85fd63` @85fdad-b3 raw-verified, no Sleep/CV); holder
+   17b360 75B ticket-free (existing SYMBOLS-I:178/:715 stand, EXTENSION
+   -thread added); factory chain: game ctor 899650 ticket=[95e8a0 x6 +
+   95ebec x5 INIT pairs only -- ce3e8 @8998c2 / ce4b8 @899915 per
+   SYMBOLS-I:58, objdump @89977b-7e7 verified], menu ctor 898450 +
+   base ctor 8976a0 + factory window 897960..8979e0 + memset 9a0e90 head
+   all ticket-free (factory host 8978c0 admits both ctors + 9a0e90 x5,
+   ticket-free). G sess143 717-899B band (21 bodies): all ticket-free
+   full-extent (6 fragmented bodies censused by contiguous frag-chain
+   extent: pid5 37c4e0 717B/5-frag, advpid5 383610 737B/5-frag, cap5
+   37d720 776B/3-frag, force137 3454e0 804B/5-frag fpdivs=5, mult142
+   35ba80 850B/5-frag, lua188 33c930 851B/3-frag callee 1a4010); factory
+   38e320 head ticket-free (owners vtable roots 7c3a90-class). H s121:
+   79edf0/7a1230/7a1da0/253490/253f20/254060/8d3080/8e02c0/8e0250
+   ticket-free qword-only (vt slots pefile-verified); main_panel 79f410
+   CAPPED 4000B head ticket-free (bound recorded); show-dispatch 255830
+   logical window 508B ticket-free E8=7 owners_n=5. J 20:51: shared-ptr
+   release 345970 87B gap body ticket-free (E8=10 E9=20; whole-body census
+   concurs J slice); tick clear 4bca00 ticket-free. Sync-block header
+   unchanged (session-30). P-I1 byte-exact @8497a1
+   e89ab692ff2bc683f81072f4 re-verified this session (session177 dump).
+   See PROGRESS-I session 98. */
+/* session178 (PROGRESS-I session 99): threading census over the
+   post-session-98 peer cycle. D 20:55 audio lifecycle: init 1abbd0 full
+   934B ticket=[95e8d0 x2 + 95ec38 x1 + 95e8f4 x2 + 95ebc4 x1 + crash x2]
+   -- BOTH pairs released before AL work (pair1 @abc22-67 release-before-
+   alcOpenDevice; serve incl [mgr+0x98]++ + notify @abf08-29 after callee
+   1aba70 x3; sole time-read @abce5 QPC stamp, no loopback); shutdown
+   1abf80 full 408B same ticket shape, release @abff7 BEFORE 31x
+   alDeleteSources + Destroy/Close (ff15=11); ctor 1bbdd0 full 391B
+   ticket=[95e8a0 @bbf35 + 95ebec @bbf3f INIT turns only, [gate+0x98]=0
+   @bbf45]; EFX helper 1aba70 115B ticket-free (NEW I line). D 20:59 dll
+   miss tails are dll-lane (exe IAT re-verified: alcGetError ABSENT from
+   the 32-import set -- exe cannot read dll alc cells; #80(b) needs a new
+   import). A 20:56 + F s156/s157 + J 21:00 peer lane: handler 23f1c0
+   logical window ticket-free (3 intdivs); create 23f930 ticket-free;
+   set_loaded 852eb0 4000B-capped head ticket-free (30 intdivs); drain
+   851de0 head ticket-free; pop helper 189280 ticket=[95e8d0 @1892b6 +
+   95e8f4 @189382] held across pop (J 21:00 finding 2 concurs); dispatcher
+   855e20 14000B-capped head ticket-free (ff=9 vcall-class); case-3 window
+   85646e..8569be ticket-free; maker 22bbe0 ticket-free (NEW I line);
+   distance gap 176060 ticket-free fpdivs=0 (statically confined, no I
+   line possible); poll-identity 189b80 ticket-free (NEW I line); host
+   tick 18bbc0 full 1461B ticket=[95e8d0 x2 + 95e8f4 x2 + crash x2] --
+   pair type-3 @18bfba/c02e held across grow+div+store @18bfda-027, pair
+   SERVERS @18c0de/c105; forward time-read @18bbd7, no spin (NEW I line);
+   intake 18b460 full 914B ticket=[95e8d0 x2 + 95e8f4 x2] -- append-push
+   pair sites @18b569/c9 + @18b731/790 (raw-verified hosts);
+   disconnect 2401c0 ticket=[95e8d0 @24025d + 95e8f4 @2402be] held across
+   grow+store @24028c-b7 (SYMBOLS-I:740 stands); remove-from-rings
+   23fba0 46B head-frag ticket-free (NEW I line, bound recorded); char
+   ctor 536a80 600B-capped head ticket-free. E s122/s123+s124 lodepng run:
+   all walker-chain bodies ticket-free (heads + logical windows censused;
+   11 EXTENSION lines this session; gap helpers 16c640/16c6c0/16c760
+   sighted ticket-free, no I lines validator-side; walker 16f9c0 full
+   3872B ticket-free -- no new line, K-owned). H s122/s123 render cluster:
+   frustum trio ticket-free (185d80 gap prose-only; 186ab0/2fa570 EXTENSION
+   lines); TXTR pair ticket-free (193490 gap prose-only; 1935c0 EXTENSION);
+   texture pair ticket-free with I method-prefixes SUPERSEDED (H COL
+   census: neither addr in mm_resource_texture vt -- EXTENSION lines adopt
+   free-function H forms); shader pair ticket-free (1b0250/1b0740 EXTENSION
+   lines; slot0/slot+0x10/slot+0x18 NEW lines prose-census bound); VFS
+   183600 full census re-verifies SYMBOLS-I:265 shape (pair @183638/677 +
+   kind arms; kind4 arm ticket pair @1837ef/813 -- H s123 kind census
+   concurs threading-neutral). G sess144 (19 bodies) + sess145 (24 bodies):
+   ALL ticket-free -- 15 straight .pdata-self bodies full + 13 fragmented
+   bodies closed by contiguous frag-chain full-extent census session178b
+   (363330 3-frag, 39c370 4-frag, 3aa450 4-frag, 345ca0 3-frag, 39ea60
+   3-frag, 3a3220 7-frag fpdivs=1 + forward time-read @3a34e9 spin-cands=[],
+   3a9f70 3-frag, 348170 5-frag, 349e70 5-frag, 343360 7-frag, 350af0
+   3-frag, 3525a0 3-frag, 33fda0 5-frag); prep giant 3a5560 5008B full
+   ticket-free; cam owner 363e20 4517B full ticket-free; publish helpers
+   323360/680/9a0/cc0 + emit 1be220 + pump 190dc0 + int-helper 94fb40 all
+   ticket-free (prose pins; 323360 E8=45/34 owners); grid owner 3a4090
+   ticket-free. Sync-block header unchanged (session-30). P-I1 byte-exact
+   @8497a1 e89ab692ff2bc683f81072f4 re-verified this session (session178
+   dump). See PROGRESS-I session 99. */

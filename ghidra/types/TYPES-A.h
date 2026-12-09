@@ -1871,3 +1871,1222 @@ typedef struct swa_crash_reporter_state {
  * create job AGAIN would double-free, and it does not (its fail
  * path @0x14083f3c3-401 is the only poll-side create retire, taken
  * only when the submit is never invoked). */
+
+/* 2026-12-09 18:06 session: menu workshop flow gates ([rbp+0xe0],
+ * [rbp+0x450] in c_application_state_menu::virtual_176) + vehicle-editor
+ * destructor holder-clear placement.
+ * [rbp+0xe0] (flow-A gate @0x14084372c cmpq $0,0xe0(%rbp)): stack local
+ *   in virtual_176, zeroed @0x1408427e8 (mov %rdi,0xe0(%rbp), rdi=0)
+ *   BEFORE the mod.xml parse chain in that case; never stored again in
+ *   the fn (census: 1 store in the whole 22115B body). The gate therefore
+ *   tests a qword that stays 0 on every path through that case -- flow A
+ *   is always taken from that case head. (The parse outputs of
+ *   parse_mod_xml_into_three_string_outputs 0x140211de0 fill SEPARATE
+ *   locals -- see SYMBOLS-A parse line -- not this slot.)
+ * [rbp+0x450] (flow-B gate @0x140845c87 cmpq $0,0x450(%rbp)): stack local,
+ *   zeroed @0x140844f3a (mov %rdi,0x450(%rbp)) immediately before the
+ *   second parse call @0x140844f60 in the same case; never stored again
+ *   (census: 1 store). Same conclusion: always 0 at the gate, flow-B
+ *   create path always taken from that case head. Both gates are
+ *   vestigial tests on zero-initialised locals (documentation-class;
+ *   no bug minted -- removing them changes nothing).
+ * Vehicle-editor UGC jobs (destructor side, closes 18:01 (iv)):
+ *   [editor+0x9ca8] submit / [editor+0x9ca0] create cleared in
+ *   c_game_state_vehicle_editor::destructor_body 0x1408141f0
+ *   (@0x140814230/@0x14081423d); [controller+0x74e0] submit /
+ *   [controller+0x74d8] create cleared in
+ *   c_game_state_vehicle_editor::command_controller_dtor 0x1408147e0
+ *   (@0x14081482b/@0x140814838; controller = editor+0x2760). The editor
+ *   vtable slot0 (0x1408141b0 scalar-deleting) is the sole entry. */
+
+/* 2026-12-09 18:11 session: virtual_176 flow gates are parse
+ * out+0x30 fields (supersedes the 18:06 "vestigial zeroed locals"
+ * reading for [rbp+0x450]; settles its callee-write residual).
+ * parse_mod_xml_into_three_string_outputs 0x140211de0 (618B) does NOT
+ * pass its own rcx through: it stores param_1 (rcx) in R12 @0x140211e0e,
+ * puts R12 in [rsp+0x20] (stack arg5) at the extractor calls, and calls
+ * FUN_1408f7620(&local_50) @0x140211fb4. FUN_1408f7620 tail-jmps
+ * ( @0x1408f76d1 / @0x1408f783c ) to extract_mod_xml_fields_with_defaults
+ * 0x1402119b0 (worker-K SYMBOLS-K:184; renamed checkpoint-A ev_36bdc681)
+ * with rcx = saved [rsp+0x60] = R12 = the caller's original out-struct.
+ * The extractor writes out+0x30 = workshop_id: mode0 @0x140211b26
+ * `lea r9,[rsi+0x30]` -> FUN_1408f3b80(...,param_4="workshop_id" @0x140b0f3a8,
+ * out=&param_1+0x30, 0) -> atoi64 0x1409b7964 (strtoll base-10 core
+ * 0x1409ae4dc) -> *out = value (or default 0 on miss => stays 0);
+ * mode1 @0x140211b5b copies the queue word. String slots: name (+0x00),
+ * author (+0x10), desc (+0x20) via FUN_1408f7410.
+ * Call sites in virtual_176 (2): @0x140844e0a rcx=&rbp+0x3e8
+ * (out+0x30 == rbp+0x418; read as mode word @0x140844e29: nonzero ->
+ * set_active_view mode 0x11 vs 0x10); @0x140844f60 rcx=&rbp+0x420
+ * (out+0x30 == rbp+0x450 == flow-B gate @0x140845c87; nonzero item id
+ * is copied to [menu+0xbdc20] @0x140845e7f-86 in the direct-submit arm).
+ * So flow B is LIVE: create iff no workshop_id parsed, direct-submit
+ * iff workshop_id != 0. The [rbp+0xe0] flow-A gate @0x14084372c is set
+ * up in chain 2 (@0x140842721-876: empty str16, len dword 0 @0x140842803)
+ * with no parse call on the asm-read path to the gate -- whether any
+ * other arm reaches it with a parse out-struct is NOT proven this
+ * session (bounded; runtime discriminator unchanged). */
+
+/* 2026-12-09 18:24 session: virtual_176 flow-gate settlement (instruction-traced;
+ * supersedes the 18:06 "vestigial" reading AND bounds the 18:11 residual;
+ * TYPES 18:06 + 18:11 blocks above are superseded by this block where they
+ * conflict).
+ * Extractor chain (own asm, full bodies): parse_mod_xml_into_three_string_outputs
+ * 0x140211de0 saves param_1 (rcx = caller out-struct) in R12 @0x140211e0e,
+ * stores R12 to [rsp+0x20] (stack arg5) @0x140211fab, calls FUN_1408f7620
+ * @0x140211fb4 with rcx=&local_50 (its own doc {ptr @[rbp+0xf], mode @[rbp+0x2f]}),
+ * rdx=leftover (mode0: &str16 left from 0x140190790 @0x140211f42; mode1: rdi=file
+ * buf ptr @0x140211f5f/93), r8 = cmove result (mode0: [rbp+0x27]=doc handle @0x140211fa6;
+ * mode1: 0 @0x140211fa1). FUN_1408f7620 (545B): mode0+byte0 tail-jmps
+ * extract_mod_xml_fields_with_defaults @0x1408f76d1 with rcx=[rsp+0x60] (=R12,
+ * the 5th-arg passthrough: its prologue push rdi/push r15/sub 0x28 puts the
+ * caller's [rsp+0x20] at [rsp+0x60]) and r8=r15=doc; mode1 (@0x1408f782a) calls
+ * @0x1408f7835 then tail-jmps @0x1408f783c with rcx=[rsp+0x60], r9=rdi(=r8-in).
+ * Extractor 0x1402119b0 (478B): rsi=rcx(out), rbx=r8(doc), r14=r9(holder/doc-ctx);
+ * writes out+0x00 name (default "Unknown mod"), out+0x10 author ("Unknown
+ * author"), out+0x20 desc ("" default) via FUN_1408f7410; workshop_id (literal
+ * @0x140b0f3a8, suffix of "...odes that must be removed...") -> out+0x30:
+ * mode0 ([rbx+0x20]==0) gate @0x140211b0d-1f -> FUN_1408f3b80(rcx=[rbx+0x18],
+ * rdx=r14, r8="workshop_id", r9=&[rsi+0x30] @0x140211b26) -> *out=atoi64 (0 on
+ * miss); mode1 ([rbx+0x20]==1 && [[rbx+0x10]+0x10]>=8 @0x140211b44-4c) queue
+ * word copy @0x140211b54-69. Literals are all mid-string suffixes (Ghidra DAT_
+ * bases point into longer literals; raw-byte reads confirm the tails).
+ * Virtual_176 sites (own asm): site1 @0x140844e0a rcx=&rbp+0x3e8 -> out+0x30==
+ * rbp+0x418 (zeroed @0x140844dee; read @0x140844e29: nonzero->mode 0x11);
+ * site2 @0x140844f60 rcx=&rbp+0x420 -> out+0x30==rbp+0x450 (zeroed
+ * @0x140844f3a; gate @0x140845c87: ==0 create (@0x140845c95), !=0 direct-submit
+ * (@0x140845d68, id->[menu+0xbdc20] @0x140845e7f-86)). FLOW B IS LIVE.
+ * Flow-A gate [rbp+0xe0] @0x14084372c is NOT an out+0x30: it is the +0x20
+ * len dword/qword of the str16 at [rbp+0xc0] in virtual_176's own frame
+ * (buf @0x14084275a-61, len=7 @0x140842768 then dword-zero @0x1408427af,
+ * qword-zero @0x1408427e8), set up for the chain-2 calls that follow
+ * (0x14020c120 @0x140842dca, 0x14020c2b0 @0x1408428d3 rcx=&[rbp+0xc0]).
+ * Chain 2 (0x14020c2b0 -> FUN_1408f71e0 -> xml_set_field... 0x14020c510) is a
+ * TWIN pipeline writing a DIFFERENT schema (workshop_upload_id -> out+0x20)
+ * into ITS OWN out-structs (0x14020c2b0 param_1 passthrough r12 -> FUN_1408f71e0
+ * [rsp+0x60] -> xml_set_field rcx). No write reaches [rbp+0xe0]: it stays 0,
+ * flow A always creates. The 18:11 "chain-2 setup, no parse call" wording
+ * stands; this block adds the callee-side proof that chain 2 cannot write it.
+ * REJECTED fix: SYMBOLS-A:376 (0x140850cf0 code-21 arm) was submitted as
+ * `function`; corrected to `label` this session (interior of
+ * game_state_request_dispatch 0x14084f550 -- validator rule, K:167 precedent). */
+
+/* 2026-12-09 18:26 session (closes 18:24 next-step (iii) chain-2 file
+ * identity; corrects 18:24 finding 2's callee-write-into-gate reading):
+ * read_entire_file_by_source_type_dual 0x14020c2b0 NEVER writes the
+ * virtual_176 local [rbp+0xe0]. Proof chain (own asm): in virtual_176
+ * flow-A @0x140842721 rbx = [[*([menu+0xbdbb8]+0xe0)+0x80]+0x90]
+ * (+0x80 null-gated @0x140842746-754, saved to [-0x78(%rbp)]); the
+ * [rbp+0xc0] str16 is "English" (len 7); the [rbp+0x270] path str16 =
+ * copy(rbx+0xb0,{rbx+0xb8}) + copy(".xml" @0x140b0f11c, len {[rbp+0x1d8]=4})
+ * -- i.e. a PER-OBJECT filename (rbx+0xb0 buffer / +0xb8 len), NOT a
+ * fixed literal. Call @0x1408428d3: rcx=&[rbp+0xc0] (r12 passthrough
+ * @0x14020c2db), rdx=[rbp+0xe8], r8=&[rbp+0x270], r9d=4 ([rbp+0x1d8]=4
+ * via %r12d store @0x140842803). Inside 0x14020c2b0 r9d==4 selects the
+ * USER-PATH branch: read_entire_file_at_user_path([rbx+0x8], param3=rsi,
+ * &local60, 0) @0x14020c30e -- the [rbp+0x270] path STRING OBJECT, not
+ * its buf. It then rapidxml-parses (0x140190570/0x1408d4cd0) and calls
+ * FUN_1408f71e0(&local50) @0x14020c481 with stack20=r12. Inside
+ * FUN_1408f71e0 (545B): mode0+byte24==0 searches "meta" (@0x140b0f0f8,
+ * own read), walks children [r8+0x30] via +0x58 next. On match:
+ * `mov rcx,[rsp+0x60]` (=stack20=r12=&[rbp+0xc0]) -> jmp
+ * xml_set_field_or_default_from_node @0x1408f7291. BUT that extractor's
+ * param_1 rsi is a READONLY out-struct alias ONLY for its field
+ * WRITES: name->param_1+0x00 via direct str16 store at @0x14020c560
+ * (%rdi=[rsp+0x30] buffer, copied to *rsi -- the [rbp+0xc0] BUF word),
+ * author->param_1+0x10 via lea @0x14020c5db, workshop_upload_id->
+ * param_1+0x20 (@0x14020c627/639 via FUN_1408f3b80; mode1 queue word
+ * store @0x14020c65c). So the twin extractor DOES write through rsi
+ * into the [rbp+0xc0] struct, and +0x20 of that struct IS [rbp+0xe0].
+ * CORRECTION to the 18:24 reading: [rbp+0xe0] CAN be set by chain 2 --
+ * but ONLY when (a) the file at [rbx+0xb0]+".xml" parses AND (b) its
+ * root children contain a "meta" node AND (c) that node carries a
+ * workshop_upload_id child whose atoi64 != 0 (mode0) or the mode1
+ * queue path @0x14020c64f-672 fires. On parse failure (al==0) the
+ * caller jumps to 0x140843f02 @0x140842914-919 BEFORE the gate, so no
+ * later re-zero matters. Direct-store census over the whole fn still
+ * holds (1 direct zero @0x1408427e8, 1 gate read @0x14084372c, 1
+ * consume read @0x140843ded); the callee write is through the alias.
+ * Bounded: rbx owner class (the object at [[menu+0xbdbb8]+0xe0]+0x80
+ * ->+0x90 deref'ed +0x80) was NOT pinned this session. */
+
+/* 2026-12-09 18:30 session (closes 18:26 next-step (iii) rbx owner-class
+ * pin; supersedes the 18:26 bounded note above):
+ * Flow-A chain fully decoded. [menu+0xbdbb8] = settings root =
+ * [c_ui_main_menu_interface+0x68] (alloc 0x128 inline @0x14083aa3d,
+ * vt 0x140b9ecf8 .?AUc_ui_main_menu_interface@@, mobile/store
+ * @0x14083ab65; worker-C TYPES-C:117 concurs). Its +0xe0 =
+ * c_ui_main_menu_settings_view::language_tab (alloc 0x168 @0x1406fc5de,
+ * ctor 0x1406f9690, vt 0x140b1d6a8 .?AUlanguage_tab@...@@).
+ * language_tab+0x80 = c_ui_element_scroll_container (alloc 0xb0 via
+ * ctor 0x14024bd20 @0x1406f9ca4, [rdi+0x80] @0x1406f9cbb; vt
+ * 0x140b75e48). scroll+0x90 = selected row ptr (ring-find slot+0x100
+ * 0x14024c860 sets [this+0x88]=arg3 on the list_container by analogy;
+ * the scroll's own field at +0x90 per worker-C TYPES-C:5446 generic
+ * shape). The rbx row object = language_option (alloc 0xd8, vt
+ * 0x140b8e620 .?AUlanguage_option@language_tab@...@@, ctor
+ * 0x1406f8a90 @0x1406f8b38; dtor slot0 0x1406fefe0 frees +0xb0/+0x98,
+ * sized 0xd8). Its +0xb0 (buf) / +0xb8 (len) str16 is the enumerated
+ * language-pack base name; flow-A loads <base>.xml (type-4 user read).
+ * Rows live in scroll+0x58 rows ring {buf+0x58,cap+0x60,head+0x64,
+ * count+0x68} (attach via 0x14092aca0 @0x14092ad01; three list_container
+ * children at tab+0xa0/+0xa8/+0xb0 via ctor 0x140256d50, vt
+ * 0x140b56688). rebuild_language_options 0x1406fb620 creates each row:
+ * per source entry builds <base>/language.xml @0x140b06b80 +
+ * <base>/language.tsv @0x140b06b60, loads mode3 @0x1406fb8bf, on
+ * success alloc 0xd8 @0x1406fb9c8 + attach @0x1406fb9f9 via
+ * 0x140908cd0 into [tab+0xa8]. +
+ * */
+struct c_ui_menu_settings_language_tab_chain_1830 {
+    void *settings_root;        /* +0xbdbb8 on menu: [ui_root+0x68] copy */
+    void *language_tab_e0;      /* settings_root+0xe0: language_tab* */
+    void *scroll_80;            /* language_tab+0x80: scroll_container* */
+    void *selected_row_90;      /* scroll+0x90: language_option* selected */
+    void *row_str_obj_80;       /* row+0x80: saved [-0x78(%rbp)] gate obj */
+    void *row_filename_b0;      /* row+0xb0 buf / +0xb8 len: pack base name */
+};
+
+/* 2026-12-09 18:37 session (closes 18:30 next-step (i): the +0xb0 fill
+ * site -- supersedes the 18:30 "exact fill call NOT traced" bounded gap):
+ * language_option_build_helper 0x1406f9320 (now checkpoint-A
+ * c_ui_main_menu_settings_view::language_tab::language_option::build,
+ * ev_0a648e6d) is the ONLY filler of the row's filename str16:
+ *   FUN_14017ca10(row+0xb0, cap(param_7)) then FUN_1409a1120 copy of
+ *   param_7 (len(param_7)+1) when cap!=0; *(u32*)(row+0xb8) = len(param_7).
+ * param_7 at the two callers (REA ev_c988bb01 = {0x1406fa300, 0x1406fb620}):
+ *   - rebuild 0x1406fb620 (enumerated packs): param_7 = &local_150 =
+ *     <pack-base> + "/language" (@0x140b06c08, own pefile). So +0xb0 holds
+ *     "<dir>/language" and flow-A's [rbp+0x270] = +0xb0 + ".xml" =
+ *     "<dir>/language.xml" -- the SAME file the rebuild probed via
+ *     0x14020c2b0 mode3. Flow-A is therefore a re-read of the pack's own
+ *     language.xml, not a bare "<name>.xml".
+ *   - language_tab build 0x1406fa300 (built-in English row): param_7 = &""
+ *     (empty), param_3 = "English" (@0x140b0f148 into +0x98). So the
+ *     built-in row's +0xb0 is EMPTY and flow-A's path is just ".xml" --
+ *     which fails to parse, taking flow-A to its create arm (settled
+ *     18:26). Bounded doc note, no bug minted: an empty pack base is a
+ *     clean miss path, not an overrun.
+ * Row fields written by the helper: +0x98/+0xa0 name str16 (param_3),
+ * +0xa8 category i32 (param_5; rebuild passes 3), +0xac flag byte
+ * (param_6) mirrored to *(row+0x90)+0x1c, +0xb0/+0xb8 filename str16
+ * (param_7), +0xc8 ptr (param_8). Selection test at the tail compares
+ * param_9 (tab+0xd0 str16) against row+0xb0 and param_10 ([tab+0xe0])
+ * against row+0xc0. */
+struct language_option_row_fields_1837 {
+    void *name_buf_98;    /* +0x98 param_3 buf / +0xa0 len */
+    uint32_t category_a8; /* +0xa8 param_5 (0/1/2/3 -> messages/save/steam icons) */
+    uint8_t flag_ac;      /* +0xac param_6; mirrored to *(+0x90)+0x1c */
+    char *filename_buf_b0;/* +0xb0 param_7 buf: "" (built-in) or "<pack>/language" */
+    uint32_t filename_len_b8; /* +0xb8 len(param_7) */
+    void *field_c8;       /* +0xc8 param_8 (0 at both callers read) */
+};
+
+/* 2026-12-09 18:45 session (closes 18:37 next-steps (iii)+(iv):
+ * language_option row lifecycle completed + UGC job-tail census).
+ * language_option vtable 0x140b8e620, COL 0x140bc2808 -> TD @0x140ce5830
+ * ".?AUlanguage_option@language_tab@c_ui_main_menu_settings_view@@"
+ * (own pefile COL walk + slot dump: slot0 0x1406fefe0 dtor,
+ * slot1 0x1406f8bd0, slot30 0x1406f9270; slots 2..29 inherited
+ * mm_ui_element stubs/bases):
+ *  - slot1 virtual_8 0x1406f8bd0 (1693B/3, pdata 0x1406f926d):
+ *    one-shot child construction; stores children into
+ *    +0x58/+0x60/+0x68/+0x70/+0x78/+0x80/+0x88/+0x90 (allocs
+ *    0xc8/0x90/0100/0xa8/0x88, attach FUN_1408fade0, label ctor
+ *    FUN_140246ab0). READS the +0x98/+0xa0 display-name str16 into a
+ *    temp label (FUN_14017ca10 cap=len+1, FUN_1409a1120 copy, then
+ *    FUN_140246ab0 @0x1406f9198 -> store +0x88) but contains ZERO
+ *    +0xb0/+0xb8 references and ZERO calls to ::build (REA pseudo
+ *    ev_1454f0e5 + own asm scratch/f_1406f8bd0.asm). So ::build
+ *    (0x1406f9320) remains the SOLE +0xb0/+0xb8 writer; slot1 does
+ *    not re-invoke/recolour it.
+ *  - slot30 virtual_240 0x1406f9270 (173B/1, pdata 0x1406f931d):
+ *    forwards (param_2, param_3 byte) via child vtable+0xf0 to
+ *    +0x58/+0x60/+0x68/+0x70/+0x90 unconditionally, then tail-jmps
+ *    the same call on +0x78 with r8d zeroed when category +0xa8 != 1
+ *    (cmpl $1,0xa8(%rdi) @0x1406f92f3; cmovne %edx,%r8d @0x1406f92fd;
+ *    jmp *0xf0(%r9) @0x1406f9316; own asm scratch/f_1406f9270.asm).
+ *    Category 1 (save) is the only arm that keeps the +0x78 child's
+ *    flag; matching ::build's category arms. No string/+0xb0 work.
+ * Lifecycle now closed: ctor (empty-init +0xb0) -> ::build (sole
+ * +0xb0 writer; per-caller values in the 18:37 block) -> slot1
+ * (build children once, read +0x98 name) -> slot30 (forward flag,
+ * category-gated +0x78). No second +0xb0 transform exists.
+ *
+ * UGC job-tail census (18:37 next-step (iii) remainder): own-asm
+ * fresh dumps scratch/f_1407be7b0.asm, f_1407c9760.asm,
+ * f_1408200b0.asm, f_14083e420.asm over ALL FOUR completion
+ * consumers (vehicle slot37 poll, vehicle publish-apply, mission
+ * virtual_6 poll, menu virtual_40 poll). Every job-pointer payload
+ * access is one of: done byte +0x28, failed byte +0x29, result
+ * dword +0x30 (==1 test), published-id u64 +0x38 -- and NOTHING
+ * else. Specifically NO read of [job+0x34], [job+0x3c],
+ * [job+0x40] or [job+0x44] as payload exists in any of the four
+ * bodies (the +0x40(%rbx) store in vehicle-apply is new-submit-job
+ * initialisation, and [job+0x40] on submit jobs is the
+ * StartItemUpdate handle per the 17:47 block -- neither is a
+ * payload read). The +0x38 reads are: vehicle-apply
+ * mov 0x38(%rax),%r8 (create job -> SubmitItemUpdate item id) and
+ * mission virtual_6 mov 0x38(%rax),%rax -> [editor+0x48] then the
+ * submit wrapper. Submit-job polls (all four) read only
+ * +0x28/+0x29/+0x30. Net: CreateItemResult tail bytes beyond
+ * +0x30/+0x38 and SubmitItemUpdateResult bytes beyond +0x30 are
+ * written by the completion thunks but never consumed by the
+ * game -- dead storage from the game's side (bounded-negative,
+ * all four consumers enumerated by own asm). */
+struct swa_ugc_job_payload_consumed_fields_1845 {
+    uint8_t  done_28;     /* +0x28 completion-written; polled by all 4 */
+    uint8_t  failed_29;   /* +0x29 completion-written; polled by all 4 */
+    uint32_t result_30;   /* +0x30 payload dword; ==1 success test */
+    uint64_t item_id_38;  /* +0x38 CreateItemResult published id (create jobs only) */
+    /* +0x34/+0x3c/+0x40/+0x44: never read as payload (see block) */
+};
+
+/* 2026-12-09 18:52 session (closes 18:45 next-step (iv): [job+disp]
+ * WRITE census -- complement of the 18:45 read census in the block
+ * above; the 31-site vtable-lea census in scratch/text_dump.txt is
+ * the evidence base, windows retained in PROGRESS-A 18:52):
+ * CreateItem completion (0x1401c36f0) installed at EXACTLY 4 lea
+ * sites (REA ev_9291796e): standalone helper 0x1401c3777 ->
+ * [job+0x20] @0x1401c377e; vehicle inline @0x1407c5f9c; mission
+ * inline @0x14082601e; menu flow-A inline @0x140843a0c. Each inline
+ * site is preceded by the identical job-init quintuple on a fresh
+ * 0x48 alloc (0x14095ca68): byte+0x8=0, vt 0x140b718c8,
+ * [job+0x10/0x18/0x20]=0, dword+0xc=0xd4b, word+0x28=0 (e.g. vehicle
+ * @0x1407c5ef9-1a; mission @0x140825f7b-9c; menu @0x140843965-86).
+ * SubmitItemUpdate completion (0x1401c3710) installed at EXACTLY 1
+ * lea site (REA ev_5fa5d6b2): chain tail @0x1401c3a20 ->
+ * [holder+0x20] @0x1401c3a27 in ugc_submit_item_update_and_register_
+ * result 0x1401c37b0 -- every SubmitItemUpdate caller funnels
+ * through it (REA ev_1d8d62c6 x5). The four submit-job constructors
+ * (vehicle-apply inline @0x1407c9c08, vehicle-submit @0x14080350e,
+ * mission wrapper @0x14082c4cc, menu A @0x14083faa8, menu B
+ * @0x1408401bf) write vt 0x140bafb20, tag 0xd4c, zero
+ * +0x10/+0x18/+0x20, word+0x28=0 and qword+0x40=0 (the +0x40 zero is
+ * later overwritten with the StartItemUpdate handle at
+ * @0x1401c3a44 -- the 18:45 "new-submit-job initialisation" store).
+ * The shared create-job ctor ugc_create_job_ctor 0x1401c36c0 (vt
+ * @0x1401c36c9, tag @0x1401c36e1, word+0x28 @0x1401c36e8) zeroes
+ * +0x10/+0x18/+0x20 but NEVER installs the completion ptr -- its 2
+ * E8 callers always pair it with helper 0x1401c3730 or an inline
+ * install. Holder-replace/clear helpers (0x14089dd10/de00 submit/
+ * create replace, 0x14089dd90/de80 clear) write NO payload bytes:
+ * they restamp the old job's vt (0x140bafb20/0x140b718c8 lea), call
+ * UnregisterCallResult IAT 0x140a97bf0 if [old+0x10]!=0, zero
+ * [old+0x10], sized-free 0x48, store new (or null). Vtable-only
+ * dispatchers 0x1408f47b0 (create) / 0x1408f4820 (submit) do the
+ * unregister+zero-handle half only (0 E8 callers). Job vt slots
+ * 0/1 (shared 0x1408f47e0/0x1408f4800) tail-dispatch through
+ * [job+0x20] (completion) -- the ONLY readers of the installed
+ * completion ptr besides Steam's RegisterCallResult machinery.
+ * Net write set: job-init quintuple + helper tail stores
+ * (+0x10 handle, +0x18 self, +0x20 completion, register) + chain
+ * tail extra (+0x40 StartItemUpdate handle). No other
+ * [job+disp] write exists in the four completion installers, the
+ * six inline constructors, the ctor, or the four holder helpers. */
+struct swa_ugc_job_write_sites_1852 {
+    void *handle_10;        /* +0x10 CreateItem/SubmitItemUpdate handle */
+    void *self_18;          /* +0x18 = job self-pointer */
+    void *completion_20;    /* +0x20 completion: 0x1401c36f0 (x4 sites) / 0x1401c3710 (x1) */
+    void *start_update_40;  /* +0x40 StartItemUpdate handle (submit jobs; chain tail @0x1401c3a44) */
+};
+
+/* Generic ring-clear helpers adjacent to the UGC job holders
+ * (2026-12-09 18:58 session; adopts worker-F/I names verbatim --
+ * NOT job helpers, closes the 18:52 neighbour notes):
+ *  spawn_cost_ring_clear 0x14089dc50 -- ring {buf+0,cap u32+8,
+ *    head u32+0xc,count u32+0x10}, stride 0x18: per entry frees
+ *    buf@entry+0 (free 0x1409b6ac0 @0x14089dc92, only if nonnull)
+ *    and zeroes len dword @entry+0x08; then frees ring buf if
+ *    cap!=0 else zeroes head qword; zeroes buf/cap/count.
+ *  ring16_thunk_to_header_clear 0x14089dd00 -- 15B pure thunk:
+ *    sub rsp,0x28; call spawn_cost_ring_clear; ret (rcx passthrough).
+ *    E8 x2 both in 0x1407fdf70 vehicle-editor virtual_160 (local
+ *    temp rings @0x14080009f/@0x140800423); 45 jmp-tail funclets.
+ *  ptr_ring_clear_all_entries 0x14089def0 -- same header layout,
+ *    stride 8: per entry sized-free elem ptr, size 0x18
+ *    (edx=0x18 @0x14089df20, call 0x14095c65c @0x14089df29);
+ *    then frees buf / zeroes header. Element pointee type (0x18)
+ *    unresolved at all 9 caller sites this session. */
+struct swa_generic_ring_clear_sites_1858 {
+    void *buf_00;         /* +0x00 ring buffer */
+    uint32_t cap_08;      /* +0x08 capacity (divisor) */
+    uint32_t head_0c;     /* +0x0c head index */
+    uint32_t count_10;    /* +0x10 entry count */
+};
+
+/* 2026-12-09 18:44 session (closes 18:58 next-steps (iii)+(iv):
+ * pointee/element types for the two ring clears):
+ * Editor ptr ring (owner+0x360, cleared by ptr_ring_clear_all_entries
+ * 0x14089def0): elements are 0x30-byte (alloc @0x1407c3c96,
+ * @0x1407c422d, @0x1407c4319) or 0x48-byte (@0x1407c400c) heap entries
+ * stamped with a fn-pair {+0x00,+0x08} (0x1407c7740/0x1407c7b70 or
+ * 0x1407c8340/0x1407c8460 or 0x1407c8580/0x1407c8710), owner backlink
+ * +0x10, embedded ptr ring at entry+0x18 (0x30 class) or +0x30
+ * (0x48 class, second ring at +0x18 too). Pushed via
+ * vehicle_editor_entry_ring_append_with_cap 0x1407ba4a0 (capped,
+ * evict-oldest). Consumer walks use div-index over the header at
+ * owner+0x380 (buf+0x380,cap+0x388,head+0x38c,count+0x390).
+ * Point nodes inside an entry ring: vehicle_editor_entry_ring_
+ * append_point 0x1407ba350 allocs 0x0c {key u32@+0x00, x f32@+0x04,
+ * y f32@+0x08}; sibling 0x1407ba3f0 allocs 0x10 {a@+0,b@+4,c@+8,d@+12}.
+ * Spawn-cost ring (cleared by spawn_cost_ring_clear 0x14089dc50):
+ * stride 0x18 {str16 buf@+0x00, len u32@+0x08, UNUSED u32@+0x0c,
+ * i32 payload@+0x10} -- +0x10 is the cost/amount dword transferred
+ * by net_buffer_transfer_spawn_cost_ring 0x1408fa7e0; +0x0c is never
+ * touched by the transfer. */
+struct swa_editor_entry_ring_elem_1844 {
+    void *fn0_00;          /* +0x00 first fn-ptr (pair) */
+    void *fn1_08;          /* +0x08 second fn-ptr */
+    void *owner_10;        /* +0x10 backlink to editor object */
+    /* +0x18: embedded ptr ring {buf,cap,head,count} (always) */
+    /* +0x30: second embedded ptr ring (0x48 class only) */
+    /* size: 0x30 (one embedded ring) or 0x48 (two) */
+};
+
+struct swa_editor_ring_point_node_1844 {
+    uint32_t key_00;       /* +0x00 edx key from append_point caller */
+    float x_04;            /* +0x04 point.x (stack pair [r8+0]) */
+    float y_08;            /* +0x08 point.y (stack pair [r8+4]) */
+};
+
+struct swa_spawn_cost_ring_elem_1844 {
+    void *str_buf_00;      /* +0x00 str16 buffer (freed by clear) */
+    uint32_t str_len_08;   /* +0x08 str16 length dword (zeroed by clear) */
+    uint32_t unused_0c;    /* +0x0c never read/written by transfer 0x1408fa7e0 */
+    int32_t payload_10;    /* +0x10 i32 cost/amount transferred per entry */
+};
+
+/* 2026-12-09 19:xx session (closes 18:44 next-steps (i)+(m) STATICS):
+ * (m) spawn-cost +0x0c identity: spawn_cost_ring_reserve_entry
+ * 0x1408d4110 (renamed checkpoint-A this session, adopts worker-F
+ * SYMBOLS-F:196; REA info ev_6d24f887, pseudo ev_887b9037) zeroes
+ * entry qwords at +0x00/+0x08 (covering str16 buf ptr + len dword
+ * at +0x08 as one qword) then calls str16-reset 0x14017b550, then
+ * stores 0 to *(u32*)(entry+0x10) @0x1408d4179. It NEVER writes
+ * entry+0x0c. The builder copy loop (0x14023dd40-ada) writes only
+ * +0x00/+0x08 (str16 copy) and +0x10 (qty from src+0x10 @0x14023dda4);
+ * host apply (0x140784e30) reads only +0x10 (imul @0x140784f34/ff7).
+ * So +0x0c is dead padding between str16 len and qty -- never
+ * written by reserve/builder/transfer, never read by host apply.
+ * (Bounded: a computed-offset writer would evade the disp census;
+ * none found in the four reserve callers' windows.)
+ * (i) P58 static half: all six editor fn-pair bodies read
+ * (0x1407c8340/8460 subtract/add-quantize walks; 0x1407c8580/8710
+ * zero/write grid walks; 0x1407c7740 remove/unlink; 0x1407c7b70
+ * relink) -- NONE calls ptr_ring_clear_all_entries 0x14089def0 or
+ * frees embedded-ring nodes. 0x1407c7740 unlinks elements
+ * (*(elem+0x18)=0 @0x1407c79c8/7a88 + FUN_1408c65d0) without freeing
+ * their buffers. Reading (a) "drained elsewhere" now has no traced
+ * site; P58 stays candidate pending a heap-canary discriminator. */
+struct swa_spawn_cost_entry_19xx {
+    void *str_buf_00;      /* +0x00 str16 buffer (zeroed by reserve) */
+    uint32_t str_len_08;   /* +0x08 str16 len (qword-zeroed by reserve) */
+    uint32_t dead_pad_0c;  /* +0x0c NEVER written by reserve/builder/transfer; never read by host apply */
+    int32_t qty_10;        /* +0x10 spawn qty (zeroed by reserve @0x1408d4179; imul'd by host apply) */
+};
+
+/* 2026-12-09 18:5x session (closes 19:xx next-step (iii): remaining
+ * six ptr_ring_clear_all_entries 0x14089def0 callers' pointee types):
+ * - wrapper twins 0x1407cb6b0 (68B) / 0x14089df70 (63B): byte-identical
+ *   def0 + buf-free + zero-header wrappers; zero E8 callers (vtable
+ *   reachable). Pointee = def0 contract, no push site traced.
+ * - vehicle_editor_slot4_reset_rings 0x1407d4000: def0 on editor+0x2ac0
+ *   ring; separate +0x370 ring cleared via ptr_ring_clear_typed_e0
+ *   0x14089e4b0 (elem 0xe0, drain @+0xc0). +0x2ac0 pointee unresolved
+ *   (computed-pointer push; bounded negative over editor range).
+ * - sparse-grid octree pair 0x1408e8570/0x1408e8880 (+ owners
+ *   0x1408bdb10/0x1408bdcd0): cells 0x48-stride, leaf ptr-ring @cell+0x00
+ *   holds 0x28 nodes (genuine size; def0 0x18 arg ignored by thunk).
+ * - stream_ring_deserialize_entries 0x140910730: param_6 ring holds
+ *   GENUINE 0x18 records (alloc ecx=0x18; serializer 0x140492960
+ *   writes int@+0x00, int@+0x04, byte@+0x10 "timer"/"active").
+ * Typed siblings (real per-elem drain) vs def0 (raw free):
+ * 0x14089e4b0 (0xe0, drain @+0xc0), 0x1408cebe0 (0x70, str16 @+0x10/
+ * +0x28), 0x1408c6690 slot_ptr_array_clear_all_dtors (worker-J:248,
+ * vtable dtor @+0x20 per elem). Wrapper 0x1407cb5e0 -> J-clear;
+ * wrapper 0x140492910 -> 0x1408cebe0. */
+struct swa_ptr_ring_elem_18xx {
+    void *p0_00;          /* +0x00 first qword (serializer int / leaf ptr) */
+    int32_t f04_04;       /* +0x04 second int (stream record: timer2) */
+    uint8_t active_10;    /* +0x10 byte (stream record: active flag) */
+    /* size 0x18 genuine for stream records; editor entries are
+       0x30/0x48 (18:44). Sparse-grid leaves are 0x28. */
+};
+
+struct swa_sparse_grid_cell_18xx {
+    void *leaf_ring_00;   /* +0x00 leaf ptr-ring header (def0-cleared) */
+    uint32_t count_48o;   /* owner+0x48 elem count (remove decrements) */
+    /* cells 0x48-stride; child slots at +0x08*i8; leaf nodes 0x28 */
+};
+
+/* 2026-12-09 18:5x+1 session (closes 18:5x next-steps (iii)+(iv)):
+ * (iii) ptr_ring_clear_typed_0c 0x14089dfb0 (151B/7, REA info
+ * ev_aba6afd2 pre-rename, renamed ev_b73294f7 readback ev_b0404281):
+ * flat-0x0c sibling of ptr_ring_clear_all_entries 0x14089def0. Same
+ * {buf+0,cap+8,head+0xc,count+0x10} header; per entry sized-free
+ * edx=0x0c @0x14089dfdf, no member cleanup (REA pseudo ev_93b8a5cf,
+ * own asm scratch/win_14089dfb0_clear12.asm). Callers x3 (REA
+ * ev_8dd14644 + own E8 x3 exact): scene_object_construction_info
+ * merge_bodies dtor 0x140462850 (vt 0x140afd070 slot0, COL
+ * 0x140beaa48 TD 0x140ccc7e0 .?AUc_scene_object_construction_info
+ * _merge_bodies@@ @0x140ccc7e0; rcx=this+0x50 @0x140462869) ring
+ * holds genuine 0x0c nodes (ctor 0x140462740: ecx=0x0c @0x1404627a0,
+ * three-dword fill @0x1404627de/e0/e3); 0x1404cf3a0 (rcx=this+0x18,
+ * tail-jmp 0x1408c08c0 sized-0x148 clear); 0x1408df050 (rcx=
+ * owner+0x128 via [rbx+0x18] @0x1408df255). Sized-free arg correct
+ * by construction (alloc 0x0c). No P58 membership.
+ * (iv) vehicle_editor_controller_dtor_tail_member 0x1407cb5e0
+ * (109B/5, REA info ev_bc9d0cc8, renamed ev_3682c0fa readback
+ * ev_62782943): controller+0x00 ptr ring + str16 @+0x18. Frees
+ * str16 [this+0x18] when [this+0x20]!=0, zeroes head [this+0x24],
+ * then slot_ptr_array_clear_all_dtors 0x1408c6690 (worker-J:
+ * per elem [elem vt+0x20](elem) vtable dtor, REA pseudo
+ * ev_0e4729d0), then frees ring buf if cap!=0. Sole caller (no
+ * E8; tail jmp @0x1408149bb) = c_game_state_vehicle_editor::
+ * command_controller_dtor 0x1408147e0 (480B/11, REA info
+ * ev_aec4fb30, sole caller 0x1408141f0 ev_12d366a4) after def0 on
+ * +0x360 ring @0x140814955 and sibling 0x1407cb650(this+0x40)
+ * @0x1408149aa. Wrapper ring identity = controller+0x00 ring.
+ * Correct vtable-dtor clear (not def0 raw free); P58 unchanged. */
+struct swa_ptr_ring_elem_0c_x1 {
+    int32_t d0_00;         /* +0x00 first dword (ctor fill; x/y/z triple) */
+    int32_t d1_04;         /* +0x04 second dword */
+    int32_t d2_08;         /* +0x08 third dword; size 0x0c genuine */
+};
+
+struct swa_vehicle_editor_controller_tail_x1 {
+    void *ring_buf_00;     /* +0x00 controller+0x00 ptr-ring buffer */
+    uint32_t ring_cap_08;  /* +0x08 capacity */
+    uint32_t ring_head_0c; /* +0x0c head */
+    uint32_t ring_count_10;/* +0x10 count; 0x18-stride? elems are vtable ptrs */
+    char *str16_buf_18;    /* +0x18 embedded str16 buffer (freed first) */
+    uint32_t str16_len_20; /* +0x20 str16 length gate */
+    uint32_t head_qword_24;/* +0x24 zeroed before dtor-clear call */
+};
+
+/* 2026-12-09 19:06 session (closes 19:02 next-steps (iii)+(iv)):
+ * (iii) vehicle_editor_controller_dtor_plus40_member 0x1407cb650
+ * (96B/7, REA info ev_854ae583, renamed ev_0a5a470e readback
+ * ev_8d462467): controller+0x40 member block = str16 @+0x00,
+ * str16 @+0x10, inline 0x10-stride str16 vector @+0x20
+ * (str16_vector_resize_clear 0x1408d6f20, 209B/16), str16 @+0x40.
+ * Callers: command_controller_dtor 0x1408147e0 @0x1408149aa
+ * (rcx=controller+0x40) + editor dtor_body 0x1408141f0 @0x14081472e
+ * (rcx=editor+0x18; editor dtor_body already named, REA info
+ * ev_a1f9dc96 1367B/29; its [this] vt restamp 0x140b6ed18 COL
+ * 0x140bcb960 TD VA 0x140ccced0 .?AUc_game_state@@ own pefile --
+ * base-class stamp, asserted here only as the pefile read).
+ * NOT a P58 member (vector elems are value str16s, each freed).
+ * (iv) ptr_ring_clear_typed_148 0x1408c08c0 (151B/7, REA info
+ * ev_9761a7e6, renamed ev_0eaef549 readback ev_9fdbb5ea): base-ring
+ * clear for owner+0x110 sub-object (paired typed_0c @+0x18 via
+ * wrapper 0x1404cf3a0 36B, REA callers x0, EH-funclet only -- NOT
+ * renamed). Generic owner clearer 0x1408df050 (759B/35, REA info
+ * ev_56ea2ccb) calls it inline @0x1408df262 rcx=owner+0x110; owner
+ * class NOT pinned (26 E8 callers in scene/vehicle save lane).
+ * Sibling clears pinned this session (all drain members):
+ *   typed_28  0x1408ced70 (154B/10, str16@elem+0x00, edx=0x28)
+ *   typed_30  0x1408cee50 (156B/10, str16@elem+0x10, edx=0x30)
+ *   typed_80  0x1408cef30 (156B/10, str16@elem+0x68, edx=0x80)
+ *   typed_128 0x1408bf8e0 (281B/19, vt 0x140b9fbd8 blend, 4 str16s,
+ *             edx=0x128)
+ *   typed_290 0x1408bfa00 (253B/13, sub-clears @+0x268/+0x148/+0x48
+ *             + str16@+0x00, edx=0x290)
+ * Wrapper pair-dtors 0x1404cf290 (four-ring @owner+0x68, sole caller
+ * 0x1408df050) / 0x1404cf370 (bf8e0+bfa00 pair @owner+0xe0, EH-only).
+ * Typed_148 remains drain-less: P58-class IF 0x148 elems own members
+ * (no push/ctor read this session; bounded). */
+struct swa_controller_plus40_member_1906 {
+    char *str_a_buf_00;    /* +0x00 str16 A buffer (freed if len!=0) */
+    uint32_t str_a_len_08; /* +0x08 str16 A length */
+    char *str_b_buf_10;    /* +0x10 str16 B buffer */
+    uint32_t str_b_len_18; /* +0x18 str16 B length */
+    void *vec_buf_20;      /* +0x20 inline str16-vector buffer (0x10 stride) */
+    uint32_t vec_cap_28;   /* +0x28 vector capacity (cap dword) */
+    char *str_c_buf_40;    /* +0x40 str16 C buffer (relative +0x40) */
+    uint32_t str_c_len_48; /* +0x48 str16 C length */
+};
+
+struct swa_str16_vector_1906 {
+    void *buf_00;          /* +0x00 array of 0x10 str16 slots */
+    uint32_t cap_08;       /* +0x08 slot count */
+    /* element: {char *buf @+0x00, uint32_t len @+0x08} stride 0x10 */
+};
+
+struct swa_ptr_ring_elem_148_1906 {
+    /* +0x00 first member unknown (no ctor read); sized-free arg 0x148
+       is the allocation size by construction (thunk ignores it). */
+    uint8_t opaque_148[0x148];
+};
+
+/* 2026-12-09 19:2x session (closes 19:06 next-steps (iii)+(iv)).
+ * The 0x408 vehicle-load object is now pinned end-to-end (ctor
+ * 0x1404be240 ev_71f02219/renamed ev_01281885; clearer 0x1408df050
+ * ev_d56c13e4/renamed ev_f682a268; push 0x1404b6f50 ev_9a3b1935;
+ * link 0x1404b72d0 ev_10a844f8; twin 0x1404b7420 ev_0ddbbf05;
+ * remove 0x1404cad60 ev_696219cc; rebuild 0x1404cd680 ev_d844e6e6).
+ * P58 typed_148 verdict: NOT a member (see PROGRESS-A). */
+struct swa_vehicle_load_object_408_192x {
+    /* +0x00..+0x60 str16s/blocks (ctor zeroed); +0x68 four-ring
+       sub-object (cf290 family: rings @+0x68/+0x80/+0x98/+0xb0 rel);
+       +0xc8 str16; +0xd0/+0xd8; +0xe0 pair {typed_290 ring @+0xe0,
+       typed_128 ring @+0xe0+0x18}; +0x110 pair {typed_148 ring
+       @+0x110, typed_0c ring @+0x128}; +0x15c; +0x160 ring
+       (typed_e0 clear 0x14089e050); +0x17c/+0x184; +0x190..+0x1b0
+       4x4 matrix copy; +0x210/+0x238/+0x260/+0x288 = 1.0d;
+       +0x2b0 inline clear 0x1408bb990; +0x2c8 str16 {""};
+       +0x2fc=2; +0x300 str16 (len 5); +0x310 byte;
+       +0x318/+0x330/+0x348/+0x360/+0x378/+0x390 rings;
+       +0x3a8..+0x3f8 str16s; +0x400 dword. */
+    uint8_t opaque_408[0x408];
+};
+
+struct swa_fire_attach_node_148_192x {
+    /* alloc ecx=0x148 @0x1404b6ff5 (own asm); dword +0x00 = 0
+       counter; bytes +0x04..+0x147 memset 0 (@0x1404b7014). */
+    uint32_t counter_00;
+    uint8_t rest_04[0x144];
+};
+
+struct swa_fire_attach_node_0c_192x {
+    /* alloc ecx=0xc @0x1404b70a2; +0x00 = 0 qword; +0x08 = 0 dword. */
+    uint64_t field_00;
+    uint32_t field_08;
+};
+
+/* 2026-12-09 19:2x session (closes 19:12 next-steps (iii)+(iv)).
+ * Vehicle load-task chain: pendring alloc 0x1405499b0 (worker-B/J
+ * vehicle_load_request_alloc) -> task enqueue 0x140549660 (dedup
+ * gate state 1->2, destroys prior task at entry+0x18, push owner+0x88)
+ * -> vtable slot1 execute 0x1405493f0 (c_vehicle_local_thread_task_load,
+ * vt 0x140b0e630, COL 0x140be8220 TD .?AUc_vehicle_local_thread_task_load@@)
+ * -> finalize/populate 0x1404be600 (worker-B name; CONFLICTS vs K).
+ * Inside finalize: populate-per-body 0x1404aaa00; ONCE rebuild
+ * 0x1404cd680(rcx=task-owner, NOT the 0x408 obj -- corrects 19:12
+ * shorthand); per-body attach 0x1404b6f50(rcx=body, r8=owner+0x110).
+ * Attach lookup: comp = (*(elem vt)+0x1a0)(elem) @0x1404b6fb7; source
+ * ring = body+0x408; pushed nodes carry NO vtable stamp (memset-zero)
+ * -- NOT fire components (0x148 size coincidence only). */
+struct swa_vehicle_load_task_128_192x {
+    /* 0x128 task (alloc ecx=0x128 @0x1405497d2 in 0x140549660):
+       +0x00 vt (mm_thread_task -> load vt 0x140b0e630 final);
+       +0x08 dword 0; +0x10 mutex init (2); +0x60 mm_signal vt subobj;
+       +0xb0 byte 0; +0xb8 arg a2; +0xc0 matched request entry;
+       +0xc8 decompressed buf; +0xd0 len dword; +0xd8 sidecar buf;
+       +0xe0 sidecar len; +0xe8/+0xf0/+0xf8 a7/a8/a9; +0x100 a10+0x20;
+       +0x108 a11; +0x110/+0x118/+0x120 zeroed; +0x124/+0x125 flags. */
+    uint8_t opaque_128[0x128];
+};
+
+struct swa_vehicle_load_request_entry_98_192x {
+    /* 0x98 request entry (alloc ecx=0x98 @0x1405499d8 in 0x1405499b0):
+       +0x04 id (arg r9d); +0x08 0x408 obj ptr (slot, cleared via
+       0x1408df050 before replace); +0x10 state (1 ready -> 2 queued);
+       +0x18 current load task ptr (destroyed+replaced on re-enqueue);
+       +0x20/+0x28 xml desc {buf,len}; +0x30 dword 1; +0x40 arg a2;
+       +0x44 word 1; +0x45 byte; +0x47/+0x48 flags; +0x49 byte 1;
+       +0x58 str16; +0x68 str16 {bbb48 copy}; +0x78/+0x80/+0x88 fields;
+       +0x90 byte flag. */
+    uint8_t opaque_98[0x98];
+};
+
+struct swa_vehicle_body_attach_src_408ring_192x {
+    /* BODY +0x408 component ring (read in 0x1404cd680 head +
+       0x1404b6f50 head): buf +0x408, cap +0x410, head +0x414,
+       count +0x418. Elem vt+0x1a0(elem)->comp; type at
+       [comp+0x58]+0x2cc4 (3 -> 0xc node; 4..9/0xd..0xe -> 0x148 node).
+       Dest owner+0x110 base ring / +0x18 sub-ring (0xc arm). */
+    void *comp_ring_buf_408;   /* +0x408 */
+    uint32_t comp_ring_cap_410;/* +0x410 */
+    uint32_t comp_ring_head_414;/* +0x414 */
+    uint32_t comp_ring_count_418;/* +0x418 */
+};
+
+/* 2026-12-09 19:2x+1 session (closes 19:2x next-steps (iii)+(iv)).
+ * (iv) 0x1404c0af0 = vehicle_world_component_graph_build_and_normalize:
+ * ONCE-call in finalize 0x1404be600 @0x1404bec84 (rcx=task-owner) before
+ * rebuild 0x1404cd680. REA callers x3 {be600, 0x1404c17a0, 0x1408111a0}.
+ * Zeroes owner+0x290/+0x298 floats; graph-build over owner ring
+ * {buf+0,cap+8,head+0xc,count+0x10} with dedup scan + 0x30 nodes pushed
+ * to a stack ring, linked via 0x1404c1540; normalize pass calls
+ * vt+0x298(comp) into [comp+0x72c], .rdata {40.0f,120.0f,1.0f,10.0f}
+ * (own pefile), maxss/addss -> [comp+0x72c]/[comp+0x730], owner+0x290
+ * = max, owner+0x294 = [winner+0x147c], owner+0x29c flag gates self-skip.
+ * (iii-bounded) populate-parent 0x1404aaa00 per-comp loop calls
+ * elem-vt+0x328(comp, body+0xf98, body+0xf80, [body+0x147c]) @0x1404aacbd;
+ * elem class still unpinned (B/J rings-builder lane; no stamp in aaa00). */
+struct swa_vehicle_world_owner_graph_192x1 {
+    /* Task-owner object (be600 first arg) graph fields written by
+       0x1404c0af0: +0x290 float max-comp-weight, +0x294 dword winner
+       id copy ([comp+0x147c]), +0x298 float sum-accum, +0x29c flag byte
+       (self-skip gate). Ring header at +0x00 {buf,cap,head,count}. */
+    uint8_t ring_00[0x18];
+    float max_weight_290;   /* +0x290 */
+    uint32_t winner_id_294; /* +0x294 */
+    float sum_298;          /* +0x298 */
+    uint8_t flag_29c;       /* +0x29c */
+};
+struct swa_vehicle_comp_graph_node_30_192x1 {
+    /* 0x30 graph node (alloc ecx=0x30 @0x1404c0c02 in 0x1404c0af0):
+       zero-init qwords/dwords @+0x00/+0x08/+0x10/+0x18/+0x20/+0x28;
+       str16 pair freed at teardown (@0x1404c145f/@147d). */
+    uint8_t opaque_30[0x30];
+};
+
+/* 2026-12-09 19:26 session (closes 19:2x+1 next-step (iii); host key leg).
+ * 0x1404c15e0 vehicle_world_component_graph_expand_neighbors (renamed
+ * ev_5aebf885, readback ev_f33a0ba1): tail-called by link @0x1404c15cb.
+ * Walks comp+0x408 ring; vt+0x308 gate -> appends {vt+0x310(),vt+0x318()}
+ * 0x10 pair to node+0x18 ring; then p=vt+0x60(elem), if p && vt+0x68(elem)==0
+ * { q=[p+0x148]?:[p+0x150]; if vt+0x68(q)==0 link(node,[q+0x28]) }.
+ * Recursion terminates only via link dedup (no depth cap in expand).
+ * Host session-entry key (0x14018ae40): int32 counter host+0x4++
+ * truncated to u16 at entry+0x00, no in-use scan (P59-key candidate). */
+struct swa_vehicle_comp_graph_node_30_expand_192x2 {
+    /* 0x30 graph node as written by link+expand: embedded rings
+       +0x00 {buf,cap,head,count} ptr-ring (link appends comp ptrs,
+       dedup-scanned) and +0x18 {buf,cap+0x20,head+0x24,count+0x28}
+       0x10-pair ring (expand appends vt+0x310/0x318 pairs). */
+    uint8_t ring_ptr_00[0x18];
+    uint8_t ring_pair_18[0x18];
+};
+struct swa_network_host_session_entry_key_192x2 {
+    /* Host object fields touched by create_session_entry:
+       +0x04 int32 key counter (INC dword [RSI+4] @0x14018af84;
+       low 16 bits stored at entry+0x00 @0x14018af8a, no collision scan),
+       +0x10 ring {buf+0x10,cap+0x18,head+0x1c,count+0x20} of 0x200 entries. */
+    uint32_t state_00;
+    int32_t key_counter_04;
+    uint8_t pad_08[8];
+    void *entries_buf_10;
+    uint32_t entries_cap_18;
+    uint32_t entries_head_1c;
+    uint32_t entries_count_20;
+};
+
+/* 2026-12-09 19:3x session (closes 19:26 next-step (iii); host key-counter
+ * lifecycle). Host object 0x188 (ctor 0x14018b800, REA info ev_1af37dd1):
+ * +0x04 key counter zeroed once at construction by the qword store
+ * [rcx+0x00]=0 @0x14018b813. Incremented ONLY by create_session_entry
+ * (INC [rsi+0x4] @0x14018af84, then word store [entry]=cx @0x14018af8a,
+ * truncated to u16, no used-key scan). Teardown 0x14018b930 (RE:A info
+ * ev_6a03edf6, pseudo ev_eac3cca6) and dtor 0x14018e320 (ev_316eda85)
+ * contain ZERO stores to host+0x04 -- verified by full-body own-asm
+ * census (scratch/f_14018b930.asm, f_14018e320.asm).
+ * Cluster writer census (own objdump 0x140189000-0x14018f000,
+ * scratch/host_cluster_140189000.asm): 6 dword +0x4 writers total; the
+ * other 5 are on client/other bases (flush seq, client poll param,
+ * client teardown reason, client tick fields x2). P59-key exposure is
+ * therefore cumulative creates per host OBJECT lifetime. */
+struct swa_network_host_object_key_ctr_192x3 {
+    uint32_t state_00;        /* +0x00 ctor-zeroed qword with +0x04 */
+    int32_t key_counter_04;   /* +0x04 ONLY incremented by create @0x14018af84; never reset in teardown/dtor */
+    uint64_t field_08;        /* +0x08 ctor-zeroed */
+};
+
+/* 2026-12-09 19:43 session (closes 19:29 next-step (iii); host-object reuse
+ * across listen restart). Holder = 0x10 {obj+0x00, refcount int32 +0x08}
+ * (swa_network_holder, prior sessions). disconnect_cleanup 0x14023ed20
+ * creates a FRESH host object FIRST (create_host_object 0x14018d8e0:
+ * count++ then slot=0, alloc 0x188 + host_ctor (key ctr zeroed there),
+ * wrap_assign 0x1408daea0, type0 cmd, raw-list append), then
+ * move-assigns it into the primary slot api+0x138 via
+ * mm_network_host_holder_move_assign 0x1408dae10 (tail-jmp copy-addref
+ * 0x1408ed340 when src holder non-null, else release-dst). The displaced
+ * holder's ref drops by one; at zero the old object is host_dtor+freed
+ * inline, otherwise it lingers as a sole-owned ring orphan. GC:
+ * mm_network_api_process_session_objects 0x14018d0c0 processes ONLY
+ * holders with refcount<2 (primaries refcount>=2 are skipped), enqueues
+ * stop cmd, then ring-removes + dtors + frees the orphan. Client mirror:
+ * begin_client_connect 0x14023ef50 -> create_client_object 0x14018db60 ->
+ * move_assign 0x1408dac50 into api+0x140. api dtor additionally releases
+ * both primary slots (host 0x14018dfe0 / client 0x14018e2a0) then clears
+ * both rings -- the ev_849a7fc9 read shows release-then-clear, no leak.
+ * Consequence for P59-key: every listen restart (disconnect_cleanup is a
+ * prefix of all three host-start paths) mints a new host object whose
+ * +0x04 key counter starts at 0; wrap requires >65535 creates on ONE
+ * object with no restart in between (true long-lived host churn only).
+ * REJECTED.txt SYMBOLS-A:376 is stale (line already `label`); appended
+ * correction line in SYMBOLS-A.txt supersedes by last-line-wins. */
+struct swa_network_holder_lifecycle_1943 {
+    void *obj_00;          /* +0x00 host 0x188 / client 0x358 object */
+    int32_t refcount_08;   /* +0x08 ring(1) + primary slot(1) = 2 when primed */
+};
+
+/* 2026-12-09 19:49 session -- P41 null-window interleave closure (19:43
+ * next-step (iv)). Create host/client increment the holder-ring count and
+ * zero the slot BEFORE alloc+ctor+wrap, with no api+0xb8 lock held: a null
+ * slot within count exists in bytes between the count store and the wrap
+ * store (host @0x14018d938->0x14018d972; client @0x14018dbb9->0x14018dbf3).
+ * process_session_objects derefs a null holder (JZ into body @0x14018d115,
+ * client @0x14018d227) and re-reads the slot twice more per iteration
+ * (@0x14018d17a, @0x14018d1df) -- but the full caller census (process:
+ * drain tail-jmp + orchestrate E8, both via ticket/update-thread; create:
+ * disconnect_cleanup x3 + begin_client_connect x2, all menu/tile-editor
+ * state-thread) plus the 23:24 stop+JOIN exclusion means no interleave
+ * path exists. Ring clears (0x1408dafd0/0x1408db0b0) tolerate nulls and
+ * never leave null-within-count (count zeroed with cap). Api dtor enqueue
+ * loops (@0x14023ea73/@0x14023eab3) share the deref shape but run after
+ * stop_thread+Sleep with no create possible. P41 stays downgraded-
+ * defensive (one-line guard hardening). Ring header is the established
+ * {buf+0x00, cap+0x08, head+0x0c, count+0x10} (host base api+0x108,
+ * client base api+0x120); added here only to carry the P41 note. */
+struct swa_network_holder_ring_1949 {
+    void **buf_00;         /* +0x00 holder ptr array */
+    int32_t cap_08;        /* +0x08 */
+    int32_t head_0c;       /* +0x0c */
+    int32_t count_10;      /* +0x10 -- includes the nulled new slot during create */
+};
+
+/* 2026-12-09 19:50 session -- c_persistent_data graphics-config lifecycle
+ * (closes the only WinMain callee never read since the first session:
+ * 0x1402799f0). Layout below is the [reg+disp] shape seen in the loader
+ * 0x1402799f0 / saver 0x140279fa0 / stamper 0x140279cc0 / defaults
+ * 0x140279910 -- NOT a full struct recovery (fields beyond these were not
+ * censused; worker-C/I own the graphics-tab field map). +0x00 dword flags
+ * (bit0x30 set under tag0, 0x40 under tag1; bit2 teated at @0x140279ba4),
+ * +0x04/+0x08/+0x0c counters (inc under tag4), +0x10=2 (tag4), +0x14=2,
+ * +0x18=2 (tag6), +0x1c=0x1f40 view distance, +0x20=100, +0x24 qword=1
+ * (covers +0x28 fps_level=0 uncapped), +0x2c/+0x30 resolution (forced
+ * 0x500/0x2d0 when +0x48!=0), +0x34=1 windowed flag, +0x3c=0,
+ * +0x44 tag-index counter 0..10 (loop bound), +0x48 de-sync stamp
+ * (0x1409b379c return, zeroed after save; nonzero forces the
+ * Failed-to-write MessageBox in 0x140279cc0). Loader gate 0x14008e5f0 is
+ * [0x140ced670]!=0 (23B, eax 0/1). fps divisor 0x14027a3a0 reads +0x28:
+ * 0->uncapped (al=0), 1->30, 2->60, >=3->al=1 with *out unwritten
+ * (div-by-zero in WinMain @0x14089c350 if config hand-edited; worker-C
+ * SYMBOLS-C:1319 owns the name, A corroborates only). */
+struct swa_persistent_data_graphics_1950 {
+    uint32_t flags_00;         /* +0x00 tag0 |=0x30, tag1 |=0x40 */
+    uint32_t ctr_04;           /* +0x04 tag4 inc */
+    uint32_t ctr_08;           /* +0x08 tag4 inc */
+    uint32_t ctr_0c;           /* +0x0c tag4 inc (zeroed if !(flags&4)) */
+    uint32_t field_10;         /* +0x10 =2 under tag4 */
+    uint32_t field_14;         /* +0x14 =2 under tag5 */
+    uint32_t field_18;         /* +0x18 =2 under tag6 */
+    uint32_t view_distance_1c; /* +0x1c =0x1f40 default */
+    uint32_t field_20;         /* +0x20 =100 default, 0x64 under tag7 */
+    uint64_t qword_24;         /* +0x24 =1: low dword +0x24=1, high +0x28 fps_level=0 */
+    uint32_t res_x_2c;         /* +0x2c (0x500 when +0x48!=0) */
+    uint32_t res_y_30;         /* +0x30 (0x2d0 when +0x48!=0) */
+    uint32_t field_34;         /* +0x34 =1 */
+    uint32_t field_38;         /* +0x38 (tag2 zero-store site) */
+    uint64_t field_3c;         /* +0x3c =0 in defaults */
+    uint32_t tag_index_44;     /* +0x44 loader loop counter 0..10 */
+    uint32_t desync_stamp_48;  /* +0x48 0x1409b379c return; !=0 forces res + MessageBox */
+};
+
+/* 2026-12-09 19:56 session -- graphics-config tag field map + stamp source
+ * (closes 19:52 next-steps (iv)+(v)). Tag apply chain: loader 0x1402799f0
+ * parses graphics_config.xml via doc ctor 0x140190570 (read mode seed
+ * version=1.0/encoding=UTF-8 when param_2==1) + parse 0x140190790, then
+ * xml_graphics_data_apply_dispatch 0x1408fd900 finds/creates the single
+ * "graphics_data" child (string @0x140b51888) and calls
+ * graphics_config_tag_get_set_all 0x14027a140(cfg, graphics_data, ...).
+ * That hub drives 18 typed get-set arms (mode byte [doc+0x498]: 0=load int
+ * via find+atoi, else write when value != default):
+ *   flags                              +0x00 (0x1408f36c0, stack def 0x7e)
+ *   antialiasing_mode                  +0x24 (0x14093de10, default 1)
+ *   fps_limit_level                    +0x28 (0x14093e050, default 0)
+ *   ssao_quality                       +0x0c (0x1408f3920 enum, default 2)
+ *   shadow_quality                     +0x04 (0x1408f3920 enum, default 4)
+ *   shadow_resolution                  +0x08 (0x1408f3920 enum, default 3)
+ *   light_volume_quality               +0x10 (0x1408f3920 enum, default 2)
+ *   tree_quality                       +0x14 (0x1408f3920 enum, default 2)
+ *   monitor_quality                    +0x18 (0x1408f3920 enum, default 2)
+ *   view_distance                      +0x1c (0x1408f36c0, default 8000;
+ *                                        clamped [4000,20000] @0x14027a376)
+ *   camera_shake                       +0x20 (0x1408f36c0, default 100;
+ *                                        clamped <=100 @0x14027a388)
+ *   resolution_x                       +0x2c (0x1408f36c0, default 0)
+ *   resolution_y                       +0x30 (0x1408f36c0, default 0)
+ *   window_mode                        +0x34 (0x14093e290, default 1)
+ *   version                            +0x44 (0x1408f36c0, default 0 --
+ *                                        the loader's tag-index, now named)
+ *   write_key                          +0x48 (0x1408f36c0, default 0)
+ *   color_palette                      +0x38 (0x14093e4d0, default 0)
+ *   blood_level                        +0x3c (0x14093e710, default 0)
+ *   particles_level                    +0x40 (0x14093e950, default 0)
+ * Tail side effects: [cfg+0x38] color_palette also indexes a 0x60-stride
+ * table in graphics_resolution_cache_accessor 0x140279810's TLS object
+ * (DAT_140d01010): *[tls]=[tls+8]+color_palette*0x60 @0x14027a337-35b;
+ * resolution 0/0 falls back to the cache table at defaults load
+ * (FUN_140094070 fail path in 0x140279910). Stamp source 0x1409b379c is
+ * MSVC crt_rand: state=FUN_1409c1d84() __acrt_ptd (Fls), then
+ * state = state*0x343fd+0x269ec3, return (state>>16)&0x7fff (0..32767).
+ * Stamper 0x140279cc0 stamps cfg+0x48=rand(), saves, zeroes +0x48, then
+ * re-reads the file; MessageBox fires iff stamp != re-read [cfg+0x48]
+ * (which round-trips through the XML write_key tag) -- a write-probe, not
+ * a time correlation: any nonzero rand stamp that fails to round-trip
+ * (write denied) mismatches and prompts. */
+struct swa_persistent_data_graphics_tags_1956 {
+    uint32_t flags_00;               /* +0x00 "flags" */
+    uint32_t shadow_quality_04;      /* +0x04 "shadow_quality" */
+    uint32_t shadow_resolution_08;   /* +0x08 "shadow_resolution" */
+    uint32_t ssao_quality_0c;        /* +0x0c "ssao_quality" */
+    uint32_t light_volume_quality_10;/* +0x10 "light_volume_quality" */
+    uint32_t tree_quality_14;        /* +0x14 "tree_quality" */
+    uint32_t monitor_quality_18;     /* +0x18 "monitor_quality" */
+    uint32_t view_distance_1c;       /* +0x1c "view_distance" */
+    uint32_t camera_shake_20;        /* +0x20 "camera_shake" */
+    uint32_t antialiasing_mode_24;   /* +0x24 "antialiasing_mode" */
+    uint32_t fps_limit_level_28;     /* +0x28 "fps_limit_level" */
+    uint32_t resolution_x_2c;        /* +0x2c "resolution_x" */
+    uint32_t resolution_y_30;        /* +0x30 "resolution_y" */
+    uint32_t window_mode_34;         /* +0x34 "window_mode" */
+    uint32_t color_palette_38;       /* +0x38 "color_palette" */
+    uint32_t blood_level_3c;         /* +0x3c "blood_level" */
+    uint32_t particles_level_40;     /* +0x40 "particles_level" */
+    uint32_t version_44;             /* +0x44 "version" (loader tag index) */
+    uint32_t write_key_48;           /* +0x48 "write_key" (rand stamp) */
+};
+
+/* 2026-12-09 19:58 session additions: DAT_140d01010 TLS object is the
+ * 5-entry color-vision palette table (init 0x140278e40
+ * color_palette_table_init, renamed checkpoint-A ev_54f326b7; accessor
+ * 0x140279810 graphics_resolution_cache_accessor [name retained, 19:56]).
+ * Layout: [tls+0x00] selected-entry ptr (hub 0x14027a140 tail:
+ * *[tls] = [tls+8] + cfg.color_palette*0x60 @0x14027a337-35b, NO clamp),
+ * [tls+0x08] vector base (FUN_1408d2170,&[tls+8],5 @0x140278e74),
+ * [tls+0x10] vector len/cap word zeroed @0x140278e6b. Element stride 0x60:
+ * name allocated string ptr +0x00, name_len dword +0x08, nine ARGB dwords
+ * +0x10..+0x30 (pseudo stores through +0x4c/+0x54 -- trailing bytes
+ * unused/overlapping the next element's name region in pseudo indexing;
+ * the 9 dwords at +0x10..+0x30 are what settings_dword_by_index_get
+ * 0x1402f1630 reads). Entries (insert order): 0=Classic(8 chars),
+ * 1=Deuteranopia(12), 2=Protanopia(10), 3=Tritanopia(10),
+ * 4=Unambiguous(11). Consumers: hub select @0x14027a140, name dropdown
+ * 0x140279890 color_palette_name_by_index (graphics tab 0x1406f6f40,
+ * edx in {0,2,3,4,1}, NO bounds check), editor colors 0x1402f1630
+ * settings_dword_by_index_get (always slot 0 via [tls+8]+0x10..+0x30,
+ * idx>8 -> 0xff000000). Defaults 0x140279910 resolution fallback uses
+ * FUN_140094070 glfw_win32_display_mode_rect_split (G:1414), unrelated
+ * to this table. */
+struct swa_color_palette_entry_1958 {
+    char *name_00;                 /* +0x00 allocated name string */
+    uint32_t name_len_08;          /* +0x08 */
+    uint32_t argb_10;              /* +0x10 */
+    uint32_t argb_14;              /* +0x14 */
+    uint32_t argb_18;              /* +0x18 */
+    uint32_t argb_1c;              /* +0x1c */
+    uint32_t argb_20;              /* +0x20 */
+    uint32_t argb_24;              /* +0x24 */
+    uint32_t argb_28;              /* +0x28 */
+    uint32_t argb_2c;              /* +0x2c */
+    uint32_t argb_30;              /* +0x30 */
+    uint8_t pad_34[0x2c];          /* +0x34..+0x5f tail (stride 0x60) */
+};
+struct swa_color_palette_tls_1958 {
+    struct swa_color_palette_entry_1958 *selected_00; /* +0x00 */
+    struct swa_color_palette_entry_1958 *base_08;     /* +0x08 vector base */
+    uint32_t len_10;                                  /* +0x10 */
+};
+
+/* 2026-12-09 20:04 session additions: defaults 0x140279910 NULL-deref
+ * reachability (worker-I c_persistent_data_graphics_defaults adopted;
+ * closes 19:58 next-step (iv)). Body: rdi=0 @0x14027991a; if
+ * [0x140ced670]==0 log via 0x14008e2b0(0x10001,0) @0x14027998a and
+ * re-read; elif [0x140ceda70]==0 rcx=0 @0x1402799a1; else
+ * rcx=*[0x140ceda68] @0x1402799a6. Second test [ced670]!=0 @0x1402799b0:
+ * nonzero -> rdi=rcx+0x2c + fill 0x140094070(rcx,rdi) @0x1402799c9;
+ * zero -> log @0x1402799bb. Tail UNCONDITIONAL cfg+0x2c=[rdi]/cfg+0x30=
+ * [rdi+4] @0x1402799ce/d6. Arm A (ced670==0, rdi==0) faults at tail [0];
+ * arm B (ced670!=0, ceda70==0, rcx==0) faults in fill at [rcx+0x90]
+ * @0x1400940ae. Callers: loader 0x1402799f0 (gate @0x140279a28 early-out
+ * @0x140279a31; defaults @0x140279be1/c0b/c42 gate-passed only), stamper
+ * 0x140279cc0 (defaults @0x140279e2e readgate+parsefail only), tab-apply
+ * 0x1406f3d40 (defaults @0x1406f3d94, NO gate -- only arm-A-capable
+ * caller; menu-open predicate after gate-fail NOT traced, bounded).
+ * Gate 0x14008e5f0 is a 596B lazy initializer (ONE fn, pdata
+ * 0x14008e5f0-0x14008e843): [ced670]!=0 -> 1; else memset 0x1f68,
+ * class-init 0x140092060, on success [ced670]=1 @0x14008e6bd -> 1, else
+ * teardown 0x14008dfa0 -> 0. Class-init returns 1 unconditionally even
+ * with zero monitors (enumerate call @0x140092399 + mov eax,1
+ * @0x14009239e), so display-less machines pass the gate with
+ * [ceda70]==0 (arm B live). BSS proof: .data RVA 0xcb9000 rawsize
+ * 0x2ce00; ced670 off 0x34670 / ceda68 0x34a68 / ceda70 0x34a70 all
+ * exceed rawsize => zero-initialized at load. */
+struct swa_glfw_platform_globals_2004 {
+    uint32_t initialized_ced670;          /* 0x140ced670 (BSS) */
+    void *monitor_list_ceda68;            /* 0x140ceda68 (BSS) ptr array */
+    uint32_t monitor_count_ceda70;        /* 0x140ceda70 (BSS) */
+};
+
+/* Menu-reachability block (2026-12-09 20:1x session; closes 20:04
+ * next-step (iv)). ced670 lifecycle: BSS 0 at load; gate
+ * platform_glfw_ensure_initialized (0x14008e5f0) sets 1 on class-init
+ * success; teardown platform_glfw_teardown (0x14008dfa0) clears to 0.
+ * Teardown has exactly 3 call sites (own census): gate-fail
+ * @0x14008e82e, window-fail @0x1401bd839, shutdown @0x14089c604 --
+ * none reachable with a menu open. Settings dispatch
+ * c_ui_main_menu_settings_view::apply_or_reset_tab (0x1406fe940,
+ * C:75) has 2 callers: menu virtual_176 (0x140840b50) @0x140841d76
+ * and game_state_request_dispatch (0x14084f550) @0x140850908 -- both
+ * in-loop, i.e. only after WinMain loop entry which requires
+ * wrapper 0x14089c690==0 which requires graphics_context_init
+ * (0x1401bd750)==0 which requires gate==1 at startup. See PROGRESS-A
+ * 20:1x findings 1-3. Struct below is the BSS word pair only;
+ * layout unchanged from swa_glfw_platform_globals_2004 (20:04). */
+typedef struct swa_glfw_init_lifecycle_201x {
+    uint32_t ced670; /* 0x140ced670: 0=BSS/teardown, 1=gate-passed; sole writer =1 @0x14008e6bd (gate), sole clearer =0 @0x14008e1fe (teardown) + memset 0x1f68 @gate/teardown */
+    uint32_t ceda70; /* 0x140ceda70: monitor count; writers list-add inc/list-remove dec/teardown=0 (20:04 census) */
+} swa_glfw_init_lifecycle_201x;
+
+/* bd3f0/fill display-less fault arms (2026-12-09 20:2x session; closes
+ * 20:1x next-step (iv)). platform_window_create 0x1401bd3f0 is reached
+ * ONLY from graphics_context_init 0x1401bd750 post-gate (2 E8 sites,
+ * VA-qword scan x0), so its [ced670]==0 arms (log + rdi=0) are dead via
+ * the sole caller. The ceda70==0 (display-less, gate-passed) arm sets
+ * rdi=0, rsi=0x2c and calls the fill 0x140094070(rcx=0, out=0x2c); the
+ * fill's EnumDisplaySettingsW(0x90,-1,...) ignores its return and its
+ * first out-write lands at 0x2c -- the first AV is inside the fill.
+ * WinMain order (loader @0x14089c2e2 defaults arm B BEFORE window-init)
+ * makes the loader's identical fill fault fire first on a display-less
+ * startup; bd3f0's copy is masked unless the loader is bypassed.
+ * One guard in the fill (rcx==NULL -> zeroed early return) covers
+ * defaults + bd3f0 head + bd3f0 centering. See PROGRESS-A 20:2x. */
+typedef struct swa_platform_window_create_args_202x {
+    void *app;       /* rcx: frame object; window stored [app+0xda0], size at +0x13c0/+0x13c4/+0x13c8 */
+    uint32_t w;      /* edx -> r12d */
+    uint32_t h;      /* r8d -> r15d */
+    int64_t mon_sel; /* r9 -> ebp: 1 selects monitor ptr as r9 arg to create call, else 0 */
+    uint8_t vsync;   /* r9d at the two bd750 call sites (second call passes 0) */
+} swa_platform_window_create_args_202x;
+
+/* Pre-gate callee identity (2026-12-09 20:2x+1 session; closes 20:2x
+ * next-step (iv)). graphics_context_init calls audio_device_init
+ * 0x1401abbd0 (worker-D name, adopted SYMBOLS-A-only) at
+ * @0x1401bd790 with rcx=app+0x2c8, BEFORE the GLFW gate call
+ * @0x1401bd795. Own full-body asm (scratch/bd750_202x/f_1401abbd0.asm)
+ * shows OpenAL device/context creation on mgr=[app+0x2c8] with zero
+ * references to ced670/ceda70/ceda68 -- it neither reads nor writes the
+ * gate/adapters state, settling the 20:2x finding-1 residual: nothing
+ * before the gate can flip ced670, and gate-fail startup abort leaves
+ * the audio device created-but-unused (cleanup reachability untraced).
+ * SUPERSEDED 2026-12-09 20:3x: gate-fail cleanup 0x14089c480 DOES reach
+ * the mgr pools/rings via 0x1401bea60 -> audio_device_mgr_dtor, but never
+ * 0x1401abf80 (no alcDestroyContext/alcCloseDevice/alDeleteSources). */
+typedef struct swa_audio_device_mgr_202x {
+    uint64_t device;      /* +0x00: alcOpenDevice(NULL) @0x1401abc79 */
+    uint64_t context;     /* +0x08: alcCreateContext(...,0x20003=4) @0x1401abca8 */
+    uint8_t pools[0x580]; /* source pools @+0x10(24)/+0x3d8(1)/+0x420(2)/+0x478(4), EFX @+0x550/+0x55c/+0x564/+0x570, ticket mutex +0x580 (worker-D census) */
+} swa_audio_device_mgr_202x;
+
+/* 2026-12-09 20:3x session additions (closes 20:2x+1 next-step (iv)):
+ * time_ns_qpc 0x140174d60 body facts + gate-fail cleanup reaching the
+ * audio manager. Own asm worker-A/scratch/abort202x/{f_140174d60,
+ * f_14089c480,f_14089ce60,f_1401bea60_head,f_1401bbf60}.asm; pefile
+ * doubles 1.0e9 @0x140bb4b70 / 9.223372036854776e18 @0x140bb4ca0; IAT
+ * QPC @0x140a97078 / QPF @0x140a972d8. */
+typedef struct swa_time_ns_qpc_state_203x {
+    uint64_t freq_qword;        /* 0x140d1ee40: cached QueryPerformanceFrequency (BSS, TLS-guarded once) */
+    uint32_t guard_dword;       /* 0x140d06950: _Init_thread_header guard (BSS, 0xFFFFFFFF = uninitialised marker shape) */
+} swa_time_ns_qpc_state_203x;
+
+/* Gate-fail early-exit cleanup chain (application_cleanup_resources
+ * 0x14089c480, sole caller WinMain @0x14089c3b3):
+ *   0x14089c480 -> c_application_dtor 0x14089ce60 (members +0x9a20..+0x9a48,
+ *                  0x1408dd020(app+0x5010), tail 0x14027d2f0(app+8); NO +0x2c8)
+ *   0x14089c480 -> 0x14089c500 (0x1401b1350(app+0xdf0), [app+0xdb0] restamp)
+ *               -> jmp 0x1401bea60 c_application_data_dtor
+ *                  (0x1401bc010(app+0x908), then audio_device_mgr_dtor
+ *                   0x1401bbf60(app+0x2c8) -- pool/hash/ring teardown)
+ * NEVER: audio_device_shutdown 0x1401abf80 (sole jmp @0x14089c61a via
+ * application_shutdown_helper on the normal post-loop path only).
+ * The audio mgr at app+0x2c8 is torn down only at member level on the
+ * abort path; device/context/source release is OS-teardown only. */
+typedef struct swa_app_cleanup_chain_203x {
+    uint8_t app_plus_13d0_dead[0x8];   /* rcx=app+0x13d0 stashed @0x14089c48d, never reloaded (dead store) */
+    uint64_t app_plus_9a38_obj;        /* freed sizeof 0xf0 in c_application_dtor */
+} swa_app_cleanup_chain_203x;
+
+/* 2026-12-09 ~20:40 session additions (closes 20:3x next-step (iv)):
+ * both c_application_data_dtor tail legs read in full. Leg A
+ * (0x14027d2f0, container+8, via c_application_dtor 0x14089ce60 tail-jmp):
+ * callees {SteamAPI_UnregisterCallback, mm_thread_object_dtor,
+ * mm_network_api_dtor(container+0x280), 0x14027d460, 0x14027d4d0,
+ * 0x1408d2470, ring_queue_0x28_elements_clear, 0x1408d5ab0,
+ * 0x1408db930, 0x1409b6ac0} -- NO audio call, NO +0x2c8 field.
+ * Leg B (0x1401bea60, app+0x908/+0x2c8 members, via 0x14089c500):
+ * audio_device_string_fields_clear(app+0x908) then
+ * audio_device_mgr_dtor(app+0x2c8) then mutex/ring dtors +
+ * thread_task_queue_shutdown -- NO 0x1401abf80 either.
+ * audio_device_shutdown (0x1401abf80, D:3) sole caller remains
+ * application_shutdown_helper tail-jmp @0x14089c61a (normal path). */
+typedef struct swa_app_cleanup_legs_2040 {
+    uint64_t legA_container;      /* 0x14027d2f0 param: c_application_data at app+8 */
+    uint64_t legB_strfields_base; /* 0x1401bc010 param: app+0x908 (eight str16 slots +0x360..+0x408) */
+    uint64_t legB_audio_mgr;      /* 0x1401bbf60 param: app+0x2c8 (mgr; device@+0, ctx@+8) */
+} swa_app_cleanup_legs_2040;
+
+/* Container string-field clearers (update 2026-12-09 ~20:4x session;
+ * pseudos ev_c02ea15c 0x14027d460, ev_7a39f968 0x14027d4d0,
+ * ev_73b4a69b 0x140278de0; parent dtor pseudo ev_73ffeb0a).
+ * c_application_data_string_fields_clear_a 0x14027d460 (101B/7) is called
+ * by c_application_data_dtor 0x14027d2f0 with container+0x50 (qword +10),
+ * clearing absolute container offsets +0x160 (free-if-nonzero, zero +0x168),
+ * +0x60 (zero +0x68), +0x50 (zero +0x58), plus clear_b(container+0x70).
+ * The +0x70 callee 0x140278de0 (93B/3) itself: 0x1408d2a90(+0x48 rel),
+ * str16_vector_resize_clear(+0x38,0), (+0x28,0), guarded free of the
+ * +0x10/+0x18 slot (zeroes +0x10/+0x18/+0x20). None touches audio/alc.
+ * c_application_data_string_fields_clear_b 0x14027d4d0 (120B/11) is called
+ * with container+0x4ec8 (qword +0x9db), freeing five nonzero-guarded
+ * slots at rel +0x48/+0x30/+0x20/+0x10/+0x00 (zeroing +0x50/+0x38/+0x28/
+ * +0x18/+0x08), i.e. absolute +0x4f10/+0x4ef8/+0x4ee8/+0x4ed8/+0x4ec8.
+ * Both callees are exactly {free helper 0x1409b6ac0} (+0x140278de0 for a);
+ * sole REA callers x1 each = 0x14027d2f0. No audio_device_shutdown reach.
+ * No new persisted struct -- layout documented in comment only. */
+
+/* Container+0x70 sub-clearer block (2026-12-09 20:33 session; closes
+ * 20:4x next-step (iv)). c_application_data_string_vector_fields_clear_70
+ * 0x140278de0 (93B/3; sole caller clear_a 0x14027d460 with container+0xc0,
+ * + EH funclet rcx=[rdx+0x30]+0x70 @0x1409fcb4b):
+ *   rel+0x48: ptr_ring_0x28_strpair_clear (0x1408d2a90) -- ring of 0x28
+ *             elems {str16@+0, str16-ring@+0x10}; per elem clears the
+ *             embedded ring via lua_string_ring::clear 0x1408db930 then
+ *             frees the +0x00 buf. Abs: container+0x108.
+ *   rel+0x38: str16_vector_resize_clear(...,0) -- inline vector
+ *             {buf+0,cap+8} of 0x10 str16 slots. Abs: container+0xf8.
+ *   rel+0x28: str16_vector_resize_clear(...,0). Abs: container+0xe8.
+ *   rel+0x10: str16 slot (buf +0x10, len dword +0x18; zero +0x20 dword;
+ *             len==0 arm zeroes qword @+0x1c). Abs: container+0xd0.
+ * Callees exactly {0x1408d2a90, 0x1408d6f20, 0x1409b6ac0}; helper
+ * 0x1408db930 callees exactly {0x1409b6ac0}. Pure vector/string teardown
+ * -- no audio_device_shutdown/alc reach. Comment only, no new struct. */
+
+/* Leg-A callee census completion (2026-12-09 20:36 session; closes
+ * 20:33 next-step (iv)). c_application_data_dtor 0x14027d2f0 (305B/9)
+ * callees x10 re-verified ev_253bb7bc: SteamAPI_UnregisterCallback,
+ * mm_thread_object_dtor, mm_network_api_dtor, string-clear-a/b,
+ * ring_ptr_clear_delete_all, ring_queue_0x28_elements_clear,
+ * refcounted_ptr_release, lua_string_ring::clear, free -- every callee
+ * now body-read. Last two unread:
+ *   ring_ptr_clear_delete_all 0x1408d2470 (149B/9; G:323 adopted,
+ *     checkpoint-A renamed ev_24029364): ring {buf+0,cap+8,head+0xc,
+ *     count+0x10} of 8B ptrs; per-elem delete_task 0x1408de500 if
+ *     nonnull (div @0x1408d2497), tail free+zero header. Called from
+ *     dtor @container+0x28 (lea 0x18(%rbx), rbx=container+0x10, @0x14027d3f8)
+ *     and @container+0x10 @0x14027d401.
+ *   refcounted_ptr_release 0x1408d5ab0 (109B/9 body to 0x1408d5b1c;
+ *     pdata names only the 20B head): slot -> ctrl {data+0, refcount
+ *     dword+8}; dec refcount, on zero: 0x1401d7c10(data) (+0x38 sized
+ *     free), +0x10 sized free of ctrl; *slot=NULL. Called from dtor
+ *     @container+0x4ec8 @0x14027d377 and @container+0x4eb8 @0x14027d384;
+ *     other caller 0x1406b2000 @+0x138/+0x128.
+ * 0x1401d7c10 = two-slot string clearer (callee {free} only).
+ * Leg A fully vector/string/ring/refcount teardown -- no
+ * audio_device_shutdown/alc reach (sole entry remains
+ * application_shutdown_helper tail-jmp @0x14089c61a). Comment only. */
+
+/* 17:57 latent-shape REFUTED (2026-12-09 20:38 session; menu_workshop_
+ * submit_item_update_with_modxml 0x140840120, full-body re-audit).
+ * The clear-branch gen-1 source length dword at [rbp-0x68] is NOT
+ * uninitialised: it is the len field of the [rbp-0x70] str16 slot
+ * (buf+0x00/len+0x08-cap-region/cap+0x0c), zero-initialised at entry
+ * (@0x140840141-157: [rbp-0x60]/[rbp-0x58]/[rbp-0x70]/[rbp-0x68] = r15=0,
+ * r15 zeroed @0x14084013e), then written by
+ * convert_wide_string_to_narrow_string16 (0x14017b6b0) from the
+ * 0x1408dcc90 copy of menu+0xbdc98 (convert @0x1408401aa; FUN_14017ca10
+ * cap store @+0xc). Both branch arms (set @0x140840233 / clear
+ * @0x140840481, split @0x140840226 je) read the same dword (@0x14084030a /
+ * @0x1408404d7) and copy the same [rbp-0x70] buffer
+ * (@0x140840325+0x332 / @0x1408404ef+0x4fc). No uninitialised-stack-read
+ * fix is warranted; the 17:57 finding-3 discriminator is moot. Comment
+ * only, no new struct. */
+
+/* Editor workshop-submit slots and the arm-A null-deref (2026-12-09
+ * 20:43 session; vehicle_editor_workshop_submit_item_update 0x140802e50,
+ * full-body audit. Comment only, no new persisted struct).
+ * Vehicle-editor object fields (editor base = rsi):
+ *   +0x48  u64 stored item id (arm-B r8 source @0x1408037e6)
+ *   +0x50  u8  update-mode flag (arm select @0x14080357d cmp [rsi+0x50])
+ *   +0x58  str16 buf (title-ish copy source, both arms)
+ *   +0x60  u32 str16 len at +0x58
+ *   +0x68  u8  visibility byte -> edi @0x140803576
+ *   +0x9c98..+0x9cf0  workshop submit slot block, zeroed by editor
+ *          ctor 0x1407cc910 @0x1407cc895-8e3:
+ *            +0x9ca0 create-job ptr (0x48, vtable 0x140b718c8,
+ *                    item id u64 at job+0x38) -- CONSUMED+NULLed by
+ *                    the submit tail @0x140803869; arm-A derefs it
+ *                    UNGUARDED @0x140803693/69a => P61.
+ *            +0x9ca8 submit-job ptr (0x48, vtable 0x140bafb20,
+ *                    tag 0xd4c @+0x0c) -- retired null-guarded
+ *                    @0x140803539/540, stored @0x14080356f.
+ *            +0x9cb0/+0x9cc0/+0x9cd0/+0x9ce0/+0x9cf0 str16 slots
+ *                    (word/qword len-cap pairs, copied via
+ *                    0x1408dcc90+convert @0x1408034c6/4eb).
+ * Menu twin (menu_workshop_submit_item_update_with_modxml 0x140840120
+ * for contrast): menu+0xbdc20 stored item id (loaded directly, arm-A
+ * r8 @0x1408405bf), menu+0xbdc68 create-job ptr (retired
+ * null-guarded @0x14084060d-64a), menu+0xbdc28 update flag.
+ * Imagespace census (own objdump over full .text): [reg+0x9ca0]
+ * reads x5 / stores x4, [reg+0x9ca8] reads x3 / stores x2 -- no other
+ * writer creates a create-job into the editor's +0x9ca0 slot. */
+
+/* 2026-12-09 20:45 session (menu-twin P62): menu +0xbdc58..0xbdc70 workshop
+ * job-slot block + [menu+0xbdc28] arm selector (comment only, no new persisted
+ * struct beyond this layout). Slots: +0xbdc58 create-A job, +0xbdc60 submit-A
+ * job, +0xbdc68 create-B job, +0xbdc70 submit-B job (all 0x48 CCallResult
+ * holders; poll gates read +0x28 done / +0x29 failed / +0x30==1 result, published
+ * id read at +0x38). [menu+0xbdc28] is the arm selector for
+ * 0x140840120: byte!=0 selects the set arm (mod.xml round-trip + two
+ * [create-B+0x38] derefs @0x140840288/@0x1408403ef, unguarded); byte==0 selects
+ * the clear arm (item id from [menu+0xbdc20] @0x1408405bf, no deref). bdc28
+ * stores occur only in virtual_176 {1 @0x14084373a, 0 @0x140843a31,
+ * 1 @0x140845c95, 0 @0x140845d68}; reads {0x140840120 @0x140840226,
+ * 0x14083fa00 @0x14083fb0f}. bdc28==1 does NOT imply [menu+0xbdc68]!=0:
+ * chain-B poll fail arm @0x14083f71c-75a nulls bdc68 leaving bdc28==1. */
+
+/* 2026-12-09 20:50 flow-A wrapper set-arm closure (menu+0xbdc58):
+ * menu_workshop_submit_item_update 0x14083fa00 set arm has TWO unguarded
+ * [menu+0xbdc58]+0x38 derefs (D1 @0x14083fc77 gated on parse-ok only;
+ * D2 @0x14083fe9e unconditional) with a guarded retire tail @0x140840098.
+ * Unlike P62 ([menu+0xbdc68]) both callers guarantee bdc58!=0: virtual_176
+ * flow-A creates inline @0x1408439c3 before its call @0x140843e05; slot5
+ * poll null/done/failed/result-gates @0x14083f28f-2b4 before its call.
+ * Poll fail-retire @0x14083f401 nulls bdc58 leaving bdc28==1, but no later
+ * entry reaches the derefs without re-establishing bdc58!=0. Latent only. */
+
+/* Peer-id provenance (2026-12-09 20:56 session; P63 candidate):
+ * rec+0x80 (u16) is stamped ONLY by network_peer_record_create_and_insert
+ * 0x14023f930 (param_2 verbatim) from exactly two callers: begin_as_host
+ * with 0 (self record at api+0x1f0) and the host packet handler type-0
+ * branch @0x14023f382 with the wire u16 at packet+4 (steam_id at
+ * packet+8) -- no counter, no dedup scan, no id-0 exclusion at either
+ * site (own asm scratch/peerid2053/). The self-peer record at api+0x188
+ * (network_session_create_self_peer_record 0x14023f6b0) also stamps 0
+ * but never enters the peer ring. Set_loaded inserts the SAME record ptr
+ * into the player ring api+0x1c0 unconditionally (@0x140852f04-4b);
+ * remove_from_rings (0x14023fba0) removes a single occurrence and frees
+ * the record, so a duplicate insert leaves a dangling player-ring entry.
+ * Contrast host session-entry keys (host+0x04 INC counter, P59-key):
+ * peer_id has no allocator at all on the host side. */
+
+/* 2026-12-09 21:05 session (closes 20:56 next-step (iv); P63 reachability):
+ * The 0x30 host-queue packet {u32 type@+0x00, u16 peer@+0x04, u64 steam@+0x08,
+ * blob@+0x18 (ptr+0x18,len+0x20), u32 aux@+0x28} reaching
+ * network_session_host_packet_handler 0x14023f1c0 via holder+0x98 (pop
+ * helper 0x140189280, fixed-step drain @0x14086a5a5) is built ONLY inside
+ * the mm_network host cluster, never from wire bytes:
+ *  - type0: host_poll_intake 0x14018b460 byte0-on-miss @0x14018b51c-543
+ *    (word=entry key u16, sole alloc 0x14095ca68(0x30), push host+0x98
+ *    under host+0xb0 mutex); HIT skips builder (entry+0x10=param_6 +
+ *    control mode1 only). Peer word = host+0x04 INC counter key
+ *    (create_session_entry 0x14018ae40 @0x14018af84) -- a remote client
+ *    cannot choose its peer_id; it only triggers creation by steam_id.
+ *  - type1: host_remove_session_entry 0x14018b050 tail @0x14018b362-426
+ *    (word=removed key; steam field left zero).
+ *  - type2: host_poll_intake reassembled-complete @0x14018b6c3-e7
+ *    (word=entry key; NO steam-dedup beyond the find-by-steam gate --
+ *    duplicate completes for one entry each enqueue a type2 packet).
+ *  - type3: host_tick 0x14018bbc0 timeout leg @0x14018bf69-98
+ *    (word=entry key, aux@+0x28=tick delta), pushed holder+0x98.
+ * Consumer type0 (@0x14023f382) still has no dedup/id-0 guard (20:56
+ * P63 defense-in-depth stands); reachable duplicate peer_id now only
+ * via P59-key wrap (>65535 creates/host object). P63 second half
+ * (duplicate set_loaded -> unconditional player-ring push @0x140852f04,
+ * single-remove dangling ptr) remains the live leg -- its builder
+ * (type2) admits duplicates. Builder census: image-wide alloc(0x30)+
+ * type-store+word-stamp scan = exactly these 3 sites (own objdump
+ * over text_dump); no other writer to packet+0x04 exists. Worker-J
+ * SYMBOLS-J:692 concurred independently (21:00). */

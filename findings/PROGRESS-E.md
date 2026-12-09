@@ -10552,3 +10552,12755 @@
      543460/5430b0 twins (s72 left to B).
      Restore PROGRESS-E sessions 1-12 if transcripts surface;
      keep appending (do not overwrite).
+
+## 2026-12-09 18:09 UTC (session 74)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-73 (sessions 1-12 still missing from this file; in-dir
+  worker-E/PROGRESS-E.md still absent), SYMBOLS-E (748 lines pre-session) /
+  TYPES-E tails, REJECTED.txt + CONFLICTS.md (rows at 0x14008fcf0 and
+  0x14017b3b0 only for E -- unchanged). Took session 73's optional E-lane
+  follow-ups ("the neighbouring makers in the 22e9c0/22eb20/230e50/2310c0/
+  231170 block (wire100 kill_character / wire52 physics-contact / wire165
+  wildlife_enabled / wire173 mineral_deposit / wire174 tree_velocity --
+  same ring-push shape, one objdump each); 543460/5430b0 twins (s72 left to
+  B)"). 22eb20 (wire52 physics-contact maker) was ALREADY claimed as
+  enqueue_server_event_tag34_damage (SYMBOLS-E:395, s29) with its wire-52
+  class identification corrected s30 (SYMBOLS-E:410) -- re-verified its
+  emitter (alloc 0x40, imm 0x34 @+8 @0x14022eb50, vt 0x140baf030) via the s74
+  RTTI control parse below; NOT re-opened. The remaining four neighbours
+  (22e9c0, 230e50, 2310c0, 231170) had only header-line notes (s72 neighbours-
+  not-claimed for 22e9c0; no lines at all for the other three) -- decoded
+  fully this session. 543460/5430b0 both decoded full-body. No Ghidra/REA
+  per FOCUS; objdump + python/pefile (.pdata bounds, raw E8/E9/qword census,
+  COL/TD RTTI parse) only. New scratch in /root/stormworks-re/worker-E/:
+  e74_scan.py/_out.txt, e74_22e9c0_kill.txt, e74_230e50_wildlife.txt,
+  e74_2310c0_mineral.txt, e74_231170_treevel.txt, e74_543460_full.txt,
+  e74_5430b0.txt, e74_5451b0_ctx.txt, e74_77d080_window.txt,
+  e74_ctx_1405a1f1c.txt, e74_ctx_14078a5b1.txt, e74_ctx_140793406.txt,
+  e74_ctx_140853519.txt, e74_ctx_1405ec3de.txt, e74_ctx_14076de9a.txt,
+  e74_ctx_14085cf20.txt. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session).
+  SYMBOLS-E/TYPES-E session-74 blocks appended (6 new function lines +
+  4 payload structs + 1 field struct; total 749->755 symbol lines,
+  3028->3108 type lines; every address containing()==self re-verified
+  programmatically after append).
+
+- Concrete findings:
+
+  1. **0x14022e9c0 (145B): `s2c_kill_character_make_and_push`.**
+     .pdata 0x14022e9c0..0x14022ea51 containing()==self (s74).
+     Census: E8 x2 @0x1405a1f1c (0x1405a1d70; rcx = peer queue
+     [[elem+0x440]+slot]+0x108 @0x1405a1f0f, edx=ebp) and
+     @0x14078a5b1 (0x14078a4e0; per-peer loop, rcx=[peer]+0x108
+     @0x14078a5a6, edx=[rbp+0x98] @0x14078a5a0); 0 E9/qword.
+     Alloc 0x18 via 0x14095ca68 @0x14022e9d9; wire imm 0x64 (100)
+     @+8 @0x14022e9e6; vt 0x140b582f0 (COL 0x140bda9a8 sig=1 off=0
+     cd=0, TD 0x140cdf118 ".?AUc_server_to_client_event_kill_
+     character@@" name@TD+16, pefile-verified s74; slot0
+     0x14021de90 -- single codec slot, same 1-slot shape as the s72
+     makers). Payload: edx->[+0x10] dword @0x14022e9fd (zeroed
+     first @0x14022e9fa). Ring push: grow 0x1408e2260 @0x14022ea1d,
+     div slot store @0x14022ea37-3d. Note: this is the SEND-side
+     maker; its sibling wrapper 0x14078a4e0 is the per-peer kill
+     broadcast (the kill twin of recover wrapper 0x14078a5d0, s72).
+     E claims maker entry + payload only; F/G own wire semantics.
+
+  2. **0x140230e50 (145B): `s2c_set_wildlife_enabled_make_and_push`.**
+     .pdata containing()==self (s74). Census: E8 x2 @0x140793406
+     (0x140790850, the s29 dispatcher family -- per-peer loop over
+     [rsi+0x1c0] ring, rcx=[peer]+0x108+0x18 @0x1407933fc,
+     edx = movzbl [r12+8] @0x140793400) and @0x140853519
+     (0x140852eb0, the initial-events builder s7/s47 -- rcx =
+     [r13]+0x108+0x18 @0x14085350d, edx = movzbl [r15+0x133dc]
+     @0x140853511); 0 E9/qword. Alloc 0x18; wire imm 0xa5 (165)
+     @+8 @0x140230e77; vt 0x140ba6b38 (COL 0x140be6e80, TD
+     0x140cc9da0 ".?AUc_server_to_client_event_set_wildlife_
+     enabled@@" verified s74; slot0 0x140220640). Payload: dl ->
+     [+0x10] byte @0x140230e8d (movzbl dl,ebx @0x140230e5f; byte
+     zeroed first @0x140230e89). Ring push grow 0x1408e2260
+     @0x140230ead. Distinct from the READ-side factory twin
+     0x1408f9b80 (s48: wire165, stream arg, zeroes, slot0 call --
+     client-side construction path). E claims entry + payload.
+
+  3. **0x1402310c0 (172B): `s2c_sync_mineral_deposit_make_and_push`.**
+     .pdata containing()==self (s74). Census: E8 x2 @0x1405ec3de
+     (0x1405ebd20 world tick -- rcx=[peer]+0x108 @0x1405ec399,
+     edx=edi @0x1405ec3dc, r8d=[[r13+0xbb3d0]+rdx+0x8c]
+     @0x1405ec3d4 -- the +0x8c amount field of a mineral-deposit
+     registry record) and @0x14076de9a (0x14076da40 -- rcx =
+     [peer]+0x108 @0x14076de77, edx=r13d @0x14076de97, r8d =
+     [r14+0x8c] @0x14076de8c -- same +0x8c shape); 0 E9/qword.
+     Alloc 0x18; wire imm 0xad (173) @+8 @0x1402310ef; vt
+     0x140bab2b8 (COL 0x140be8630, TD 0x140ce0950
+     ".?AUc_server_to_client_event_sync_mineral_deposit@@"
+     verified s74; slot0 0x14021f310 -- the shared
+     player-disconnected codec per s48). Payload: dx WORD ->
+     [+0x10] @0x14023110c (mov %bx,0x10(%r14) -- only the low 16
+     bits of edx are stored; word zeroed first @0x140231103),
+     r8d->[+0x14] dword @0x140231111 (zeroed via ecx word
+     @0x140231108). Ring push grow 0x1408e2260 @0x140231132.
+     Distinct from read-side factory twin 0x1408f9e20 (s48).
+     E claims entry + payload.
+
+  4. **0x140231170 (177B): `s2c_sync_tree_velocity_make_and_push`.**
+     .pdata containing()==self (s74). Census: sole E8 @0x14085cf20
+     (0x140855e20 world tick -- rcx=[r12]+0x108 @0x14085cf0a,
+     edx=[rsi+0x10] @0x14085cf1d, r8=rsi -- the vec source is the
+     tick elem base itself, so payload vec = [elem+0/+4/+8]);
+     0 E9/qword. Alloc 0x20; wire imm 0xae (174) @+8
+     @0x14023119e; vt 0x140b99678 (COL 0x140be4128, TD
+     0x140ccc530 ".?AUc_server_to_client_event_sync_tree_
+     velocity@@" verified s74; slot0 0x140226980). Payload:
+     edx->[+0x10] @0x1402311ba; [r8+0/+4/+8] dwords ->
+     [+0x14/+0x18/+0x1c] @0x1402311be-ce. Ring push grow
+     0x1408e2260 @0x1402311ea. One-shot sender (single caller).
+     Distinct from read-side factory twin 0x1408f9e80 (s48).
+     NOTE (no claim): the s70 575340 purchase-fuel marker scan
+     queues wire54 via maker 0x14022f9c0; this tree-velocity sync
+     is the other half of the same tree/mineral world-sync pair
+     in 855e20/5ebd20 -- F/G may want the pairing when they own
+     the wire semantics. E claims entry + payload.
+
+  5. **0x1405430b0 (331B): `clear_vehicle_link_slot_358_parent`.**
+     .pdata containing()==self (s74, dump e74_5430b0.txt).
+     Census: E8 x8 @0x14054054a (0x1405404b0) + @0x140542aea/
+     @0x140542afe (0x140542a60) + @0x140545136 (0x140545070) +
+     @0x14054520b (0x1405451b0 5451b0, guarded by [body+0x350]!=0
+     + *0xf0 gate -- the s72 site) + @0x140767a7c (0x140767980) +
+     @0x1407793bd/@0x140779403 (0x140778e50); 0 E9/qword. Args:
+     rcx=ctx (rsi saved @0x1405430cb), rdx=body (rbx). Body:
+     if [body+0x350]!=0 -> 0x1401a6280(ctx, [body+0x350] as rdx)
+     @0x1405430d3 then [body+0x350]=0 @0x1405430d8; rdi =
+     [body+0x358] @0x1405430df, null -> only [body+0x358]=0 tail
+     @0x1405431e4; vcall *0xf0 on [rdi] @0x1405430f7: rax null ->
+     @0x1405431c8 (only [body+0x358]=0 @0x1405431cd); parent=rax.
+     If [parent+0x28c]==6 (@0x140543109): [parent+0x28c]=0
+     @0x14054311c; rcx=[parent+0x258]; if [rcx+0x3f4] > 0.0f
+     (comiss vs xorps-zeroed xmm0 @0x14054312a) -> 0x1404e0660
+     (parent, ctx) @0x140543135; [parent+0x2158]=0 @0x14054313a.
+     UNCONDITIONAL (both *0xf0-success paths): [parent+0x258]+
+     0x448 dword = 0 @0x14054314f and byte +0x44c = 0
+     @0x140543155. Then cmp global 0x140cef64f @0x140543141:
+     !=0 -> creature-state reset on body: [body+0x3cc]=
+     [body+0x3c8] @0x14054315e, [body+0x3c8]=0, [body+0x470]=-1,
+     [body+0x478]=[body+0x480]=0, [body+0x3f0]=0, [body+0x43c]=0,
+     [body+0x3d4]=0, if [body+0x440]!=0 free via 0x1409b6ac0
+     @0x1405431a9 + zero +0x440/+0x448, [body+0x44c]=0,
+     [body+0x458]=0 @0x1405431bb-c2; ==0 skips the reset
+     (je @0x14054315c). True-E8 in-span: 3 sites (1a6280,
+     4e0660, 9b6ac0) + 1 vcall (*0xf0). This is the PARENT-side
+     half of the +0x358 clear: 543f20 (s61) clears the body-side
+     link fields (+0x350 via 1a6280, [+0x358]+0x250/+0x379, the
+     [[body+0x210]+0x438/43c] pair); 5430b0 additionally clears
+     parent state (+0x28c==6 gate, +0x2158,
+     [parent+0x258]+0x448/0x44c) and the creature-state reset
+     that 543f20 does not touch -- exactly the split the s72
+     5451b0 dispatch shape implied (the *0xf0 gate selects this
+     path). E claims entry + parent-clear shape only; B owns
+     parent-object semantics (what the +0x358 object's parent
+     *0xf0 result IS).
+
+  6. **0x140543460 (2746B): `clear_vehicle_link_slot_468_and_repose`.**
+     .pdata containing()==self (s74, dump e74_543460_full.txt).
+     Census: E8 x9 @0x1405450f7/@0x14054510e (0x140545070) +
+     @0x1405451e1 (0x1405451b0, r8d=0 -- the s72 site) +
+     @0x14054579d (0x140545700) + @0x14075fdd8 (0x14075fc60) +
+     @0x140767a2c (0x140767980) + @0x14077bf72/@0x14077c16b
+     (0x14077bd80) + @0x14077d291 (0x14077d080, r8b=1
+     @0x14077d28b, link=[rsi] guarded cmp [rsi+0x2110],r12
+     @0x14077d277-27e); 0 E9/qword. Args: rcx=ctx (rsi),
+     rdx=link (rdi), r8b=mode (r14d saved @0x1405434cc).
+     DECODABLE STRUCTURE (E claims entry + shape; B owns pose
+     semantics):
+     - Entry: rbx=[link+0x2110] @0x1405434d6; null -> tail
+       @0x140543eba. vcall *0xf0 (slot30) on rbx @0x1405434ec:
+       rax null -> @0x1405438ca (the *0xa0-only path below);
+       mode r14b!=0 -> cmp %r12b(0),[rdi+0x2138] @0x140543507:
+       !=0 -> tail @0x140543e9e (no parent work); ==0 -> second
+       *0xf0 @0x14054351a, basis build (lea -0x68(rbp) into r14,
+       3x 0x140175500 @0x140543533 stepped +0xc, sin/cos
+       0x1409d8b80/0x1409dac20 on [rdi+0x2400], 0x1404e1b70
+       @0x1405435d5).
+     - Mode==0 detach (joinable from both *0xf0-success paths):
+       [rdi+0x2130]!=0 -> 0x1401a6280(ctx) @0x1405435ee + zero
+       @0x1405435f3; [rdi+0x28c]=0 @0x1405435fa; [rdi+0x2110]=0
+       @0x140543601 -- ALL before the third *0xf0 @0x14054360e
+       (parent = result -> r14 @0x140543614). Float angle
+       [rdi+0x2400] again drives sin/cos @0x14054363e/649.
+       Pose-double source @0x1405436c1 ([rax+0x128] fnptr ->
+       *0x130 vcall @0x1405436de, indirect *rbx @0x140543716);
+       [r14+0x28c]=0 @0x140543718, [r14+0x2108]=0 @0x14054371f;
+       0x1404df340 @0x14054372f.
+     - Detach waves @0x140543734-8b5: r8 = [r14+0x478/480/488/
+       498/490] (r14 = the *0xf0 parent, HEAD @0x140543614 --
+       NOTE: r14 is FIRST a stack basis local (--0x68(rbp),
+       @0x140543520, used at @0x14054351a's *0xf0) and only
+       later reloaded to the parent pointer; the waves read the
+       PARENT) against [rdi+0x498]/[+0x4a0]/[+0x490] via
+       0x1401a8370 x13 + 0x1401a8430 x6 (r9d=0). Closes with
+       movl $0xa,[r14+0x6e8] @0x1405438ba (parent state -> 10)
+       then jmp tail @0x1405438c5.
+     - *0xa0-only path @0x1405438ca (first *0xf0 returned null):
+       *0xa0 gate @0x1405438d0 -> [rdi+0x2130] 1a6280
+       @0x1405438ee + zero @0x1405438f3; [rdi+0x28c]=0
+       @0x1405438fa; *0xa0 @0x140543907 -> r15 = second result
+       (the s62 body object); [rdi+0x2110]=0 @0x140543910;
+       [rax+0x248]=0 @0x140543917; byte[rax+0x379]=0
+       @0x14054391e; [[rax+0x210]+0x424]=0 @0x140543925-2c;
+       cmpl $0xa,[rdi+0x244c] @0x140543933: jbe tail
+       @0x14054393a (the <=0xa keep path); else basis block
+       (3x 175500 @0x140543950 stepped +0xc into [rsp+0x70],
+       sin/cos on [rdi+0x2400] @0x14054396d/978), doubles via
+       [r15+0x18/0x10/0x28/0x30/0x38/0x48/0x50/0x58/0x68/0x70/
+       0x78] muls @0x1405439f1-bb8, atan2 0x1409db318
+       @0x140543abf; event alloc via 95ca68 @0x140543c06
+       (vt 0x140b560a8 / 0x140b8eb88 leas @0x140543c13/1d) +
+       0x1408f4750 @0x140543c5f; 0x1401a7320 @0x140543cc3;
+       *0xf8 gates @0x140543cd3/ce8 with [rdi+0x2130] 1a6280
+       @0x140543d00; third basis @0x140543d33-58; *0x130 vcall
+       on link @0x140543de5 (rax result doubles summed into
+       pose locals @0x140543deb-fb); 0x14050c310(rcx=r15 body,
+       rdx=ctx, r8=&pose [rsp+0x30]) @0x140543e1d +
+       0x14050d890(body,ctx,0) @0x140543e2b -- the exact s62
+       apply/clear pair, here as the REPOSE inverse. Slot clears:
+       [rdi+0x498]/[+0x490] (r8=[r15+0x220/228]) via 1a8370
+       @0x140543e49/e62/e80/e99.
+     - Tail @0x140543e9e (ALL paths converge): movb $0,
+       [rdi+0x240d] @0x140543e9e -- the [rdi+0x490]==0 skip at
+       @0x140543e71 jumps TO it (je @0x140543e71), not around
+       it; [[rdi+0x258]+0x438 dword]=r12d(0) @0x140543eac,
+       byte [+0x43c]=0 @0x140543eb3 -- the +0x438/+0x43c zero
+       pair shared with 543f20 (s61) / 540e60 (s61).
+     True-E8 in-span: 43 sites/15 callees (1a8370 x13,
+     1a8430 x6, 175500 x4, 9d8b80 x4, 9dac20 x4, 1a6280 x3,
+     4e1b70, 4df340, 9db318, 95ca68, 8f4750, 1a7320, 50c310,
+     50d890, 95c3a0) + 9 vcalls (*0xf0 x3, *0x130 x2, *0xa0 x2,
+     *0xf8 x2). AUTH relationship to the s72 5451b0 door:
+     5451b0 calls 543460 with r8d=0 @0x1405451e1 when
+     [body+0x468]!=0 -- the mode==0 detach+repose path above;
+     the editor/77d080 callers pass r8b=1 (the pre-clear gate
+     path). E claims entry + clear-chain symmetry with
+     541bf0/540e60/543f20; B/F own the pose semantics (the
+     175500/sin-cos/atan2 blocks are the detached-link repose
+     computation -- B's to name).
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug
+  found in the four makers or the two clear twins this session).
+  Documentation corrections only: the four neighbour makers are no
+  longer "not claimed" (s72 note superseded); 543460/5430b0 are no
+  longer "left to B" unnamed (s72). Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4,
+  s66 shape clamp), all pending human review.
+  Perf note (no change without counts): the 543460 repose path
+  (r856-ish block @0x1405438ca-0x140543e99) runs three full
+  175500/sin-cos basis builds + an atan2 + an event alloc on EVERY
+  qualifying call (9 call sites, incl. the 5451b0 release choke) --
+  if vehicle detach/release spikes correlate with hitches, this is
+  the profile target; the mode==0 detach path is cheaper (two basis
+  builds + 19 detach calls). No change proposed without counts.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Do not re-open without
+     new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s74 notes:
+     (a) The four neighbour makers' wire side is now fully
+     payload-mapped for F/G (wire100 kill_character / wire165
+     set_wildlife_enabled / wire173 sync_mineral_deposit /
+     wire174 sync_tree_velocity) -- pair them with the s48
+     read-side factory twins (8f9b80/8f9e20/8f9e80) for the
+     codec table.
+     (b) 543460/5430b0 pose/parent semantics are B's to finish
+     (the 175500/sin-cos/atan2 repose blocks and the *0xf0
+     parent identity); E claims entry + clear-chain shape
+     only. The r14-basis-local -> parent reload @0x140543614
+     and the [r14+0x6e8]=0xa close @0x1405438ba are flagged
+     in finding 6 for B.
+     (c) 22eb20 (wire52 physics-contact) was already claimed
+     s29/s30 (enqueue_server_event_tag34_damage + corrected
+     class name) -- NOT re-opened s74 beyond the RTTI control
+     parse (TD 0x140cd4fe0 verified, matches s30).
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: the remaining neighbours in
+     the 22e9c0 block (0x14022e7d0-region makers before
+     22e9c0 -- same ring-push shape) and the 78a4e0 kill-broadcast
+     wrapper entry (sibling of 78a5d0 recover wrapper, s72);
+     the 0x1404e0660 parent-state helper called from 5430b0's
+     ==6 gate (B lane if parent semantics wanted).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+- Correction to this session's perf note above (appended, not edited):
+  the *0xa0-only repose block is 0x1405438ca..0x140543e35 = 1387 B,
+  not "~856 B" as written in the note. The SYMBOLS-E line carries the
+  exact addresses; this line is the numeric correction.
+
+## 2026-12-09 18:19 UTC (session 75)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-74 tail (sessions 1-12 still missing from this file; in-dir
+  worker-E/PROGRESS-E.md still absent), SYMBOLS-E (755 lines pre-session) /
+  TYPES-E tails, REJECTED.txt (E rows only at 0x140790f26 inside
+  0x140790850 -- unchanged) + CONFLICTS.md/overrides.txt (0x140790850 row
+  stands; no rows for 22e670/22e730/78a4e0/78a5d0/4e0660). Took session 74's
+  optional E-lane follow-ups verbatim: "the remaining neighbours in the
+  22e9c0 block (0x14022e7d0-region makers before 22e9c0 -- same ring-push
+  shape) and the 78a4e0 kill-broadcast wrapper entry (sibling of 78a5d0
+  recover wrapper, s72); the 0x1404e0660 parent-state helper called from
+  5430b0's ==6 gate (B lane if parent semantics wanted)". Census this
+  session (.pdata order in 0x14022e000..0x14022fd00, e75_scan.py/_out.txt):
+  22e670(183B) 22e730(145B) 22e7d0(220B) 22e8b0(267B) 22e9c0(145B) then
+  22ea60/22eb20 (s72/s29, closed). 22e7d0 + 22e8b0 are ALREADY claimed by E
+  itself (s53: SYMBOLS-E:622-623) and independently by F (s119:
+  SYMBOLS-F:538-539, "_event_" names) -- decoded s53, re-verified bufs
+  byte-identical s75 (e75_22e7d0.txt/e75_22e8b0.txt vs e53_* dumps), NOT
+  re-opened; name conflict flagged below. The unclaimed neighbours before
+  22e9c0 are 22e670 + 22e730 -- decoded fully this session (one objdump
+  each + caller ctx). 78a4e0 decoded full-body; 78a5d0 re-verified as the
+  control twin and entry-claimed (s72 described it inline only). 4e0660
+  decoded full-body (entry + ring/pose shape; B owns parent semantics).
+  No Ghidra/REA per FOCUS; objdump + python/pefile (.pdata bounds, raw
+  E8/E9/qword census, COL/TD RTTI parse) only. New scratch in
+  /root/stormworks-re/worker-E/: e75_scan.py/_out.txt (+ s75 supplement
+  appended), e75_22e670.txt, e75_22e730.txt, e75_22e7d0.txt, e75_22e8b0.txt,
+  e75_78a4e0.txt, e75_78a4e0_head.txt, e75_78a5d0.txt, e75_4e0660.txt,
+  e75_765ca0_78a4e0site.txt, e75_765ca0_78a4e0site2.txt,
+  e75_855e20_78a4e0site.txt, e75_855e20_22e730site.txt,
+  e75_5e4b00_22e670site.txt, e75_790f26_type45.txt,
+  e75_790f26_tail.txt, e75_7933xx_wildlife1a.txt. Binary SHA-256
+  re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session).
+  SYMBOLS-E/TYPES-E session-75 blocks appended (8 function lines + 2 data
+  lines + 4 structs; total 755->766 symbol lines, 3111->3177 type lines;
+  every address containing()==self re-verified programmatically after
+  append: 22e670 size183, 22e730 size145, 22e7d0 size220, 22e8b0 size267,
+  78a4e0 size237, 78a5d0 size157, 4e0660 size352, 790850 size15644).
+
+- Concrete findings:
+
+  1. **0x14022e670 (183B): `s2c_set_ocean_wave_params_make_and_push`.**
+     .pdata 0x14022e670..0x14022e727 containing()==self (s75).
+     Census: E8 x1 @0x1405e4db3 (0x1405e4b00, 3355B fn -- rcx =
+     [peer+0x108]+0x18 @0x1405e4d93-9f, rdx = lea [r14+0x200]
+     @0x1405e4dac, xmm2 = [r14+0x208] @0x1405e4da3, gated
+     [r14+0x118]==2 @0x1405e4d8a-91) + E9 x1 @0x140855e0e
+     (0x140852eb0 tail-jmp, host initial-events send); 0 qword.
+     Alloc 0x20 via 0x14095ca68 @0x14022e697; wire imm 0x8b (139)
+     @+8 @0x14022e6a6; vt 0x140b664e0 @0x14022e6b0 (COL 0x140bc2c20
+     sig=1 off=0 cd=0, TD 0x140cd64e0
+     ".?AUc_server_to_client_event_set_ocean_wave_params@@" pefile-
+     verified s75; slot0 0x140220200 -- NO .pdata, qword refs=4).
+     Payload: [rdx+0/+4] dwords -> [+0x10/+0x14] @0x14022e6c1-c9
+     (qword zeroed first @0x14022e6ba/be), xmm2 f32 -> [+0x18]
+     @0x14022e6cc. Ring push: grow 0x1408e2260 min32 @0x14022e6e9,
+     div slot @0x14022e703-09. True-E8 in-span: 2 sites (95ca68,
+     8e2260). Ocean/weather lane (E terrain-adjacent). E claims maker
+     entry + payload only; F/G own wire semantics.
+
+  2. **0x14022e730 (145B): `s2c_set_daylight_hours_make_and_push`.**
+     .pdata containing()==self (s75). Census (s75 supplement): sole
+     E8 @0x1408589ed (0x140855e20 -- per-peer loop rcx =
+     [peer+0x108]+0x18 @0x1408589dc-e6, edx = [rsi+0x10]
+     @0x1408589ea); 0 E9/qword. Alloc 0x18 @0x14022e744; wire imm
+     0x8c (140) @+8 @0x14022e756; vt 0x140b6d2d8 @0x14022e760 (COL
+     0x140be3980, TD 0x140ccbe30
+     ".?AUc_server_to_client_event_set_daylight_hours@@" verified
+     s75; slot0 0x14021de90 -- SHARED with the s74 kill vt
+     0x140b582f0, NO .pdata, qword refs=38). Payload: edx ->
+     [+0x10] dword @0x14022e76d (zeroed first @0x14022e76a). Ring
+     push grow 0x1408e2260 @0x14022e78d, div slot @0x14022e7a7-ad.
+     One-shot sender (single caller). E claims entry + payload only.
+
+  3. **0x14022e7d0 (220B) + 0x14022e8b0 (267B): CONTROL re-verification
+     only -- NOT re-opened, NO rename.** Both already claimed by E
+     (s53, SYMBOLS-E:622-623: s2c_create_connection_make_and_push /
+     s2c_set_train_connector_state_make_and_push) AND by F (s119,
+     SYMBOLS-F:538-539: ..._event_make_and_push variants). s75
+     re-verified: containing()==self for both; census matches s53/F
+     exactly (22e7d0 E8x3 @0x1408581f9/32a/3e3 in 855e20; 22e8b0 E8x7
+     @0x1404c985e cluster in 0x1404c9210 + @0x140858271 in 855e20;
+     0 E9/qword); fresh objdump bodies byte-identical to s53 dumps
+     (22e7d0: alloc 0x30, wire 0x30 @+8 @0x14022e800, vt 0x140b6eaf8
+     COL 0x140bde890 TD 0x140cd35a0 create_connection slot0
+     0x1402217b0 NO-.pdata leaf; 22e8b0: alloc 0x48, wire 0x32 @+8
+     @0x14022e8e0, vt 0x140b9b560 COL 0x140bd2378 TD 0x140ccbd00
+     set_train_connector_state slot0 0x140221950 NO-.pdata leaf --
+     confirming the s53 "slot0 NO .pdata" notes). NAME CONFLICT
+     (name string only, entry/payload/census identical): E s53 names
+     vs F s119 "_event_" names; I s132 adopts F names verbatim
+     (SYMBOLS-I:394-395) -- same conflict class, E retains first
+     claim, human/CONFLICTS to settle (no CONFLICTS row exists yet
+     for either address s75). E claims nothing new at either address.
+
+  4. **0x14078a4e0 (237B): `s2c_kill_character_broadcast`.**
+     .pdata 0x14078a4e0..0x14078a5cd containing()==self (s75, dump
+     e75_78a4e0.txt). Census: E8 x2 @0x1407675fc (0x140765ca0 --
+     rcx=rsi @0x1407675f9, rdx=r15 @0x1407675f6, r8=caller r8,
+     r9=[rdi+0x258] @0x1407675ef, gated global 0x140cef64f!=0
+     @0x1407675e6-ed; je skip-to-local-0x37-marker event
+     @0x140767603-2d on the ==0 path) and @0x140859601
+     (0x140855e20 -- rcx=lea [r13+0xce190]+0x38 @0x1408595a6-ad,
+     rdx=r14 @0x1408595bd, r8=rdi request @0x1408595b6, r9 =
+     movzwl [r13+0x10] sender id @0x1408595b1); 0 E9/qword. NO other
+     worker claims it s75 (I s132 SYMBOLS-I:387 lists it as a
+     kill-maker caller leg only, no entry claim).
+     Args: rcx=ctx, rdx=peer container, r8 UNUSED in body (never
+     read -- both callers pass a request/whatever), r9=character.
+     Body: test r9,r9 je ret @0x14078a4e0-e3 (character REQUIRED).
+     Pre-head (ONLY in this twin, absent from 78a5d0): cmp ebx(0),
+     [character+0x128] @0x14078a503 jne skip-self @0x14078a57b;
+     scan ring {rdx+0x190 buf, +0x198 cap, +0x19c head, +0x1a0 count}
+     (div @0x14078a545) for elem+0x80 == u16[character+0x42c]
+     @0x14078a51b/54b; hit elem!=0 -> 0x1405d45e0([[rcx]+0x188])
+     @0x14078a567-71 (250B .pdata self == owner; NO SYMBOLS row
+     binary-wide s75 -- flagged unclaimed for G/F, NOT claimed from
+     E here; shape is a self/notification resolve mirroring the
+     adjacent 5d3e00/5d3f80 seat-notify family -- G/F to name).
+     Broadcast: per-peer loop over rdi=rdx ring {+0x1c0 buf, +0x1c8
+     cap, +0x1cc head, +0x1d0 count} (divl @0x14078a58f): edx =
+     [rbp+0x98] = [character+0x98] @0x14078a5a0, rcx =
+     [peer]+0x108+0x18 @0x14078a5a6-ad -> 0x14022e9c0 (s74 kill
+     maker) @0x14078a5b1. TRUE-E8 in-span: 2 sites (5d45e0,
+     22e9c0). CONTRAST with recover twin 0x14078a5d0 (below): kill
+     derives id from character+0x98 itself and runs the self-notify
+     pre-head; recover takes id/amount/flag as CALLER args with no
+     pre-head. E claims entry + broadcast-loop shape only; F/G own
+     death semantics.
+
+  5. **0x14078a5d0 (157B): `s2c_recover_character_broadcast` --
+     VERIFIED + entry-claimed (control twin of finding 4).**
+     .pdata containing()==self re-verified s75 (dump e75_78a5d0.txt).
+     Census: sole E8 @0x14085963d (0x140855e20 -- rcx =
+     lea [r13+0xce190]+0x38 @0x140859612-19, rdx=r14 @0x14085963a,
+     r8=rdi request @0x140859637, stack20=[rsi+0x10] id
+     @0x140859630, stack28 xmm = [rsi+0x14] amount @0x140859625,
+     stack30 byte = [rax+0x18] flag @0x14085961d-21); 0 E9/qword --
+     matches s72. Body stands: rdi=r8 ring {+0x1c0/+0x1c8/+0x1cc/
+     +0x1d0} divl @0x14078a622, edx=r14d, xmm6=amount, r9b=flag ->
+     0x14022ea60 @0x14078a644. s72 described this wrapper inline
+     (SYMBOLS-E:741 note) without an entry line; E claims the entry
+     now that both twins are closed. NO rename of the s72 inline
+     shape -- entry + loop only.
+
+  6. **0x1404e0660 (352B): `clear_body_link_ring_and_pose`.**
+     .pdata 0x1404e0660..0x1404e07c0 containing()==self (s75, dump
+     e75_4e0660.txt). Census: E8 x8 @0x1404dfef3 (0x1404dfed0) +
+     @0x1404e07fc (0x1404e07c0, the following .pdata fn) +
+     @0x140543135 (0x1405430b0 -- the s74 ==6-gate site) +
+     @0x1405442cb (0x140544260) + @0x14077d604 (0x14077d4c0) +
+     @0x14077e5ea (0x14077e4f0) + @0x14077ea3a (0x14077e920) +
+     @0x14077f8d0 (0x14077f7e0); 0 E9/qword. NO other worker claims
+     it s75. Args at the 5430b0 site: rcx=parent (rbx preserved
+     across the @0x14054312a float gate), rdx=ctx (rsi).
+     Body (E claims entry + ring/pose shape; B owns parent-object
+     semantics): eax=[body+0x20f8] @0x1404e0674; if !=0 ->
+     0x1404e0090(body) @0x1404e0684 (1487B .pdata, owner==self,
+     unclaimed this session) + reload count @0x1404e0689.
+     Loop1 (count=[body+0x20f8], head=[body+0x20f4],
+     cap=[body+0x20f0], buf=[body+0x20e8], 0x48B stride: lea
+     rdx,rdx,8 @0x1404e06b7, elem=[buf+v*8+0x18] @0x1404e06bb): if
+     elem!=0 -> 0x1401a6600(ctx, elem) @0x1404e06c5-c8 (rcx=ctx=rsi
+     @0x1404e06c5). Loop2 (same header): elem-at-+0x10
+     @0x1404e06fe -> 0x1401a54e0(ctx, elem) @0x1404e0703 (rcx=ctx
+     @0x1404e06ea; NOTE the elem fields DIFFER: loop1 reads +0x18,
+     loop2 reads +0x10 -- two link sublists drained by two
+     different helpers, not a copy-paste repeat). Clear: if
+     cap!=0 free buf via 0x1409b6ac0 @0x1404e0721,
+     [body+0x20e8]=0, [body+0x20f0]=0 @0x1404e0726-2d;
+     [body+0x20f4]=0 @0x1404e0733. Pose-zero x2: word[body+0x5a8]
+     =0x100 @0x1404e0747; 0x1401a7d10(ctx, [body+0x478], xmm2=0)
+     @0x1404e0750 + 0x1401a7250(ctx, [body+0x478], &{0,0})
+     @0x1404e0764-6d; same pair on [body+0x480] @0x1404e077f/79c.
+     Tail: jmp 0x1404e1a80(body, ctx) @0x1404e07a1-bb (230B .pdata,
+     owner==self, unclaimed) -- tail-called post-clear step.
+     True-E8 in-span: 8 sites (4e0090, 1a6600, 1a54e0, 9b6ac0,
+     1a7d10 x2, 1a7250 x2) + 1 E9 tail. Caller 5430b0 gates this on
+     [parent+0x28c]==6 (s74), so the drain runs only on that state --
+     perf note only, no counts, no change proposed. E claims entry
+     only.
+
+  7. **0x140790850 control re-verification (15644B, NO rename/new
+     claim).** .pdata 0x140790850..0x14079456c containing()==self
+     (s75; dumps e75_790f26_type45.txt + e75_790f26_tail.txt +
+     e75_7933xx_wildlife1a.txt). Purpose: (a) confirm the s74
+     wildlife-maker caller inside this fn; (b) re-derive the type45
+     48B-record payload against the s27/s29/s59 claims; (c) close the
+     REJECTED E lines (383/674 at 0x140790f26, still inside this fn).
+     - Type45 case (JT 0x140794460 idx44 -> 0x140790f26, JT bytes
+       verified s75: idx44 RVA -> 0x140790f26 exactly): stands.
+       VM ring [r12+0x6398] divl @0x140790f66; matrix point via
+       0x1404dd180 @0x140790fa3; normalize 0x140175690
+       @0x140791015; 2x 0x1404e33a0 @0x140791039/08d (r8d =
+       movzbl [rbx+0x468c], r9b=1); world from [hit+0xc0] chain
+       @0x140790fe9-c3; ray 0x1401a4010 @0x1407910d8 (0xff @[rsp+0x28],
+       0x7f @[rsp+0x20] mask args stand); ring2 [r9+0x4cb0] match
+       [r11d]=[hit+4] @0x140791137, type5 @0x140791142, gate
+       [r13d] vs [rax+0x10] @0x140791159. 48B host+0x140 record:
+       [+0]=r13d @0x1407911de, [+0xc]=0x3f000000 (0.5f, verified
+       bytes) @0x1407911f8, [+0x10]=0x447a0000 (1000.0f, verified)
+       @0x1407911f1, [+0x14/18/1c]=world floats via 0x140178d90
+       @0x140791215 + matrix muls @0x140791222-89 -> cvtpd2ps
+       @0x14079128e-96 -> stores @0x14079129a-a4, [+0x2c]=r13b
+       @0x1407911ed, [+4]=[rsi+4] @0x1407912ac, [+8]=[rsi+8]
+       @0x1407912b2; grow 0x1408e5280 @0x1407911b6, div cap
+       @0x1407911d0, slot*3<<4 @0x1407911d3-d7. CORRECTED detail:
+       the qword stores [+0x14/1c/24]=r13 @0x1407911e1/e5/e9 are
+       NOT damage data (they write the zero-extended loop-index r13
+       over adjacent slots); the payload is exactly [+0]dword,
+       [+0xc], [+0x10], [+0x14/18/1c]f, [+4], [+8], byte[+0x2c] as
+       above. (s29 summary left these unmentioned; s75 SYMBOLS line
+       carries the correction -- last line wins over the
+       0x140790f26-address duplicate only, entry line unchanged.)
+     - Wildlife case (JT idx24 -> 0x1407933b7, type 25): gate
+       cmp r13b, byte 0x140cef64f @0x1407933b7 je exit
+       (0x140794405); loop over rsi ring {+0x1c0 buf, +0x1c8 cap,
+       +0x1cc head, +0x1d0 count} divl @0x1407933e4: rcx =
+       [peer]+0x108+0x18 @0x1407933f5-fc, edx = movzbl [r12+8]
+       @0x140793400 -> 0x140230e50 (s74 wildlife maker)
+       @0x140793406. Confirms s74 finding 2's dispatcher caller.
+     - Type26 (idx25 -> 0x140793410): movzbl [r12+8] ->
+       [r15+0x7d9] @0x140793416. Type27 (idx26 -> 0x140793422):
+       0x1402e6e70 struct copy [r12+8]->[r15+0x7e0] +
+       [+0x280..+0x28c]->[+0xa58..+0xa64] @0x140793433-68.
+     - CONFLICT unchanged: A/G/E dispatch_game_to_logic_event vs
+       B simulation_render_holder_apply_packet vs F
+       network_event_dispatcher (CONFLICTS:404); D s90 concurs
+       G/E. E keeps G/E name; human settles. E claims nothing new
+       at 0x140790850 (G owns cases); REJECTED E lines 383/674
+       remain rejected-by-design (inside-fn addresses) -- the s75
+       entry line supersedes them, do not re-add.
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug
+  found in the two makers, the two wrappers, or the release helper this
+  session). Documentation corrections only: 22e7d0/22e8b0 were already
+  closed s53 (s74 "remaining neighbours" note narrowed to 22e670+22e730,
+  now closed s75); 78a4e0/78a5d0 twins now entry-claimed (s72 inline
+  description superseded by entry lines); 4e0660 no longer "left to B"
+  unnamed (s74). Standing proposals unchanged (s13 sea-floor copy,
+  s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape clamp), all
+  pending human review.
+  Perf note (no change without counts): 78a4e0's pre-head scan
+  (div @0x14078a545 over the +0x190 ring) runs on every kill broadcast
+  before the per-peer loop; 4e0660 drains two full 0x48B link rings
+  (loops @0x1404e06a0/0e0, one helper call per live elem) on the
+  [parent+0x28c]==6 release path only. If kill broadcasts or vehicle
+  detach/release spike, these are the profile targets. No change
+  proposed without counts.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Do not re-open
+     without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s75 notes:
+     (a) NAME CONFLICTS for human/CONFLICTS entry (name string only,
+     both bodies verified identical s75): 0x14022e7d0 E s53
+     s2c_create_connection_make_and_push vs F s119
+     s2c_create_connection_event_make_and_push (SYMBOLS-F:538);
+     0x14022e8b0 E s53 s2c_set_train_connector_state_make_and_push
+     vs F s119 ..._event_make_and_push (SYMBOLS-F:539). I s132
+     adopts F names -- settle once for all three. E retains s53
+     names in SYMBOLS-E (first claim); neither address has a
+     CONFLICTS row yet s75.
+     (b) The 78a4e0 pre-head helper 0x1405d45e0 (250B, [[rcx]+0x188]
+     self-notify resolve) is UNCLAIMED binary-wide -- G/F to name
+     (shape mirrors the 5d3e00/5d3f80 seat-notify family). E claims
+     only the 78a4e0 entry.
+     (c) 4e0660's B-lane semantics (parent-object identity, the
+     4e0090/4e1a80 callees, loop1 +0x18 vs loop2 +0x10 sublists)
+     are B's to finish; E claims entry + ring/pose shape only.
+     (d) The two new makers' wire side is payload-mapped for F/G
+     (wire139 set_ocean_wave_params / wire140 set_daylight_hours) --
+     pair with slot0s 0x140220200 / 0x14021de90 for the codec table.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: the 78a4e0 pre-head helper
+     0x1405d45e0 entry (250B, one objdump -- if G/F do not claim it
+     first); the neighbours after 22e9c0 in .pdata order that are
+     still unclaimed (check SYMBOLS A-K census first -- 22ec40/
+     22ed40/22ee40 block); the 4e1a80 tail target of 4e0660 (230B,
+     B lane if parent semantics wanted).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 18:22 UTC (session 76)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-75 tail (sessions 1-12 still missing from this file), SYMBOLS-E (766
+  lines pre-session) / TYPES-E tails, REJECTED.txt (E rows only at
+  0x140790f26 inside 0x140790850 -- unchanged) + CONFLICTS.md/overrides.txt
+  (no rows for 22ec40/22ed40/22ee40/5d45e0/4e1a80/vts s76). Took session 75's
+  optional E-lane follow-ups verbatim: "the 78a4e0 pre-head helper
+  0x1405d45e0 entry (250B, one objdump -- if G/F do not claim it first);
+  the neighbours after 22e9c0 in .pdata order that are still unclaimed
+  (check SYMBOLS A-K census first -- 22ec40/22ed40/22ee40 block); the
+  4e1a80 tail target of 4e0660 (230B, B lane if parent semantics wanted)".
+  Census this session (.pdata order in 0x14022e000..0x14022f800, e76_scan.py):
+  22eb20 (s29 tag34, claimed) then 22ec40(248B) 22ed40(249B) 22ee40(145B)
+  22eee0(272B) 22eff0(185B) 22f0b0(235B) 22f1a0(175B) 22f250(125B)
+  22f2d0(250B) 22f3d0(151B) 22f470 (s46-era creative-menu, claimed E/F).
+  The three s75-named neighbours were unclaimed binary-wide pre-session
+  (grep SYMBOLS A-K); 22eee0..22f3d0 remain unclaimed after s76 (next
+  session's block). 5d45e0 was claimed CONCURRENTLY by I s135 during this
+  session (SYMBOLS-I:466, provisional seat-notify name) -- E adds a
+  corrected last-line-wins entry with full-body evidence (finding 4);
+  first-claim rule noted (E s75 flagged unclaimed + shape-only only).
+  4e1a80 unclaimed binary-wide pre-session. No Ghidra/REA per FOCUS;
+  objdump + python/pefile (.pdata bounds, raw E8/E9/qword census, COL/TD
+  RTTI parse) only. New scratch in /root/stormworks-re/worker-E/:
+  e76_scan.py/_out.txt, e76_5d45e0.txt, e76_4e1a80.txt, e76_22ec40.txt,
+  e76_22ed40.txt, e76_22ee40.txt, e76_ctx.txt (8 caller windows),
+  e76_vt_b1d338.txt (vtable-block hexdump). Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session).
+  SYMBOLS-E/TYPES-E session-76 blocks appended (5 function lines + 3 data
+  lines + 5 structs; total 766->775 symbol lines, 3177->3267 type lines;
+  every address containing()==self re-verified programmatically after
+  append: 5d45e0 size250, 4e1a80 size230, 22ec40 size248, 22ed40 size249,
+  22ee40 size145).
+
+- Concrete findings:
+
+  1. **0x14022ec40 (248B): `s2c_add_vehicle_damage_make_and_push`.**
+     .pdata 0x14022ec40..0x14022ed38 containing()==self (s76).
+     Census: E8 x2 @0x1405995c1 (0x1405991e0 -- rcx =
+     [peer+0x108]+0x18 @0x140599595-9c, edx=[rbx+4] @0x1405995be,
+     r8d=[rbx+8] @0x1405995ba, r9=lea [rsp+0x48] @0x1405995b5,
+     stack floats xmm7/xmm6 -> [rsp+0x20/28] @0x1405995a9-af,
+     bytes cal-flag al @0x1405995a5 + 0 @0x1405995a0) +
+     @0x14059afde (0x14059a5f0 -- same shape, bytes 0/1 swapped:
+     flag-fields are distinct, order unproven; ctx e76_ctx.txt);
+     0 E9/qword. Alloc 0x30 @0x14022ec5e; wire imm 0x35 (53) @+8
+     @0x14022ec70; vt 0x140b83960 @0x14022ec81 (COL 0x140bed6b8
+     sig=1 off=0 cd=0, TD 0x140ce4c10
+     ".?AUc_server_to_client_event_add_vehicle_damage@@" pefile-
+     verified s76; slot0 0x1402224d0 NO .pdata, qword refs=1).
+     Payload: edx->[+0x10] @0x14022ec99, r8d->[+0x14] @0x14022ec9d,
+     [r9+0/+4/+8]->[+0x18/+0x1c/+0x20] @0x14022eca1-b1,
+     stack f->[+0x24] @0x14022ecb5-bb, f->[+0x28] @0x14022ecc1-c7,
+     bytes->[+0x2c/+0x2d] @0x14022eccd-db. Ring push grow
+     0x1408e2260 min32 @0x14022ecfd, div slot @0x14022ed1a-20.
+     True-E8 in-span: 2 sites. E claims maker entry + payload only;
+     F/G own wire semantics. Distinct from 0x14022eb20 wire52
+     tag34-damage (s29, adjacent in .pdata order, claimed).
+
+  2. **0x14022ed40 (249B): `s2c_spawn_fish_make_and_push`.**
+     .pdata containing()==self (s76). Census: sole E8
+     @0x140859295 (0x140855e20 -- rcx=[peer]+0x108+0x18 via
+     0x1408af590 ring walk @0x140859267-7f, edx=[rsi+0x10]
+     @0x140859292, r8d=[rsi+0x14] @0x14085928e, r9=lea [rsi+0x18]
+     @0x14085928a, stack5=lea [rsi+0x30] @0x140859285,
+     f=[rsi+0x3c] @0x14085927a-7f); 0 E9/qword. Alloc 0x40
+     @0x14022ed5e; wire imm 0x68 (104) @+8 @0x14022ed70; vt
+     0x140b6adb0 @0x14022ed81 (COL 0x140bea0f8 sig=1, TD
+     0x140cc9c68 ".?AUc_server_to_client_event_spawn_fish@@" verified
+     s76; slot0 0x1402226d0 NO .pdata, qword refs=2). Payload:
+     edx->[+0x10] @0x14022ed9c, r8d->[+0x14] @0x14022eda0,
+     [r9+0/+8/+0x10] qwords->[+0x18/+0x20/+0x28] @0x14022eda4-b7,
+     triple[stack5]->[+0x30/+0x34/+0x38] @0x14022edbb-d0,
+     f->[+0x3c] @0x14022edd4-da. Ring push @0x14022edfe, div
+     @0x14022ee1b-21. True-E8 in-span: 2 sites. One-shot sender.
+     E claims entry + payload only; F/G own wire semantics.
+
+  3. **0x14022ee40 (145B): `s2c_despawn_fish_make_and_push`.**
+     .pdata containing()==self (s76). Census: E8 x5
+     @0x140592255+@0x140592438 (0x140591820 -- per-peer loops
+     rcx=[peer]+0x108+0x18, edx=[elem+0x88], gated byte[peer+0xa0]==0)
+     + @0x14078b723 (0x14078b5d9 -- per-peer ring divl @0x14078b704,
+     edx=r15d) + @0x14086b9bb+@0x14086bc49 (0x14086a4c0 world tick --
+     rcx=[peer]+0x108+0x18, edx=[rbp-0x48]/[rbp-0x68], second gated
+     byte[peer+0xa0]==0 @0x14086bbe6-ed); 0 E9/qword. Alloc 0x18
+     @0x14022ee54; wire imm 0x69 (105) @+8 @0x14022ee66; vt
+     0x140b11648 @0x14022ee77 (COL 0x140bd0228 sig=1, TD
+     0x140cca338 ".?AUc_server_to_client_event_despawn_fish@@" verified
+     s76; slot0 0x14021de90 shared generic stub, qword refs=38, NO
+     .pdata). Payload: edx->[+0x10] @0x14022ee7d. Ring push
+     @0x14022ee9d, div @0x14022eeb7-bd. True-E8 in-span: 2 sites.
+     E claims entry + payload only; F/G own wire semantics. Pair of
+     finding 2; codec keying note: distinct TDs share slot0 shape --
+     key on TD/vt, not slot0.
+
+  4. **0x1405d45e0 (250B): CORRECTED --
+     `dispatch_on_player_die_to_playlist_script_for_all_peers`.**
+     .pdata 0x1405d45e0..0x1405d46da containing()==self (dump
+     e76_5d45e0.txt). Census: E8 x1 @0x14078a571 (0x14078a4e0 kill
+     broadcast -- rcx=[[rcx]+0x188] @0x14078a567-6a, rdx=character r9)
+     + E9 x1 @0x140726f2b (NO .pdata: 7B thunk 0x140726f20 =
+     rcx=[rcx+0x10]+0x188 @0x140726f20-24, jmp; sole qword ref
+     @0x140b1d338 in a vtable block whose neighbours are
+     0x140733550 NO-.pdata / 0x1407330e0 (693B self) / 0x140733560
+     (865B self) -- Lua-damage family (s73: 7330e0 is the Lua repair
+     branch host); virtual-dispatch leg, owner class unidentified
+     s76 -- F/G to name); 0 qword refs to the entry itself.
+     Body: test rdx,rdx je ret @0x1405d45e0-e3 (sender REQUIRED).
+     Loop over rcx peer ring {[rcx+0] buf, +0x8 cap, +0xc head,
+     +0x10 count} (divl @0x1405d4626): per peer, str16 temp built
+     from [sender+0x90] (len @+0x90 via reserve 0x14017ca10
+     @0x1405d466b-70, ptr @+0x88 via memcpy 0x1409a1120
+     @0x1405d467d-89) -- same temp-build idiom as the seat family
+     0x1405d3e00 (re-dumped s76: reserve @0x1405d3e6c, memcpy
+     @0x1405d3e81, call 0x1405bb760 notify_player_unsit @0x1405d3e97)
+     but keyed on SENDER fields, not a caller label. Per-peer call
+     0x1405bc150(rcx=lea [peer+0x18] @0x1405d46a9, rdx=[sender+0x140]
+     @0x1405d468f, r8=lea temp @0x1405d46a4, r9d=movzwl [sender+0x80]
+     @0x1405d4642-49/a0, stack bytes [sender+0xa2]->[@+0x20]
+     @0x1405d469b, [sender+0xa3]->[@+0x28] @0x1405d4696) @0x1405d46ad.
+     Callee 0x1405bc150 (449B .pdata self) is claimed by G s109
+     (SYMBOLS-G:1095 `dispatch_on_player_die_to_playlist_script`:
+     onPlayerDie @0x140b9f8d8, call_named_function 0x1401e6070
+     @0x1405bc26f); s76 head verified: builds named-arg queue
+     (4 @0x1405bc18d, 2 @0x1405bc1a3, str16 copy of r8 @0x1405bc1b0-ce,
+     4+r14=r9-word @0x1405bc1e2-e8, 3+bytes @0x1405bc1f8-21) then
+     type-0xb dispatch @0x1405bc22c-44. True-E8 in-span: 3 sites
+     (17ca10, 9a1120, 5bc150).
+     CORRECTION (last line wins): I s135 claimed this address
+     concurrently as `seat_notify_resolve_self_via_ctx188`
+     (SYMBOLS-I:466, provisional, "G/F to settle"). Refuted s76:
+     (a) no self-resolve logic -- [[rcx]+0x188] is the CALLER's ring
+     base (78a4e0 @0x14078a567-6a), never dereferenced in the callee;
+     (b) the callee is G's onPlayerDie dispatcher, not a seat notify
+     (seat twins 0x1405d3e00/0x1405d3f80 call notify_player_unsit
+     0x1405bb760 / notify_character_unsit 0x1405bb900 with caller
+     label/id args -- different shape). E s75 flagged the address
+     unclaimed + shape-only and did NOT claim seat identity, so this
+     is an evidence correction, not a first-claim dispute; G (owner
+     of 0x1405bc150) to confirm the canonical `_for_all_peers` suffix.
+     E claims entry + loop shape only; F/G own onPlayerDie semantics.
+
+  5. **0x1404e1a80 (230B): `body_link_pose_apply_by_state`.**
+     .pdata containing()==self (s76, dump e76_4e1a80.txt). Census:
+     E8 x13 @0x1404da487/@0x1404dab95/@0x1404db7a4 (0x1404d8b50) +
+     @0x1404dfe87 (0x1404df480) + @0x1404e08a1 (0x1404e07c0) +
+     @0x14053ceab/@0x14053cfa6 (0x14053cd24) + @0x14053dc08
+     (0x14053db90) + @0x14053dfd5 (0x14053df4b) + @0x1405400ea
+     (0x140540060) + @0x1405406cb (0x140540513) + @0x14085f4de
+     (0x14085e920) + @0x14086ce5d (0x14086a4c0 world tick), E9 x2
+     @0x1404df47a (0x1404df340 tail) + @0x1404e07bb (0x1404e0660 --
+     the s75 tail site itself); 0 qword. NO other worker claims it
+     s76. Sole callee 0x1401a70d0 (168B .pdata self, NO SYMBOLS row
+     binary-wide -- unclaimed pose/state applier (ctx, obj, mode);
+     B to name). Selector: byte[body+0x5a8]!=0 @0x1404e1a8f ->
+     edi=6 -> 1a70d0(ctx,[body+0x478],6) @0x1404e1ab3-c0 +
+     1a70d0(ctx,[body+0x480],6) @0x1404e1ac5-d2, then tail on [0x488]
+     mode 6. Else byte[+0x5a9]==0 @0x1404e1aa5 -> edi=4 (both mode4).
+     Else: byte[+0x261]!=0 @0x1404e1ad9 OR float[+0x60c]>0.0f
+     (comiss @0x1404e1aed, ja) -> 1a70d0(ctx,[478],4) @0x1404e1b10-20
+     + 1a70d0(ctx,[480],0) @0x1404e1b2c-32; else inverted pair
+     [480]=4 @0x1404e1af2-b02, [478]=0 @0x1404e1b07-1b32 (asymmetric,
+     verified -- not a typo). Tail: 1a70d0(ctx,[body+0x488], edi)
+     jmp @0x1404e1b61, edi = ([byte+0x2454]!=0 ? 4 : 0) via
+     neg/sbb/and4 @0x1404e1b37-42, or 6 on the 5a8 path. True-E8
+     in-span: 4 sites (1a70d0 x4) + 1 E9 tail. E claims entry +
+     selector shape only; B owns body/pose semantics (s75 handoff
+     stands for parent-object meaning; now entered).
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug
+  found in the three makers, the dispatch helper, or the pose selector
+  this session). Documentation corrections only: 5d45e0 seat-notify
+  provisional name (I s135) superseded by onPlayerDie evidence above --
+  G/F to settle canonical name via SYMBOLS-G:1095's owner line; the
+  thunk leg @0x140726f20 (vtable slot @0x140b1d338) is newly flagged for
+  F/G naming (owner class unidentified). Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4,
+  s66 shape clamp), all pending human review.
+  Perf note (no change without counts): 4e1a80 is reached from world
+  tick 86a4c0 @0x14086ce5d plus 12 other sites; per call it issues
+  3-4 small 1a70d0 mode-applies -- if pose-state churn spikes, this is
+  a profile target. 5d45e0's per-peer str16 rebuild (reserve+memcpy
+  per peer) runs once per kill broadcast that passes the s75 pre-head
+  gate. No change proposed without counts.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s76 notes:
+     (a) NAME CORRECTION for human/CONFLICTS: 0x1405d45e0 I s135
+     seat_notify_resolve_self_via_ctx188 vs E s76
+     dispatch_on_player_die_to_playlist_script_for_all_peers
+     (callee 0x1405bc150 = G s109 SYMBOLS-G:1095 onPlayerDie
+     dispatcher; no self-resolve in body). G to confirm canonical
+     suffix; E retains evidence line (last line wins).
+     (b) NEW virtual leg flagged: thunk 0x140726f20 (7B, NO .pdata,
+     rcx=[rcx+0x10]+0x188 -> jmp 5d45e0; sole qword @0x140b1d338 in
+     7330e0-family vtable block) -- F/G to name owner class/slot.
+     (c) Sole callee 0x1401a70d0 (168B, pose/state applier used x4 by
+     4e1a80) is UNCLAIMED binary-wide -- B to name (fork-point for
+     B's body/pose semantics; entry+selector landed s76).
+     (d) Three new makers payload-mapped for F/G codec table
+     (wire53 add_vehicle_damage / wire104 spawn_fish / wire105
+     despawn_fish; vts 0x140b83960/0x140b6adb0/0x140b11648, slot0s
+     0x1402224d0/0x1402226d0/0x14021de90-share). Codec must key on
+     TD/vt, not slot0 (spawn/despawn slot0s differ; despawn shares
+     the generic stub with 37 other vts). Coordinate sea-floor fix
+     (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: the next unclaimed .pdata block
+     after 22ee40 (22eee0/22eff0/22f0b0/22f1a0/22f250/22f2d0/22f3d0
+     -- same ring-push maker shape expected, check SYMBOLS A-K
+     census first; 22f470 claimed E/F); the 1a70d0 applier entry
+     (168B, one objdump -- B lane body if wanted); the
+     726f20 thunk owner class via its vtable @0x140b1d338 block.
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 18:25 UTC (session 77)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s76
+  tail, game/stormworks64_rea_analysis.md, SYMBOLS-E (775 lines pre-session)/
+  TYPES-E tails, REJECTED.txt + CONFLICTS/overrides (checked: no rows for
+  s77 targets). Took session 76's optional E-lane follow-ups verbatim:
+  "the next unclaimed .pdata block after 22ee40 (22eee0/22eff0/22f0b0/
+  22f1a0/22f250/22f2d0/22f3d0 -- same ring-push maker shape expected,
+  check SYMBOLS A-K census first; 22f470 claimed E/F); the 1a70d0 applier
+  entry (168B, one objdump -- B lane body if wanted); the 726f20 thunk
+  owner class via its vtable @0x140b1d338 block". Census this session
+  (e77_scan.py, full .text E8/E9/qword scan + SYMBOLS A-K claims): the
+  block is ALREADY partitioned -- F s122 owns 0x14022f0b0 (SYMBOLS-F:553)
+  through 0x14022f3d0 (F:557) and 0x14022f6a0 (F:558, spawn_emp); only
+  0x14022eee0 (272B) and 0x14022eff0 (185B) were unclaimed binary-wide.
+  0x1401a70d0 was unclaimed binary-wide (only a mention in E's own
+  0x1402c51d0 line). 0x140726f20 thunk owner RESOLVED (finding 4). No
+  Ghidra/REA per FOCUS; objdump + python/pefile only. New scratch in
+  /root/stormworks-re/worker-E/: e77_scan.py/_out.txt, e77_parse.py,
+  e77_parse2.py/_out.txt, e77_verify.py, e77_22eee0.txt, e77_22eff0.txt,
+  e77_22f0b0.txt (F-claim re-verification dump), e77_1a70d0.txt,
+  e77_726f20.txt, e77_ctx_eee0a-d.txt, e77_ctx_eff0_0-4.txt. Binary
+  SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead
+  69109d8480c86e0 (sha256sum this session).
+  SYMBOLS-E/TYPES-E session-77 blocks appended (4 function lines + 4 data
+  lines + 4 structs; totals 775->783 symbol lines, 3267->3301 type lines;
+  every address containing()==self re-verified programmatically after
+  append via e77_verify.py: 22eee0 size272, 22eff0 size185, 1a70d0
+  size168; 726f20 deliberately NO-.pdata with evidence note + data-line
+  fallback at 0x140b1d338).
+
+- Concrete findings:
+
+  1. **0x14022eee0 (272B): `s2c_sync_fish_make_and_push`.**
+     .pdata 0x14022eee0..0x14022eff0 containing()==self (s77).
+     Census: E8 x4 @0x140518c51/@0x140518f43/@0x1405199e4
+     (0x1405186e0 -- rcx ring preserved across call, edx=[rdi+0x88]
+     @0x140518c4b, r8d=[rdi+4], xmm3=[rdi+0xa0] @0x140518c3f-46; ctx
+     e77_ctx_eee0a/b/c.txt) + @0x140592a34 (0x140591820 -- edx=[rbx+0x88]
+     @0x140592a2e, r8d=[rbx+4], xmm3=[rbx+0xa0]; ctx e77_ctx_eee0d.txt);
+     E9 x0, qword x0. Alloc 0x38 @0x14022ef05 (call 0x14095ca68);
+     wire imm 0x6a (106) @+8 @0x14022ef17; vt 0x140b5a2b8
+     @0x14022ef28 (COL 0x140bc7880, TD 0x140ccf0b8
+     ".?AUc_server_to_client_event_sync_fish@@" pefile-verified s77
+     via e77_parse2.py; slot0 0x140222810). Payload: edx->[+0x10]
+     @0x14022ef40, r8d->[+0x14] @0x14022ef44, xmm3->[+0x18] f
+     @0x14022ef48, stack@0x60 f->[+0x1c] @0x14022ef4e-54,
+     triple[stack@0x68] dwords->[+0x20/+0x24/+0x28] @0x14022ef5a-6f,
+     u16s stack@0x70/0x78/0x80->[+0x2c/+0x2e/+0x30] @0x14022ef73-8f.
+     Ring push grow 0x1408e2260 min32 @0x14022efb1, div slot
+     @0x14022efcb. True-E8 in-span: 2 sites. Sibling of s76
+     22ed40 spawn_fish (wire104) / 22ee40 despawn_fish (wire105).
+     E claims entry + payload only; F/G own wire semantics.
+
+  2. **0x14022eff0 (185B): `s2c_set_animal_dragging_make_and_push`.**
+     .pdata containing()==self (s77). Census: E8 x10
+     @0x14050ef99/@0x14051003d (0x14050ee70 -- rcx=[peer+0x108]+0x18
+     via @0x14050ef82-89 walk, edx=[rdi+0x218] @0x14050ef93, r8d=0,
+     r9b=0; ctx e77_ctx_eff0_0/1) + @0x140510651 (0x14050ee70 --
+     edx=[rdi+0x218], r8d=[rdi+0x470] @0x140510644, r9b=1; ctx
+     e77_ctx_eff0_2) + @0x14075ae54/@0x14075bc5e/@0x14075c065
+     (0x14075ac10) + @0x14075dbc8 (0x14075ceb0 -- edx=[rdx+0x98]
+     @0x14075dbc2, r8d=[rax+4] @0x14075dbbe, r9b=1; ctx eff0_3) +
+     @0x14075e221 (0x14075ceb0 -- edx=[r10+0x98] @0x14075e21a,
+     r8d=[r8+0x98] @0x14075e213, r9b=1; ctx eff0_4) +
+     @0x14075e579/@0x14075e5f0 (0x14075ceb0); E9 x0, qword x0.
+     Alloc 0x20 @0x14022f014; wire imm 0x6d (109) @+8 @0x14022f028;
+     vt 0x140b65a90 @0x14022f032 (COL 0x140be0d48, TD 0x140cd67b0
+     ".?AUc_server_to_client_event_set_animal_dragging@@" verified
+     s77; slot0 0x140221180). Payload: edx->[+0x10] @0x14022f044,
+     r8d->[+0x14] @0x14022f048, r9b->[+0x18] byte @0x14022f04c.
+     Note the wire gap: 0x6b/0x6c between sync_fish (0x6a) and this
+     maker (0x6d) are NOT in this .pdata block -- if makers exist
+     they live elsewhere. E claims entry + payload only; F/G own
+     wire semantics.
+
+  3. **0x14022f0b0 re-verified (F s122 owns; no E claim).**
+     235B .pdata 0x14022f0b0..0x14022f19b containing()==self (s77,
+     dump e77_22f0b0.txt). Alloc 0x30 @0x14022f0cf; wire imm 0x6e
+     (110) @+8 @0x14022f0e1; vt 0x140bb2bf8 @0x14022f0eb (COL
+     0x140bc7978, TD 0x140cccd30
+     ".?AUc_server_to_client_event_spawn_rogue_wave@@" pefile-
+     verified s77; slot0 0x140222c40). Payload matches F's line:
+     [rdx+0/+4]->[+0x10/+0x14] @0x14022f105-10e, r8d->[+0x18]
+     @0x14022f112, r9d->[+0x1c] @0x14022f116, stack floats->[+0x20/
+     +0x24] @0x14022f11a-2c, stack ints->[+0x28/+0x2c]
+     @0x14022f132-3e. Census s77: E8 x6 incl. @0x140859823/3953/9b13
+     (0x140855e20, cases 0x3a/0x3b/0x3c) -- F's "6 E8 total" exact.
+     Adjacent F-owned (spot-verified TDs s77, bodies F's):
+     22f1a0 spawn_tornado (0x6f, vt 0x140b4aa00 TD verified), 22f2d0
+     spawn_meteor (0x71, vt 0x140b79ab0 TD verified), 22f3d0
+     spawn_volcanic_eruption (0x73, vt 0x140b6e468 TD verified);
+     22f250 vt 0x140b9a5f8-family (F's note stands; COL parse did
+     not resolve a TD s77 -- left to F). Also noted: 0x14022f790
+     (215B) is UNCLAIMED and immediately follows F's 22f6a0 spawn_emp
+     (wire TBD) -- next-session candidate, census first.
+
+  4. **0x140726f20 thunk owner RESOLVED:
+     `c_script_operators::on_player_die_dispatch_via_host` (slot66).**
+     7B NO-.pdata thunk (dump e77_726f20.txt, byte-exact re-verified):
+     rcx=[rcx+0x10] @0x140726f20-24, rcx+=0x188 @0x140726f24-2b,
+     jmp 0x1405d45e0 @0x140726f2b. Census s77: E8 x0 inbound, E9 x0
+     inbound (it tail-jmps INTO 5d45e0), qword x1 @0x140b1d338.
+     Owner: 0x140b1d338-0x140b1d128 = 0x210 -> slot 66 (+0x200) of
+     vt 0x140b1d128 = COL 0x140bd4cd8 TD
+     ".?AUc_script_operators@@" (pefile-verified s77, e77_parse2.py).
+     Same vt as slot64 @0x140b1d328 = 0x1407330e0
+     c_script_operators::add_damage_to_vehicle (E SYMBOLS-E:221:
+     "vtable slot64 (+0x200) of c_script_operators (vt 0x140b1d128,
+     COL 0x140bd4cd8)" -- cross-checked s77). Neighbours: slot63
+     @0x140b1d320 -> 0x140733550 (NO-.pdata, unclaimed s77), slot65
+     @0x140b1d330 -> 0x140733560 (865B, unclaimed s77), slot67
+     @0x140b1d340 -> 0x140734e10. Forwarding shape: rcx =
+     [[this]+0x10]+0x188 -- the same ring base the direct E8 caller
+     0x14078a4e0 uses (rcx=[[rcx]+0x188] @0x14078a567-6a, s76), so
+     slot66 is the script-operators onPlayerDie virtual entry,
+     forwarding [host+0x10]+0x188 as the peer ring into E s76's
+     0x1405d45e0. F/G own Lua semantics (slot66 name provisional on
+     callee identity; G to confirm canonical Lua-facing name).
+     SYMBOLS note: entered as a function line with NO-.pdata evidence
+     + a data-line fallback at 0x140b1d338; if the validator rejects
+     the function line, the data line stands.
+
+  5. **0x1401a70d0 (168B): `physics_scene_enqueue_collision_flags_event`.**
+     .pdata 0x1401a70d0..0x1401a7178 containing()==self (s77, dump
+     e77_1a70d0.txt). Census: E8 x20 -- in 0x1402a91f0 x2 + 0x1402a9c00
+     x2 + E's 0x1402c51d0 tile_patch_register_subobject @0x1402c5273
+     (mode r8d=1) + 0x140341500 + E s76's 0x1404e1a80 x5 (modes 0/4/6)
+     + 0x1404e1b70 + E s62's 0x14050d890 x3 + F's 0x14053a0a0
+     scene_object_create_from_game_obj @0x14053b048 + 0x14053d69f +
+     0x140544bd0 + 0x140544fa0 + world tick 0x140855e20 @0x14085bee6;
+     E9 x1 @0x1404e1b61 (tail-jmp from 4e1a80); qword x0. Body:
+     [obj+0x14]=mode @0x1401a70eb (r8d stored verbatim); ring =
+     rcx+0x30 (lea @0x1401a70ef); alloc 0x18 @0x1401a70f3; vt written
+     TWICE @0x1401a7105-16 -- first base 0x140b560a8
+     ("event@mm_physics_scene", COL 0x140bf6d40, TD 0x140cd1550,
+     slot0 0x1401a8ea0), then overwritten 0x140b74dc0
+     ("event_set_collision_flags@mm_physics_scene", COL 0x140bdb2f8,
+     TD 0x140cca1d0, slot0 0x1401a9160) -- both TDs pefile-verified
+     s77; +8=obj @0x1401a7119, +0x10=mode @0x1401a711d. Ring push
+     grow 0x1408e2260 min32 @0x1401a713e, div @0x1401a7158.
+     True-E8 in-span: 2 sites. CORRECTION to s76's provisional
+     "pose/state applier" framing: this is a collision-flags physics
+     event -- it writes the mode into obj+0x14 AND enqueues
+     set_collision_flags(obj, mode); callers passing 0/4/6 (4e1a80)
+     or 1 (2c51d0) set collision/activation flags per link, not a
+     pose. B to confirm flag meaning (mode semantics). E claims
+     entry + body; B owns physics flag semantics.
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug
+  found in the two makers, the re-verified F maker, the thunk, or the
+  collision-flags enqueuer this session). Documentation corrections
+  only: (a) s76 "pose/state applier" provisional note for 0x1401a70d0
+  superseded by the TD-verified set_collision_flags body above --
+  B to settle flag meanings; (b) s76 flagged 0x140726f20 owner
+  "unidentified" -- RESOLVED s77 as c_script_operators slot66
+  (vt 0x140b1d128); F/G to confirm canonical Lua-facing name.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human
+  review.
+  Perf note (no change without counts): 1a70d0 is one alloc + one
+  ring push per call, reached from world tick 855e20 @0x14085bee6 and
+  the 4e1a80 pose-selector (3-4 calls per body-link apply); if
+  link-flag churn spikes this is a profile target. No change proposed
+  without counts.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s77 notes:
+     (a) THUNK OWNER RESOLVED for F/G: 0x140726f20 (7B, NO .pdata)
+     is c_script_operators vt slot66 @0x140b1d338 (vt 0x140b1d128,
+     COL 0x140bd4cd8) forwarding [[this]+0x10]+0x188 into E s76's
+     0x1405d45e0 onPlayerDie ring dispatch. F/G to confirm the
+     canonical Lua-facing name; slot63 (0x140733550, NO-.pdata) and
+     slot65 (0x140733560, 865B) in the same vt remain unclaimed --
+     F/G candidates (726f20's sibling click/die family?).
+     (b) 1a70d0 FOR B: sole-callee status from s76 is now entered --
+     it is the mm_physics_scene set_collision_flags enqueuer
+     (dual vt write: base 0x140b560a8 then derived 0x140b74dc0);
+     writes mode to obj+0x14. B to name mode values 0/1/4/6 and
+     confirm the 4e1a80 selector (byte+0x5a8/+0x5a9/+0x261/+0x60c)
+     reads collision flags, not poses.
+     (c) Two new makers payload-mapped for F/G codec table (wire106
+     sync_fish / wire109 set_animal_dragging; vts 0x140b5a2b8/
+     0x140b65a90, slot0s 0x140222810/0x140221180). Wire gap 0x6b/0x6c
+     flagged: no makers in the 22e000-22f800 .pdata block carry
+     0x6b/0x6c (sequence here is 0x6a, [gap], 0x6d, 0x6e...) --
+     F/G to locate or confirm the gap is a reserved/unused pair.
+     (d) F-block re-verification: 22f0b0 body + wire 0x6e + vt/TD
+     (spawn_rogue_wave) match F s122 exactly; spot TD checks for
+     22f1a0/22f2d0/22f3d0 also match. No conflict. Coordinate
+     sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: the unclaimed 0x14022f790 (215B,
+     immediately after F's 22f6a0 spawn_emp -- census SYMBOLS A-K
+     first, same maker shape expected; also dump the rest of the
+     0x14022f800+ .pdata block to see how far the unclaimed run
+     extends); the c_script_operators slot63/65 bodies (733550
+     NO-.pdata short + 733560 865B -- F/G lane if wanted, E has
+     slot64 context in SYMBOLS-E:221); the earlier unclaimed
+     22e030/22e0d0/22e170/22e370/22e3f0/22e490/22e530/22e5d0 block
+     (before tag69 22e240 -- same fine-tooth pass if wanted).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 18:27 UTC (session 78)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-77 (live file /root/stormworks-re/PROGRESS-E.md; sessions 1-12 still
+  missing from it; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E
+  (783 lines pre-session) / TYPES-E tails, REJECTED.txt + CONFLICTS.md /
+  overrides.txt (checked: no rows for s78 targets except the known
+  0x14008fcf0 E-vs-F row at CONFLICTS:10 and 0x14017b3b0 at :15, both
+  untouched; no row for 0x14022f790/0x140733550/0x140391530). Took session
+  77's optional E-lane follow-ups verbatim: (a) "the unclaimed 0x14022f790
+  (215B, immediately after F's 22f6a0 spawn_emp -- census SYMBOLS A-K
+  first, also dump the rest of the 0x14022f800+ .pdata block"; (b) "the
+  c_script_operators slot63/65 bodies (733550 NO-.pdata short + 733560
+  865B -- F/G lane if wanted)"; (c) the s53 parked item "trace editor+0x1588
+  ctx writers (needs Ghidra field-xref -- B lane better placed, s53
+  parked)" -- taken statically this session via full-text disp32 census +
+  391530/38ffb0 re-reads (no Ghidra needed; see finding 5). The earlier
+  unclaimed 22e030-block (s77 step 3) was NOT taken (parked below, one
+  item per session discipline). No Ghidra/REA per FOCUS; objdump +
+  python/pefile only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session start + write time).
+  New scratch in /root/stormworks-re/worker-E/: e78_scan.py/_out.txt
+  (first parse, containing bug -- see below), e78_scan2.py/_out.txt
+  (corrected census + .pdata order), e78_22f790.txt, e78_22fac0.txt,
+  e78_22fc40.txt, e78_22fce0.txt, e78_230020.txt, e78_230130.txt,
+  e78_733550.txt, e78_733560.txt, e78_53bbf4_ctx.txt, e78_5ef100_ctx.txt.
+  SYMBOLS-E/TYPES-E session-78 blocks appended (7 function lines + 4 data
+  lines + 4 structs; totals 783->795 symbol lines, TYPES-E gains the s78
+  block; every .pdata address containing()==self re-verified
+  programmatically after append: 22f790 size215, 733560 size865, 22fac0
+  size384, 22fc40 size145, 22fce0 size145, 391530 size228; 733550
+  deliberately NO-.pdata with evidence note + data-line fallback at
+  0x140b1d320).
+
+- Concrete findings:
+
+  1. **0x14022f790 (215B): `s2c_spawn_explosion_make_and_push`.**
+     .pdata 0x14022f790..0x14022f867 containing()==self (s78, dump
+     e78_22f790.txt). Census (e78_scan.py raw rel32 over .text):
+     E8 x2 @0x14053bbf4 (in 0x14053b930 -- rcx = [peer]+0x108+0x18
+     @0x14053bbe2-e9 via ring {[rbp+0x1c0] buf, +0x1c8 cap, +0x1cc head}
+     divl @0x14053bbd1, rdx = lea [rdi+0x70] @0x14053bbf0, xmm3 = xmm7
+     @0x14053bbed, ebx loop counter; ctx e78_53bbf4_ctx.txt) +
+     @0x1405ef100 (in world_tick 0x1405ebd20 -- rcx = [peer]+0x108+0x18
+     @0x1405ef0e8-ef, xmm3 = xmm11 @0x1405ef0f3, xmm2 = [r8+0x18]
+     @0x1405ef0f7, rdx = r8 @0x1405ef0fd; ctx e78_5ef100_ctx.txt);
+     E9 x0, qword x0. NO other worker claimed it pre-session (grep
+     SYMBOLS A-K s78; F s122 owns the neighbours 22f6a0/22f870/22f910/
+     2309f0 -- verified present s78, not re-claimed). Alloc 0x30
+     @0x14022f7b5 (call 0x14095ca68); wire imm 0x75 (117) @+8
+     @0x14022f7c7; vt 0x140b879f0 @0x14022f7d1-d8 (COL 0x140bf0748
+     sig=1 off=0 cd=0, TD 0x140ce13a0
+     ".?AUc_server_to_client_event_spawn_explosion@@" pefile-verified
+     s78; slot0 0x140223ed0, NO .pdata, containing()==None verified).
+     Payload: zero qwords @+0x10/+0x18/@+0x20/+0x28 @0x14022f7db-e7,
+     then [rdx+0/+8/+0x10] qwords -> [+0x10/+0x18/+0x20]
+     @0x14022f7eb-fe, xmm2 f32 -> [+0x28] @0x14022f802-07, xmm3 ->
+     [+0x2c] @0x14022f807-0c. Ring push: grow 0x1408e2260 min32
+     @0x14022f829, div slot @0x14022f843-49. True-E8 in-span: 2 sites
+     (95ca68, 8e2260). E claims maker entry + payload only; F/G own
+     wire semantics.
+
+  2. **Rest of the 0x14022f800+ .pdata block mapped (s77 step-3a
+     second half).** Owners in order (e78_scan2.py, .pdata folded):
+     22f790(215, this session) -> 22f870(151, F s122 set_master_data,
+     re-verified present s78) -> 22f910(174, F set_parachute_open) ->
+     22f9c0(249, E s70 purchase_fuel) -> 22fac0(384, THIS session) ->
+     22fc40(145, THIS session) -> 22fce0(145, THIS session) ->
+     22fd80(248, E s49 add_local_research) -> 22fe80(237, E s51
+     set_inventory_item) -> 22ff70(166, E s51 set_active_inventory_slot)
+     -> 230020(257) -> 230130(280) -> 230250(327, E s50 set_currency
+     adopted). The only still-unclaimed owners in this window after
+     s78 are 230020 + 230130 (dumps e78_230020.txt / e78_230130.txt
+     taken s78, bodies NOT decoded -- next-session candidates; see
+     finding 6 for their shape note in PROGRESS only, no SYMBOLS line).
+     The earlier 22e030-block (22e030/22e0d0/22e170/22e370/22e3f0/
+     22e490/22e530/22e5d0, e78_scan2 output) likewise remains
+     unclaimed -- parked below.
+
+  3. **0x14022fac0 (384B): `s2c_add_map_object_make_and_push`.**
+     .pdata containing()==self (s78, dump e78_22fac0.txt). Census:
+     E8 x2 @0x1405a21c9 (in 0x1405a1d70) + @0x14078aa02 (in 0x14078a7d0)
+     -- caller windows NOT dumped s78, recorded as census fact only;
+     E9 x0, qword x0. Alloc 0x80 via 0x14095ca68 @0x14022fadd, then
+     CTOR-CALL 0x140224450 @0x14022faef (the s48 add_map_object ctor:
+     imm 0x3a @+8, vt 0x140b56328, slot0 0x1402244e0) -- i.e. this is
+     the SENDER-side twin of factory wire58 (cf. 22cf40/21f920 s48
+     pattern). Fills: edx->[obj+0x7c] @0x14022faf7, r8d->[+0x10]
+     @0x14022fafa, r9d->[+0x14] @0x14022fafd; triple/stack60 qwords ->
+     [+0x18/+0x20/+0x28] @0x14022fb00-18; triple/stack68 ->
+     [+0x30/+0x38/+0x40] @0x14022fb1c-34; stack70->[+0x4c]
+     @0x14022fb38-3c; stack78->[+0x50] @0x14022fb3f-43; str16 copy
+     [stack80ptr]->[+0x58] (reserve 17ca10 @0x14022fb51-55 + memcpy
+     9a1120 gated [src+0xc]!=0 @0x14022fb5a-73, len->[+0x60]
+     @0x14022fb76); str16 copy [stack90ptr]->[+0x68] (same
+     @0x14022fb81-ba6, len->[+0x70] @0x14022fba9); f stack88->[+0x78]
+     @0x14022fbac-b5; stack98->[+0x48] @0x14022fbba-c1. Wire order
+     differs from offset order (+0x48 last on wire, mirroring slot0
+     0x1402244e0 s49). Ring push grow 0x1408e2260 @0x14022fbe2, div
+     slot @0x14022fbff-05; then FREES both source str16 buffers
+     ([stack80]/[stack90] via 9b6ac0 @0x14022fc13/24 + zero lens
+     @0x14022fc18/29) -- take-ownership enqueue, twin of chat 22b6e0
+     (s49). E claims entry + payload only; F/G own wire semantics.
+
+  4. **0x14022fc40 (145B) + 0x14022fce0 (145B): remove_map_object /
+     remove_map_line makers (single-dword payloads).**
+     Both .pdata containing()==self (s78, dumps e78_22fc40.txt /
+     e78_22fce0.txt). Census: E8 x2 each, E9 x0, qword x0 (raw rel32,
+     e78_scan.py). 22fc40: alloc 0x18 @0x14022fc54, wire imm 0x3b
+     (59) @+8 @0x14022fc66, vt 0x140afab08 @0x14022fc70-77 (COL
+     0x140bca610, TD 0x140ce08c0
+     ".?AUc_server_to_client_event_remove_map_object@@" pefile-verified
+     s78; slot0 0x14021de90 shared). Payload: edx->[+0x10] dword
+     @0x14022fc7d (zeroed first @0x14022fc7a) -- the body saves r8/r9
+     in copy regs but only edx is stored (verified dump). Ring push
+     grow 0x1408e2260 @0x14022fc9d, div @0x14022fcb7-bd. 22fce0:
+     alloc 0x18 @0x14022fcf4, wire imm 0x3d (61) @+8 @0x14022fd06, vt
+     0x140ba4fc0 @0x14022fd10-17 (COL 0x140bd8c18, TD 0x140cd0450
+     ".?AUc_server_to_client_event_remove_map_line@@" verified s78;
+     slot0 0x14021de90). Payload edx->[+0x10] @0x14022fd1d. Ring push
+     @0x14022fd3d. These are the SENDER twins of s48 factory wires
+     59/61 delegates. CORRECTION recorded in-session: an early drafted
+     SYMBOLS line misidentified 22fc40 as a spawn_vehicle maker (no
+     such wire in the dump -- imm is 0x3b, TD is remove_map_object);
+     caught by the TD parse before append and replaced (no wrong line
+     reached the file -- grep-verified s78: 0 hits for the wrong name).
+     E claims entries + payloads only; F/G own wire semantics.
+
+  5. **c_script_operators slot63/65 DECODED + editor+0x1588 grid
+     subobject IDENTITY RESOLVED (closes s53 parked item).**
+     - Slot63 `c_script_operators::get_currency_balance 0x140733550`
+       (11B, NO .pdata, containing()==None verified): `mov rax,[rcx+0x10]`
+       @0x140733550-53; `mov eax,[rax+0xbbb2c]` @0x140733554-59; ret
+       @0x14073355a (dump e78_733550.txt, byte-exact). Census: E8 x0,
+       E9 x0, qword x1 @0x140b1d320 (slot63 +0x1f8 of vt 0x140b1d128,
+       COL 0x140bd4cd8 TD ".?AUc_script_operators@@" verified s77/s78).
+       The field [host+0xbbb2c] is the currency balance: decremented
+       by E s50 handler 0x140783450 (@0x14078360d `[game+0xbbb2c]-=[def+0x3c]`)
+       and gated at @0x140783533-3c. This is its getter twin.
+     - Slot65 `c_script_operators::get_player_name_for_peer 0x140733560`
+       (865B .pdata containing()==self, dump e78_733560.txt): sole
+       qword @0x140b1d330 (slot65 +0x200), 0 E8/E9. Body: inits out
+       str16 to literal "none" (0x140b12ee8, pefile-verified s78) via
+       reserve+memcpy @0x1407335a3-be (len 4 stored @0x140733598),
+       flag word [-0x40]=1 (|2 @0x1407336c0, &~2 @0x140733719); loops
+       the host registry ring {[host]+0x188 buf, +0x190 cap, +0x194
+       head, +0x198 count} (host=[this+0x10] @0x1407335d3, divl
+       @0x1407335fc); per elem copies str16 [elem+0xb0] (len
+       [elem+0xb8] @0x140733619-44), builds empty temp from single-NUL
+       0x140ae18ee (byte 0x00 verified s78), finds '/' (0x140b851a4,
+       verified) via 0x14099f958 @0x140733687, pad-replicate loop
+       @0x140733738-81; then compares next elem: [elem2+0xa8]==1
+       sete vs arg flag @0x1407337b9-c6, len test @0x1407337cc-d4,
+       strcmp 0x1409a1850 @0x1407337e4, [elem2+0xa8]==4 branch
+       @0x140733803-46 (str16 copy @0x140733808-39 else 0x140182dd0
+       @0x140733853). Exact Lua-facing meaning UNPROVEN (structure
+       only: returns the registry name matching the flag+template test,
+       else "none"-prefixed) -- F/G own semantics; E claims entry +
+       literals + ring shape only. Slot67 0x140734e10 (213B) verified
+       present s78, NOT decoded (F/G candidate).
+     - **editor+0x1588 = THE GRID SUBOBJECT (s53 park CLOSED).**
+       Full-text census (e28_fulltext.txt): `lea 0x1588(%rsi)` x17 --
+       14 in 0x1407f6c10 (editor fn, @0x1407f7991/99d/aa7/826f/8798/
+       88a1/88e1/8934/8c0e/8e1b/8f62/9221/93f4/952a) + 3 in 0x140804c00
+       (@0x140804c6d/79/8c) -- all pass &editor+0x1588 as the grid arg
+       to 391530/3921c0/3923e0/80ef30. The object is the 0x210 grid
+       subobject (s17 ctor 0x14038fcf0 shape: dims +0x40/+0x44,
+       strings +0x20/+0x30, containers A/B) -- the SAME type as
+       comp+0x148. 0x140804c00 (286B) stores the live component ptr
+       [editor+0x1580]=[editor+0x9c98] @0x140804c66 immediately before
+       `lea editor+0x1588 -> 391530 @0x140804c74`, then 3921c0
+       @0x140804c80, then 3923e0 (def byte [rax+0x40] @0x140804c93)
+       @0x140804c97. So the editor keeps a WORKING COPY of the
+       microprocessor grid at +0x1588 (comp ptr at +0x1580), seeded
+       by 391530. 391530 (228B, e53 dump re-read s78): rcx=grid
+       (saved rsi @0x14039154a); E8 0x14038ffb0 (J
+       microprocessor_tree_root_reinit, 288B) @0x14039154d --
+       re-inits str16s, sets [grid+0x40]=2,[grid+0x44]=2 (RESETS dims
+       to 2x2 @0x140390019-20), clears +0x48, zeroes 16-dword array
+       @+0x60, clears +0x110/+0x128/+0x140; then mode-5 named-exchange
+       ctx ([rsp+0x40]=5, mode bytes [rbx+0x24]=1/[rax+0x14]=1
+       @0x140391569-6d), generic exchange 0x14090cee0 x2
+       (@0x1403915ae rdx=def, @0x1403915fa r8=grid) with empty-string
+       literal @0x140ae18ee as source. NO dims comparison (s53 stands,
+       now with the exact reset). WRITERS RESOLVED: fields are written
+       by 38ffb0 (reset) + 90cee0 exchange internals (391530), not by
+       disp32 stores -- which is why the s53 disp32 writer census
+       found only unrelated stores. CONSEQUENCE for the s17-20 dims
+       clamp: the editor path FORCES 2x2 at 38ffb0 before rebuild, so
+       editor-produced dims cannot exceed 2 via this path regardless
+       of UI; the exchange reads widths from the DEF node (mode-5
+       named read), whose dims come from the definition file/load.
+       The clamp proposal is unchanged (load/exchange path still
+       unclamped, s19/s20) -- this narrows its justification to the
+       def-file/stream vector, recorded so a human does not cite the
+       editor UI as a second vector.
+
+  6. **230020/230130 dumps taken, NOT decoded (no claim).**
+     e78_230020.txt (257B owner) + e78_230130.txt (280B owner) in
+     .pdata order after 22ff70. Recorded as the next unclaimed pair so
+     the next session does not rediscover them; bodies left for a
+     future maker-block session (wire/vt/TD census first).
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug
+  found in the three makers, the two script-ops slots, or the editor
+  grid path this session). Documentation corrections only: (a) the
+  22fc40 spawn_vehicle misidentification (caught pre-append, see
+  finding 4); (b) the s53 "editor+0x1588 ctx writers unwritten" gap
+  closed (finding 5 -- writers are 38ffb0+90cee0); (c) the s17-20 dims
+  clamp justification narrowed to the def-file/stream vector (editor
+  path resets to 2x2). Standing proposals unchanged (s13 sea-floor
+  copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape
+  clamp), all pending human review.
+  Perf notes (no change without counts):
+  (a) 22fac0's take-ownership str16 copies (2x reserve+memcpy + 2x
+      free) run per add_map_object send; 22f790 is one alloc + push
+      per peer. Negligible at event rates; recorded only.
+  (b) 733560's per-elem str16 copy + pad-replicate loops run per
+      registry elem per call (vtable-only dispatch, call frequency
+      unverified). No change proposed.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s78 notes:
+     (a) 22f790 wire117 spawn_explosion + 22fac0/22fc40/22fce0
+     payload-mapped for F/G codec table (vts 0x140b879f0/
+     0x140b56328/0x140afab08/0x140ba4fc0, slot0s 0x140223ed0/
+     0x1402244e0/0x14021de90-share). Codec must key on TD/vt.
+     (b) script-ops slot63 = currency getter ([host+0xbbb2c]) --
+     F/G Lua table candidates (slot63 get_balance / slot65 name
+     lookup / slot66 onPlayerDie s77 / slot64 damage s9); slot67
+     0x140734e10 (213B) remains the only undecoded neighbour in
+     that run.
+     (c) editor+0x1588 identity for B: editor working-copy grid
+     (comp ptr at +0x1580); 391530 resets dims to 2x2 (38ffb0
+     @0x140390019-20) -- the s17-20 dims-clamp editor vector is
+     closed, def-file/stream vector stands. B to note in the
+     editor-grid writeup if it cites 7f6c10.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: decode 230020/230130 (dumps
+     taken s78, census SYMBOLS A-K first -- next unclaimed pair
+     after 22ff70); the earlier 22e030-block
+     (22e030/22e0d0/22e170/22e370/22e3f0/22e490/22e530/22e5d0 --
+     same fine-tooth pass, s77 step 3 carryover); slot67
+     0x140734e10 (213B script-ops neighbour) if F/G want the
+     run completed.
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+- Correction to session 78 above (appended at session end, not edited):
+  finding 3's census ("E8 x2 @0x1405a21c9 in 0x1405a1d70 + @0x14078aa02 in
+  0x14078a7d0") was asserted from memory and is WRONG. Fresh raw rel32
+  scan at session end (section-aware, same method as e78_scan.py):
+  0x14022fac0 has exactly ONE E8 caller @0x1405ab24f in 0x1405aa9b0,
+  0 E9, 0 qword. The SYMBOLS-E correction line above (last line wins)
+  supersedes both the s78 SYMBOLS line and finding 3's census clause;
+  the dump-derived payload/alloc/ctor/free facts in finding 3 are
+  unaffected (verified against e78_22fac0.txt). For completeness, the
+  fresh scan also pins the finding-4 sites (counts were correct):
+  22fc40 E8 x2 @0x1405aa8d1 (0x1405aa750) + @0x1405ab4c8 (0x1405ab350);
+  22fce0 E8 x2 @0x1405aa90a (0x1405aa750) + @0x1405ac447 (0x1405ac2d0);
+  and the undecoded pair: 230020 E8 x4 (@0x14078a990 in 0x14078a7d0,
+  @0x14078acea in 0x14078ab50, @0x14078b69f in 0x14078b4d0,
+  @0x14085addc in 0x140855e20), 230130 E8 x1 (@0x14085ae93 in
+  0x140855e20) -- recorded here so the next session starts from exact
+  census data for the 230020/230130 pair.
+
+## 2026-12-09 18:30 UTC (session 79)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-78 (live file /root/stormworks-re/PROGRESS-E.md; sessions 1-12 still
+  missing from it; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (796 lines pre-session) / TYPES-E tails, REJECTED.txt +
+  CONFLICTS.md/overrides.txt (checked: no rows for any s79 target;
+  REJECTED still only the known stale SYMBOLS-E.txt:383/674 lines,
+  long-fixed s29/s59). Took session 78's first optional E-lane follow-up
+  verbatim: "decode 230020/230130 (dumps taken s78, census SYMBOLS A-K
+  first -- next unclaimed pair after 22ff70)". Census this session
+  (e79_scan.py raw rel32 + qword scan + .pdata containing() + COL/TD
+  parse): both makers unclaimed binary-wide (grep SYMBOLS A-K, no rows);
+  230020 E8 x4 + 230130 E8 x1 -- exactly the s78-end corrected census
+  (78a990/78acea/78b69f/85addc + 85ae93). Both slot0s resolved to
+  self-.pdata bodies (0x140225240 193B / 0x140225310 304B). Caller
+  windows dumped (e79_ctx.txt, 5 sites incl. the inline spawn_fish
+  twin in 78ab50). No Ghidra/REA per FOCUS; objdump + python/pefile
+  only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session start + write time).
+  New scratch in /root/stormworks-re/worker-E/: e79_scan.py/_out.txt,
+  e79_230020.txt, e79_230130.txt (byte-identical to e78_230020.txt /
+  e78_230130.txt except trailing int3 pad), e79_ctx.txt,
+  e79_slot0a_real.txt (0x140225240), e79_slot0b_real.txt
+  (0x140225310).
+  SYMBOLS-E/TYPES-E session-79 blocks appended (4 function lines + 2 data
+  lines + 2 structs; totals 796->803 symbol lines, TYPES-E gains the s79
+  block; every .pdata address containing()==self re-verified
+  programmatically after append: 230020 size257, 230130 size280,
+  225240 size193, 225310 size304).
+
+- Concrete findings:
+
+  1. **0x140230020 (257B): `s2c_on_use_inventory_equipment_make_and_push`.**
+     .pdata 0x140230020..0x140230121 containing()==self (s79, dump
+     e79_230020.txt). Census: E8 x4 @0x14078a990 (0x14078a7d0 --
+     per-peer loop rcx=[peer]+0x108+0x18 @0x14078a985-8c,
+     edx=[rbp+0x98] @0x14078a97a, r8 = r12 @0x14078a965,
+     r9 = rsi @0x14078a968-71 stack locals: [rsp+0x30]=rsi ptr vec,
+     [rsp+0x38]=esi dword, [rsp+0x20]=&[rsp+0x30] stack-triple
+     @0x14078a975-80) + @0x14078acea (0x14078ab50 -- same shape:
+     rcx=[peer]+0x108+0x18 @0x14078acca-d1, edx=[r12+0x98]
+     @0x14078ace2, r9=rsi @0x14078acdf, stack=&[rsp+0x60]
+     @0x14078acd5-da) + @0x14078b69f (0x14078b4d0 -- same locals shape
+     as first site) + @0x14085addc (0x140855e20 -- rcx=[peer]+0x108+0x18
+     @0x14085adbb-c2, edx=[rbx+0x98] @0x14085add6, r8d=[rsi+0x10]
+     @0x14085add2, r9=lea [rsi+0x14] @0x14085adb7,
+     stack=&[rbp+0x920] triple @0x14085adc6-cd); E9 x0, qword x0.
+     NO other worker claimed it (grep SYMBOLS A-K s79). Alloc 0x40
+     @0x14023003e (call 0x14095ca68); wire imm 0x28 (40) @+8
+     @0x140230050; vt 0x140b0bf28 @0x14023005a-61 (COL 0x140bffa88
+     sig=1 off=0 cd=0, TD 0x140ce4f10
+     ".?AUc_server_to_client_event_on_use_inventory_equipment@@"
+     pefile-verified s79 e79_scan.py; slot0 0x140225240 -- see
+     finding 4). Payload: zero inits @+0x10/+0x18 qwords,
+     +0x24=0xffffff00, byte+0x28=0xff, dword+0x2c=0, byte+0x30=0,
+     dword+0x18=0, qword+0x34=0, dword+0x3c=0 @0x140230064-89, then
+     edx->[+0x10] @0x14023008d, r8d->[+0x14] @0x140230091,
+     [r9+0] movups->+0x18, [r9+0x10] movsd->+0x28
+     @0x140230095-a2, [r9+0x18] dword->[+0x30] @0x1402300a8-ab,
+     stack-triple ptr [rsp+0x60] dwords [+0/+4/+8]->[+0x34/+0x38/+0x3c]
+     @0x1402300af-c4. Ring push grow 0x1408e2260 min32
+     @0x1402300e6, div slot @0x140230103. True-E8 in-span: 2 sites
+     (95ca68, 8e2260). Dead-inits at +0x24/+0x28-byte are overwritten
+     by the r9 copy (same residue family as s51 22fe80) -- recorded,
+     no fix. E claims maker entry + payload only; F/G own wire
+     semantics. Distinct from the read-side factory twin
+     @0x14022acc3 (e47_factory_map.txt wire 40, TD-verified there).
+
+  2. **0x140230130 (280B): `s2c_play_equipment_sfx_make_and_push`.**
+     .pdata 0x140230130..0x140230248 containing()==self (s79, dump
+     e79_230130.txt). Census: sole E8 @0x14085ae93 (0x140855e20 --
+     rcx=[peer]+0x108+0x18 @0x14085ae5f-66, edx=[rsi+0x10]
+     @0x14085ae90, r8d=[rsi+0x14] @0x14085ae8c, r9=lea [rsi+0x18]
+     @0x14085ae88, stack byte=[rsi+0x28] @0x14085ae80-84,
+     [rsp+0x28]=[rsi+0x2c] f32 @0x14085ae75-7a,
+     [rsp+0x30]=[rsi+0x30] f32 @0x14085ae6a-6f; ctx e79_ctx.txt);
+     E9 x0, qword x0. NO other worker claimed it. Alloc 0x38
+     @0x140230151; wire imm 0x29 (41) @+8 @0x140230163; vt
+     0x140b93350 @0x14023016e-75 (COL 0x140be6550, TD 0x140ce4cd0
+     ".?AUc_server_to_client_event_play_equipment_sfx@@" verified
+     s79; slot0 0x140225310 -- finding 5). Payload: zero qwords
+     @+0x10/+0x18/+0x20 + str16-empty init @+0x18 via 0x14017b550
+     @0x140230188 + byte 0 @+0x28 + dword 0 @+0x2c, then
+     edx->[+0x10] @0x140230196, r8d->[+0x14] @0x14023019a, str16 copy
+     r9->{buf,len}->[+0x18] (reserve 0x14017ca10 edx=len [r9+0xc]
+     @0x14023019e-a6, memcpy 0x1409a1120 gated [r9+0xc]!=0
+     @0x1402301b5-bf, len->[+0x20] @0x1402301c4-c8),
+     delayed-f32 pair: stack byte [rsp+0x70]->[+0x28]
+     @0x1402301cc-d1, [rsp+0x78] f32->[+0x2c] @0x1402301d5-db,
+     [rsp+0x80] f32->[+0x30] @0x1402301e1-ea. Ring push grow
+     0x1408e2260 @0x14023020d, div slot @0x140230227. True-E8
+     in-span: 4 sites (95ca68, 17b550, 17ca10, 9a1120, 8e2260).
+     One-shot sender. E claims entry + payload only; F/G own wire
+     semantics.
+
+  3. **Both vts are 1-slot.** vt 0x140b0bf28: slot0 0x140225240,
+     bytes after = ASCII "Bulgaria..." (qwords 0x61697261676c7542,
+     0 -- pefile-verified s79). vt 0x140b93350: slot0 0x140225310,
+     bytes after = ASCII "tile_marker%u..." (0x72616d5f656c6974).
+     No second slot exists at either address (same shape as the s77
+     fish/animal-dragging vts).
+
+  4. **Slot0 0x140225240 (on_use_inventory_equipment) DECODED.**
+     193B single .pdata containing()==self (s79, dump
+     e79_slot0a_real.txt); sole qword @vt 0x140b0bf28 slot0, 0 E8/E9.
+     Exchange shape (stream mode [rdx+0x14], cursor +8, remaining
+     +0x10): i32 @+0x10 >=4 @0x14022524b-6e; i32 @+0x14 >=4
+     @0x14022527c-9b; str16 @+0x18 via 0x14021d3f0 @0x1402252aa
+     (CALL -- this helper, not 0x1401889c0; call-vs-tail-jmp verified
+     in dump); 12B block @+0x34 (movsd+dword @0x1402252bf-cc read /
+     @0x1402252de-f0 write) remaining>=0xc @0x1402252af-b3. Payload
+     8+str16+12. NOTE the maker/slot0 field mapping is NOT the naive
+     24B-vec copy: the maker writes [r9 vec] into +0x18/+0x28/+0x30
+     (@0x140230095-ab) while the codec reads a str16 at +0x18 and a
+     12B block at +0x34 -- the +0x34/+0x38/+0x3c stack-triple is the
+     codec tail, and the r9-vec bytes at +0x18..+0x33 are the str16
+     buffer area (len at +0x20/+0x24 region). No E8/E9 direct
+     callers. E claims slot0 entry only; F owns receiver dispatch.
+
+  5. **Slot0 0x140225310 (play_equipment_sfx) DECODED.** 304B single
+     .pdata containing()==self (s79, dump e79_slot0b_real.txt); sole
+     qword @vt 0x140b93350 slot0, 0 E8/E9. Exchange: i32 @+0x10 >=4
+     @0x140225329-47; i32 @+0x14 >=4 @0x140225353-77; str16 @+0x18
+     via 0x1401889c0 @0x140225382; bool byte @+0x28 sete-normalized
+     from [obj+0x28]==1 @0x140225387-8e, read/write >=1
+     @0x140225397-b0 (short-read leaves stale dl -- same s50 family);
+     i32 @+0x2c >=4 @0x1402253e3-ff; i32 @+0x30 >=4 @0x14022540a-31.
+     Payload 8+str16+1+4+4. NOTE: the maker's +0x2c/+0x30 are f32
+     stores (movss @0x1402301db/ea) while the codec reads raw i32s --
+     same bytes, no float interpretation in the codec. E claims
+     slot0 entry only; F owns receiver dispatch.
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug
+  found in either maker or slot0 this session). Documentation
+  corrections only: (a) the naive "24B vec @+0x18" maker reading is
+  superseded by the str16+12B codec map (finding 4) -- the r9 vec
+  bytes are the str16 buffer; (b) the s78 "230020/230130 dumps taken,
+  NOT decoded" note is closed. Standing proposals unchanged (s13
+  sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4,
+  s66 shape clamp), all pending human review.
+  Perf note (no change without counts): 230020 is one alloc + ring
+  push per peer per call (x4 sites, three are per-peer loops in
+  78a7d0/78ab50/78b4d0 inventory handlers); 230130 is one-shot.
+  Negligible at event rates; recorded only.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s79 notes:
+     (a) The two makers now payload-mapped for F/G codec table
+     (wire40 on_use_inventory_equipment vt 0x140b0bf28 slot0
+     0x140225240 / wire41 play_equipment_sfx vt 0x140b93350 slot0
+     0x140225310); both vts 1-slot; factory wire-40/41 rows
+     (e47_factory_map.txt) corroborate. Pair with the s48 read-side
+     factory twins if F/G extend the codec table beyond s48.
+     (b) 230020's str16-at-+0x18 codec map (finding 4) corrects the
+     naive 24B-vec reading of the maker -- F to note if its event
+     table assumed a vec field there. Coordinate sea-floor fix
+     (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: the earlier 22e030-block
+     (22e030/22e0d0/22e170/22e370/22e3f0/22e490/22e530/22e5d0 --
+     same fine-tooth pass, s77/s78 carryover); slot67
+     0x140734e10 (213B script-ops neighbour) if F/G want the
+     run completed.
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 18:35 UTC (session 80)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-79 (live file /root/stormworks-re/PROGRESS-E.md; sessions 1-12 still
+  missing from it; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E
+  (803 lines pre-session) / TYPES-E tails, REJECTED.txt + CONFLICTS.md/
+  overrides.txt (checked: no rows for any s80 target; REJECTED still only
+  the known stale SYMBOLS-E.txt:383/674 lines, long-fixed s29/s59).
+  Took session 79's optional E-lane follow-ups verbatim: the "earlier
+  22e030-block (22e030/22e0d0/22e170/22e370/22e3f0/22e490/22e530/22e5d0 --
+  same fine-tooth pass, s77/s78 carryover)" and "slot67 0x140734e10
+  (213B script-ops neighbour) if F/G want the run completed" -- both
+  taken this session (9 functions). Census this session
+  (e80_scan.py raw rel32 + qword scan + .pdata containing() + COL/TD
+  parse): all 8 makers unclaimed binary-wide (grep SYMBOLS A-K, no rows;
+  neighbours 22e240 tag69 add_tile E s49/s51 and 22e2f0 clear_radiation
+  F s122/I s136 re-verified present, not re-claimed); slot67 unclaimed.
+  All 8 makers self-.pdata (145/148/204/125/145/145/145/148B); slot67
+  self-.pdata 213B. Caller windows dumped (e80_ctx.txt, 15 sites). Shared
+  slot0s verified NO-.pdata (220640 bool codec, D SYMBOLS-D:135 + E vt
+  note :204; 21de90 two-int32 codec, E s48 lines; 220e80 update_tree
+  codec, NEW s80 function line with NO-.pdata evidence note + data-line
+  fallback at vt 0x140b128a0; 08fce0 ret-0 stub, E SYMBOLS-E:291).
+  No Ghidra/REA per FOCUS; objdump + python/pefile only. Binary
+  SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session start + write time).
+  New scratch in /root/stormworks-re/worker-E/: e80_scan.py/_out.txt,
+  e80_4022e030.txt, e80_4022e0d0.txt, e80_4022e170.txt, e80_4022e370.txt,
+  e80_4022e3f0.txt, e80_4022e490.txt, e80_4022e530.txt, e80_4022e5d0.txt,
+  e80_40734e10.txt, e80_ctx.txt, e80_shared_slot0_220640.txt,
+  e80_shared_slot0_21de90.txt, e80_slot0_220e80.txt,
+  e80_empty_slot0_08fce0.txt, e80_symbols.txt (append staging),
+  e80_types.txt (append staging).
+  SYMBOLS-E/TYPES-E session-80 blocks appended (10 function lines + 9 data
+  lines + 9 structs; totals 803->823 symbol lines, TYPES-E gains the s80
+  block; every .pdata address containing()==self re-verified
+  programmatically after append: 22e030 size145, 22e0d0 size148,
+  22e170 size204, 22e370 size125, 22e3f0 size145, 22e490 size145,
+  22e530 size145, 22e5d0 size148, 734e10 size213).
+
+- Concrete findings:
+
+  1. **0x14022e030 (145B): `s2c_set_sleep_make_and_push`.**
+     .pdata 0x14022e030..0x14022e0c1 containing()==self (s80, dump
+     e80_4022e030.txt). Census: E8 x2 @0x140855a8b (0x140852eb0 --
+     rcx=[peer]+0x108+0x18 @0x140855a78-7f via ring divl @0x140855a6d;
+     ctx e80_ctx.txt) + @0x140858b22 (0x140855e20 -- rcx=[peer]+0x108
+     +0x18 @0x140858b0f-16); E9 x0, qword x0. NO other worker claimed it
+     (grep SYMBOLS A-K s80). Alloc 0x18 @0x14022e045 (call 0x14095ca68);
+     wire imm 0xa (10) @+8 @0x14022e057; vt 0x140b64508 @0x14022e05f-66
+     (COL 0x140bcc2b0 sig=1 off=0 cd=0, TD 0x140cce2d0
+     ".?AUc_server_to_client_event_set_sleep@@" pefile-verified s80;
+     slot0 0x140220640 shared bool codec, NO-.pdata 94B, named D
+     SYMBOLS-D:135 `c_client_to_server_request_update_voice_state::
+     virtual_0` -- same 220640 shared by the opposite-direction steptag
+     vt 0x140b75778 E:204). Payload: dead zero byte @+0x10
+     @0x14022e069 then edx-byte->[+0x10] @0x14022e06d. Ring push grow
+     0x1408e2260 min32 @0x14022e08d, div slot @0x14022e0a7. True-E8
+     in-span: 2 sites (95ca68, 8e2260). E claims maker entry + payload
+     only; F/G own wire semantics.
+
+  2. **0x14022e0d0 (148B): `s2c_remove_map_label_make_and_push`.**
+     .pdata 0x14022e0d0..0x14022e164 containing()==self (s80, dump
+     e80_4022e0d0.txt). Census: E8 x2 @0x1405aa8e4 (0x1405aa750 --
+     immediately after the s78 22fc40 remove_map_object send
+     @0x1405aa8d1: paired remove, same edx=r15d @0x1405aa8e1 both
+     sends; ctx e80_ctx.txt) + @0x1405abd47 (0x1405abbd0 --
+     rcx...+0x18 @0x1405abd41, edx=ebp @0x1405abd45); E9 x0, qword x0.
+     Alloc 0x18 @0x14022e0e4; wire imm 0x4c (76) @+8 @0x14022e0f6; vt
+     0x140b1eb78 @0x14022e100-07 (COL 0x140be0818 sig=1, TD
+     0x140cdc880 ".?AUc_server_to_client_event_remove_map_label@@"
+     pefile-verified s80; slot0 0x14021de90 shared two-int32 codec
+     NO-.pdata, E s48). Payload: zero dword @+0x10 @0x14022e10a then
+     edx->[+0x10] @0x14022e10d; maker RETURNS obj ptr (mov rsi,rax
+     @0x14022e151) -- twin of the 22b6e0-shape senders returning the
+     queued event. Ring push grow 0x1408e2260 @0x14022e12d, div slot
+     @0x14022e147. True-E8 in-span: 2 sites. E claims entry + payload
+     only; F/G own wire semantics.
+
+  3. **0x14022e170 (204B): `s2c_update_tree_make_and_push`.**
+     .pdata 0x14022e170..0x14022e23c containing()==self (s80, dump
+     e80_4022e170.txt). Census: E8 x4 @0x140557b52 + @0x140557be3
+     (0x140557930 -- edx=3 then =2 @0x140557b40/bd1, r8=[r14+0x50]
+     @0x140557b38/bc9, stack68 word=[rax+rdx*2] @0x140557b3c/bcd,
+     stack60=0 @0x140557b45/db; ctx e80_ctx.txt) + @0x14055bcb4
+     (0x14055bc20 -- edx=r15d @0x14055bc9b, r8=[r14+0x50], r9d=ebp
+     @0x14055bc91, stack60=r12d @0x14055bcaf) + @0x14055e7fb
+     (0x14055e770 -- edx=0 @0x14055e7f5, r9d=r14d @0x14055e7e4,
+     r8=[r15+0x50] @0x14055e7e7, stack60=ebp @0x14055e7f7); E9 x0,
+     qword x0. Alloc 0x28 @0x14022e18e; wire imm 0x3f (63) @+8
+     @0x14022e1a0; vt 0x140b128a0 @0x14022e1aa-b1 (COL 0x140be15e0
+     sig=1, TD 0x140cca6c0
+     ".?AUc_server_to_client_event_update_tree@@" pefile-verified s80;
+     slot0 0x140220e80 NO-.pdata). Payload: zeros @+0x10/+0x18 qwords,
+     dword 0 @+0x20, word 0 @+0x24 @0x14022e1b4-c0, then edx(edi)->
+     [+0x10] @0x14022e1c5, r8(rbx) FULL qword->[+0x14] (UNALIGNED
+     @0x14022e1c9: spills into +0x18..+0x1c) @0x14022e1c1-cd,
+     r9d(esi)->[+0x1c] @0x14022e1cd, stack60->[+0x20] @0x14022e1d1-d5,
+     stack68 word->[+0x24] @0x14022e1d9-de. Ring push grow
+     0x1408e2260 @0x14022e201, div slot @0x14022e21e. True-E8
+     in-span: 2 sites. E claims entry + payload map only; F owns
+     receiver dispatch/semantics.
+
+  4. **Slot0 0x140220e80 (update_tree) DECODED.** NO-.pdata leaf
+     (@0x140220e80, ret @0x140220f86, dump e80_slot0_220e80.txt); sole
+     slot0 of vt 0x140b128a0, 0 E8/E9 s80. Exchange (stream mode byte
+     [rdx+0x14], cursor +8, remaining +0x10): dword @obj+0x10 >=4
+     @0x140220e8c-9f; qword @obj+0x14 (UNALIGNED at +0x14) >=8
+     @0x140220ebe-ed0; dword @obj+0x1c >=4 @0x140220ef2-f03; dword
+     @obj+0x20 >=4 @0x140220f24-35; word @obj+0x24 >=2 @0x140220f50-86
+     (early-ret after word field @0x140220f70/86). Payload 4+8+4+4+2
+     -- maker 22e170 maps edx/r8-qword/r9d/stack60/stack68 onto exactly
+     these five fields (the +0x14 qword unalignment is shared maker/slot0,
+     consistent, not a bug). Recorded with NO-.pdata evidence note
+     (s77/s78 precedent; data line at vt 0x140b128a0 stands regardless).
+     E claims slot0 entry only; F owns receiver dispatch.
+
+  5. **0x14022e370 (125B): `s2c_clear_fow_make_and_push`.**
+     .pdata 0x14022e370..0x14022e3ed containing()==self (s80, dump
+     e80_4022e370.txt). Census: sole E8 @0x14085866a (0x140855e20 --
+     rcx=[peer]+0x108+0x18 @0x14085865f-66; ctx e80_ctx.txt); E9 x0,
+     qword x0. Alloc 0x10 @0x14022e37d; wire imm 0x5c (92) @+8
+     @0x14022e38f; vt 0x140b4ca38 @0x14022e397-9e (COL 0x140bcc6d8
+     sig=1, TD 0x140ccc220 ".?AUc_server_to_client_event_clear_fow@@"
+     pefile-verified s80; slot0 0x14008fce0 shared ret-0 empty
+     codec/stub, E SYMBOLS-E:291 "shared_void_noop_stub"). Payload:
+     NONE (header only -- no field stores between vt write and ring
+     push). Ring push grow 0x1408e2260 @0x14022e3be, div slot
+     @0x14022e3d8. True-E8 in-span: 2 sites. One-shot sender (single
+     caller). E claims entry only; F/G own wire semantics.
+
+  6. **0x14022e3f0 (145B): `s2c_set_weather_stepping_make_and_push`.**
+     .pdata 0x14022e3f0..0x14022e481 containing()==self (s80, dump
+     e80_4022e3f0.txt). Census: E8 x2 @0x1408534e5 (0x140852eb0 --
+     edx=(settings byte [rax+0x3f]==0) sete @0x1408534da-de after
+     getter 0x140296940 @0x1408534d5; rcx=lea [rbx+0x18] @0x1408534e1)
+     + @0x140858710 (0x140855e20 -- rcx=[peer]+0x108+0x18
+     @0x140858701-08, edx=movzbl [rsi+0x10] @0x14085870c); E9 x0,
+     qword x0. Alloc 0x18 @0x14022e405; wire imm 0x5d (93) @+8
+     @0x14022e417; vt 0x140b7a9c8 @0x14022e41f-26 (COL 0x140be3470
+     sig=1, TD 0x140ce2a80
+     ".?AUc_server_to_client_event_set_weather_stepping@@" pefile-
+     verified s80; slot0 0x140220640 shared bool codec, one of 4 users
+     of 220640 this block). Payload: dead zero byte @+0x10 then
+     edx-byte->[+0x10] @0x14022e429-2d. Ring push grow 0x1408e2260
+     @0x14022e44d, div slot @0x14022e467. True-E8 in-span: 2 sites.
+     E claims entry + payload only; F/G own wire semantics.
+
+  7. **0x14022e490 (145B): `s2c_set_time_of_day_stepping_make_and_push`.**
+     .pdata 0x14022e490..0x14022e521 containing()==self (s80, dump
+     e80_4022e490.txt). Census: E8 x2 @0x140853501 (0x140852eb0 --
+     edx=(settings byte [rax+0x40]==0) sete @0x1408534f6-fa after
+     getter @0x1408534f1; rcx=lea [rbx+0x18] @0x1408534fd) +
+     @0x1408587de (0x140855e20 -- rcx=[peer]+0x108+0x18
+     @0x1408587cc-d6, edx=movzbl [rsi+0x10] @0x1408587da); E9 x0,
+     qword x0. Alloc 0x18 @0x14022e4a5; wire imm 0x59 (89) @+8
+     @0x14022e4b7; vt 0x140b72480 @0x14022e4bf-c6 (COL 0x140bc4608
+     sig=1, TD 0x140ce0ce0
+     ".?AUc_server_to_client_event_set_time_of_day_stepping@@"
+     pefile-verified s80; slot0 0x140220640 shared bool codec).
+     Payload: dead zero byte @+0x10 then edx-byte->[+0x10]
+     @0x14022e4c9-cd. Ring push grow 0x1408e2260 @0x14022e4ed, div
+     slot @0x14022e507. True-E8 in-span: 2 sites. E claims entry +
+     payload only; F/G own wire semantics.
+
+  8. **0x14022e530 (145B): `s2c_set_wind_direction_stepping_make_and_push`.**
+     .pdata 0x14022e530..0x14022e5c1 containing()==self (s80, dump
+     e80_4022e530.txt). Census: sole E8 @0x14085888e (0x140855e20 --
+     rcx=[peer]+0x108+0x18 @0x14085887f-86, edx=movzbl [rsi+0x10]
+     @0x14085888a); E9 x0, qword x0. Alloc 0x18 @0x14022e545; wire imm
+     0x8a (138) @+8 @0x14022e557; vt 0x140b8cbd8 @0x14022e55f-66 (COL
+     0x140bde498 sig=1, TD 0x140cd1240
+     ".?AUc_server_to_client_event_set_wind_direction_stepping@@"
+     pefile-verified s80; slot0 0x140220640 shared bool codec).
+     Payload: dead zero byte @+0x10 then edx-byte->[+0x10]
+     @0x14022e569-6d. Ring push grow 0x1408e2260 @0x14022e589, div
+     slot @0x14022e5a7. True-E8 in-span: 2 sites. One-shot sender.
+     E claims entry + payload only; F/G own wire semantics.
+
+  9. **0x14022e5d0 (148B): `s2c_set_wind_direction_make_and_push`.**
+     .pdata 0x14022e5d0..0x14022e664 containing()==self (s80, dump
+     e80_4022e5d0.txt). Census: sole E8 @0x14085893f (0x140855e20 --
+     rcx=[peer]+0x108+0x18 @0x14085892c-36, xmm1=movss [rsi+0x10]
+     @0x14085893a); E9 x0, qword x0. Alloc 0x18 @0x14022e5e5; wire imm
+     0x89 (137) @+8 @0x14022e5f7; vt 0x140b4e500 @0x14022e601-08 (COL
+     0x140beb1e0 sig=1, TD 0x140ccc260
+     ".?AUc_server_to_client_event_set_wind_direction@@" pefile-
+     verified s80; slot0 0x14021de90 shared two-int32 codec NO-.pdata
+     -- float stored at the dword field, read back raw, same family as
+     s79 225310). Payload: zero dword @+0x10 @0x14022e60b then xmm1
+     f32->[+0x10] movss @0x14022e60e (xmm6 spill @0x14022e5df). Ring
+     push grow 0x1408e2260 @0x14022e630, div slot @0x14022e64a.
+     True-E8 in-span: 2 sites. One-shot sender. E claims entry +
+     payload only; F/G own wire semantics. NOTE pairing: wire 0x89
+     (137) set_wind_direction (float, this maker) vs wire 0x8a (138)
+     set_wind_direction_stepping (byte flag, finding 8) -- stepping
+     twin adjacent on the wire, same shape as the weather/day pair
+     (findings 6/7: wires 93/89 -- note 89 is REUSED: wire 0x59 =
+     set_time_of_day_stepping (89) vs wire 0x89 = set_wind_direction
+     (137); the 0x59/0x89 dec/hex coincidence is recorded to prevent
+     decimal/hex confusion in the codec table).
+
+  10. **All 8 vts are 1-slot.** vt 0x140b64508 slot0 0x140220640, bytes
+      after = ASCII "vehicle mission"; vt 0x140b1eb78 slot0
+      0x14021de90, after = "linear speed sen"; vt 0x140b128a0 slot0
+      0x140220e80, after = "track curve left"; vt 0x140b4ca38 slot0
+      0x14008fce0, after = "Scene Objects"; vt 0x140b7a9c8 slot0
+      0x140220640, after = qword 0x140bf6918 (recorded exact, NOT ASCII);
+      vt 0x140b72480 slot0 0x140220640, after = "Off Label"; vt
+      0x140b8cbd8 slot0 0x140220640, after = "meshes/animal_fo"; vt
+      0x140b4e500 slot0 0x14021de90, after = "meshes/survivor_" -- all
+      pefile-verified s80 (e80_scan.py vt_info + re-read). Two shared
+      codecs cover 6 of 8: 220640 bool-byte (set_sleep, weather/tod/
+      wind stepping) and 21de90 two-int32 (remove_map_label,
+      set_wind_direction). No second slot at any vt (same family as
+      s77/s78/s79).
+
+  11. **0x140734e10 (213B): `c_script_operators::lookup_peer_registry_by_id`.**
+      .pdata 0x140734e10..0x140734ee5 containing()==self (s80, dump
+      e80_40734e10.txt). Census: E8 x0, E9 x0, qword x1 @0x140b1d340 ->
+      slot 67 ((0x140b1d340-0x140b1d128)/8 = 67, +0x218) of vt
+      0x140b1d128 (COL 0x140bd4cd8, TD ".?AUc_script_operators@@" verified
+      s77). Completes the s63/s65/s66/s67 run (slot63 733550 s78 get
+      currency, slot64 7330e0 s9 add_damage, slot65 733560 s78 name
+      lookup, slot66 726f20 s77 onPlayerDie thunk, slot67 this one).
+      Body: host=[this+0x10] @0x140734e24; registry ring = {[host
+      +0x6380] buf, [host+0x6388] head(off), [host+0x638c] cap,
+      [host+0x6390] cnt} @0x140734e2e-4f (cnt==0 early-out al=0
+      @0x140734e38, r10=cnt-1 + js guard @0x140734e41); binary search
+      mid=(lo+hi)/2 via signed-halving dance (cltd/sar/div by head
+      [host+0x6388]) @0x140734e60-77, comparing [elem+0x98] vs peer_id
+      (r11d=edx) @0x140734e7b-82; on hit chain-deref [elem+0x90]->
+      [+0]->[+0x2100]->[+0x1544] (each null-checked, any null -> al=0
+      fail) @0x140734eb3-edf, stores dword [rcx] -> [out_r14=r8]
+      @0x140734ede, returns al=1 @0x140734ee1; miss -> al=0
+      @0x140734e9c. True-E8 in-span: 0 sites (pure field reads + div).
+      Semantics UNPROVEN beyond structure: binary-search lookup of a
+      peer-registry entry by id (word/elem+0x98), returning the
+      [entry-chain +0x1544] dword via out param -- exact Lua-facing
+      meaning (getPlayerObject? getPeerId?) is F/G's; E claims entry +
+      ring/field shape only.
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug
+  found in any of the 9 functions this session). Documentation notes
+  only: (a) the s77/s78 "22e030-block unclaimed" park is closed;
+  (b) the 220e80 unaligned +0x14 qword is shared maker/slot0 (consistent,
+  not a bug -- recorded so a reviewer does not "fix" one side only);
+  (c) the s50/s52-type short-read stale-value quirk in the shared codecs
+  (220640/21de90 leave field stale on short stream) is a known family
+  already recorded s50/s52 -- no new fix proposed. Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+  Perf note (no change without counts): 22e170 is one alloc + ring push
+  per call (x4 sites, two in the per-peer 557930 loop with edx=3/2 --
+  tree-update fan-out); the five byte/time makers are one alloc + push
+  per send in 852eb0/855e20. Negligible at event rates; recorded only.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). 22e030-block (22e030 wire10 set_sleep + 22e0d0
+     wire76 remove_map_label + 22e170 wire63 update_tree + 22e370
+     wire92 clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490
+     wire89 set_time_of_day_stepping + 22e530 wire138
+     set_wind_direction_stepping + 22e5d0 wire137 set_wind_direction)
+     + slot0 220e80 + script-ops slot67 734e10 CLOSED (s80).
+     Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s80 notes:
+     (a) The 8 makers now payload-mapped for the F/G codec table
+     (wires 10/76/63/92/93/89/138/137; six reuse two shared codecs --
+     220640 bool-byte x4 and 21de90 two-int32 x2 -- plus 220e80
+     update_tree 5-field codec and 08fce0 empty). Pair with the s48
+     read-side factory rows when extending the table.
+     (b) slot67 (734e10) binary-searches host+0x6380 registry by
+     [elem+0x98]==peer_id and returns chain dword [+0x1544] via out
+     param -- F/G Lua table candidate (slot67 getPlayerObject-style
+     lookup); completes the s63-67 c_script_operators run.
+     (c) 22e170's unaligned +0x14 qword is paired maker+slot0 (finding
+     4) -- F to note in the update_tree wire row so a future
+     "unalignment fix" does not touch one side only.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: the c_script_operators vt run
+     beyond slot67 (slot68+ neighbours @0x140b1d348+ if F/G want the
+     run extended -- census SYMBOLS A-K first); the 0x14022e800+
+     .pdata block after 22e7d0 (continuation of the s75/s76/s77 walk --
+     census SYMBOLS A-K first, several owners may already be claimed
+     by F/I/G).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+## 2026-12-09 18:35 UTC (session 81)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, game/stormworks64_rea_analysis.md
+  (old REA overview only, no overlap), PROGRESS-E sessions 13-80 (12764 lines;
+  sessions 1-12 still missing from it; in-dir worker-E/PROGRESS-E.md still
+  absent), SYMBOLS-E (823 lines pre-session) / TYPES-E tails, REJECTED.txt +
+  CONFLICTS.md/overrides.txt (checked: no rows for any s81 target; REJECTED
+  still only the known stale SYMBOLS-E.txt:383/674 lines, long-fixed s29/s59).
+  Took session 80's optional E-lane follow-ups verbatim: (a) "the
+  c_script_operators vt run beyond slot67 (slot68+ neighbours @0x140b1d348+
+  if F/G want the run extended -- census SYMBOLS A-K first)" and (b) "the
+  0x14022e800+ .pdata block after 22e7d0 (continuation of the s75/s76/s77 walk
+  -- census SYMBOLS A-K first, several owners may already be claimed by
+  F/I/G)". Scope taken: the script-operators run (slots 68-73, 79, 81-84, 86)
+  fully decoded this session; the maker-block raw-.pdata census done and the
+  unclaimed continuation recorded as a precise next step (finding 6) -- the
+  block is NOT decoded this session (one-topic discipline per prior sessions).
+  Census this session (e81_scan.py pefile qword parse + e81_scan2.py raw
+  .pdata entries + claim grep across SYMBOLS A-K; e81_scan3.py full-.text raw
+  rel32 + qword census, containing() takes VA): all 11 slot targets unclaimed
+  binary-wide pre-session (grep verified s81); slots 74/75/77 already claimed
+  by G (738d60/738f50/7391e0, G sess109 onForestFireSpawned/Extinguished +
+  onClearOilSpill dispatchers) and slot76 739140 claimed by E s37 -- NOT
+  re-opened; heightfield shims slot78 (7344b0 set) / slot80 (734470 get) are
+  E s36's own -- NOT re-opened. The maker block 0x14022e800..0x140231800 is
+  already partitioned E/F/I through 230248; the unclaimed continuation is
+  230250/2303a0/2304d0/230600/2306f0/2307e0/230880/230b20/230d30/231520
+  (finding 6). No Ghidra/REA per FOCUS; objdump + python/pefile only. Binary
+  SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session start).
+  New scratch in /root/stormworks-re/worker-E/: e81_scan.py/_out.txt (vt
+  slots 60-110 + folded-chain probes), e81_scan2.py/_out.txt (raw .pdata
+  entries + claims), e81_scan3.py/_out.txt (containing/census/dumps),
+  e81_40734710.txt, e81_40734820.txt, e81_407338d0.txt, e81_40734cc0.txt,
+  e81_40735360.txt, e81_40734ef0.txt, e81_407340f0.txt, e81_40734190.txt,
+  e81_407342f0.txt, e81_40734540.txt, e81_40735a30.txt, e81_59bf50_head.txt.
+  SYMBOLS-E/TYPES-E session-81 blocks appended via staging files
+  (e81_symbols.txt -> SYMBOLS-E 823->848 lines; e81_types.txt -> TYPES-E
+  3426->3466 lines; every function address containing()==self re-verified
+  programmatically after append: 734710/734820/7338d0/734cc0/735360/734ef0/
+  7344f0/7340f0/734190/7342f0/734540/735a30 all self; the 12 data lines are
+  vtable-slot addresses by design).
+
+- Concrete findings:
+
+  1. **0x140734710 (257B): `c_script_operators::get_tile_entry_at_world_pos`
+     (slot 68).** .pdata containing()==self (s81). Census: E8 x0, E9 x0,
+     qword x1 @0x140b1d348 (slot68 +0x220). Body: host=[this+0x10] (rdi)
+     @0x14073471e; gx/gy from pos doubles @rdx+0x60/+0x70 quantize
+     (x*0.001 [0x140bb4260 f64] + 0.5 [0x140bb4580 f64] -> floor ->
+     *1000 [0x140bb4938 f64]/1000 -> +0.5 -> floor) @0x14073471a-69 /
+     @0x140734744-9d, cvttsd2si -> [rsp+0x80]/[rsp+0x84]; gx*1000 >
+     156000.0f [0x140bb4de0 f32, pefile-verified s81] -> cl=1 @0x1407347af-c9;
+     idx=(head [host+0x64c4]+cl)%cap [host+0x64c0] divl @0x1407347b9-d0;
+     rcx=[host+0x64b8]+idx*0x270 @0x1407347e0-e7; tail-jmp
+     0x140578f80 (E's tile_entry_lookup_by_coords) @0x14073480c. Lua-facing
+     name unproven (structure only). E claims entry + body only.
+
+  2. **0x140734820 (1175B): `c_script_operators::get_tile_info_by_world_pos`
+     (slot 69).** .pdata containing()==self (s81). Census: E8 x0, E9 x0,
+     qword x1 @0x140b1d350 (slot69 +0x228). Body: host=[this+0x10] (r9)
+     @0x140734832; out init {0, 2.5-double 0x4020000000000000 @+8, 0}
+     @0x140734838-4c; settings getter 0x140296940 @0x140734878; 200000.0f
+     [0x140bb4dec f32 verified] spill via 0x14057a3b0 @0x140734885-a8; ring
+     [rbx+0x38] div [rbx+0x40] @0x1407348cf, 0x40-stride (slot*5<<3), type==6
+     gate @0x1407348de -> 3 qwords [elem+0x60/68/70]->out @0x1407348ec-ff.
+     Lua tail (r8=rdi): byte-queue tag 0x45 push (0x1400ba820
+     @0x140734912) + "name" (0x140ae2764 verified) via 0x1400b5640 with
+     [rcx+8]|=0x40 then value [rbx+0xd8] else 0; "x"/"y"/"z"
+     (0x140ae0aac/0x140ae0ab0/0x140b86c68 verified) + out[0]/[8]/[0x10]
+     as tag-3 typed pushes @0x140734a18/a74; fallback block
+     @0x140734ad0 "data/tiles/island12.xml" (0x140b18330 verified).
+     Lua-facing name unproven. E claims entry + body only.
+
+  3. **0x1407338d0 (122B): `c_script_operators::enqueue_script_event_from_name`
+     (slot 70).** .pdata containing()==self (s81). Census: E8 x0, E9 x0,
+     qword x1 @0x140b1d358 (slot70 +0x230). Body: host=[this+0x10] (rdi)
+     @0x1407338e4; str16 copy of r8 arg to stack temp (17ca10/9a1120
+     @0x140733907-21, len [r8+8]+inc); 0x14059bf50(rcx=host+0x1b8,
+     edx=id @0x1407338e2, r8=&temp) @0x140733927-35 -- callee head
+     (e81_59bf50_head.txt): alloc 0xf8, ctor 0x1402664b0, ptr-ring push on
+     rcx grow 0x1408e2260 @0x14059bf9d. Exact Lua-facing name unproven.
+     E claims entry only.
+
+  4. **0x140734cc0 (322B): `c_script_operators::broadcast_player_die_for_name`
+     (slot 71).** .pdata containing()==self (s81). Census: E8 x0, E9 x0,
+     qword x1 @0x140b1d360 (slot71 +0x238). Body: host ring {[host]+0x188
+     buf,+0x190 cap,+0x194 head,+0x198 count} divl @0x140734d0a; per peer:
+     three str16 copies (r13=[rbp+0x60] stack arg, r15=r8, r12=rdx) to
+     [-0x30]/[-0x20]/[-0x10](rbp) via 17ca10/9a1120; call
+     0x1405bce30(rcx=peer+0x18, rdx=&tempC, r8=&tempB, r9d=[rbp+0x58],
+     stack20=&tempA) @0x140734dc2-db == G's
+     dispatch_on_vehicle_damaged_to_playlist_script (SYMBOLS-G:1098;
+     rdx = the name arg G records). Exact Lua-facing name unproven.
+     E claims entry + loop shape only.
+
+  5. **Slots 72/73: `check_vehicle_seat_status` / `..._alt` (1192B/1128B,
+     twin seat/character status checkers).** Both .pdata self (s81).
+     Census: E8 x0, E9 x0, qword x1 each (@0x140b1d368 slot72 / @0x140b1d370
+     slot73). Shared shape: binary search host+0x6380 peer ring by
+     [elem+0x98]==id (slot72 @0x1407353e0 / slot73 @0x140734f6c); linear
+     scan [host+0x30] ring div [host+0x38] for [elem+4]==stack60
+     (@0x14073542b / @0x140734fb1); gates r14!=0 && [r14+0x90]!=0 && r13!=0
+     && [r13+0xe0]!=0 && [..+8]!=0 (@0x140735479-a3) else diagnostic-out;
+     three literals built into a stack temp (0x140b07720 "object or vehicle
+     is null", 0x140b07838 "local vehicle or scene vehicle is null",
+     0x140b07808 "seat or character not found" -- all pefile-verified s81)
+     and returned in the caller's out str16 on failure (@0x1407356b0-ce /
+     @0x140735202-b9); success: alloc 0x28 tag 0xc vt 0x140afe0c8 (class
+     UNIDENTIFIED s81 -- F/G to name once for both) payload {[+0x10]=
+     [elem+0x98], [+0x14]=[r13+4], [+0x1c]=[rbx+0x18], [+0x24]=[rbx+0x20],
+     [+0x18]=voxel index} enqueued via 0x140236ed0(rcx=[r14+0x340])
+     (@0x140735605-28 / @0x140735143-63), out = empty str16 (@0x14073562d-51).
+     Twins differ in exactly two spots (instruction-diff'd s81): slot72's
+     voxel lookup walks [rdi+0x318] ring comparing voxel12 vs stack triple
+     (@0x140735500-46); slot73 calls the unclaimed stack-arg resolver
+     0x14092bd30(rcx=chain, rdx=[rbp+0x68], r8=&[rbp+0x40]) @0x140734f6e-75.
+     The no-[r14+0x90] twin path (slot72 @0x140735674-722 / slot73
+     @0x1407351b2-274) differs only in the [rbx+0x148/150] chain source.
+     NOTE vs s27: s27's "slot72 reads [rbx+0x148]/[rbx+0x150] as POINTERS,
+     not a ring" is CONFIRMED here (@0x1407355ae ptr-cmp, @0x140735679
+     cmpq) -- s27's rejection stands; slot72 is the seat-status checker,
+     not a queue reader. E claims entries + gates + enqueue shape only.
+
+  6. **0x1407344f0 (80B): `c_script_operators::clear_heightfield_layers`
+     (slot 79).** .pdata containing()==self (s81). Census: E8 x0, E9 x0,
+     qword x1 @0x140b1d3a0 (slot79 +0x278). Body: host=[this+0x10] (rbx)
+     @0x1407344fa; memset([host+0xbb400],0,0x40000) @0x140734509-10 and
+     memset([host+0xbb410],0,0x40000) @0x140734515-24 (0x1409a0e90);
+     tail-jmp *[[this]+0x268] @0x140734539 (slot77's indirect leg -- target
+     recorded as observed, name not claimed). Offsets: host+0xbb400/410 =
+     hf+0x10/+0x20 relative to the heightfield object at host+0xbb3f0 (s36/
+     s37) -- both 256KiB layer buffers zeroed. E claims entry + body only.
+
+  7. **Slots 81-84: tile-grid accessors (160B/352B/335B/452B).** All .pdata
+     self (s81). Census: E8 x0, E9 x0, qword x1 each (@0x140b1d3b0 slot81,
+     @0x140b1d3b8 slot82, @0x140b1d3c0 slot83, @0x140b1d3c8 slot84). Shared
+     quantize + ring-entry fetch ([host+0x64b8]+idx*0x270, div [host+0x64c0],
+     head [host+0x64c4]) as in finding 1; per-slot legs:
+     - slot81 `get_tile_grid_pair_at_world_pos 0x1407340f0`: 0x14057a7a0
+       (entry, pos+0x60, stack pair outs) @0x140734141; hit -> pair ints
+       *1000.0 [0x140bb4938] -> [obj+0]/[+0x10] doubles, [obj+8]=0, al=1
+       (@0x14073414a-80); miss al=0.
+     - slot82 `get_tile_height_at_world_pos 0x140734190`: 0x14057a3b0
+       (entry, pos+0x60, str16, stack float, outs) @0x140734263; hit ->
+       [rax+0xc/+0x10] ints *1000 -> [r9+0]/[+0x10], double [rax+0x18]+0.0
+       -> [r9+8] (@0x140734275-a0), al=1; frees prior [rsi] buf on both
+       paths (@0x1407342aa-b2 / @0x1407342cd-d5).
+     - slot83 `get_tile_object_at_world_pos 0x1407342f0`: packed gx<<32|gy
+       @0x140734393-bf -> 0x140576ed0(entry+0x190, packed) @0x1407343b6-c2
+       (A spatial_hash_get_or_insert SYMBOLS-A:26); outs [rax+8]->[rsi],
+       [rax+0x34]->[r14], [rax+0x150/154]*10.0f [0x140bb4ad4 f32 verified]
+       -> stack outs, [rax+0x38] out; al=1.
+     - slot84 `apply_tile_state_to_peers 0x140734540`: same 576ed0 leg writes
+       [rax+8]=r8d, [rax+0x150]=stack_c0*0.1f [0x140bb3f50 f32 verified],
+       [rax+0x34]=r9d, [rax+0x154]=stack_c8*0.1f, [rax+0x38]=stack_d0
+       (@0x14073462c-62); broadcast over [rsi+0x1c0] peer ring (gate
+       byte[peer+0xa0]==0 @0x14073468f) via F's
+       network_enqueue_update_workbench_inventory 0x14022d300 (head
+       re-verified s81: alloc 0x30, wire 0xaa @+8 @0x14022d331, vt
+       0x140b4d390) @0x1407346be-d1; al=1 @0x1407346e2. Inverse *0.1/*10.0
+       pairing with slot83 recorded (not a bug -- same field both ways).
+     E claims entries + bodies only; F/G own Lua semantics.
+
+  8. **0x140735a30 (599B): `c_script_operators::set_tile_vehicle_color`
+     (slot 86).** .pdata containing()==self (s81). Census: E8 x0, E9 x0,
+     qword x1 @0x140b1d3d8 (slot86 +0x2b0). Body: stack-cookie prologue
+     (0x140cb9010 @0x140735a3a-44); linear scan [host+0x30] ring div
+     [host+0x38] @0x140735a72 for [elem+4]==vehicle_id -> entry; chain
+     [entry+0xe0]->[+8] @0x140735a88-98; ring [r8+0x318] div [r8+0x320]
+     @0x140735ac5 scan for voxel12 triple vs [r8-arg]+0/+4/+8
+     @0x140735add-ef -> elem2; 8 floats clamped [maxss -1.0f (0x140bb50b0
+     verified) / minss 1.0f (0x140bb434c verified)] (4 caller floats from
+     stack [rsp+0x60..0x70] + 4 zeroed xmm lanes via shufps $0x55/$0xaa
+     @0x140735b76/91) -> [elem2+0x1568..0x1584] @0x140735b30-c4;
+     byte[elem2+0x1540]=0 @0x140735bbd; qwords/dword/word/byte zeroed
+     @+0x15a3..+0x15d1 @0x140735bc4-d1; 7 caller flag bytes ->
+     +0x15a2/a3/a4/a5/a6/a7/a0 @0x140735c15-69. Field meaning (color
+     channels?) UNPROVEN -- structure only. E claims entry + body only.
+
+  9. **Maker-block census (s80 step 2 continuation, mapped, NOT decoded).**
+     Raw .pdata entries (e81_scan2.py, folded-owner corrected -- containing()
+     maps to the folded owner, so entry heads 0x140230250+ read as fragments
+     of 0x14022e8b0/0x140230250 in the folded map; the raw table is
+     authoritative for entry starts): 0x140230250(327B) -> 0x1402303a0(291B)
+     -> 0x1402304d0(291B) -> 0x140230600(233B) -> 0x1402306f0(237B) ->
+     0x1402307e0(145B) -> 0x140230880(185B) -> [230940 F/I, 2309f0 F/I] ->
+     0x140230b20(351B) -> [230c80 F] -> 0x140230d30(276B) -> [230e50 E/I,
+     230ef0 E/F/I, 231000 E/I, 2310c0 E/I, 231170 E/F/I claimed] ->
+     [231230 F] -> [231350 F/I] -> [231440 F] -> 0x140231520(184B) ->
+     [2315e0/231720/2317f0 F]. Unclaimed after s81: those ten. Parked for
+     a future maker session (one objdump each + census first).
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug found
+  in the eleven slot bodies this session). Documentation notes only:
+  (a) slot81 (*1000 pair write) vs slot82 (*1000 + double height) vs
+  slot83/84 (*10.0 read / *0.1 write scaling) are three distinct legs over
+  the same [host+0x64b8] tile array -- recorded so a reviewer does not
+  "unify" the scale factors; (b) the slot72/73 twins' tag-0xc event class
+  (vt 0x140afe0c8) is shared -- F/G should name it once. Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+  Perf notes (no change without counts):
+  (a) Slots 72/73 each build three diagnostic temp strings per call path
+  (17ca10 reserve + 9a1120 memcpy x3) even on success, then free them --
+  per-call allocation churn on a vtable-only dispatch; call frequency
+  unverified (no dynamic data).
+  (b) Slot 86's 8-lane clamp + 7 flag stores run per call after two ring
+  scans; negligible at event rates. No change proposed.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). 22e030-block (22e030 wire10 set_sleep + 22e0d0
+     wire76 remove_map_label + 22e170 wire63 update_tree + 22e370
+     wire92 clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490
+     wire89 set_time_of_day_stepping + 22e530 wire138
+     set_wind_direction_stepping + 22e5d0 wire137 set_wind_direction)
+     + slot0 220e80 + script-ops slot67 734e10 CLOSED (s80).
+     Script-ops slots 68 (734710 tile-entry) + 69 (734820 tile-info) +
+     70 (7338d0 enqueue-event) + 71 (734cc0 broadcast) + 72 (735360
+     seat-status) + 73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers)
+     + 81 (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30 vehicle-color)
+     CLOSED (s81). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s81 notes:
+     (a) All eleven slots are structure-named only -- F/G to supply the
+     canonical Lua-facing names (slot68-69 tile accessors, slot70
+     enqueue, slot71 broadcast are the most likely live Lua APIs).
+     (b) The tag-0xc event class (vt 0x140afe0c8, shared by slots 72/73)
+     and the 59bf50/92bd30 callees are unclaimed -- F/G/B to name.
+     (c) Slot84 broadcasts F's update_workbench_inventory (wire 0xaa) --
+     F to note the tile-write leg in its event table.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32). Optional small
+     E-lane follow-ups if wanted: the maker-block continuation in
+     finding 9 (230250/2303a0/2304d0/230600/2306f0/2307e0/230880/
+     230b20/230d30/231520 -- census SYMBOLS A-K first, one objdump
+     each); the c_script_operators vt run slots 87+ (@0x140b1d3e0+,
+     slots 87-110 mapped s81 in e81_scan_out.txt, several already
+     G-claimed at 74/75/77 -- census first); the slot60-62 NO-.pdata
+     leaves (7330d0/733540 neighourhood of slot63 -- names unproven,
+     F/G better placed).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+## 2026-12-09 18:40 UTC (session 82)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, game/stormworks64_rea_analysis.md
+  (old REA overview only, no overlap), PROGRESS-E sessions 13-81 (13085 lines
+  pre-session; sessions 1-12 still missing from it; in-dir worker-E/PROGRESS-E.md
+  still absent), SYMBOLS-E (848 lines pre-session) / TYPES-E tails, REJECTED.txt +
+  CONFLICTS.md/overrides.txt (checked: no rows for any s82 target; REJECTED still
+  only the known stale SYMBOLS-E.txt:383/674 lines, long-fixed s29/s59). Took
+  session 81's parked maker-block continuation verbatim (finding 9: the ten
+  unclaimed continuation entries 230250/2303a0/2304d0/230600/2306f0/2307e0/
+  230880/230b20/230d30/231520, "census SYMBOLS A-K first, one objdump each").
+  Census this session (e82_scan.py raw .pdata + containing()==self + full-.text
+  E8/E9 rel32 + qword; e82_scan2.py COL->TD name resolution + slot0 claim check +
+  caller windows; e82_scan3.py slot0 dumps + qword census): all ten maker
+  entries unclaimed binary-wide pre-session (grep verified s82), all ten
+  vtable addresses also unclaimed, all eight slot0 targets unclaimed (225440/
+  225610/2257f0/225a10/225b20/225e40/226190/220200; 21de90 is J+E s48 shared,
+  NOT re-claimed). Slot0 .pdata status: 225440 (460B) and 225610 (466B) are
+  self-.pdata; 2257f0/225a10/225b20/225e40/226190/220200 are NO-.pdata (no raw
+  entry covers them; bodies sized by ret+int3 pad in dumps). No Ghidra/REA per
+  FOCUS; objdump + python/pefile only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session start).
+  New scratch in /root/stormworks-re/worker-E/: e82_scan.py/_out.txt,
+  e82_scan2.py/_out.txt, e82_scan3.py/_out.txt, e82_40230250.txt,
+  e82_402303a0.txt, e82_402304d0.txt, e82_40230600.txt, e82_402306f0.txt,
+  e82_402307e0.txt, e82_40230880.txt, e82_40230b20.txt, e82_40230d30.txt,
+  e82_40231520.txt (makers), e82_slot0_40225440/40225610/402257f0/40225a10/
+  40225b20/40225e40/40226190/40220200.txt (codecs, trimmed to exact bodies),
+  e82_ctx_*.txt (19 caller windows). SYMBOLS-E/TYPES-E session-82 blocks
+  appended via staging files (e82_symbols.txt -> SYMBOLS-E 848->877 lines;
+  e82_types.txt -> TYPES-E 3466->3582 lines; every function address
+  containing()==self or NO-.pdata ret-verified programmatically after append:
+  230250/2303a0/2304d0/230600/2306f0/2307e0/230880/230b20/230d30/231520 +
+  225440/225610 SELF; 2257f0/225a10/225b20/225e40/226190/220200 NO-.pdata;
+  10 data lines are vtable-slot addresses by design).
+
+- Concrete findings:
+
+  1. **0x140230250 (327B): `s2c_use_rope_hook_make_and_push` (wire 0x22=34).**
+     .pdata containing()==self (s82). Census: sole E8 @0x14085af8f in
+     0x140855e20 (host tick; rcx=[peer]+0x108+0x18 @0x14085af4b-52,
+     edx=movzwl [r13+0x10] word, r8d=[rsi+0x10], r9d=[rsi+0x14],
+     stack60=lea [rbp+0x940] built from [rsi+0x18]/[rsi+0x20],
+     stack68=[rsi+0x24], stack70=lea [rsi+0x28] (rbx), stack78 byte
+     =[rsi+0x44], stack80=lea [rbp+0x930] built from [rsi+0x48]/[rsi+0x50];
+     ctx e82_ctx_14085af8f.txt), E9 x0, qword x0. Alloc 0x58; wire imm 0x22
+     @+8 @0x140230281; vt 0x140b7ec50 (COL 0x140bdfbe8, TD 0x140cdd2e0
+     ".?AUc_server_to_client_event_use_rope_hook@@" pefile-verified s82;
+     slot0 0x140225440). Payload: zero inits (incl. dead dword 0xffffff00
+     @+0x38 / byte 0xff @+0x3c, overwritten by the vec24 copy -- same residue
+     family as s79 230020), then word->[+0x10], r8d->[+0x14], r9d->[+0x18],
+     12B stack60->[+0x1c], stack68->[+0x28], vec24 stack70 movups->[+0x2c]
+     + movsd->[+0x3c] + dword->[+0x44], byte->[+0x48],
+     [stack80+0/+4/+8]->[+0x4c/+0x50/+0x54]. Ring push grow 0x1408e2260.
+     Codec slot0 0x140225440 (460B self-.pdata, sole qword @vt): u16 @+0x10,
+     i32 @+0x14, i32 @+0x18, 12B @+0x1c, i32 @+0x28, str16 @+0x2c via
+     0x14021d3f0, bool @+0x48, 12B @+0x4c -- payload 39+str16. LAYOUT ALIAS:
+     maker vec24 @+0x2c aliases codec str16 @+0x2c (same in 2303a0/2304d0);
+     F/G to reconcile. E claims entry + payload only.
+
+  2. **Twins 0x1402303a0 (291B, wire 0x23=35) `s2c_reload_ammo_belt_...` +
+     0x1402304d0 (291B, wire 0x24=36) `s2c_load_coal_...`; shared codec
+     0x140225610.** Both .pdata self (s82); each sole E8 in 0x140855e20
+     (@0x14085b06d / @0x14085b140; identical arg shape to finding 1 minus the
+     stack80 triple -- ctx dumps recorded), E9 x0, qword x0. Alloc 0x50 each;
+     vts 0x140b6b558 (TD ".?AUc_server_to_client_event_reload_ammo_belt@@")
+     / 0x140bae8b0 (TD ".?AUc_server_to_client_event_load_coal@@",
+     pefile-verified s82). Payloads byte-identical in shape to 230250 minus
+     the +0x4c triple (word,+0x14,+0x18,12B @+0x1c,stack68 @+0x28,vec24
+     @+0x2c,byte @+0x48) -- instruction-diff is wire/vt/alloc only. Codec
+     0x140225610 (466B self-.pdata) is SHARED by three vts: reload_ammo_belt
+     + load_coal + load_fish (vt 0x140b6e838, TD verified s82; F s124 maker
+     0x1402317f0 -- F's twin, not re-claimed here). Codec fields: u16 @+0x10,
+     i32 @+0x14/+0x18/+0x1c/+0x20/+0x24/+0x28 (six dwords where use_rope_hook
+     reads a 12B block -- same wire bytes, different slicing), str16 @+0x2c,
+     bool @+0x48. E claims entries + payloads only.
+
+  3. **0x140230600 (233B): `s2c_set_manual_door_make_and_push` (wire
+     0x92=146).** .pdata self (s82). Sole E8 @0x14085b20b in 0x140855e20
+     (rcx=[peer]+0x108+0x18, edx=movzwl [r13+0x10], r8d=[rsi+0x10],
+     r9d=[rsi+0x14], stack60=lea [rbp+0x970], stack bytes [rsi+0x24]/
+     [rsi+0x25] -- note arg5/arg6 land at maker rsp+0x68/0x70; ctx recorded),
+     E9 x0, qword x0. Alloc 0x30; vt 0x140b823a0 (TD
+     ".?AUc_server_to_client_event_set_manual_door@@", pefile-verified s82;
+     cf. E s48 factory twin wire146). Payload: word->[+0x10], r8d->[+0x14],
+     r9d->[+0x18], 12B->[+0x1c], bytes->[+0x28]/[+0x29]. Codec slot0
+     0x1402257f0 (543B NO-.pdata, ret @0x140225a0e, sole qword @vt): u16
+     @+0x10, i32 @+0x14/+0x18/+0x1c/+0x20/+0x24, bool @+0x28, bool @+0x29 --
+     payload 24B, matches maker exactly. E claims entry + payload only.
+
+  4. **0x1402306f0 (237B): `s2c_launch_flare_make_and_push` (wire 0x93=147).**
+     .pdata self (s82). Sole E8 @0x14085b69b in 0x140855e20 (rcx=[peer]
+     +0x108+0x18, rdx=lea [rbp+0x1180] built from [rsi+0x10]/[rsi+0x20],
+     r8=lea [rbp+0x990] built from [rsi+0x28]/[rsi+0x30], xmm3=[rsi+0x34];
+     ctx recorded), E9 x0, qword x0. Alloc 0x38; vt 0x140ba36a0 (TD
+     ".?AUc_server_to_client_event_launch_flare@@", pefile-verified; cf. E s48
+     factory twin wire147). Payload: vec24 qwords->[+0x10/+0x18/+0x20],
+     triple->[+0x28/+0x2c/+0x30], xmm3 f32->[+0x34]. Codec slot0 0x140225a10
+     (199B NO-.pdata, ret @0x140225ad6; qword x3 -- flare vt + c2s spawn_coal
+     vt 0x140b05db0 + c2s launch_glowstick vt 0x140b61970, TDs verified
+     s82): 24B @+0x10, 12B @+0x28, i32 @+0x34 (raw read of maker f32 -- same
+     bytes). Payload 40B. NOTE: bytes @0x140225ae0 (i32 @+0x10 then tail-jmp
+     0x1401889c0) are a separate NO-.pdata helper, not part of this codec.
+     E claims entry + payload only.
+
+  5. **0x1402307e0 (145B): `s2c_set_map_vehicle_popup_make_and_push` (wire
+     0x94=148).** .pdata self (s82). E8 x2 @0x14078bdbd + @0x14078be0e in
+     0x14078b7b0 (paired set/clear legs gated [peer+0x80]==word
+     [rsp+0x20]; first edx=[rsp+0x24] count, second edx=0; rcx=[peer]
+     +0x108+0x18; ctx dumps), E9 x0, qword x0. Alloc 0x18; vt 0x140b6c840
+     (TD ".?AUc_server_to_client_event_set_map_vehicle_popup@@",
+     pefile-verified s82; slot0 0x14021de90 shared 38-vt codec, NO-.pdata,
+     J:295 + E s48 -- NOT re-claimed). Payload: edx->[+0x10] only (twin of
+     s80 22e0d0 remove_map_label; +0x14 never written). E claims entry +
+     payload only.
+
+  6. **0x140230880 (185B): `s2c_set_vehicle_data_make_and_push` (wire
+     0x97=151).** .pdata self (s82). E8 x3 @0x1405a3e06 in 0x1405a3c90
+     (r8d=0) + @0x1405a4059 in 0x1405a3ee0 (r8d=2) + @0x1405a42a2 in
+     0x1405a4130 (r8d=1) -- all rcx=[peer]+0x108+0x18, edx=vehicle id,
+     r9b=flag; ctx dumps), E9 x0, qword x0. Alloc 0x20; vt 0x140b66830 (TD
+     ".?AUc_server_to_client_event_set_vehicle_data@@", pefile-verified; cf.
+     E s48 factory twin wire151). Payload: edx->[+0x10], r8d subtype->
+     [+0x14] (call-site enum {0,1,2}), flag->[+0x18]. Codec slot0
+     0x140225b20 (226B NO-.pdata, ret @0x140225c01, sole qword @vt): i32
+     @+0x10, i32 @+0x14 (default-0 on short read), bool @+0x18 -- 9B.
+     Follow-on NO-.pdata helpers @0x140225c10/@0x140225c90 are separate
+     functions (ret-scan s82). E claims entry + payload only.
+
+  7. **0x140230b20 (351B): `s2c_spawn_impact_make_and_push` (wire 0x9e=158).**
+     .pdata self (s82). E8 x2 @0x14042d265 + @0x14042d39f in 0x14042cfd0
+     (both broadcast over [host+0x1c0] ring; legs differ only in id word
+     0xc->r8d=2 @0x14042d232/252 vs 0xe->r8d=1 @0x14042d366/383 + stack78
+     byte 1 vs [rdi+0x538]; ctx dumps), E9 x0, qword x0. Alloc 0x68; vt
+     0x140b8e370 (TD ".?AUc_server_to_client_event_spawn_impact@@",
+     pefile-verified; cf. E s48 factory twin wire158). Payload: edx->+0x10,
+     r8d->+0x14, vec24->[+0x18], triple->[+0x30], f32 stack68->[+0x48],
+     byte->[+0x4c], word 0xffff->[+0x4e] (constant; sentinel shape -- F/G to
+     confirm semantics), stack80->[+0x50] (over dead -1 init),
+     stack88->[+0x54], triple2->[+0x58]. Codec slot0 0x140225e40 (735B
+     NO-.pdata, ret @0x14022611e, sole qword @vt): wire order i32 @+0x10,
+     i32 @+0x14, 24B @+0x18, 12B @+0x30, 12B @+0x3c, i32 @+0x48 (raw f32),
+     bool @+0x4c, u16 @+0x4e, i32 @+0x50, i32 @+0x54, 12B @+0x58 -- 83B;
+     maker/codec correspondence verified field-by-field s82. Follow-on
+     NO-.pdata helpers @0x140226120/@0x140226310/@0x140226400 separate.
+     E claims entry + payload only.
+
+  8. **0x140230d30 (276B): `s2c_play_sfx_make_and_push` (wire 0xa3=163) --
+     highest fan-out in block.** .pdata self (s82). E8 x12, all
+     [peer]+0x108+0x18 queues: @0x14041384d in 0x14040f3a0 (edx=lea
+     [rdi+0x88]) + @0x1404534c9/@0x140453731/@0x140454b3b/@0x140455166 in
+     0x140452580 (edx=0x96 at first site) + @0x140530898 in 0x14052ef40
+     (edx=lea [rdi+0x88]; floats from globals 0x140bb4b24/0x140bb434c/
+     0x140bb413c) + 5x in 0x14075ac10 (edx=rand16+0x8e at @0x14075ad8d) +
+     @0x14076f479 in 0x14076e210 (ctx dumps for five representative sites),
+     E9 x0, qword x0. Alloc 0x48; vt 0x140b9f360 (TD
+     ".?AUc_server_to_client_event_play_sfx@@", pefile-verified; cf. E s48
+     factory twin wire163). Payload: edx->[+0x10], vec24->[+0x18], xmm3->
+     [+0x30], 4 stack floats->[+0x34..+0x40]. Codec slot0 0x140226190 (383B
+     NO-.pdata, ret @0x14022630e, sole qword @vt): i32 @+0x10, 24B @+0x18,
+     5xi32 @+0x30..+0x40 (raw f32s) -- 48B. E claims entry + payload only.
+
+  9. **0x140231520 (184B): `s2c_assign_fishing_movable_objects_to_character_
+     make_and_push` (wire 0xb3=179).** .pdata self (s82). E8 x2
+     @0x140774927 in 0x140770bf0 (edx=r8d=-1 clear leg, r9d=[obj+0x98]) +
+     @0x140777088 in 0x140776920 (edx/r8d/r9d = three distinct [obj+0x98]
+     ids; ctx dumps), E9 x0, qword x0. Alloc 0x20; vt 0x140b6b580 (TD
+     ".?AUc_server_to_client_event_assign_fishing_movable_objects_to_character@@",
+     pefile-verified; cf. E s48 factory twin wire179). Payload: 3xi32->
+     [+0x10/+0x14/+0x18]. Codec slot0 0x140220200 (157B NO-.pdata, ret
+     @0x14022029c; qword x4 -- fishing vt + set_ocean_wave_params vt
+     (E s75) + c2s set_weather_parameters vt + s2c set_game_date vt, TDs
+     verified s82): 3xi32 @+0x10/+0x14/+0x18 = 12B; also the codec for s75
+     22e670 (pair + float-as-i32 @+0x18). E claims entry + payload only;
+     codec itself was previously unclaimed despite E knowing two sibling vts.
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug found in
+  the ten maker bodies or eight codec bodies this session). Documentation
+  notes only for F/G codec table: (a) vec24@+0x2c aliases str16@+0x2c in the
+  230250/2303a0/2304d0 structs (findings 1-2) -- reconcile before any
+  "cleanup" of the dead-init bytes; (b) shared codecs: 225610 x3 vts
+  (reload/load_coal/load_fish), 225a10 x3 (flare/spawn_coal/launch_glowstick),
+  220200 x4 (fishing/ocean_wave_params/weather/game_date), 21de90 x38
+  (incl. new set_map_vehicle_popup vt) -- wire twins must move together;
+  (c) spawn_impact +0x4e word is the constant 0xffff in the maker -- F/G to
+  confirm sentinel semantics before treating it as data. Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+  Perf notes (no change without counts):
+  (a) play_sfx (finding 8) fans out to 12 emit sites vs 1-4 for siblings --
+    if SFX spam ever profiles hot, this maker is the choke point (alloc 0x48
+    + ring push per call, no payload branching). No change proposed.
+  (b) All ten makers are alloc+fill+ring-push with two true-E8 sites each --
+    no redundant work observed. No change proposed.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). 22e030-block (22e030 wire10 set_sleep + 22e0d0
+     wire76 remove_map_label + 22e170 wire63 update_tree + 22e370
+     wire92 clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490
+     wire89 set_time_of_day_stepping + 22e530 wire138
+     set_wind_direction_stepping + 22e5d0 wire137 set_wind_direction)
+     + slot0 220e80 + script-ops slot67 734e10 CLOSED (s80).
+     Script-ops slots 68 (734710 tile-entry) + 69 (734820 tile-info) +
+     70 (7338d0 enqueue-event) + 71 (734cc0 broadcast) + 72 (735360
+     seat-status) + 73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers)
+     + 81 (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30 vehicle-color)
+     CLOSED (s81). Maker-block continuation 230250 (wire34 use_rope_hook) +
+     2303a0 (wire35 reload_ammo_belt) + 2304d0 (wire36 load_coal) +
+     230600 (wire146 set_manual_door) + 2306f0 (wire147 launch_flare) +
+     2307e0 (wire148 set_map_vehicle_popup) + 230880 (wire151
+     set_vehicle_data) + 230b20 (wire158 spawn_impact) + 230d30 (wire163
+     play_sfx) + 231520 (wire179 assign_fishing) + slot0s 225440/225610/
+     2257f0/225a10/225b20/225e40/226190/220200 CLOSED (s82). Do not re-open
+     without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s82 notes for F/G codec table:
+     (a) vec24@+0x2c vs str16@+0x2c aliasing in use_rope_hook/
+     reload_ammo_belt/load_coal structs (findings 1-2) -- reconcile layout
+     before touching dead-init bytes.
+     (b) Shared-codec groups: 225610 (reload_ammo_belt/load_coal/load_fish),
+     225a10 (launch_flare/spawn_coal/launch_glowstick), 220200
+     (assign_fishing/set_ocean_wave_params/set_weather_parameters/
+     set_game_date), 21de90 (+set_map_vehicle_popup = 38 vts) -- move
+     together in any codec edit.
+     (c) spawn_impact +0x4e word constant 0xffff and set_vehicle_data
+     subtype enum {0,1,2} -- F/G to name value semantics.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G better placed; do not merge into the s82 codecs).
+     Optional small E-lane follow-ups if wanted: the
+     c_script_operators vt run slots 87+ (@0x140b1d3e0+, slots 87-110
+     mapped s81 in e81_scan_out.txt, several already G-claimed at
+     74/75/77 -- census first); the slot60-62 NO-.pdata leaves
+     (7330d0/733540 neighourhood of slot63 -- names unproven, F/G
+     better placed).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 18:49 UTC (session 83)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, game/stormworks64_rea_analysis.md
+  (old REA overview only, no overlap), PROGRESS-E sessions 63-82 tails
+  (13402 lines pre-session; sessions 1-12 still missing from it; in-dir
+  worker-E/PROGRESS-E.md still absent -- main file is at
+  /root/stormworks-re/PROGRESS-E.md), SYMBOLS-E (877 lines pre-session) /
+  TYPES-E (3582) tails, REJECTED.txt + CONFLICTS.md/overrides.txt (checked:
+  no rows for any s83 target; REJECTED still only the known stale
+  SYMBOLS-E.txt:383/674 lines, long-fixed s29/s59).
+  Took session 82's exact next steps verbatim (item 3): "Optional small
+  E-lane follow-ups if wanted: the c_script_operators vt run slots 87+
+  (@0x140b1d3e0+, slots 87-110 mapped s81 in e81_scan_out.txt, several
+  already G-claimed at 74/75/77 -- census first); the slot60-62 NO-.pdata
+  leaves (7330d0/733540 neighourhood of slot63 -- names unproven, F/G
+  better placed)". Scope taken: slots 87-110 of vt 0x140b1d128 fully decoded
+  this session (24 bodies), plus the slot60-62 leaves decoded as
+  field-offset accessors (fields named by offset, semantics left to F/G --
+  NOT named beyond structure). Slots 111-150 of the same vt were censused
+  (extent verified s83) but NOT decoded -- recorded as next step.
+  Census this session (e83_scan.py: pefile .pdata containing() + full-.text
+  E8/E9 + claim grep across SYMBOLS A-K + REJECTED/CONFLICTS): all 24 slot
+  targets 87-110 unclaimed binary-wide pre-session (grep verified s83);
+  only collision hit was slot63 0x140733550 = E's own s78
+  get_currency_balance (EXPECTED -- slot63 is not in s83 scope and was
+  used only as the adjacency anchor for slot62). All 24 targets are .pdata
+  self-entries (sizes re-verified s81 + s83 programmatic). Slots 60/61/62
+  are NO-.pdata 11B leaves (ret + int3 pad verified in dumps s83); slot63
+  0x140733550 is E s78's own, NOT re-opened. No Ghidra/REA per FOCUS;
+  objdump + python/pefile only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 18:49 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e83_scan.py/_out.txt
+  (containing/census/COL checks), e83_40735810.txt (slot87), e83_40736220/
+  407363f0/40736630/40736800/407369d0/40736ba0/40736d70/40736f40/40737180.txt
+  (inline twins), e83_407360f0/40736500/40737050.txt (294B named twins),
+  e83_40736330/40736740/40736910/40736ae0/40736cb0/40736e80.txt (182B named
+  twins), e83_407374a0/40737290/40737900/407376e0/40737ce0.txt (slots
+  106-110), e83_407330d0/40733530/40733540.txt (slots 60-62 leaves).
+  SYMBOLS-E/TYPES-E session-83 blocks appended via staging files
+  (e83_symbols.txt -> SYMBOLS-E 877->931 lines; e83_types.txt -> TYPES-E
+  3582->3639 lines; every function address containing()==self or
+  NO-.pdata ret-verified programmatically after append: slots 87-110 all
+  SELF (24); slots 60/61/62 NO-.pdata ret-verified; 27 data lines are
+  vtable-slot addresses by design; 0 bad).
+
+- Concrete findings:
+
+  1. **0x140735810 (544B): `c_script_operators::set_vehicle_color_by_index`
+     (slot 87).** .pdata self (s83). Census: E8 x0, E9 x0, qword x1
+     @0x140b1d3e0 (slot87 +0x2b8). Body: peer-ring divl [host+0x30] by
+     [host+0x38] for [elem+4]==vehicle-id @0x140735840-69; chain
+     [elem+0xe0]->[+8] @0x140735869-80; resolver 0x14092bd30(rcx=chain,
+     rdx=stack, r8=&[rsp+0x20]) @0x14073588e (161B self-.pdata, ring
+     +0x320 set); writes eight clamped floats (xmm3 arg + [rsp+0x90]/
+     [rsp+0x98]/[rsp+0xa0] + four 0.0 passes; clamp [-1.0f @0x140bb50b0,
+     1.0f @0x140bb434c] pefile-verified s83) -> [obj+0x1568/+0x156c/
+     +0x1570/+0x1574/+0x1578/+0x157c/+0x1580/+0x1584] @0x1407358b2-956;
+     zeroes [obj+0x15a3..+0x15d1] @0x140735965-9af, then seven stack
+     bytes [rsp+0xa8..0xd8 step 8] -> [obj+0x15a2..0x15a7] then
+     [rsp+0xd8] -> [obj+0x15a0] @0x1407359b6-a12 (order as dumped);
+     [obj+0x1540]=0. Lua-facing name unproven (structure only; cf. slot86
+     set_tile_vehicle_color). E claims entry + body only.
+
+  2. **Slots 88/90/92/94/96/98/100/102/104 (259B each): nine INLINE
+     voxel-triple color setters.** All .pdata self (s83). Census each:
+     E8 x0, E9 x0, qword x1 @vt. Shared shape (instruction-differenced
+     s83): outer peer-ring ([host+0x30]/[host+0x38] divl for
+     [elem+4]==vehicle-id); chain [elem+0xe0]->[+8]; inner ring scan
+     comparing [obj+0x18/+0x1c/+0x20] against the r9 triple ([r9]/
+     [r9+4]/[r9+8]); hit -> vcall *[obj vt]+0x498 then Lua bool-true push
+     ([[rbx+0x10]]=1, [[rbx+0x10]+8]=1, eax=2); miss -> Lua bool-false
+     push ([[rbx+0x10]+8]=0, advance, [[rbx+0x10]]=0, [[rbx+0x10]+8]=1,
+     eax=2). The nine differ ONLY in the inner-ring field offsets
+     (s83 grep-verified per dump):
+     slot88 0x140736220 +0x348/+0x350/+0x354/+0x358;
+     slot90 0x1407363f0 +0x330/+0x338/+0x33c/+0x340;
+     slot92 0x140736630 +0x360/+0x368/+0x36c/+0x370;
+     slot94 0x140736800 +0x378/+0x380/+0x384/+0x388;
+     slot96 0x1407369d0 +0x390/+0x398/+0x39c/+0x3a0;
+     slot98 0x140736ba0 +0x3a8/+0x3b0/+0x3b4/+0x3b8;
+     slot100 0x140736d70 +0x3d8/+0x3e0/+0x3e4/+0x3e8 (NOTE the offset jump
+     from slot98's set -- no s83-claimed slot covers +0x3c0..+0x3d0; may be
+     a stride change or an F/G-owned gap -- flagged, not glossed);
+     slot102 0x140736f40 +0x318/+0x320/+0x324/+0x328 (lowest offsets in run);
+     slot104 0x140737180 +0x3f0/+0x3f8/+0x3fc(+cap; partial grep s83).
+     Component identities unproven (nine different component rings on the
+     per-vehicle chain object -- F/G to name). Lua-facing names unproven.
+     E claims entries + bodies only.
+
+  3. **Slots 89/91/93/95/97/99/101/103/105 (294B/182B): nine NAMED
+     component color setters (twins of finding 2).** All .pdata self
+     (s83). Census each: E8 x0, E9 x0, qword x1 @vt. Shared shape: same
+     outer peer-ring + chain; match by NAME via [obj+0xb0]==[name+8] then
+     0x1409a1850(rcx=[obj+0xa8], rdx=[name], r8d=[obj+0xb0]) (0==hit) --
+     either inlined (294B class: slots 89 0x1407360f0, 93 0x140736500,
+     105 0x140737050) or via a shared resolver (182B class):
+     slot91 0x140736330 -> 0x14092b9c0 (168B self; ring +0x330 set);
+     slot95 0x140736740 -> 0x14092ba70 (168B self; +0x378 set);
+     slot97 0x140736910 -> 0x14092bbd0 (168B self; +0x39c set);
+     slot99 0x140736ae0 -> 0x14092bb20 (168B self; +0x3b4 set);
+     slot101 0x140736cb0 -> 0x14092bc80 (168B self; +0x3e4 set);
+     slot103 0x140736e80 -> 0x14092bd30 (161B self; +0x320 set -- same
+     resolver slot87 uses). Resolver bodies spot-checked s83 (0x14092b9c0
+     full dump: walks its ring, name-matches, writes [entry+0] to out,
+     returns obj or NULL). Hit -> vcall *[obj vt]+0x498 + Lua bool
+     true/false pushes (eax=2) -- identical epilogue to finding 2.
+     Pairing (inline<->named) by ring set: slot90<->91 (+0x330),
+     slot94<->95 (+0x378), slot96<->97 (+0x39c), slot98<->99 (+0x3a8),
+     slot100<->101 (+0x3d8), slot102<->103 (+0x318); slots 88/92/104's
+     named partners are the 294B inline class (89/93/105) -- exact
+     pairing by ring set: 89 uses +0x348 set (=slot88), 93 uses +0x360
+     set (=slot92), 105 uses +0x3f0 set (=slot104) (s83 grep-verified).
+     Lua-facing names unproven. E claims entries + bodies only.
+
+  4. **0x1407374a0 (576B): `...::broadcast_vehicle_voxel_color_event_by_
+     voxel_triple` (slot 106) + twin 0x140737290 (524B): `..._by_name`
+     (slot 107).** Both .pdata self (s83). Census each: E8 x0, E9 x0,
+     qword x1 @vt. Slot106: outer peer-ring + chain; inner ring
+     +0x330/+0x338/+0x33c/+0x340 (16B entries, [entry+8]=obj) triple cmp
+     @0x140737525-6e; on hit broadcasts to EVERY peer in the [r13+0x1c0]
+     ring: alloc 0x40 via 0x14095ca68 @0x1407375e8, wire 0x1a @+8 @0x1407375f5,
+     vt 0x140b8bd00 @0x140737600 (COL 0x140bf3dc0 sig=1 off=0 cd=0 verified
+     s83; TD name NOT recovered this session -- pTD field does not decode
+     as a plain VA/RVA pair the way c_script_operators' does; slot0
+     0x14021ec00); payload word 0xffff @+0x10, [peer+4] @+0x14,
+     [entry+0] @+0x18, movsd [obj+0x18] @+0x1c, [obj+0x20] @+0x24, stack
+     byte @+0x28; ring push via 0x1408e2260 @0x14073768b; returns al=1 hit
+     / al=0 miss @0x1407376bc/c0. Slot107: named sibling (resolver
+     0x14092b9c0 @0x140737316; gate [obj+0x27d]!=stack byte @0x140737334);
+     broadcast leg byte-identical to slot106 (alloc 0x40, wire 0x1a, vt
+     0x140b8bd00, same payload offsets, ring push @0x140737447); al=1/0.
+     Wire 0x1a=26 event class UNIDENTIFIED -- F/G to name (note: distinct
+     from s80's wire10 set_sleep block; do not conflate). E claims entries
+     + bodies only.
+
+  5. **Slots 108/109/110 (602B/542B/432B): apply+broadcast color
+     changers.** All .pdata self (s83). Census each: E8 x0, E9 x0, qword
+     x1 @vt.
+     - slot108 0x140737900 `apply_vehicle_voxel_color_change_broadcast`:
+       outer peer-ring + chain; inner ring +0x330 set @0x14073797d-9a;
+       per hit calls 0x14022c540 twice (@0x140737ab6 + @0x140737b09; 234B
+       self-.pdata, noted not decoded s83) with peer queues
+       [rbp+0x108]/[rsi+0x108] and flag legs (first leg flag from
+       [obj+0x20]-derived stack, second leg flag=1 gated
+       [[obj+0x58]+0xda4]==6); al=1/0.
+     - slot109 0x1407376e0 `apply_vehicle_component_color_change_
+       broadcast_by_name`: named sibling (resolver 0x14092b9c0
+       @0x140737769); gates: ([[obj+0x58]+0xda4]-4)<=2 unsigned
+       @0x14073777e-8a (ja->al=0) + float ucomiss [obj+0x4c8] vs
+       [rsp+0xd0] (jp/je->al=0) @0x140737790-a6; peer loop with
+       0x14022c540 x2 (@0x14073785a flag0 + @0x1407378ad flag1 gated
+       type==6 @0x140737863); al=1/0 @0x1407378be/da.
+     - slot110 0x140737ce0 `apply_vehicle_voxel_color_change_scaled_
+       broadcast`: outer peer-ring + chain; inner ring +0x378 set triple
+       cmp @0x140737d49-9d; per peer in [r14+0x1c0] ring calls
+       0x14022c630 @0x140737e4e (236B self-.pdata, noted not decoded s83;
+       rcx=[peer+0x108]+0x18, r8d=[peerobj+4], r9d=[entry+0]) with float
+       [rsp+0xb0]*[0x140bb3f50 f32] (pefile-verified s83) on stack28;
+       al=1/0 @0x140737e5c/75.
+     Exact apply semantics of 0x14022c540/0x14022c630 unproven (F/G or a
+     future E session to decode; both are small self-.pdata bodies).
+     E claims entries + bodies only.
+
+  6. **Slots 60/61/62 (11B NO-.pdata leaves): host dword accessors.**
+     Bodies (dumps e83_407330d0/40733530/40733540.txt): slot60
+     0x1407330d0 `set_host_dword_bbb28`: [[this+0x10]+0xbbb28]=edx
+     @0x1407330d0-d4, ret @0x1407330da, int3 pad to 0x1407330e0 (slot64's
+     self entry); slot61 0x140733530 `get_host_dword_bbb28`:
+     eax=[[this+0x10]+0xbbb28] @0x140733530-3a; slot62 0x140733540
+     `set_host_dword_bbb2c`: [[this+0x10]+0xbbb2c]=edx @0x140733540-4a --
+     adjacent getter 0x140733550 is slot63 = E s78's get_currency_balance
+     (already claimed; the +0xbbb2c pair is therefore very likely a
+     currency setter -- but E does NOT claim that semantic: field names
+     here are offset-only by design). Census: E8/E9 x0 (leaves), qword x1
+     @vt each. Semantics of host+0xbbb28 UNPROVEN (no getter/setter pair
+     observed elsewhere s83; F/G to name). E claims entries + bodies only.
+
+  7. **c_script_operators vt extent + census note (slots 111-150).**
+     vt 0x140b1d128 verified s83: COL 0x140bd4cd8 sig=1 off=0 cd=0, pTD is
+     RVA-based (0xcd4b48 -> VA 0x140cd4b48, name ".?AUc_script_op
+     erators@@" @0x140cd4b5c, pefile-verified s83) -- note for F/G: MSVC
+     x64 TD pointers in this binary are RVA-encoded, not VA (this is why a
+     naive VA read of the COL gives garbage; the s82-era codec TDs E
+     recorded were VA-verified individually and stand). Extent scan s83:
+     slots 0..150 all point into .text; slot151 = 0x746f7073 ("stop" tail
+     bytes) = end marker. Slots 111-150 (targets 0x140737b60, 0x1407382d0,
+     0x140738190, 0x140737ff0, 0x140737e90, 0x140738590, 0x140738450,
+     0x140738700, 0x1407339e0, 0x140733950, 0x140733b10, 0x140733a50,
+     0x140733c60, 0x140733bb0, 0x140733f00, 0x140733e50, 0x140733db0,
+     0x140733d00, 0x140734050, 0x140733fa0, 0x140735cc0, 0x140738c10
+     NO-.pdata, 0x140738c70, 0x140739340, 0x140739440, 0x140739430
+     NO-.pdata, 0x140739710, 0x140739a20 NO-.pdata, 0x140739a30,
+     0x1407300e0, 0x1407301c0, 0x1407303b0, 0x140730490, 0x140732fb0,
+     0x140732f60 NO-.pdata, 0x14072d5b0 NO-.pdata, 0x140727900,
+     0x140735c90 NO-.pdata/B-claimed route_point_gather_via_ring0x10,
+     0x140739b30, 0x140739e80 NO-.pdata) NOT decoded s83 (one-topic
+     discipline); slot148 0x140735c90 already B-claimed (route_point_
+     gather_via_ring0x10, SYMBOLS-B) -- do not re-open. Census-first rule
+     applies before any future decode of 111-150 (several G-claimed at
+     74/75/77 per s81 pattern suggests more G ribs in 111+).
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug found
+  in the 24 slot-87..110 bodies or three slot60-62 leaves this session).
+  Documentation notes only for F/G: (a) wire 0x1a (26) broadcast event in
+  slots 106/107 (vt 0x140b8bd00, COL 0x140bf3dc0) -- class name unrecovered
+  s83; payload mapped in TYPES-E s83 block; (b) the nine component-ring
+  offset sets in finding 2/3 -- the +0x3c0..+0x3d0 gap between slot98's
+  set and slot100's set needs a component name before anyone "tidies" the
+  offsets; (c) MSVC TD pointers are RVA-encoded in this binary (finding 7)
+  -- any future TD-name recovery must add the image base. Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+  Perf notes (no change without counts):
+  (a) Slots 88-105 each do a linear peer-ring scan + inner-ring scan per
+  call with a divl per element (compiler-expanded modulo indexing) -- the
+  same shape as s81's slot72/73. If Lua color APIs ever profile hot, these
+  18 bodies are the choke point; no change proposed without counts.
+  (b) Slots 106/107 broadcast to every peer per hit (alloc 0x40 + ring push
+  per peer) -- inherent to the design; no change proposed.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). 22e030-block (22e030 wire10 set_sleep + 22e0d0
+     wire76 remove_map_label + 22e170 wire63 update_tree + 22e370
+     wire92 clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490
+     wire89 set_time_of_day_stepping + 22e530 wire138
+     set_wind_direction_stepping + 22e5d0 wire137 set_wind_direction)
+     + slot0 220e80 + script-ops slot67 734e10 CLOSED (s80).
+     Script-ops slots 68 (734710 tile-entry) + 69 (734820 tile-info) +
+     70 (7338d0 enqueue-event) + 71 (734cc0 broadcast) + 72 (735360
+     seat-status) + 73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers)
+     + 81 (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30 vehicle-color)
+     CLOSED (s81). Maker-block continuation 230250 (wire34 use_rope_hook) +
+     2303a0 (wire35 reload_ammo_belt) + 2304d0 (wire36 load_coal) +
+     230600 (wire146 set_manual_door) + 2306f0 (wire147 launch_flare) +
+     2307e0 (wire148 set_map_vehicle_popup) + 230880 (wire151
+     set_vehicle_data) + 230b20 (wire158 spawn_impact) + 230d30 (wire163
+     play_sfx) + 231520 (wire179 assign_fishing) + slot0s 225440/225610/
+     2257f0/225a10/225b20/225e40/226190/220200 CLOSED (s82). Script-ops
+     slots 87-110 (color setters/broadcasts) + slot60-62 host-dword
+     leaves + vt-extent census (slots 111-150 listed, not decoded)
+     CLOSED (s83). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s83 notes for F/G:
+     (a) wire 0x1a (26) event (vt 0x140b8bd00, slots 106/107) -- class
+     name unrecovered; payload in TYPES-E s83 block.
+     (b) Nine component-ring offset sets (finding 2/3) -- component
+     identities + the +0x3c0..+0x3d0 gap between slot98 and slot100 sets
+     need F/G naming before any offset "cleanup".
+     (c) MSVC TD pointers are RVA-encoded in this binary (finding 7) --
+     add image base when recovering TD names.
+     (d) host+0xbbb28 (slots 60/61) semantics unproven; host+0xbbb2c
+     (slot62) is the setter half of E s78's slot63 currency getter --
+     F/G to confirm currency semantics.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G better placed; do not merge into the s82 codecs).
+     Optional small E-lane follow-ups if wanted: the
+     c_script_operators vt run slots 111-150 (@0x140b1d4a0+, targets
+     listed in finding 7; slot148 0x140735c90 is B-claimed -- census
+     SYMBOLS A-K first, several may be G/F-claimed); small apply
+     helpers 0x14022c540 (234B) + 0x14022c630 (236B) called by slots
+     108-110 (decode + name the color-apply+broadcast leg); resolvers
+     0x14092b9c0..0x14092bd30 already spot-checked (full decode optional).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 18:53 UTC (session 84)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, game/stormworks64_rea_analysis.md
+  (old REA overview only), PROGRESS-E tail (session 83 closed script-ops slots
+  87-110 + slot60-62 leaves; sessions 1-12 still missing from it), SYMBOLS-E
+  (931 lines pre-session) / TYPES-E (3639) tails, REJECTED.txt + CONFLICTS.md +
+  overrides.txt (checked). Took session 83's exact next steps verbatim (item 3):
+  c_script_operators vt slots 111-150 census-first, plus apply helpers
+  0x14022c540/0x14022c630. Scope executed: census of all 40 slot targets +
+  both helpers (e84_scan.py: pefile .pdata containing() + full-.text raw
+  E8/E9 rel32 scan + whole-image qword scan + claim grep across SYMBOLS A-K
+  + GHIDRA-A/B + REJECTED/CONFLICTS/overrides), full objdump decode of every
+  unclaimed body, COL/TD decode of the 5 helper vts + s83 wire26 vt
+  (e84_col.py/e84_col2.py: TD pointer is a DWORD RVA at COL+12, not the
+  qword read e83 used -- see finding 1 note), and decode of the 3 sibling
+  makers slots 112-117 callee (22c720/22c820/22c900) discovered mid-session.
+  Three slots pre-claimed and NOT re-opened: slot138 0x140739a20 =
+  G get_world_tick_scale (SYMBOLS-G:129; body re-verified s84: 11B leaf
+  eax=[[this+0x10]+0xbaeb8] ret+int3), slot145 0x140732f60 = E s4
+  get_ocean_floor_height (SYMBOLS-E:142/151; body re-verified s84: 65B
+  NO-.pdata divl by [host+0x64c0] @0x140732f70 then tail-jmp 0x1402c48f0
+  @0x140732f9c, int3 pad to slot144), slot148 0x140735c90 = B route_point_
+  gather_via_ring0x10 (SYMBOLS-B:384/397, GHIDRA-B:213, CONFLICTS.md:394
+  B-vs-J name row -- left to B/J). NO-.pdata leaves claimed with ret evidence
+  per s77/s78 precedent: slots 132 (0x140738c10, 89B), 136 (0x140739430,
+  16B), 146 (0x14072d5b0, 58B), 150 (0x140739e80, 16B). All other 33 slot
+  bodies + 5 helpers are .pdata self-entries. New scratch in worker-E/:
+  e84_scan.py/_out.txt, e84_extract.py/_out.txt, e84_col.py, e84_col2.py,
+  e84_verify.py, per-address dumps e84_4*.txt (incl. e84_4022c540/c630/c720/
+  c820/c900.txt, e84_408b8840.txt, e84_slot0_4021ee90.txt,
+  e84_slot0_4021ec00.txt, e84_40545250.txt, e84_40493310_b.txt).
+  SYMBOLS-E/TYPES-E session-84 blocks appended via staging files
+  (e84_symbols.txt -> SYMBOLS-E 931->1017 lines; e84_types.txt -> TYPES-E
+  3639->3736 lines; e84_verify.py post-append: 43 functions = 39 self +
+  4 NO-.pdata ret-verified, 43 data lines, 0 bad, no placeholder/dup rows).
+  No Ghidra/REA per FOCUS; objdump + python/pefile only. Binary SHA-256
+  re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 18:53 UTC).
+
+- Concrete findings:
+
+  1. **Apply helpers decode the whole s83 slots 108-110 family AND resolve
+     s83's opening handoff (a): wire 0x1a = use_vehicle_button.** COL layout
+     corrected s84: pTD is a 4-byte RVA at COL+12 (pCH RVA at +16), NOT a
+     qword VA -- e83's "TD does not decode" was this misread; s83's recorded
+     COL addresses/sigs stand, only the TD-name recovery method changes
+     (add image base to the DWORD). Decoded s84 (pefile): wire 0x1a (26)
+     vt 0x140b8bd00 COL 0x140bf3dc0 TD 0x140ce11d0
+     ".?AUc_server_to_client_event_use_vehicle_button@@" slot0 0x14021ec00
+     (s83 slots 106/107 payload stands; class now named -- F/G to confirm
+     codec table); wire 0x1b (27) vt 0x140b01550 COL 0x140be2688 TD
+     0x140ce3e50 "..._set_vehicle_button_float_input@@" slot0 0x14021ee90;
+     wire 0x1c (28) vt 0x140b0f818 COL 0x140bdca30 TD 0x140cd89b0
+     "..._set_vehicle_tank_level@@" slot0 0x14021ee90 (shared); wire 0x1d
+     (29) vt 0x140af12b8 COL 0x140be2f28 TD 0x140ce3390
+     "..._set_vehicle_hopper_level@@" slot0 0x14021ee90; wire 0x1e (30) vt
+     0x140afd110 COL 0x140bd1838 TD 0x140cdeab0
+     "..._set_vehicle_battery_level@@" slot0 0x14021f030; wire 0x1f (31) vt
+     0x140af7b70 COL 0x140bee5d0 TD 0x140cd4878
+     "..._set_vehicle_gun@@" slot0 0x14021f030. Makers (all alloc 0x30,
+     zero-init, ring push 0x1408e2260): 0x14022c540 button_float (234B,
+     word=dx arg; E8 x4 slots 108/109), 0x14022c630 tank (236B, word=
+     0xffff; E8 x2 slots 110/111), 0x14022c720 hopper (242B, +0x28 =
+     cvtsi2ss(int) @0x14022c7a1-ad -- the one distinguishing store), 
+     0x14022c820 battery (224B, +0x28 raw f32 movss), 0x14022c900 gun
+     (220B, +0x28 int dword, +0x2c zero-only dead tail). Shared slot0
+     0x14021ee90 (NO-.pdata) wire order verified s84: u16@+0x10, i32s
+     @+0x14/18/1c/20/24/28 -- NOTE maker writes a movsd+dword triple at
+     +0x1c/+0x24 while codec slices +0x1c/20/24 as three dwords (same
+     bytes; F to reconcile in codec table, cf. s82 vec24/str16 aliasing).
+     F s118 already concurs slot0 identity (SYMBOLS-F s2c_ctor_set_vehicle_
+     button_float_input) -- no conflict. Census: all 5 makers unclaimed
+     pre-session; qword x0 each (direct-call only).
+
+  2. **Slots 111-117 (six bodies): apply+broadcast level setters, tank/
+     hopper/battery/gun pairs.** All .pdata self (s84). Census each: E8 x0,
+     E9 x0, qword x1 @vt. Shared skeleton = s83 slots 108-110 (outer
+     peer-ring [host+0x30] div [host+0x38] f[+4]==id, chain [elem+0xe0]->[+8],
+     resolver-or-inline lookup, per-peer loop over [arg+0x1c0] ring div
+     [arg+0x1c8] gated [peer+0x108]!=0, rcx=[peer+0x108]+0x18, al=1 hit/0
+     miss). Pairs by maker+ring: tank slot111 0x140737b60 named (resolver
+     0x14092ba70 ring +0x378 set, float*0.1f [0x140bb3f50 f32 verified s84])
+     -> 0x14022c630; hopper slot115 0x140737e90 named (resolver 0x14092bb20
+     +0x3b4) + slot114 0x140737ff0 inline (ring +0x3a8/+0x3b0/+0x3b4/+0x3b8)
+     -> 0x14022c720; battery slot113 0x140738190 named (resolver
+     0x14092bbd0 +0x39c, raw f32 forwarded, NO scale) + slot112 0x1407382d0
+     inline (+0x390 set) -> 0x14022c820; gun slot117 0x140738450 named
+     (resolver 0x14092bc80 +0x3e4) + slot116 0x140738590 inline (+0x3d8 set)
+     -> 0x14022c900. Slot-index order vs .text order differs (114<115,
+     112<113 -- slot math verified s84 from vt qwords). Component identities
+     per ring still unproven (F/G); Lua-facing names unproven. E claims
+     entries + bodies only.
+
+  3. **Slot 118 0x140738700 (1285B): link_vehicles_at_voxel_pair_broadcast.**
+     .pdata self (s84); census x0/x0/qword x1. TWO vehicle+voxel lookups
+     (id1/triple1 in ring +0x3f0 set @0x1407387e5-839; id2/triple2 same ring
+     @0x140738842-99). Hit: place_paired_voxels_and_attach 0x140523e60
+     (E s54) @0x140738922 with rcx=host+0x62c0, rdx=[this+0x18], r8=host+
+     0x64d0, r9=chainA, stack flags 0/1, float arg, two 12B stack triples.
+     Either chain null ([elem+0xe0]==0 leg @0x1407387b5/c5): fallback allocs
+     0x148 @0x14073894e, zeroes (0x1409a0e90) + inits (0x140534700), pushes
+     to host+0x62e0 ring, fills record (+0x140=1, +0xd0/d4 ids, +0xd8/e0
+     tripleA, +0x108/10c ids, +0x110/118 tripleB, +0x78/7c/80 args, +0x88
+     f32, movabs 24B-block constants @+0x90..0xb8), then broadcasts inline
+     wire 0xb9=185 create_rope (vt 0x140b06fc8 COL 0x140bf3c08 TD
+     0x140cd57e8 ".?AUc_server_to_client_event_create_rope@@" s84-decoded;
+     payload id/triple fields mapped in TYPES-E s84 block) to live peers
+     ([peer+0xa0]==0) via [peer+0x108]+0x18 queue. Lua-facing name
+     unproven. E claims entry + body only; F owns wire185 semantics.
+
+  4. **Slots 119-130 (twelve bodies): host+0x1f0 36-byte record queue +
+     immediate-dispatch twins.** All .pdata self (s84); census each x0/x0/
+     qword x1. Producers enqueue_host1f0_record_kind{0..5} (slots
+     119/121/123/125/127/129): rcx=host+0x1f0 @+0x1f0, append via NEW
+     ring36_append_zeroed 0x1408b8840 (104B .pdata self; ring {buf+0,cap+8,
+     head+0xc,count+0x10}, 36B zeroed slots, grow 0x1408e1820; sibling
+     0x1408b88b0 12B variant noted-not-claimed), fill {movsd triple, +8
+     tail, +0xc id, +0x10 float pack, +0x20 kind tag 0-5}. Kinds 1/2/4
+     pack {xmm3 f32, stackb0 f32} via shufps; kinds 3/5 pack zeros+xmm3
+     only (stackb0 arg unused in those two -- recorded plainly, kinds 2/4
+     identical packing except tag). Dispatch twins dispatch_host1f0_
+     record_via_script_ops_slot{,_a.._e} (slots 120/122/124/126/128/130):
+     peer-ring + chain + resolver (0x14092b9c0 x2, 0x14092ba70, 0x14092bb20,
+     0x14092bbd0, 0x14092bc80 -- one per component ring) then vcall
+     *[this vt]+0x3b8/+0x3c8/+0x3d8/+0x3e8/+0x3f8/+0x408 with rcx=this,
+     edx=id, r8=&[obj+0x18], xmm3 forwarded (slots 122/124/128 also store
+     resolver-out dword to stack arg). Returns void. Kind semantics
+     (which action each tag is) unproven -- F/G to name; the +0x3b8..0x408
+     vcall targets are c_script_operators' own slots 119-130 region
+     dispatch (self-vcalls; exact slot indices (0x3b8/8=119...) noted,
+     not re-claimed). E claims entries + bodies only.
+
+  5. **Slots 131-133: teleport / remove / sum trio.** Slot131 0x140735cc0
+     (1065B): binary search registry {buf [host+0x6380], cap [host+0x6388],
+     head [host+0x638c], count [host+0x6390]} for [elem+0x98]==id
+     @0x140735d49-54; stores pos24 (r9 doubles) -> [elem+0x70/78/80];
+     octree reinsert +-10.0 ([0x140bb47b0 f64 10.0 verified s84]) via
+     0x1408bac60/0x1408ba970 on host+0x63c8 tree ([elem+0xa8] ptr);
+     per chained object ([elem+0x90]->+0/+8/+0x10/+0x18): byte write
+     [obj+0x24fd], teardown 0x140545070 (A scene_vehicle_teardown; rcx=
+     host+0x64d0), vcall *[[obj vt]+0x128] with ctx host+0x64d0, copy
+     back pos [obj+0x68/70/78], 0x1404e2350, zero pose fields
+     +0x23b0..0x23e8/+0x23f1=0x101ff01/[+0x258]+0x424=0, set
+     [obj+0x238/240/248]=pos; final gate byte [0x140cef64f]==0 ->
+     [host+0xd0]=0 @0x14073609a-a7. Slot132 0x140738c10 (89B NO-.pdata):
+     peer-ring lookup, tail-jmp 0x140545250(rcx=host+0x64d0, rdx=chain)
+     @0x140738c58-5f -- mass-removal walker (vcall+0x50/98/a0 legs +
+     detach zeroing @0x1405454cf/530; helper NOT claimed, dump saved).
+     Slot133 0x140738c70 (235B): peer-ring + chain, sums
+     0x140493310(elem+0x1218) over chain psi-ring (396B .pdata self;
+     SIMD paddd sweep over 0x68-stride records @0x140493360-f6; helper
+     NOT claimed, dump saved). Lua-facing names unproven beyond structure.
+     E claims entries + bodies only.
+
+  6. **Slots 134-139 + 149: world-state accessors (time/weather/inventory).**
+     Slot134 0x140739340 (239B): pure integer time math on host dwords
+     [host+0xbaec4]/[+0xbaec8]/[+0xbaecc] (magic div/mod 0x51eb851f sar7,
+     0x66666667, 365) -> out_a; verbatim stores of the three dwords ->
+     out_b/c/d. No calls. Slot135 0x140739440 (712B): Lua table builder
+     (header type 0x45) over host+0xbade8: "fog"/"rain" f32 fields, "snow"
+     via 0x1402c3be0 clamped [0,5.0f @0x140bb4960 f32 verified]/5.0,
+     "wind"/"temp" (allocators 0x1400ba820/0x1400a61c0/0x1400b5640 not
+     claimed). Slot136 0x140739430 (16B NO-.pdata thunk): rcx=host+
+     0xbade8, jmp 0x1402c3910 (helper not decoded). Slot137 0x140739710
+     (779B): Lua table "minute"/"hour" from [host+0xbaec0] ticks (x3600
+     0xe10, /24.0f [0x140bb4b64 verified], /60.0 [0x140bb4840 verified],
+     floors 0x1409d97d8/0x1409d9860) + "percent"/"daylight_factor".
+     Slot139 0x140739a30 (244B): writes same str16 to vehicle-ring elem
+     [host+0x4cb0...]+0x58 (len +0x60) and peer-ring elem+0x98 (len +8
+     per dump) -- NOTE s83 slot65 reads +0xb0/+0xa8 on its ring; different
+     ring, do not conflate. Slot149 0x140739b30 (834B): Lua table over
+     0x100-stride records at 0x140cefea0: id (+0x4, type 0x13) + "name"
+     (localized 0x14020e550)/"price"/"resource_type"/"equipment_type"/
+     "is_net_catchable" (all strings pefile-verified s84). Lua-facing
+     names/semantics beyond field names unproven. E claims entries +
+     bodies only; F/G own Lua semantics.
+
+  7. **Slots 140-144 + 146/147/150: name-index + existence + tile queries
+     completing the vt.** Slot140 0x1407300e0 (213B): linear scan name ring
+     {buf [host+0xbb4d0], cap [host+0xbb4d8], head [host+0xbb4dc], count
+     [host+0xbb4e0]} ([elem+0x20]==len + 0x1409a1850) -> idx or -1; FREES
+     caller name ptr both exits (0x1409b6ac0 @0x140730175/1a8 -- ownership
+     quirk flagged). Slot142 0x1407303b0 (209B): two-level twin (outer
+     idx into same ring, inner [elem+0x30..] ring scan), same free quirk.
+     Slot141 0x1407301c0 (486B): slot140 scan via materialized str16s
+     ([elem+0x10]==4 direct-copy else 0x140182dd0 resolve-by-kind); hit
+     writes idx (eax) + tag 0x13=19 into caller result slot
+     ([[saved rcx]+0x10] @0x140730318-2d), miss writes nothing; frees input.
+     Slot143 0x140730490 (959B): two-phase (slot141 scan for name2 -> idx;
+     guarded elem=ring[idx], inner scan for name) then builds two const
+     16B stack vectors ([0x140bb5630]/[0x140bb60c0] movaps @0x140730798-bc)
+     and vcall *[this vt]+0x170 @0x140730814, returns al. Slot144
+     0x140732fb0 (287B): quantize tile coords (same as s81 slot68),
+     entry lookup via E's 0x140578f80; returns al=([entry+0xcc]!=0 &&
+     [entry+0xcd]!=0) @0x140733098-aa. Slot146 0x14072d5b0 (58B NO-.pdata):
+     peer-ring exists bool (CORRECTION to any window-read: the 0x800 dump
+     runs past ret @0x14072d5e9 into the NEXT function 0x14072d5f0's Lua
+     field-push helpers "group_id"/"simulating"/"transform"/"tags_full"/
+     "tags"/"editable"/"invulnerable"/"static" @0x14072d721+ -- separate
+     function, NOT part of slot146; do not merge). Slot147 0x140727900
+     (148B): registry binary-search exists bool (same ring as slot131/
+     s80 slot67, [elem+0x98]==id, setne al). Slot150 0x140739e80 (16B
+     NO-.pdata thunk): rcx=host+0xbd8, jmp 0x140590ca0 (helper unclaimed;
+     following 0x24B copy helper @0x140739e90 is separate -- do not merge).
+     Slot145/148/138 untouched (finding header). E claims entries + bodies
+     only for 140-144/146/147/150.
+
+  8. **c_script_operators vt fully mapped (slots 0-150 complete).** Extent
+     re-verified s84 (slot151 = 0x746f7073 end marker). Coverage now:
+     slots 60-67 (s78/s80/s83 leaves), 68-84 (s81 tiles/seats), 85 (s81
+     name lookup 0x140733560 -- wait, slot65; slot85 = 0x140735a30 s81),
+     86-110 (s83 colors), 111-150 except pre-claimed 138/145/148 (s84
+     this session). Host field map consolidated in TYPES-E s84 block:
+     peer ring +0x30, vehicle ring +0x4cb0, registry +0x6380, octree
+     +0x63c8, tile grid +0x64b8 (0x270 stride), attach ctx +0x64d0,
+     links +0x62c0/+0x62e0, record queue +0x1f0, name ring +0xbb4d0,
+     weather +0xbade8, time +0xbaec0/c4/c8/cc, tick scale +0xbaeb8 (G),
+     host+0xbd8 (slot150), inventory records 0x140cefea0 stride 0x100.
+     No slots remain undecoded in this vt.
+
+- Proposed fixes: none applied (read-only; no patch proposed; no bug found
+  in the 43 claimed bodies this session). Documentation notes only:
+  (a) s83 handoff (a) RESOLVED -- wire 0x1a = use_vehicle_button (finding 1);
+  F/G codec table should use the DWORD-RVA TD read (COL+12), not qword VA.
+  (b) s83 handoff items (b)/(c)/(d) unchanged (component ring identities,
+  +0x3c0..+0x3d0 gap, host+0xbbb28 semantics, host+0xbbb2c=slot62/63 pair).
+  (c) Slots 140/141/142/143 free the caller's str16 buffer on every exit
+  (0x1409b6ac0) -- if any caller reuses the buffer after the call this is a
+  use-after-free; no caller decoded s84, flagged for F/G, no fix proposed.
+  (d) Slot146 window trap: naive 0x800 dumps merge slot146 (58B) with the
+  following NO-.pdata Lua helpers -- sizes for NO-.pdata slots MUST come
+  from ret-scan (e84 did; the "group_id" tail is 0x14072d5f0's, unclaimed).
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human review.
+  Perf notes (no change without counts):
+  (a) Slots 140-143 do linear/materializing str16 scans per call (reserve+
+  memcpy per element in 141/143) -- same linear-scan shape as s81/s83 Lua
+  APIs; if name lookups profile hot these are candidates; no change proposed.
+  (b) Slots 135/137/149 rebuild full Lua tables per call (string interning
+  per field) -- inherent to the push-table shape; no change proposed.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). 22e030-block (22e030 wire10 set_sleep + 22e0d0
+     wire76 remove_map_label + 22e170 wire63 update_tree + 22e370
+     wire92 clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490
+     wire89 set_time_of_day_stepping + 22e530 wire138
+     set_wind_direction_stepping + 22e5d0 wire137 set_wind_direction)
+     + slot0 220e80 + script-ops slot67 734e10 CLOSED (s80).
+     Script-ops slots 68 (734710 tile-entry) + 69 (734820 tile-info) +
+     70 (7338d0 enqueue-event) + 71 (734cc0 broadcast) + 72 (735360
+     seat-status) + 73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers)
+     + 81 (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30 vehicle-color)
+     CLOSED (s81). Maker-block continuation 230250 (wire34 use_rope_hook) +
+     2303a0 (wire35 reload_ammo_belt) + 2304d0 (wire36 load_coal) +
+     230600 (wire146 set_manual_door) + 2306f0 (wire147 launch_flare) +
+     2307e0 (wire148 set_map_vehicle_popup) + 230880 (wire151
+     set_vehicle_data) + 230b20 (wire158 spawn_impact) + 230d30 (wire163
+     play_sfx) + 231520 (wire179 assign_fishing) + slot0s 225440/225610/
+     2257f0/225a10/225b20/225e40/226190/220200 CLOSED (s82). Script-ops
+     slots 87-110 (color setters/broadcasts) + slot60-62 host-dword
+     leaves + vt-extent census (slots 111-150 listed, not decoded)
+     CLOSED (s83). Script-ops slots 111-150 (minus pre-claimed
+     138/145/148) + apply helpers 22c540/22c630/22c720/22c820/22c900
+     (+ wires 27-31 + wire1a TD + wire185 TD) + ring36 8b8840
+     CLOSED (s84). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s84 notes for F/G:
+     (a) Wires 26-31 + 185 TD names (finding 1/3) -- codec table should
+     adopt DWORD-RVA TD reads; slot0 0x14021f030 (battery/gun shared)
+     still undecoded (F owns).
+     (b) Slots 140-143 free caller str16 on all exits (finding 7/Proposed
+     (c)) -- confirm no caller reuses the buffer; also the host+0x1f0
+     record36 kind-tag semantics (slots 119-130) and host+0x62c0/+0x62e0
+     linkctx identities (slot118) need F/G naming.
+     (c) Helpers noted-not-claimed s84 (dumps saved, owners better placed):
+     0x140545250 (slot132 removal walker), 0x140493310 (slot133 SIMD sum),
+     0x1402c3910 (slot136 weather ptr), 0x140590ca0 (slot150 host+0xbd8),
+     0x1408b88b0 (12B ring36 sibling), 2c3be0/2c3d40 + Lua allocators
+     (slots 135/137/149 callees -- F/A lane).
+     (d) Script-ops vt is now fully mapped (finding 8) -- conflicts on
+     slot148 (B route_point_gather_via_ring0x10 vs J c_script_operators::
+     route_point_gather_via_ring0x10) left to B/J/overrides; slot math
+     (0x140b1d5c8 = slot148) agrees with both.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G better placed; do not merge into s82 codecs);
+     NO-.pdata Lua field-push run @0x14072d5f0+ ("group_id" tail
+     after slot146 -- names unproven, F/G better placed; do not merge
+     into slot146). Optional small E-lane follow-ups if wanted:
+     slot132 callee 0x140545250 full decode (mass-removal walker,
+     ~0x300B window dumped s84); slot133 callee 0x140493310 field
+     semantics (what the 0x68-stride dword lanes sum -- needs the
+     psi-ring element struct from slot133's chain type); slot150
+     callee 0x140590ca0 + host+0xbd8 subobject identity; resolvers
+     0x14092b9c0..0x14092bd30 already spot-checked (full decode optional).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 18:56 UTC (session 85)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E sessions
+  13-84 (sessions 1-12 still missing from it; in-dir worker-E/PROGRESS-E.md
+  still absent), SYMBOLS-E (1017 lines pre-session) / TYPES-E (3736) tails,
+  REJECTED.txt + CONFLICTS.md/overrides.txt (checked: no rows for any s85
+  target; REJECTED still only the known stale SYMBOLS-E.txt:383/674 lines,
+  long-fixed s29/s59). Refocused on-lane (s60-84 drifted into netcode/
+  creature code): the two tile-grid entry helpers that script-ops slots
+  81/82 (s81) call -- `0x14057a3b0` (slot82 height leg) and `0x14057a7a0`
+  (slot81 pair leg) -- were mentioned inside those slot bodies but never
+  given entry rows. Census-first (e85_scan.py: parse_pe containing() +
+  full-.text raw rel32 E8/E9 + qword scan + claim grep across SYMBOLS
+  A-K): both unclaimed binary-wide pre-session (grep verified s85; only
+  mentions were inside E's own slot69/82 lines). Both self-.pdata:
+  57a3b0 1004B (0x14057a3b0..0x14057a79c), 57a7a0 1090B
+  (0x14057a7a0..0x14057abe2). B's PROGRESS-B 16:57-era note names
+  0x1405e8ad0's use of 57a7a0 as an entry test only -- no entry claim.
+  Neighbour 0x140578f80 (tile_entry_lookup_by_coords, E s6/I s138) got a
+  fresh addendum only (bounds re-verified; A/I names stand). No Ghidra/
+  REA per FOCUS; objdump + python/pefile only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 18:56 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e85_scan.py/_out.txt,
+  e85_57a3b0_full.txt, e85_57a7a0_full.txt, e85_578f80.txt,
+  e85_8e2770_recheck.txt, e85_5842b0_ctx.txt, e85_symbols.txt,
+  e85_types.txt (append staging).
+  SYMBOLS-E/TYPES-E session-85 blocks appended (3 function lines ->
+  SYMBOLS-E 1017->1020; TYPES-E 3736->3754; every function address
+  containing()==self verified programmatically in e85_scan_out.txt).
+
+- Concrete findings:
+
+  1. **0x14057a3b0 (1004B): `tile_entry_find_nearest_holder_by_name`.**
+     .pdata self (s85, dump e85_57a3b0_full.txt). Census: E8 x10
+     (@0x1405e8f00 in 0x1405e8ad0, @0x1405e9d91 in 0x1405e9820,
+     @0x1407317c2 in 0x140731380, @0x140732707 in 0x140732140,
+     @0x140734263 in slot82 0x140734190, @0x1407348a8 in slot69
+     0x140734820, @0x14075fac2 in 0x14075f820, @0x140793f57 +
+     @0x140794259 in 0x140790850, @0x14084c3a0 in 0x14084b0d0), E9 x0,
+     qword x0. Args mapped from slot82 @0x140734263 + slot69
+     @0x1407348a8 + 5e8ad0 @0x1405e8f00 windows: rcx=entry (0x270),
+     rdx=world_pair doubles (pos+0x60 / out-triple base), xmm2=radius
+     float (slot69: 200000.0f @0x140bb4dec loaded @0x14073487d; slot82:
+     [rsp+0xc0] caller float; 5e8ad0: xmm7, set 150000.0f @0x140bb4ddc
+     on the strchr-hit path @0x1405e8ed6, else xmm7 from a stack spill),
+     r9=name16 ptr (slot82: str16 arg forwarded; slot69: lea
+     [ex+0x10] from settings getter result @0x1407348a1; 5e8ad0:
+     lea [rbx+8] name string @0x1405e8ef2), stack20=&out_holder,
+     stack28=&out_dist2_f32. Body: quantize world pair to grid ints
+     (x*0.001 @0x140bb4260 + 0.5 @0x140bb4580 floor, *1000/1000, +0.5
+     floor, cvttsd2si) @0x14057a3c7-487; radius=|xmm2|/1000.0f
+     (0x140bb4ce4 = 1000.0f verified s85) -> int; negative-radius
+     early-out (`-r > r` -> al=0 @0x14057a4b2-b4, i.e. eax<0 after the
+     andps abs -- only fires if xmm2 was NaN/negative-inf shaped; int
+     conversion of NaN gives INT_MIN which satisfies -r>r). Triple
+     loop over the (2r+1)x(2r+1) cell window: per cell, entry-bounds
+     test (centre-half <= cell < centre+half, (max-min)/2 sar idiom
+     @0x14057a510-554 -- identical to 578f80) then octree point lookup
+     0x1408e2770(entry+8, cell-offset pair, quadkey, span 0x80)
+     @0x14057a5bf; holder match requires [holder+0xe0]==[name+8]
+     (len) @0x14057a5d0-d9 AND strcmp([holder+0xd8],[name])==0
+     @0x14057a5e5-f3; exclusion probe against the arg5 ring sits
+     BEFORE the best-update in this fn? No -- order in dump: name
+     gates @0x14057a5d0-f3, dist2 compute @0x14057a5f9-63a, exclusion
+     ring probe @0x14057a643-68d (skip if pair present), then
+     best<FLT_MAX update @0x14057a68f-a8 -> *out_holder=r15. Tail
+     writes *out_dist2 (holder-grid*1000 vs world pair, cvtsi2sdl
+     chain @0x14057a71b-772) and al=1; miss al=0. NOTE the exclusion
+     ring header is read from [rsp+0x140] of the CALLER frame
+     (= this fn's stack arg5 slot) at @0x14057a4cf -- callers that
+     pass a non-ring arg5 would probe garbage; all 10 callers pass a
+     ring-shaped local (slot82 passes &[rsp+0xa0]-derived ptr via
+     stack20=lea [rsp+0xa0] @0x14073423a + stack28 path -- frame math
+     verified s85 against the slot82 dump @0x140734235-63). E claims
+     entry + body only.
+
+  2. **0x14057a7a0 (1090B): `tile_entry_collect_holders_then_pick_random`.**
+     .pdata self (s85, dump e85_57a7a0_full.txt). Census: E8 x11
+     (@0x1405e8c5e/@0x1405e8d6b in 0x1405e8ad0, @0x1405e9a91/
+     @0x1405e9be2 in 0x1405e9820, @0x1407315d8/@0x140731687 in
+     0x140731380, @0x1407323fc/@0x14073253e in 0x140732140,
+     @0x140734141 in slot81 0x1407340f0, @0x140792ef8/@0x1407930af in
+     0x140790850), E9 x0, qword x0. Args from slot81 @0x140734141 +
+     5e8ad0 @0x1405e8c5e windows: rcx=entry, rdx=world_pair
+     (pos+0x60), xmm2=radius (slot81: xorps-zeroed @0x1407340fd;
+     5e8ad0: xorps-zeroed xmm2 @0x1405e8c57), xmm3=maxdist (slot81:
+     xorps-zeroed xmm3 via `movaps %xmm3,%xmm11` @0x14057a7e7 into
+     xmm11 -- caller passes xmm3=0; 5e8ad0: 8000.0f @0x140bb4d30
+     @0x1405e8c4f), r9=exclude container ptr (slot81: edx=0 lea
+     [pos+0x60]?? -- re-derived s85: slot81 sets r9=[rdx] @0x1407340fa
+     (the pos arg itself) but 57a7a0's probe reads r9 as a RING header
+     {buf,cap,off,size} @0x14057aa1e-34 -- with r9=pos doubles the
+     "ring" reads are pos bytes; the probe only runs when
+     [r15+0x10]!=0 in the exclusion leg @0x14057aa24... recorded as
+     dumped, semantics for F/G: slot81's r9 is NOT a ring; the leg is
+     effectively inert or reads world-pair doubles as counts. Flagged,
+     no bug claimed -- slot81 with xmm2=xmm3=0 only accepts dist2==0
+     cells anyway, so the exclusion leg rarely matters there),
+     stack20=&out_holder, stack28=&out_pair (int2). Body: same
+     quantize; radius=|xmm2|/1000 int into the window loops (NO
+     negative early-out here -- |radius| int is used directly, cf.
+     57a3b0 finding 1); per cell octree lookup @0x14057a98f; holder
+     gate is INVERSE of 57a3b0: [holder+0xd8] byte0 must == 0
+     (empty-name) @0x14057a9a0-a3; dist2 gates radius2<=dist2<=maxdist2
+     (xmm3*xmm3 @0x14057a9f2-fb, xmm11*xmm11 @0x14057aa04-10 -- note
+     this fn squares xmm3 (maxdist) for the LOWER bound and xmm11
+     (copied from xmm3 arg at entry @0x14057a7e7) -- dump-verified:
+     @0x14057a9f2 `mulss %xmm11,%xmm0` is radius2=xmm11^2 where
+     xmm11=xmm3, @0x14057aa08 `mulss %xmm10,%xmm0` is maxdist2=xmm10^2
+     where xmm10=xmm2 -- so the gate is xmm3^2 <= dist2 <= xmm2^2, i.e.
+     MINdist=xmm3, MAXdist=xmm2 (arg names corrected vs my first read;
+     slot81 both 0 so unaffected; 5e8ad0 xmm3=8000 is the MINIMUM --
+     recorded plainly). Exclusion-ring probe (r9 container, (off+i)%cap
+     div @0x14057aa46); accept -> append packed (gx,gy) qword to local
+     ring @[rsp+0x30] (grow 0x1408e2260 @0x14057aa8d). Tail: count==0 ->
+     al=0; else rand 0x1409b379c @0x14057aaf4, idx=(off+rand%count)%cap
+     (count as u16 movzwl @0x14057aaf9), holder -> *out_holder,
+     out_pair = holder ints [holder+0xc]/[holder+0x10] @0x14057ab1f-76
+     plus dist2 float, al=1; local ring freed @0x14057ab85-88.
+     Perf/bug-shaped notes (no patch): (a) count read as u16 --
+     collections >65535 candidates alias the modulo (window is at most
+     (2r+1)^2 cells; r=|radius|/1000 with radius up to 200000 gives
+     r=200 -> 401^2=160k cells > 65535 possible in theory; in practice
+     entry bounds clamp the window to the entry extent). Recorded, no
+     fix proposed without a live call showing it. (b) Slot81's r9-as-
+     ring probe reads pos doubles as ring counts when the exclusion
+     leg runs -- bounded by the dist2==0 gate on that caller; flagged
+     for F/G, no bug claimed. E claims entry + body only.
+
+  3. **578f80 addendum (no rename).** Fresh dump e85_578f80.txt: bounds
+     are [centre-half, centre+half) with half=(max-min)/2 sar, two axes
+     @0x140578f8e-aa / @0x140578fb7-d1; packed pair low32=gx-offset /
+     high32=gy-offset @0x140578fd3-d6; quadkey (~x>>31)+((~y>>31)<<1)
+     @0x140579002-08; span 0x80 imm @0x140578fed; null tree
+     (entry+8==0) -> NULL @0x140578fe6-e9. Census s85: 34 sites (32 E8 +
+     2 E9: @0x1405890c1 in 0x140588fd0, @0x14073480c slot68 tail);
+     owners in e85_scan_out.txt. The 57a3b0/57a7a0 windows inline the
+     IDENTICAL bounds test -- recorded in the addendum line. A spatial_
+     grid_cell_lookup (SYMBOLS-A backfill) vs E/I tile_entry_lookup_by_
+     coords name split stands in CONFLICTS.md (checked s85) -- E takes
+     no action beyond confirming bounds; human/overrides to settle.
+
+  4. **Neighbour bounds (recorded, not decoded).** The raw .pdata walk
+     s85 (e85_scan_out.txt) lists the unclaimed neighbours around the
+     pair: 0x140579060 (1081B), 0x1405794a0 (458B), 0x140579e60 (740B),
+     0x14057a150 (605B) before 57a3b0, and 0x14057bae0 (1832B) after the
+     57bxxx holder family. None claimed s85; 57a150 (605B, immediately
+     before 57a3b0) is the natural next E-lane tile-entry candidate.
+
+- Proposed fixes: none applied (read-only; no patch proposed). Bug-
+  shaped notes only (findings 1-2): (a) 57a7a0's u16 count read at the
+  random pick (@0x14057aaf9 movzwl) aliases above 65535 candidates --
+  theoretical only given entry-bounds clamping; a widening fix
+  (movzwl -> mov) would be a 2-byte change but is NOT drafted (reach
+  unproven, and the pick index math mixes the truncated count with the
+  full cap in the same expression). (b) Slot81's r9 ring probe (above)
+  is a caller-shape mismatch, flagged for F/G, no byte proposal.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human
+  review.
+  Perf notes (no change without counts):
+  (a) Both scans are (2r+1)^2 octree probes with a div per probe
+  (@0x1408e2770 descent has no div, but the exclusion probes do:
+  @0x14057a666 / @0x14057aa46) plus, for 57a3b0, a linear exclusion-ring
+  scan per named hit. At radius 200000 (slot69) r=200 -> 401^2 = 160k
+  cells worst case per Lua call -- Lua-gated, not per-frame; flagged
+  only if tile-info queries profile hot.
+  (b) 57a7a0 allocates/inserts a local ring per call even for slot81's
+  zero-radius case (grow min32 @0x14057aa8d on first accept) -- per-call
+  churn on a vtable-only dispatch; counts unverified.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). 22e030-block (22e030 wire10 set_sleep + 22e0d0
+     wire76 remove_map_label + 22e170 wire63 update_tree + 22e370
+     wire92 clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490
+     wire89 set_time_of_day_stepping + 22e530 wire138
+     set_wind_direction_stepping + 22e5d0 wire137 set_wind_direction)
+     + slot0 220e80 + script-ops slot67 734e10 CLOSED (s80).
+     Script-ops slots 68 (734710 tile-entry) + 69 (734820 tile-info) +
+     70 (7338d0 enqueue-event) + 71 (734cc0 broadcast) + 72 (735360
+     seat-status) + 73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers)
+     + 81 (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30 vehicle-color)
+     CLOSED (s81). Maker-block continuation 230250 (wire34 use_rope_hook) +
+     2303a0 (wire35 reload_ammo_belt) + 2304d0 (wire36 load_coal) +
+     230600 (wire146 set_manual_door) + 2306f0 (wire147 launch_flare) +
+     2307e0 (wire148 set_map_vehicle_popup) + 230880 (wire151
+     set_vehicle_data) + 230b20 (wire158 spawn_impact) + 230d30 (wire163
+     play_sfx) + 231520 (wire179 assign_fishing) + slot0s 225440/225610/
+     2257f0/225a10/225b20/225e40/226190/220200 CLOSED (s82). Script-ops
+     slots 87-110 (color setters/broadcasts) + slot60-62 host-dword
+     leaves + vt-extent census (slots 111-150 listed, not decoded)
+     CLOSED (s83). Script-ops slots 111-150 (minus pre-claimed
+     138/145/148) + apply helpers 22c540/22c630/22c720/22c820/22c900
+     (+ wires 27-31 + wire1a TD + wire185 TD) + ring36 8b8840
+     CLOSED (s84). Tile-entry holder scans 57a3b0 (nearest-by-name) +
+     57a7a0 (collect-then-random-pick) + 578f80 bounds addendum
+     CLOSED (s85). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s85 notes:
+     (a) 57a3b0/57a7a0 are now entry-claimed for B (5e8ad0/5e9820 are
+     B's world_addon instancers; their radius args are 0 / 8000 /
+     150000 / 200000 per finding 1-2 windows -- B owns those bodies).
+     (b) Slot81's r9 ring-probe shape mismatch (finding 2b) -- F/G to
+     confirm whether the exclusion leg is ever live from slot81.
+     (c) 578f80 name split (A spatial_grid_cell_lookup vs E/I
+     tile_entry_lookup_by_coords) stands in CONFLICTS.md --
+     human/overrides to settle; bounds now addendum-verified s85.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G better placed; do not merge into s82 codecs);
+     NO-.pdata Lua field-push run @0x14072d5f0+ ("group_id" tail
+     after slot146 -- names unproven, F/G better placed; do not merge
+     into slot146). Optional small E-lane follow-ups if wanted:
+     neighbour 0x14057a150 (605B, immediately before 57a3b0 -- census
+     SYMBOLS A-K first); neighbour 0x14057bae0 (1832B, after the
+     57bxxx holder family); slot132 callee 0x140545250 full decode
+     (mass-removal walker, ~0x300B window dumped s84); slot133
+     callee 0x140493310 field semantics (what the 0x68-stride dword
+     lanes sum -- needs the psi-ring element struct from slot133's
+     chain type); slot150 callee 0x140590ca0 + host+0xbd8 subobject
+     identity; resolvers 0x14092b9c0..0x14092bd30 already
+     spot-checked (full decode optional).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+- Correction to session 85 above (appended at session end, not edited):
+  finding 2's distance-gate attribution for `0x14057a7a0` is WRONG and
+  must not be used. Re-read of the two gates with AT&T `comiss`
+  operand order (`comiss src,dst` sets CF iff dst < src; `jb` = CF):
+  gate1 @0x14057a9f2-fb squares xmm11 (= entry xmm3, saved
+  @0x14057a7e7) into xmm0, then `comiss %xmm3,%xmm0` @0x14057a9fb
+  compares xmm0 (=xmm3_arg^2) against xmm3 (=dist2) and skips iff
+  xmm3_arg^2 < dist2 -- i.e. dist2 <= xmm3_arg^2 (xmm3 is the MAX).
+  Gate2 @0x14057aa04-10 squares xmm10 (= entry xmm2, saved
+  @0x14057a7eb), then `comiss %xmm0,%xmm3` @0x14057aa0d compares
+  dist2 against xmm2_arg^2 and skips iff dist2 < xmm2_arg^2 -- i.e.
+  dist2 >= xmm2_arg^2 (xmm2 is the MIN). Correct interval:
+  [xmm2^2, xmm3^2]. The window int radius likewise comes from xmm3
+  (|xmm3|/1000: `movaps %xmm11,%xmm1` @0x14057a86f, divss 1000.0f
+  @0x14057a87b), NOT xmm2. This also fixes the caller readings:
+  5e8ad0 (xmm2=0 min, xmm3=8000.0f max) is sensible; slot81 (both 0)
+  unaffected. The exclusion ring is NOT the r9 register arg: in both
+  fns it is stack arg7 -- 57a3b0 loads it into r12 from [rsp+0x140]
+  @0x14057a4cf (frame: pushes 0x20 + sub 0xe8; arg5@0x130=
+  out_holder zeroed @0x14057a480, arg6@0x138=out_dist2 written
+  @0x14057a772, arg7@0x140=ring, probed @0x14057a643-68d and gated on
+  non-null @0x14057a63e); 57a7a0 loads it into r15 from [rsp+0x180]
+  @0x14057a8b2 (arg5@0x170=out_holder written @0x14057ab19,
+  arg6@0x178=out_dist written @0x14057ab76, arg7@0x180=ring probed
+  @0x14057aa19-65). Slot81's r9 (= pos base @0x1407340fa) is therefore
+  dead at the callee -- finding 2's "r9-as-ring" worry is withdrawn;
+  slot81 passes arg7 (its [rsp+0x30] slot, zeroed @0x140734235 in the
+  slot82 frame / untouched-null in slot81's) and the probe is skipped
+  on null. Corrected last-line-wins SYMBOLS-E lines for both fns are
+  appended below the s85 lines in SYMBOLS-E.txt. Finding 1's body
+  decode otherwise stands; only the arg5/arg6/arg7 numbering in its
+  "arg5-stack container" phrasing is corrected here (ring = arg7).
+
+## 2026-12-09 18:59 UTC (session 86)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, sessions 13-85 in
+  PROGRESS-E.md (1-12 still missing; in-dir worker-E/PROGRESS-E.md still
+  absent), SYMBOLS-E 1022 lines / TYPES-E 3754 pre-session tails,
+  REJECTED.txt (only known stale s29/s59 lines) + CONFLICTS.md (checked:
+  no rows for any s86 target). Followed s85 finding 4/next step 3
+  neighbours 0x14057a150 + 0x14057bae0 FIRST and found both already
+  B-claimed long before s85 (57a150 B `world_graph_debug_draw_entry`
+  SYMBOLS-B:445, J ADOPT-B SYMBOLS-J:462; 57bae0 B
+  `route_graph_build_links_from_entries` SYMBOLS-B:388, J CONCUR
+  SYMBOLS-J:423; neighbours 57b640/57b780/57b8f0/57c410 B/J conflicts
+  already in CONFLICTS.md:333-336). Took NO action on those (B/J lanes;
+  E no longer lists them as open in next-steps). Census-first re-target
+  (e86_scan.py, parse_pe containing() + full-.text raw rel32 E8/E9 +
+  qword scan + SYMBOLS A-K claim grep): the genuinely unclaimed
+  tile-grid entries in 0x140578000..0x14057d000 are exactly four --
+  0x140578380 (2680B), 0x140578e00 (381B), 0x140579060 (1081B),
+  0x140579e60 (740B); every other entry in the window already carries
+  an E/B/J/I entry row (578030 J, 578f80 E/I/A, 5794a0 E, 579670 E,
+  5797b0 E/I, 57a150 B/J, 57a3b0/57a7a0 E s85, 57abf0/57afc0/57b280/
+  57b4b0 E, 57b640-57bae0 B/J, 57c210/57c340/57c410/57cbb0 B/J,
+  57cd50/57cdf0/57cfc0 E). Decoded all four bodies this session.
+  No Ghidra/REA per FOCUS; objdump + python/pefile only. Binary
+  SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 18:58 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e86_scan.py/_out.txt,
+  e86_578380_obj.txt, e86_578e00.txt/_full.txt, e86_579060_obj.txt,
+  e86_579e60_obj.txt, e86_922000.txt, e86_symbols.txt, e86_types.txt
+  (append staging).
+  SYMBOLS-E/TYPES-E session-86 blocks appended (4 function lines ->
+  SYMBOLS-E 1022->1026; TYPES-E 3754->3772; every function address
+  containing()==self verified programmatically).
+
+- Concrete findings:
+
+  1. **0x140578e00 (381B): `tile_entry_lookup_by_world_pos`.**
+     .pdata self (s86, dump e86_578e00_full.txt). Census: E8 x3
+     (@0x1405848f0 + @0x14058891e in 0x140584a80,
+     @0x14058f1a0 in 0x14058ef60), E9 x0, qword x0. Body is 578f80's
+     bounds+lookup with the world->grid quantize inlined: world
+     doubles [rdx]=x / [rdx+0x10]=z (stride 0x10, identical to
+     57a3b0/57a7a0/579060), quantize *0.001 @0x140bb4260 + 0.5
+     @0x140bb4580 floor (0x1409d9728) *1000/1000 @0x140bb4938
+     @0x140578e0d-9d; half-open bounds [centre-half, centre+half)
+     half=(max-min)/2 sar on entry+0x28/30 (x) and +0x2c/34 (y)
+     @0x140578e8c-c4 (identical test to 578f80/57a3b0/57a7a0);
+     offsets vs entry+0x30/34 @0x140578ed8-edb; quadkey
+     (~gx>>31)+((~gy>>31)<<1) @0x140578ef6-0d; null root test is
+     always-false lea (dead leg kept from 578f80 shape)
+     @0x140578ede/f1 je NULL @0x140578f53; octree lookup
+     0x1408e2770 span 0x80 @0x140578f49. Callers pass rcx=rotating
+     0x270 entry + rdx=&stack world pair (584a80 @0x1405848ae-f0:
+     rdx=&[rsp+0x40], pair built via movaps xmm1 @0x1405848c8; result
+     tested NULL @0x14058494b; 58ef60 @0x14058f181-a0:
+     rdx=&[rsp+0x20] {xmm9,xmm7,xmm6}, result fed to create-check
+     0x1402c48f0 @0x14058f1b6). E claims entry + body.
+
+  2. **0x140579060 (1081B): `tile_entry_refresh_holders_in_radius`.**
+     .pdata self (s86, dump e86_579060_obj.txt). Census: E8 x2
+     (@0x140746f5d in 0x1407425a0, @0x14074d476 in 0x14074c470),
+     E9 x0, qword x0. Args: rcx=entry, rdx=world pair (stride 0x10),
+     xmm2=radius float (/1000.0f @0x140bb4ce4 + floor 0x1409d8570
+     @0x14057910e -> esi cell radius; radius^2/1000000.0f
+     @0x140bb4e18 floor -> ecx cell-count^2 gate @0x14057915d),
+     r9b=stamp byte (saved @0x140579063, tested @0x140579395).
+     Body walk 1: quantize centre ebp/ebx (same idiom
+     @0x14057907f-0fe); window [centre-esi,centre+esi]^2
+     (@0x140579138-161); circle gate dx^2+dy^2>ecx skip
+     @0x1405791c1-da BEFORE the octree probe; entry-bounds half-open
+     test @0x1405791e2-224; octree lookup span 0x80 @0x14057928f;
+     hit: [holder+0xb8]=60 @0x1405792a0; dedup vs entry+0x40 ring
+     {array,cap,head,count} by holder+0xc/+0x10 grid ints
+     @0x1405792dc-e4; miss-of-dedup: [holder+0x98]=1 @0x1405792f1 +
+     append (grow 0x1408e2260 max(2cap,0x20) @0x140579305-318,
+     div ((head-1)+count)%cap @0x140579332). Walk 2 (stamp!=0 only
+     @0x140579395): per ring holder [holder+0xb8]-- @0x1405793d2;
+     >0 keep; ==0: [holder+0x98]=0 @0x1405793f7 + swap-remove with
+     shrink @0x140579422-47c (free via 0x1409b6ac0 on empty).
+     Callers: 7425a0 @0x140746f5d (2-entry world-ring loop, xmm2=
+     (float)[r15+0xc08], r9b=0 @0x140746f50 -- walk 2 skipped) and
+     74c470 @0x14074d476 (B scene_traversal_context_build site2,
+     xmm2=(float)[r14+0xc08]*xmm15 clamped max(0) @0x140bb4d1c
+     @0x14074d405-419, r9b=1 @0x14074d46c -- walk 2 runs: TTL
+     decay+expire). Perf: O((2r+1)^2) cells, circle reject before
+     probe; traversal/load-time, not per-frame. E claims entry+body.
+
+  3. **0x140579e60 (740B): `tile_entry_apply_settings_fields`.**
+     .pdata self (s86, dump e86_579e60_obj.txt). Census: E8 x3 +
+     E9 x2 (H tiles_settings_entry_dispatch @0x140927870 x3 E8
+     @0x14092794e/@0x140927ac6/@0x140927bc5 (last is E8 in this
+     census; H line says E8 x1 dispatcher + x3 to this fn) and
+     iterate helper @0x140922ee0 E8 @0x14092305d + E9
+     @0x140922f91/@0x1409230fc), qword x0; H SYMBOLS-H:464 already
+     names this fn as its delegate (keys discovered_tiles/
+     purchased_tiles) but no entry row existed -- E entry row is the
+     first. rcx=base 0x270 entry, rdx=unused (saved, never read),
+     r8=settings (mode=[r8+0x20], create byte=[r8+0x24]),
+     r9=node. Body = TWO copies of one sequence, mode==0
+     (jne @0x140579fed) and mode==1 (cmp $1 @0x140579ff4, other
+     modes ret): (a) gated range-collect 0x1408e5e90 over
+     [-256,256)^2 @base+0x138 (lo {-256,-256} @0x140579eb5-bc,
+     hi {0x100,0x100} @0x140579ea7-ae, slot base+0x140, key
+     {-128,-128}, span 0x100) -- mode0 collects iff create==1
+     @0x140579ea0, mode1 collects iff create==0 @0x14057a0e0
+     (OPPOSITE polarity -- recorded as dumped; semantics for H);
+     (b) settings applies: 0x140922000 key="discovered_tiles"
+     @0x140b93d60 (verified s86), same key="purchased_tiles"
+     @0x140b93dc8 with dest base+0x160; 0x140922720 dest base+0x108;
+     0x140922ca0 dest base+0x190 (all rcx=settings,r8=node,
+     [rsp+0x28]=dest) -- repeated verbatim in mode1 copy; callees
+     922000 (1824B, head verified s86: settings-node keyed walk
+     over [r8+0x30] child list), 922720 (1408B), 922ca0 (565B),
+     8e5e90 (509B), 8b9c60 (162B) all self-.pdata, all unclaimed,
+     NONE claimed s86 (H lane); (c) if create==0 (mode0 polarity):
+     per collected elem (div ((head+i)%cap) @0x140579fa7) call
+     0x1408b9c60(rcx=&[base+0x138], r8=elem) @0x140579fb9; free
+     local ring via 0x1409b6ac0 @0x140579fd6. Settings-load time
+     only. E claims entry + two-copy body only.
+
+  4. **0x140578380 (2680B): `tile_entry_corridor_fill_obstacles`.**
+     .pdata self (s86, dump e86_578380_obj.txt). Census: E8 x7 ALL
+     in 0x140584a80 (@0x140588334/@0x140588377/@0x1405883c2/
+     @0x14058840c/@0x140588456/@0x1405884a0/@0x1405884ea -- seven
+     call sites with rdx=&stack pairs at [rbp+0x188..0x1e8] stride
+     0x10, r8=&grid pairs, r9=&[rbp-0x30] ctx, [rsp+0x20]=&[rbp-8],
+     [rsp+0x28]=[rbp+0x300]; results AND-tested @0x1405884ef-512,
+     any-false -> retry counter [rbp-0x68]++ cmp 0x80
+     @0x140588514-526 -> candidate loop @0x1405871d0), E9 x0,
+     qword x0. Generative corridor walk: outer counter cmp 0x800
+     @0x140578d2c; per iter direction (dir+7 mod-8 idiom
+     @0x1405783f8-40c, table @0x140578d98) -> target cell pair;
+     octree probe span 0x80 @0x1405784d8; forward probes
+     (dir+2)/(dir+6) @0x140578694/@0x1405786f3; outcome byte gates
+     @0x140578735/765/76f; mask bit (1<<r12d) on [holder+8] +
+     coord-echo vs caller record @0x140578791-b4. Two insert
+     funnels, both via helper 0x140577220 (644B self-.pdata,
+     unclaimed, NOT claimed s86): A (existing holder
+     [holder+0x20]!=0): mask|=bit @0x1405787c7-cb, 577220(r8=3)
+     @0x1405787ee, child teardown 0x1408e5cd0 (282B self-.pdata,
+     unclaimed, NOT claimed s86) @0x140578865 + 0x20B-node free
+     @0x14057888b-890, alloc 0x10B node {holder,pairq}
+     @0x14057889c, insert 0x1408e2840 span 0x80 @0x140578935,
+     dil=1 @0x14057893a; B (empty holder @0x140578942): other-tree
+     probe @0x1405789a4 must be empty, 577220(r8=2) @0x1405789db,
+     alloc 0x10B, insert @0x140578a94, append node + 12B
+     {double,int} record to two local rings (grows 0x1408e2260
+     @0x140578ab2 / 0x1408e5170 @0x140578af4, div slots
+     @0x140578ad0/@0x140578b1a), bit-scan tail @0x140578b48-69.
+     Drain loop pops both rings with teardown @0x140578c09/c2d,
+     shrink-half @0x140578c77/ceb, outer cmp 0xa @0x140578d05
+     (max 10 drain steps). CLAIM SCOPED: entry/signature/args/
+     bounds/funnels/drain only -- mid switch-case bodies NOT fully
+     decoded s86, and 577220/8e5cd0 bodies NOT claimed. Perf:
+     bounded 0x800 cells x <=10 drain, generative placement in
+     584a80 (worldgen table register), not per-frame. E claims
+     scoped entry only.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Perf/bug-shaped notes only (no byte drafts):
+  (a) 579060 walk 1 is O((2r+1)^2) with circle-before-probe reject --
+  sound shape; walk 2 is O(ring count) per stamped call with a
+  div per holder (two divs per holder @0x1405793c7/3df recomputing
+  the same slot) -- a wrap-once hoist would halve those divs but
+  counts are traversal-time only; flagged, not drafted.
+  (b) 579e60's two-copy body duplicates ~120 instructions verbatim
+  (mode0 @0x140579e94-0x140579fcc vs mode1 @0x14057a009-0x14057a128)
+  -- maintenance shape only; the create-byte polarity flip between
+  copies (finding 3a) looks intentional-by-mode but is recorded for
+  H to confirm, no bug claimed.
+  (c) 578380's 0x800 outer bound + 10-step drain are hard caps with
+  no stated rationale in-body; if corridor fills ever truncate
+  silently (al=0 return feeds the 584a80 retry counter capped at
+  0x80 candidates @0x14058851f-526) that path is the place to look
+  -- recorded, no fix.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims
+  clamp, s24/s25 list0 alloc count 4, s66 shape clamp), all
+  pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle
+     CLOSED (s40). Cell install path CLOSED (s41). Tile
+     scatter/create chain CLOSED (s42). Overlap scan 8e2570
+     CLOSED (s43+s44). Tile-grid wrappers + payload CLOSED
+     (s45). Payload owner + codec tail CLOSED (s46).
+     852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders
+     22cf40/22f470 CLOSED (s48). Ctor 21f920 + queue helpers
+     + E-band slot0s CLOSED (s49). 852eb0-sender codec set
+     + 22d250 + handler 783450 CLOSED (s50). Neighbouring
+     slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51).
+     Slot0 221470 + wire5/8/11 census + handler 779630
+     CLOSED (s52). Slot0 run + sync_item_slot + makers +
+     editor dims trace CLOSED (s53). 779630 callees +
+     wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70
+     (CORRECTED name) + handler 77d860 (wire 13) +
+     c_event_logic_to_game base vt CLOSED (s56). Derived vt
+     0x140b7c070 (set_interactable_label, id 47) + helpers
+     7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload
+     751cf0 / vt 0x140b15750 (id 23) CLOSED (s58). Sit-side
+     sibling 769340 + apply-side 53e000 (head) + seat-scan
+     driver 769590 + helpers 53d950/540260/540430/544670 +
+     ring wrappers 5d3d40..5d4100 + tooltip slot0 794e80
+     CLOSED (s59). Apply middle 53e000 (FULL) + disconnect
+     middle 53d950 (FULL) + neighbours 769710/7699c0/769f20 +
+     pilot-seat-labels vt (id 22) + leave-wardrobe vt
+     CLOSED (s60). 769710 callees 543f20/541bf0/542640/540e60
+     + 7699c0 callees 34bad0/34c1d0/34c390 + driver window
+     7632d0 (head) CLOSED (s61). Shared pose helpers
+     543200/50c310/50d890/50d800 CLOSED (s62). Wrapper
+     50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins
+     CLOSED (s63). Creature vt slot39 50c8b0 (+ convert helper
+     note) CLOSED (s64). 56B group record rest fields (+0x04..0x37)
+     + writer 2cd680 field map + slot87 reader 2cdf10 CLOSED (s65).
+     Surface shape bounds CLOSED (s66) -- fix pending J/human.
+     Surface sibling fields CLOSED (s67). Surface130 exchange
+     source CLOSED (s68). Tile leaves 571690 (blend FULL) +
+     570380 (broadcast exchange, CORRECTION to 570ba0 note) +
+     575340 (marker scan/queue) + 5723a0 (holder height points)
+     CLOSED (s69). Patch sampler 5709a0 census (2 callers, exact)
+     + body framing corrections + 575340 maker 22f9c0 (wire54
+     purchase-fuel construction) CLOSED (s70). Driver 7632d0
+     (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) +
+     inline sync builder 78a670 (wire103) + release choke
+     5451b0 CLOSED (s72). Remote damage applier 4a1bf0 FULL +
+     radius attribution correction to 4a2de0 CLOSED (s73).
+     Neighbour makers 22e9c0 (wire100) + 230e50 (wire165) +
+     2310c0 (wire173) + 231170 (wire174) + clear twins
+     543460/5430b0 FULL CLOSED (s74). Pre-kill neighbours
+     22e670 (wire139) + 22e730 (wire140) + kill wrapper 78a4e0
+     (+ recover twin 78a5d0 entry) + release helper 4e0660 +
+     22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish)
+     + 22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0
+     (CORRECTED onPlayerDie dispatch; I s135 provisional superseded)
+     + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state) CLOSED
+     (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0
+     (wire110 spawn_rogue_wave, re-verified) + thunk owner
+     726f20 (c_script_operators slot66) + pose consumer
+     1a70d0 (physics set_collision_flags enqueuer) CLOSED (s77).
+     Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) +
+     230130 (wire41 play_equipment_sfx) + slot0s 225240/225310
+     CLOSED (s79). 22e030-block (22e030 wire10 set_sleep + 22e0d0
+     wire76 remove_map_label + 22e170 wire63 update_tree + 22e370
+     wire92 clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490
+     wire89 set_time_of_day_stepping + 22e530 wire138
+     set_wind_direction_stepping + 22e5d0 wire137 set_wind_direction)
+     + slot0 220e80 + script-ops slot67 734e10 CLOSED (s80).
+     Script-ops slots 68 (734710 tile-entry) + 69 (734820 tile-info) +
+     70 (7338d0 enqueue-event) + 71 (734cc0 broadcast) + 72 (735360
+     seat-status) + 73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers)
+     + 81 (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30 vehicle-color)
+     CLOSED (s81). Maker-block continuation 230250 (wire34 use_rope_hook) +
+     2303a0 (wire35 reload_ammo_belt) + 2304d0 (wire36 load_coal) +
+     230600 (wire146 set_manual_door) + 2306f0 (wire147 launch_flare) +
+     2307e0 (wire148 set_map_vehicle_popup) + 230880 (wire151
+     set_vehicle_data) + 230b20 (wire158 spawn_impact) + 230d30 (wire163
+     play_sfx) + 231520 (wire179 assign_fishing) + slot0s 225440/225610/
+     2257f0/225a10/225b20/225e40/226190/220200 CLOSED (s82). Script-ops
+     slots 87-110 (color setters/broadcasts) + slot60-62 host-dword
+     leaves + vt-extent census (slots 111-150 listed, not decoded)
+     CLOSED (s83). Script-ops slots 111-150 (minus pre-claimed
+     138/145/148) + apply helpers 22c540/22c630/22c720/22c820/22c900
+     (+ wires 27-31 + wire1a TD + wire185 TD) + ring36 8b8840
+     CLOSED (s84). Tile-entry holder scans 57a3b0 (nearest-by-name) +
+     57a7a0 (collect-then-random-pick) + 578f80 bounds addendum
+     CLOSED (s85). Tile-grid gaps 578380 (corridor fill, scoped) +
+     578e00 (world-pos lookup) + 579060 (radius TTL refresh) +
+     579e60 (settings fields) CLOSED (s86); 57a150/57bae0 confirmed
+     B-claimed pre-s85, no E action. Do not re-open without new
+     evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s86 notes:
+     (a) 578e00/579060/579e60/578380 now E entry-claimed. 579060's
+     stamp-on caller is B's scene_traversal_context_build site2
+     (74c470 @0x14074d476, r9b=1) vs stamp-off 7425a0 (@0x140746f5d)
+     -- B owns those bodies; holder+0xb8 TTL=60 set/decay semantics
+     (finding 2) may interest B's traversal cost notes.
+     (b) 579e60: H already delegates to it (SYMBOLS-H:464) -- H owns
+     the settings mode/create-byte polarity (finding 3a) and the
+     922000/922720/922ca0 callees (all unclaimed, H lane). Base
+     fields +0x108/+0x138/+0x140/+0x160/+0x190 recorded s86 for H.
+     (c) 578380 callees 0x140577220 (644B, funnel helper A/B) +
+     0x1408e5cd0 (282B, child teardown) unclaimed -- natural E-lane
+     follow-up if wanted (both octree/tree-lane, census-first).
+     (d) 578f80 name split (A spatial_grid_cell_lookup vs E/I
+     tile_entry_lookup_by_coords) stands in CONFLICTS.md -- 578e00
+     (world-pos twin) now compounds it; human/overrides to settle.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G better placed; do not merge into s82 codecs);
+     NO-.pdata Lua field-push run @0x14072d5f0+ ("group_id" tail
+     after slot146 -- names unproven, F/G better placed; do not merge
+     into slot146). Optional small E-lane follow-ups if wanted:
+     578380 callees 0x140577220 (644B) + 0x1408e5cd0 (282B) full
+     decode (census SYMBOLS A-K first -- both unclaimed s86);
+     579e60 callees are H lane (do not claim); slot132 callee
+     0x140545250 full decode (mass-removal walker, ~0x300B window
+     dumped s84); slot133 callee 0x140493310 field semantics (what
+     the 0x68-stride dword lanes sum -- needs the psi-ring element
+     struct from slot133's chain type); slot150 callee 0x140590ca0
+     + host+0xbd8 subobject identity; resolvers
+     0x14092b9c0..0x14092bd30 already spot-checked (full decode
+     optional).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:03 UTC (session 87)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E session 86
+  (next steps parsed; everything PARKED needs Ghidra/dynamic so left alone,
+  taking the named optional small E-lane follow-up: 578380 callees
+  0x140577220 + 0x1408e5cd0 full decode). No Ghidra/REA per FOCUS; objdump +
+  python/pefile only. New scratch in worker-E/: e87_scan.py,
+  e87_577220.txt, e87_8e5cd0.txt, e87_5774b0.txt, e87_verify.py (5774b0
+  jump-table + globals 0x140bb434c/0x140bb50b0 decode + tail bytes).
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-87 blocks appended (new entries, no corrections
+  except the scoped-claim notes below).
+
+- Concrete findings:
+
+  1. **0x140577220 (644B): `tile_container_pick_weighted_holder`.**
+     .pdata self (0x140577220-0x1405774a4). Census (e87_scan.py raw
+     rel32): E8 x2 @0x1405787ee/@0x1405789db BOTH in 0x140578380, E9 x0,
+     qword x0; unclaimed binary-wide pre-session (grep SYMBOLS A-K +
+     PhysicsWorks symbols/CONFLICTS/overrides -- only mention was inside
+     E's s86 578380 line). Sole callers are the two corridor funnels:
+     A (r8=3, mask|=(1<<dir) @0x1405787c7) and B (r8=2, mask=(1<<dir)
+     only @0x1405789b4).
+     - Args across both sites (e86_578380_obj.txt): rcx=[rbp+0x68]
+       container ring {buf@+0,cap@+8,head@+0xc,count@+0x10} (probed
+       @0x140577268-78, div slot ((head+i)%cap)); edx=mask (edi
+       @0x140577245); r8d=want_count (r10d @0x140577242); r9=[rbp-0x60]
+       pair ptr (-> helper 0x1405774b0(rcx=&[rsp+0xa8]) @0x1405772ed);
+       stack20=[rsp+0x30] qword (SAVED, never read in body);
+       stack28=[rbp+0x78] RNG seed ptr (LCG imul 0x343fd + 0x269ec3,
+       written back, &0x7fff @0x140577406-24).
+     - Per-elem gate (stride 0x28 via lea (idx*5)<<3 @0x140577289):
+       mask dword @elem+0x08 must satisfy (elem&mask)==mask
+       @0x14057728d-95, AND popcount over the 32-bit rol loop
+       @0x1405772b0-cc of (elem^mask) (ebx=xor @0x1405772d7) must equal
+       want_count @0x1405772ce (jne skip). So want=2 (funnel B) means
+       "elem mask differs from query mask in exactly 2 bits" and
+       want=3 (funnel A) exactly 3 bits -- the extra bits are the
+       candidate's other-direction flags.
+     - Blocked test: for each bit ebp=0..7 set in ebx, helper
+       0x1405774b0(pair) returns dir eax (best-facing dir, see item 3);
+       mod-8 adjusted @0x140577301-317 and bts into flags ecx; if
+       (1<<ebp)&flags -> r13b=1 @0x14057732e. Accepted iff r13b==0,
+       with one extra gate: if query pair second-int [rsp+0xb4] > 0x46
+       (signed jle bypass @0x14057733a-42) require [elem+0x21]==0 else
+       skip @0x140577348-4d (je-next). Then elem ptr (rbx=&elem
+       @0x140577358) appended to local ring [rsp+0x30] (grow
+       0x1408e2260 max(2cap,0x20) @0x140577375, slot div
+       ((head-1+count)%cap) @0x140577391-9f).
+     - Pick: ring count==0 -> NULL @0x1405773d0/450; else sum
+       [elem+0x24] weights @0x1405773e0-f7; sum==0 -> NULL
+       @0x1405773f9; else k=rand%(u16(sum)+1) @0x14057741b-24
+       (movzwl sum -- aliasing if sum>0xffff, recorded), weighted
+       walk in ring order until k<=weight @0x14057743c (jbe) -> tail
+       @0x140577494 (bytes verified e87_verify.py: lea/div reload)
+       returns rax=elem ptr; exhaustion -> NULL. Local ring freed
+       via 0x1409b6ac0 @0x14057745a. Return is a REGISTER rax elem
+       ptr (callers test rax==0 @0x1405787f6/@0x1405789e4) -- same as
+       s86 "result in r12/-0x78", corrected here to rax.
+     Perf: O(container count) with a div per elem + up to 8 helper
+     calls per accepted elem + weighted walk; generative (578380),
+     not per-frame. No bug claimed; the u16-sum alias and the
+     unused stack20 arg are recorded shapes only.
+
+  2. **0x1408e5cd0 (282B): `octree_subtree_destroy_and_prune`.**
+     .pdata self (0x1408e5cd0-0x1408e5dea). Census: E8 x2 in 0x140578380
+     @0x140578865 (funnel A teardown) / @0x140578c09 (drain teardown) +
+     E8 x1 self-recursive @0x1408e5d92, E9 x0, qword x0; unclaimed
+     binary-wide pre-session.
+     - Signature (rcx=tree unused in body except recursion pass-through,
+       rdx=bounds pair, r8=&child slot, r9=point pair, stack20=span):
+       span==1 (cmpl $1,[rsp+0x80] @0x1408e5ce3) leaf path: free
+       [[r8]+0x10] (16B payload, edx=0x10) @0x1408e5d01, free [r8]
+       (edx=8) @0x1408e5d0e, *r8=0 @0x1408e5d13.
+     - Else: half=(span-[rdx])/2 sar @0x1408e5d1f-32; child offset
+       = 0x10 if (point_y+half)>=[bounds+4] else 0 (cmovge
+       @0x1408e5d41-52) + 0x8 if (point_x+half)>=[bounds] else 0
+       (@0x1408e5d49-5d) -> child slot rbx=[rdi]+offset @0x1408e5d60;
+       clamped child bounds recomputed @0x1408e5d63-77; if [rbx]!=0
+       recurse (r8=rbx, r9=&clamped, stack20=half) @0x1408e5d82-92.
+     - Prune: only if span>2 (cmpl $2/jle @0x1408e5d97-9f): scan 4 child
+       qwords of node [rbx] @0x1408e5db0-bb; all zero -> free [rbx]
+       (edx=1) @0x1408e5dc5, *rbx=0 @0x1408e5dca. Callers pass span=0x80
+       always (0x14057884e-865 / 0x140578bf6-c09).
+     NOTE (recorded): span==2 never prunes -- callers compensate with
+     their own 4-qword scan+free (578380 @0x140578873-90 funnel A).
+     The edx size args (0x10/8/1) are recorded as dumped (free-size
+     hints, not strlen). E claims entry + body (recursive teardown
+     only); tree/rcx identity belongs to the 578380 tree (entry+8
+     octree family of s85/s86 -- not re-derived this session).
+
+  3. **Helper framing (NOT claimed, recorded for completeness):**
+     0x1405774b0 (496B self-.pdata, dump e87_5774b0.txt) =
+     best-facing-direction over 8 dirs: normalize(rcx pair {x@+0,y@+4})
+     via sqrt (0x1409db3e4 log path on negative sum @0x14057751d),
+     fallback movss 1.0 @0x140bb434c @0x140577537 when len==0;
+     jump table @0x140577680 -> dirs idx0=(1,0), idx1=(0,1),
+     idx2=(-1,0) etc. (full table in dump, e87_verify.py decoded);
+     best-init -1.0 @0x140bb50b0 @0x140577543. Returns eax=dir idx.
+     Consumed by 577220 via bts flags. Both targets' only external
+     callers remain the 578380 funnels + self-recursion -- no wider
+     octree-free census claimed.
+
+- Proposed fixes: none applied (read-only; no patch proposed). Bug/perf
+  shapes recorded only (577220 u16 weight-sum alias; 8e5cd0 span==2
+  no-prune handled by caller scan -- both safe in the observed
+  generative use; do not "fix" without counts). Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle CLOSED
+     (s40). Cell install path CLOSED (s41). Tile scatter/create chain
+     CLOSED (s42). Overlap scan 8e2570 CLOSED (s43+s44). Tile-grid
+     wrappers + payload CLOSED (s45). Payload owner + codec tail
+     CLOSED (s46). 852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders 22cf40/22f470
+     CLOSED (s48). Ctor 21f920 + queue helpers + E-band slot0s CLOSED
+     (s49). 852eb0-sender codec set + 22d250 + handler 783450 CLOSED
+     (s50). Neighbouring slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51). Slot0 221470
+     + wire5/8/11 census + handler 779630 CLOSED (s52). Slot0 run +
+     sync_item_slot + makers + editor dims trace CLOSED (s53). 779630
+     callees + wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70 (CORRECTED name) +
+     handler 77d860 (wire 13) + c_event_logic_to_game base vt CLOSED
+     (s56). Derived vt 0x140b7c070 (set_interactable_label, id 47) +
+     helpers 7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload 751cf0 / vt
+     0x140b15750 (id 23) CLOSED (s58). Sit-side sibling 769340 +
+     apply-side 53e000 (head) + seat-scan driver 769590 + helpers
+     53d950/540260/540430/544670 + ring wrappers 5d3d40..5d4100 +
+     tooltip slot0 794e80 CLOSED (s59). Apply middle 53e000 (FULL) +
+     disconnect middle 53d950 (FULL) + neighbours 769710/7699c0/769f20
+     + pilot-seat-labels vt (id 22) + leave-wardrobe vt CLOSED (s60).
+     769710 callees 543f20/541bf0/542640/540e60 + 7699c0 callees
+     34bad0/34c1d0/34c390 + driver window 7632d0 (head) CLOSED (s61).
+     Shared pose helpers 543200/50c310/50d890/50d800 CLOSED (s62).
+     Wrapper 50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins CLOSED
+     (s63). Creature vt slot39 50c8b0 (+ convert helper note) CLOSED
+     (s64). 56B group record rest fields (+0x04..0x37) + writer 2cd680
+     field map + slot87 reader 2cdf10 CLOSED (s65). Surface shape
+     bounds CLOSED (s66) -- fix pending J/human. Surface sibling
+     fields CLOSED (s67). Surface130 exchange source CLOSED (s68).
+     Tile leaves 571690 (blend FULL) + 570380 (broadcast exchange,
+     CORRECTION to 570ba0 note) + 575340 (marker scan/queue) + 5723a0
+     (holder height points) CLOSED (s69). Patch sampler 5709a0 census
+     (2 callers, exact) + body framing corrections + 575340 maker
+     22f9c0 (wire54 purchase-fuel construction) CLOSED (s70). Driver
+     7632d0 (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) + inline
+     sync builder 78a670 (wire103) + release choke 5451b0 CLOSED
+     (s72). Remote damage applier 4a1bf0 FULL + radius attribution
+     correction to 4a2de0 CLOSED (s73). Neighbour makers 22e9c0
+     (wire100) + 230e50 (wire165) + 2310c0 (wire173) + 231170
+     (wire174) + clear twins 543460/5430b0 FULL CLOSED (s74).
+     Pre-kill neighbours 22e670 (wire139) + 22e730 (wire140) + kill
+     wrapper 78a4e0 (+ recover twin 78a5d0 entry) + release helper
+     4e0660 + 22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill
+     block 22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104
+     spawn_fish) + 22ee40 (wire105 despawn_fish) + kill pre-head
+     5d45e0 (CORRECTED onPlayerDie dispatch; I s135 provisional
+     superseded) + 4e0660 tail 4e1a80 (body_link_pose_apply_by_state)
+     CLOSED (s76). Post-kill continuation 22eee0 (wire106 sync_fish) +
+     22eff0 (wire109 set_animal_dragging) + F-owned 22f0b0 (wire110
+     spawn_rogue_wave, re-verified) + thunk owner 726f20
+     (c_script_operators slot66) + pose consumer 1a70d0 (physics
+     set_collision_flags enqueuer) CLOSED (s77). Continuation 22f790
+     (wire117 spawn_explosion) + 22fac0 (add_map_object sender) +
+     22fc40 (wire59 remove_map_object) + 22fce0 (wire61
+     remove_map_line) + script-ops slot63 (733550 currency getter) +
+     slot65 (733560 name lookup) + editor+0x1588 grid-subobject
+     identity + 391530 reinit-reset CLOSED (s78). Unclaimed pair
+     230020 (wire40 on_use_inventory_equipment) + 230130 (wire41
+     play_equipment_sfx) + slot0s 225240/225310 CLOSED (s79).
+     22e030-block (22e030 wire10 set_sleep + 22e0d0 wire76
+     remove_map_label + 22e170 wire63 update_tree + 22e370 wire92
+     clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490 wire89
+     set_time_of_day_stepping + 22e530 wire138 set_wind_direction_
+     stepping + 22e5d0 wire137 set_wind_direction) + slot0 220e80 +
+     script-ops slot67 734e10 CLOSED (s80). Script-ops slots 68
+     (734710 tile-entry) + 69 (734820 tile-info) + 70 (7338d0
+     enqueue-event) + 71 (734cc0 broadcast) + 72 (735360 seat-status)
+     + 73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers) + 81
+     (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30
+     vehicle-color) CLOSED (s81). Maker-block continuation 230250
+     (wire34 use_rope_hook) + 2303a0 (wire35 reload_ammo_belt) +
+     2304d0 (wire36 load_coal) + 230600 (wire146 set_manual_door) +
+     2306f0 (wire147 launch_flare) + 2307e0 (wire148
+     set_map_vehicle_popup) + 230880 (wire151 set_vehicle_data) +
+     230b20 (wire158 spawn_impact) + 230d30 (wire163 play_sfx) +
+     231520 (wire179 assign_fishing) + slot0s 225440/225610/2257f0/
+     225a10/225b20/225e40/226190/220200 CLOSED (s82). Script-ops
+     slots 87-110 (color setters/broadcasts) + slot60-62 host-dword
+     leaves + vt-extent census (slots 111-150 listed, not decoded)
+     CLOSED (s83). Script-ops slots 111-150 (minus pre-claimed
+     138/145/148) + apply helpers 22c540/22c630/22c720/22c820/22c900
+     (+ wires 27-31 + wire1a TD + wire185 TD) + ring36 8b8840 CLOSED
+     (s84). Tile-entry holder scans 57a3b0 (nearest-by-name) + 57a7a0
+     (collect-then-random-pick) + 578f80 bounds addendum CLOSED
+     (s85). Tile-grid gaps 578380 (corridor fill, scoped) + 578e00
+     (world-pos lookup) + 579060 (radius TTL refresh) + 579e60
+     (settings fields) CLOSED (s86); 57a150/57bae0 confirmed
+     B-claimed pre-s85, no E action. 578380 callees 577220 (funnel
+     pick) + 8e5cd0 (recursive teardown/prune) + helper framing
+     5774b0 (best-dir, not claimed) CLOSED (s87). Do not re-open
+     without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s87 notes:
+     (a) 577220/8e5cd0 now E entry-claimed (578380 funnels fully
+     owned in-lane). Helper 0x1405774b0 left unclaimed (recorded
+     framing only) -- natural E follow-up if wanted (496B, census
+     showed its only in-span caller is 577220? -- census INCLUDES
+     5774b0's callers only via 577220 sites above; binary-wide
+     census of 5774b0 was NOT run s87, do not assume single-caller).
+     Corridor semantics (why funnels A/B differ want=3 vs 2) belong
+     to 578380 mid-loop decode (still scoped s86) -- E lane if
+     pursued.
+     (b) slot132 callee 0x140545250 + slot133 callee 0x140493310 +
+     slot150 callee 0x140590ca0 + host+0xbd8 subobject + resolvers
+     0x14092b9c0..0x14092bd30 full decode still optional E-lane
+     (unchanged from s86 item 3 tail). Coordinate sea-floor fix
+     (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G). Optional small E-lane follow-ups if wanted: helper
+     0x1405774b0 census+full decode; 578380 mid-loop case bodies
+     (scoped s86, funnels now closed s87); slot132/133/150 callees
+     (above). Restore PROGRESS-E sessions 1-12 if transcripts
+     surface; keep appending (do not overwrite).
+
+## 2026-12-09 19:05 UTC (session 88)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E session 87
+  tail (next steps parsed; PARKED items need Ghidra/dynamic so left alone,
+  taking the named optional small E-lane follow-ups: helper 0x1405774b0
+  census+full decode, slot132 callee 0x140545250, slot133 callee
+  0x140493310, slot150 callee 0x140590ca0). No Ghidra/REA per FOCUS; objdump
+  + python/pefile only. New scratch in worker-E/: e88_scan.py,
+  e88_scan_out.txt, e88_5774b0_full.txt, e88_545250_full.txt,
+  e88_493310_full.txt, e88_590ca0_full.txt, e88_577220_callsite.txt.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-88 blocks appended (4 new entries, no corrections
+  except the scoped-claim notes below). symbols.py --check: new s88 rows pass
+  (only the 2 pre-existing s?? rejected E rows 383/674 remain).
+
+- Concrete findings:
+
+  1. **0x1405774b0 (496B): `tile_pair_best_facing_direction8`.**
+     .pdata self (0x1405774b0-0x1405776a0). Census (e88_scan.py raw rel32):
+     E8 x1 @0x1405772f5 in 0x140577220, E9 x0, qword x0; unclaimed
+     binary-wide pre-session (grep SYMBOLS A-K entry-row + PhysicsWorks
+     symbols/CONFLICTS/overrides -- no entry row; first-ever binary-wide
+     census of this helper, per s87 caveat).
+     - Args: rcx = pair ptr (577220 passes lea [rsp+0xa8] @0x1405772ed,
+       the r9 [rbp-0x60] field of 578380 -- same pair reused per bit leg).
+       xmm7=cvtsi2ss([rcx]) @0x1405774ce, xmm8=cvtsi2ss([rcx+4])
+       @0x1405774db; len=sqrt(x*x+y*y) (sqrtss @0x140577514, negative-sum
+       fallback call 0x1409db3e4 @0x14057751d); len>0 -> normalize
+       (@0x14057752c-30) else fallback (1.0f,0.0f): 1.0f=[0x140bb434c]
+       @0x140577537, y=0 @0x14057753f.
+     - Loop ebx=0..7, jump table @0x140577680 (8 RVA dwords verified
+       pefile: 0->0x1405775b2,1->0x140577573,2->0x14057757c,3->0x140577585,
+       4->0x14057758f,5->0x140577596,6->0x14057759f,7->0x1405775a8) giving
+       (dx,dy): 0=(0,1),1=(1,1),2=(1,0),3=(1,-1),4=(0,-1),5=(-1,-1),
+       6=(-1,0),7=(-1,1) (idx4 via 0x1405775b7 eax=0,ecx=-1). Each is
+       normalized the same sqrt/fallback way, dot with the input unit
+       vector @0x140577614-1e; best init -1.0f [0x140bb50b0] @0x140577543;
+       strict-greater update (comiss @0x140577623-29) + tie-keeps-earlier
+       (cmovbe @0x14057762d-33). Returns eax=best idx @0x140577654.
+     - Consumer (577220 @0x1405772fa-321 verified s88 objdump): three legs
+       edx=-1,0,1 compute (eax+8+edx) with signed-mod-8 fixup, bts into
+       flags ecx; (1<<ebp)&flags -> r13b=1 blocked @0x14057732e. So the
+       helper now has a proven single caller and a proven return range.
+
+  2. **0x140545250 (1187B): `vehicle_object_mass_removal_walker`.**
+     .pdata self (0x140545250-0x1405456f3). Census: E8 x5
+     (@0x140549cf5 in 0x140549c30 [UNCLAIMED], @0x14072a3ad in G-claimed
+     0x14072a290 virtual_176, @0x14072bad6 in G-claimed 0x14072b970
+     virtual_136, @0x14072c7c7 in G-claimed 0x14072c4c0 virtual_144,
+     @0x14078936c in F-claimed 0x140789180 host_apply_request_teleport_vehicle)
+     + E9 x1 in E s84 slot132 thunk 0x140738c10, qword x0; no entry-row
+     claim pre-session (only mentions inside E s58/s61/s84 lines + F s104).
+     - Args: rcx=ctx (host+0x64d0 at 4 of 5 E8 sites @0x14072a3a2/
+       @0x14072bad2/@0x14072c7bc/@0x14078935e-62; 0x140549c30 passes r15
+       unknown); rdx=ring {buf+0,cap+8,head+0xc,count+0x10} (count<=0 ->
+       ret @0x140545272-75); r8b stored [rsp+0x18] @0x140545253, never
+       read in body (dead arg recorded -- all 6 call sites push r8b the
+       same way, body ignores it).
+     - Outer: elem=buf[((head+i)%cap)] divl @0x140545290-9c (rbp); guard
+       [rbp+0x418]==0 -> trailer @0x140545660 (see below) else inner ring
+       {buf@[+0x408],cap@[+0x410],head@[+0x414],count@[+0x418]}: elem2
+       div slot @0x1405452b9-d1 (rbx); vcall *0x50 @0x1405452db -> part:
+       null skip; [part+0x148]!=0 -> 0x14053d950(ctx,[part+0x148])
+       @0x140545309 (E s59); [part+0x150]!=0 -> 0x140541bf0(ctx,that)
+       @0x140545334 (E s61).
+     - vcall *0x98 loop @0x14054533f-e5: obj; [obj+0xb8] ring
+       {buf@+0x68,cap@+0x70,head@+0x74,count@+0x78}: zero16 temp
+       [rsp+0x20] @0x14054538d-9f, slot div ((head+count-1)%cap)
+       @0x1405453a7-b3, 0x14053f3d0(ctx, elem3, &zero16) @0x1405453c9
+       (E s58 zero-label leg); loop while count!=0 ja @0x140545381.
+     - vcall *0xa0 @0x1405453ed: null/[obj+0x158]==0 -> @0x1405455a0; else
+       rsi=obj, rdi=buf[((0x154+(0x158-1))%0x150)] @0x140545424-53 (ring
+       {buf@+0x148,cap@+0x150,head@+0x154,count@+0x158} on obj). Detach:
+       [rdi+0x2180]==rsi -> zero [[rdi+0x258]+0x480/488/490/494]
+       @0x1405454d4-f3, 0x1403d2740([rdi+0x2180],rdi) @0x14054550d,
+       [rdi+0x2180]=0; fallthrough [rdi+0x2178]==rsi (byte +0x263 cleared
+       first @0x140545524) -> zero [[+0x258]+0x498/4a0/4a8/4ac]
+       @0x140545535-61, 0x1403d2740 @0x14054556e, [rdi+0x2178]=0, byte
+       +0x262=0. Neither matches -> ring pop-shrink on obj+0x148 (count--
+       @0x140545486; count==0 free 0x1409b6ac0+zero @0x140545497-a7;
+       cap>0x20 && count<cap/2 shrink 0x1408e2260 @0x1405454b9-c5). Loop
+       while [obj+0x158]>0 @0x140545591-98.
+     - Tail per elem2: vcall *0x1c0 @0x1405455a6: [obj+0x328] chain
+       [[obj+0x328]] byte=1 @0x1405455d1 + 0x140458f00(obj,ctx)
+       @0x1405455da; vcall *0x1f0 @0x1405455e5: [obj+0x410] sub: clear
+       backlink [sub+0x2188]+0x410=0 @0x140545614, [sub+0x2188]=0,
+       zero [[obj+0x258]+0x4b0/4b8/4c0/4c4] @0x140545622-51. Trailer
+       (inner-count==0): ring {buf@[rbp+0x14e0],cap@+0x14e8,head@+0x14ec,
+       count@+0x14f0}: while count!=0: last elem div ((head+count-1)%cap)
+       @0x140545670-89, 0x140544ab0(ctx, elem4, ring, [rbp+0x147c])
+       @0x1405456a2 (callee NOT decoded s88, unclaimed -- noted for A/B).
+       Perf: up to 4x repeated vcall *0x50 per elem2 + div per slot +
+       pop-shrink -- one-shot mass ops (teleport/remove/load), not
+       per-frame; recorded, no fix drafted. Link/pose semantics of the
+       callees are A/B lane -- E claims entry+body shape only.
+
+  3. **0x140493310 (396B): `vehicle_component_contrib_sweep`.**
+     .pdata self (0x140493310-0x14049349c). Census: E8 x2
+     (@0x140493f45 in B-claimed 0x140493ba0 vehicle_body_tick_update_core,
+     @0x140738d13 in E s84 slot133 0x140738c70), E9 x0, qword x0; no
+     entry-row claim pre-session (only mention inside E s84 slot133 line).
+     - ring_rcx: buf=[rcx] (r14 @0x140493340), cap=[rcx+8] (edi
+       @0x140493317), seed=[rcx+0x10] (r11d @0x14049331d, returned as
+       accumulator base even cap<8). Fast path cap>=8: r15d=cap&~7;
+       8-record groups (ebx/ebp step 8): SIMD loads dword
+       [buf+idx*0x68] for idx {ebp-1..ebp+2} and {ebp+3..ebp+6}
+       (punpckldq/punpcklqdq -> xmm3 lane packs, paddd into xmm5/xmm4
+       @0x1404933a9/@0x1404933e9); loop while ebx<r15d; combine
+       xmm4+=xmm5 + horizontal paddd @0x1404933fb-27 -> r11d+=eax.
+      (paddd psrldq $8/$4 reduce @0x14049340d-1f.)
+     - Tail: rem=cap-(cap&~7): rem==1 -> r11d+=[buf+ebx*0x68]
+       @0x14049347a-7e; rem>=2 -> pair loop @0x140493460-74 (pairs count
+       ((rem-2)>>1)+1 @0x14049343f-54, stride 0xd0, r10d+=[off],
+       edx+=[off+0x68]) + leftover single; final eax=r11d+r10d+edx
+       @0x140493482-86. Summed dword is record+0x00 ONLY (no displacement
+       in any load). 32-bit wrap throughout (recorded shape).
+     - Callers: slot133 sums sweep(ring_elem+0x1218) over the psi-ring
+       @0x140738d0c-18; 0x140493ba0 @0x140493f42-45 rcx=r13, result esi
+       stored [rsp+0x5c] and compared vs [r13+0xe8] @0x140493f50 (B owns
+       the gate semantics). Answers s84's open question: the summed
+       lanes are rec+0 dwords at 0x68 stride -- the "what do the lanes
+       mean" part (which component field lives at rec+0) still belongs to
+       B's body struct; E claims sweep arithmetic only.
+
+  4. **0x140590ca0 (911B): `push_host_subobject_table_fields`.**
+     .pdata self (0x140590ca0-0x140591030). Census: E9 x1 @0x140739e8b
+     (E s84 slot150 thunk 0x140739e80: rcx=[this+0x10]+0xbd8 @0x140739e80-84
+     tail-jmp), E8 x0, qword x0; unclaimed binary-wide pre-session.
+     - Args: rcx=subobject (rsi), rdx=lua_State* (rbx). Pushes a header
+       userdata record (0x1400ba820(L), tt=0x45 @0x140590cb6-cc2; stack
+       top [rbx+0x10] += 0x10 per 16B TValue {val@+0,tt@+8}; count0 r14 =
+       ((top-[[rbx+0x20]])-0x10)>>4 sar @0x140590cf0-f7), then loops
+       ebp=0.. while ebp<[rsi+0x720] (empty -> early ret @0x140591021;
+       GC step-checks via 0x1400a61c0 before pushes, G lane).
+     - Per record (ring buf=[rsi+0x710],cap=[rsi+0x718],head=[rsi+0x71c],
+       count=[rsi+0x720]; slot div ((head+ebp)%cap) recomputed 5x per iter
+       -- divl @0x140590dc9/e42/ebc/f36/fc3, recorded shape): pushes int
+       ebp+1 (tt=0x13 @0x140590d2e) + userdata header, then field pairs via
+       edi=((top-base)-0x10)>>4 sar @0x140590d7e-85 as lua_settable index:
+       key "x" @0x140ae0aac (pefile-verified s88) + value qword rec+0x00
+       tt=3 @0x140590de0-e6 -> lua_settable @0x140590df3; key "y"
+       @0x140ae0ab0 + value rec+0x08 @0x140590e55; key "z" @0x140b86c68 +
+       value rec+0x10 @0x140590ecf; key "resource_type" @0x140b99b30 +
+       value = dword [[0x140cefea4 + (movslq[rec+0x24]<<8)]] @0x140590f47-52
+       (r12=0x140cefea4 lea @0x140590d11, .data table stride 0x100) ->
+       cvtdq2pd double tt=3; key "r" @0x140ae2194 + value float
+       rec+0x1c cvtps2pd tt=3 @0x140590fd6-e8. Per-iter lua_settable(r14d)
+       x2 @0x140590ff2/@0x140590ffd closes the record table. Strings
+       @0x140ae0aac="x", 0x140ae0ab0="y", 0x140b86c68="z",
+       0x140b99b30="resource_type", 0x140ae2194="r" all pefile-verified s88.
+       x/y/z values are stored as RAW qwords with tt=3 (number) -- whether
+       they are bit-cast doubles or int64s is the subobject semantics
+       (F/G/H lane); record stride 0x28 {x@+0,y@+8,z@+0x10,r@+0x1c,
+       type_idx@+0x24} now typed in TYPES-E. Empty-ring early-out reads
+       [rsi+0x720] unsigned (jbe @0x140590cfb) -- recorded, no bug claimed.
+
+- Proposed fixes: none applied (read-only; no patch proposed). Perf/bug
+  shapes recorded only (5774b0 per-call normalize+8-dir scan in the
+  generative funnel -- unavoidable shape; 545250 repeated vcalls/divs in
+  one-shot mass ops; 493310 32-bit wrap on contribution sums; 590ca0
+  5x slot-div recompute per record in a Lua push loop -- all safe in
+  observed use, do not "fix" without counts). Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4,
+  s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle CLOSED
+     (s40). Cell install path CLOSED (s41). Tile scatter/create chain
+     CLOSED (s42). Overlap scan 8e2570 CLOSED (s43+s44). Tile-grid
+     wrappers + payload CLOSED (s45). Payload owner + codec tail
+     CLOSED (s46). 852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders 22cf40/22f470
+     CLOSED (s48). Ctor 21f920 + queue helpers + E-band slot0s CLOSED
+     (s49). 852eb0-sender codec set + 22d250 + handler 783450 CLOSED
+     (s50). Neighbouring slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51). Slot0 221470
+     + wire5/8/11 census + handler 779630 CLOSED (s52). Slot0 run +
+     sync_item_slot + makers + editor dims trace CLOSED (s53). 779630
+     callees + wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70 (CORRECTED name) +
+     handler 77d860 (wire 13) + c_event_logic_to_game base vt CLOSED
+     (s56). Derived vt 0x140b7c070 (set_interactable_label, id 47) +
+     helpers 7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload 751cf0 / vt
+     0x140b15750 (id 23) CLOSED (s58). Sit-side sibling 769340 +
+     apply-side 53e000 (head) + seat-scan driver 769590 + helpers
+     53d950/540260/540430/544670 + ring wrappers 5d3d40..5d4100 +
+     tooltip slot0 794e80 CLOSED (s59). Apply middle 53e000 (FULL) +
+     disconnect middle 53d950 (FULL) + neighbours 769710/7699c0/769f20
+     + pilot-seat-labels vt (id 22) + leave-wardrobe vt CLOSED (s60).
+     769710 callees 543f20/541bf0/542640/540e60 + 7699c0 callees
+     34bad0/34c1d0/34c390 + driver window 7632d0 (head) CLOSED (s61).
+     Shared pose helpers 543200/50c310/50d890/50d800 CLOSED (s62).
+     Wrapper 50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins CLOSED
+     (s63). Creature vt slot39 50c8b0 (+ convert helper note) CLOSED
+     (s64). 56B group record rest fields (+0x04..0x37) + writer 2cd680
+     field map + slot87 reader 2cdf10 CLOSED (s65). Surface shape
+     bounds CLOSED (s66) -- fix pending J/human. Surface sibling
+     fields CLOSED (s67). Surface130 exchange source CLOSED (s68).
+     Tile leaves 571690 (blend FULL) + 570380 (broadcast exchange,
+     CORRECTION to 570ba0 note) + 575340 (marker scan/queue) + 5723a0
+     (holder height points) CLOSED (s69). Patch sampler 5709a0 census
+     (2 callers, exact) + body framing corrections + 575340 maker
+     22f9c0 (wire54 purchase-fuel construction) CLOSED (s70). Driver
+     7632d0 (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) + inline
+     sync builder 78a670 (wire103) + release choke 5451b0 CLOSED
+     (s72). Remote damage applier 4a1bf0 FULL + radius attribution
+     correction to 4a2de0 CLOSED (s73). Neighbour makers 22e9c0
+     (wire100) + 230e50 (wire165) + 2310c0 (wire173) + 231170
+     (wire174) + clear twins 543460/5430b0 FULL CLOSED (s74).
+     Pre-kill neighbours 22e670 (wire139) + 22e730 (wire140) + kill
+     wrapper 78a4e0 (+ recover twin 78a5d0 entry) + release helper
+     4e0660 + 22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish) +
+     22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0 (CORRECTED
+     onPlayerDie dispatch; I s135 provisional superseded) + 4e0660 tail
+     4e1a80 (body_link_pose_apply_by_state) CLOSED (s76). Post-kill
+     continuation 22eee0 (wire106 sync_fish) + 22eff0 (wire109
+     set_animal_dragging) + F-owned 22f0b0 (wire110 spawn_rogue_wave,
+     re-verified) + thunk owner 726f20 (c_script_operators slot66) +
+     pose consumer 1a70d0 (physics set_collision_flags enqueuer) CLOSED
+     (s77). Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) + 230130
+     (wire41 play_equipment_sfx) + slot0s 225240/225310 CLOSED (s79).
+     22e030-block (22e030 wire10 set_sleep + 22e0d0 wire76
+     remove_map_label + 22e170 wire63 update_tree + 22e370 wire92
+     clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490 wire89
+     set_time_of_day_stepping + 22e530 wire138 set_wind_direction_
+     stepping + 22e5d0 wire137 set_wind_direction) + slot0 220e80 +
+     script-ops slot67 734e10 CLOSED (s80). Script-ops slots 68
+     (734710 tile-entry) + 69 (734820 tile-info) + 70 (7338d0
+     enqueue-event) + 71 (734cc0 broadcast) + 72 (735360 seat-status) +
+     73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers) + 81
+     (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30
+     vehicle-color) CLOSED (s81). Maker-block continuation 230250
+     (wire34 use_rope_hook) + 2303a0 (wire35 reload_ammo_belt) + 2304d0
+     (wire36 load_coal) + 230600 (wire146 set_manual_door) + 2306f0
+     (wire147 launch_flare) + 2307e0 (wire148 set_map_vehicle_popup) +
+     230880 (wire151 set_vehicle_data) + 230b20 (wire158 spawn_impact) +
+     230d30 (wire163 play_sfx) + 231520 (wire179 assign_fishing) +
+     slot0s 225440/225610/2257f0/225a10/225b20/225e40/226190/220200
+     CLOSED (s82). Script-ops slots 87-110 (color setters/broadcasts) +
+     slot60-62 host-dword leaves + vt-extent census (slots 111-150
+     listed, not decoded) CLOSED (s83). Script-ops slots 111-150
+     (minus pre-claimed 138/145/148) + apply helpers 22c540/22c630/
+     22c720/22c820/22c900 (+ wires 27-31 + wire1a TD + wire185 TD) +
+     ring36 8b8840 CLOSED (s84). Tile-entry holder scans 57a3b0
+     (nearest-by-name) + 57a7a0 (collect-then-random-pick) + 578f80
+     bounds addendum CLOSED (s85). Tile-grid gaps 578380 (corridor
+     fill, scoped) + 578e00 (world-pos lookup) + 579060 (radius TTL
+     refresh) + 579e60 (settings fields) CLOSED (s86); 57a150/57bae0
+     confirmed B-claimed pre-s85, no E action. 578380 callees 577220
+     (funnel pick) + 8e5cd0 (recursive teardown/prune) + helper framing
+     5774b0 (best-dir, not claimed) CLOSED (s87). Helper 5774b0 census+
+     full decode (single caller 577220) + slot132 callee 545250 +
+     slot133 callee 493310 + slot150 callee 590ca0 CLOSED (s88). Do not
+     re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s88 notes:
+     (a) 5774b0/545250/493310/590ca0 now E entry-claimed. 545250.s
+     trailer callee 0x140544ab0 (ctx, elem4, ring, [rbp+0x147c]) is
+     unclaimed -- A/B lane (vehicle trailer semantics); caller
+     0x140549c30 unclaimed -- F/A lane.
+     (b) 590ca0 subobject identity ([this+0x10]+0xbd8 of
+     c_script_operators, ring @+0x710 count @+0x720) belongs to
+     F/G/H -- E records the field layout only. Resource_type table
+     base 0x140cefea4 (.data) stride 0x100 -- identity for H/F if wanted.
+     (c) 545250 r8b dead-arg + 493310 32-bit wrap + 590ca0 5x-div
+     recompute are recorded shapes, not drafted fixes.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G). Optional small E-lane follow-ups if wanted: 578380
+     mid-loop case bodies (scoped s86, funnels now closed s87);
+     trailer callee 0x140544ab0 decode (A/B lane -- only if E picks it
+     up, census SYMBOLS A-K first); caller 0x140549c30 framing
+     (F/A lane); resolvers 0x14092b9c0..0x14092bd30 already
+     spot-checked (full decode optional). Restore PROGRESS-E sessions
+     1-12 if transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 19:07 UTC (session 89)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E session 87/88
+  tails (next steps parsed; PARKED items need Ghidra/dynamic so left alone,
+  taking the named optional small E-lane follow-ups: 578380 mid-loop case bodies
+  (scoped s86), trailer callee 0x140544ab0 (census SYMBOLS A-K first -- done,
+  unclaimed), caller 0x140549c30 framing (F/A lane -- census done, unclaimed;
+  decoded here as it directly surrounds the 544ab0 first caller)).
+  No Ghidra/REA per FOCUS; objdump + python/pefile only. New scratch in
+  worker-E/: e89_scan.py, e89_scan_out.txt, e89_544ab0_full.txt,
+  e89_549c30_full.txt, e89_578380_full.txt, e89_545700_ctx.txt (second-caller
+  0x140545700 window), e89_symbols.txt/e89_types.txt (staged appends, already
+  appended to SYMBOLS-E/TYPES-E). Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-89 blocks appended (1 new function, 1 new framing,
+  1 addendum; symbols.py --check: new s89 rows pass, only the 2 pre-existing
+  rejected E rows 383/674 remain).
+
+- Concrete findings:
+
+  1. **0x140544ab0 (495B): `vehicle_trailer_link_detach_and_clear`.**
+     .pdata self (0x140544ab0-0x140544c9f). Census (e89_scan.py raw rel32):
+     E8 x2 (@0x1405456a2 in E-claimed 0x140545250 trailer,
+     @0x1405457ef in UNCLAIMED 0x140545700 861B self-.pdata),
+     E9 x0, qword x0; unclaimed binary-wide pre-session
+     (grep SYMBOLS A-K entry-row + PhysicsWorks CONFLICTS/overrides
+     -- no entry row, only mention inside E s88 545250 line; second
+     caller 545700 also unclaimed, no entry row). E claims entry+body
+     shape only; vehicle trailer/link semantics of callees are A/B.
+     - Args: rcx=ctx (rbp @0x140544acd), rdx=elem (rbx @0x140544aca),
+       r8=ring {buf+0,cap+8,head+0xc,count+0x10} of trailer owners,
+       r9d=stride/key. Callers pass: 545250 @0x14054568f-a2 ring=
+       elem+0x14e0-ring, key=[elem+0x147c]; 545700 @0x1405457e2-ef
+       ring=[elem+0x3b8], key=[elem+0x3c0] (guarded by
+       [elem+0x3b0]!=0 @0x1405457ca-d4; retested after call
+       @0x1405457f4-fb then sibling chain 0x140544ea0 on [elem+0x3c8]
+       @0x140545800-12 -- recorded in SYMBOLS line, 545700 body NOT
+       claimed).
+     - Phase 1 (find+erase): count r11d=[r8+0x10] @0x140544ac0;
+       scan r10d=0..count-1: elem2=buf[((head+r10d)%cap)] divl
+       @0x140544ad9-e9; first [elem2+0x147c]==r9d wins
+       @0x140544aed-f4 (je @0x140544afb) else r10d++ loop
+       @0x140544af6-f9; scan-exhaust je 0x140544bd0 @0x140544ad3.
+       Found: inner count r9d=[elem2+0x14f0] @0x140544afb; r11d=0
+       @0x140544b02; zero -> phase2 @0x140544bd0 @0x140544b05-08.
+       Inner ring rdi=&[elem2+0x14e0] @0x140544b1f (buf rsi
+       @0x140544b2a, cap r10d @0x140544b26, head r8d @0x140544b0e):
+       scan r11d while <r9d @0x140544b30-47 (slot=r8d%cap div
+       @0x140544b30-35, r8d++ @0x140544b41); buf[slot]==rbx je hit
+       @0x140544b38-3c -> @0x140544b4b; miss -> @0x140544bc6
+       (ring intact). Hit: count ecx=[rdi+0x10] @0x140544b4b;
+       r11d>=count-1 jae pop @0x140544b91 @0x140544b51-54; else
+       shift loop @0x140544b60-8f (head ecx @0x140544b60, r11d++
+       @0x140544b6b, dst slot div ((head+r11d+1)%cap) eax discarded
+       @0x140544b71, src slot r8d=edx @0x140544b76, eax=ecx
+       @0x140544b74, dst div (ecx%cap) @0x140544b7b,
+       buf[dst]=buf[src] @0x140544b7e-82). Pop+shrink:
+       ecx-- [rdi+0x10]=ecx @0x140544b94-97; count!=0 jne shrink
+       @0x140544bb1; cap==0 je done @0x140544b9c-9e else free
+       0x1409b6ac0 + zero @0x140544ba3-ab; shrink edx=cap>>1
+       @0x140544bb3, newcount>=edx jae done @0x140544bb5-b7,
+       cap<=0x20 jbe done @0x140544bb9-bc, else 0x1408e2260(rdi)
+       @0x140544bbe-c1.
+     - Phase 2 (both paths converge @0x140544bd0; 0x140544bc6 is
+       the inner-miss landing): rdx=[rbx+0x3b0] @0x140544bd0;
+       nonzero -> 0x1401a6280(ctx,rdx) @0x140544bdc-df (unclaimed
+       145B) + [rbx+0x3b0]=0 @0x140544be4. Always:
+       [rbx+0x3b8]=0 @0x140544bf2, [rbx+0x3c0]=-1 @0x140544bf9,
+       [rbx+0x3c8]=0 @0x140544c03. Type gate cmpl $0x63,[rbx+0x260]
+       @0x140544beb (99); jne tail @0x140544c6e @0x140544c0a.
+       Type-99: rax=[rbx+0x210] reloaded 4x with NO null test
+       (recorded): [rax+0xe8]=-1 @0x140544c1e, [rax+0xec]=-1
+       @0x140544c2f, [rax+0x100]=0 @0x140544c40, [rax+0x104]=0.0
+       (xmm0 from zero16 [rsp+0x20] @0x140544c13-18, stored
+       @0x140544c4e), [rax+0x10c]=0 @0x140544c56, [rax+0xf0]=-1
+       @0x140544c64. Tail: rdx=[rbx+0x268] @0x140544c6e, r8d=0
+       @0x140544c75, 0x1401a70d0(ctx,rdx,0) @0x140544c78-7b
+       (E s77/B claimed pose-mode apply, mode 0 clear leg --
+       semantics A/B), reload rdx @0x140544c80, tail-jmp
+       0x1401a7600 (unclaimed 145B) @0x140544c9a. Perf: O(outer) +
+       O(inner) div-scans + O(inner) div-shift per call; 545250
+       drains its 0x14e0 ring via repeated calls -- one-shot mass
+       removal, not per-frame; recorded, no fix drafted.
+
+  2. **0x140549c30 (462B): `vehicle_registry_remove_by_id` (framing).**
+     .pdata self (0x140549c30-0x140549dfe). Census: E8 x5
+     (@0x140557909 in UNCLAIMED 0x140557520, @0x1405d8df4 in
+     B-claimed 0x1405d8960, @0x1405de243/@0x1405e0166 in
+     B-claimed 0x1405ddc50, @0x1408610cb in A-claimed
+     0x14085f6a0), E9 x0, qword x0; unclaimed pre-session.
+     E claims entry+body framing; removal semantics of callees
+     0x1404bfa60 (1123B, unclaimed) / 0x1408ddee0 (185B, unclaimed)
+     are A/B/F -- NOT decoded.
+     - Args: rcx=registry (r14 @0x140549c55), edx=id (ebp
+       @0x140549c53), r8=ctx (r12 @0x140549c50), r9=ctx (r15
+       @0x140549c4d). Registry ring rsi=&[rcx+0x320] @0x140549c6d
+       {buf@+0x320,cap@+0x328,head@+0x32c,count@+0x330}; count r10d
+       @0x140549c44 zero -> early ret @0x140549c58-5b.
+     - Find: ebx/r9d loop @0x140549c80-99 (div ((head+ebx)%cap)
+       @0x140549c82-85, cmp ebp,[rax+4] @0x140549c8c je found
+       @0x140549ca0); miss -> @0x140549ddd ret (void, no status,
+       NO removal). Found: rcx=[rax+0x18] @0x140549ca0 nonzero ->
+       0x14017d120(rcx) @0x140549ca9 (B wait-complete); re-fetch
+       elem @0x140549cae-cbb -> rdi; rcx=[rdi+0x18] @0x140549cbf
+       nonzero -> vtbl slot0 edx=1 call @0x140549cc8-d0 +
+       [rdi+0x18]=0 @0x140549cd2. Walker re-fetch @0x140549cda-e7
+       -> rcx; rdi=[rcx+8] @0x140549ceb; 0x140545250(rcx=r15,
+       rdx=rdi) @0x140549cef-f5 (r8b never set in 549c30 -- stale
+       register, consistent with s88 dead-arg finding).
+     - Rebuild: 0x1404bfa60 @0x140549d49 (rcx=rdi, rdx=r12,
+       r8=r15, r9=&[r14+0x10], stack20=&[r14+0x28],
+       stack28=&[r14+0x40], stack30=&[r14+0x58],
+       stack38=[rsp+0x90], stack40=[rsp+0x98], stack48=[rsp+0xa0]
+       @0x140549d02-44) -- NOT decoded. Teardown: re-fetch
+       @0x140549d4e-5b; rcx!=0 -> 0x1408ddee0(rcx) @0x140549d5f-64
+       -- NOT decoded. Erase: count check @0x140549d69-71 jae pop
+       @0x140549da1; shift @0x140549d73-9f (two divs per step
+       @0x140549d82/d8c); pop+shrink/free identical shape to
+       544ab0 @0x140549da1-dd8 (0x1409b6ac0 free @0x140549db3,
+       0x1408e2260 shrink @0x140549dd8). Perf: 3x O(count)
+       div-scans + O(count) div-shift per removal; one-shot
+       path, not per-frame; recorded, no fix drafted.
+
+  3. **0x140578380 mid-loop (ADDENDUM; s86 scope upgraded).**
+     Fresh full dump e89_578380_full.txt (781 lines) re-read s89;
+     funnel-A/B + drain decode from s86 STANDS unchanged. Three
+     8-entry jump tables (RVA dwords, pefile-verified s89):
+     T1 @0x140578d98 [0x57845a,0x578424,0x578429,0x578430,
+     0x57843a,0x578441,0x57844a,0x578453]; T2 @0x140578db8
+     [0x5785a6,0x578558,0x578565,0x578570,0x57857c,0x578584,
+     0x57858f,0x57859a]; T3 @0x140578dd8 [0x578619,0x5785da,
+     0x5785e3,0x5785ec,0x5785f6,0x5785fd,0x578606,0x57860f].
+     - T1 (idx=[rsp+0x38] low32, idx>7 -> @0x14057845a eax=0,
+       ecx=r9d): 0:(0,r9d)@0x14057845a+45c; 1:(r9d,r9d)@0x140578424
+       via45c; 2:(r9d,0)@0x140578429; 3:(r9d,-1)@0x140578430;
+       4:(0,-1)@0x14057843a; 5:(-1,-1)@0x140578441;
+       6:(-1,0)@0x14057844a; 7:(-1,r9d)@0x140578453 via45c.
+       r9d=lea 1+ebx @0x1405783e9 (outer step+1 -- diagonal
+       magnitude scales with step index, recorded).
+     - T2 (idx=signed-mod-8(edx+7) @0x14057852c-3d; >7 ->
+       @0x1405785a6 r10d=1,r8d=0): 0:(0,1)@0x1405785a6/ac;
+       1:(1,1)@0x140578558; 2:(1,0)@0x140578565;
+       3:(1,-1)@0x140578570 (lea -2(%r8), r8d=1);
+       4:(0,-1)@0x14057857c; 5:(-1,-1)@0x140578584;
+       6:(-1,0)@0x14057858f; 7:(-1,1)@0x14057859a (lea +2(%r8),
+       r8d=-1).
+     - T3 (idx=signed-mod-8(edx+1) @0x1405785af-c3; >7 ->
+       @0x140578619 ecx=1,eax=0): 0:(0,1)@0x140578619/61e;
+       1:(1,1)@0x1405785da; 2:(1,0)@0x1405785e3;
+       3:(1,-1)@0x1405785ec (lea -2(%rax), rax=1);
+       4:(0,-1)@0x1405785f6->61e eax=0; 5:(-1,-1)@0x1405785fd;
+       6:(-1,0)@0x140578606; 7:(-1,1)@0x14057860f (lea +2(%rax),
+       rax=-1).
+     - Body @0x140578620-77d: edx=[rbp+0x58]+r10d_T2
+       @0x140578620-23; pair0 &[-0x48]={r8_T2+r11d,edx}
+       @0x140578626-2e; pair1 &[-0x68]={eax_T3+r11d @0x140578637-3a,
+       [rbp+0x58]+ecx_T3 @0x140578631} stored [-0x70]/[-0x64]
+       @0x140578634/63d ([-0x64] rewritten @0x140578b7b on
+       bit-hit -- recorded). Probe A (root test je
+       @0x14057877d @0x140578648-4b skips BOTH probes+gates ->
+       straight funnel dispatch): 0x1408e2770(tree,&[-0x48],
+       root+quad*8,&[-0x50],0x80) @0x140578694 -> [-0x18]
+       @0x140578699. Probe B: 0x1408e2770(tree,&[-0x68],
+       root+quad*8,&[-0x40],0x80) @0x1405786f3 -> r10.
+       Gates: probeA!=0 @0x140578703-06: (1<<mod8(edx+2))&
+       [[rax]+8] @0x140578708-28 -> [rsp+0x78]=1 via cmova
+       @0x140578735; probeB!=0 @0x140578746-49:
+       (1<<mod8(edx+6))&[[r10]+8] @0x14057874b-65 ja fail-drain
+       @0x140578769; test [rsp+0x78] @0x14057876f jne fail-drain
+       @0x140578772. Fallthrough @0x140578778 -> dispatch
+       @0x14057877d (s86 funnel text verified unchanged).
+     - Funnel-B tail @0x140578b48-88: ecx=0 loop: edx=[holder+8]
+       @0x140578b4e, eax=1<<ecx @0x140578b57-5a; (eax&edx)==0 jbe
+       next @0x140578b5e; (eax&ebx)==0 jbe hit @0x140578b79
+       (ebx=(1<<r12d) mask @0x1405789b4); ecx++ cmp8 jb
+       @0x140578b66-69. Exhaust -> [rbp+0x58]=[rsp+0x40]
+       @0x140578b6b-70, jmp @0x140578d1b (low32 reload). Hit:
+       edx=ecx @0x140578b79, [rsp+0x38]=ecx @0x140578b7b (next-step
+       direction adopted), [rbp+0x58]=[rsp+0x40] @0x140578b7f-84,
+       jmp @0x140578d1f (SKIPS reload -- bit-idx preserved).
+     - Control joins: fail exits converge @0x140578b92 (jl
+       @0x140578518, ja @0x140578769, jne @0x140578772,
+       je @0x1405787bf, je @0x1405789e7, jne @0x1405789ac;
+       @0x140578b8d reload rbx then falls in). Drain-complete
+       @0x140578d11/d15 (r9d=1 @0x140578d15) FALLS to
+       @0x140578d1b -> outer increment @0x140578d1f-32 (jb head
+       @0x1405783f1) -- 10-step drain does NOT exit the fn
+       (sharpens s86 drain text). dil=1 stores are ONLY
+       @0x14057893a (funnel-A insert @0x140578935 + mask-echo
+       @0x1405787b4->93a); 0x800-cap @0x140578d38 dil=0; both
+       share epilogue @0x140578d3b-95 (free ring16 @0x140578d42
+       if esi!=0, free ring8 @0x140578d67 if r14d!=0, ret al=dil
+       @0x140578d7e). Caller 584a80 direction-index evolution
+       (%rsp+0x38 across iters) belongs to 584a80 owner.
+
+- Proposed fixes: none applied (read-only; no patch proposed). Perf/bug
+  shapes recorded only (544ab0 O(n)+O(m) div-scans per trailer erase
+  inside 545250's drain loop; 549c30 3x O(count) div-scans + 2x div
+  per shift step in a one-shot removal; 578380 diag magnitude scales
+  with step counter r9d -- recorded, all safe in observed use, do not
+  "fix" without counts). Standing proposals unchanged (s13 sea-floor
+  copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape
+  clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle CLOSED
+     (s40). Cell install path CLOSED (s41). Tile scatter/create chain
+     CLOSED (s42). Overlap scan 8e2570 CLOSED (s43+s44). Tile-grid
+     wrappers + payload CLOSED (s45). Payload owner + codec tail
+     CLOSED (s46). 852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders 22cf40/22f470
+     CLOSED (s48). Ctor 21f920 + queue helpers + E-band slot0s CLOSED
+     (s49). 852eb0-sender codec set + 22d250 + handler 783450 CLOSED
+     (s50). Neighbouring slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51). Slot0 221470
+     + wire5/8/11 census + handler 779630 CLOSED (s52). Slot0 run +
+     sync_item_slot + makers + editor dims trace CLOSED (s53). 779630
+     callees + wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70 (CORRECTED name) +
+     handler 77d860 (wire 13) + c_event_logic_to_game base vt CLOSED
+     (s56). Derived vt 0x140b7c070 (set_interactable_label, id 47) +
+     helpers 7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload 751cf0 / vt
+     0x140b15750 (id 23) CLOSED (s58). Sit-side sibling 769340 +
+     apply-side 53e000 (head) + seat-scan driver 769590 + helpers
+     53d950/540260/540430/544670 + ring wrappers 5d3d40..5d4100 +
+     tooltip slot0 794e80 CLOSED (s59). Apply middle 53e000 (FULL) +
+     disconnect middle 53d950 (FULL) + neighbours 769710/7699c0/769f20
+     + pilot-seat-labels vt (id 22) + leave-wardrobe vt CLOSED (s60).
+     769710 callees 543f20/541bf0/542640/540e60 + 7699c0 callees
+     34bad0/34c1d0/34c390 + driver window 7632d0 (head) CLOSED (s61).
+     Shared pose helpers 543200/50c310/50d890/50d800 CLOSED (s62).
+     Wrapper 50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins CLOSED
+     (s63). Creature vt slot39 50c8b0 (+ convert helper note) CLOSED
+     (s64). 56B group record rest fields (+0x04..0x37) + writer 2cd680
+     field map + slot87 reader 2cdf10 CLOSED (s65). Surface shape
+     bounds CLOSED (s66) -- fix pending J/human. Surface sibling
+     fields CLOSED (s67). Surface130 exchange source CLOSED (s68).
+     Tile leaves 571690 (blend FULL) + 570380 (broadcast exchange,
+     CORRECTION to 570ba0 note) + 575340 (marker scan/queue) + 5723a0
+     (holder height points) CLOSED (s69). Patch sampler 5709a0 census
+     (2 callers, exact) + body framing corrections + 575340 maker
+     22f9c0 (wire54 purchase-fuel construction) CLOSED (s70). Driver
+     7632d0 (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) + inline
+     sync builder 78a670 (wire103) + release choke 5451b0 CLOSED
+     (s72). Remote damage applier 4a1bf0 FULL + radius attribution
+     correction to 4a2de0 CLOSED (s73). Neighbour makers 22e9c0
+     (wire100) + 230e50 (wire165) + 2310c0 (wire173) + 231170
+     (wire174) + clear twins 543460/5430b0 FULL CLOSED (s74).
+     Pre-kill neighbours 22e670 (wire139) + 22e730 (wire140) + kill
+     wrapper 78a4e0 (+ recover twin 78a5d0 entry) + release helper
+     4e0660 + 22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish) +
+     22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0 (CORRECTED
+     onPlayerDie dispatch; I s135 provisional superseded) + 4e0660 tail
+     4e1a80 (body_link_pose_apply_by_state) CLOSED (s76). Post-kill
+     continuation 22eee0 (wire106 sync_fish) + 22eff0 (wire109
+     set_animal_dragging) + F-owned 22f0b0 (wire110 spawn_rogue_wave,
+     re-verified) + thunk owner 726f20 (c_script_operators slot66) +
+     pose consumer 1a70d0 (physics set_collision_flags enqueuer) CLOSED
+     (s77). Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) + 230130
+     (wire41 play_equipment_sfx) + slot0s 225240/225310 CLOSED (s79).
+     22e030-block (22e030 wire10 set_sleep + 22e0d0 wire76
+     remove_map_label + 22e170 wire63 update_tree + 22e370 wire92
+     clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490 wire89
+     set_time_of_day_stepping + 22e530 wire138 set_wind_direction_
+     stepping + 22e5d0 wire137 set_wind_direction) + slot0 220e80 +
+     script-ops slot67 734e10 CLOSED (s80). Script-ops slots 68
+     (734710 tile-entry) + 69 (734820 tile-info) + 70 (7338d0
+     enqueue-event) + 71 (734cc0 broadcast) + 72 (735360 seat-status) +
+     73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers) + 81
+     (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30
+     vehicle-color) CLOSED (s81). Maker-block continuation 230250
+     (wire34 use_rope_hook) + 2303a0 (wire35 reload_ammo_belt) + 2304d0
+     (wire36 load_coal) + 230600 (wire146 set_manual_door) + 2306f0
+     (wire147 launch_flare) + 2307e0 (wire148 set_map_vehicle_popup) +
+     230880 (wire151 set_vehicle_data) + 230b20 (wire158 spawn_impact) +
+     230d30 (wire163 play_sfx) + 231520 (wire179 assign_fishing) +
+     slot0s 225440/225610/2257f0/225a10/225b20/225e40/226190/220200
+     CLOSED (s82). Script-ops slots 87-110 (color setters/broadcasts) +
+     slot60-62 host-dword leaves + vt-extent census (slots 111-150
+     listed, not decoded) CLOSED (s83). Script-ops slots 111-150
+     (minus pre-claimed 138/145/148) + apply helpers 22c540/22c630/
+     22c720/22c820/22c900 (+ wires 27-31 + wire1a TD + wire185 TD) +
+     ring36 8b8840 CLOSED (s84). Tile-entry holder scans 57a3b0
+     (nearest-by-name) + 57a7a0 (collect-then-random-pick) + 578f80
+     bounds addendum CLOSED (s85). Tile-grid gaps 578380 (corridor
+     fill, scoped) + 578e00 (world-pos lookup) + 579060 (radius TTL
+     refresh) + 579e60 (settings fields) CLOSED (s86); 57a150/57bae0
+     confirmed B-claimed pre-s85, no E action. 578380 callees 577220
+     (funnel pick) + 8e5cd0 (recursive teardown/prune) + helper framing
+     5774b0 (best-dir, not claimed) CLOSED (s87). Helper 5774b0 census+
+     full decode (single caller 577220) + slot132 callee 545250 +
+     slot133 callee 493310 + slot150 callee 590ca0 CLOSED (s88). Trailer
+     callee 544ab0 + registry-removal 549c30 + 578380 mid-loop day
+     tables/probe gates/funnel-B tail CLOSED (s89). Do not re-open
+     without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s89 notes:
+     (a) 544ab0/549c30 now E entry-claimed (body shape only). Second
+     caller 0x140545700 (861B, sibling-chain 544ea0 @0x140545812)
+     unclaimed -- A/B lane; callees 0x1401a6280/0x1401a7600 (145B
+     each) + 0x1404bfa60 (1123B rebuild) + 0x1408ddee0 (185B teardown)
+     unclaimed, all A/B lane -- E did not decode.
+     (b) 549c30 callers: 0x140557520 unclaimed (F/A); B-owned
+     0x1405d8960/0x1405ddc50 + A-owned 0x14085f6a0 keep their contexts.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G). Optional small E-lane follow-ups if wanted: 544ea0
+     sibling-chain decode (A/B -- only if E picks it up, census
+     SYMBOLS A-K first); 545700 sweep decode (A/B); 4bfa60/8ddee0
+     rebuild/teardown decode (A/B). Restore PROGRESS-E sessions
+     1-12 if transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 19:08 UTC (session 90)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E session 89
+  tail (next steps parsed; PARKED items need Ghidra/dynamic so left alone,
+  taking the named optional small E-lane follow-ups: 544ea0 sibling-chain,
+  545700 sweep, 4bfa60 rebuild, 8ddee0 teardown -- all censused first).
+  No Ghidra/REA per FOCUS; objdump + python/pefile only. New scratch in
+  worker-E/: e90_scan.py, e90_scan_out.txt, e90_1a6280.txt, e90_1a7600.txt,
+  e90_1a5f50.txt, e90_544ea0_full.txt, e90_545700_full.txt,
+  e90_4bfa60_full.txt, e90_8ddee0.txt, e90_544260.txt, e90_543fc0.txt,
+  e90_458f00_head.txt (head only), e90_8deb70.txt,
+  e90_symbols.txt/e90_types.txt (staged appends, already appended to
+  SYMBOLS-E/TYPES-E). Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-90 blocks appended (10 new functions;
+  symbols.py --check: new s90 rows pass, only the 2 pre-existing
+  rejected E rows 383/674 remain).
+
+- Concrete findings:
+
+  1. **0x1401a6280 (145B): `enqueue_physics_link_event_a`.**
+     .pdata self (0x1401a6280-0x1401a6311). Census (e90_scan.py raw rel32):
+     E8 x31 incl @0x1405458e3/@0x140545912 (0x140545700),
+     @0x140544bdf (E s89 544ab0), @0x140544faf (544ea0, E s90 below),
+     E9 x0, qword x0; unclaimed binary-wide pre-session (grep SYMBOLS
+     A-K entry-row + PhysicsWorks CONFLICTS/overrides -- only mentions
+     inside E s61/s74/s89 lines). Family: SEVEN 145B clones in
+     0x1401a4000..0x1401a9000 (1a5f50/1a6280/1a6420/1a6600/1a67f0/
+     1a69e0/1a7600) + 168B sibling 0x1401a70d0 (E s77/I s136 claimed,
+     alloc 0x18 + mode dword @+0x10). All share byte-identical shape.
+     - Args: rcx=scene/queue owner, rdx=payload obj (rbx). rdi=rcx+0x30
+       ring {buf@+0x30,cap@+0x38,head@+0x3c,count@+0x40} @0x1401a6292.
+       Alloc 0x10 via 0x14095ca68 @0x1401a629b; dead store [rsi]=
+       0x140b560a8 @0x1401a62a8-af then final [rsi]=0x140b571e0
+       @0x1401a62b2-b9; [rsi+8]=rdx @0x1401a62bc. Grow-if-full:
+       count==cap cmp @0x1401a62c0-ca, newcap=max(2*cap,0x20) cmovb
+       @0x1401a62cc-d7, 0x1408e2260(rdi) @0x1401a62dd. Then count++
+       store @0x1401a62e9-eb; slot div ((head-1+count)%cap)
+       @0x1401a62ee-f7 (head=[rdi+0xc]); buf=[rdi] @0x1401a62fa;
+       store @0x1401a62fd. Ret void.
+     - Derived-vt pointees sit in .rdata string-adjacent tables
+       (pefile-verified s90: bytes after slot1 are string literals,
+       only 2 code slots) -- event-class names NOT claimed; A/B to name
+       from COL/TD. Base vt 0x140b560a8 slot0 0x1401a8ea0 (43B dtor,
+       free 8) vs derived slot0 0x1401a8f40 (47B dtor, free 0x10)
+       verified s90. E claims entry+body shape ONLY.
+
+  2. **0x1401a7600 (145B): `enqueue_physics_link_event_b`.**
+     .pdata self (0x1401a7600-0x1401a7691). Census: E8 x9
+     (@0x14030d4f6, @0x140454190, @0x14045890b, @0x140458d98,
+     @0x140459553, @0x14053b45c in F-claimed 53a0a0, @0x14055e631,
+     @0x14085d20a/@0x14085da74 in 855e20) + E9 tail x2
+     (@0x140544c9a in 544ab0, @0x14054506a in 544ea0), qword x0;
+     unclaimed pre-session. Byte-clone of 1a6280 except final
+     derived-vt lea 0x140af9f20 @0x1401a7632-39. Tail-jmp callers
+     (544ab0/544ea0) call mode-0 sibling 0x1401a70d0 first, then jmp
+     here -- two distinct deferred events per trailer detach (recorded).
+
+  3. **0x1401a5f50 (145B): `enqueue_physics_link_event_c`.**
+     .pdata self (0x1401a5f50-0x1401a5fe1). Census: E8 x18 incl
+     @0x140545832 (545700), @0x140544692 (E s59 544670), E9 x0,
+     qword x0; unclaimed pre-session. Byte-clone except final vt
+     0x140b1e728 @0x1401a5f82-89. 545700 site: rcx=rsi ctx,
+     rdx=[[rbx+0x3d8]] @0x140545827-32 then [[rbx+0x3d8]]=0
+     @0x140545837-3e (enqueue-then-null the 0x3d8 link).
+     Remaining clones 1a6420 (vt 0x140b8bb88, 9 callers incl 543fc0
+     below), 1a6600 (0x140b63c38), 1a67f0 (0x140b03ba8), 1a69e0
+     (0x140b8b4d0) verified byte-clones by lea census s90, NOT
+     individually decoded -- listed for A/B.
+
+  4. **0x140544ea0 (463B): `vehicle_trailer_sibling_chain_detach`.**
+     .pdata self (0x140544ea0-0x14054506f). Census: E8 x2
+     (@0x140545812/@0x1405459db both in 545700), E9 x0, qword x0;
+     unclaimed pre-session. Twin of E s89 544ab0 sharing the phase-2
+     tail verbatim; phase 1 differs. Args: rcx=ctx (rbp), rdx=elem
+     (rbx), r8=host -- NULL r8 -> skip phase 1 (je 0x140544fa0
+     @0x140544eb9-bc; also [r8+0x5d8]==0 -> same @0x140544ecc-f0).
+     - Phase 1 (find+erase in host ring {buf@r8+0x5c8,cap@+0x5d0,
+       head@+0x5d4,count@+0x5d8}, rdi=&[r8+0x5c8] @0x140544edf):
+       r9d=[r8+0x5d8] count @0x140544ec2; scan r11d=0..: slot div
+       @0x140544f02-05, cmp rbx,buf[slot] @0x140544f08 je hit
+       @0x140544f1b; miss-exhaust -> phase 2 @0x140544f96 (ring
+       intact). Hit: r11d>=count-1 jae pop @0x140544f61
+       @0x140544f21-24; else shift loop @0x140544f30-5f (two divl
+       @0x140544f41/@0x140544f4b). Pop+shrink/free identical to
+       544ab0 @0x140544f61-91 (free 0x1409b6ac0 @0x140544f73, shrink
+       0x1408e2260 @0x140544f91).
+     - Phase 2 (converges @0x140544fa0; order note: type-gate test
+       @0x140544fbb executes before the +0x3b8/+0x3c0/+0x3c8 stores
+       -- stores themselves unconditional/identical to 544ab0):
+       rdx=[rbx+0x3b0] @0x140544fa0; nonzero -> 0x1401a6280(ctx,rdx)
+       @0x140544faf (E s90) + [rbx+0x3b0]=0 @0x140544fb4.
+       [rbx+0x3b8]=0/+0x3c0=-1/+0x3c8=0. cmpl $0x63,[rbx+0x260]
+       jne tail @0x14054503e. Type-99: rax=[rbx+0x210] reloaded 5x,
+       NO null test (recorded): [rax+0xe8]=-1/+0xec=-1/byte+0x100=0/
+       dbl+0x104=0.0 (movsd, identical form to 544ab0 @0x140544c4e --
+       verified s90)/+0x10c=0/+0xf0=-1 @0x140544fee-034. Tail:
+       rdx=[rbx+0x268], r8d=0, 0x1401a70d0(ctx,rdx,0) @0x14054504b
+       (E s77/I claimed), reload rdx, jmp 0x1401a7600 @0x14054506a.
+
+  5. **0x140545700 (861B): `vehicle_body_full_teardown_sweep`.**
+     .pdata self (0x140545700-0x140545a5d; entry after int3 pad
+     @0x1405456f3-fb). Census: E8 x4 (@0x1405dfe23/@0x1405e1d1d/
+     @0x1405e1e25 in B-claimed 5ddc50, @0x1408612d6 in A-claimed
+     85f6a0), E9 x0, qword x0; unclaimed pre-session (s89 recorded
+     this fn as UNCLAIMED next-step -- no entry row existed s89
+     either; E claims entry+full body s90). Args: rcx (r15),
+     rdx=entry (rdi; [rdx+0x90]==0 -> ret @0x140545732), r8=ctx (rsi),
+     r9 (r14), byte [rsp+0x60] (5th arg) gates phases -- read @
+     0x140545740/768, never written in body (recorded).
+     - Head @0x140545738-78: rbx=[entry+0x90]; [rbx]!=0 AND
+       (arg5!=0 OR [[rbx]+0x288]==0) -> 0x140545070(rcx=rsi)
+       @0x140545753 (A-claimed) + re-fetch; [rbx+0x10]!=0 AND
+       arg5!=0 -> 0x1405451b0(rcx=rsi) @0x140545772 (E s72) +
+       re-fetch.
+     - Body chain @0x14054577e-c4: rbx=[rbx+0x18] null -> @0x1405458c4;
+       [rbx+0x248]!=0 -> 0x140543460(rcx,rdx,0) @0x14054579d (E s74);
+       [rbx+0x250]!=0 -> 0x140543f20(rcx) @0x1405457b1 (E s61);
+       [rbx+0x258]!=0 -> 0x140543fc0(rcx) @0x1405457c5 (E s90 #7).
+     - Trailer @0x1405457ca-817: [rbx+0x3b0]!=0: [rbx+0x3b8]!=0 ->
+       0x140544ab0(rcx,rbx,[rbx+0x3b8],[rbx+0x3c0]) @0x1405457ef
+       (E s89); retest [rbx+0x3b0]!=0; [rbx+0x3c8]!=0 ->
+       0x140544ea0(rcx,rbx,[rbx+0x3c8]) @0x140545812 (E s90 #4).
+     - 0x3d8 leg @0x140545817-8c4: rax=[rbx+0x3d8] null -> skip;
+       rdx=[rax]!=0 -> 0x1401a5f50(rcx,rdx) @0x140545832 (E s90 #3)
+       + [[rbx+0x3d8]]=0 @0x14054583e; byte [rax+0xc4]=1
+       @0x140545848 written UNCONDITIONALLY once rax!=0 (stale-rax
+       reload @0x140545841 -- recorded); [rdx+0x38]==rbx OR
+       [rbx+0x210]+0x98==[rdx+0xc8] -> [rdx+0xc8]=-1 + [rdx+0x38]=0;
+       likewise +0x40/+0xcc; [rbx+0x3d8]=0 @0x1405458bd.
+     - Next-body @0x1405458c4-925: rbx=[[entry+0x90]+8] null -> skip;
+       [rbx+0x238]!=0 -> 0x1401a6280(rcx,rdx) @0x1405458e3 + zero;
+       [rbx+0x240]!=0 -> 0x140544260(rcx,rbx) @0x1405458fe (E s90 #6)
+       then retest [rbx+0x238]!=0 -> 0x1401a6280 again @0x140545912;
+       [rbx+0x248]=0.
+     - Ring walk @0x140545925-9a0: ring {buf@+0x40,cap@+0x48,
+       head@+0x4c,count@+0x50} of 0x20B recs via [[entry+0x118]];
+       per slot rec=[buf+slot*0x20+0x18], [rec+0x28]!=0 AND
+       [[rec+0x28]+0x718]!=0 -> 0x140458f00(rec,ctx) @0x14054598a
+       (unclaimed 603B -- A/B, head dumped e90_458f00_head.txt,
+       full NOT decoded s90).
+     - Drain @0x1405459a0-e9: while [entry+0x5d8]!=0: last elem
+       @0x1405459b0-d4 -> 0x140544ea0(ctx,elem,entry) @0x1405459db
+       (erases from entry ring itself until count==0).
+     - Tail @0x1405459e9-a43: [[entry+0x118]+0x58]=0;
+       [entry+0x90]!=0 -> 0x140535940(rcx,rdx=r15,r8=rsi,r9=r14)
+       @0x140545a16 (F/K CONFLICTED -- context only) + re-fetch ->
+       0x1408deb70(rbx) @0x140545a2a (E s90 #9) + sized_delete
+       (rbx,0x38) @0x140545a37; [entry+0x90]=0. Ret void.
+
+  6. **0x140544260 (176B): `clear_body_link_ring_and_pose_link`.**
+     .pdata self (0x140544260-0x140544310). Census: E8 x6
+     (@0x14054409d/@0x1405440b1 in 544050, @0x140545122 in A-claimed
+     545070, @0x1405458fe in 545700, @0x140767a54, @0x140779049),
+     E9 x0, qword x0; unclaimed pre-session. Args: rcx (rdi),
+     rdx=body (rbx). [body+0x238]!=0 -> 0x1401a6280 @0x140544283 +
+     zero @0x140544288. rax=[body+0x240] null -> [body+0x240]=0 tail.
+     [rax+0x28c]==6 gate @0x14054429b-a2 jne skip-clear:
+     [rax+0x28c]=0; float [[body+0x240]+0x258]+0x3f4>0.0 (comiss/jbe
+     @0x1405442c3-c6) -> 0x1404e0660(rcx,rdx=rdi) @0x1405442cb
+     (E s75); [rcx+0x2150]=0. Fallthrough (any [body+0x240]!=0):
+     rax=[[body+0x240]+0x258]; [rax+0x448]=0 @0x1405442ec, byte
+     [rax+0x44c]=0 @0x1405442f2. BOTH paths converge on the +0x258
+     load @0x1405442e5 with NO null test (non-6 path jne @0x1405442a2
+     arrives with rax=[body+0x240] from @0x14054428f) -- recorded;
+     finally [body+0x240]=0 @0x1405442f9.
+
+  7. **0x140543fc0 (131B): `clear_vehicle_link_holder_1e0`.**
+     .pdata self (0x140543fc0-0x140544043). Census: E8 x3
+     (@0x1405457c5 in 545700, @0x140590204 in 5901a0, @0x14086695e in
+     A-claimed 85f6a0), E9 x0, qword x0; unclaimed pre-session.
+     Args: rcx (rsi), rdx=body (rdi). rbx=[body+0x1e0] null -> ret.
+     vcall *0xa0(rbx) @0x140543fe7 -> null ret. [body+0x1d8]!=0 ->
+     0x1401a6420(rcx,rdx) @0x140544001 (145B clone, vt 0x140b8bb88;
+     NOT individually decoded s90) + [body+0x1d8]=0. Re-call *0xa0
+     @0x140544017: [body+0x1e0]=0, [rax+0x258]=0 (rax = slot result,
+     NOT rbx -- recorded). Sibling of E s59 544670 / E s61 543f20.
+
+  8. **0x1408ddee0 (185B): `sized_body_holder_free`.**
+     .pdata self (0x1408ddee0-0x1408ddf99). Census: E8 x2
+     (@0x140549d64 in E s89 549c30, @0x1408baae6), E9 x0, qword x0;
+     unclaimed pre-session. RETURNS rax=holder (freed-but-returned;
+     callers ignore -- recorded). Args: rcx=holder (rbx). Frees
+     (nonzero-test + 0x1409b6ac0 + zero slot): [holder+0x68] ->
+     [+0x70]=0; [holder+0x58] -> [+0x60]=0; IF [holder+0x28]!=0 AND
+     [holder+0x20]!=0: free [+0x20] + zero both @0x1408ddf2c-35
+     (count-gated third buffer -- recorded). [holder+0x18] slot0
+     edx=1 @0x1408ddf41-49 + zero (@0x1408ddf4b, AGAIN unconditional
+     @0x1408ddf4f -- double-store recorded). [holder+8] ->
+     0x1408df050 @0x1408ddf5f (unclaimed 759B -- NOT decoded) +
+     sized_delete(v,0x408) @0x1408ddf6c + zero (double-store again).
+     Self sized_delete(holder,0x98) @0x1408ddf81, mov rax,rbx
+     (dangling return) @0x1408ddf86.
+
+  9. **0x1408deb70 (269B): `release_entry_subobject_buffers`.**
+     .pdata self (0x1408deb70-0x1408dec7d). Census: E8 x6
+     (@0x14053765c, @0x14053a129 in F-claimed 53a0a0, @0x140545a2a in
+     545700, @0x140546218 in K-claimed 546180, @0x14054798a in
+     F-claimed 547880, @0x1408baeb8), E9 x0, qword x0; unclaimed
+     pre-session. Args: rcx=entry (rbx). Typed teardowns + 8B deletes
+     + zero (double-store pattern each): [+0x30] via 0x14030e130;
+     [+0x28] via 0x1408eb170(v,0); [+0x20] via 0x1408eafa0(v,0).
+     Then slot0 edx=1 destroys: [+0x18]/[+0x10]/[+8]/[+0x0], zeroing
+     each. 545700 usage: entry=[entry+0x90] then sized_delete(.,0x38)
+     -- 0x38 vs 8B deletes here (different allocs, recorded).
+
+  10. **0x1404bfa60 (1123B): `vehicle_object_ring_rebuild`.**
+     .pdata self (0x1404bfa60-0x1404bfec3). Census: E8 x2
+     (@0x140549d49 in 549c30, @0x1405e833d in D-claimed 5e80d0),
+     E9 x0, qword x0; unclaimed pre-session. E claims entry+body
+     framing only; rebuild/link semantics A/B.
+     - Args: rcx=ring (rsi; {buf@+0,cap@+8,head@+0xc,count@+0x10}),
+       rdx=ctx (r13 @0x1404bfa8c; phase-A vcall uses it BEFORE any
+       reload), r8/r9 homed [rsp+0x18]/[rsp+0x20] @0x1404bfa65/60
+       (never read again -- recorded). Stack slots (549c30 passes
+       six: &[reg+0x28]/[+0x40]/[+0x58] + 3 caller-stack qwords):
+       reads at body [rsp+0xd8..0x118]; [rsp+0xe0] -> r13 reload
+       @0x1404bfaf3 REPLACES ctx for phases A2/C/D; [rsp+0xe8]->r8,
+       [rsp+0xf0]->r9, [rsp+0xf8]->*[rsp+0x20], [rsp+0x100]->
+       *[rsp+0x28] (outgoing args 5/6 of 4c5b70 @0x1404bfbaf);
+       [rsp+0x110]->rdx (4c6290 arg2); [rsp+0x118]->rcx ptr-to-obj
+       slot *0x10 @0x1404bfbe1 (rdx=[rsp+0xd8], r8=r13,
+       r9d=[rsi+0x178]); [rsp+0xd8]->rdx mid + phase D; [rsp+0x108]->
+       r9 phase D. CORRECTION to E s89 text: r9=&[reg+0x10]
+       @0x140549d20 is the register r9; &[reg+0x58] @0x140549d02 goes
+       to STACK slot [rsp+0x30] (= callee [rsp+0xd8] path) -- both
+       now recorded correctly (s89 conflated them).
+     - Phase A @0x1404bfa82-4e6: outer elems (count r12d=[rcx+0x10]
+       @0x1404bfa82, div slot @0x1404bfaa2); inner ring
+       {buf@[elem+0x408],cap@+0x410,head@+0x414,count@+0x418}:
+       vcall *0x2d0(elem2,ctx) @0x1404bfad1-d7.
+     - Phase A2 @0x1404bfb00-7f: count re-read [rsi+0x10] @
+       0x1404bfae6 cached [rsp+0xd0]; counter r12d zeroed
+       @0x1404bfae9. Per elem2: testb $0x40,[[elem2+0x58]+0x2b8]
+       jbe skip; vcall *0x300(elem2) @0x1404bfb55 null-skip; vcall
+       *0x2f8(elem2,r13) @0x1404bfb69.
+     - Mid @0x1404bfb7f-c07: 0x1404c5b70(rcx=rsi,rdx=r13,r8,r9 +
+       2 stack) @0x1404bfbaf (unclaimed 1821B -- NOT decoded);
+       0x1404c6290(rcx=rsi,rdx=[rsp+0x110]) @0x1404bfbbf (unclaimed
+       391B -- NOT decoded); slot *0x10 @0x1404bfbe1; [+0xc8] free +
+       zero [+0xc8]/[+0xd0]/dword[+0xd4] @0x1404bfbe4-c07.
+     - Phase A2-repeat @0x1404bfc20-9f: identical gated walk
+       (DUPLICATED code, recorded -- compiler unroll/duplicate body).
+     - Phase C @0x1404bfc9f-fe65: ring2 {buf@+0x50,cap@+0x58,
+       head@+0x5c,count@+0x60} 0x30B records (rbp=buf+slot*0x30
+       @0x1404bfcde-e6); count jbe done UNSIGNED @0x1404bfcaa-ae.
+       pairA={dbl[rec+0],dword[rec+8]} searched over ring1 elems via
+       0x1404aca40 @0x1404bfd25 (E/B CONFLICTED -- context only):
+       found idx -> [rsp+0x118] @0x1404bfd37, miss leaves 0
+       (zeroed @0x1404bfcce; loop-exit ebx==count @0x1404bfd33).
+       pairB={dbl[rec+0xc],dword[rec+0x14]} likewise (found ->
+       [rsp+0x30] @0x1404bfd97, miss leaves 0 @0x1404bfcd9).
+       successA=0x1404c4cd0(rsi,idxA,&pairA,[rec+0x28]) @0x1404bfdca
+       -> [rec+0x18]; successB likewise -> [rec+0x20] (unclaimed
+       474B -- NOT decoded). Both nonzero -> slot0 calls + cross-call
+       via [rax+0x38] @0x1404bfe0c-46 (RESULT rax from slot0 of
+       successB-obj feeds vcall on successA-obj -- recorded verbatim,
+       semantics A/B). Loop r14d++ cmp [rsi+0x60] jb.
+     - Phase D @0x1404bfe65-fec3: per ring1 elem call 0x14049b9a0
+       (E/B-claimed -- context only) @0x1404bfe9b (rdx=[rsp+0xd8],
+       r8=r13, r9=[rsp+0x108]). Tail jmp 0x1404c01a0 (unclaimed
+       251B) @0x1404bfebe.
+
+- Proposed fixes: none applied (read-only; no patch proposed). Perf/bug
+  shapes recorded only (1a6280-family grow-check + div per enqueue;
+  544260/544ab0/544ea0 null-unguarded +0x210/+0x258 derefs -- observed
+  use always populates them; 8ddee0 dangling return + double-zero
+  stores; 4bfa60 four div-heavy ring walks + quadratic phase-C pair
+  search + duplicated A2 body -- one-shot rebuild on removal/load
+  paths, not per-frame; all safe in observed use, do not "fix"
+  without counts). Standing proposals unchanged (s13 sea-floor copy,
+  s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape clamp),
+  all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle CLOSED
+     (s40). Cell install path CLOSED (s41). Tile scatter/create chain
+     CLOSED (s42). Overlap scan 8e2570 CLOSED (s43+s44). Tile-grid
+     wrappers + payload CLOSED (s45). Payload owner + codec tail
+     CLOSED (s46). 852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders 22cf40/22f470
+     CLOSED (s48). Ctor 21f920 + queue helpers + E-band slot0s CLOSED
+     (s49). 852eb0-sender codec set + 22d250 + handler 783450 CLOSED
+     (s50). Neighbouring slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51). Slot0 221470
+     + wire5/8/11 census + handler 779630 CLOSED (s52). Slot0 run +
+     sync_item_slot + makers + editor dims trace CLOSED (s53). 779630
+     callees + wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70 (CORRECTED name) +
+     handler 77d860 (wire 13) + c_event_logic_to_game base vt CLOSED
+     (s56). Derived vt 0x140b7c070 (set_interactable_label, id 47) +
+     helpers 7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload 751cf0 / vt
+     0x140b15750 (id 23) CLOSED (s58). Sit-side sibling 769340 +
+     apply-side 53e000 (head) + seat-scan driver 769590 + helpers
+     53d950/540260/540430/544670 + ring wrappers 5d3d40..5d4100 +
+     tooltip slot0 794e80 CLOSED (s59). Apply middle 53e000 (FULL) +
+     disconnect middle 53d950 (FULL) + neighbours 769710/7699c0/769f20
+     + pilot-seat-labels vt (id 22) + leave-wardrobe vt CLOSED (s60).
+     769710 callees 543f20/541bf0/542640/540e60 + 7699c0 callees
+     34bad0/34c1d0/34c390 + driver window 7632d0 (head) CLOSED (s61).
+     Shared pose helpers 543200/50c310/50d890/50d800 CLOSED (s62).
+     Wrapper 50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins CLOSED
+     (s63). Creature vt slot39 50c8b0 (+ convert helper note) CLOSED
+     (s64). 56B group record rest fields (+0x04..0x37) + writer 2cd680
+     field map + slot87 reader 2cdf10 CLOSED (s65). Surface shape
+     bounds CLOSED (s66) -- fix pending J/human. Surface sibling
+     fields CLOSED (s67). Surface130 exchange source CLOSED (s68).
+     Tile leaves 571690 (blend FULL) + 570380 (broadcast exchange,
+     CORRECTION to 570ba0 note) + 575340 (marker scan/queue) + 5723a0
+     (holder height points) CLOSED (s69). Patch sampler 5709a0 census
+     (2 callers, exact) + body framing corrections + 575340 maker
+     22f9c0 (wire54 purchase-fuel construction) CLOSED (s70). Driver
+     7632d0 (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) + inline
+     sync builder 78a670 (wire103) + release choke 5451b0 CLOSED
+     (s72). Remote damage applier 4a1bf0 FULL + radius attribution
+     correction to 4a2de0 CLOSED (s73). Neighbour makers 22e9c0
+     (wire100) + 230e50 (wire165) + 2310c0 (wire173) + 231170
+     (wire174) + clear twins 543460/5430b0 FULL CLOSED (s74).
+     Pre-kill neighbours 22e670 (wire139) + 22e730 (wire140) + kill
+     wrapper 78a4e0 (+ recover twin 78a5d0 entry) + release helper
+     4e0660 + 22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish) +
+     22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0 (CORRECTED
+     onPlayerDie dispatch; I s135 provisional superseded) + 4e0660 tail
+     4e1a80 (body_link_pose_apply_by_state) CLOSED (s76). Post-kill
+     continuation 22eee0 (wire106 sync_fish) + 22eff0 (wire109
+     set_animal_dragging) + F-owned 22f0b0 (wire110 spawn_rogue_wave,
+     re-verified) + thunk owner 726f20 (c_script_operators slot66) +
+     pose consumer 1a70d0 (physics set_collision_flags enqueuer) CLOSED
+     (s77). Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) + 230130
+     (wire41 play_equipment_sfx) + slot0s 225240/225310 CLOSED (s79).
+     22e030-block (22e030 wire10 set_sleep + 22e0d0 wire76
+     remove_map_label + 22e170 wire63 update_tree + 22e370 wire92
+     clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490 wire89
+     set_time_of_day_stepping + 22e530 wire138 set_wind_direction_
+     stepping + 22e5d0 wire137 set_wind_direction) + slot0 220e80 +
+     script-ops slot67 734e10 CLOSED (s80). Script-ops slots 68
+     (734710 tile-entry) + 69 (734820 tile-info) + 70 (7338d0
+     enqueue-event) + 71 (734cc0 broadcast) + 72 (735360 seat-status) +
+     73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers) + 81
+     (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30
+     vehicle-color) CLOSED (s81). Maker-block continuation 230250
+     (wire34 use_rope_hook) + 2303a0 (wire35 reload_ammo_belt) + 2304d0
+     (wire36 load_coal) + 230600 (wire146 set_manual_door) + 2306f0
+     (wire147 launch_flare) + 2307e0 (wire148 set_map_vehicle_popup) +
+     230880 (wire151 set_vehicle_data) + 230b20 (wire158 spawn_impact) +
+     230d30 (wire163 play_sfx) + 231520 (wire179 assign_fishing) +
+     slot0s 225440/225610/2257f0/225a10/225b20/225e40/226190/220200
+     CLOSED (s82). Script-ops slots 87-110 (color setters/broadcasts) +
+     slot60-62 host-dword leaves + vt-extent census (slots 111-150
+     listed, not decoded) CLOSED (s83). Script-ops slots 111-150
+     (minus pre-claimed 138/145/148) + apply helpers 22c540/22c630/
+     22c720/22c820/22c900 (+ wires 27-31 + wire1a TD + wire185 TD) +
+     ring36 8b8840 CLOSED (s84). Tile-entry holder scans 57a3b0
+     (nearest-by-name) + 57a7a0 (collect-then-random-pick) + 578f80
+     bounds addendum CLOSED (s85). Tile-grid gaps 578380 (corridor
+     fill, scoped) + 578e00 (world-pos lookup) + 579060 (radius TTL
+     refresh) + 579e60 (settings fields) CLOSED (s86); 57a150/57bae0
+     confirmed B-claimed pre-s85, no E action. 578380 callees 577220
+     (funnel pick) + 8e5cd0 (recursive teardown/prune) + helper framing
+     5774b0 (best-dir, not claimed) CLOSED (s87). Helper 5774b0 census+
+     full decode (single caller 577220) + slot132 callee 545250 +
+     slot133 callee 493310 + slot150 callee 590ca0 CLOSED (s88). Trailer
+     callee 544ab0 + registry-removal 549c30 + 578380 mid-loop day
+     tables/probe gates/funnel-B tail CLOSED (s89). Enqueue clones
+     1a6280/1a7600/1a5f50 + sibling-chain 544ea0 + sweep 545700 +
+     rebuild 4bfa60 + holder frees 544260/543fc0/8ddee0/8deb70 CLOSED
+     (s90). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s90 notes:
+     (a) 1a6280/1a7600/1a5f50/544ea0/545700/544260/543fc0/8ddee0/
+     8deb70/4bfa60 now E entry-claimed (body shape only). Remaining
+     unclaimed 145B clones 1a6420/1a6600/1a67f0/1a69e0 -- A/B lane
+     (byte-clone census in s90 text; E did not decode individually).
+     Derived-vt event classes (7 vts listed in finding 1) -- A/B via
+     COL/TD; E s90 did NOT resolve RTTI names (pointers land in
+     string-adjacent .rdata; do not trust naive COL-8 reads).
+     (b) 4bfa60 callees 0x1404c5b70 (1821B) / 0x1404c6290 (391B) /
+     0x1404c4cd0 (474B) / tail 0x1404c01a0 (251B) unclaimed -- A/B.
+     545700 callees 0x140458f00 (603B, head dumped only) unclaimed --
+     A/B. 8ddee0 callee 0x1408df050 (759B) unclaimed -- A/B.
+     535940 F/K conflict stands (545700 context recorded only).
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G). Optional small E-lane follow-ups if wanted: 458f00 full
+     decode (A/B -- only if E picks it up, census SYMBOLS A-K first);
+     4c4cd0/4c01a0 small-callee decode (A/B); 8df050 holder-subobj
+     decode (A/B); caller 0x140557520 framing (F/A lane, sole caller
+     B-claimed 5ddc50 @0x1405e17cf); 1a6420 individual decode if a
+     caller needs it (543fc0 already claims its call site). Restore
+     PROGRESS-E sessions 1-12 if transcripts surface; keep appending
+     (do not overwrite).
+
+## 2026-12-09 19:15 UTC (session 91)
+
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E session 90
+  tail (next steps parsed; PARKED items need Ghidra/dynamic so left alone,
+  taking the named optional small E-lane follow-ups -- all were A/B-unclaimed
+  s90, so E claims entry+body shape here). Census first (SYMBOLS A-K in
+  /root/stormworks-re/symbols/ + PhysicsWorks CONFLICTS/overrides): ZERO
+  entry-rows for 458f00/4c4cd0/4c01a0/4c6290/4c5b70/557520/1a6420/1a6600/
+  1a67f0/1a69e0 -- EXCEPT 8df050, which worker A claimed mid-session-90
+  window (SYMBOLS-A:521 vehicle_load_object_clear_members, ctor-pinned;
+  no conflict, E takes no action). No Ghidra/REA per FOCUS; objdump +
+  python/pefile only. New scratch in worker-E/: e91_scan.py,
+  e91_scan_out.txt, e91_458f00_full.txt, e91_4c4cd0_full.txt,
+  e91_4c01a0_full.txt, e91_4c6290_full.txt, e91_4c5b70_full.txt,
+  e91_557520_full.txt, e91_1a6420.txt, e91_1a6600.txt, e91_1a67f0.txt,
+  e91_1a69e0.txt, e91_symbols.txt/e91_types.txt (staged appends, already
+  appended to SYMBOLS-E/TYPES-E). Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  SYMBOLS-E/TYPES-E session-91 blocks appended (10 new functions;
+  symbols.py --check: new s91 rows pass, only the 2 pre-existing
+  rejected E rows 383/674 remain).
+
+- Concrete findings:
+
+  1. **0x140458f00 (603B): `clear_body_holder328_links_and_type_fields`.**
+     .pdata self (0x140458f00-0x14045915b). Census (e91_scan.py raw
+     rel32): E8 x3 (@0x140458e41 in 0x140458bd0, @0x1405455da in E s88
+     545250 trailer leg, @0x14054598a in E s90 545700 ring walk), E9
+     x0, qword x0; unclaimed pre-session (s90 dumped head only).
+     Args: rcx=body (rbx @0x140458f1a), rdx=ctx (rbp @0x140458f17);
+     r8 homed [rsp+0x18] @0x140458f0a, never read again -- recorded.
+     r14=0 zero constant.
+     - Phase 1: rax=[rbx+0x328] @0x140458f1d; null -> phase 3
+       @0x140459087; [rax]==0 -> phase 2 @0x140459029. rcx=[rax]
+       @0x140458f39; rdx=[rcx+0x60] @0x140458f3c; both +0x60/+0x68
+       !=rbx -> phase 2b @0x140458fe3 (jne @0x140458f49). Leg A:
+       rdx!=0 -> [rdx+0x490]=0 @0x140458f54, [rdx+0x4c8]=0
+       @0x140458f5b; reload holder rcx=[rcx+0x60], call
+       *[rcxvt+0x3c8] @0x140458f73; if holder+0x60==rbx ->
+       holder+0x60=0 @0x140458f89. Leg B @0x140458f97 mirror
+       (+0x68, call @0x140458fbf, null @0x140458fd5).
+     - Phase 2b @0x140458fe3: ring {buf@+0x40,cap@+0x48,head@+0x4c,
+       count@+0x50} 0x20B recs; per slot rec=[buf+slot*0x20+0x18],
+       rec==rbx -> slot=0 @0x14045900c (null only, no shift).
+     - Phase 2 @0x140459029: dec [rax+8] refcount @0x140459029;
+       rsi=[rbx+0x328]; [rsi+8]!=0 -> keep holder, jmp phase3-tail
+       @0x140459080; ==0: rdi=[rsi]; [rdi+0x48]!=0 -> free
+       [rdi+0x40] @0x140459051 + zero; [rdi+0x4c]=0 (qword);
+       sized_delete(rdi,0x70) @0x140459066-6e; sized_delete(rsi,
+       0x10) @0x140459073-7b. [rbx+0x328]=0 @0x140459080.
+     - Phase 3 @0x140459087: byte [0x140cef64f]==0 -> exit
+       @0x140459148 (global gates ALL type-leg enqueues; same byte
+       4c5b70 checks -- recorded). rax=[rbx+0x58] @0x140459094
+       (NO null test before [rax+0x2cd4] -- recorded). type==2
+       @0x140459098: [rbx+0x2f8]!=0 -> 1a6280(ctx,rdx) @0x1404590b0
+       (E s90) + null. ecx=[rax+0x2cd4] @0x1404590c0: test
+       ecx,~3 jne cmp5; cmp ecx,2 jne enqueue; type2 falls to
+       cmp5 jne skip (type2 skips +0x300 leg). Type5: cmp
+       [rbx+0x300],0 je skip (only type5 null-tests +0x300).
+       Enqueue @0x1404590e2: +0x300 -> 1a67f0 @0x1404590ec (E s91)
+       NO null test + null. type==4: +0x308 -> 1a69e0 @0x140459114
+       + null. type==6: +0x310 -> 1a6420 @0x14045913c + null.
+       Ret void.
+
+  2. **0x1401a6420/0x1401a6600/0x1401a67f0/0x1401a69e0 (145B each):
+     `enqueue_physics_link_event_d/e/f/g`.**
+     .pdata self each (sizes 145 verified). Censuses (e91_scan.py):
+     1a6420 E8 x9 (@0x14045913c in 458f00 E s91, @0x140544001 in E s90
+     543fc0, 7 others incl. 0x14045913c-adjacent 458bd0-family),
+     1a6600 E8 x4 (incl. @0x1404e06c8 in E s75 4e0660), 1a67f0 E8 x14
+     (incl. @0x1404590ec in 458f00), 1a69e0 E8 x13 (incl.
+     @0x140459114 in 458f00); E9 x0, qword x0 all; unclaimed
+     pre-session. Byte-clones of E s90 1a6280 (lea-verified s91:
+     base dead-store vt 0x140b560a8 + final vt 0x140b8bb88 /
+     0x140b63c38 / 0x140b03ba8 / 0x140b8b4d0; only rel32/lea bytes
+     differ). Family now COMPLETE: 7 clones (1a5f50 c, 1a6280 a,
+     1a6420 d, 1a6600 e, 1a67f0 f, 1a69e0 g, 1a7600 b) + 168B sibling
+     1a70d0, all E entry-claimed (body shape only; event-class names
+     for derived vts NOT claimed -- string-adjacent .rdata, A/B via
+     COL/TD).
+
+  3. **0x1404c4cd0 (474B): `vehicle_object_link_resolve`.**
+     .pdata self (0x1404c4cd0-0x1404c4eaa). Census: E8 x4
+     (@0x1404bfdca/@0x1404bfdf5 in E s90 4bfa60 phase-C) +
+     @0x1404cc3ec/@0x1404cc417 (0x1404cc37d); E9 x0, qword x0;
+     unclaimed pre-session. Args: rcx=ring {buf@+0,cap@+8,
+     head@+0xc,count@+0x10}, edx=idx, r8=point (rsi homed
+     @0x1404c4ce3; point ints read @0x1404c4dda-df from [rsi]/
+     [rsi+4]/[rsi+8] -- note 4bfa60 passes &pairAbuf whose first
+     qword is a dbl; point semantics A/B), r9d=key (r15d).
+     idx>=count (jae @0x1404c4ce6-e9) -> NULL. elem=buf[((head+
+     idx)%cap)] (div @0x1404c4cff) = r10.
+     - Local pair [rsp+0x30]={movsd [r8] @0x1404c4cf2, r11d=
+       [r8+8] @0x1404c4cf9}. rcx=&[elem+0x3b0] lea @0x1404c4d14;
+       test/je NULL is DEAD (lea never null -- recorded).
+       Origin adjust @0x1404c4d24-6c: r9 = pairqword>>0x20
+       (shr @0x1404c4d2f), movsxd @0x1404c4d38, sar 0x3f +
+       and -0x10 @0x1404c4d40-44 (hi-neg ? -16 : 0); eax=0x10,
+       cmovns eax,0x30 by r11d sign @0x1404c4d50-53; r8d=0/8 by
+       lo-dword sign @0x1404c4d5f-65 (cmovns). Flags
+       [rsp+0x40]/[rsp+0x44]/[rsp+0x48] = sign? -256 : 0 (cmovs
+       chain @0x1404c4d6f-a4); [rsp+0x20]=0x100 @0x1404c4d48.
+       Call 0x1408e15a0 (B/J octree_cell_lookup -- context only)
+       @0x1404c4da8 with rcx=&[elem+0x3a8] (lea @0x1404c4d78 --
+       NOT the computed origin; r8 carries the computed origin
+       as arg3, recorded), rdx=&pair, r9=&flags. r14=rax;
+       null -> NULL. rcx=[rax]; null -> NULL @0x1404c4db9-df.
+       rbx=call *[rdx+0x38] (rdx=[rcx]) @0x1404c4dc5-c8; null ->
+       NULL.
+     - Transform: r8=[r14] @0x1404c4dd7; dx=[rsi]-[r8+0x18],
+       dy=[rsi+4]-[r8+0x1c], dz=[rsi+8]-[r8+0x20]
+       (@0x1404c4de2-ed); matrix i32 rows @r8+0x30..0x50: outX
+       r14d=dz*[+0x38]+dy*[+0x34]+dx*[+0x30], outY ebp=
+       dz*[+0x44]+dy*[+0x40]+dx*[+0x3c], outZ esi=
+       dz*[+0x50]+dy*[+0x4c]+dx*[+0x48] (@0x1404c4df3-e3a --
+       delta row-vector x matrix, recorded verbatim).
+       Call *[rbxvt+0x370] @0x1404c4e3c (rcx=rbx; edx/ecx are
+       LEFTOVER partial products edx=Dx*[r8+0x48] / ecx=
+       Dy*[r8+0x4c] -- dead at call, outputs callee-saved in
+       r14d/ebp/esi; recorded). eax==0 -> NULL @0x1404c4e42-44.
+     - Sweep edi=0..count-1: rax=call *[rbxvt+0x378](rcx=rbx,
+       edx=edi) @0x1404c4e50-58; null -> next; rcx=[rax+0x10]
+       null -> next; [rcx+0x34]==key(r15d) AND [rcx+0x20]==outX
+       AND [rcx+0x24]==outY AND [rcx+0x28]==outZ
+       (@0x1404c4e6c-7d) -> return rax @0x1404c4e80. Else inc
+       edi, re-call *0x370 @0x1404c4e88-8a, cmp edi,eax jb loop.
+       Exhaust -> NULL @0x1404c4e94. Returns candidate or NULL.
+
+  4. **0x1404c01a0 (251B): `clear_vehicle_object_ring_and_buffers`.**
+     .pdata self (0x1404c01a0-0x1404c029b). Census: E8 x10 + E9 tail
+     x1 (@0x1404bfebe in E s90 4bfa60), qword x0; unclaimed
+     pre-session. Args: rcx=owner (rbx @0x1404c01c6), rdx=ctx
+     (rbp @0x1404c01c3).
+     - Phase 1 @0x1404c01d0-f4: esi=[rcx+0x10] count CACHED
+       @0x1404c01ba; per elem (div @0x1404c01de) call
+       0x14049bb80(elem,ctx) @0x1404c01eb (E-claimed
+       vehicle_body_reset_registries_and_register_dirty, 7B thunk-head
+       -- context only); loop cmp edi,esi je done @0x1404c01d2
+       (cached count never re-read -- recorded).
+     - Phase 2 @0x1404c01f4-232: edi=0; while edi<[rbx+0x10]
+       (RE-READ @0x1404c01f7-fb, asymmetry vs phase1 recorded):
+       elem2!=0 -> 0x1404bce00(elem2) @0x1404c0219 (E-claimed
+       vehicle_body_destroy_clear_containers -- context only) +
+       sized_delete(elem2,0x14f8) @0x1404c021e-26.
+     - Tail: cap [rbx+8]!=0 -> free buf 0x1409b6ac0 @0x1404c023b +
+       zero buf/cap @0x1404c0243; qword [rbx+0xc]=0 (head+count)
+       @0x1404c0247; [rbx+0x58]!=0 -> free [rbx+0x50] @0x1404c0251-55
+       + zero @0x1404c025a-5e; [rbx+0x5c]=0 @0x1404c0269;
+       0x1408bb990(&[rbx+0x2b0]) @0x1404c026d (134B -- A/B, NOT
+       claimed s91); [rbx+0x2d8]=0, dword [rbx+0x2e0]=0
+       @0x1404c0281/88. Ret void.
+
+  5. **0x1404c6290 (391B): `remove_ring_elems_by_inner_ref`.**
+     .pdata self (0x1404c6290-0x1404c6417). Census: E8 x1
+     (@0x1404bfbbf in E s90 4bfa60) ONLY, E9 x0, qword x0;
+     unclaimed pre-session. Args: rcx=outer (r12; elems carry
+     iring @+0x408 per E s90), rdx=inner (rbx; holds &elem2+0x9b0
+     addresses). Outer r15d=0..r13d=[rcx+0x10] @0x1404c62ac:
+     r14=elem (div @0x1404c62d5); [r14+0x418]==0 -> next-outer
+     (cmp/jbe @0x1404c62e2-e9). Inner ebp=0..[r14+0x418]: elem2
+     (div @0x1404c62fb); rax=call *[elem2vt+0x158](elem2)
+     @0x1404c6310; null -> next-inner. Target rsi=&[rax+0x9b0]
+     lea @0x1404c6332 (ADDRESS of subfield -- search compares
+     against the address itself). Inner search: r9d=[rbx+0x10]
+     @0x1404c631f; count==0 -> next-inner; buf/cap/head cached
+     @0x1404c632e-3d; loop div ((head+ecx)%cap) @0x1404c6342-46,
+     cmp buf[slot],rsi je found; miss-exhaust -> next-inner
+     @0x1404c6356. Found: ecx>=count-1 jae pop @0x1404c63a4; else
+     shift loop @0x1404c6370-a2 (2 div/step, buf[dst]=buf[src]
+     @0x1404c6394, r9d reloaded @0x1404c6398). Pop @0x1404c63a4:
+     eax=cap; r9d-- @0x1404c63a7 (r9d is count or count-1 eax --
+     decrement of the loaded value, stored @0x1404c63ab; recorded);
+     newcount==0 + cap!=0 -> free buf @0x1404c63b5-b8 + zero;
+     else shrink check @0x1404c63cd (cap>>1, cap<=0x20) ->
+     0x1408e2260 @0x1404c63db-de. Next-inner @0x1404c63e3.
+     Ret void. Perf: O(outer*inner*search) div-heavy; one-shot
+     rebuild step, sole caller 4bfa60; recorded, no fix drafted.
+
+  6. **0x1404c5b70 (1821B): `vehicle_object_ring_unlink`.**
+     .pdata self (0x1404c5b70-0x1404c628d). Census: E8 x1
+     (@0x1404bfbaf in E s90 4bfa60) ONLY; unclaimed pre-session.
+     E claims entry+body framing only.
+     - Args (register-critical): rcx=ring (r8 homed @0x1404c5b9f;
+       count cached [rsp+0x28] @0x1404c5baa-bad), rdx=ctx (r13),
+       r8=ring2 (rbp @0x1404c5b94), r9=ring3 (r14 @0x1404c5baa),
+       stack20=[rsp+0x80]->r12 @0x1404c5b97, stack28=[rsp+0x88]->
+       r15 @0x1404c5ba2. NOTE 4bfa60 outgoing order: arg9->
+       [rsp+0x28], arg10->[rsp+0x20] @0x1404bfb7f-9d, so callee
+       [rsp+0x80]=4bfa60-arg10, [rsp+0x88]=4bfa60-arg9 -- recorded
+       by register; identities A/B.
+     - Outer edi=0..cachedCount: elem rsi (div @0x1404c5bcc);
+       inner ring {[rsi+0x408] buf, [rsi+0x410] cap, [rsi+0x414]
+       head, [rsi+0x418] count}; ecx saved [rsp+0x20]; count<=0
+       -> trailer @0x1404c5be1. Inner per elem2 (FIVE legs, each
+       reloads elem2 fresh via div -- recorded):
+       LEG1 vcall*0x88 @0x1404c5c0e -> rbx; null -> LEG2; chain
+       [rbx+0x950]!=0 -> [+0x28]!=0 -> [+0x718]!=0 ->
+       0x1401a7810(r13ctx,rdx) @0x1404c5c44 (153B enqueue sibling
+       -- A/B, NOT claimed s91); 0x1403d3ab0(rbx,r13) @0x1404c5c4f
+       (404B -- A/B); erase rbx from ring2 (rbp) by ptr-search
+       (div @0x1404c5c72, shift 2div/step @0x1404c5cb2/bc, pop/
+       shrink/free @0x1404c5cd4-24) -> inner-next @0x1404c61c1.
+       LEG2 @0x1404c5d29: vcall*0x130 -> r9; null -> LEG3; gates
+       [[r9+0x58]+0x2938]==3 @0x1404c5d61-68 AND [+0x2940]==2
+       @0x1404c5d6e-75 else LEG3; erase r9 from ring3 (r14)
+       (div @0x1404c5da6, shift, pop @0x1404c5e06-56) -> next.
+       LEG3 @0x1404c5e5b: vcall*0xf8 -> rbx; null -> LEG4; chain
+       [rbx+0x300]->[+0x28]->[+0x718] -> 1a7810 @0x1404c5eaf;
+       0x1403dda00(rbx,r13) @0x1404c5eba (42B -- A/B); erase rbx
+       from stack20 ring (r12; div @0x1404c5ee6 [r12+..] verified)
+       -> next. LEG4 @0x1404c5fa5: vcall*0x1a8 -> rbx; null ->
+       LEG5; rcx=[rbx+0x4a0] @0x1404c5fd5; chain -> 1a7810
+       @0x1404c5ffc; rax=[rbx+0x4a0]!=0: [rbx+0x4a8]!=0 ->
+       1a6280(r13,rdx) @0x1404c601c + [rbx+0x4a8]=0 @0x1404c6028,
+       [[rbx+0x4a0]+0x4a8]=0 @0x1404c6033, [[rbx+0x4a0]+0x4a0]=0
+       @0x1404c6045, [rbx+0x4a0]=0 @0x1404c6050 (nulls
+       unconditional once rax!=0 -- recorded); erase rbx from
+       stack28 ring (r15; div @0x1404c6086) -> next. LEG5
+       @0x1404c613b: vcall*0x170 -> rbx; null -> next; two
+       1a7810 checks ([rbx+0xa98]... @0x1404c6167-8b,
+       [rbx+0xaa0]... @0x1404c6190-b4); 0x1403b7fc0(rbx)
+       @0x1404c61b9 (2132B -- A/B, NOT claimed s91).
+       Inner-next @0x1404c61c1: ecx=[rsp+0x20]++ cmp [rsi+0x418]
+       jb.
+     - Trailer @0x1404c61db-6260 (per outer elem): ebx=0..
+       [rsi+0x1330]; ring @rsi+0x1320 {buf,cap@+0x1328,head@
+       +0x132c,count@+0x1330} (div @0x1404c620b); rdx=[elem4+8];
+       rdx==0 skip @0x1404c6219; byte [0x140cef64f]!=0 ->
+       1a6280(r13,rdx) @0x1404c6227; recompute slot +
+       [elem4+8]=0 @0x1404c6241-4e (unconditional once rdx!=0).
+       Outer-next @0x1404c6260: edi++ vs cached count @0x1404c6267.
+       Ret void. Perf: 5 vcall legs + up to 5 O(n) div-search
+       erases per elem2 -- rebuild-time only (sole caller
+       4bfa60), NOT per-frame; recorded, no fix drafted.
+
+  7. **0x140557520 (1030B): `vehicle_registry_remove_one_by_id_via_save`.**
+     .pdata self (0x140557520-0x140557926). Census: E8 x1
+     (@0x1405e17cf in B-claimed 0x1405ddc50
+     emit_entry38_load_unload_entries) ONLY, E9 x0, qword x0;
+     unclaimed pre-session (s88/s89 recorded it as the unclaimed
+     candidate; census now proves sole caller is B 5ddc50).
+     E claims entry+full body s91.
+     - Args: rcx=registry ([r12+8] at B caller @0x1405e17ca;
+       ring rsi=&[rcx+8] @0x140557569), rdx=ctx (r12 homed
+       @0x140557546); frame rbp=rsp @0x14055753f: a6=[rbp+0x60]
+       (r15 @0x140557558: {id@+4, key@+8, ctx@+0xe0}), [rbp+0x78]
+       (r12 reload @0x1405577a9), [rbp+0x80]/[rbp+0x88] forwarded
+       to 549c30, [rbp+0x50] (rdx @0x1405577b0), [rbp+0x70]
+       (outer ctx @0x140557905). r9d=[rcx+0x18] @0x140557554 =
+       ring count (rsi+0x10 home).
+     - Find: per registry elem (div @0x140557584, head=[rcx+0x14]
+       @0x140557574): [elem+0xc4]!=[r15+8] -> miss++ loop
+       @0x14055759c jb; match: dword-array @elem {buf@[+0],
+       cap@[+8], head@[+0xc], count@[+0x10]} (r11d=[+0xc] head,
+       ebx=[+8] cap, rdi=[+0] buf @0x1405575b6-be); r10d=[r15+4]
+       @0x1405575b2; ecx2=0..[elem+0x10]: slot=((head+ecx)%cap)
+       div @0x1405575c7, cmp dword [buf+slot*4],r10d je hit
+       @0x1405575cd; exhaust -> exit @0x14055779b.
+     - Hit: edx=found-idx, rcx=elem, 0x1408bd290(rcx,edx)
+       @0x1405575dd-e0 (150B -- A/B, NOT claimed s91); re-validate
+       elem re-fetched @0x1405575e5-f3; [elem+0x10]!=0 ->
+       exit @0x14055779b (count-must-be-zero gate -- removed entry
+       must empty array).
+     - Save-leg: edx=[r15+8] @0x140557601; rcx=&[rbp-0x18],
+       0x1404c9060 @0x140557609 (423B triple-clone family
+       4c9060/4c8b50/4c8d00 -- A/B, NOT claimed s91) -> rdi=rax;
+       str [rbp-0x28] reset 0x14017b550 @0x14055761b-1f (B/F
+       pw_str_reset_empty -- context only); [rbp-0x30]=1 armed @
+       0x14055762a; len=[rdi+8]; reserve len+5 via 0x14017ca10
+       @0x14055763e (J pw_str_reserve -- context only); memcpy
+       0x1409a1120(buf,[rdi],len) @0x140557651; append ".bin"
+       (u32 [0x140b93020]=0x6e69622e + NUL byte [0x140b93024]=0,
+       verified s91 pefile) @0x140557659-69; 0x1401f37a0(&[r12+8],
+       &str,0) @0x14055766d-79 (K delete_file_at_user_path...
+       -- context only; deletes "<name>.bin"). Free str buf
+       @0x14055768f + holder pair buf @0x1405576a7-b3.
+     - Erase: elem re-fetched @0x1405576b4-c6; rbx!=0:
+       [rbx+0x18]!=0 -> free + null @0x1405576d3-e8; [rbx+8]!=0
+       -> free [rbx] @0x1405576e9-fa; [rbx+0xc]=0 (qword);
+       sized_delete(rbx,0xc8) @0x140557705-0d (200B rec). Shift
+       loop @0x140557730-61 (2-div/step) + pop/shrink @0x140557767-96.
+     - Converge @0x14055779b (ALL paths): vcall
+       *[[rsi]+0x18](rcx=rsi=[rbp+0x90] registry-this, rdx=
+       [rbp+0x50], r8=r12, r9d=[r15+4]) @0x1405577a2-b7.
+       Leg2: 0x1404c8b50(&[rbp-0x18],[r15+4]) @0x1405577c2 ->
+       rax; 1f37a0(([rbp+0x48]+8),rax,0) @0x1405577c8-d9 (delete
+       file #2); free holder @0x1405577df-e8. Leg2b: 4c8b50 again
+       @0x1405577fd; str build identical (".bin" append
+       @0x140557835-5b); 1f37a0(r14,str,0) @0x14055785f-69
+       (delete file #3); free @0x140557876-98. Leg3: 0x1404c8d00
+       @0x1405578a8 -> rax; 1f37a0(r14,rax,0) @0x1405578ae-b7
+       (delete file #4); free holder @0x1405578bd-c6. Gate:
+       [r15+0xe0]!=0 @0x1405578d3 else skip @0x1405578db ->
+       0x140549c30(rcx=[rbp+0x70], edx=[r15+4], r8=[rbp+0x50],
+       r9=r12, stack [rsp+0x20]=[rbp+0x80], [rsp+0x28]=[rbp+0x88],
+       [rsp+0x30]=rsi) @0x1405578dd-909 (E s89
+       vehicle_registry_remove_by_id -- context only; called ONLY
+       when [r15+0xe0]!=0 -- recorded). Ret void.
+       Perf: O(ring)+O(subarray) div-scans; one-shot removal on
+       load/unload path; recorded, no fix drafted.
+
+- Proposed fixes: none applied (read-only; no patch proposed). Perf/bug
+  shapes recorded only (458f00 unguarded +0x300 enqueue for types
+  0/1/3 vs guarded type5 + unguarded [rbx+0x58] deref -- observed use
+  always populates them; 4c4cd0 dead lea-null test + leftover edx/ecx
+  at *0x370 call; 4c5b70 five O(n) div-search erases per elem +
+  duplicated elem2 reload -- rebuild-time only; 557520 str allocated
+  per leg + holder freed as buf -- one-shot load/unload; all safe in
+  observed use, do not "fix" without counts). Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle CLOSED
+     (s40). Cell install path CLOSED (s41). Tile scatter/create chain
+     CLOSED (s42). Overlap scan 8e2570 CLOSED (s43+s44). Tile-grid
+     wrappers + payload CLOSED (s45). Payload owner + codec tail
+     CLOSED (s46). 852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders 22cf40/22f470
+     CLOSED (s48). Ctor 21f920 + queue helpers + E-band slot0s CLOSED
+     (s49). 852eb0-sender codec set + 22d250 + handler 783450 CLOSED
+     (s50). Neighbouring slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51). Slot0 221470
+     + wire5/8/11 census + handler 779630 CLOSED (s52). Slot0 run +
+     sync_item_slot + makers + editor dims trace CLOSED (s53). 779630
+     callees + wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70 (CORRECTED name) +
+     handler 77d860 (wire 13) + c_event_logic_to_game base vt CLOSED
+     (s56). Derived vt 0x140b7c070 (set_interactable_label, id 47) +
+     helpers 7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload 751cf0 / vt
+     0x140b15750 (id 23) CLOSED (s58). Sit-side sibling 769340 +
+     apply-side 53e000 (head) + seat-scan driver 769590 + helpers
+     53d950/540260/540430/544670 + ring wrappers 5d3d40..5d4100 +
+     tooltip slot0 794e80 CLOSED (s59). Apply middle 53e000 (FULL) +
+     disconnect middle 53d950 (FULL) + neighbours 769710/7699c0/769f20
+     + pilot-seat-labels vt (id 22) + leave-wardrobe vt CLOSED (s60).
+     769710 callees 543f20/541bf0/542640/540e60 + 7699c0 callees
+     34bad0/34c1d0/34c390 + driver window 7632d0 (head) CLOSED (s61).
+     Shared pose helpers 543200/50c310/50d890/50d800 CLOSED (s62).
+     Wrapper 50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins CLOSED
+     (s63). Creature vt slot39 50c8b0 (+ convert helper note) CLOSED
+     (s64). 56B group record rest fields (+0x04..0x37) + writer 2cd680
+     field map + slot87 reader 2cdf10 CLOSED (s65). Surface shape
+     bounds CLOSED (s66) -- fix pending J/human. Surface sibling
+     fields CLOSED (s67). Surface130 exchange source CLOSED (s68).
+     Tile leaves 571690 (blend FULL) + 570380 (broadcast exchange,
+     CORRECTION to 570ba0 note) + 575340 (marker scan/queue) + 5723a0
+     (holder height points) CLOSED (s69). Patch sampler 5709a0 census
+     (2 callers, exact) + body framing corrections + 575340 maker
+     22f9c0 (wire54 purchase-fuel construction) CLOSED (s70). Driver
+     7632d0 (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) + inline
+     sync builder 78a670 (wire103) + release choke 5451b0 CLOSED
+     (s72). Remote damage applier 4a1bf0 FULL + radius attribution
+     correction to 4a2de0 CLOSED (s73). Neighbour makers 22e9c0
+     (wire100) + 230e50 (wire165) + 2310c0 (wire173) + 231170
+     (wire174) + clear twins 543460/5430b0 FULL CLOSED (s74).
+     Pre-kill neighbours 22e670 (wire139) + 22e730 (wire140) + kill
+     wrapper 78a4e0 (+ recover twin 78a5d0 entry) + release helper
+     4e0660 + 22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish) +
+     22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0 (CORRECTED
+     onPlayerDie dispatch; I s135 provisional superseded) + 4e0660 tail
+     4e1a80 (body_link_pose_apply_by_state) CLOSED (s76). Post-kill
+     continuation 22eee0 (wire106 sync_fish) + 22eff0 (wire109
+     set_animal_dragging) + F-owned 22f0b0 (wire110 spawn_rogue_wave,
+     re-verified) + thunk owner 726f20 (c_script_operators slot66) +
+     pose consumer 1a70d0 (physics set_collision_flags enqueuer) CLOSED
+     (s77). Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) + 230130
+     (wire41 play_equipment_sfx) + slot0s 225240/225310 CLOSED (s79).
+     22e030-block (22e030 wire10 set_sleep + 22e0d0 wire76
+     remove_map_label + 22e170 wire63 update_tree + 22e370 wire92
+     clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490 wire89
+     set_time_of_day_stepping + 22e530 wire138 set_wind_direction_
+     stepping + 22e5d0 wire137 set_wind_direction) + slot0 220e80 +
+     script-ops slot67 734e10 CLOSED (s80). Script-ops slots 68
+     (734710 tile-entry) + 69 (734820 tile-info) + 70 (7338d0
+     enqueue-event) + 71 (734cc0 broadcast) + 72 (735360 seat-status) +
+     73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers) + 81
+     (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30
+     vehicle-color) CLOSED (s81). Maker-block continuation 230250
+     (wire34 use_rope_hook) + 2303a0 (wire35 reload_ammo_belt) + 2304d0
+     (wire36 load_coal) + 230600 (wire146 set_manual_door) + 2306f0
+     (wire147 launch_flare) + 2307e0 (wire148 set_map_vehicle_popup) +
+     230880 (wire151 set_vehicle_data) + 230b20 (wire158 spawn_impact) +
+     230d30 (wire163 play_sfx) + 231520 (wire179 assign_fishing) +
+     slot0s 225440/225610/2257f0/225a10/225b20/225e40/226190/220200
+     CLOSED (s82). Script-ops slots 87-110 (color setters/broadcasts) +
+     slot60-62 host-dword leaves + vt-extent census (slots 111-150
+     listed, not decoded) CLOSED (s83). Script-ops slots 111-150
+     (minus pre-claimed 138/145/148) + apply helpers 22c540/22c630/
+     22c720/22c820/22c900 (+ wires 27-31 + wire1a TD + wire185 TD) +
+     ring36 8b8840 CLOSED (s84). Tile-entry holder scans 57a3b0
+     (nearest-by-name) + 57a7a0 (collect-then-random-pick) + 578f80
+     bounds addendum CLOSED (s85). Tile-grid gaps 578380 (corridor
+     fill, scoped) + 578e00 (world-pos lookup) + 579060 (radius TTL
+     refresh) + 579e60 (settings fields) CLOSED (s86); 57a150/57bae0
+     confirmed B-claimed pre-s85, no E action. 578380 callees 577220
+     (funnel pick) + 8e5cd0 (recursive teardown/prune) + helper framing
+     5774b0 (best-dir, not claimed) CLOSED (s87). Helper 5774b0 census+
+     full decode (single caller 577220) + slot132 callee 545250 +
+     slot133 callee 493310 + slot150 callee 590ca0 CLOSED (s88). Trailer
+     callee 544ab0 + registry-removal 549c30 + 578380 mid-loop day
+     tables/probe gates/funnel-B tail CLOSED (s89). Enqueue clones
+     1a6280/1a7600/1a5f50 + sibling-chain 544ea0 + sweep 545700 +
+     rebuild 4bfa60 + holder frees 544260/543fc0/8ddee0/8deb70 CLOSED
+     (s90). Holder328 clear 458f00 + clones 1a6420/1a6600/1a67f0/
+     1a69e0 + link-resolve 4c4cd0 + ring-clear 4c01a0 + inner-ref
+     remover 4c6290 + ring-unlink 4c5b70 + via-save remover 557520
+     CLOSED (s91). Do not re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s91 notes:
+     (a) 458f00/1a6420/1a6600/1a67f0/1a69e0/4c4cd0/4c01a0/4c6290/
+     4c5b70/557520 now E entry-claimed (body framing/shape only).
+     8df050 confirmed A-claimed s91 (SYMBOLS-A:521
+     vehicle_load_object_clear_members; E s90 note "unclaimed 759B
+     -- NOT decoded" is superseded -- no E action, no conflict).
+     Derived-vt event classes (all 7 clones) -- A/B via COL/TD;
+     E did NOT resolve RTTI names (string-adjacent .rdata).
+     (b) Newly-surfaced unclaimed callees (A/B/F/K lane, NOT decoded
+     s91): 1a7810 (153B, x5 in 4c5b70), 3d3ab0 (404B), 3dda00 (42B),
+     3b7fc0 (2132B), 8bb990 (134B), 8bd290 (150B), 4c9060/4c8b50/
+     4c8d00 (423B triple clones). 535940 F/K conflict stands
+     (545700 context only). Coordinate sea-floor fix (s13) with
+     G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G). Optional small E-lane follow-ups if wanted: 1a7810
+     enqueue-sibling decode (A/B -- only if E picks it up, census
+     SYMBOLS A-K first; note 458f00/4c5b70 already claim its call
+     sites); 8bd290 (150B) decode (A/B); 8bb990 (134B) clear-tail
+     decode (A/B); 3dda00 (42B) decode (A/B); 4c9060-family framing
+     (A/B/K lane -- 557520 claims call sites only). Restore
+     PROGRESS-E sessions 1-12 if transcripts surface; keep appending
+     (do not overwrite).
+
+## 2026-12-09 19:16 UTC (session 92)
+- What you looked at this session: first checked for a per-worker
+  PROGRESS-E.md under worker-E/ (none -- the live log is this file at
+  the repo root, 1.0 MB through s91; worker-E/ holds only scratch).
+  Read FOCUS.md + GOAL.md + the s91 tail "Exact next steps" block.
+  s91 item 3 listed five optional E-lane follow-ups, all "A/B lane,
+  census first": 1a7810 enqueue sibling, 8bd290 (150B), 8bb990
+  (134B), 3dda00 (42B), and the 4c9060/4c8b50/4c8d00 423B triple
+  clones. Also queued for framing: 3d3ab0 (404B, 4c5b70 LEG1) and
+  3b7fc0 (2132B, 4c5b70 LEG5) from the s91 handoff list. Pre-flight
+  (SYMBOLS A-K entry-row grep + CONFLICTS.md/overrides.txt grep):
+  ALL NINE targets unclaimed binary-wide, CONFLICTS/overrides
+  clean for all nine. Built e92_scan.py (pefile .pdata parse +
+  raw rel32 E8/E9 census + qword census, same method as e91_scan.py)
+  -> e92_scan_out.txt. Full objdump dumps: e92_1a7810.txt,
+  e92_8bd290.txt, e92_8bb990.txt, e92_3dda00_wide.txt,
+  e92_4c9060_full.txt. String tables + float constant verified via
+  pefile. Decoded and entry-claimed FOURTEEN queued items:
+  1a7810, 8bd290, 8bb990, 3dda00, 4c9060, 4c8b50, 4c8d00 (7 claim
+  lines in SYMBOLS-E.txt s92; types in TYPES-E.h s92 block).
+  3d3ab0/3b7fc0 census-framed only (see next steps).
+- Concrete findings:
+  - 0x1401a7810 enqueue_physics_link_event_h (153B .pdata
+    0x1401a7810..0x1401a78a9; E8 x44 + E9 tail @0x1404080d3 in
+    0x140408000): EIGHTH member of the s90/s91 deferred-enqueue
+    family, distinct shape -- alloc 0x18B ($0x18 @0x1401a7826,
+    vs $0x10 in the seven 145B clones), dead-store vt
+    0x140b560a8 then final vt 0x140aef448 @0x1401a7842 (pefile
+    verified: slot0=0x1401a9160, slot1=0x1401a1b30, slot2=0,
+    then string bytes -- 2-code-slot string-adjacent table;
+    event-class name NOT claimed, A/B via COL/TD), payload
+    [rsi+8]=rdx @0x1401a784c PLUS extra field [rsi+0x10]=0
+    @0x1401a7850 (145B clones have no +0x10 field). Same
+    rcx+0x30 ring {buf@+0,cap@+8,head@+0xc,count@+0x10},
+    grow 0x1408e2260, count++/slot-div/store identical to
+    1a6280. Call sites incl. E s91 4c5b70 x5 (LEG1/3/4/5).
+    Event-class semantics A/B, as for the other seven.
+  - 0x1408bd290 erase_int_ring_at_index (150B .pdata
+    0x1408bd290..0x1408bd326; E8 x5 incl. E s91 557520
+    @0x1405575e0): T=4 dword ring erase-by-index. Gate
+    idx>=count-1 (jae @0x1408bd2a2) skips the shift (last-elem
+    pop path); shift loop @0x1408bd2b0-df does 2 divl per step
+    (@0x1408bd2c1 src slot, @0x1408bd2cb dst slot); pop
+    count-- @0x1408bd2e4-e7 (ecx=count on both converged
+    paths); count==0 -> free buf + zero @0x1408bd2f3-fd;
+    shrink: count<cap/2 AND cap>0x20 -> tail jmp
+    0x1408e7fa0 @0x1408bd31b (E/F/J CONFLICTED
+    int_code_ring_grow/slot_array_resize_4 -- context only).
+    557520 usage unchanged (removes matched dword sub-entry,
+    then [elem+0x10]!=0 gate proves empty). E claims
+    entry+body shape only.
+  - 0x1408bb990 clear_ring_payload_ptrs (134B .pdata
+    0x1408bb990..0x1408bba16; E8 x9 incl. E s91 4c01a0 tail
+    @0x1404c026d rcx=&[rbx+0x2b0]): ring of 0x18B records
+    (slot*24 @0x1408bb9ba-c1). Per slot: payload=[rec+8]
+    @0x1408bb9ca null->skip else free @0x1408bb9d3 +
+    [rec+0x10]=0 @0x1408bb9d8 (ASYM recorded: frees +8 field,
+    nulls +0x10 field, leaves +8 pointer dangling-unwritten).
+    Dead store [rsp+0x30]=rsi @0x1408bb9c5 (never read).
+    Tail frees buf + zeroes buf/cap/count when cap!=0
+    @0x1408bb9e9-f8; cap==0 leg zeroes only head qword
+    @0x1408bb9fd (recorded asymmetry). E claims entry+body.
+  - 0x1403dda00 clear_linked_partner_pair_fields (.pdata
+    says 42B 0x1403dda00..0x1403dda2a; code actually runs
+    0x1403dda00..0x1403ddbbe -- GAP RECORDED: post-42B block
+    0x1403dda2a..0x1403ddbbe lies outside every .pdata range,
+    next entry begins 0x1403ddbb9 at the shared epilogue;
+    unwind meta covers only the prologue+first guard.
+    Full-body prose decode from raw objdump in SYMBOLS-E s92
+    line. Shape: partner=[part+0x300] null->ret; clear
+    partner+self +0x348/+0x3a0 bytes, +0x3f8 dword, +0x4d0..
+    +0x548 qwords (16), +0x550 dword; enqueue [part+0x308]
+    via 1a6280 @0x1403ddb30 then null both +0x308s; tail
+    reloads [rbx+0x300] with NO null re-test and derefs
+    [rax+0x2f0]->+0x70 and [rbx+0x2f0]->+0x70 unguarded
+    (@0x1403ddb8b/9d -- safe only because the +0x300 load and
+    observed use populate them; recorded verbatim, do not
+    "fix" blind); float [0x140bb434c]=1.0 loaded @0x1403ddb43
+    (pefile u32 0x3f800000 verified), xmm3 copy + [rsp+0x20]
+    byte 0 are forwarding residue for call
+    0x140290c10(rcx=&[rbx+0x1f0],rdx=&[rbx+0x590])
+    @0x1403ddbaf (head verified: xmm2->xmm7/xmm3->xmm6,
+    calls 0x14028fd10 -- A/B, NOT claimed s92). Census:
+    E8 x1 (4c5b70 LEG3) + E9 tail @0x14054ac0f in 0x14054ab8d.
+  - 0x1404c9060/0x1404c8b50/0x1404c8d00 save-path builders
+    (all 423B, same unwind 0x140c5124c; census E8 x5/x7/x7):
+    storm_str16 path builders rcx=out holder, edx=id,
+    return rax=out holder. Strings verified by pefile:
+    4c9060 seg="working" + "/vehicle_groups/" + "%u" + ".xml"
+    (len immediates 7/0x10/4; reserve 8/0x11/5);
+    4c8b50 seg="/vehicles/" len 0x0a (suffix ".xml");
+    4c8d00 seg="/vehicles/" + suffix "_state.xml" len 0x0a
+    @0x140b85e38 (NOT ".xml" -- triple differs in suffix too,
+    correcting any ".xml uniform" assumption). Full paths:
+    "working/vehicle_groups/<id>.xml",
+    "working/vehicles/<id>.xml",
+    "working/vehicles/<id>_state.xml". Callees
+    0x14017ca10 (J pw_str_reserve) / 0x14017b9a0 (B/F
+    pw_str16_concat_two) context only; formatter
+    0x14017c450 NOT claimed s92. Six temp-buf frees gated,
+    armed flag [rbp-0x29]=1 set before frees
+    @0x1404c9175 (recorded). 557520 call sites now resolve:
+    #1 4c9060 @0x140557609, #2/#3 4c8b50 @0x1405577c2/fd,
+    #4 4c8d00 @0x1405578a8.
+  - 3d3ab0/3b7fc0 census framing (NOT decoded s92, A/B lane
+    or future-E): 3d3ab0 = 404B .pdata 0x1403d3ab0..0x1403d3c44,
+    E8 x2 only (@0x1404c5c4f in 4c5b70 LEG1, @0x14054aa38 in
+    0x14054a9cc -- both E-context callers, sole-candidate pair);
+    3b7fc0 = 2132B .pdata 0x1403b7fc0..0x1403b8814, E8 x1 ONLY
+    (@0x1404c61bc in 4c5b70 LEG5) -- sole caller is E-claimed
+    4c5b70; both unclaimed binary-wide pre-session (verified
+    s92). Natural next E picks if wanted (sizes: 404B cheap,
+    2132B is a full session).
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Perf/bug shapes recorded only (3dda00 .pdata-gap + unguarded
+  +0x2f0 derefs -- new-entry unwind coverage gap; 8bd290
+  2-div/step shift -- one-shot only; 8bb990 +8-free/+0x10-null
+  asymmetry + dead store; 4c9060-family ~6 allocs/call --
+  one-shot save paths; all safe in observed use). Standing
+  proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending
+  human review.
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     hf+0xc8 CLOSED (s37/s38). body+0x510/+0x528 lifecycle CLOSED
+     (s40). Cell install path CLOSED (s41). Tile scatter/create chain
+     CLOSED (s42). Overlap scan 8e2570 CLOSED (s43+s44). Tile-grid
+     wrappers + payload CLOSED (s45). Payload owner + codec tail
+     CLOSED (s46). 852eb0 remainder + factory table + getter census
+     CLOSED (s47). Delegate helpers (66) + builders 22cf40/22f470
+     CLOSED (s48). Ctor 21f920 + queue helpers + E-band slot0s CLOSED
+     (s49). 852eb0-sender codec set + 22d250 + handler 783450 CLOSED
+     (s50). Neighbouring slot0s 221250/2212d0 + inventory makers
+     22fe80/22ff70/225020 + handler 783690 CLOSED (s51). Slot0 221470
+     + wire5/8/11 census + handler 779630 CLOSED (s52). Slot0 run +
+     sync_item_slot + makers + editor dims trace CLOSED (s53). 779630
+     callees + wire48/51 shapes CLOSED (s54). Paired-find 52b130
+     (tags 186/187) CLOSED (s55). Formatter 751d70 (CORRECTED name) +
+     handler 77d860 (wire 13) + c_event_logic_to_game base vt CLOSED
+     (s56). Derived vt 0x140b7c070 (set_interactable_label, id 47) +
+     helpers 7690f0/544700 CLOSED (s57). Shared entry 53f3d0 +
+     sit/unsit notify family (6 twins) + tooltip payload 751cf0 / vt
+     0x140b15750 (id 23) CLOSED (s58). Sit-side sibling 769340 +
+     apply-side 53e000 (head) + seat-scan driver 769590 + helpers
+     53d950/540260/540430/544670 + ring wrappers 5d3d40..5d4100 +
+     tooltip slot0 794e80 CLOSED (s59). Apply middle 53e000 (FULL) +
+     disconnect middle 53d950 (FULL) + neighbours 769710/7699c0/769f20
+     + pilot-seat-labels vt (id 22) + leave-wardrobe vt CLOSED (s60).
+     769710 callees 543f20/541bf0/542640/540e60 + 7699c0 callees
+     34bad0/34c1d0/34c390 + driver window 7632d0 (head) CLOSED (s61).
+     Shared pose helpers 543200/50c310/50d890/50d800 CLOSED (s62).
+     Wrapper 50c2c0 (creature vt slot37) + 34bad0 idx>=5 joins CLOSED
+     (s63). Creature vt slot39 50c8b0 (+ convert helper note) CLOSED
+     (s64). 56B group record rest fields (+0x04..0x37) + writer 2cd680
+     field map + slot87 reader 2cdf10 CLOSED (s65). Surface shape
+     bounds CLOSED (s66) -- fix pending J/human. Surface sibling
+     fields CLOSED (s67). Surface130 exchange source CLOSED (s68).
+     Tile leaves 571690 (blend FULL) + 570380 (broadcast exchange,
+     CORRECTION to 570ba0 note) + 575340 (marker scan/queue) + 5723a0
+     (holder height points) CLOSED (s69). Patch sampler 5709a0 census
+     (2 callers, exact) + body framing corrections + 575340 maker
+     22f9c0 (wire54 purchase-fuel construction) CLOSED (s70). Driver
+     7632d0 (FULL body: phases A/A2/B/C/D) CLOSED (s71). Event makers
+     230ef0 (wire171) + 231000 (wire172) + 22ea60 (wire101) + inline
+     sync builder 78a670 (wire103) + release choke 5451b0 CLOSED
+     (s72). Remote damage applier 4a1bf0 FULL + radius attribution
+     correction to 4a2de0 CLOSED (s73). Neighbour makers 22e9c0
+     (wire100) + 230e50 (wire165) + 2310c0 (wire173) + 231170
+     (wire174) + clear twins 543460/5430b0 FULL CLOSED (s74).
+     Pre-kill neighbours 22e670 (wire139) + 22e730 (wire140) + kill
+     wrapper 78a4e0 (+ recover twin 78a5d0 entry) + release helper
+     4e0660 + 22e7d0/22e8b0 control re-verif CLOSED (s75). Post-kill block
+     22ec40 (wire53 add_vehicle_damage) + 22ed40 (wire104 spawn_fish) +
+     22ee40 (wire105 despawn_fish) + kill pre-head 5d45e0 (CORRECTED
+     onPlayerDie dispatch; I s135 provisional superseded) + 4e0660 tail
+     4e1a80 (body_link_pose_apply_by_state) CLOSED (s76). Post-kill
+     continuation 22eee0 (wire106 sync_fish) + 22eff0 (wire109
+     set_animal_dragging) + F-owned 22f0b0 (wire110 spawn_rogue_wave,
+     re-verified) + thunk owner 726f20 (c_script_operators slot66) +
+     pose consumer 1a70d0 (physics set_collision_flags enqueuer) CLOSED
+     (s77). Continuation 22f790 (wire117 spawn_explosion) + 22fac0
+     (add_map_object sender) + 22fc40 (wire59 remove_map_object) +
+     22fce0 (wire61 remove_map_line) + script-ops slot63 (733550
+     currency getter) + slot65 (733560 name lookup) + editor+0x1588
+     grid-subobject identity + 391530 reinit-reset CLOSED (s78).
+     Unclaimed pair 230020 (wire40 on_use_inventory_equipment) + 230130
+     (wire41 play_equipment_sfx) + slot0s 225240/225310 CLOSED (s79).
+     22e030-block (22e030 wire10 set_sleep + 22e0d0 wire76
+     remove_map_label + 22e170 wire63 update_tree + 22e370 wire92
+     clear_fow + 22e3f0 wire93 set_weather_stepping + 22e490 wire89
+     set_time_of_day_stepping + 22e530 wire138 set_wind_direction_
+     stepping + 22e5d0 wire137 set_wind_direction) + slot0 220e80 +
+     script-ops slot67 734e10 CLOSED (s80). Script-ops slots 68
+     (734710 tile-entry) + 69 (734820 tile-info) + 70 (7338d0
+     enqueue-event) + 71 (734cc0 broadcast) + 72 (735360 seat-status) +
+     73 (734ef0 seat-status-alt) + 79 (7344f0 clear-layers) + 81
+     (7340f0 tile-pair) + 82 (734190 tile-height) + 83 (7342f0
+     tile-object) + 84 (734540 apply-to-peers) + 86 (735a30
+     vehicle-color) CLOSED (s81). Maker-block continuation 230250
+     (wire34 use_rope_hook) + 2303a0 (wire35 reload_ammo_belt) + 2304d0
+     (wire36 load_coal) + 230600 (wire146 set_manual_door) + 2306f0
+     (wire147 launch_flare) + 2307e0 (wire148 set_map_vehicle_popup) +
+     230880 (wire151 set_vehicle_data) + 230b20 (wire158 spawn_impact) +
+     230d30 (wire163 play_sfx) + 231520 (wire179 assign_fishing) +
+     slot0s 225440/225610/2257f0/225a10/225b20/225e40/226190/220200
+     CLOSED (s82). Script-ops slots 87-110 (color setters/broadcasts) +
+     slot60-62 host-dword leaves + vt-extent census (slots 111-150
+     listed, not decoded) CLOSED (s83). Script-ops slots 111-150
+     (minus pre-claimed 138/145/148) + apply helpers 22c540/22c630/
+     22c720/22c820/22c900 (+ wires 27-31 + wire1a TD + wire185 TD) +
+     ring36 8b8840 CLOSED (s84). Tile-entry holder scans 57a3b0
+     (nearest-by-name) + 57a7a0 (collect-then-random-pick) + 578f80
+     bounds addendum CLOSED (s85). Tile-grid gaps 578380 (corridor
+     fill, scoped) + 578e00 (world-pos lookup) + 579060 (radius TTL
+     refresh) + 579e60 (settings fields) CLOSED (s86); 57a150/57bae0
+     confirmed B-claimed pre-s85, no E action. 578380 callees 577220
+     (funnel pick) + 8e5cd0 (recursive teardown/prune) + helper framing
+     5774b0 (best-dir, not claimed) CLOSED (s87). Helper 5774b0 census+
+     full decode (single caller 577220) + slot132 callee 545250 +
+     slot133 callee 493310 + slot150 callee 590ca0 CLOSED (s88). Trailer
+     callee 544ab0 + registry-removal 549c30 + 578380 mid-loop day
+     tables/probe gates/funnel-B tail CLOSED (s89). Enqueue clones
+     1a6280/1a7600/1a5f50 + sibling-chain 544ea0 + sweep 545700 +
+     rebuild 4bfa60 + holder frees 544260/543fc0/8ddee0/8deb70 CLOSED
+     (s90). Holder328 clear 458f00 + clones 1a6420/1a6600/1a67f0/
+     1a69e0 + link-resolve 4c4cd0 + ring-clear 4c01a0 + inner-ref
+     remover 4c6290 + ring-unlink 4c5b70 + via-save remover 557520
+     CLOSED (s91). Enqueue-h 1a7810 + int-ring-erase 8bd290 +
+     payload-clear 8bb990 + partner-clear 3dda00 (+.pdata gap) +
+     save-path triple 4c9060/4c8b50/4c8d00 CLOSED (s92). Do not
+     re-open without new evidence.
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s92 notes:
+     (a) 1a7810/8bd290/8bb990/3dda00/4c9060/4c8b50/4c8d00 now E
+     entry-claimed (body framing/shape only; 3dda00 full-body
+     prose with .pdata-gap caveat). Derived-vt event classes
+     (now 8 clones) -- A/B via COL/TD; E did NOT resolve RTTI
+     names (string-adjacent .rdata). 8e7fa0 F/J conflict stands
+     (8bd290 tail context only). 290c10/17c450 NOT claimed s92
+     (A/B lane). 535940 F/K conflict stands (545700 context).
+     Coordinate sea-floor fix (s13) with G unchanged.
+     (b) Newly-censused-but-UNdecoded (A/B/F/K lane, framed s92):
+     3d3ab0 (404B, E8 x2: 4c5b70 + 54a9cc), 3b7fc0 (2132B, E8 x1:
+     4c5b70 LEG5 only), 290c10 (init/reshape callee head-verified
+     only), 17c450 (formatter, "%u" sites).
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata helper
+     run @0x140225ae0/225c10/225c90/226120/226310/226400 (names
+     unproven -- F/G); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G). Optional small E-lane follow-ups if wanted: 3d3ab0
+     (404B) decode (A/B, census done s92); 3b7fc0 (2132B, sole
+     caller 4c5b70) full decode (A/B -- full session); 290c10
+     head+body frame (A/B); 17c450 formatter frame (A/B/F/J).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:24 UTC (session 93)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E tail
+  (s92 "Exact next steps" item 3 taken up). No Ghidra/REA per FOCUS;
+  objdump + python/pefile (.pdata, rel32 census, JT parse) only.
+  Pre-flight: SYMBOLS A-K + PhysicsWorks CONFLICTS.md/overrides.txt
+  grep for all targets -- ALL unclaimed binary-wide, no conflicts
+  (2ec510 resolved as J slot_vector_copy_and_grow, context only).
+  Built e93_scan.py (same method as e92_scan.py) -> e93_scan_out.txt.
+  Full dumps: e93_3d3ab0_wide.txt, e93_3b7fc0.txt, e93_290c10.txt,
+  e93_17c450.txt, e93_2ec510.txt (context), e93_28fd10.txt,
+  e93_54a9cc.txt (caller head), e93_notes.py (JT + pad checks).
+  Binary SHA-256 verified d854d69835917fc538e1a472...
+  (full GOAL hash matches). Decoded and entry-claimed FIVE queued
+  items (SYMBOLS-E s93 lines; TYPES-E s93 block):
+  3d3ab0 (.pdata-gap, full prose), 3b7fc0 (full framing),
+  290c10, 17c450, 28fd10. 54a9cc head-only (claim deferred).
+
+- Concrete findings:
+  - 0x1403d3ab0 clear_linked_partner_pair_fields_v2
+    (.pdata 404B 0x1403d3ab0..0x1403d3c44, code runs to
+    0x1403d4024; GAP RECORDED -- post-404B block + shared tail
+    segment at next .pdata begin 0x1403d3f0b lies outside the
+    entry, same hazard class as s88/s92). Census E8 x2:
+    4c5b70 LEG1 @0x1404c5c4f + 54a9cc @0x14054aa38. Head clears
+    linked=[part+0x950] (+0x970/+0x228/+0x280/+0x358..3d8) and
+    self mirror + 2ec300 x2 @+0x648 (@0x1403d3b69/bfa). Tail-A
+    +0x8b8 gated-null (runs only on linked!=null path; head-null
+    jumps to 0x1403d3f3c skipping switch -- recorded). Switch on
+    [def+0xe7c] 0..9, JT @0x1403d4028 parsed s93: 0->0x1403d3c6c,
+    1/3/4/9->0x1403d3c95, 2->0x1403d3ccf, 5->0x1403d3cf8,
+    6->0x1403d3df4, 7/8->0x1403d3ec1. Legs enqueue-then-null both
+    self+linked fields: 0/7/8 ev960 via 1a6280 (7/8 also +0x938
+    null), 1/3/4/9 ev958 via 1a6420 (+0x938 if type==4 re-read),
+    2 ev968 via 1a69e0, 5 ev9b0 via 1a67f0 + ring-erase self from
+    linked ring @+0x998 (2-div/step movups shift, shrink via
+    8e14a0), 6 full ring drain (1a67f0 per elem+8, null +0x9b0/
+    +0x950 per elem, free buf). Tail-B @0x1403d3efa bidirectional
+    unlink [linked+0x950]=0/[self+0x950]=0 @0x1403d3f0b/12. Tail-C
+    @0x1403d3f19: 1.0f [0x140bb434c] (pefile verified) +
+    290c10(rcx=&part+0xa38, rdx=&part+0xa18) @0x1403d3f37.
+    Post-init tail @0x1403d3f3c: type==6 full ring drain repeats
+    (convergent with head-null path). 12-callee census verified
+    (1a6280x2/1a6420/1a67f0x3/1a69e0/290c10/2ec300x2/8e14a0/
+    9b6ac0x3).
+  - 0x1403b7fc0 clear_linked_partner_pair_fields_twin (2132B
+    single .pdata, containing()==self; census E8 x1 ONLY in
+    4c5b70 LEG5 @0x1404c61bc). Straight-line zeroing; 9x 2ec300 +
+    9x free calls, no other callees. rcx=part only (rdx unused).
+    Structure: word [part+0xaa8]=0 pre-gate @0x1403b7fd1; gate A
+    ([+0xa98]==0 && [+0xaa0]==0 -> phase3); phase A self clears
+    (+0x3c8 byte, +0x2f0..368 qwords, +0x370 dword, 2ec300@+0x638,
+    buf8d0 free-shape, +0x8e0..8f8) then partner-A clears
+    (byte+0xcd8, 2ec300@+0xce0, buf1120 free, +0x1130..1200,
+    +0x9a0/+0x1d8/+0x940, partner-object bytes +0xaa8/aa9/3c8 +
+    qblk +0x2f0..370 + 2ec300@+0x638 + buf@+0x8d0 + +0x8e0..8f8 +
+    dwords[+0x940/+0x944/+0x97c/+0x97c-DUP] + bytes +0xcd8/cd9 +
+    2ec300@+0xce0/+0xf00 + bufs @+0x1120/+0x1150 + +0x1130..1284,
+    backlinks [partner+0xa98]/[+0xaa0] nulled iff ==part). Phase
+    B (partner B @+0xaa0) identical shape with asymmetries:
+    word +0xaa8 byte pair, dwords [+0x940/+0x944/+0x978/+0x97c]
+    (no duplicate) @0x1403b8626-4d vs A duplicate +0x97c
+    @0x1403b82a0/ad, self-side +0xcd9/2ec300@+0xf00/buf1150/
+    +0x1160..1284/+0x9d8/+0x220/+0x978 @0x1403b8478-54e.
+    Procedural quirks recorded verbatim (duplicate store,
+    buf-null inside buf!=0 branch only, pre-gate word clear) --
+    no fix proposed blind. Sole caller LEG5; O(1) one-shot.
+  - 0x140290c10 presence_query_init_or_reset (555B .pdata,
+    containing()==self; int3 pad 0x140290e3b..e40 verified, next
+    entry 290e40 distinct). Census E8 x21 (incl E s51 handler
+    @0x140783871, E s92 3dda00 tail, E s93 3d3ab0 tail).
+    xmm3->xmm6/xmm2->xmm7 preserved; calls reset 28fd10 @+0x36;
+    gate [+0x68]==0 ret; sets [+0x74]=1, [+0x90]=scaleA,
+    [+0x94]=scaleB, copies src[0..0x10]->dst[+0x78..88].
+    Flag!=0 leg: [+0x70]=3, probe cont=[dst+0x68] idx=
+    [cont+0x2c]%[cont+0x28], elem64=[buckets+idx*96+0x40],
+    3 guards, spawn 28b2e0(rcx=[dst+0x60], stack float pack),
+    result->[dst+0x40]/[+0x48]. Flag==0 leg: [+0x70]=1,
+    elem64 at +0x10 offset, result->[dst+0]/[+8]. Both E callers
+    pass flag=0 (3dda00 @0x1403ddb55, 3d3ab0 @0x1403d3f2b).
+    NAME CONFLICT recorded (not adjudicated): 28b2e0 is
+    F-claimed audio_positional_channel_create; at this site its
+    body is reused as a presence/query spawn from the +0x68
+    container (float filter args, holder-assign via 8ec420).
+    E does NOT rename 28b2e0; A/B/F adjudicate. Holder-slot/mode
+    asymmetry (+0x40/+0x70=3 vs +0x0/+0x70=1) recorded verbatim.
+  - 0x14028fd10 presence_query_reset_children (337B; census E8
+    x51 incl 290c10/290e40/3b7850). Six (holder,owned) pairs
+    (+0x00/+0x08)(+0x20/+0x28)(+0x40/+0x48)(+0x10/+0x18)(+0x30/
+    +0x38)(+0x50/+0x58): owned!=0 -> vcall slot0(owned,
+    holder?*holder:0) + 8ec420(&holder,0) + owned=0; tail
+    [+0x70]=0. Context callee for 290c10; E claims framing.
+  - 0x14017c450 pw_str_format_unsigned (87B; census E8 x67 incl
+    E s92 save-path triple @0x1404c9116/c8b50-c8d00 + 4c8f66
+    sibling + G 1e5830/2e8320 + 57da40/751d70/815f50 clusters).
+    Body: zero [out]/[out+8] @0x14017c472/79, pw_str_reset_empty
+    (17b550) @0x14017c479, stack mode 0->1 @0x14017c46e/47e,
+    pw_str_append_formatted 17c2c0(out,val,fmt,mode1)
+    @0x14017c48e, rax=out. "%u" @0x140b915f8 pefile-verified.
+    Closes the s92 "formatter NOT claimed" note (E-context
+    framing only; bulk-site semantics A/B/F/J).
+  - 0x14054a9cc vehicle_object_ring_unlink_54a HEAD-ONLY
+    (existence verified; NO entry claim s93): slot88 chain with
+    1a7810 enqueues @0x14054a9fb/aa21, 3d3ab0 @0x14054aa38,
+    ring walk @+0x408 {buf,cap,head,count} @0x14054aa6b,
+    [obj+0x950] vs rdi flag @0x14054aa9e, 1a7f20 enqueue
+    @0x14054aade, tail to ret @0x14054ab95; post-gap twin
+    @0x14054ab96 (slot *0xf8 -> jmp 3dda00 @0x14054ac0f, slot
+    *0x1a8 chain) NOT framing-claimed (needs own bounds verify;
+    A/B lane). Recorded as 3d3ab0's second caller context.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Perf/bug shapes recorded only (safer to leave): 3d3ab0
+  .pdata-gap unwind coverage (prologue+head only; continuation
+  entries belong to no .pdata -- 3dda00-class hazard, 2nd
+  instance); twin duplicate [+0x97c] store phase-A + A/B
+  dword asymmetry (+0x978 vs dup +0x97c) -- plausible compiler
+  merge artifact or deliberate; flag-leg holder asymmetry in
+  290c10; 17c450 stack-mode 0->1 sequencing. All safe in
+  observed use (one-shot unlink/save/init paths, NOT per-frame).
+  Standing proposals unchanged (s13 sea-floor copy, s17-20
+  dims clamp, s24/s25 list0 alloc count 4, s66 shape clamp),
+  all pending human review.
+
+- Exact next steps for following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s93 -- do not re-open without new evidence:
+     3d3ab0 (+.pdata gap), 3b7fc0 twin, 290c10, 28fd10,
+     17c450. Prior closures s37-s92 stand (see s92 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s93 notes:
+     (a) 3d3ab0/3b7fc0/290c10/17c450/28fd10 now E entry-claimed
+     (framing/shape only; 3d3ab0 full-body prose with gap
+     caveat). Derived-vt event classes -- A/B via COL/TD.
+     28b2e0 F-name conflict stands (290c10 context only; E did
+     NOT rename). 535940 F/K + 8e7fa0 F/J conflicts stand.
+     Coordinate sea-floor fix (s13) with G unchanged.
+     (b) Newly-surfaced UNclaimed (framed s93, A/B lane):
+     54a9cc (vehicle_object_ring_unlink_54a head verified;
+     post-gap twin needs bounds check), 17c2c0 (append-
+     formatted callee of 17c450), 290e40 (290c10 sibling,
+     +0x70=3-mode twin? head calls 28fd10 @0x140290e66).
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp
+     (s17-20) and list0 alloc (s24/25) pending human review;
+     editor flag byte [[editor+0xe38]] writers (B lane, s32);
+     NO-.pdata helper run @0x140225ae0/225c10/225c90/226120/
+     226310/226400 (names unproven -- F/G); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G). Optional small E-lane
+     follow-ups if wanted: 17c2c0 append-formatted frame
+     (A/B/F/J, is 17c450's callee); 290e40 sibling frame vs
+     290c10 diff (A/B -- likely mode-3-only twin); 54a9cc
+     bounds+framing (A/B -- sole 3d3ab0 caller besides LEG1;
+     post-gap twin @0x14054ab96 needs .pdata verification).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:28 UTC (session 94)
+- What I looked at this session: first checked for a per-worker
+  PROGRESS-E.md under worker-E/ (none -- the live log is this file at
+  the repo root; worker-E/ holds only scratch, confirmed again).
+  Read FOCUS.md + GOAL.md + the s93 tail "Exact next steps" item 3
+  (taken up verbatim): frame 17c2c0 (17c450's callee), re-frame
+  290e40 vs 290c10, bound+frame 54a9cc incl the post-gap block.
+  Plus queued hygiene: the two REJECTED SYMBOLS-E rows
+  (@0x140790f26, inside 0x140790850 -- lines 383/674). No
+  Ghidra/REA per FOCUS; objdump + python/pefile only. Pre-flight:
+  SYMBOLS A-K entry-row + PhysicsWorks CONFLICTS.md/overrides.txt
+  grep -- 17c2c0/290e40/1a7f20 have NO entry row binary-wide (only
+  mentioned inside other workers' evidence text); 54a9cc HAS the
+  s93 row (validator accepted it) but its bounds were unverified;
+  790850 conflict unchanged (A/G/E dispatch_game_to_logic_event
+  vs B simulation_render_holder_apply_packet vs F
+  network_event_dispatcher -- E keeps G/E name, no new claim).
+  Built e94_scan.py (same method as e93_scan.py: .pdata parse,
+  raw rel32 E8/E9 census, qword census, frag-chain print) ->
+  e94_scan_out.txt. Full dumps: e94_17c2c0.txt, e94_290e40.txt,
+  e94_54a930.txt, e94_1a7f20.txt; helper e94_notes.py (vt slots,
+  1.0f constant, frag sizes). Decoded and entry-claimed FOUR
+  items (SYMBOLS-E s94 lines + s94b correction for 17c2c0; types
+  in TYPES-E.h s94 block): 17c2c0, 290e40, 290f90 (NO-.pdata gap
+  block -- validator may reject, kept as framing evidence),
+  54a930 (CORRECTS the s93 54a9cc fragment row), 1a7f20.
+  54a9cc row superseded by the 54a930 line (last-line-wins:
+  correct address is the true function entry 0x14054a930).
+  REJECTED hygiene: appended corrected no-claim lines are
+  unnecessary -- the two 0x140790f26 rows are now superseded by
+  the s59/s75 correction lines already at lines 674/766 (last
+  line wins); REJECTED.txt entries should clear on next check-in;
+  noted here, no further E action (G lane owns 790850).
+
+- Concrete findings:
+  - 0x14017c2c0 pw_str_append_formatted (117B single .pdata
+    0x14017c2c0..0x14017c335, containing()==self; census E8 x179
+    incl E s93 17c450 @0x14017c48e; unclaimed binary-wide
+    pre-session). Body: /GS cookie; rbx=rcx out, r8d=edx val,
+    rax=r8 fmt; calls G-claimed 0x1400923b0 crt_snprintf_size_t
+    (rcx=&stackbuf@rsp+0x20, rdx=fmt, r8d=val first vararg) --
+    s94b correction line supersedes the s94 line's shorthand.
+    strlen(buf) loop -> [out+8]=len written BEFORE reserve
+    0x14017ca10(len+1) (J context), memcpy 0x1409a1120 n=len+1.
+    The [rsp+0x20] stack-mode byte passed by 17c450 (flipped
+    0->1 in s93) is NEVER READ here -- dead arg, recorded
+    (closes the s93 "stack-mode sequencing" question: the
+    callee ignores it entirely).
+  - 0x140290e40 presence_query_init_or_reset_mode4 (332B
+    .pdata 0x140290e40..0x140290f8c, containing()==self; census
+    E8 x37 + gap E9 x1; unclaimed pre-session). Sibling of s93
+    290c10: same save-xmm/28fd10-reset/[+0x68] gate, but
+    header [+0x74]=4 (s93: 1), [+0x70]=1, NO stack-flag branch
+    -- the +0x10-offset elem64 leg (s93's flag==0 leg) is the
+    ONLY leg; result->[dst+0]/[dst+8] (same as s93 flag==0).
+    So the s93 "two-channel init" asymmetry is actually: 290e40
+    is the mode-4 unconditional twin; 290c10's flag!=0 leg
+    (+0x40 offset, [+0x40]/[+0x48], mode 3) has no twin here.
+    E callers in E-context: none direct (census sites are
+    A/B/I-lane fns incl E s51 handler's containing fn) --
+    framing only.
+  - 0x140290f90 presence_query_init_or_reset_dispatch
+    (NO-.pdata gap block 0x140290f90..0x140290fd2, 66B, in the
+    84B gap after 290e40's .pdata end 0x140290f8c -- 4x int3 pad
+    verified; census E8 x2 in B-claimed 0x1403f1fa0 water tick
+    @0x1403f320f/330a; NO entry row pre-session). Decoded from
+    the e94_scan gap dump: eax=[rcx+0x70]; xmm2=xmm3; r9=rcx;
+    dl!=0 && mode in {0,3} -> xmm3=[rsp+0x28]; rdx=r8; tail-jmp
+    290e40 (E9 @0x140290faf, target rel32-verified); dl==0 &&
+    mode in {1,2} -> [+0x70]=(([+0x74]-4)<=1 ? 3 : 0). This is
+    the missing mode-transition shim between 290c10 (mode 1/3
+    writer) and 290e40 (mode-4 writer). Validator caveat: as a
+    NO-.pdata block the entry row may be rejected (precedent:
+    0x140225ae0-run) -- row kept deliberately as body-framing
+    evidence; either accept or drop on check-in, findings stand.
+  - 0x14054a930 vehicle_object_ring_unlink_via_select (945B,
+    ONE function in 6 contiguous .pdata fragments
+    54a930..54a9cc/54a9cc..54aa55/54aa55..54aac2/54aac2..54ab00/
+    54ab00..54ab8d/54ab8d..54ace1 -- CORRECTS s93: 0x14054a9cc
+    is a mid-function fragment begin, NOT an entry; s93's
+    "post-gap twin @0x14054ab96" is CONTIGUOUS code after the
+    shared ret @0x14054ab95 with 0 pad bytes -- there is no gap;
+    census E8 x4 @0x14054f00c/552574/5536a6 in B/J-claimed
+    0x14054e930 + @0x140863445 in A-claimed 0x14085f6a0).
+    XMEGA-corrected prelude: list ring {buf@+0x320,cap@+0x328,
+    head@+0x32c,count@+0x330}, scan [rec+4]==r8d; rbx =
+    0x1404be090([rec+8], r9) (124B, unclaimed A/B -- context
+    only). LEG-A (slot*0x88 obj && [obj+0x950]!=0): the s93
+    head VERBATIM (2x 1a7810 chains + 3d3ab0 @0x14054aa38),
+    then scan-1 flag=(any [elem+0x950]!=0) over [rbx+0x28]
+    ring @+0x408; scan-2 flag same over [obj950+0x28] ring --
+    each flag==0 && [ring+0x1478]==0 -> 1a7f20 poll enqueue.
+    LEG-B (slot*0xf8 && [obj+0x300]!=0): 2x 1a7810 + manual
+    epilogue teardown + tail-jmp 3dda00 @0x14054ac0f. LEG-C
+    (slot*0x1a8 && [obj+0x4a0]!=0): 2x 1a7810 + [obj+0x4a8]
+    ->1a6280 + nulls {+0x4a8,+0x4a0} self+partner (partner
+    re-fetched between stores). rdi is xor'd 0 @0x14054a93f
+    (null constant -- s93's "rdi flag" reading corrected).
+    Scan-1 uses cmp %dil vs scan-2 cmpb $0x0 -- same zero
+    constant, recorded asymmetry. Double slot*0x88 call per
+    ring elem (test-then-reload) recorded. Perf: LEG-A two
+    O(count) div-mod ring walks; LEG-B/C O(1); one-shot
+    select-unlink, NOT per-frame.
+  - 0x1401a7f20 enqueue_physics_link_event_poll_float (175B
+    .pdata 0x1401a7f20..0x1401a7fcf, containing()==self; census
+    E8 x21 incl 54a930 x2; unclaimed pre-session). NINTH member
+    of the s90-92 enqueue family, distinct shape: writes the
+    payload obj fields FIRST ([rdx+8]=xmm2 float;
+    [rdx+0xc]=(xmm2>0 ? 1.0f/xmm2 : 0.0) guarded recip,
+    0x140bb434c 1.0f pefile-verified), THEN allocs 0x10 node
+    (vt final 0x140b5feb8 pefile: slot0 0x1401a8f40, slot1
+    0x1401a1d60, string-adjacent -- class name NOT claimed)
+    into ring @scene+0x30 (grow/max-slot shape as 1a6280).
+    54a930 callers pass xmm2=[ring+0x72c] float + rdx=[ring+0x718].
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: 17c2c0 dead mode arg (harmless);
+  290f90 NO-.pdata unwind-coverage gap (3rd instance of the
+  class after 3dda00/3d3ab0 -- continuation blocks belonging
+  to no .pdata range); 54a930 dil-vs-bytecmp zero-test
+  asymmetry + double vcall per elem; 1a7f20 recip guard is
+  correct-as-is. All safe in observed use (one-shot
+  format/init/unlink/enqueue paths, NOT per-frame except the
+  179-site format callee which is O(len) memcpy). Standing
+  proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending
+  human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s94 -- do not re-open without new evidence:
+     17c2c0 (+s94b correction), 290e40, 290f90 gap dispatch,
+     54a930 full single-fn (CORRECTS s93 54a9cc fragment row +
+     "post-gap twin" -- contiguous, no gap), 1a7f20. Prior
+     closures s37-s93 stand (see s93 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s94 notes:
+     (a) 17c2c0/290e40/54a930/1a7f20 now E entry-claimed
+     (framing/shape only); 290f90 row is NO-.pdata framing
+     evidence (validator may reject -- acceptable). Derived-vt
+     event classes (now 9 clones) -- A/B via COL/TD; E did NOT
+     resolve RTTI names. 28b2e0 F-name conflict stands.
+     (b) Newly-surfaced UNclaimed (framed s94, A/B lane):
+     4be090 (124B, 54a930 prelude selector; census not yet run
+     -- do census before claiming). 54e930 is B/J/I-claimed
+     (context only). REJECTED.txt watch: 290f90 (NO-.pdata)
+     + the two old 0x140790f26 rows (superseded by s59/s75
+     lines; should clear next check-in).
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp
+     (s17-20) and list0 alloc (s24/25) pending human review;
+     editor flag byte [[editor+0xe38]] writers (B lane, s32);
+     NO-.pdata helper run @0x140225ae0/225c10/225c90/226120/
+     226310/226400 (names unproven -- F/G); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G). Optional small E-lane
+     follow-ups if wanted: 4be090 selector frame (124B, census
+     first, A/B); 08df20 (0923b0 locale-init callee, G/K lane).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:23 UTC (session 95)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s94
+  (live file /root/stormworks-re/PROGRESS-E.md, 17081 lines pre-session;
+  in-dir worker-E/PROGRESS-E.md still absent, sessions 1-12 still missing),
+  SYMBOLS-E (1076 lines pre-session) / TYPES-E tails, CONFLICTS.md /
+  overrides.txt / REJECTED.txt (REJECTED unchanged: E x2 stale 790f26 rows;
+  no rows for any s95 address except the known 0x14008fcf0 conflict,
+  untouched). Took s94 next-step-3 items verbatim: (a) the open
+  NO-.pdata helper run @0x140225ae0/225c10/225c90/226120/226310/226400
+  (names unproven -- F/G); (b) 4be090 selector frame (124B, census first);
+  (c) 08df20 (0923b0 locale-init callee, G/K lane). No Ghidra/REA per FOCUS;
+  objdump + python/pefile (.pdata via e95_scan.py parse, full-.text raw
+  rel32 E8/E9 census, qword/vtable census, MSVC RTTI COL/TD parse with
+  TD@COL+12 + name@TD+16) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  New scratch in /root/stormworks-re/worker-E/: e95_scan.py/_out.txt,
+  e95_run.txt (0x140225ae0-0x140228c00, 4052 lines), e95_split.py,
+  e95_slot0_*.txt (per-body slices), e95_rtti.py, e95_4be090.txt,
+  e95_08df20.txt, e95_symbols.txt, e95_types_add.txt. SYMBOLS-E/TYPES-E
+  session-95 blocks appended (6 new SYMBOLS lines -> 1082; every address
+  a NO-.pdata vtable-slot leaf with containing()==None verified -- same
+  caveat class as s94 290f90 / s49 orphans; deliberately NO rows for
+  0x1404be090 (I-thread z-name stands) or 0x14008df20 (G/K CRT lane)
+  or 0x140226510 (F sync_creature_state slot0)).
+
+- Concrete findings:
+  - NO-.pdata SLOT0 RUN DECODED (6 bodies, ALL containing()==None,
+    gap 0x140225610-end .. 0x140228c00-start; each 0 E8/E9, qword =
+    vtable slot(s) only; full dumps e95_run.txt). Common shape:
+    stream@rdx {cursor@+0x08, remaining@+0x10, mode@+0x14: 0=read
+    else write}, per-field remaining>=size guards (0x140225ae0's
+    first field re-tests remaining before mode dispatch). Bodies
+    interleave with E-claimed siblings already in this run
+    (225a10 launch_flare s82, 225b20 set_vehicle_data s82,
+    225e40 spawn_impact s82, 226190 play_sfx s82 -- boundaries
+    verified by int3 pads between rets, do not merge):
+    (a) 0x140225ae0 set_vehicle_tooltip (wire 150/0x96, vt
+    0x140b60cc8, COL 0x140bc5590 sig=1, TD 0x140cd2cb0 verified):
+    i32 @+0x10 guarded >=4 @0x140225ae6-fb (short-stream skip STILL
+    tail-jumps), then tail-jmp str16 @obj+0x18 via 0x1401889c0
+    (add $0x18,%rdx @0x140225b14; rcx=stream @0x140225b18; jmp
+    @0x140225b1b). Payload 4+str16; alloc 0x28 (E s48 maker
+    8f9670) = field end. Sole qword. The s82 note "i32 @+0x10 then
+    tail-jmp 0x1401889c0 at +0x18" is CONFIRMED and completed.
+    (b) 0x140225c10 set_vehicle_team (wire 152/0x98, vt
+    0x140b9f9b8, COL 0x140bcac38 sig=1, TD 0x140cd9600 verified):
+    i32 @+0x10 >=4 @0x140225c1d-29; i32 @+0x14 >=4 with read-default-0
+    (xor ecx @0x140225c52 before store @0x140225c6f). Payload 8B,
+    alloc 0x18 (E s48 maker 8f9730). Sole qword. Ret @0x140225c8d.
+    (c) 0x140225c90 spawn_projectile (wire 157/0x9d s2c; SHARED with
+    c2s request twin): i32 @+0x10 >=4 @0x140225c9c-ca7; i32 @+0x14
+    >=4 @0x140225cce-cd9; 24B block @+0x18 >=0x18 (movups @0x140225d09
+    + movsd @0x140225d11) @0x140225d00-16; 12B block @+0x30 >=0xc
+    (movsd @0x140225d55 + dword @0x140225d62) @0x140225d4c-66;
+    12B block @+0x3c >=0xc @0x140225d94-daa; i32 @+0x48 >=4
+    @0x140225ddc-de7; i32 @+0x4c >=4 @0x140225e08-e19. Payload 64B,
+    alloc 0x50 (E s48 maker 8f97f0 + F s122 maker 2309f0 fields
+    +0x10..+0x4c verbatim -- corroborated). Qwords x2: vt
+    0x140b61d88 (COL 0x140bec7c0, TD 0x140cd3270 s2c) + vt
+    0x140b099a0 (COL 0x140bc6290, TD 0x140ce41b0
+    c_client_to_server_request_spawn_projectile) -- s2c/c2s sharing
+    (s50 add_tile pattern). E claims s2c entry only.
+    (d) 0x140226120 detonate_bomb (wire 155/0x9b, vt 0x140b591f8,
+    COL 0x140bcb860 sig=1, TD 0x140ce2d30 verified): i32 @+0x10
+    >=4 @0x14022612c-137; u16 @+0x14 guarded remaining>=2
+    (cmp $0x2 @0x140226158; movzwl @0x140226167 / mov %cx @0x14022616a).
+    Payload 6B, alloc 0x18 (E s48 maker 8f9950). Sole qword.
+    (e) 0x140226310 pfx_play_once (wire 164/0xa4, vt 0x140b71540,
+    COL 0x140bd97c0 sig=1, TD 0x140ce2468 verified): i32 @+0x10 >=4
+    @0x14022631c-327; 24B block @+0x18 >=0x18 @0x14022634e-364;
+    i32 @+0x30 >=4 @0x14022639a-3a5; i32 @+0x34 >=4 @0x1402263c6-3d7.
+    Payload 36B, alloc 0x38 (E s48 maker 8f9b20). Sole qword.
+    (f) 0x140226400 vehicle_weapon_detonate (wire 166/0xa6; SHARED
+    x3): 5x i32 @+0x10/+0x14/+0x18/+0x1c/+0x20 each >=4 (@0x14022640c/
+    43e/470/4a2/4ce). Payload 20B, alloc 0x28 (E s48 maker 8f9bd0).
+    Qwords x3: vt 0x140b14710 (COL 0x140bcb6c8, TD 0x140cd3dc0 s2c
+    weapon) + vt 0x140b567e8 (COL 0x140be6440, TD 0x140ce5060
+    c2s attach_to_scope) + vt 0x140b77ce0 (COL 0x140bf0d20, TD
+    0x140cd8d58 c2s hook_fish). NOTE: F's s2c_attach_to_scope maker
+    22cc40 uses vt 0x140b06a88 (different s2c class + own slot0) --
+    sharing here is c2s-request-only plus this s2c weapon class;
+    recorded so nobody merges the two attach_to_scope classes.
+    NEXT body 0x140226510 = sync_creature_state slot0 (F maker
+    230ef0 vt 0x140b608f0) -- core shape sighted (i32x3+24B+i32x4)
+    but NOT claimed s95 (F owns it; recorded only).
+  - 4be090 FRAMED (no E row): 0x1404be090..0x1404be10c (124B
+    .pdata self, containing()==self). Census E8 x35 (full list
+    e95_scan_out.txt: 5206e0 x16, 7e57d0/7f1400/7f6c10 editor legs,
+    4c2ad0/4c9210/4ca920, 54a6ae-frag x2, 54a930 prelude
+    @0x14054a987, 770bf0, 80bb30, 80c5c0 x2 B-editor), 0 E9/qword.
+    Body (e95_4be090.txt): rcx=holder {buckets@+0, cap@+0x08,
+    head@+0x0c, count@+0x10}, rdx=&query12 {lo2@+0, key@+0x08};
+    linear scan ebx<count (cmp @0x1404be0b0, je exhaust -> 0
+    @0x1404be0f5); slot=((head+ebx)%cap) via divl [rdi+8]
+    @0x1404be0d0; stack pair {query qword, key} -> call
+    0x1404aca40(rcx=buckets[slot], rdx=&stackpair, r8d=slot)
+    @0x1404be0df (E/B-claimed spatial lookup -- context); hit iff
+    rax!=0 AND [rax]!=0 @0x1404be0e4-ec -> return [rax] @0x1404be0f7
+    (exit mov rax,rbx-pop path @0x1404be0f7-10b: note rax at ret is
+    the step-e2 mov (%rax),%rax result -- recorded); else inc.
+    I's SYMBOLS-I:684 z-name (vehicle_object_selector_by_key_thread,
+    session150) stands as the canonical row; E appends NO competing
+    name (body framing here loves the editor legs: B's
+    80c5c0 pseudocode calls it both-ways into ring30 -- same
+    0x30-stride copy shape). Perf: O(count) div-mod scans; editor/
+    one-shot paths, NOT per-frame -- recorded, no fix.
+  - 08df20 FRAMED (no E row): 0x14008df20..0x14008df27 (8B leaf,
+    NO-.pdata, containing()==None; census E8 x7: 08df30-next-fn
+    @0x14008df50 (CRT region), 08e2ee, 0923b0 @0x1400923d1 (G s122
+    s94 callee), 099260 @0x140099281 (G/K crt_vfprintf_stderr),
+    173f50, 18e880, 95d4c8 (CRT tail region); qword x0). Body
+    (e95_08df20.txt): lea 0xc918e9(%rip),%rax # 0x140d1f810; ret.
+    A FILE*-slot getter (callers deref (%rax) for the stream:
+    0923b0 @0x1400923d1, 099260 @0x140099294). G/K already cite it
+    in evidence text (SYMBOLS-G:879/1170/1365) but no entry row
+    exists binary-wide; E records the frame only (CRT lane). NOTE
+    the getter is shared by BOTH the snprintf buffer variant
+    and fprintf file variant -- callers that pre-fetch file into
+    rcx (G s117 note) do NOT use this value as rcx; the (%rax)
+    load is the file source. No E claim.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: s95 slot0 run shares the s49/s50
+  short-stream discipline (read still normalizes bools/defaults,
+  write leaves fields untouched); 225ae0's short-stream skip still
+  tail-jumps into the str16 exchange (field-wise desync on
+  truncated stream, same family as s50 221180/224ee0 -- no live-bug
+  claim); shared bodies (225c90 x2, 226400 x3) mean a fix in one
+  codec changes multiple wire classes -- flagged for F/human.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims
+  clamp, s24/s25 list0 alloc count 4, s66 shape clamp), all pending
+  human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s95 -- do not re-open without new evidence:
+     NO-.pdata slot0 run 225ae0/225c10/225c90(shared x2)/226120/
+     226310/226400(shared x3) (226510 F-owned, sighted only),
+     4be090 frame, 08df20 frame. Prior closures s37-s94 stand
+     (see s94 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s95 notes:
+     (a) 6 slot0s now E entry-claimed (framing only, `::exchange`);
+     F owns receiver dispatch. Shared-codec classes named for F's
+     event table: spawn_projectile (s2c+c2s request), weapon
+     detonate body (s2c + attach_to_scope/hook_fish c2s requests --
+     distinct from F's s2c attach_to_scope vt 0x140b06a88).
+     (b) 4be090 framed s95 (I session150 z-name stands, no E row);
+     08df20 framed s95 (G/K CRT lane, no E row). Derived-vt event
+     classes -- A/B via COL/TD; E did NOT resolve further RTTI here
+     beyond the 9 vt parses above (all COL sig=1 verified).
+     28b2e0 F-name conflict stands.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked). Optional
+     small E-lane follow-ups if wanted: decode 226510-side run
+     neighbours (2266c0..228c00 NO-.pdata slot0s -- F lane overlap,
+     coordinate first); 08df20's sibling getter region
+     (0x14008df30+ CRT getters, G/K lane).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:25 UTC (session 96)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s94-s95
+  tails (live file /root/stormworks-re/PROGRESS-E.md, ~17140 lines
+  pre-session; in-dir worker-E/PROGRESS-E.md still absent, sessions
+  1-12 still missing), SYMBOLS-E (1082 lines pre-session) / TYPES-E
+  tails, CONFLICTS.md / overrides.txt / REJECTED.txt (REJECTED
+  unchanged: E x2 stale 790f26 rows; no rows for any s96 address
+  except the F-owned 226820 entry, untouched). Took s95 next-step-3
+  item verbatim ("decode 226510-side run neighbours (2266c0..228c00
+  NO-.pdata slot0s -- F lane overlap, coordinate first)"). Pre-flight
+  claim census: 226820 (set_input_axis) is the ONLY entry-row claim
+  binary-wide in this run (F session99 `::serialize`, SYMBOLS-F:428);
+  E recorded framing only for it and appended NO competing name.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  Method (same as s95): objdump range dump
+  0x140226500..0x140228c10 -> e96_run.txt; e96_scan.py (.pdata parse,
+  full-.text raw rel32 E8/E9 census, qword census) -> e96_scan_out.txt;
+  e96_split.py -> per-body e96_slot0_*.txt; e96_rtti.py (MSVC COL
+  sig/off/cd + TD@COL+12 + name@TD+16) -> e96_rtti_out.txt. All 20
+  bodies are NO-.pdata (containing()==None, gap
+  0x140225610..0x140228c00) virtual-only slot0s (0 E8/E9 each; qword
+  hits are vtable slot0s only). 19 new SYMBOLS-E rows appended
+  (->1102 lines incl the 226820 framing row at :1086, E does NOT
+  rename F's entry); TYPES-E s96 block appended. Two rows needed
+  in-place correction before append (create_sail TD addr, generate_
+  fish wording) -- fixed in e96_symbols.txt pre-append, verified.
+
+- Concrete findings:
+  - RUN SHAPE (all 20 bodies): stream @rdx {cursor@+0x08,
+    remaining@+0x10, mode@+0x14: 0=read else write}; per-field
+    remaining>=size guards; short stream skips remaining fields
+    (read leaves fields untouched except xor-default fields below);
+    read/write legs are MIRROR branches inline in each body
+    (mode test per field) -- unlike s95's mode-split bodies.
+    E s48 maker alloc == decoded field-end in EVERY case
+    (independent corroboration of both directions). Bool fields
+    normalize via sete (cmp $1,sete) in both directions -- a
+    DIFFERENT bool discipline than s82 spawn_impact/play_sfx's
+    raw-byte copies; do not merge the two conventions (F note).
+  - 0x140226510 sync_creature_state (wire 0xab, alloc 0x48, vt
+    0x140b608f0 COL 0x140bc39e0 TD 0x140ccacc0): 3x i32, 24B @+0x20
+    (movups @0x1402265bb + movsd @0x1402265c3), 4x i32 @+0x38..+0x44.
+    Last field tests remaining BEFORE mode dispatch
+    (@0x14022668e-691) -- same quirk class as s95 225ae0.
+    (F owns this class's dispatch; E claims slot0 entry.)
+  - 0x1402266d0 play_creature_sfx (0xac/0x18, vt 0x140b66310):
+    i32, byte @+0x14, byte @+0x15.
+  - 0x140226770 set_input_buttons (0xa7/0x28, vt 0x140b4c9e8):
+    u16, qword @+0x18, qword @+0x20 (+0x12..+0x17 pad unexchanged).
+  - 0x140226820 set_input_axis (0xa8/0x18, vt 0x140ba83c8): u16,
+    byte @+0x12, i32 @+0x14 (last field remaining-first @0x14022688e).
+    F's session99 row (`::serialize`) preserved verbatim by E --
+    E's framing corroborates it field-for-field; no rename.
+  - 0x1402268d0 set_input_move (0xa9/0x28, vt 0x140b5fcc0): u16,
+    qword @+0x14, qword @+0x1c (field end 0x24, 4B tail pad).
+  - 0x140226980 sync_tree_velocity (0xae/0x20, vt 0x140b99678):
+    i32, 12B @+0x14 (movsd+dword). SHARED x3: also
+    c2s detach_from_ladder (vt 0x140b650e0, COL 0x140be1bc0,
+    TD 0x140ccefe0) + c2s set_fishing_state-request
+    (vt 0x140b81778, COL 0x140bdc898, TD 0x140ccbaa0).
+  - 0x140226a10 update_drill_rod_constraints (0xb0, vt
+    0x140b10fd0): 64B STUB body -- i32 @obj+0x10 guarded
+    @0x140226a16-2b, then add $0x18,%rdx @0x140226a44, rcx=stream,
+    tail-jmp 0x14021b7f0 @0x140226a4b (generic subobject exchange;
+    21b7f0 is frame-ful, NOT claimed s96). ALLOC DISCREPANCY
+    recorded: E s48 factory alloc 0x98 vs F host maker 231230
+    alloc 0x28 -- inline fields end +0x14, remainder belongs to
+    21b7f0's subcodec. F to reconcile the two makers.
+  - 0x140226a50 component_drill_rod_constraint (0xb1/0x30,
+    vt 0x140b8b550): 4x i32, 12B @+0x20, bool @+0x2c sete.
+  - 0x140226bd0 snap_rope (0xb8/0x30, vt 0x140b06640): u16, 5x i32
+    @+0x14..+0x24, bool @+0x28 sete.
+  - 0x140226d80 sync_rope (0xba/0x40, vt 0x140b0c000): 11x i32
+    @+0x10..+0x38 (last remaining-first; end 0x3c, tail pad).
+  - 0x140226fb0 create_rope (0xb9/0x40, vt 0x140b06fc8): 11x i32,
+    4x bool @+0x3c..+0x3f sete (last bool precomputes flag then
+    shared tail @0x14022734f-81 -- recorded).
+  - 0x1402273b0 destroy_rope (0xbb/0x40, vt 0x140b8a218): 10x i32,
+    bool @+0x38 sete (ends +0x39, 3B pad).
+  - 0x140227630 create_net (0xbc/0x60, vt 0x140b7a9a8): 20x i32
+    @+0x10..+0x5c (last remaining-first). SHARED x2: net_release
+    (0xbf, vt 0x140b77d38, COL 0x140befa60, TD 0x140ccbd90).
+  - 0x140227a20 sync_net (0xbd/0x70, vt 0x140b17390): 24x i32
+    @+0x10..+0x6c. SHARED x2: sync_sail (0xc1, vt 0x140b830c0,
+    COL 0x140bca488, TD 0x140cdb6c8).
+  - 0x140227ee0 net_capture (0xbe/0x90, vt 0x140b79820): 20x i32,
+    qword @+0x60, 36B @+0x6c guarded >=0x24 (movups x2 + dword
+    @+0x8c) @0x140228334-357.
+  - 0x1402283a0 create_sail (0xc0/0x68, vt 0x140b9fc68,
+    COL 0x140bef370 TD 0x140ce1868): 21x i32 @+0x10..+0x60 (last
+    remaining-first; end 0x64, tail pad). MULTI-SLOT vtable --
+    vt+8 = 0x140bf2818 (.rdata COL-region ptr), vt+0x10 =
+    0x14089d210 (code ptr); slot0 parse unaffected (COL sig=1
+    verified). Do not assume single-slot tables in this run.
+  - 0x1402287d0 hook_fish (0xb4/0x68, vt 0x140ba4b90): 5x i32
+    @+0x10..+0x20 (last remaining-first), then add $0x24,%rdx
+    @0x1402288d0, rcx=stream, tail-jmp 0x140188b50 @0x1402288d7
+    = generic 64B block exchange (remaining>=0x40
+    `cmpl $0x40` @0x140188b50; 4x movups/dir; sibling
+    0x140188bb0 = 128B variant with the negative-subq cursor
+    advance quirk @0x140188c05 -- recorded, semantics A/B/F).
+    Inline 20B + 64B @+0x24..+0x64 (ends 0x64, alloc tail 4B).
+    NOTE: F s124 hook_fish host maker is alloc 0x30 -- the codec
+    body here implies the 0x68 factory alloc governs; F to
+    reconcile (same class of discrepancy as 226a10).
+  - 0x1402288e0 set_fishing_state (0xb5/0x28, vt 0x140b627b0):
+    i32, i32, 12B @+0x18. SHARED x2: c2s
+    spawn_drill_rod_storage (vt 0x140b9bab0, COL 0x140bc1010,
+    TD 0x140cdb310) -- distinct from s95's 226400-shared
+    set_fishing_state-request name (different vt TD; noted so
+    nobody merges the two fishing-state classes).
+  - 0x1402289a0 generate_fish (0xc3/0x30, vt 0x140b66370): u16,
+    5x i32 @+0x14..+0x24, i32 @+0x28 with xor-default-0 read leg
+    (@0x140228aef: short stream leaves +0x28=0) + remaining-first
+    write leg (@0x140228b15-19).
+  - 0x140228b30 set_character_orientation_target (0xc4/0x20,
+    vt 0x140b09de8): i32, qword @+0x14, bool @+0x1c sete.
+  - RUN TERMINUS: next body 0x140228c00 = factory
+    network_event_ring_serialize (E s47; .pdata
+    0x140228c00..0x14022b6d4). The NO-.pdata slot0 run
+    225ae0..228b30 is now CLOSED end-to-end (s49/s50/s82/s95/s96
+    bodies all framed; every body between 225ae0 and the factory
+    accounted for -- int3-pad boundaries verified per body).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) remaining-before-mode test on several
+  LAST fields (225ae0-style: 226510, 226820, 226d80, 227630,
+  2283a0, 2287d0, 2289a0-write) -- field-wise desync on truncated
+  stream, same family as s50/s95; no live-bug claim. (b) Doc
+  discrepancies for F/human: 226a10 maker alloc 0x98 (s48 factory)
+  vs 0x28 (F host maker); 2287d0 hook_fish alloc 0x68 (factory)
+  vs 0x30 (F host maker) -- codec bodies here support the
+  factory allocs; flag before any fix touches these. (c) Shared
+  bodies (226980 x3, 227630 x2, 227a20 x2, 2288e0 x2) mean a codec
+  fix changes multiple wire classes -- flagged for F/human.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims
+  clamp, s24/s25 list0 alloc count 4, s66 shape clamp), all pending
+  human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s96 -- do not re-open without new evidence:
+     NO-.pdata slot0 run 226510..228b30 (20 bodies; 226820 entry
+     preserved as F's, E framing only), run terminus 228c00
+     factory. Prior closures s37-s95 stand (see s95 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s96 notes:
+     (a) 19 slot0s now E entry-claimed (framing only, `::exchange`);
+     F owns receiver dispatch. Shared-codec classes for F's event
+     table: sync_tree_velocity (+detach_from_ladder/
+     set_fishing_state req), create_net (+net_release),
+     sync_net (+sync_sail), set_fishing_state
+     (+spawn_drill_rod_storage). (b) 226820 framed s96 (F
+     session99 `::serialize` stands, no E rename); 188b50/188bb0
+     generic block helpers sighted (A/B/F semantics); 21b7f0
+     drill-subcodec framed-only (A/B). 28b2e0 F-name conflict
+     stands. REJECTED watch unchanged (two stale 790f26 rows +
+     s94/s95 NO-.pdata caveat class).
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked). Optional
+     small E-lane follow-ups if wanted: frame 0x140188b50/188bb0
+     generic block-exchange helpers (sibling of the s95 1889c0
+     str16 helper -- A/B/F/J boundary, census first); frame
+     0x14021b7f0 drill subcodec (226a10's tail -- census first,
+     A/B lane); 08df20's sibling getter region (0x14008df30+
+     CRT getters, G/K lane).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:35 UTC (session 97)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s94-s96
+  tails (live file /root/stormworks-re/PROGRESS-E.md, ~17422 lines
+  pre-session; in-dir worker-E/PROGRESS-E.md still absent, sessions
+  1-12 still missing), SYMBOLS-E (1102 lines pre-session) / TYPES-E
+  (4140 lines) tails, CONFLICTS.md / overrides.txt / REJECTED.txt
+  (REJECTED unchanged: E x2 stale 790f26 rows; no rows for any s97
+  address except the F/H-owned 188bb0 entries, untouched). Took s96
+  next-step-3 items verbatim: (a) frame 0x140188b50/188bb0 generic
+  block-exchange helpers (census first); (b) frame 0x14021b7f0 drill
+  subcodec (226a10's tail -- census first, A/B lane); (c) 08df20's
+  sibling getter region (0x14008df30+ CRT getters, G/K lane) --
+  (c) NOT taken (G/K ownership, no E evidence needed; deferred).
+  Pre-flight claim census (grep SYMBOLS A-K + PhysicsWorks
+  symbols.txt/CONFLICTS.md/overrides.txt): 0x140188b50 has NO entry
+  row anywhere (genuinely unclaimed); 0x14021b7f0 likewise NO entry
+  row (only head-mentions in F spawn_vehicle lines); 0x140188bb0 has
+  exactly two entry rows (F s114 `stream_matrix_copy_80`, H s90
+  `stream_copy128_directional`) and NO conflict/override row -- F's
+  latest name preserved, E appended NO competing name for bb0.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0.
+  Method (same as s95/s96): e97_scan.py (pefile .pdata parse with
+  break-on-zero, full-.text raw rel32 E8/E9 census, qword census,
+  region-pad byte checks) -> e97_scan_out.txt; objdump range dumps
+  e97_188900_family.txt (0x140188900-0x140188d10), e97_21b7f0_wide.txt
+  (0x14021b7f0-0x14021bc00, includes sibling 0x14021ba30 head for
+  frame ref), caller windows e97_9117b6_ctx.txt / e97_2201fb_ctx.txt.
+  SYMBOLS-E/TYPES-E session-97 blocks appended (+3 SYMBOLS lines:
+  188b50 NEW, 188bb0 SIGHTED framing-only NO competing name,
+  21b7f0 NEW; every address entry-verified: 188b50 containing()==None
+  + int3 pads both sides, 188bb0 containing()==None + int3 pad after,
+  21b7f0 .pdata self 0x14021b7f0..0x14021ba26 -- same entry-evidence
+  class as s94 290f90 / s95-s96 no-.pdata rows).
+
+- Concrete findings:
+  - 188 FAMILY LAYOUT (dump e97_188900_family.txt; .pdata entries
+    1889c0 str16 / 188ac8 str16-frag / 188c60 vec3f-pair / 188f40 blob
+    bracket a NO-.pdata gap 0x140188b4c..0x140188c60 holding BOTH block
+    copies): str16 ret @0x140188b4b + int3 x4 @0x140188b4c-4f |
+    188b50 block-copy-40 (ret @0x140188b87 read leg, shared ret
+    @0x140188baf) | byte @0x140188baf=C3 (next body starts flush at
+    bb0, byte-verified -- do not merge past it) | 188bb0
+    block-copy-80 (ret @0x140188c0e read leg, shared ret
+    @0x140188c56=C3, int3 x9 @0x140188c57-5f) | 188c60 next .pdata fn.
+  - 0x140188b50 net_stream_block_copy_40(stream rcx, buf rdx) NEW.
+    Census: E8 x0, E9 x2 (hook_fish slot0 tail-jmp @0x1402288d7,
+    bin-ctx mode1 leg tail-jmp @0x1409117b6), qword x0. Body:
+    remaining>=0x40 gate @0x140188b50 (jb -> shared ret @0x140188baf,
+    silent no-op on short stream); mode cmpb $0,0x14 @0x140188b56;
+    read leg 4x movups stream->[rdx]+0x00/0x10/0x20/0x30
+    @0x140188b60/66/6e/76; write leg 4x [rdx]->stream @0x140188b88-
+    a2 (same displacements); cursor+=0x40 @0x140188b7e/ba6;
+    remaining-=0x40 (addl $0xffffffc0) @0x140188b83/bab both legs.
+    No calls, no finite check. Name is shape-only (0x40 bytes);
+    E s96's hook_fish field map (+0x24 64B block) corroborated.
+    Caller @0x1409117b6 frame: bin settings-ctx mode1 leg
+    (rcx=[ctx+0x10] @0x1409117af, rdx=r9) -- K/G lane, frame only.
+  - 0x140188bb0 SIGHTED (F s114 name `stream_matrix_copy_80`
+    preserved; E appended NO competing name). Own census
+    RECONCILES the F/H counts exactly: E8 x4 @0x140232441/
+    2471/25f1/3ade, E9 x3 tail-jmps @0x1402201fb (i32-field codec
+    0x1402201c0 tail, rdx=obj+0x18 @0x1402201f4), @0x1402346fa
+    (rdx=obj+0x30 @0x1402346f3), @0x1408fffba (8ffe60 settings
+    dispatch tail, F/H-cited). Body re-verified line-by-line vs
+    F/H: remaining>=0x80 gate @0x140188bb0; 8x movups
+    @0x140188bc7-c01 (read) / @0x140188c0f-c49 (write);
+    the negative-subq cursor quirk subq $0xffffffffffffff80 at
+    BOTH legs (@0x140188c05 read, @0x140188c4d write -- bytes
+    48 83 69 08 80 verified in dump) = cursor+=0x80;
+    remaining+=0xffffff80 (-=0x80) @0x140188c0a/c52.
+    E adds only: the @0x1402201fb/@0x1402346fa tail-jmp arg
+    windows (obj+0x18 / obj+0x30) and the flush-boundary byte
+    @0x140188baf=C3 proving 188b50 does NOT fall through.
+  - 0x14021b7f0 transform codec NEW (566B .pdata self
+    0x14021b7f0..0x14021ba26, unwind 0x140c1a5d4; census E8 x9 /
+    E9 x2 incl E s96 226a10 stub tail-jmp @0x140226a4b, qword x0;
+    entry after int3-padded sibling 21b6f0 -- .pdata prev
+    21b6f0..21b7ec shares unwind 0x140bf93f4, adjacent siblings).
+    Args: rcx=stream, rdx=out 0x78B (12 doubles; NO null check;
+    write mode READS out+0x60/68/70 as source triple
+    @0x14021b845/84e/854 -- out must be non-null in every mode).
+    Local seed rbp-0x29 = global 0x140bb5d90 {0,0,0,1} movaps
+    @0x14021b827 (pefile-verified s97); vec rbp-0x19 zeroed
+    @0x14021b837. Mode dispatch edi=[stream+0x14] @0x14021b820:
+    mode1 WRITE: source triple -> xmm7/8/6, call 0x1408f2da0
+    (rcx=&local seed @0x14021b84a -- the ONLY arg set before the call;
+    rdx still holds out from entry per dump, callee args framed only) ->
+    shared 0x18B write jmp @0x14021b8c2. mode0 READ: if
+    remaining>=0x18 read movups+movsd into vec + cursor/remaining
+    @0x14021b87f-a6 (short: vec stays zeroed); tail triple
+    xmm8/xmm7 from vec lanes @0x14021b8aa/b0. mode-other: zeroed
+    vec lanes -> 16B leg @0x14021b8ee (recorded as dumped).
+    Shared 0x18B write @0x14021b8c2 (gate cmp $0x18 @0x14021b8c2)
+    and 0x10B legs: read @0x14021b8ee (movups wire->seed[0..1]
+    @0x14021b8f3-908) / write @0x14021b90e (movups seed->wire
+    @0x14021b91b). ADJUDICATED SHAPE (no live-bug claim): on
+    remaining<0x10 the WRITE leg jb's DIRECTLY to epilogue
+    @0x14021b911 -> @0x14021b9f8, skipping BOTH the tail-lane
+    stores AND the normalize/rebuild tail -- contra READ
+    shortfalls which land at the merge @0x14021b931 and still
+    run normalize+rebuild+9 lane stores. Merge @0x14021b931:
+    tail stores out+0x60/68/70; normalize loop edi=3 step 0xc
+    call 0x140175500 per vec row @0x14021b950-60; rebuild:
+    1.0f dwords (0x3f800000) @0x14021b966/971/978 then call
+    0x14017acd0 @0x14021b97f; 9x widening lane stores
+    movss+cvtps2pd -> out+0x00/08/10/20/28/30/40/48/50
+    @0x14021b984-9f3. out+0x18 and out+0x38 NEVER stored
+    (gap lanes -- recorded; the {0,0,0,1} seed suggests they
+    are the implicit row-end/w lanes, A/B to confirm).
+    Wire per call: mode0 read 0x18+0x10; mode1 write 0x18+0x10.
+    E claims .pdata entry + dispatch/exchange shape only;
+    callees 8f2da0/175500/17acd0 framed, NOT claimed.
+    Callers incl F's spawn_vehicle 23c5b7 head (rdx=self+0x10).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) 21b7f0 short-stream asymmetry --
+  read with remaining<0x18 still normalizes the zeroed vec and
+  writes a full derived frame to out (9 lanes + tail), write
+  with remaining<0x10 skips the tail entirely; same silent-skip
+  family as s50/s95/s96 but at transform level (desync on
+  truncated stream, no live-bug claim -- both legs gated, no
+  OOB). (b) 188b50/bb0 remaining<gate is a silent no-op that
+  leaves the destination field untouched (callers that assume
+  exchange happened will desync -- same family, recorded for
+  human). (c) out+0x18/+0x38 gap lanes in 21b7f0: never stored
+  by the codec; if callers read them as part of a 0x78 transform
+  they see whatever the maker left -- maker preset is F's lane
+  (spawn_vehicle identity preset cited in TYPES-F:628); flagged
+  for A/B/F, no fix proposed here. Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s97 -- do not re-open without new evidence:
+     188b50 (NEW net_stream_block_copy_40), 188bb0 framing
+     (F stream_matrix_copy_80 preserved, E sighted only),
+     21b7f0 (NEW transform codec, dispatch/exchange shape only;
+     callees 8f2da0/175500/17acd0 framed-only, A/B/F semantics).
+     Prior closures s37-s96 stand (see s96 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s97 notes:
+     (a) 2 entries now E-claimed: 188b50 + 21b7f0 (framing/shape
+     only). 188bb0 gained NO E row (F/H dual rows stand;
+     reconciled census E8x4+E9x3 recorded so nobody re-counts).
+     (b) 21b7f0 callers for F's event table: spawn_vehicle head
+     (23c5b7) + s96 drill stub (226a4b tail-jmp) + 8 .pdata
+     callers (21c590/21fa00/234950/2a87b0/2a98b0/2abd10 listed in
+     s97 SYMBOLS line). 188b50's second caller @0x1409117b6 is in
+     the K/G bin-format context. 28b2e0 F-name conflict stands.
+     REJECTED watch unchanged (two stale 790f26 rows + s94-s96
+     NO-.pdata caveat class).
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked). Optional
+     small E-lane follow-ups if wanted: frame 21b7f0 callees
+     0x1408f2da0 / 0x140175500 / 0x14017acd0 (census first,
+     A/B/F boundary); 08df20's sibling getter region
+     (0x14008df30+ CRT getters, G/K lane -- NOT taken s97,
+     ownership boundary); 188c60 vec3-pair helper (7 E8 callers
+     incl mesh blob @0x1402cdada -- framing only, F/G lane).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:32 UTC (session 98)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s97 tails
+  (live file /root/stormworks-re/PROGRESS-E.md, 17591 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1105 lines pre-session) / TYPES-E tails, CONFLICTS.md /
+  overrides.txt / REJECTED.txt (REJECTED unchanged: E x2 stale 790f26 rows;
+  no rows for any s98 target except the F/H/J-owned 175500 entries and the
+  K-owned 188c60 entry, both sighted only -- untouched). Took s97
+  next-step-3 items verbatim: "(a) frame 21b7f0 callees 0x1408f2da0 /
+  0x140175500 / 0x14017acd0 (census first, A/B/F boundary); (b) 188c60
+  vec3-pair helper (framing only, F/G lane)". Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader) deliberately
+  NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (e98_scan.py: .pdata break-on-zero parse, full-.text raw rel32 E8/E9
+  census, qword census, containing() walk, float-global decode) only.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:30 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e98_scan.py/_out.txt,
+  e98_8f2da0.txt (583B body + neighbouring tails), e98_17acd0.txt (320B
+  body + 17ae10 twin head), e98_175500.txt, e98_188c60.txt +
+  e98_188c60_tail.txt, e98_21b7f0_write_ctx.txt, e98_2cd680_ctx.txt,
+  e98_symbols.txt, e98_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-98 blocks appended (+5 SYMBOLS lines ->
+  1110; TYPES-E gains struct e_transform_block_78 + e_quat_f + callee
+  notes; every address entry-verified programmatically after append:
+  8f2da0/17acd0/188c60/2cd680 containing()==self, 175500
+  containing()==None by design -- same sighted-only class as s94 290f90).
+
+- Concrete findings:
+  - **0x1408f2da0 `matrix3x3_double_to_quaternion_f` NEW (583B .pdata
+    self).** Census (e98_scan.py): E8 x20, E9 x0, qword x0; unclaimed
+    binary-wide pre-session (grep SYMBOLS A-K + PhysicsWorks
+    symbols/CONFLICTS/overrides -- only head-mentions inside H s106
+    71c210 line). Body: reads 9 doubles @rdx (movsd @+0x00/0x28/0x50
+    @0x1408f2db7/be/daf... entry loads @0x1408f2daf(+0x28)/db7(+0x00)/
+    dbe(+0x50)), converts diffs/sums to float; dominant-diagonal pick
+    via comiss cascade @0x1408f2e06-27 (esi 0/1/2); scale =
+    0.25f [0x140bb403c] / sqrt(|dom|+1.0f [0x140bb434c]) with sqrtss
+    fast leg / call 0x1409db3e4 slow leg @0x1408f2e3f/48 + mulss 0.5f
+    [0x140bb413c] @0x1408f2e50/87; per-branch float stores to rcx out
+    @+0x0/0x4/0x8/0xc (one lane = sqrt term xmm3, others diff*scale;
+    branch tails @0x1408f2f84 (esi0) / f46 (esi1) / f08 (esi2) via
+    shared @0x1408f2fc0). Trailing @0x1408f2ff0 min-helper and
+    @0x1408f3000 str16 helper are SEPARATE functions -- do not merge.
+    ARG MAP RESOLVED (closes s97 aside): at 21b7f0 write leg the caller
+    homes stream->rbx @0x14021b830, loads out-tail doubles xmm7/8/6
+    @0x14021b845-854, lea rcx=&local-seed @0x14021b84a, call
+    @0x14021b859 with rdx STILL = out ptr -- so 8f2da0(rcx=&seed,
+    rdx=out) extracts a fresh quaternion from out's 9-double rotation
+    into the local seed; the caller then writes seed[0..1] (movups
+    xmm3 @0x14021b864 -> wire @0x14021b91b) + tail triple. E claims
+    entry + extraction shape only; A/B/F own branch semantics.
+  - **0x14017acd0 `quaternion_to_matrix3x3_f` NEW (320B .pdata self).**
+    Census: E8 x8, E9 x0, qword x0; unclaimed binary-wide pre-session.
+    Body: reads 4 floats @rcx (x/y/z @+0/+4/+8, w @+0xc) @0x14017acd7-e8,
+    writes 9 floats @rdx+0x00..0x20 (classic quat->mat3; 1.0f
+    [0x140bb434c] @0x14017ad5b; stores @0x14017ad88/aaa/adcc/adf1/adf6/
+    adfb/ae06 + tail stores -- full list in dump). TWIN NOT CLAIMED:
+    @0x14017ae10 (320B .pdata self, byte-identical math, store order
+    permuted @+0x10/0x8/0x20/0x14/0x28/0x24/0x18 per dump tail) --
+    separate entry, do not merge (A/B boundary). CALLER FRAMING
+    CORRECTED (vs s97): at 21b7f0 @0x14021b962-97f, edx=&vec
+    @0x14021b962, rcx=&seed @0x14021b96d; the three 1.0f stamps
+    @0x14021b966/971/978 (s97 offsets [rbp-0x19]/[-0x9]/[+7]) fire
+    BEFORE the call and prime frame lanes -- they are input prep on
+    the shared locals, NOT callee outputs; callee writes the 9-float
+    matrix at rdx=vec, consumed by the caller's widening stores
+    @0x14021b984-9f3.
+  - **0x140175500 SIGHTED (F/H/J names stand; NO competing E name).**
+    NO-.pdata, containing()==None (prev .pdata 0x1401752b0, next
+    0x140175690); census E8 x544, E9 x0, qword x0. Body re-verified
+    (e98_175500.txt): xor eax,eax; mov %rax,(%rcx) 8B; mov %eax,8(%rcx)
+    4B; mov %rcx,%rax; ret; int3 x4 to sibling 0x140175510. It ZEROES
+    a 12B vec3 and returns rcx. **CORRECTION TO s97:** s97 framed the
+    21b7f0 loop @0x14021b950-60 (edi=3, step 0xc) as "normalizes each
+    of the 3 vec3 rows in-place" -- WRONG, it zeroes the three rows;
+    the subsequent 1.0f stamps overwrite two just-zeroed lanes. s97's
+    transform-codec dispatch/exchange shape otherwise stands.
+    Neighbours 175510/175530/175550 are separate vec3 ops (dump tail) --
+    do not merge. Three canonical rows already diverge (F vec3_zero_12b_f,
+    H vec12_zero3, J vec3_zero_12b) -- human/overrides to settle; E
+    records framing + census only.
+  - **0x140188c60 SIGHTED (K SESSION 9 name preserved; NO competing E
+    name).** .pdata entry 0x140188c60..0x140188c7a (26B) is a THUNK
+    HEADER only -- containing()==self at the entry, body continues
+    (read ret @0x140188d4f, write ret @0x140188e0c, next entry
+    @0x140188e10, K caveat re-verified). Census: E8 x7 (mesh loader
+    2106f0 @0x140210a3d, E s65 2cd680 @0x1402cdada, 51b940/537690/
+    5485f0/5cb390/5cfc10), E9 x0, qword x0. Body (e98_188c60.txt +
+    tail): mode [stream+0x14] @0x140188c64; mode0 READ: two guarded
+    12B f32 vec3 reads (cmp $0xc @0x140188c93/ce) -> cvtps2pd/cvtss2sd
+    x6 into out[0..5] doubles @0x140188d0e-46 (short stream leaves
+    zeroed xmm lanes -> zeros written, recorded); mode1 WRITE mirrors
+    via cvtpd2ps + cursor/remaining advance @0x140188db6-bb/dfe-e03;
+    other modes ret @0x140188e08. E-lane relevance: 2cd680 @0x1402cdada
+    is the .mesh section-box fill (6 f32 -> 6 doubles @rec+0x40, s65) --
+    the addendum line at 2cd680 records the callee resolution; 2cd680
+    itself NOT re-opened (J/E s65 lines stand).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Documentation corrections only: (a) s97's "row normalizer" framing
+  of 175500 is superseded (zeroes; above); (b) s97's open 8f2da0 arg
+  aside ("rdx unchanged = out??") resolved -- rdx IS the matrix arg;
+  (c) s97's 17acd0 "identity-frame rebuild" phrase narrowed: callee
+  writes quat->mat3 at rdx=vec, 1.0f stamps are caller input prep.
+  Shapes recorded only: 8f2da0 null-unguarded out/mat reads (callers
+  always pass both); 188c60 short-stream zero-fill on read (same
+  silent-skip family as s50/s95/s96, no live-bug claim). Standing
+  proposals unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25
+  list0 alloc count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s98 -- do not re-open without new evidence:
+     8f2da0 (NEW matrix->quat, incl. 21b7f0 write-leg arg map),
+     17acd0 (NEW quat->mat3; twin 17ae10 NOT claimed), 175500
+     (sighted; s97 normalize framing CORRECTED to zero), 188c60
+     (sighted; K name stands; 2cd680 callee resolution recorded).
+     Prior closures s37-s97 stand (see s97 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s98 notes:
+     (a) 8f2da0/17acd0 now E entry-claimed (framing/shape only);
+     twin 0x14017ae10 unclaimed -- A/B to name/decode if wanted.
+     (b) 175500: three canonical rows (F/H/J) diverge; E adds census
+     (E8 x544) + s97 correction only -- human/overrides to settle
+     the canonical name. (c) 188c60: K name stands; mesh-lane callers
+     (2106f0 loader, 2cd680 s65) recorded for K/F. (d) 21b7f0's
+     transform pair is now fully framed on the callee side (8f2da0
+     write-leg + 175500 zero + 17acd0 read-leg) -- F event table note.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked). Optional
+     small E-lane follow-ups if wanted: twin 0x14017ae10 frame
+     (A/B, census done s98 -- byte-identical twin, record only if
+     distinguished); vec3 neighbours 175510/175530 (F/H/J lane);
+     08df30+ CRT getter region (G/K lane, deferred s97).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:33 UTC (session 99)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s98 tails
+  (live file /root/stormworks-re/PROGRESS-E.md, 17736 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1110 lines pre-session) / TYPES-E (4188 lines) tails,
+  CONFLICTS.md / overrides.txt / REJECTED.txt (REJECTED unchanged: E x2 stale
+  790f26 rows; no E-lane rows touched). Took s98 next-step-3 items verbatim:
+  "(a) twin 0x14017ae10 frame (A/B, census done s98 -- byte-identical twin,
+  record only if distinguished); (b) vec3 neighbours 175510/175530 (F/H/J lane)".
+  Parked items (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (e99_scan.py: .pdata break-on-zero parse, full-.text raw rel32 E8/E9 census,
+  qword census, containing() walk, float-global decode) only. Binary SHA-256
+  re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:33 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e99_scan.py/_out.txt,
+  e99_17ae10.txt (320B body), e99_175xxx_run.txt (0x1401754b0-0x140175690),
+  e99_1e7ec0_twin_ctx.txt, e99_6d1030_twin_ctx.txt, e99_symbols.txt,
+  e99_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-99 blocks appended (+1 SYMBOLS line -> 1111;
+  TYPES-E gains the 4x4-sibling note + vec3 run census; address
+  entry-verified programmatically after append: 17ae10 containing()==self,
+  all 1755xx neighbours containing()==None by design -- same sighted-only
+  class as s94 290f90/s98 175500).
+
+- Concrete findings:
+  - **0x14017ae10 `quaternion_to_matrix4x4_f` NEW (320B .pdata self
+    0x14017ae10..0x14017af50, unw 0x140c098c4).** Census (e99_scan.py):
+    E8 x2 (@0x1401e7f8c in G/I lua_matrix_lerp 0x1401e7ec0, @0x1406d10d3 in
+    0x1406d1030), E9 x0, qword x0; unclaimed binary-wide pre-session
+    (grep SYMBOLS A-K + PhysicsWorks symbols/CONFLICTS/overrides -- only
+    head-mentions inside E s98 17acd0 line). Body (e99_17ae10.txt) is
+    byte-identical lane math to E s98 0x14017acd0 through the xmm5/xmm9
+    doubles (@0x14017aed8), but the 9 stores land at STRIDE 0x10:
+    +0x00 @0x14017aec8, +0x04 @0x14017aeea, +0x10 @0x14017aefc, +0x08
+    @0x14017af09, +0x20 @0x14017af2c, +0x14 @0x14017af31, +0x28 @0x14017af36,
+    +0x24 @0x14017af3b, +0x18 @0x14017af46 -- 36B span, gaps at
+    +0x0c/+0x1c/+0x2c NEVER written. **CORRECTION TO s98:** s98 called this
+    a "byte-identical twin, store order permuted" -- WRONG on the store
+    stride: reaching +0x28 proves a 4x4 row-major writer (3x3 core in
+    stride-16 lanes), not a permuted 3x3. Both callers prime the gap lanes
+    before the call (adc the buffer is pre-shaped 4x4): lua_matrix_lerp
+    @0x1401e7f4f-84 seeds [rsp+0x50..0x8f] from basis globals
+    0x140bb54d0={1,0,0,0} / 0x140bb5520={0,1,0,0} / 0x140bb5830={0,0,1,0} /
+    0x140bb5d90={0,0,0,1} (pefile-verified s99) then call(rcx=&[rsp+0x30],
+    rdx=&[rsp+0x50]) @0x1401e7f8c + 0x140178570 combine @0x1401e7fa1;
+    0x1406d1030 @0x1406d1098-cc stamps 1.0f (0x3f800000) into
+    [rdi+0x0c/+0x1c/+0x2c] (movq @0x1406d10bc/c4, movl @0x1406d10cc) then
+    call(rcx=&[rsp+0x40], rdx=rdi) @0x1406d10d3. So the callee writes ONLY
+    the 3x3 core; gap lanes are caller-owned. E claims entry + stride
+    stance only (named the 4x4 sibling of quaternion_to_matrix3x3_f); do
+    NOT merge with 0x14017acd0 (contiguous 3x3, E8 x8).
+  - **Vec3 NO-.pdata run 0x1401754c0..0x140175680 SIGHTED (F/H/J family;
+    NO competing E entry rows).** Gap 0x1401752b0..0x140175690
+    (containing()==None for every leaf; prev .pdata 0x1401752b0, next
+    0x140175690; dump e99_175xxx_run.txt). All leaves return rcx and touch
+    exactly 12B except the two 8B vec2 leaves; int3 pads between every ret
+    (do not merge). Census (e99_scan.py raw rel32, E9/qword x0 all):
+    1754c0 vec2-scale (out[0..1]=src*(*r8), mulss @0x1401754cb/d0) E8 x2;
+    1754e0 vec2-divide (out[0..1]=src/([r8]+0/+8) dword lanes,
+    divss @0x1401754ec divss (%r8),xmm0 / @0x1401754f1 divss 8(%r8),xmm1 --
+    divisor is a 2-dword pair, NOT one scalar; recorded as dumped) E8 x2;
+    175500 vec3_zero_12b_f (SIGHTED s98; F/H/J rows stand) E8 x544;
+    175510 vec3-set-from-xmm (out=xmm1/xmm2/xmm3 @0x140175510/517/51c)
+    E8 x2197 -- hottest leaf in the run; 175530 vec3 dword-copy
+    ([rdx]->[rcx] @+0/+4/+8 @0x140175530-53d) E8 x329;
+    175550 vec3-add-inplace (out+=src lane-wise @0x140175557/564/573) E8 x4.
+    Run continues (sighted, dump only, NOT claimed): 175580 mul-shaped
+    sibling (mulss lane-wise @0x140175587/594/5a3), 1755b0 second
+    mul-shaped sibling (operand-order swap @0x1401755c4), 1755e0 divss
+    sibling (@0x1401755e7/f4/602), 175610 8B swap-to-rdx leaf
+    (*rdx=x @0x140175612, [rdx+4]=z @0x140175617 -- +8 lane lands at
+    [rdx+4], packed-pair shape, do NOT assume 12B), 175620 vec3-length
+    (sqrtss @0x14017564d / slow-leg tail-jmp 0x1409db3e4 @0x140175655 --
+    returns xmm0, NOT rcx), 175660 vec3-len2 (ret xmm0 @0x140175682).
+    Run terminus 0x140175690 (.pdata). E records framing + census only;
+    canonical names for 175510/175530/175550/175580/1755b0/1755e0/175610/
+    175620/175660 belong to F/H/J/A/B (175500's three-way F/H/J divergence
+    stands -- human/overrides to settle).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Documentation corrections only: (a) s98's "byte-identical twin, store
+  order permuted" for 17ae10 is superseded -- stride-0x10 4x4 stores,
+  gap lanes caller-owned (above); (b) s98's E8x8-acd0 census re-verified
+  s99 (unchanged). Shapes recorded only: both quat->mat writers are
+  null-unguarded on rcx/rdx (callers always pass both); 1754e0's divisor
+  is two dwords ([r8]+0/+8), a caller-contract subtlety, no live-bug claim.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s99 -- do not re-open without new evidence:
+     17ae10 (NEW quaternion_to_matrix4x4_f, stride-0x10 stance; s98
+     permutation framing CORRECTED), vec3 run 1754c0/1754e0/175510/
+     175530/175550 + sighted run 175580..175660 (F/H/J family; E framing
+     + census only, NO entry rows). Prior closures s37-s98 stand (see
+     s98 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s99 notes:
+     (a) 17ae10 now E entry-claimed (framing/stance only); A/B/G/I own
+     the +0x0c/+0x1c/+0x2c gap-lane semantics and the lua_matrix_lerp /
+     0x1406d1030 caller contexts. (b) Vec3 run: canonical names for
+     175510/175530/175550 (+175580/1755b0/1755e0/175610/175620/175660)
+     are F/H/J/A/B's to settle; E adds census (175510 E8x2197 hottest,
+     175530 x329, 175550 x4, 1754c0/e0 x2 each) + the 175610 packed-pair
+     and 1754e0 dual-dword-divisor shapes only. (c) 175500 three-way
+     F/H/J divergence still open -- human/overrides to settle; E adds
+     nothing. Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked). Optional
+     small E-lane follow-ups if wanted: the remaining 17axxx matrix
+     neighbours (17aad0/17ab40/17af50/17b0c0/17b18b -- A/B, census
+     first); 6d1030 caller context (identity-stamp + 17ae10 call --
+     A/B lane); vec3 run tail 175580..175660 entry rows (F/H/J lane --
+     E sighted only s99, do NOT claim without coordination).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:35 UTC (session 100)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s99 tails
+  (live file /root/stormworks-re/PROGRESS-E.md, 17860 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1111 lines pre-session) / TYPES-E tails, CONFLICTS.md /
+  overrides.txt / REJECTED.txt (REJECTED unchanged: E x2 stale 790f26 rows;
+  no rows touched for any s100 target -- grep SYMBOLS A-K + PhysicsWorks
+  symbols/CONFLICTS/overrides finds NO entry rows for 17aad0/17ab40/17af50/
+  17b0c0/17b18b/6d1030, head-mentions only). Took s99 next-step-3 items
+  verbatim: "(a) the remaining 17axxx matrix neighbours (17aad0/17ab40/
+  17af50/17b0c0/17b18b -- A/B, census first); (b) 6d1030 caller context
+  (identity-stamp + 17ae10 call -- A/B lane)". Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader) deliberately
+  NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (e100_scan.py: .pdata break-on-zero parse, full-.text raw rel32 E8/E9
+  census, qword census, containing() walk, float-global decode) only.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:35 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e100_scan.py/_out.txt,
+  e100_17aad0.txt, e100_17ab40.txt, e100_17af50.txt, e100_17b0c0.txt,
+  e100_17b18b.txt, e100_6d1030.txt, e100_symbols.txt, e100_types_add.txt
+  (append staging).
+  SYMBOLS-E/TYPES-E session-100 blocks appended (+5 SYMBOLS lines -> 1116;
+  TYPES-E gains the 17axxx stance note; every address entry-verified
+  programmatically after append: 17aad0/17ab40/17af50/17b0c0/6d1030
+  containing()==self, 17b18b is a .pdata fragment with E8 x0 -- fallthrough
+  tail of 17b0c0, NOT claimed).
+
+- Concrete findings:
+  - **0x14017aad0 `int_mat3x3_mul_vec3` NEW (112B .pdata self
+    0x14017aad0..0x14017ab40, unw 0x140bf8ae8).** Census (e100_scan.py):
+    E8 x196, E9 x0, qword x0; unclaimed binary-wide pre-session. Body
+    (e100_17aad0.txt): out[0..2] int32 @rdx from rcx mat9 x r8 vec3 --
+    out[0]=v1*m[3]+v2*m[0]+v0*m[1] @0x14017aae1/af7/afd -> (rdx)
+    @0x14017ab17; out[1] -> +4 @0x14017ab33; out[2] -> +8 @0x14017ab3b
+    (9 imul total); rax=rdx @0x14017ab2d; ret @0x14017ab3f. HOTTEST
+    integer leaf in the run -- bulk of the 196 sites sit in the giant
+    0x1404749f2 .pdata entry (39,964B span to 0x14047e60e, SIGHTED only --
+    generated-dispatcher shape, NOT claimed; no SYMBOLS row for it).
+    Sibling of J 0x14017a9a0 int_mat3x3_to_float_mat_convert (E8 x367) --
+    do NOT merge. E claims entry + lane shape only.
+  - **0x14017ab40 `int_mat3x3_mul_mat3x3` NEW (358B .pdata self
+    0x14017ab40..0x14017aca6, unw 0x140c098b0).** Census: E8 x43, E9 x0,
+    qword x0; unclaimed binary-wide pre-session. Body (e100_17ab40.txt):
+    full 3x3 integer multiply out=a*b, 27 imul lanes, stores
+    @rdx+0x00..0x20 (@0x14017aba5/c5 + rdi-relayed @0x14017abf1/ac0d/
+    ac38/ac3b/ac69/ac92/ac95), rax=out @0x14017ac8c, ret @0x14017aca5;
+    no callees. B-lane frames recovered from census: wrapper
+    0x140483040 @0x140483089 (B/J rows stand: FUN_14017ab40([elem+0x30])
+    before 17a9a0 convert @0x1404830a6) + walk @0x1404935c1 (B
+    tick_all_vehicle_components chain -- per-tick/per-elem integer matmul,
+    B/J-owned semantics). E claims entry + multiply shape only.
+  - **0x14017af50 `quaternion_to_matrix3x3_d` NEW (360B .pdata self
+    0x14017af50..0x14017b0b8, unw 0x140c098e4).** Census: E8 x15, E9 x0,
+    qword x0; unclaimed binary-wide pre-session (F s84 head-mention inside
+    network_event_ring_dispatcher line only). Body (e100_17af50.txt):
+    same quat->mat3 lane math as E s98 0x14017acd0 (float reads @rcx
+    @0x14017af57-68, 1.0f [0x140bb434c] @0x14017af7b) but widens via
+    cvtps2pd and stores 9 DOUBLES @rdx+0x00/08/10/20/28/30/40/48/50
+    (@0x14017b027/03f/05b/067/084/08c/094/0a2/0ae); +0x18/+0x38 gap lanes
+    NEVER stored -- identical gap stance to s97 21b7f0 and s99 17ae10.
+    Callers incl F dispatcher x7 @0x140864b9c..0x140865220 + H
+    camera_controller_compose_bank @0x14071c307. E claims entry + stance
+    only; do NOT merge with 17acd0 (float 3x3) or 17ae10 (stride-16 f32).
+  - **0x14017b0c0 `quaternion_slerp_f` NEW (203B .pdata self
+    0x14017b0c0..0x14017b18b, unw 0x140c09908) + FRAGMENT 17b18b NOT
+    CLAIMED.** Census: E8 x15, E9 x0, qword x0; unclaimed binary-wide
+    pre-session (A/F anim head-mentions only). Head (e100_17b0c0.txt):
+    dot=qa.qb (mulss @0x14017b105/11a/130/13d); dot<0 -> xorps signmask
+    [0x140bb6380]=-0.0 @0x14017b152-169 negates dot AND all qb lanes;
+    acos-leg gate vs 1.0-[0x140bb434c] @0x14017b175-182 + eps
+    [0x140bb3d18]=1e-4 @0x14017b182 -> jbe 0x14017b1f0 @0x14017b189.
+    **.pdata 0x14017b18b..0x14017b1f0 (101B) has E8 x0/E9 x0/qword x0 --
+    the CONTINUATION fragment of this slerp (dump e100_17b18b.txt starts
+    mid-prologue movaps xmm6,[rsp+0xa0], calls 0x1409d71ec/0x1409dac20,
+    ends in nop pad before 17b1f0). It is NOT a callable entry; do not
+    claim 17b18b.** Globals pefile-verified s100: 0x140bb434c=1.0f,
+    0x140bb6380=-0.0 (0x80000000), 0x140bb3d18=1e-4f, 0x140bb5d90={0,0,0,1}.
+    E claims entry 17b0c0 + head stance only.
+  - **0x1406d1030 `quaternion_slerp_to_matrix4x4` NEW (187B .pdata self
+    0x1406d1030..0x1406d10eb).** Census: E8 x6 ALL in 0x1406be1b0
+    (@0x1406bf911/9a1/ada/b92/c26/d99), E9 x0, qword x0; unclaimed
+    binary-wide pre-session. Body (e100_6d1030.txt): primes
+    [rsp+0x20/0x30] with 0x140bb5d90 {0,0,0,1} @0x1406d103a/57/5c; 2x call
+    0x1408f2b90 @0x1406d1061/6e (matrix->quat slerp helper); slerp
+    0x14017b0c0(rcx=&[rsp+0x30], rdx=&[rsp+0x20], r9=&[rsp+0x40])
+    @0x1406d1091; identity-stamps out=r8 lanes +0x00/08/10/14/1c/24/28/30/
+    38/3c (1.0f @0x1406d1098/bc/c4/cc, zeros else) then 17ae10
+    (rcx=&[rsp+0x40], rdx=rdi) @0x1406d10d3 -- callee writes ONLY the 3x3
+    core, caller owns w-lanes (confirms s99 stance). rax=rdi; ret
+    @0x1406d10ea. E claims entry + composition shape only; 6be1b0 caller
+    semantics are A/B/G's.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) all five kernels are null-unguarded on
+  rcx/rdx/r8 (callers always pass valid buffers -- J/B/F evidence);
+  (b) 17af50's +0x18/+0x38 double gaps are never written -- callers that
+  read a full 0x78 transform incl. those lanes see whatever the maker
+  left (same family as s97 21b7f0 gap lanes; flagged for A/B/F, no fix);
+  (c) 17b0c0's .pdata fragment boundary at 17b18b will mislead naive
+  function-boundary tooling (zero callers; fallthrough tail) -- recorded
+  so nobody re-censuses it as a leaf. Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4,
+  s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s100 -- do not re-open without new evidence:
+     17aad0 (NEW int mat3xvec), 17ab40 (NEW int mat3xmat3), 17af50 (NEW
+     quat->mat3-double), 17b0c0 (NEW quat slerp; fragment 17b18b NOT an
+     entry -- do not claim), 6d1030 (NEW slerp->mat4 wrapper; all 6
+     callers in 6be1b0). Prior closures s37-s99 stand (see s99 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s100 notes:
+     (a) Five 17axxx/6dxxxx entries now E-claimed (framing/shape only);
+     A/B/J/G own layout + caller semantics (17aad0's hot host 4749f2
+     39,964B dispatcher is unclaimed -- sighted only, do not race it).
+     (b) 17ab40's tick-path callers (483040 wrapper + walk) are B/J rows;
+     E adds census (E8 x43) + multiply shape only. (c) 17af50's F x7
+     dispatcher sites + 17b0c0's A/F anim slerp uses recorded for F/A
+     event tables. (d) 6d1030's sole host 6be1b0 (6 sites) is A/B/G's;
+     the {0,0,0,1} 0x140bb5d90 constant recurs (21b7f0 seed, 6d1030 prime,
+     lua_matrix_lerp w-row) -- A/B to settle the canonical name.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked). Optional
+     small E-lane follow-ups if wanted: the remaining 17b1f0/17b330/
+     17b360/17b3c0 neighbours (17b1f0 is the slerp tail target @0x14017b189
+     -- frame as 17b0c0 continuation, NOT a new entry; A/B lane);
+     178570 combine + 8f2b90 slerp-helper framing (A/B boundary, census
+     first); 4749f2 host-dispatcher census rollup (196-site 17aad0 host --
+     A/B owned, E sighted only s100). Restore PROGRESS-E sessions 1-12
+     if transcripts surface; keep appending (do not overwrite).
+## 2026-12-09 19:45 UTC (session 101)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s100 tails
+  (live file /root/stormworks-re/PROGRESS-E.md, 18000 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1116 lines pre-/1119 post-) / TYPES-E (4234/4276) tails,
+  CONFLICTS.md / overrides.txt / REJECTED.txt (REJECTED unchanged: E x2 stale
+  790f26 rows; CONFLICTS row 0x14017b360 D-vs-F/I already present -- E adds
+  NO competing name there this session). Took s100 next-step-3 optional
+  follow-ups verbatim: "(a) the remaining 17b1f0/17b330/17b360/17b3c0
+  neighbours (17b1f0 is the slerp tail target @0x14017b189 -- frame as 17b0c0
+  continuation, NOT a new entry; A/B lane); (b) 178570 combine + 8f2b90
+  slerp-helper framing (A/B boundary, census first); (c) 4749f2
+  host-dispatcher census rollup (196-site 17aad0 host -- A/B owned, E
+  sighted only s100)". Parked items (host+0x12200 drain, body+0x238
+  consumer, entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per
+  FOCUS; objdump + python/pefile (e101_scan.py: .pdata break-on-zero parse,
+  full-.text raw rel32 E8/E9 census, qword census, containing() walk,
+  float-global decode) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:45 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e101_scan.py/_out.txt,
+  e101_17b1f0.txt, e101_17b330_360.txt, e101_17b360.txt, e101_17b3c0.txt,
+  e101_178570.txt, e101_8f2b90.txt, e101_4749f2_head.txt, e101_symbols.txt,
+  e101_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-101 blocks appended (+3 SYMBOLS lines -> 1119;
+  TYPES-E gains the slerp-continuation + blob-family + 4749f2-host note;
+  every address entry-verified programmatically after append:
+  8f2b90/17b330/178570 containing()==self; 17b1f0 is .pdata-self but has
+  E8/E9/qword ALL 0 -- NOT claimed, see finding 1).
+
+- Concrete findings:
+  - **17b1f0 CLOSED as slerp continuation; NOT claimable (E8/E9/qword x0).**
+    Census (e101_scan.py): 0x14017b1f0 E8=0 E9=0 qword=0; .pdata
+    0x14017b1f0..0x14017b289 (153B, unw 0x140c0994c) self-entry exists but
+    NOTHING calls it -- reached only by fallthrough from fragment 17b18b and
+    the conditional branch `jbe 0x14017b1f0 @0x14017b189` in 17b0c0 head
+    (e100_17b0c0.txt). Body (e101_17b1f0.txt): lerp tail -- mulss/addss lanes
+    @0x14017b1f8-279, stores to [rdi]=out_r9 @0x14017b226/252/260/279,
+    restores xmm8-xmm14 + rbx/rdi, ret @0x14017b288. Fragment 17b18b also
+    E8x0 (e100_17b18b.txt: sin/cos leg, calls 0x1409d71ec @0x14017b19e +
+    0x1409dac20 x3 @0x14017b1a6/b7/cd, divss by sin(theta) @0x14017b1c5/de).
+    **17b0c0 + 17b18b + 17b1f0 are ONE logical slerp split across three
+    .pdata entries by the compiler; do NOT claim 17b18b or 17b1f0.** Bonus
+    sighting (dump tail only, NOT claimed): NO-.pdata tiny-leaf run
+    0x14017b290..0x14017b32f (containing()==None; int store / zero / bit-test
+    seta / bit-set-clear / qword bit-test / pair-store leaves) -- A/B to
+    census if wanted.
+  - **0x14017b330 `blob_ptr_len_clear` NEW (42B .pdata self
+    0x14017b330..0x14017b35a, unw 0x140bfcc7c).** Census: E8 x24, E9 x717,
+    qword x0; unclaimed binary-wide pre-session. Body (e101_17b330_360.txt):
+    if [blob+8]==0 ret @0x14017b339-33d; rcx=[blob]; if rcx!=0 call
+    0x1409b6ac0 @0x14017b347; zero {ptr,len} @0x14017b34e/351; ret @0x14017b359.
+    **E9 x717 trap decoded:** all 717 sites sit in 0x1409e1ca3..0x140a92a1b
+    with containing()==None -- real tail-jmp thunks in an unwind-less
+    CRT/static-dtor block (objdump-verified: @0x1409e1cd3 `lea 0x30(%rdx),%rcx;
+    jmp 0x14017b330`; neighbours jmp 0x14017b520/0x1408dc680/0x1401750a0),
+    NOT instruction-decode noise and NOT .pdata-function code. Direct E8
+    callers: 0x1407fdf70 x10 (stack locals @0x1408000ae/c2/cd), 0x140855e20
+    x13 (rbp locals @0x140857f9e/fab -- the E-lane type-67 producer host
+    family), 0x140840b50 x1 @0x140845f13. Sibling of F 17b360/17b3c0 -- do
+    NOT merge (clear-only).
+  - **17b360 / 17b3c0 bodies re-verified; E endorses NO new name.**
+    17b360 (75B .pdata self 0x14017b360..0x14017b3ab): census E8 x6 (85f6a0
+    voice x4 @0x14085fd15/fd6a/fe57/.., 7fdf70, 840b50), E9/qword x0. Body
+    (e101_17b360.txt): equal-size early-out `cmp %edx,0x8(%rcx); je`
+    @0x14017b36f-372; free+zero @0x14017b37c-386; alloc via 0x1409b6adc
+    (align 0x10) @0x14017b395 stored UNCHECKED @0x14017b39a, len @0x14017b39d.
+    **Matches F/I/D body claims exactly (unchecked-alloc + zero-before-alloc);
+    the D-vs-F-vs-I NAME conflict stands and E adds no 4th contestant.**
+    One E-side datum for the adjudicator: voice-receiver first call
+    edx=0x5000 @0x14085fd0c-15 (objdump-verified s101) -- F s96/I gloss
+    (retry size is NOT fixed 0x5000; early-out makes it a no-op realloc
+    unless edi differs) supported over D:143 "required-size GROWS" gloss.
+    17b3c0 (103B .pdata self 0x14017b3c0..0x14017b427, F-claimed
+    blob_ptr_len_assign): census E8 x30 (incl E-lane host
+    0x140852eb0 x3 @0x14085337c/54ff2/55755), E9/qword x0. Body
+    (e101_17b3c0.txt): realloc prologue @0x14017b3d8 (=17b360) then
+    tail-jmp memcpy 0x1409a1120 @0x14017b422 (rcx=[rbx] dst, rdx=[rsi] src,
+    r8d=[rsi+8] n). F row confirmed; E claims nothing new.
+  - **0x140178570 `float_mat4x4_mul_compose` NEW (363B .pdata self
+    0x140178570..0x1401786db, unw 0x140bf8ae8).** Census: E8 x195, E9 x0,
+    qword x0; unclaimed binary-wide pre-session (B/C/J head-mentions only).
+    Body (e101_178570.txt): identity-stamps out 16 lanes @0x140178577-5bf
+    (movq $0x3f800000 lines), then 4-iteration loop (rbx=4 @0x1401785aa,
+    `jne 0x1401785d0` @0x1401786cc): each row = 3 lanes x (3 mulss + 2 addss)
+    @0x1401785d0-6be, 36 float ops/row, a=rdx-0x10-ish, b=r8; rax=out return
+    @0x1401786d7, ret @0x1401786da. **Zero callees (pure leaf, 0 calls).**
+    Top hosts: 0x1406aa040 x45, 0x1407d6740 x16, 0x1405c1690 x12,
+    0x1407da870 x9, 0x1406be1b0 x6. E claims entry + leaf stance only;
+    do NOT merge with B/J-conflicted 0x14017a260 matrix4_mul_compose.
+  - **0x1408f2b90 `matrix4x4_to_quaternion_f` NEW (515B .pdata self
+    0x1408f2b90..0x1408f2d93, unw 0x140bf8a04).** Census: E8 x7, E9 x0,
+    qword x0; unclaimed binary-wide pre-session (F/G/I head-mentions inside
+    lua_matrix_lerp/anim lines only). Body (e101_8f2b90.txt): reads
+    m[0]@+0/m[5]@+0x14/m[10]@+0x28 @0x1408f2b9f/ba6/bae; dominant-diagonal
+    selection (esi 0/1/2 @0x1408f2bdc-bfd); scale = 0.5f [0x140bb413c] *
+    sqrt(1+trace-ish) (sqrtss @0x1408f2c12/c49 or slow-leg 0x1409db3e4
+    @0x1408f2c1b/c52), then 0.25f [0x140bb403c]/scale @0x1408f2c33/c6a;
+    writes quat {x,y,z,w}@+0/+4/+8/+0xc per branch @0x1408f2c8d-d83.
+    Callers: 0x140299dcb x2, 0x14029a211 x2, 0x1406d1030 x2 @0x1406d1061/6e,
+    0x1401e7ec0 x1 (lua_matrix_lerp). Inverse-pair of 17ae10/17acd0; E claims
+    entry + stance only. Globals pefile-verified s101: 0x140bb413c=0.5f,
+    0x140bb403c=0.25f (plus s100 1.0f/-0.0/1e-4f re-confirmed).
+  - **4749f2 host rollup SIGHTED (NOT claimed; A/B-owned per s100).**
+    .pdata entry 0x1404749f2..0x14047e60e (39,964B, unw 0x140c4cad0) holds
+    152 of 17aad0's 196 E8 sites (e100_scan_out grep; first @0x140474a39,
+    last @0x14047e2ba). Head (e101_4749f2_head.txt) shows an emitted
+    per-voxel transform record pattern repeating at 36B dominant stride
+    (76 of 151 gaps == 36): `324f60; 17a780; 17aad0; 17a7d0` (+ sometimes a
+    second 17aad0) @0x140474a0e..0x140474af2 -- i.e. quaternion->int-matrix
+    (17a780) then int mat3xvec (17aad0) per voxel-face, with 324f60/17a7d0
+    companions. Entry itself is preceded by `jmp 0x14047e60e @0x1404749ed`
+    (tail-jump into the same span end). **No SYMBOLS row for 4749f2; do not
+    race A/B. E contributes census (152/196) + head pattern only.**
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) 17b360's unchecked alloc store @0x14017b39a is
+  already F/I-flagged (voice path) -- E adds census confirmation (x6 sites),
+  no new proposal. (b) 17b1f0/17b18b .pdata fragmentation of one slerp will
+  mislead naive boundary tooling (zero callers; fallthrough-only) --
+  recorded so nobody re-censuses them as leaves (extends s100 note).
+  (c) The 717-site unwind-less thunk block @0x1409e1xxx is the FIRST
+  confirmed E9-heavy target in E's census history -- future raw-rel32
+  censuses must partition E9 sites by .pdata containment before counting
+  "callers" (host=None != decode noise). Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4,
+  s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s101 -- do not re-open without new evidence:
+     17b1f0 (slerp tail fragment, E8/E9/qword x0 -- do NOT claim; with
+     17b18b = one logical slerp), 17b330 (NEW blob_ptr_len_clear; E9 x717
+     = thunk block, not code), 17b360/17b3c0 (bodies re-verified; names
+     remain D/F/I conflict + F respectively -- E adds nothing),
+     178570 (NEW float_mat4x4_mul_compose leaf, E8 x195), 8f2b90 (NEW
+     matrix4x4_to_quaternion_f, E8 x7), 4749f2 (host rollup sighted;
+     A/B-owned, do not race). Prior closures s37-s100 stand (see s100 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s101 notes:
+     (a) Three 17bxxx/178570/8f2b90 entries now E-claimed (framing/shape
+     only); A/B/J/G own layout + caller semantics. (b) 17b360 adjudication
+     datum: voice first call edx=0x5000 @0x14085fd0c-15 supports F s96/I
+     retry gloss over D:143 -- for whoever settles CONFLICTS.md row. (c)
+     17b330's 855e20 x13 E8 sites corroborate the type-67 producer family
+     (shared blob clear before re-fill) -- G netcode lane to confirm
+     against 852eb0/855e20 event tables. (d) 4749f2's emitted-record head
+     pattern (324f60/17a780/17aad0/17a7d0 @36B stride) handed to A/B as
+     the vehicle-voxel transform dispatch shape. Coordinate sea-floor
+     fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked); NO-.pdata tiny-leaf
+     run 0x14017b290..0x14017b32f (s101 sighting, A/B census if wanted);
+     unwinding-less thunk block 0x1409e1xxx (CRT dtor thunks; F/B own
+     static-init semantics). Optional small E-lane follow-ups if wanted:
+     324f60/17a780/17a7d0 companions inside 4749f2 head (A/B boundary,
+     census first); 17b430/17b450/17b4a0 next .pdata neighbours after
+     17b3c0 (string16 helpers -- J/B owned, E sighted only if revisited).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 19:40 UTC (session 102)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s101
+  tails (live file /root/stormworks-re/PROGRESS-E.md, 18165 lines
+  pre-session; sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md
+  still absent), SYMBOLS-E (1119 lines pre-) / TYPES-E (4276) tails,
+  REJECTED.txt (unchanged: E x2 stale 790f26 rows). Grep SYMBOLS A-K +
+  PhysicsWorks symbols/CONFLICTS/overrides: NO entry rows for
+  17a780/17a7d0/4749f2/4741a4; 324f60 has J rows (SYMBOLS-J + physicsworks
+  symbols [J]) -- E adds NO competing name there. Took s101 next-step-3
+  item verbatim: "324f60/17a780/17a7d0 companions inside 4749f2 head
+  (A/B boundary, census first)". Parked items (host+0x12200 drain,
+  body+0x238 consumer, entry+0x178 reader) deliberately NOT taken. No
+  Ghidra/REA per FOCUS; objdump + python/pefile (e102_scan.py/_out.txt,
+  e102_scan2.py/_out.txt: .pdata break-on-zero parse, full-.text raw
+  rel32 E8/E9 census partitioned by .pdata containment per s101 lesson,
+  float-global decode) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:39 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e102_scan.py/_out.txt,
+  e102_scan2.py/_out.txt, e102_17axxx_run.txt, e102_324f60.txt,
+  e102_4749f2_more.txt, e102_symbols.txt, e102_types_add.txt.
+  SYMBOLS-E/TYPES-E session-102 blocks appended (+4 SYMBOLS lines ->
+  1123; TYPES-E gains the int3-run + 4749f2-head-companion note; every
+  address entry-verified programmatically after append: all four are
+  NO-.pdata leaves (containing()==None, prev .pdata 0x14017a3e0 / next
+  0x14017a9a0), so check-in validation is unproven -- framed as
+  entry+shape claims only).
+
+- Concrete findings:
+  - **4749f2 head decoded as a signed-permutation leg (host NOT claimed).**
+    Entry 0x1404749f2 (39,964B .pdata 0x1404749f2..0x14047e60e, unw
+    0x140c4cad0) itself has E8/E9/qword x0 (e102_scan.py) -- reached by
+    fallthrough/tail-jmp from 4741a4 (@0x1404749ed jmp 0x14047e60e at the
+    span end). Head (e102_4749f2_more.txt): `cmp $6,%ebx; jne 0x140474e7c`
+    @0x1404749fb/fe, then a repeated per-face sequence on rbp-relative
+    12B locals stepping 0x0c: 324f60(rcx=&[rbp+0x53c], edx=r14d) ->
+    rbx=rax @0x140474a1c; 17a780(rcx=&[rbp+0x548], edx=0, r8d=4, r9d=-1)
+    @0x140474a20-27; 17aad0(rcx=r12, rdx=&[rbp+0x554], r8=17a780-out)
+    @0x140474a39; 17a7d0(rcx=rbx signs, rdx=&[rbp+0x560], r8=17aad0-out)
+    @0x140474a4b; 17aad0(rcx=r15, rdx=&[rbp+0x56c], r8=17a7d0-out)
+    @0x140474a5d; then ([rax]->[rdi+0x1c] movsd + [rax+8]->[rdi+0x24])
+    @0x140474a6c-78. Second block repeats with edx=-1 / r8/r9 flipped
+    (@0x140474a80-96) landing at [rdi+0x10]/[rdi+0x18] @0x140474ae3-ef.
+    Census inside the host (e102_scan.py + e102_scan2.py): 324f60 x76,
+    17a780 x114, 17aad0 x152, 17a7d0 x76, 17a790 x76, 17a800 x38 --
+    i.e. the leg is emitted per voxel-face with flag-dependent signs,
+    NOT a loop (no backward branch in the dump window). Followed by
+    17a790(rcx=rdi+0x10, rdx=&[rbp+0x5c0], r8=17a780-out) @0x140474b05,
+    17a800(rcx=that, rdx=&[rbp+0x5cc], r8=&[rsp+0x30]=2) @0x140474b21,
+    17a790(rcx=rdi, rdx=&[rbp+0x5d8], r8=17a800-out) @0x140474b33,
+    [rdi+0xa4]=8 @0x140474b69, then six float groups
+    (175510 set-from-xmm + 177310 + 175bb0 + 175530 copy into
+    [rdi+0x2c/0x38/0x44/0x50/0x5c/0x68/0x74/0x80], 0x0c stride;
+    xmm7=-0.5 [0x140bb5028], xmm8=0.5 [0x140bb413c], pefile-verified
+    s102), ending jmp 0x14047e5fd @0x140474e77. Semantics left to A/B.
+  - **0x14017a780 `int3_set` NEW (14B NO-.pdata leaf).** Census: E8 x141
+    (host 4749f2 x114, 7fdf70 x9, 40f3a0 x6, 7d6740 x6), E9 x0, qword x0.
+    Body (e102_17axxx_run.txt:335-339): out[0]=edx @0x14017a780,
+    rax=rcx @0x14017a782, out[1]=r8d @0x14017a785, out[2]=r9d
+    @0x14017a789, ret @0x14017a78d. Plain 3-lane setter; the (0,4,-1) /
+    (-1,-6,?) values at 4749f2 are caller-chosen axis vecs. Do NOT merge
+    with 324f60 (the signed-permutation builder that FEEDS it).
+  - **0x14017a7d0 `int3_component_mul` NEW (34B NO-.pdata leaf).**
+    Census: E8 x86 (4749f2 x76, 40f3a0 x6), E9 x0, qword x0. Body:
+    out[i]=a[i]*b[i] (@0x14017a7d3/dc/e7 imul, stores @d6/e0/eb),
+    rax=rdx @0x14017a7ee, ret @0x14017a7f1. In 4749f2: a=rbx=324f60
+    signs [rbp+0x53c], b=17aad0-out @0x140474a4b -- sign-flip via
+    negative imul lanes, no branch. Sibling of 17aad0 (different op --
+    do NOT merge).
+  - **0x14017a790 `int3_add` NEW (33B NO-.pdata leaf).** Census: E8 x88
+    (4749f2 x76, 751d70 x5, 7d6740 x4), E9 x0, qword x0. Body: out=a+b
+    lane-wise (@0x14017a793/79b/7a5 adds, stores @795/79e/7a8), rax=rdx,
+    ret @0x14017a7ae. 4749f2 usage @0x140474b05/b33 (position + offset
+    accumulate). 2-lane twin 0x14017a720 (E8 x34, host 57da40 x33)
+    SIGHTED, not claimed.
+  - **0x14017a800 `int3_div_scalar` NEW (52B NO-.pdata leaf).** Census:
+    E8 x39 ALL dispatcher-hosted (4749f2 x38 + 4741a4 x1), E9 x0,
+    qword x0. Body: r9d=(*r8) @0x14017a800; cltd+idiv r9d per lane
+    @0x14017a808/812/81d, stores @80c/816/821, rax=r10, ret
+    @0x14017a828. TRAP on divisor 0 (no guard -- shape recorded; the
+    sole known caller passes 2 @0x140474b0f). E claims entry + lane
+    shape only.
+  - **324f60 re-verified; J rows stand.** Body (e102_324f60.txt:7-24):
+    out[0]=(~f&1)*2-1 @0x140324f76/7d, out[1] cmova bit1 @0x140324f82/89,
+    out[2] cmova bit2 @0x140324f8f/93 -- matches J
+    direction_signs_from_flag_byte EXACTLY (also NO-.pdata:
+    containing()==None here; J's 56B claim stands). 4749f2 passes
+    edx=r14d (the head flag word) @0x140474a04. E endorses J's name;
+    canonical naming for the setter/mul/div leaves above is E's entry
+    claim (framing only) pending check-in validation.
+  - **NO-.pdata int3 run framing (0x14017a4d0..0x14017a9a0, dump only).**
+    Prev .pdata 0x14017a3e0, next J 0x14017a9a0; containing()==None for
+    every leaf; int3 pads between rets. Sighted (census e102_scan2.py):
+    17a720 vec2-add E8 x34 (57da40 x33), 17a740 vec2-sub x5, 17a760
+    vec2-eq x1, 17a7b0 int3_sub x4, 17a830 add-inplace x3, 17a850
+    sub-inplace x1, 17a870 eq x24, 17a890 ne x3, 17a8b0 negate x2,
+    17a8d0 int3->float3 convert x46, 17a900 identity-ish mat x6,
+    17a930/960 strand conversions x3. E claims only the four
+    dispatcher-hosted leaves above; the rest belong to whoever owns
+    the vec/int3 family (A/B/J/F) -- census recorded so nobody
+    re-traces.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) int3_div_scalar traps on divisor 0 by
+  construction (idiv, no guard) -- the only known caller passes the
+  literal 2, so no live-bug claim; flagged for A/B only. (b) 4749f2's
+  leg is straight-line emitted code (no loop) of ~76 repetitions of
+  the sign/set/matmul/mul/matmul pattern inside one 39,964B .pdata
+  span -- code-size / i-cache shape worth noting for A/B dispatch
+  owners; no change proposed without a profile. Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0
+  alloc count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s102 -- do not re-open without new evidence:
+     17a780 (NEW int3_set), 17a7d0 (NEW int3_component_mul), 17a790
+     (NEW int3_add), 17a800 (NEW int3_div_scalar), 4749f2 head leg
+     decoded (host NOT claimed; A/B-owned), 324f60 (J rows stand; E
+     endorses). Prior closures s37-s101 stand (see s101 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s102 notes:
+     (a) Four NO-.pdata int3 leaves now E-claimed (framing/shape only);
+     A/B/J own int3-lane semantics and the rest of the run
+     (17a720..17a960 sighted). If check-in REJECTS NO-.pdata entries,
+     the framing stands here in PROGRESS -- do not re-census.
+     (b) 4749f2's ebx==6 leg (signs->axis->matmul->sign-mul->matmul->
+     stores @[rdi+0x10..0x24], then add/div2/add + float tail to
+     [rdi+0xa4]) handed to A/B as the per-voxel-face transform shape.
+     (c) 324f60's J semantics re-verified byte-for-byte; 4749f2 feeds
+     it r14d -- A/B to settle what that flag word is.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked); NO-.pdata
+     tiny-leaf run 0x14017b290..0x14017b32f (s101 sighting, A/B census
+     if wanted); unwinding-less thunk block 0x1409e1xxx (CRT dtor
+     thunks; F/B own static-init semantics); NO-.pdata int3 run
+     remainder 17a720..17a960 (s102 sighting -- A/B/J/F lane, census
+     already recorded in e102_scan2_out.txt). Optional small E-lane
+     follow-ups if wanted: the 17b430/17b450/17b4a0 string16
+     neighbours after 17b3c0 (J/B owned, E sighted only if revisited);
+     178570's remaining neighbours 17a700..17a780 boundary (A/B lane).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:43 UTC (session 103)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s102 tails
+  (live file /root/stormworks-re/PROGRESS-E.md, 18315 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1123 lines pre-) / TYPES-E (4301) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows). Grep SYMBOLS A-K + PhysicsWorks
+  symbols/CONFLICTS: NO entry rows for the 17a6b0..17a960 run leaves or
+  17b430/17b450; 17b4a0/17b520/17b550/17b5c0/17b6b0 already J/B/A/K-claimed
+  (E adds nothing there); 17a5f0/17a650 J-claimed (re-verified below, no
+  competing name). Took s102 next-step-3 optional follow-ups verbatim:
+  "(a) the 17b430/17b450/17b4a0 string16 neighbours after 17b3c0 (J/B owned,
+  E sighted only if revisited); (b) 178570's remaining neighbours
+  17a700..17a780 boundary (A/B lane)". Parked items (host+0x12200 drain,
+  body+0x238 consumer, entry+0x178 reader) deliberately NOT taken. No
+  Ghidra/REA per FOCUS; objdump + python/pefile (e103_scan.py/_out.txt:
+  .pdata break-on-zero parse, full-.text raw rel32 E8/E9 census partitioned
+  by .pdata containment per s101 lesson, float-global decode) only.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:43 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e103_scan.py/_out.txt,
+  e103_17axxx_run.txt (0x14017a600-0x14017a9a0), e103_17b430_5c0.txt,
+  e103_symbols.txt, e103_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-103 blocks appended (+18 SYMBOLS lines ->
+  1141; TYPES-E gains the run-completion + string16-init/copy note; every
+  address entry-verified programmatically after append: 17b430/17b450 are
+  .pdata-self; the 16 run leaves are NO-.pdata (containing()==None, prev
+  .pdata 0x14017a3e0 / next 0x14017a9a0), so check-in validation of the
+  NO-.pdata entries remains unproven -- framed as entry+shape claims only).
+
+- Concrete findings:
+  - **NO-.pdata run 0x14017a4d0..0x14017a9a0 fully mapped (s102 sightings
+    CLOSED for the claimed set).** Census (e103_scan.py):
+    - `vec2_set 0x14017a6b0` NEW (10B): out[0]=edx @0x14017a6b0, rax=rcx,
+      out[1]=r8d @0x14017a6b5, ret @0x14017a6b9. E8 x15 (6be1b0 x7, 85f6a0
+      x4, 855e20 x2, 3c72c0, 40f3a0), E9/qword x0. 2-lane twin of s102
+      int3_set -- do NOT merge.
+    - `vec2_min_componentwise 0x14017a6c0` NEW (34B): lane0 r9d=[r8],
+      cmp [rdx], cmovl (@0x14017a6cd) -> out[0]; lane1 same cmovl
+      (@0x14017a6d8) -> out[1]; ret @0x14017a6e1. E8 x1 ONLY
+      @0x1406c55e0 in 0x1406be1b0.
+    - `vec2_max_componentwise 0x14017a6f0` NEW (34B): cmovg twin
+      (@0x14017a6fd/708). E8 x1 ONLY @0x1406c55b2 in 0x1406be1b0.
+      **17a700 is the TAIL of 17a6f0 (E8/E9/qword x0) -- do NOT claim.**
+    - `vec2_add 0x14017a720` NEW (21B): out=[rdx], a=[rcx], b=[r8]
+      (+/- lane adds @0x14017a723/72b), rax=rdx, ret @0x14017a734.
+      E8 x34 (57da40 x33 + 6be1b0 x1).
+    - `vec2_sub 0x14017a740` NEW (21B): sub twin (@0x14017a742/74a).
+      E8 x5 (57da40 x4, 85f6a0 x1).
+    - `vec2_equal 0x14017a760` NEW (19B): a=[rcx] vs b=[rdx] 2-lane,
+      al=1 @0x14017a76e / al=0 @0x14017a771. E8 x1 ONLY @0x14058046f.
+      NOTE: no-out arg order differs from 17a720/740.
+    - `int3_sub 0x14017a7b0` NEW (30B): out=[rdx], a=[rcx], b=[r8]
+      (@0x14017a7b2/7ba/7c4), rax=rdx, ret @0x14017a7ce. E8 x4
+      (7d6740 x3, 7e57d0 x1). Sibling of s102 int3_add.
+    - `int3_add_inplace 17a830` NEW (20B): [rcx]+=[rdx] mem-adds
+      @0x14017a832/837/83d, rax=rcx. E8 x3 (7e57d0 x2, 7fdf70).
+    - `int3_sub_inplace 17a850` NEW (20B): sub twin. E8 x1 ONLY
+      @0x1407fe34d in 7fdf70.
+    - `int3_equal 17a870` NEW (28B): 3-lane chain (@0x14017a872/879/881),
+      al=1 @0x14017a886 / 0 @0x14017a889. E8 x24 (7f6c10 x14, 85f6a0 x8,
+      7d6740 x2).
+    - `int3_not_equal 17a890` NEW (28B): inverted outs (equal->xor al,al
+      @0x14017a8a6; differ->al=1 @0x14017a8a9). E8 x3.
+    - `int3_negate 17a8b0` NEW (26B, unary): out[i]=-a[i] (neg @0x14017a8b2/
+      b9/c1), rax=rdx. E8 x2 ALL in 7d6740.
+    - `int3_to_float3_convert 17a8d0` NEW (41B, unary): movd/cvtdq2ps
+      @0x14017a8d0/d7/dc/df/e6/eb, movss lanes @0x14017a8e2/ee/f3. E8 x46
+      (3f1fa0 x15, 3c72c0 x10, 40f3a0 x8, 7d6740 x6, 7e57d0 x5, 473d00,
+      7e0530).
+    - `int_mat3x3_identity_pack 17a900` NEW (36B): scrambled 9-lane
+      identity/qword stores ([rcx]=1 qword @0x14017a902, +8/+0x18=0,
+      +0x10=1, +0x20=1 dword) -- lane order recorded verbatim; identity
+      reading depends on caller indexing (not traced). E8 x6.
+    - `int_vec3_to_mat3x3_column_pack 17a930` NEW (36B): vec->[diag lanes
+      +0/+0x10/+0x20 of 0x24B record, rest zero] (@0x14017a935/93a/940,
+      zeros @0x14017a943/947/94b/94f), rax unset. E8 x3 ALL in 40f3a0.
+    - `int_mat3x3_column_extract 17a960` NEW (57B): 0x24 record ->
+      9 sequential ints (gather +0,+0xc,+0x18,+4,+0x10,+0x1c,+8,+0x14,+0x20
+      @0x14017a962..991), rax=rdx. E8 x1 ONLY @0x140800b50 in 7fdf70.
+      Inverse gather of the column-pack for the same layout.
+    Remaining run sightings NOT claimed and now closed-in-place (do not
+    re-census): J 17a5f0/17a650 direction_axis_sign_a/b (jump tables
+    re-parsed s103: 17a62c = [0,-1,0,+1,0,-1,0] via targets
+    17a61d/620/626; 17a68c = [+1,0,-1,0,+1,0,-1,0] -- agrees J CORRECTION
+    rows; E endorses, adds no competing name). The wider run also holds
+    17a3e0 (prev .pdata mat helper, s102 dump) and 17a4d0 (16-double eq,
+    0x14017a4d0..0x14017a5eb: ucomisd chain, al=0 equal @0x14017a5e6 /
+    al=1 differ @0x14017a5e9) -- sighted in e102/e103 dumps, NOT claimed.
+  - **String16 neighbours: only 17b430/17b450 were unclaimed.**
+    - `pw_str16_init_empty 0x14017b430` NEW (32B .pdata self
+      0x14017b430..0x14017b450 unw 0x140bf87fc). Census: E8 x7 (7fdf70 x3,
+      840b50 x2, 228c00, 751d70), E9/qword x0. Body (e103_17b430_5c0.txt):
+      rbx=rcx @0x14017b438; [rcx]=0 @0x14017b43b; [rcx+8]=0 @0x14017b43e;
+      call 17b550 @0x14017b442; rax=rbx, ret @0x14017b44f. Zero-then-reserve
+      ctor -- distinct from 17b550 (reserve-only) and 17b520 (destroy).
+    - `pw_str16_assign_copy 0x14017b450` NEW (70B .pdata self
+      0x14017b450..0x14017b496 unw 0x140bf87f0). Census: E8 x105
+      (7086f0 x27, 751d70 x24, 7fdf70 x24, 57da40 x7, 88ba90 x7, 855e20 x5,
+      815f50 x4, 85f6a0 x4, 6b20c0 x3 + tail), E9/qword x0. Body: rbx=rdx
+      src @0x14017b45c; dst zeroed @0x14017b45f/466; edx=[src+8] len
+      @0x14017b469 -> [dst+8] @0x14017b46c; edx=len+1 @0x14017b46f; call
+      17ca10 @0x14017b471 (J reserve); memcpy len+1 incl NUL via
+      [dst]/[src] @0x14017b476-483; rax=rdi, ret @0x14017b495. Prior dst
+      buffer is overwritten, never freed -- caller owns release (shape
+      recorded; do NOT "fix" blind). Sibling of J 17b4a0 pw_str_assign_cstr
+      (E8 x5030, re-verified s103 census; J rows stand).
+    - 17b520/17b550/17b5c0/17b6b0 re-censused (E8 x5078/x2507/x52, E9x0;
+      17b520 E9 x17226 ALL in the unwind-less thunk block -- same family
+      as s101 17b330 x717). B/F/G/J/A/K rows stand; NO new E claim.
+  - **178570 neighbour check CLOSED.** .pdata inventory s103
+    (e103_scan_out.txt): 0x1401784d0..0x140178568 (152B, unw 0x140c0966c)
+    precedes s101 178570; NO .pdata entry between 178570-end and the
+    17a-run. 1784d0 not claimed (A/B lane; census not taken -- sighted
+    only). No boundary entry exists to claim at 17a700 (it is 17a6f0's
+    tail, above).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) pw_str16_assign_copy overwrites dst {buf,len}
+  without freeing the old buffer -- by-design caller-owns-release shape
+  (105 call sites); flagged for J/B only, no live-leak claim. (b) The
+  out=a vs a=rcx arg-order split across the int3/vec2 run (out-first
+  add/sub vs a-first equal/inplace) is recorded verbatim so future
+  call-site decodes do not swap operands. Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4,
+  s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s103 -- do not re-open without new evidence:
+     17a6b0 (NEW vec2_set), 17a6c0 (NEW vec2_min), 17a6f0 (NEW vec2_max;
+     17a700 is its tail -- do NOT claim), 17a720 (NEW vec2_add),
+     17a740 (NEW vec2_sub), 17a760 (NEW vec2_equal), 17a7b0 (NEW
+     int3_sub), 17a830 (NEW int3_add_inplace), 17a850 (NEW
+     int3_sub_inplace), 17a870 (NEW int3_equal), 17a890 (NEW
+     int3_not_equal), 17a8b0 (NEW int3_negate), 17a8d0 (NEW
+     int3_to_float3_convert), 17a900 (NEW int_mat3x3_identity_pack),
+     17a930 (NEW int_vec3_to_mat3x3_column_pack), 17a960 (NEW
+     int_mat3x3_column_extract), 17b430 (NEW pw_str16_init_empty),
+     17b450 (NEW pw_str16_assign_copy), 17a5f0/17a650 (J rows endorsed;
+     JT re-parse agrees), 178570 neighbour boundary (1784d0 sighted
+     only, A/B lane). Prior closures s37-s102 stand (see s102 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s103 notes:
+     (a) Eighteen run/string entries now E-claimed (framing/shape only);
+     A/B/J own vec/int3-lane semantics and the 17a3e0/17a4d0 remainder.
+     If check-in REJECTS NO-.pdata entries, the framing stands here in
+     PROGRESS -- do not re-census. (b) Column-pack/extract pair
+     (17a930/17a960) is the 0x24-record <-> 9-int bridge used by host
+     40f3a0 (x3) / 7fdf70 (x1) -- A/B to settle the record meaning.
+     (c) 17b450's 105-site no-free copy shape handed to J/B as the
+     string16-assign census. Coordinate sea-floor fix (s13) with G
+     unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked); NO-.pdata
+     tiny-leaf run 0x14017b290..0x14017b32f (s101 sighting, A/B census
+     if wanted); unwinding-less thunk block 0x1409e1xxx (CRT dtor
+     thunks; F/B own static-init semantics); NO-.pdata run remainder
+     17a3e0/17a4d0 (s103 sighting -- A/B/J/F lane, bodies already in
+     e102_17axxx_run.txt); 1784d0 neighbour (A/B lane). Restore
+     PROGRESS-E sessions 1-12 if transcripts surface; keep appending
+     (do not overwrite).
+
+## 2026-12-09 19:52 UTC (session 104)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s103
+  tails (live file /root/stormworks-re/PROGRESS-E.md, 18483 lines pre-session;
+  sessions 1-12 still missing), SYMBOLS-E (1141 lines pre-) / TYPES-E (4326)
+  tails, REJECTED.txt (unchanged: E x2 stale 790f26 rows). Grep SYMBOLS A-K +
+  PhysicsWorks symbols/CONFLICTS/overrides: NO entry rows for
+  17a3e0/17a4d0/17b290/17b2a0/17b2d0/17b300/17b320 (mentions only inside
+  other workers' evidence text); 17b2b0 already B/H-claimed
+  (flag_bit_test / flags_bit_test -- E adds NO competing name); 1784d0
+  J-claimed (vec3_transform_point_mat4x4 -- E adds nothing); 17b330 stays
+  E-claimed s101 (I's -thread extension stands). Took s103 next-step-3 items
+  verbatim: "NO-.pdata tiny-leaf run 0x14017b290..0x14017b32f (s101
+  sighting, A/B census if wanted); NO-.pdata run remainder 17a3e0/17a4d0
+  (s103 sighting -- A/B/J/F lane)". Parked items (host+0x12200 drain,
+  body+0x238 consumer, entry+0x178 reader) deliberately NOT taken. No
+  Ghidra/REA per FOCUS; objdump + python/pefile (e104_scan.py/_out.txt:
+  .pdata break-on-zero parse, full-.text raw rel32 E8/E9 census partitioned
+  by .pdata containment per s101 lesson) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:44 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e104_scan.py/_out.txt,
+  e104_17a3e0_a720.txt, e104_17b_run.txt, e104_4de4b0_ctx.txt, e104_ctx.txt,
+  e104_symbols.txt, e104_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-104 blocks appended (+7 entry rows ->
+  1149 lines incl. blank separator; TYPES-E gains the remainder +
+  tiny-leaf-run note;
+  every address entry-verified programmatically after append: 17a3e0 is
+  .pdata-self (validator-safe); 17a4d0 + the five 17bxxx leaves are
+  NO-.pdata (containing()==None), so check-in validation of those entries
+  remains unproven -- framed as entry+shape claims only).
+
+- Concrete findings:
+  - **17a3e0/17a4d0 run remainder CLOSED for the claimed set.**
+    - `double_mat3x4_transform_vec3d 0x14017a3e0` NEW (234B .pdata self
+      0x14017a3e0..0x14017a4ca unw 0x140c0985c). Census: E8 x24 (86a4c0
+      x3, 1873b0/4e36f0/53f42c/761cc0/7632d0 x2, tail), E9/qword x0.
+      Body (e104_17a3e0_a720.txt:7-64): /GS cookie @0x14017a3f5-3ff;
+      sole callee @0x14017a418 `0x140178d90(rcx=mat@rdx, rdx=&[rsp+0x20])`
+      builds an internal 16-double matrix into stack scratch (rax=ret);
+      vec doubles x/y/z = [r8]/[r8+8]/[r8+0x10] @0x14017a41d/421/429;
+      9 mulsd (matrix lanes @+0x10/30/50/08/00/20/28/48/40 of the built
+      temp) + 3 addsd (temp +0x70/68/60 = translation row) @0x14017a431-48b;
+      stores scrambled: out[2]=xmm5 @+0x10 @0x14017a490, rax=out
+      @0x14017a495, out[1]=xmm2 @+8 @0x14017a498, out[0]=xmm6 @+0
+      @0x14017a49d; cookie check 0x14095c3a0 @0x14017a4ac.
+      178d90 head sighted (e104_ctx.txt: 0x138 frame, 16-double loads
+      from [rcx+0x28..0x78]) -- NOT claimed (A/B/F semantics; framings
+      in SYMBOLS-A/B/F grep show no entry row either -- census left to
+      the owner). Float twin J 17a4d0-adjacent 0x1401784d0 rows stand;
+      17a3e0 is the double-precision sibling -- do NOT merge.
+    - `double_mat4x4_not_equal 0x14017a4d0` NEW (272B NO-.pdata,
+      containing()==None; prev .pdata 0x14017a3e0 / next J 0x14017a5f0;
+      int3 pad to 0x14017a5f0). Census: E8 x7 (2a6f90, 2a9830, 2aa180,
+      4de4b0, 53fd96/53ff20, 731380, 732140), E9/qword x0. Body
+      (lines 71-138): 16 double lanes @+0x00..+0x78 step 8, ucomisd
+      chain (@0x14017a4d4/e9/ff/515/.../5dd); jp (NaN/unordered) or jne
+      -> al=1 @0x14017a5e9; all-equal -> xor al,al @0x14017a5e6. Name
+      is NOT_EQUAL (returns 1 when blocks differ). Callers verified
+      (e104_4de4b0_ctx.txt / ctx dump): 4de4b0 @0x1404de4ed `test al,al;
+      je exit` (equal -> bail), 53f3d0-frag @0x14053ff25 `test al,al;
+      je 0x14053ffba` (equal -> skip writes) -- both treat al!=0 as
+      differ, consistent. No equal-returning twin exists in the run.
+  - **NO-.pdata tiny-leaf run 0x14017b290..0x14017b32f fully mapped
+    (s101 sighting ratified).** Framing: prev .pdata 0x14017b1f0 (slerp
+    tail frag, s101 closure -- NOT an entry, do not claim), all five
+    leaves containing()==None with int3 pads, next .pdata 0x14017b330.
+    Bodies (e104_17b_run.txt):
+    - `int32_set 0x14017b290` NEW (6B): [rcx]=edx @0x14017b290,
+      rax=rcx @0x14017b292, ret @0x14017b295. Census: E8 x51 (3f1fa0
+      x31, 40f3a0 x13, 855e20 x4, 3c72c0 x3), E9/qword x0. 1-lane twin
+      of vec2_set/int3_set -- do NOT merge.
+    - `int32_zero 0x14017b2a0` NEW (7B): [rcx]=0 @0x14017b2a0, ret
+      @0x14017b2a6 (rax UNTOUCHED -- differs from int32_set). Census:
+      E8 x1 ONLY @0x1407a2f7a in 0x1407a2e40 (rcx=&[r13+0x1b04],
+      verified e104_ctx.txt), E9/qword x0.
+    - 17b2b0 NOT re-claimed (B/H rows stand): 19B flag_bit_test,
+      32-bit (1<<edx) @0x14017b2ba, seta @0x14017b2bf. Re-censused
+      s104: E8 x82 (6be1b0 x47, 3f1fa0 x20, 7086f0 x8, 6b20c0 x2,
+      751d70 x2, 6d4de0, 6dd2de-frag, 89bf90), E9/qword x0 -- matches
+      B's x47 traversal + H's render/window sites. E endorses B's
+      name; B/H conflict on `flags_` prefix only -- human/overrides.
+    - `flag_bit_assign 0x14017b2d0` NEW (41B): r9d=[rcx] @0x14017b2d0;
+      r8b!=0 -> bts %edx,%r9d @0x14017b2db, store @0x14017b2df, ret
+      @0x14017b2e2; r8b==0 -> mask test @0x14017b2ec, if bit set btr
+      @0x14017b2f1 + store @0x14017b2f5, else no-store fallthrough ret
+      @0x14017b2f8. Census: E8 x37 (3f1fa0 x26, 40f3a0 x5, 3c72c0 x4,
+      855e20 x2), E9/qword x0. Write-side sibling of 17b2b0 -- do NOT
+      merge (different op + arg count).
+    - `qword_flag_bit_test 0x14017b300` NEW (20B): 64-bit shift
+      (48 d3 e0) @0x14017b30a, test [rcx],rax @0x14017b30d, seta
+      @0x14017b310. Census: E8 x1 ONLY @0x1407d8bb0 in 0x1407d6740
+      (rcx=[rax+0x58]+0x2b8, edx=0x16, `test al,al; jne 0x1407d8d2a`
+      @0x1407d8bb5-bb7, verified e104_ctx.txt), E9/qword x0. 64-bit
+      twin of 17b2b0 -- shift width differs, do NOT merge.
+    - `ptr_len_pair_set 0x14017b320` NEW (11B): [rcx]=rdx @0x14017b320,
+      rax=rcx @0x14017b323, [rcx+8]=r8 @0x14017b326, ret @0x14017b32a.
+      Census: E8 x1 ONLY @0x1407550fa in 0x140751d70 (rcx=&[rbp+0x2a30],
+      edx=r8=-1, rax immediately consumed `movups (%rax),%xmm0`
+      @0x1407550ff, verified e104_ctx.txt), E9/qword x0. Fills the
+      TYPES-E pw_f_blob_ptr_len {ptr@+0,len@+8} pair -- setter sibling
+      of E 17b330 blob_ptr_len_clear (clear-only) -- do NOT merge.
+  - **17b330 re-censused (no change).** E8 x24 (855e20 x13, 7fdf70 x10,
+    840b50 x1) + E9 x717 ALL in the unwind-less thunk block
+    (containing()==None) -- identical to s101. I's
+    blob_ptr_len_clear_thread extension (SYMBOLS-I:749) stands; E
+    adds nothing.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) int32_zero leaves rax untouched while
+  int32_set/vec2_set/int3_set return rcx -- callers must not consume
+  rax after 17b2a0 (sole caller 7a2e40 does not; e104_ctx.txt verified
+  no rax use at @0x1407a2f7f-next). No live-bug claim. (b) The
+  (1<<bit) mask in 17b2b0/17b300 uses cl masking (bit>=32 wraps for
+  32-bit; >=64 for qword) -- B's Ghidra pseudo `(param_2&0x1f)` matches
+  hardware; no defect. Standing proposals unchanged (s13 sea-floor
+  copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape
+  clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s104 -- do not re-open without new evidence:
+     17a3e0 (NEW double_mat3x4_transform_vec3d, .pdata-self),
+     17a4d0 (NEW double_mat4x4_not_equal, NO-.pdata),
+     17b290 (NEW int32_set), 17b2a0 (NEW int32_zero),
+     17b2d0 (NEW flag_bit_assign), 17b300 (NEW qword_flag_bit_test),
+     17b320 (NEW ptr_len_pair_set), 17b2b0 (B/H rows endorsed, E8 x82
+     re-census; do NOT re-claim), 178d90 (callee sighted, NOT claimed
+     -- A/B/F census if wanted), 17b330 (unchanged; E9 x717 thunk
+     block). Prior closures s37-s103 stand (see s103 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s104 notes:
+     (a) Seven remainder/tiny-leaf entries now E-claimed
+     (framing/shape only); A/B/J/F own semantics and the 178d90
+     callee. If check-in REJECTS NO-.pdata entries, the framing stands
+     here in PROGRESS -- do not re-census. (b) 17a3e0's 178d90 scratch
+     build + scrambled store order (out[2] first) handed to A/B as
+     the vehicle-body double-transform shape (hosts 86a4c0/7632d0).
+     (c) 17b320's {ptr,len} setter + 17b330's clear pair is the
+     blob lifecycle bookend to F's 17b360/17b3c0 -- F/B/D/I to settle
+     the 17b360 conflict row. Coordinate sea-floor fix (s13) with G
+     unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked); unwinding-less
+     thunk block 0x1409e1xxx (CRT dtor thunks; F/B own static-init
+     semantics); 178570 neighbour 1784d0 (J-claimed s103, stands);
+     178d90 callee census (A/B/F lane). Optional small E-lane
+     follow-ups if wanted: the 17a110/17a1b0/17a260 .pdata neighbours
+     before 17a3e0 (B/J conflict on 17a260 stands -- E sighted only if
+     revisited); 17b6b0+ string16 run tail after 17b5c0 (J/B owned).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 19:47 UTC (session 105)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s104
+  tails (live file 18640 lines pre-session; sessions 1-12 still missing),
+  SYMBOLS-E (1149 lines pre-) / TYPES-E tails, REJECTED.txt (unchanged),
+  CONFLICTS.md (17a260 B/J row). Took s104 next-step-3 optional items
+  verbatim: "17a110/17a1b0/17a260 .pdata neighbours before 17a3e0 (B/J
+  conflict on 17a260 stands -- E sighted only if revisited); 17b6b0+
+  string16 run tail after 17b5c0 (J/B owned)". Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (e105_scan.py/_out.txt: .pdata break-on-zero parse, full-.text raw rel32
+  E8/E9 census partitioned by .pdata containment, s101 lesson) only.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:46 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e105_scan.py/_out.txt,
+  e105_17a110_a251.txt, e105_17a260_head.txt, e105_17b5c0_b853.txt,
+  e105_ctx_17a110.txt, e105_symbols.txt, e105_types_add.txt (append
+  staging). SYMBOLS-E/TYPES-E session-105 blocks appended (+2 entry rows
+  -> 1151 lines; both .pdata-self so validator-safe; 17a260/17b5c0/17b6b0
+  framing recorded in PROGRESS/TYPES only -- NO new E entry rows for
+  B/J/A/K-owned addresses).
+
+- Concrete findings:
+  - **17a110/17a1b0 neighbours CLOSED (NEW E entry rows).**
+    - `double_mat3x4_transform_point_vec_mat 0x14017a110` NEW (152B
+      .pdata self 0x14017a110..0x14017a1a8 unw 0x140c0966c). Census:
+      E8 x69 (3f1fa0 x22, 40f3a0 x13, 3c72c0 x11, 7e57d0 x6, 7d6740 x5),
+      E9/qword x0; unclaimed binary-wide pre-session (strict entry-row
+      grep A-K + REJECTED: x0; no CONFLICTS/overrides row). Body
+      (e105_17a110_a251.txt:8-43): vec doubles=[r8]/[r8+8]/[r8+0x10]
+      @0x14017a114/11d/137; mat lanes [rdx]+0x00..+0x50 step 8;
+      9 mulsd @0x14017a126/12e/142/147/14b/157/15c/168/171 + 3 addsd of
+      translation [rdx]+0x60/+0x68/+0x70 @0x14017a17a/18b/190; stores
+      scrambled: out[0] @+0 @0x14017a187, out[2] @+0x10 @0x14017a195
+      (after xmm6 restore from (%rsp)), out[1] @+8 @0x14017a19e;
+      rax=rcx @0x14017a11a, ret @0x14017a1a7. Pure leaf (zero callees).
+      Caller ctx verified (e105_ctx_17a110.txt: @0x1403f2106 rcx=&[rbp+0x20]
+      out, rdx=r13+0x18 vec, r8=[rbp+0x58] mat from 1761a0).
+    - `double_mat3x4_transform_point_mat_vec 0x14017a1b0` NEW (161B
+      .pdata self 0x14017a1b0..0x14017a251 unw 0x140c09850). Census:
+      E8 x2 ONLY, both in 0x1407d6740 (@0x1407d6b20/@0x1407d6f0e),
+      E9/qword x0; unclaimed pre-session. Body identical math with
+      vec/mat regs swapped (vec @rdx @0x14017a1b4/1bb/1d5, mat @r8);
+      stores out[0] @+0 @0x14017a22e, out[2] @+0x10 @0x14017a23e,
+      out[1] @+8 @0x14017a247; rax=rcx, ret @0x14017a250. Pure leaf.
+      Ctx verified: rcx=stack out, rdx=stack vec, r8=[rsi+0x13c8]+0x190
+      (editor object matrix at +0x190..+0x208 per B) @0x1407d6b07-20.
+      Do NOT merge with 17a110 (arg order differs) or 17a3e0 (178d90
+      scratch-building sibling, s104).
+  - **17a260 left to B/J (sighted only, no E row).** .pdata self
+    0x14017a260..0x14017a3db (379B, unw 0x140bf8ae8). Head re-verified
+    (e105_17a260_head.txt): identity-init 1.0 doubles
+    (movabs 0x3ff0000000000000 @0x14017a26b) at +0/+0x28/+0x50/+0x78,
+    4-iteration loop @0x14017a2d0. Census raw rel32 s105: E8 x1183
+    (containment hosts: 0x140415e4d-frag x86, 6be1b0 x66, 7e57d0 x51),
+    E9/qword x0 -- matches B/J '1183 E8 sites binary-wide' verbatim.
+    CONFLICTS.md row `matrix4_mul_compose (B) vs double_mat4x4_multiply_out
+    (J)` stands; E adds NO competing name. Human/overrides to settle.
+  - **17b5c0/17b6b0 tail framed (A/K-owned, no E row).**
+    - 17b5c0 `convert_narrow_string16_to_wide` (A:266/K:60): .pdata
+      self 0x14017b5c0..0x14017b6ab (235B). Census s105: E8 x52
+      (1f1fa0 x4 top host in .pdata-host terms; raw sites incl
+      0x14017cbaa in 17cb00), E9/qword x0. Callees re-verified vs dump
+      (e105_17b5c0_b853.txt): 0x1408dc050 ctor @0x14017b5f7,
+      0x1408ed7f0 core @0x14017b625, 0x1408edb20 dtor @0x14017b652 --
+      matches A/K rows verbatim. A/K claim stands.
+    - 17b6b0 `convert_wide_string_to_narrow_string16` (A:267/K:240):
+      .pdata self 0x14017b6b0..0x14017b853 (419B). Census s105: E8 x103
+      (621580 x8, 6325f0 x6 top), E9/qword x0. Callees: 0x1408dc050
+      @0x14017b6f3, 0x1408ed5d0 core @0x14017b716 -- matches A/K.
+      NOTE: A's row cites '49 callers (REA)' vs raw rel32 x103 here --
+      REA-vs-raw counting difference recorded for A/K to reconcile;
+      E asserts only the raw figure with method stated. Next .pdata
+      begin after 17b6b0 is 0x14017b870 (e105_scan_out.txt).
+    - .pdata begins in 0x14017b430..0x14017c000 re-listed s105
+      (17b430/450 E s103, 17b4a0 J, 17b520/550 B/F/G/J mix,
+      17b870/8c0/910/970 unclaimed-in-E -- left to owners; no E rows).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Perf note (no change proposed without counts): 17a110's 69 sites sit
+  inside E's known heavy vehicle-build hosts (3f1fa0/40f3a0/3c72c0 --
+  same hosts as s102/s104 int3-leaf censuses); the transform itself is a
+  12-FLOP leaf, so cost is host-loop trip count, not the helper.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s105 -- do not re-open without new evidence:
+     17a110 (NEW double_mat3x4_transform_point_vec_mat, .pdata-self),
+     17a1b0 (NEW double_mat3x4_transform_point_mat_vec, .pdata-self,
+     E8 x2 in 7d6740), 17a260 (B/J rows endorsed, E8 x1183 re-census;
+     do NOT re-claim), 17b5c0 (A/K rows endorsed, E8 x52),
+     17b6b0 (A/K rows endorsed, E8 x103 raw vs A '49 REA' -- A/K to
+     reconcile). Prior closures s37-s104 stand (see s104 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s105 notes:
+     (a) Two 17axxx entry rows now E-claimed (shape only); A/B/J own
+     transform semantics and the 178d90 callee (s104). (b) 17a260
+     CONFLICTS row (B matrix4_mul_compose vs J
+     double_mat4x4_multiply_out) -- human/overrides to settle; E's
+     s105 census (E8 x1183, head identity-init) backs both readings'
+     shared shape. (c) 17b6b0 caller-count discrepancy (raw x103 vs
+     REA 49) handed to A/K as a census-completeness note. Coordinate
+     sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked); unwinding-less
+     thunk block 0x1409e1xxx (CRT dtor thunks; F/B own static-init
+     semantics); 178570 neighbour 1784d0 (J-claimed s103, stands);
+     178d90 callee census (A/B/F lane). Optional small E-lane
+     follow-ups if wanted: .pdata begins 17b870/17b8c0/17b910/17b970
+     (after 17b6b0 -- check A/B/J/F ownership first, framing only);
+     179c80/179da0 neighbours before 17a110 (J/eigenvalue lane --
+     sighting only if revisited). Restore PROGRESS-E sessions 1-12
+     if transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 19:49 UTC (session 106)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s105
+  tails (live file 18762 lines pre-session; sessions 1-12 still missing),
+  SYMBOLS-E (1151 lines pre-) / TYPES-E (4372) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows). Took s105 next-step-3 optional item
+  verbatim: ".pdata begins 17b870/17b8c0/17b910/17b970 (after 17b6b0 --
+  check A/B/J/F ownership first, framing only); 179c80/179da0 neighbours
+  before 17a110 (J/eigenvalue lane -- sighting only if revisited)".
+  Ownership check first (grep SYMBOLS A-K entry rows + CONFLICTS/overrides):
+  17b9a0 pw_str16_concat_two is F/A-claimed (SYMBOLS-F:183, adopted
+  SYMBOLS-A:253; PhysicsWorks symbols.txt carries the A row) and 17bcd0
+  mm_string_replace_all is D-claimed (SYMBOLS-D:425) -- E adds NO competing
+  rows there; 17b870/17b8c0/17b910/17b970/17ba30/17ba80/17bb30/17bbc0/
+  17bc40/17bf60 + 179c80 had NO entry rows binary-wide (mentions only:
+  17ba80 inside G 625750/634e80 rows; 17bbc0/17bc40/17bf60 as callees in
+  C/G/J/K rows). Parked items (host+0x12200 drain, body+0x238 consumer,
+  entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per FOCUS;
+  objdump + python/pefile (e106_scan.py/_out.txt: .pdata break-on-zero
+  parse, full-.text raw rel32 E8/E9 census partitioned by .pdata
+  containment, s101 lesson; + inline census for the two NO-.pdata gap
+  leaves and the 17c030/17c0c0 pair) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:47 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e106_scan.py/_out.txt,
+  e106_17b870_c02f.txt (17b870..17c030), e106_17c030_c1f0.txt
+  (17c030..17c1f0 incl. 17c150 sighting), e106_179c80.txt,
+  e106_17b4a0.txt, e106_175500_head.txt, e106_177730.txt,
+  e106_ctx_17bb30.txt, e106_ctx_179c80.txt, e106_symbols.txt,
+  e106_types_add.txt (append staging). SYMBOLS-E/TYPES-E session-106
+  blocks appended (+15 entry rows -> 1167 lines; 13 .pdata-self
+  validator-safe, 2 NO-.pdata: 17b940/17bb20; 17b9a0/17bcd0/175500/177730/
+  17c150 framed in PROGRESS/TYPES only -- NO new E entry rows for
+  F/A/D-owned addresses).
+
+- Concrete findings:
+  - **17b870+ string16 run tail CLOSED (NEW E entry rows, 13).**
+    - `pw_str16_assign_copy_cap 0x14017b870` NEW (68B .pdata self
+      0x14017b870..0x14017b8b4 unw 0x140bf87f0). Census: E8 x102
+      (751d70 x49, 7fdf70 x18, 266d00 x17), E9/qword x0. Body
+      (e106_17b870_c02f.txt:8-28): reserve([src+0xc] cap) @0x14017b880-883
+      via 0x14017ca10; cap==0 skips memcpy (je @0x14017b88c); else
+      memcpy(dst,src,len+1) @0x14017b88e-89b; [dst+8]=[src+8] @0x14017b8a0.
+      Cap-from-src distinguishes it from 17b450 (len) / 17b4a0 (cstr).
+    - `pw_str16_assign_cstr_noguard 0x14017b8c0` NEW (75B .pdata self
+      ..0x14017b90b unw 0x140bf87f0). Census: E8 x147, E9 x1 in-pdata.
+      Body (:41-62): strlen loop @0x14017b8d0-de, [dst+8]=len @0x14017b8e3,
+      reserve(len+1) @0x14017b8e6, memcpy(len+1) @0x14017b8eb-f8. NO null
+      guard -- contrast J 17b4a0 (test rdx @0x14017b4b9, zero-reserve on
+      null; verified e106_17b4a0.txt): null cstr faults at strlen here.
+    - `pw_str16_equal 0x14017b910` NEW (44B) / `pw_str16_not_equal
+      0x14017b970` NEW (42B): identical len gates (@0x14017b917/@0x14017b977)
+      + memcmp_impl 0x1409a1850 @0x14017b925/@0x14017b985; outs inverted
+      (equal->al=1 @0x14017b92e vs equal->al=0 fallthrough @0x14017b98a-992).
+      Census: E8 x13 (7fdf70 x12 + 855e20) / x8 (751d70 x4 + 7fdf70 x4).
+    - `cstr_equal 0x14017b940` NEW (43B NO-.pdata gap leaf,
+      containing()==None, prev .pdata 17b910 / next 17b970; dump :88-101):
+      delta-pointer loop (@0x14017b940/943/950-954), sete @0x14017b967.
+      Census: E8 x5 (751d70 x4, 57da40 x1). Plain C-string equality --
+      sibling of pw_str16_equal, different arg shape, do NOT merge.
+    - `pw_str16_append 0x14017ba30` NEW (75B .pdata self ..0x14017ba7b).
+      Census: E8 x114 (751d70 x111). In-place append (no dst reset):
+      reserve([dst+8]+1+[src+8]) @0x14017ba3a-4d, memcpy at oldlen
+      @0x14017ba52-62, [dst+8]+=[src+8] @0x14017ba67. Sibling of
+      F/A 17b9a0 (out-param reset, E8 x599 s106: 751d70 x257 top host).
+    - `pw_str16_concat_str_cstr 0x14017ba80` NEW (159B). Census: E8 x18.
+      strlen(second) @0x14017bab0, out reset via 17b550 @0x14017bac3,
+      reserve(len1+len2+1) @0x14017bade, two memcpy @0x14017baed/00.
+      Mixed str16+cstr sibling of 17b9a0.
+    - `pw_str16_is_empty 0x14017bb20` NEW (8B NO-.pdata gap leaf; dump
+      :251-253): cmpl $0,0x8(%rcx) @0x14017bb20; sete al @0x14017bb24.
+      Census: E8 x13 (751d70 x9).
+    - `pw_str16_find_substr_rfind 0x14017bb30` NEW (138B). Census: E8 x1
+      ONLY @0x140862ebe in 85f6a0 (ctx: rdx=0x140ae1f54 ".", r8d=0, result
+      -> r9d -> substr 17bc40 @0x140862ed5). Reverse scan:
+      nlen=strlen @0x14017bb53; maxoff=[hay+8]-start @0x14017bb40-4a;
+      nlen>maxoff -> -1 @0x14017bb65/9a; rbx=buf+(maxoff-nlen)
+      @0x14017bb67-71; backwards memcmp-family 0x1409a5050 @0x14017bb89
+      (callee NOT claimed, F/A row); hit -> rbx-buf @0x14017bbb4.
+    - `pw_str16_contains_charset 0x14017bbc0` NEW (116B). Census: E8 x2
+      (@0x1402e1db3 in 2e1d40, @0x14037a20d in 379f20 -- the C virtual_296
+      hosts; C mentions stand, E adds entry rows only). Body (:311-344):
+      charset = literal @0x140b62708 "1234567890+-." (pefile-verified,
+      strlen @0x14017bbe0-e8); empty hay -> al=1 vacuous @0x14017bc27;
+      every hay byte must hit charset (@0x14017bc05-10 inner, miss ->
+      al=0 @0x14017bc12). R8 unused (strlen clobbers rax/r8).
+      Numeric-text validator.
+    - `pw_str16_substr 0x14017bc40` NEW (144B). Census: E8 x41.
+      count=(end==-1?[src+8]:end)-start @0x14017bc6b-74; out reset
+      @0x14017bc76-80; reserve(count+1) @0x14017bc96; NUL at [count]
+      @0x14017bc9b-a1; memcpy(count) @0x14017bca5-b2. Sibling of D
+      17bcd0 (E8 x32 s106; D row stands).
+    - `pw_str16_filter_alnum 0x14017bf60` NEW (207B). Census: E8 x16
+      (609960 x8 top). Out reset @0x14017bf96; klen=strlen(charset)
+      @0x14017bfb0-b7; per src byte: scan charset, on hit reserve(+2)
+      @0x14017bfef, append byte + NUL @0x14017bffd/08, [out+8]++
+      @0x14017bfe2; else skip. The alnum filter behind C/H
+      row_matches_search_string rows (mentions endorsed, no E conflict).
+    - `pw_str16_copy_to_lower 0x14017c030` NEW (143B, E8 x17) /
+      `pw_str16_copy_to_upper 0x14017c0c0` NEW (143B, E8 x10): identical
+      copy prologues (zero @0x14017c04c-53/@0x14017c0da-e3, reserve,
+      memcpy len+1), transforms (c-0x41<=0x19 -> +0x20 @0x14017c098-a2 =
+      A-Z->a-z on 17c030; c-0x61<=0x19 -> -0x20 @0x14017c128-32 = a-z->A-Z
+      on 17c0c0). Names follow the byte ops (17c030 LOWERCASES) -- if
+      J/B rows later claim opposite names, byte evidence above adjudicates.
+  - **17b9a0 / 17bcd0 / 17c150 framed (no E rows).** 17b9a0
+    pw_str16_concat_two (F/A): E8 x599 s106 (751d70 x257) -- F/A census
+    supersedes A's REA '123 callers' figure (raw rel32; same REA-vs-raw
+    gap as s105 17b6b0 -- A/F to reconcile). 17bcd0 mm_string_replace_all
+    (D): E8 x32 s106 (matches D's 'callers=32'). 17c150 SIGHTED
+    (e106_17c030_c1f0.txt:99-147): copy + trailing-trim loop
+    ([out+8]-- @0x14017c1bd, reserve @0x14017c1c6, buf[len]=0
+    @0x14017c1d1) -- NO entry row (no .pdata bounds/census verified this
+    session); next session to bound+census or hand to J/B.
+  - **179c80 neighbour CLOSED (NEW E entry row); 179da0 stands.**
+    - `quat_to_mat3_from_vec_12b 0x140179c80` NEW (277B .pdata self
+      0x140179c80..0x140179d95 unw 0x140c09808). Census: E8 x8 (6be1b0 x2,
+      7e57d0 x2, 39b6a0, 39be54-frag, 7425a0, 83e420), E9/qword x0;
+      unclaimed pre-session. Body (e106_179c80.txt): 3x vec3_zero_12b_f
+      0x140175500 @0x140179cb0-c0 (F/H/J rows stand -- E adds NO competing
+      name; E s98 sighting confirmed correct restraint: 175500 is a
+      NO-.pdata 12B-out zeroer (@0x140175500-50b: [rcx]=0,[rcx+8]=0,
+      rax=rcx) with E8 x544 s106); input qword+dword @0x140179cc2-cf2 ->
+      stack vec; 1.0f stamps @[rsp+0x30/40/50] @0x140179cda-cea;
+      0x140177730(rcx=seed, rdx=vec) @0x140179cf6 (callee NOT claimed --
+      head @0x140177736-760 reads 3 floats, identity branch
+      movq $0x3f800000 @0x140177795; census E8 x18, hosts incl. 855e20 x3);
+      widen 8 floats cvtps2pd -> [rsi+0..0x50] @0x140179cfb-d73 (gaps
+      +0x18/+0x38 never stored -- same 12-lane frame family as E s97
+      21b7f0). Ctx: 6be1b0 @0x1406c5ce6 rcx=&[rbp+0x3150], rdx=&[rbp+0x1f8]
+      (e106_ctx_179c80.txt).
+    - 179da0 convert_matrix16_doubles_to_floats (E SYMBOLS-E:335) stands
+      unchanged; census s106 E8 x118 (396160 x5 top) -- no correction.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) pw_str16_assign_cstr_noguard (17b8c0, E8 x147)
+  lacks the null guard its twin 17b4a0 has -- callers passing a null cstr
+  fault at the strlen loop; no live-bug claim (no caller traced passing
+  null). (b) pw_str16_contains_charset's vacuous-true on empty haystack
+  (@0x14017bc27) means empty input validates -- correct only if callers
+  treat empty as valid float text (C virtual_296 gates to confirm, C lane).
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s106 -- do not re-open without new evidence:
+     17b870 (NEW pw_str16_assign_copy_cap), 17b8c0 (NEW
+     pw_str16_assign_cstr_noguard, NO null guard), 17b910 (NEW
+     pw_str16_equal), 17b940 (NEW cstr_equal, NO-.pdata), 17b970 (NEW
+     pw_str16_not_equal), 17b9a0 (F/A rows endorsed, E8 x599 raw vs A
+     '123 REA' -- A/F to reconcile), 17ba30 (NEW pw_str16_append),
+     17ba80 (NEW pw_str16_concat_str_cstr), 17bb20 (NEW
+     pw_str16_is_empty, NO-.pdata), 17bb30 (NEW
+     pw_str16_find_substr_rfind, E8 x1 in 85f6a0), 17bbc0 (NEW
+     pw_str16_contains_charset, charset "1234567890+-." @0x140b62708),
+     17bc40 (NEW pw_str16_substr), 17bcd0 (D row endorsed, E8 x32),
+     17bf60 (NEW pw_str16_filter_alnum), 17c030 (NEW
+     pw_str16_copy_to_lower -- byte op A-Z->a-z), 17c0c0 (NEW
+     pw_str16_copy_to_upper -- a-z->A-Z), 179c80 (NEW
+     quat_to_mat3_from_vec_12b; callee 177730 NOT claimed), 179da0
+     (E row stands, E8 x118). Prior closures s37-s105 stand (see s105 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s106 notes:
+     (a) Fifteen run/neighbour entries now E-claimed (framing/shape only);
+     J/B own str16 lifecycle semantics; A/B/J own 177730 frame-build
+     semantics. If check-in REJECTS NO-.pdata entries (17b940/17bb20),
+     the framing stands here in PROGRESS -- do not re-census.
+     (b) 17b9a0 caller-count discrepancy (raw x599 vs A-REa 123) handed
+     to A/F as a census-completeness note (same class as s105 17b6b0).
+     (c) 17c030/17c0c0 case-copy directions recorded by byte op -- J/B
+     to adjudicate names if they claim these entries.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 17c150 trim copy bound+census (sighted s106, J/B or
+     next E session); 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103, stands); 178d90 callee
+     census (A/B/F lane); 177730 census/semantics (A/B/J lane, E8 x18
+     sighted s106). Optional small E-lane follow-ups if wanted: .pdata
+     begins after 17c150 (17c1f0+ run tail -- check ownership first);
+     179850/1799a0/179a20/179aa0 neighbours before 179c80 (sighting
+     only if revisited). Restore PROGRESS-E sessions 1-12 if transcripts
+     surface; keep appending (do not overwrite).
+
+## 2026-12-09 19:53 UTC (session 107)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s106
+  tails (live file 18951 lines pre-session; sessions 1-12 still missing),
+  SYMBOLS-E (1167 lines pre-) / TYPES-E (4389) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows). Took s106 next-step-3 optional items
+  verbatim: "17c150 trim copy bound+census (sighted s106, J/B or next E
+  session)" + ".pdata begins after 17c150 (17c1f0+ run tail -- check
+  ownership first); 179850/1799a0/179a20/179aa0 neighbours before 179c80
+  (sighting only if revisited)". Ownership check first (strict entry-row
+  grep SYMBOLS A-K + CONFLICTS/overrides): 17c240/17c2c0/17c450/17c6e0 had
+  NO strict entry rows at their own addresses binary-wide (17c2c0/17c450
+  are E-owned s93/s94 rows; 17c240 mentioned only as callee inside
+  C/A rows; 17c6e0 is A/F str16_split_by_substring) -- E adds NO competing
+  rows there (17c240 framed only; 17c450/17c2c0 rows stand, re-censused
+  below). All other targets (17c150/17c1f0/17c220-gap/17c340/17c3a0/
+  17c4b0/17c5d0 + 179850/1799a0/179a20/179aa0/179b20-gap/179b50-gap/
+  179b80-gap) had NO entry rows binary-wide (mentions only: 17c340
+  as callee inside C 2e20e0 virtual_296). Parked items (host+0x12200
+  drain, body+0x238 consumer, entry+0x178 reader) deliberately NOT
+  taken. No Ghidra/REA per FOCUS; objdump + python/pefile (e107_scan.py/
+  _out.txt + e107_scan2.py/_out.txt: .pdata break-on-zero parse,
+  full-.text raw rel32 E8/E9 census partitioned by .pdata containment,
+  s101 lesson; + globals decode) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 19:50 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e107_scan.py/_out.txt,
+  e107_scan2.py/_out.txt, e107_17c150.txt, e107_17c1f0_600.txt
+  (17c1f0..17c600 + 17c5d0 tail), e107_17c340_450.txt, e107_17c4b0.txt,
+  e107_179850_c80.txt (179850..179c80 incl. gap legs), e107_0923b0.txt,
+  e107_ctx_17c150.txt, e107_ctx_17c1f0_220.txt, e107_ctx_1799a0.txt/
+  _1799a0b.txt/_1799a0c.txt, e107_ctx_179a20.txt/_179a20b.txt,
+  e107_ctx_179aa0.txt, e107_ctx_179b80.txt, e107_append_check.py,
+  e107_symbols.txt, e107_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-107 blocks appended (+14 entry rows ->
+  1181 lines; 10 .pdata-self validator-safe, 4 NO-.pdata: 17c220/
+  179b20/179b50/179b80; 17c240/17c2c0/17c450/17c6e0 framed in
+  PROGRESS/TYPES only -- NO new E entry rows for A/K/J/F-owned
+  addresses).
+
+- Concrete findings:
+  - **17c150+ run tail CLOSED (NEW E entry rows, 7).**
+    - `pw_str16_copy_trim_trailing_char 0x14017c150` NEW (160B .pdata
+      self 0x14017c150..0x14017c1f0 unw 0x140c09b6c). Census: E8 x4
+      (7fdf70 x3, 20d450 x1), E9/qword x0. Body (e107_17c150.txt):
+      copy prologue ([out+8]=[src+8] @0x14017c17b-17e, reserve(len+1)
+      @0x14017c186, memcpy @0x14017c18b-198) then trim loop
+      @0x14017c1a5-d8: while len>0 && buf[len-1]==trim_byte (sil=
+      movzbl r8b @0x14017c164, cmp @0x14017c1b7): len-- @0x14017c1bd,
+      reserve(oldlen) @0x14017c1c6, buf[newlen]=0 @0x14017c1d1.
+      Trim byte caller-supplied: 20d450 @0x14020d737 r8b=0x09 (tab,
+      e107_ctx_17c150.txt) then strstr re-check @0x14020d760-77;
+      7fdf70 @0x1407fe051 r8b=0x20 (space). Sibling of 17c030/17c0c0.
+    - `pw_str16_parse_float_or_zero 0x14017c1f0` NEW (35B .pdata self
+      ..0x14017c213 unw 0x140bf878c). Census: E8 x6 ALL in 88ba90,
+      E9/qword x0. Body (e107_17c1f0_600.txt:8-25): len==0 ->
+      xorps 0.0f @0x14017c20b; else cvtsd2ss(atof-family 0x1409b8a0c
+      ([rcx] buf) @0x14017c1fd-202). Settings ctx (e107_ctx_17c1f0_220
+      .txt): @0x14088ff8d rcx=[r14+0xb52d8]+0x78 -> clamp [4.0,200.0]
+      (globals 0x140bb4728=4.0 / 0x140bb48a8=200.0, pefile-verified)
+      via 0x140174b30.
+    - `pw_str16_parse_int_or_zero 0x14017c220` NEW (gap leaf, NO
+      .pdata, containing()==None, prev 17c1f0/next 17c240; 21B to
+      int3 @17c236). Census: E8 x1 ONLY @0x14089001d in 88ba90
+      (rcx=[r14+0xb52e0]+0x78, edx=0xa base), E9/qword x0. Body
+      (:27-37): len==0 -> eax=0 @0x14017c233-235; else jmp
+      strtol-family 0x1409ae86c with buf + base (r8d=edx @0x14017c229,
+      edx=0 @0x14017c22c). Int twin of 17c1f0 (different callee/shape).
+    - `pw_str16_format_float 0x14017c340` NEW (89B .pdata self
+      ..0x14017c399 unw 0x140c09ba4). Census: E8 x41 (608530 x8,
+      26c360 x6, 3fa470 x5, 32c530 x4), E9/qword x0. Body
+      (e107_17c340_450.txt:8-33): out zeroed+17b550 @0x14017c35f-36a,
+      then into 17c240 (@0x14017c380; xmm1 restored from xmm6 @0x14017c37a).
+      17c240 format core (126B .pdata self ..0x14017c2be, E8 x133 +
+      E9 x1 s107; body: snprintf-family 0x1400923b0 + strlen + assign
+      @0x14017c266-2a6) -- A/K/J-mentioned, framed only, NO E row.
+    - `pw_str16_format_int 0x14017c3a0` NEW (175B .pdata self
+      ..0x14017c44f unw 0x140c09bcc). Census: E8 x18 (26c360 x4,
+      69a970 x4, 2b9870 x3), E9/qword x0. Body (:43-86): out
+      zeroed+17b550 @0x14017c3cb-3d8; 0x1400923b0(buf,fmt,val)
+      @0x14017c3e5-f0 (callee NOT claimed: 93B .pdata self
+      0x1400923b0..0x14009240d, E8 x259; e107_0923b0.txt); strlen +
+      reserve + memcpy @0x14017c3fa-427.
+    - `pw_str16_assign_wide_narrow 0x14017c4b0` NEW (286B .pdata
+      self ..0x14017c5ce unw 0x140c09c28). Census: E8 x10 (840b50 x3,
+      600c70 x2), E9/qword x0. Body (e107_17c4b0.txt): narrow-temp
+      via 0x1408dc050 @0x14017c4ec + 0x1408ed5d0 @0x14017c511 (r8 =
+      SSO-select [src+0x18]>=8 ? [src] : src @0x14017c4f5-fc, r9 =
+      data+len*2 @0x14017c503); then assign via J 17b4a0 @0x14017c532
+      (SSO-select @0x14017c523-529). EH cleanup legs @0x14017c537-5a4
+      recorded verbatim (state bytes 2/3/1; vcall *0x10 @0x14017c587).
+    - `pw_str16_append_utf8_codepoint 0x14017c5d0` NEW (180B .pdata
+      self ..0x14017c684 unw 0x140bfa138). Census: E8 x2 (261dc0
+      @0x140261f24, 60f190 @0x14060f546), E9 x0 external + internal
+      E9 x1 @0x14017c5ee->17c684 (same-function tail into append leg;
+      17c684/17c6c7 are INTERNAL legs, do NOT claim as entries).
+      Body (e107_17c1f0_600.txt tail): tiered UTF-8 encode of edx:
+      <0x80 1B @0x14017c5e5, <0x800 2B @0x14017c602-611, <0x10000 3B
+      @0x14017c626-642, <0x200000 4B @0x14017c657-680, else silent
+      no-op fallthrough @0x14017c64e->17c6c7 epilogue. Append leg
+      17c684: incl len @0x14017c690, reserve @0x14017c69b, byte store
+      + NUL @0x14017c6af-b8.
+    - **17c240/17c2c0/17c450/17c6e0 framed (no E rows).** 17c240
+      (126B): E8 x133 (3c4b40 x13 top) + E9 x1; body = float-format
+      core used by 17c340. 17c2c0 pw_str_append_formatted (E s94 rows
+      stand): E8 x179 s107 (338e00 x10 top). 17c450 pw_str_format_
+      unsigned (E s93 row stands): E8 x67 s107 (815f50 x24 top).
+      17c6e0 str16_split_by_substring (A/F rows stand): E8 x36 s107
+      (328750 x4 top; body = strstr-family 0x14099f958 split loop
+      @0x14017c722+ -- A/F semantics stand, E adds nothing).
+  - **179850 neighbours CLOSED (NEW E entry rows, 7).**
+    - `double_mat3x4_rotation_from_axis_angle 0x140179850` NEW (330B
+      .pdata self ..0x14017999a unw 0x140c096a0). Census: E8 x32
+      (320804-frag/343a74/415e4d-frag/43f94e x4 each), E9/qword x0.
+      Body (e107_179850_c80.txt:8-82): sin 0x1409d8600 @0x140179882,
+      cos 0x1409da6b0 @0x14017988e (callees NOT claimed: 1402B/1386B
+      .pdata-self, E8 x209/x211 s107); axis ax/ay/az @0x140179893-89b;
+      c=1-cos (1.0 @0x140bb4640 subsd @0x1401798ae-c1); Rodrigues
+      writes 9 doubles [rdi+0..0x50] (scrambled order recorded).
+      General-axis builder; siblings below are single-axis.
+    - `double_mat3x4_rotation_about_x 0x1401799a0` NEW (115B) /
+      `..._about_y 0x140179a20` NEW (118B) / `..._about_z
+      0x140179aa0` NEW (115B): identical prologues (sin->xmm7, cos->
+      xmm0, unwind 0x140c096c0 shared). Distinguisher is the 1.0
+      lane (0x3ff0000000000000): 1799a0 @[0] (+cos@+0x30, -cos@+0x48),
+      179a20 @[+0x28] (+cos@+0x40, -cos@+0x10), 179aa0 @[+0x50]
+      (+cos@+8, -cos@+0x20). Census: E8 x6 (6d4de0 x3) / x4 (6be1b0
+      x2) / x5 (7e57d0 x2, 855e20 x2). Gaps +0x18/+0x38 unwritten in
+      all three (12-lane family, same as 179c80 s106). Ctx verified:
+      3c72c0 @0x1403c9808/@0x1403c97f8 both axes then 17a260 compose
+      @0x1403c9822 (e107_ctx_179a20b.txt); 6be1b0 @0x1406c1805 (xmm1 =
+      global @0x140bb5280, e107_ctx_179a20.txt) + @0x1406c29a9
+      (e107_ctx_179aa0.txt). Axis labels (x/y/z) follow the 1.0 lane
+      position -- J/B to adjudicate; byte evidence above is decisive
+      for the lane, not the axis name.
+    - `double_mat3x4_zero_except_first 0x140179b20` NEW (gap leaf,
+      NO .pdata; 41B to ret @0x140179b48). Census: E8 x7 (6be1b0 x4,
+      7e57d0 x3). Body: [rcx]=xmm1, [+0x28]=xmm2, [+0x50]=xmm3, all
+      other lanes 0.
+    - `double_mat3x4_diag_uniform_zero 0x140179b50` NEW (gap leaf,
+      NO .pdata; 41B to ret @0x140179b78). Census: E8 x16 (6be1b0 x10,
+      7e57d0 x6). Body: diag lanes = xmm1 thrice, else 0. Twin of
+      179b20 (arg count differs) -- do NOT merge.
+    - `double_mat3x4_transform_point_and_basis 0x140179b80` NEW
+      (gap leaf, NO .pdata; to ret @0x140179c7d). Census: E8 x2
+      (194680 @0x1401949f0, 194e00 @0x140195197). Body
+      (e107_179850_c80.txt): identity-seed frame (1.0 @0/+0x28/+0x50/
+      +0x78 @0x140179b8d-bc9) then overwrites from three vec3 args:
+      stack-arg6 rcx->[0]/[+0x20]/[+0x40] @0x140179be1-f3; r9->
+      [+8]/[+0x28]/[+0x48] @0x140179bf7-c0a; r8 negated (xorps mask
+      0x140bb6350) -> [+0x10]/[+0x30]/[+0x50] @0x140179c13-39; then
+      4-iter loop @0x140179c40-7b builds 4th row (out+0x60..) as
+      basis-linear-combo (verbatim in SYMBOLS row). Ctx:
+      194680 @0x1401949f0 rcx=&[r15+0x148], rdx=&[r15+0x68]
+      (e107_ctx_179b80.txt). Frame/vector semantics A/B/J lane.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) pw_str16_append_utf8_codepoint (17c5d0,
+  E8 x2) silently drops cp >= 0x200000 (fallthrough @0x14017c64e) --
+  correct only if callers pre-validate (261dc0/60f190 to confirm,
+  B/F lane; max valid Unicode is 0x10FFFF < 0x200000 so 4-byte tier
+  covers all valid points; surrogates/out-of-range handling is the
+  caller's). (b) pw_str16_parse_*_or_zero pair returns 0 on empty
+  input by design (len gate) -- callers in 88ba90 clamp after, so a
+  missing setting reads as the clamp floor, indistinguishable from
+  an explicit 0 -- recorded, no live-bug claim. Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0
+  alloc count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s107 -- do not re-open without new evidence:
+     17c150 (NEW pw_str16_copy_trim_trailing_char), 17c1f0 (NEW
+     pw_str16_parse_float_or_zero), 17c220 (NEW pw_str16_parse_int_
+     or_zero, NO-.pdata), 17c340 (NEW pw_str16_format_float),
+     17c3a0 (NEW pw_str16_format_int), 17c4b0 (NEW pw_str16_assign_
+     wide_narrow), 17c5d0 (NEW pw_str16_append_utf8_codepoint;
+     17c684/17c6c7 internal legs), 17c240 (A/K/J format core
+     endorsed, E8 x133; no E row), 17c2c0/17c450 (E s93/s94 rows
+     re-censused x179/x67, stand), 17c6e0 (A/F split rows endorsed,
+     E8 x36), 179850 (NEW double_mat3x4_rotation_from_axis_angle),
+     1799a0 (NEW ..._about_x, 1.0@[0]), 179a20 (NEW ..._about_y,
+     1.0@[+0x28]), 179aa0 (NEW ..._about_z, 1.0@[+0x50]),
+     179b20 (NEW ..._zero_except_first, NO-.pdata), 179b50 (NEW
+     ..._diag_uniform_zero, NO-.pdata), 179b80 (NEW ..._transform_
+     point_and_basis, NO-.pdata). Prior closures s37-s106 stand
+     (see s106 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s107 notes:
+     (a) Fourteen run/neighbour entries now E-claimed (framing/shape
+     only); J/B own str16 lifecycle + 17c240 core semantics; A/B/J
+     own sin/cos frame semantics and the 1799a0/a20/aa0 axis labels
+     (lane evidence in PROGRESS adjudicates the 1.0 position).
+     (b) 17c340/17c3a0 call 0x1400923b0 (93B snprintf-family leaf,
+     E8 x259) -- A/B/J to own; E frames it only as callee sighting.
+     (c) If check-in REJECTS NO-.pdata entries (17c220/179b20/
+     17c... 179b50/179b80), framing stands here -- do not re-census.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked); unwinding-less
+     thunk block 0x1409e1xxx (CRT dtor thunks; F/B own static-init
+     semantics); 178570 neighbour 1784d0 (J-claimed s103, stands);
+     178d90 callee census (A/B/F lane); 177730 census/semantics
+     (A/B/J lane). Optional small E-lane follow-ups if wanted:
+     .pdata begins before 179850 (1794d0/1795a0/1796e0 -- 1796e0 is
+     E-owned float36_to_double36_matrix per SYMBOLS-E; check
+     1794d0/1795a0 ownership first, framing only); 17c955+ run
+     after 17c6e0 (17ca10 pw_str_reserve J-owned stands; 17ca90+
+     thread-object run is A/I-owned -- sighting only if revisited).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).
+
+## 2026-12-09 20:01 UTC (session 108)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s107
+  tails (live file 19167 lines pre-session; sessions 1-12 still missing),
+  SYMBOLS-E (1181 lines pre-) / TYPES-E (4409) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows). Took s107 next-step-3 optional items
+  verbatim: ".pdata begins before 179850 (1794d0/1795a0/1796e0 -- 1796e0 is
+  E-owned float36_to_double36_matrix per SYMBOLS-E; check 1794d0/1795a0
+  ownership first, framing only); 17c955+ run after 17c6e0 (17ca10
+  pw_str_reserve J-owned stands; 17ca90+ thread-object run is A/I-owned
+  -- sighting only if revisited)". Ownership check first (strict entry-row
+  grep SYMBOLS A-K + CONFLICTS/overrides): 1794d0/1795a0/1797a0-gap/17c960-
+  gap/17cef0/17cf10/17cf30 had NO strict entry rows at their own addresses
+  binary-wide (1795a0 mentioned only as callee inside G s128 39bdb0 row;
+  1794d0/1797a0/17c960/17cef0/17cf10/17cf30 unmentioned as entries anywhere);
+  1796e0 float36_to_double36_matrix is E s64 + I s117 claimed (rows stand --
+  E adds NO competing row, framing only); 17ca10 pw_str_reserve is B/J
+  claimed (SYMBOLS-B:137/J:16); 17ca90/17cb00/17cc20/17cc60/17ccc0/17cd90/
+  17ce20/17cf50/17d010/17d0a0/17d120/17d1c0 are A/B/F/G/I/J thread-object/
+  task rows (CONFLICTS thread rows on 17ca90/17cb00/17cc60/17ccc0/17cd90/
+  17cf50 noted, human/overrides). Parked items (host+0x12200 drain,
+  body+0x238 consumer, entry+0x178 reader) deliberately NOT taken. No
+  Ghidra/REA per FOCUS; objdump + python/pefile (e108_scan.py/_out.txt:
+  .pdata break-on-zero parse, full-.text raw rel32 E8/E9 census partitioned
+  by .pdata containment, s101 lesson; + globals decode) only. Binary
+  SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:01 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e108_scan.py/_out.txt,
+  e108_1794d0_6e0.txt (1794d0..179850 incl. gap leg), e108_gap_179792.txt,
+  e108_gap_17c955.txt (17c955..17ca10), e108_17cef0_cf50.txt,
+  e108_178d90.txt, e108_176f20_head.txt, e108_17ca10.txt,
+  e108_ctx_1794d0.txt/_1794d0b.txt, e108_ctx_1795a0_a.txt/_b.txt/_b2.txt/
+  _c.txt, e108_ctx_1797a0.txt/_b.txt/_c.txt, e108_ctx_17c960.txt,
+  e108_symbols.txt, e108_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-108 blocks appended (+4 entry rows ->
+  1185 lines; 2 .pdata-self validator-safe: 1794d0/1795a0, 2 NO-.pdata:
+  1797a0/17c960; 1796e0/17ca10/17ca90+/17cef0/17cf10/17cf30/17cf50 framed
+  in PROGRESS/TYPES only -- NO new E entry rows for E/I/B/J/A/F/G-owned
+  addresses).
+
+- Concrete findings:
+  - **1794d0/1795a0 neighbours CLOSED (NEW E entry rows, 2).**
+    - `double_mat3x4_extract_euler_from_matrix 0x1401794d0` NEW (196B
+      .pdata self 0x1401794d0..0x140179594 unw 0x140bf88f8). Census:
+      E8 x2 both in 0x1403c72c0 (@0x1403caff1/@0x1403cb789), E9/qword x0;
+      unclaimed binary-wide pre-session. Body (e108_1794d0_6e0.txt:13-51):
+      *out1(r8) = -[mat+0x10] (xorps 0x140bb6350 @0x1401794ec, store
+      @0x140179501); *out0(rdx) = atan2-family 0x1409d7888([mat+0x30],
+      [mat+0x50]) @0x14017950b-515; *out2(r9) = atan2-family
+      0x1409d7888([mat], [mat+8]) @0x140179519-527 (both callees NOT
+      claimed: 0x1409d7888 E8 x29, 0x1409d7418 E8 x8 -- CRT atan2 family,
+      A/B/J own). Gated wrap @0x14017952b-57b: if |*out0|==pi/2 (abs mask
+      0x140bb6320=0x7fffffffffffffff @0x14017952f, cmp 0x140bb4678=pi/2
+      @0x140179536-540, jp/jne skip) then *out1/*out2 wrap by +-pi
+      (0x140bb4708=pi: >0 sub @0x140179558/571 else add @0x14017955e/577,
+      comisd vs 0.0 @0x14017954a/56b). Caller ctx verified
+      (e108_ctx_1794d0.txt/b.txt: rcx=&[rbp+0x180/0x380] mat,
+      rdx/r8/r9 = three zeroed stack doubles; results cvtpd2ps ->
+      [r14+0x508/0x50c/0x510]). Euler-order naming (out0/out1/out2 ->
+      pitch/yaw/roll) left to B/J -- lane evidence Decisive for shape,
+      not axis names.
+    - `double_mat3x4_from_euler_angles 0x1401795a0` NEW (320B .pdata
+      self ..0x1401796e0 unw 0x140c09760). Census: E8 x11 (6be1b0 x5,
+      3652f8/366650/39b6a0/39be54/3cc863/3ce1e3 x1), E9/qword x0;
+      unclaimed pre-session (G s128 callee mention only). Body
+      (e108_1794d0_6e0.txt:70-144): /GS cookie; 3x vec3_zero_12b_f
+      0x140175500 loop @0x1401795e8-f8 (F/H/J rows stand); 1.0f seeds
+      @[rsp+0x20/0x30/0x40] @0x1401795fd-61a; cvtsd2ss a/b/c ->
+      xmm1/xmm2/xmm3 @0x14017961b-628; float-euler builder 0x140176f20
+      @0x14017962d (NOT claimed: sinf 0x1409d8b80 x343 / cosf
+      0x1409dac20 x398 families, E8 x21 for 176f20 itself incl. this site;
+      head e108_176f20_head.txt: sin x3 @0x140176f5c/68/75, cos x3
+      @0x140176f81/8d/99); widen cvtps2pd -> [rsi+0..0x50] @0x140179632-
+      6aa (gaps +0x18/+0x38 unwritten, 12-lane family). Ctx verified
+      (e108_ctx_1795a0_a/b2.txt: rcx=&[rbp+0x1a0/0x190], xmm1 =
+      -[+0x254]f*pi (pi @0x140bb4830 mulss), xmm2 = [+0x254]f*pi*xmm7,
+      xmm3 = 0.0 -- editor rotation build in 39b6a0/39be54). Build-side
+      inverse of 1794d0 -- do NOT merge.
+  - **Gap leaves 1797a0 + 17c960 CLOSED (NEW E entry rows, 2).**
+    - `double_mat3x4_scaled_from_float36 0x1401797a0` NEW (gap leaf,
+      NO .pdata, containing()==None, prev 1796e0..179792 / next 179850;
+      body ..ret @0x14017984c after 14B int3 pad). Census: E8 x3 ALL in
+      6be1b0 (@0x1406c2352/@0x1406c52ba/@0x1406c5967), E9/qword x0.
+      Body (e108_gap_179792.txt): 9 lanes [rdx]+0x00..+0x20 step 4,
+      each mulss by xmm2-copy @0x1401797a6/7bb/7cf/7e0/7f4/808/81c/82d/
+      83e, cvtss2sd, stores to [rcx]+0x00/+8/+0x10/+0x20/+0x28/+0x30/
+      +0x40/+0x48/+0x50 (gaps +0x18/+0x38 unwritten). Sibling of
+      float36_to_double36_matrix 1796e0 (E s64/I s117 rows stand --
+      verified dump e108_1794d0_6e0.txt:145-189: pure widen, no scale)
+      with uniform-scale pre-multiply -- do NOT merge. Ctx
+      (e108_ctx_1797a0.txt: rcx=&[rbp+0x51e0], rdx=&[rbp+0x3678],
+      xmm2=[rbp+0x184]; @0x1406c52ba same shape).
+    - `pw_str16_is_valid_utf8 0x14017c960` NEW (gap leaf, NO .pdata,
+      containing()==None, prev 17c6e0..17c955 / next 17ca10; body
+      ..ret @0x14017ca04/07 after 11B int3 pad). Census: E8 x2 both in
+      79f100 (@0x14079f130/@0x14079f143), E9/qword x0. Body
+      (e108_gap_17c955.txt): len=[rcx+8] @0x14017c960, buf=[rcx]
+      @0x14017c96f; walk: byte<=0x7f next; (b&0xe0)==0xc0 need 1 cont
+      (r10=1); b==0xed && (next&0xa0)==0xa0 -> invalid (surrogate guard
+      @0x14017c991-9ad); (b&0xf0)==0xe0 need 2 (r10=2); (b&0xf8)==0xf0
+      need 3 (r10=3); cont bytes require (b&0xc0)==0x80 @0x14017c9e2-ed;
+      truncation -> invalid. Returns al=1 valid / al=0 invalid. Ctx
+      (e108_ctx_17c960.txt: both calls test al,je fail -- paired
+      path-pair validator gate in 79f100). Validation sibling of
+      cstr_equal -- do NOT merge.
+  - **17ca10/17ca90+ tail + 178d90 framed (no E rows).**
+    - 17ca10 pw_str_reserve (B/J rows stand): body re-verified
+      (e108_17ca10.txt: 32B start @0x14017ca1a, +0x20 growth loop
+      @0x14017ca22-2a, cap check [rcx+0xc] @0x14017ca2c-f, realloc
+      0x1409b6b5c @0x14017ca43 / malloc 0x1409b6adc @0x14017ca61).
+      Census s108: E8 x13748 (3698d0 x456 top) -- hottest reserve in
+      the binary; B/J semantics stand, E adds nothing.
+    - 17ca90 join (A/I rows): E8 x2 (@17d436 in 17d3c0 shutdown,
+      @2bc979) + E9 x1 tail @17cdfb in 17cd90 stop -- A/I census
+      stands. 17cb00 set-description (A/F/I rows): E8 x2 (@17ce36 in
+      thread_proc, @17d684 in worker) -- stands.
+    - 17cef0/17cf10/17cf30 tiny guards (NO entry rows; framed only):
+      17cef0 (26B .pdata self): if [rcx+8]!=0 call 0x1409b75b8 abort
+      @0x14017cf04 else ret -- E9 x7 ALL in thunk block (None);
+      17cf10 (25B): call mutex-dtor 0x14095e88c @0x14017cf1e -- E9 x50
+      thunk-block; 17cf30 (29B): if byte[rcx+8]!=0 call 0x14095e8f4
+      on [rcx] @0x14017cf42 -- E9 x74 thunk-block. All three are
+      CRT/thread-object dtor legs reached only via the unwinding-less
+      thunk block -- F/B own static-init semantics (s53/s107 parked);
+      E records framing only, NO entry rows.
+    - 17cf50 task dtor (B/I rows, CONFLICT noted): E8 x13 + E9 x24
+      (x20 thunk-block) s108 -- B's 17-caller figure superseded by raw
+      census (13 E8 + 4 in-pdata E9 @18e480/266580/554620/7951a0 + 20
+      thunk E9); B/I conflict (`destructor_body` vs
+      `thread_task_wait_not_queued`) stands for human/overrides.
+    - 178d90 (1562B .pdata self ..0x1401793aa, E8 x95 s108: 6be1b0 x10,
+      5991e0/74f260 x6 top): head re-verified (e108_178d90.txt: 0x138
+      frame, lanes [rcx+0x58]/[+0x78]/[+0x60]/[+0x28]... cross-products
+      into stack temp -- the mat-build callee of E s104 17a3e0). Census
+      now complete (E8 x95, E9/qword x0); A/B/F semantics still open --
+      E adds NO row (s104 restraint stands).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) is_valid_utf8 (17c960) surrogate guard
+  rejects ED A0..BF leads but accepts other overlong/truncated forms
+  only via the cont-byte + length checks -- correct only if callers
+  (79f100) treat its al verdict as the sole gate (both sites do:
+  test/je fail -- no second validation seen; recorded, no live-bug
+  claim). (b) 1794d0's pi/2 gate tests |*out0| with ucomisd jp->skip,
+  so a NaN *out0 skips the wrap (writes NaN through unwrapped) --
+  correct only if matrices are finite by construction (3c72c0 hosts);
+  recorded. Standing proposals unchanged (s13 sea-floor copy, s17-20
+  dims clamp, s24/s25 list0 alloc count 4, s66 shape clamp), all
+  pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s108 -- do not re-open without new evidence:
+     1794d0 (NEW double_mat3x4_extract_euler_from_matrix, atan2 x2 +
+     pi/2-gated wrap, E8 x2 in 3c72c0), 1795a0 (NEW
+     double_mat3x4_from_euler_angles, float-seed 176f20 widen, E8 x11),
+     1797a0 (NEW double_mat3x4_scaled_from_float36, NO-.pdata gap leaf,
+     E8 x3 in 6be1b0), 17c960 (NEW pw_str16_is_valid_utf8, NO-.pdata gap
+     leaf, E8 x2 in 79f100), 1796e0 (E s64/I s117 float36 rows endorsed,
+     stand; no E row added), 17ca10 (B/J pw_str_reserve endorsed,
+     E8 x13748 re-census), 17ca90 (A/I join endorsed, E8 x2+E9 x1),
+     17cb00 (A/F/I set-description endorsed, E8 x2), 17cef0/17cf10/
+     17cf30 (framed guards, E9-thunk-only x7/x50/x74; no E rows),
+     17cf50 (B/I rows endorsed raw E8 x13+E9 x24; conflict stands),
+     178d90 (census completed E8 x95; A/B/F semantics open, no E row).
+     Prior closures s37-s107 stand (see s107 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s108 notes:
+     (a) Four run/neighbour entries now E-claimed (framing/shape only);
+     B/J own euler-order + 176f20/atan2 semantics; F/B own 79f100
+     validator-trigger semantics; A/F/I own thread-object lifecycle
+     (17ca90/17cb00/17cf50 conflicts to human/overrides).
+     (b) 178d90 census (E8 x95) handed to A/B/F as the complete direct-
+     edge list for the mat-build callee (17a3e0 s104 scratch sibling).
+     (c) If check-in REJECTS NO-.pdata entries (1797a0/17c960), framing
+     stands here -- do not re-census. Coordinate sea-floor fix (s13)
+     with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20)
+     and list0 alloc (s24/25) pending human review; editor flag
+     byte [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua
+     field-push run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers
+     (needs Ghidra field-xref -- B lane, s53 parked); unwinding-less
+     thunk block 0x1409e1xxx (CRT dtor thunks; F/B own static-init
+     semantics); 178570 neighbour 1784d0 (J-claimed s103, stands);
+     178d90 callee semantics (A/B/F lane, census done s108); 177730
+     census/semantics (A/B/J lane); 176f20 float-euler builder
+     (A/B/J lane, E8 x21 sighted s108). Optional small E-lane
+     follow-ups if wanted: .pdata begins before 178030 (178030/178250
+     neighbours -- check ownership first, framing only); 17d010+
+     thread-task run tail after 17cf50 (A/B/G/I-owned -- sighting
+     only if revisited). Restore PROGRESS-E sessions 1-12 if
+     transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 20:03 UTC (session 109)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s108 (live
+  file /root/stormworks-re/PROGRESS-E.md, 19362 lines pre-session; sessions
+  1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1185 lines pre-) / TYPES-E (4434) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows). Took s108 next-step-3 items verbatim:
+  ".pdata begins before 178030 (178030/178250 neighbours -- check ownership
+  first, framing only); 17d010+ thread-task run tail after 17cf50
+  (A/B/G/I-owned -- sighting only if revisited)". Ownership check first
+  (strict entry-row grep SYMBOLS A-K + CONFLICTS/overrides): 178030/178250/
+  178890/1789a0/178c60/178d00 have NO entry rows binary-wide (mentions only);
+  176f20 likewise NO entry row (C s352 head-mention only); 177730 NO entry
+  row (J head-mention inside 2cf470, E s106/s108 sightings only);
+  0x1401778a0 is B-claimed (render_submit_pass caller census, SYMBOLS-B:339)
+  and 0x1401778e0 is H mat4_copy16 (SYMBOLS-H:512) -- E adds NO row there.
+  The 17d010+ tail is fully A/B/G/I-claimed (thread_task_queue_ctor 17d220
+  A/I, worker_proc 17d660 A/I, submit 17d580 A/B/I/G, shutdown 17d3c0 A/I,
+  set_state 17d010 A/B/G/I, is_done 17d0a0 A/J/I/G, queue_wait 17d120 B/I,
+  deleting_dtor 17d1c0 G/I, set_priority_lowest 17d200 I) -- sighted only
+  this session, NO E entry rows there (see finding 4). Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (e109_scan.py/_out.txt: .pdata break-on-zero parse, full-.text raw rel32
+  E8/E9 census partitioned by .pdata containment, s101 lesson; + globals
+  decode) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:03 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e109_scan.py/_out.txt,
+  e109_178030_250.txt, e109_178890_d00.txt, e109_176f20.txt,
+  e109_177730.txt (incl. post-ret neighbours 1778a0/1778e0 sightings),
+  e109_177930_head.txt, e109_17d200.txt (17d200 priority leaf + 17d220
+  ctor head + 17d3c0 shutdown + 17d580 push head), e109_symbols.txt,
+  e109_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-109 blocks appended (+8 entry rows ->
+  SYMBOLS-E 1195 lines; TYPES-E gains the 12-lane-frame structs;
+  every address entry-verified programmatically after append: all eight
+  are .pdata-self validator-safe (178030 size281, 178250 size330,
+  178890 size264, 1789a0 size694, 178c60 size152, 178d00 size137,
+  176f20 size323, 177730 size353)).
+
+- Concrete findings:
+  - **178030/178250 neighbours CLOSED (NEW E entry rows, 2).**
+    - `float_mat3x4_from_euler_angles 0x140178030` NEW (281B .pdata
+      self ..0x140178149 unw 0x140c09760). Census: E8 x2 both in
+      0x1406be1b0, E9/qword x0; unclaimed binary-wide pre-session. Body
+      (e109_178030_250.txt:8-70): /GS cookie (0x140cb9010
+      @0x140178052); zero 3x 12B stack vecs via vec3_zero_12b_f
+      0x140175500 loop @0x140178078-88 (F/H/J rows stand -- E adds NO
+      competing name there); seed 1.0f (0x3f800000) @[rsp+0x20/30/40]
+      @0x14017808d-a4; forward xmm1/xmm2/xmm3 -> xmm8/xmm7/xmm6
+      @0x140178061-6c; call float-euler builder 0x140176f20
+      (rcx=&[rsp+0x20]) @0x1401780b1 (E s109 NEW below); store 9 float
+      lanes scrambled out[0]=[rsp+0x20] @0x1401780c2, out[2]=[rsp+0x28]
+      @+8, out[1]=[rsp+0x24] @+4, out[4]=[rsp+0x30] @+0x14,
+      out[3]=[rsp+0x2c] @+0x10, out[6]=[rsp+0x38] @+0x20,
+      out[5]=[rsp+0x34] @+0x18, out[8]=[rsp+0x40] @+0x28,
+      out[7]=[rsp+0x3c] @+0x24 @0x1401780b6-113 (row-end lanes
+      +0x0c/+0x1c/+0x2c never stored -- same 12-lane float stance as
+      s107 axis builders 1799a0/a20/aa0); cookie check 0x14095c3a0
+      @0x140178120. Caller ctx verified (6be1b0 @0x1406bfa50-57:
+      rcx=&[rbp+0x39e0], xmm1/xmm2 from [rax+0x64/68] +
+      [r15+0x46a8/ac] adds, dump inline s109). Float sibling of E s108
+      double_mat3x4_from_euler_angles 1795a0 (which widens 176f20's
+      float output to doubles) -- do NOT merge (dtype + store width differ).
+    - `double_mat3x4_rotation_about_axis 0x140178250` NEW (330B .pdata
+      self ..0x14017839a unw 0x140c096a0, dump :180-257). Census:
+      E8 x3 (320804 x2, 39dd92), E9/qword x0; unclaimed pre-session.
+      Body: sinf-family 0x1409d8b80(xmm1) @0x140178282 -> xmm10;
+      cosf-family 0x1409dac20(xmm1) @0x14017828e -> xmm5; axis
+      ax/ay/az = [rbx]/[+4]/[+8] @0x140178293-9b -- three FLOATS read
+      movss (xmm8/xmm6/xmm9), NOT doubles (contrast s107 179850);
+      c=1.0f [0x140bb434c] - sin @0x1401782ad-c1; Rodrigues stores
+      scrambled out[0] @0x1401782ef, out[2] @+8, out[1] @+4, out[3]
+      @+0x10, out[5] @+0x18, out[4] @+0x14, out[6] @+0x20, out[7] @+0x24,
+      out[8] @+0x28 (identical store order to 178030). Float-store
+      sibling of the s107 double builder 179850 -- do NOT merge (axis
+      dtype + store width differ). E claims entry + stance only.
+  - **178890/1789a0/178c60/178d00 cluster CLOSED (NEW E entry rows, 4).**
+    - `double_mat4x4_mul_inplace 0x140178890` NEW (264B .pdata self
+      ..0x140178998 unw 0x140c09784, dump e109_178890_d00.txt:8-70).
+      Census: E8 x9 (6be1b0 x4, 45cb30 x2, 593030 x2, 42de60), E9/qword
+      x0; unclaimed pre-session. Body: rax=rcx+0x40; loop r8d=4
+      @0x1401788a1: per row lanes [rax-0x40]/[rax-0x20]/[rax]/[rax+0x20]
+      (mulsd by [rdx]+0x00..0x78 step 8, 16 mulsd+12 addsd per row)
+      stored BACK into the same lanes @0x1401788f7/928/950/974
+      (in-place overwrite -- each row's reads precede its store,
+      recorded verbatim); rax+=8 @0x140178979; ret rax=rcx
+      @0x14017898c. Scratch-free leaf (zero callees). Distinct from
+      compose helpers 17a260/178570 (out-of-place): this one MUTATES
+      its first argument.
+    - `double_mat3x4_mul_inplace 0x1401789a0` NEW (694B .pdata self
+      ..0x140178c56 unw 0x140c09794, dump :79-234). Census: E8 x2 both
+      in 0x14045cb30 (@0x14045d0ee/@0x14045d1a6), E9/qword x0;
+      unclaimed pre-session. Body: /GS cookie @0x1401789e4-ee; zero 3x
+      12B stack vecs via 175500 loop @0x140178a61-71 (rows stand, no E
+      row) -- the zeroed scratch is NEVER read (dead-store residue,
+      recorded); reads 9 mat doubles [rcx]+0..+0x50 step 8 ->
+      cvtpd2ps xmm6..xmm14 @0x1401789f3-a5d; per-lane mulss by
+      [rbp]+0..+0x20 (FLOAT rhs) with addss accumulation; stores back
+      as DOUBLES cvtss2sd @[rsi]+0/+8/+0x10/+0x20/+0x28/+0x30/+0x40/
+      +0x48/+0x50 (gaps +0x18/+0x38 unwritten, 12-lane family); rax=
+      rsi @0x140178bd6. Sibling of 178890 (in-place) -- do NOT merge.
+    - `double_mat3x4_transform_point 0x140178c60` NEW (152B .pdata self
+      ..0x140178cf8 unw 0x140c0966c, dump :245-280). Census: E8 x9 ALL
+      in 0x1406be1b0, E9/qword x0; unclaimed pre-session. Body: pure
+      leaf; point=[r8]/[r8+8]/[r8+0x10]; out[0]=(p0*[rcx]+p1*[rcx+8]+
+      p2*[rcx+0x10])+[rcx+0x60] @0x140178c92-ca; out[2]=(p0*[rcx+0x20]+
+      p1*[rcx+0x28]+p2*[rcx+0x30])+[rcx+0x70] @0x140178ca7-dc; out[1]
+      likewise (@0x140178cad store-order scrambled) -- lane order
+      recorded verbatim; rax=rdx @0x140178c6a. AFFINE sibling: differs
+      from 178d00 only by the two translation adds @0x140178cca
+      ([rcx+0x60]/+0x70) vs 178d00 (which omits them, load order
+      differs -- instruction-diff verified s109). Do NOT merge.
+    - `double_mat3x3_transform_vector 0x140178d00` NEW (137B .pdata
+      self ..0x140178d89 unw 0x140c0966c, dump :289-321). Census:
+      E8 x91 (3f1fa0 x30, 3c72c0 x29, 40f3a0 x17, 6be1b0 x9, 855e20 x4),
+      E9/qword x0; unclaimed pre-session. Body: byte-identical shape
+      to 178c60 WITHOUT the [rcx+0x60]/[rcx+0x70] translation adds
+      (linear/direction part only); madd order swapped vs 178c60
+      (mulsd (%rcx) before 0x10 @0x140178d32/36 -- verified). Vector
+      twin of the affine point transform -- do NOT merge. E claims
+      entry + lane shape only for all four.
+  - **Float builders 176f20/177730 CLOSED (NEW E entry rows, 2).**
+    - `float_euler_to_mat3x3 0x140176f20` NEW (323B .pdata self
+      ..0x140177063 unw 0x140c09678, dump e109_176f20.txt). Census:
+      E8 x21 (429b60 x3, 6be1b0 x3, 3db420 x2, 178030 x1, 1795a0 x1),
+      E9/qword x0; unclaimed binary-wide pre-session (C s352
+      head-mention only). Body: sinf-family 0x1409d8b80 x3 (a/b/c
+      @0x140176f5c/68/75) -> xmm12/11/9; cosf-family 0x1409dac20 x3
+      (@0x140176f81/8d/99) -> xmm10/7/6; stores 9 lanes scrambled
+      out[0]=sa*sb @0x140176fd3, out[3] @+0x0c @0x140177011, out[6]
+      @+0x18 @0x140177021, out[1] @+4, out[4] @+0x10, out[2] @+8
+      (=-cosc via xorps [0x140bb6380] @0x14017701a-3e), out[5] @+0x14,
+      out[7] @+0x1c, out[8] @+0x20; ret (rbx pop @0x140177061). Sibling
+      J 0x140177070 axis-rotate builder is a DIFFERENT leaf -- do NOT
+      merge. E claims entry + stance only; euler-order naming left to
+      B/J (a,b,c arg order recorded). Note globals re-verified s109:
+      0x140bb434c=1.0f (0x3f800000), 0x140bb4830=pi (0x40490fdb),
+      0x140bb50b0=-1.0f (0xbf800000), 0x140bb6380=-0.0 (0x80000000),
+      0x140bb6310=0x7fffffff (abs mask).
+    - `float_axis_angle_to_mat3x3 0x140177730` NEW (353B .pdata self
+      ..0x140177891 unw 0x140c0971c, dump e109_177730.txt). Census:
+      E8 x18 (855e20 x3, 2d90e5 x2), E9/qword x0; unclaimed pre-session
+      (J 2cf470 mention + E s106/s108 sightings only). Body: ax/ay/az
+      = [rdx]/[rdx+4]/[rdx+8] @0x140177736-760; len2=ax*ax+ay*ay+az*az
+      (xmm3 zero-multiply form @0x14017776a-79) -> xmm6; |len2| vs 1.0f
+      [0x140bb434c] (andps mask [0x140bb6310] @0x140177780, ucomiss
+      @0x140177787): ==1.0 -> identity-gate @0x14017778e-7b3 (comiss>0
+      -> identity stamps 1.0f @[rcx] qword/[+0x10] qword/[+0x20] dword,
+      others zero -- the movq $0x3f800000 @0x140177795 stamps);
+      len2<=0 -> pi-rotation leg @0x1401777b8-d3 (sin/cos of pi
+      [0x140bb4830] @0x1401777c3/ce + neg-cos @+8 via xorps
+      [0x140bb6380]); else general leg: normalize via 0x140175690
+      @0x140177830 (float vec3 normalize family, NOT claimed), clamp
+      angle |x| to [-1,1] vs -1.0 [0x140bb50b0] @0x140177835-4c,
+      acos-family 0x1409d71ec @0x140177866, then call 0x140177070
+      (rcx=rbx out, r8=&[rsp+0x30]) @0x140177876 (axis-angle builder
+      sibling, NOT claimed). E claims entry + three-leg shape only;
+      inferred axis-angle-to-matrix from argument+leg evidence --
+      axis semantics belong to B/J. Post-ret neighbours sighted (dump
+      :112-167): @0x1401778a0 (4x4-identity 1.0-stamps @+0/+0x14/+0x28/
+      +0x3c, B-claimed via render_submit_pass caller census --
+      SYMBOLS-B:339 x39 sites; E adds NO row) and @0x1401778e0 (16-
+      dword copy, H mat4_copy16 SYMBOLS-H:512 -- E adds NO row).
+  - **17d010+ run tail framed (sighted only; A/B/G/I rows stand).**
+    .pdata begins after 17cf50: 17d010(132) 17d0a0(119) 17d120(146)
+    17d1c0(52) 17d200(29) 17d220(404) 17d3c0(448) 17d580(219). Raw
+    rel32 censuses s109 (e109_scan_out.txt): 17d010 E8 x1 (sole caller
+    17d580 @0x14017d625 -- corroborates A/B/G "sole caller" claims);
+    17d0a0 E8 x16 (raw count; A-adopted row + I x13/G claims stand --
+    different counting bases recorded); 17d120/17d1c0 claimed A/B/I/G
+    (CONFLICTS rows :28-30 stand, E adds nothing). Bodies re-read
+    (e109_17d200.txt): 17d200 (29B): GetCurrentThread() via import
+    [0x140a971d8] @0x14017d204, edx=1, tail-jmp SetThreadPriority
+    IAT [0x140a97140] @0x14017d216 -- corroborates I's
+    run_set_priority_lowest (SYMBOLS-I:17); E adds NO row. 17d220
+    (404B): queue ctor (zeroes, mutex 0x14095e8a0 edx=2 @0x14017d26c,
+    signal vt 0x140b10258 @0x14017d27e, name str16 @+0xe0 default
+    "unnamed_thread" 0x140b84d88 via memcpy @0x14017d2be-c8, param
+    alloc {this, 0x14017d660} @0x14017d2ce-e5, thread spawn via
+    0x1409b771c @0x14017d313, tid store @0x14017d318, assert legs
+    @0x14017d398/3ae) -- corroborates A/I ctor rows verbatim. 17d3c0
+    (448B): shutdown (lock queue+0x38 @0x14017d3f2, stop byte @+0xd8=1
+    @0x14017d417, broadcast CV @+0x90 via 0x14095ebc4 @0x14017d425,
+    unlock, join 0x14017ca90 @0x14017d436 UNCONDITIONAL per I:90
+    (aborts when tid==0), per-task state=2 xchg @0x14017d4c0 + clear
+    [task+0xb0] @0x14017d462, free name/ring/signal/mutex
+    @0x14017d4e0-57, assert [rbx+8]==0 @0x14017d557) -- corroborates
+    A/I rows; E adds nothing. 17d580 (219B): submit (queued byte
+    @[rdx+0xb0]=1 @0x14017d59a, ring grow 0x1408e2260 @0x14017d5fb,
+    17d010(task,0) @0x14017d625, CV broadcast @+0x90 @0x14017d631,
+    unlock tail-jmp 0x14095e8f4 @0x14017d64e) -- corroborates A/B/I/G
+    rows; E adds nothing. Fresh datum for A/B/I: 17d3c0's post-join
+    assert @0x14017d557 is UNSIGNED jl-form (jl to abort leg, falls
+    through to ret otherwise) -- recorded as dumped.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) 177730's len2<=0 leg writes a pi-rotation
+  matrix from sin(pi)/cos(pi) evaluated at runtime (not constants) --
+  correct only if the axis is meant to canonicalize to the X-axis
+  pi-rotation on degenerate input (B/J to confirm; no live-bug claim);
+  (b) 1789a0's zeroed-scratch loop result is dead (never read) --
+  wasted 3x vec3_zero calls per invocation at E8 x2 rate (negligible,
+  recorded so nobody "fixes" the math to read the scratch); (c) the
+  12-lane gap stance (+0x18/+0x38 unwritten) is consistent across the
+  179x/178x family -- callers that read full transforms including gap
+  lanes see maker-preset bytes (s97 family; A/B/F lane). Standing
+  proposals unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25
+  list0 alloc count 4, s66 shape clamp), all pending human review.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s109 -- do not re-open without new evidence: 178030 (NEW
+     float_mat3x4_from_euler_angles), 178250 (NEW
+     double_mat3x4_rotation_about_axis, float axis), 178890 (NEW
+     double_mat4x4_mul_inplace), 1789a0 (NEW double_mat3x4_mul_inplace),
+     178c60 (NEW double_mat3x4_transform_point, affine),
+     178d00 (NEW double_mat3x3_transform_vector, linear),
+     176f20 (NEW float_euler_to_mat3x3, E8 x21),
+     177730 (NEW float_axis_angle_to_mat3x3, three-leg shape),
+     1778a0 (B-claimed, sighted only), 1778e0 (H mat4_copy16 endorsed,
+     sighted only), 17d010+ tail (A/B/G/I rows endorsed; censuses
+     17d010 x1 / 17d0a0 x16 raw; bodies 17d200/17d220/17d3c0/17d580
+     re-read -- no E rows). Prior closures s37-s108 stand (see s108
+     block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s109 notes: (a) Eight
+     176xxx/177xxx/178xxx entries now E-claimed (framing/shape only);
+     B/J own euler-order + axis semantics, the 177070 axis-angle
+     builder callee, and the 175690 normalize callee. (b) 178030/
+     178250 float-store stance vs s107/s108 double-store siblings --
+     B/J to reconcile if their matrix tables assumed one width.
+     (c) 17d010+ tail fully corroborated (A/B/G/I rows stand; raw
+     counts 17d010 sole-caller x1, 17d0a0 x16) -- no E action.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103, stands); 178d90 callee
+     semantics (A/B/F lane, census done s108); 177730 callee 177070
+     (A/B/J lane, sighted s109). Optional small E-lane follow-ups if
+     wanted: .pdata begins before 176f20 (176bd0/176e90 neighbours,
+     unw 0x140c09634/0x140c0966c -- check ownership first, framing
+     only); 177070 axis-angle builder frame (caller's callee, census
+     first); gap leaves between 178149..178250 (178150/178190/1781d0
+     mat-copy/scale leaves sighted in e109 dump -- A/B/J lane, do NOT
+     merge into 178030/178250).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 20:08 UTC (session 110)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s109 (live
+  file /root/stormworks-re/PROGRESS-E.md, 19617 lines pre-session; sessions 1-12
+  still missing; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1195
+  lines pre-) / TYPES-E (4443) tails, REJECTED.txt (unchanged: E x2 stale
+  790f26 rows). Took s109 next-step-3 items verbatim: "(a) ... .pdata begins
+  before 176f20 (176bd0/176e90 neighbours, unw 0x140c09634/0x140c0966c --
+  check ownership first, framing only); (b) 177070 axis-angle builder frame
+  (caller's callee, census first); (c) gap leaves between 178149..178250
+  (178150/178190/1781d0 mat-copy/scale leaves sighted in e109 dump -- A/B/J
+  lane, do NOT merge into 178030/178250)". Ownership check first (strict
+  entry-row grep SYMBOLS A-K + CONFLICTS/overrides): 176bd0/176e90/177070/
+  178150/178190/1781d0 had NO entry rows binary-wide (mentions only inside
+  E s109 177730 line for 177070); 176860 is H-claimed mat3_identity_init
+  (ends (truncated row crop) -- endorsed, no E row); 175690 vec3_normalize_in_place
+  H-row stands (census E8 x192 re-verified s110, no E row). Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader) deliberately
+  NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile (e110_scan.py/
+  _out.txt + e110_scan2_out.txt: .pdata break-on-zero parse, full-.text raw
+  rel32 E8/E9 census partitioned by .pdata containment, s101 lesson; globals
+  decode) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:03 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e110_scan.py/_out.txt,
+  e110_scan2_out.txt, e110_176bd0_e90.txt, e110_177070.txt,
+  e110_1771c0_399.txt, e110_178390_570.txt, e110_176860_9a0.txt,
+  e110_symbols.txt, e110_types_add.txt (append staging).
+  SYMBOLS-E/TYPES-E session-110 blocks appended (+19 entry rows ->
+  SYMBOLS-E 1216 lines; TYPES-E 4455 lines; every address entry-verified
+  programmatically after append: 6 .pdata-self validator-safe (176bd0
+  size694, 176e90 size137, 177070 size330, 1768c0 size139, 1769a0 size555,
+  177310 size137) + 1771c0/177230 .pdata-self (100/105); 10 NO-.pdata gap
+  leaves (176950/176960/1772a0/1772c0/1772e0/178150/178190/1781d0/1783a0/
+  1783c0/1783e0 = 11 -- check-in validation unproven, framing stands here).
+
+- Concrete findings:
+  - **176bd0/176e90 neighbours CLOSED (NEW E entry rows, 2).**
+    - `float_mat3x3_inverse 0x140176bd0` NEW (694B .pdata self
+      0x140176bd0..0x140176e86 unw 0x140c09634, dump e110_176bd0_e90.txt).
+      Census: E8 x14 (4d1130 x2, 4e0dfa x2, 4e7cf9 x2, 71e4a8 x2), E9/qword
+      x0; unclaimed binary-wide pre-session. Body: loads 9 contiguous
+      floats a00..a22 @0x140176bdd-c62; det = a00a11a22+a02a10a21+
+      a01a20a12-a00a21a12-a02a20a11-a22a01a10 (9 mulss+3addss+3subss
+      @0x140176c54-cba); ucomiss det,0 (jp/jne -> general leg
+      @0x140176cc4-c6): det==0 -> zero out 3x12B via 175500 then identity
+      write [0]=1.0f qword, [+0x10]=1.0f qword, [+0x20]=1.0f dword
+      @0x140176ce4-cfb (singular fallback -- recorded: inv of a singular
+      matrix silently becomes identity, no error flag); general leg:
+      inv=1.0f[0x140bb434c]/det @0x140176d07-13, 9 cofactor terms x inv,
+      stores out[0]=xmm10 [rdi] @0x140176e1f, [4]=xmm9, [8]=xmm14,
+      [+0xc] from scratch [rsp+0xe0] @0x140176dfe, [+0x10] scratch
+      [rsp+0xf0], [+0x14] scratch [rsp+0xf8], [+0x18]=xmm8, [+0x1c]=xmm7,
+      [+0x20]=xmm6. 175500 rows stand. E claims entry + inverse stance.
+    - `float_mat3x3_transform_vector 0x140176e90` NEW (137B .pdata self
+      ..0x140176f19 unw 0x140c0966c, dump tail). Census: E8 x1 ONLY
+      @0x1407d8a20 in 0x1407d6740, E9/qword x0; unclaimed pre-session.
+      Body: v=[r8]/[r8+4]/[r8+8]; out0=v0*m00+v1*m01+v2*m02 -> [rdx]
+      @0x140176efa; out1 -> [rdx+4]; out2 -> [rdx+8] (contiguous rcx
+      lanes +0..+0x20, row-major Mxvec). Single-caller editor leaf.
+      Sibling (inverse pairing) 177310 below; distinct from s109 double
+      178d00 sparse -- do NOT merge.
+  - **177070 axis-angle builder CLOSED (NEW E entry row).**
+    `float_mat3x3_from_axis_angle 0x140177070` NEW (330B .pdata self
+    ..0x1401771ba unw 0x140c096a0 -- same unwind sister as s107 double
+    179850, dump e110_177070.txt). Census: E8 x21 incl E s109 177730
+    general leg @0x140177876, E9/qword x0; unclaimed pre-session (J s109
+    mention inside 2cf470 row only). Body: sin 0x1409d8b80(angle)
+    @0x1401770a2 -> xmm10; cos 0x1409dac20 @0x1401770ae -> xmm5; axis
+    ax=[r8] @0x1401770b3 -> xmm8, ay=[r8+4] @0x1401770c5 -> xmm6,
+    az=[r8+8] @0x1401770bb -> xmm9 (load order ax,az,ay recorded);
+    c=1.0f[0x140bb434c]-cos @0x1401770e1; Rodrigues 9-lane contiguous
+    float stores [rdi]+0..+0x20 @0x14017710f-1af. Stack arg5 loaded
+    @0x1401770d9 rbx then dead. Float-contiguous sibling of s107 double
+    179850 and s109 float-axis double-store 178250 -- do NOT merge (store
+    widths differ). E claims entry + stance; 177730 caller leg stands.
+  - **1771c0/177230 contiguous rotations CLOSED (NEW E entry rows, 2).**
+    `float_mat3x3_rotation_about_x 0x1401771c0` NEW (100B .pdata self,
+    dump e110_1771c0_399.txt:7-38). Census E8 x3 (3c72c0 x2, 6d4de0), E9/
+    qword x0. Body: sin->xmm7 @0x1401771d9, cos->xmm0 @0x1401771e4;
+    stores [0]=1.0f qword @0x1401771f0, [8]=0, [+0x10]=sin, [+0x14]=cos,
+    [+0x18]=0, [+0x1c]=-cos (xorps 0x140bb6380 @0x140177205),
+    [+0x20]=sin. Rows [[1,0,0],[0,s,c],[0,-c,s]].
+    `float_mat3x3_rotation_about_y 0x140177230` NEW (105B .pdata self,
+    dump :45-79). Census E8 x5 (3c72c0 x2, 57da40, 6be1b0, 6d4de0). Body:
+    stores [0]=sin, [4]=0, [8]=-cos (xorps), [0xc]=0, [0x10]=1.0f qword
+    @0x140177279, [0x18]=cos, [0x1c]=0, [0x20]=sin. Rows
+    [[s,0,-c],[0,1,0],[c,0,s]]. **No contiguous about_z sibling exists**
+    (gap holds 1772a0 diag3 instead) -- recorded so nobody assumes the
+    triple is complete. Axis labels by 1.0-lane (x@[0], y@[0x10]) --
+    J/B to adjudicate; byte evidence decisive for lane.
+  - **177310 transpose transform CLOSED (NEW E entry row); 1773a0 family framed.**
+    `float_mat3x3_transpose_mul_vec3 0x140177310` NEW (137B .pdata self,
+    dump :119-151). Census E8 x617 (4749f2 x531, 4741a4 x28, 3c72c0 x20,
+    473d00 x12, 3f1fa0 x8, ...), E9/qword x0; unclaimed pre-session.
+    Body: out0=v0*m00+v1*m10+v2*m20 -> [rcx] @0x14017737a; out1 ->
+    [rcx+4]; out2 -> [rcx+8] (out = M^T * v; inverse pairing of 176e90).
+    rax=rcx @0x14017731a. 4749f2's 531 sites corroborate s101/s102's
+    emitted-record head (A/B-owned host; E adds census only).
+    1773a0 (691B .pdata self) NOT decoded s110 (no dump taken; next
+    session candidate if wanted).
+  - **1768c0/1769a0 + gap copies CLOSED (NEW E entry rows, 4).**
+    - `float_mat3x3_zero_then_copy 0x1401768c0` NEW (139B .pdata self).
+      Census E8 x15 (7edfd0 x4, 4e5cf7 x3). Zero 3x12B via 175500
+      @0x1401768e3-f3 then copy 9 dwords [r14] -> [rsi] @0x140176902-939.
+      Pre-zero fully overwritten (dead store, recorded).
+    - `float_mat3x3_mul_inplace 0x1401769a0` NEW (555B .pdata self).
+      Census E8 x4. Zero 3x12B scratch (dead, never read -- s109
+      1789a0 family); loads all 9 A=[rcx] lanes to xmm regs FIRST
+      @0x140176a09-b79, then out[3i+j]=sum_k A[3k+i]*B[3j+k] reading B=[rdx]
+      from memory throughout; stores back progressively @0x140176a65...
+      **B re-read after out0 store -- B==A aliasing corrupts** (recorded;
+      B re-reads at @0x140176a78/a9a/ace after first store @0x140176a65).
+      Distinct from out-of-place 178570 and int 17ab40.
+    - `u16_ptr_add12 0x140176950` NEW (gap leaf, NO-.pdata, 12B).
+      Census E8 x6 ALL in 0x1406d695c. rax = base + 12*(uint16)dx
+      (lea (%rax,%rax,2) @0x140176953 + lea (%rcx,%rdx,4) @0x140176957).
+    - `float_mat3x3_copy 0x140176960` NEW (gap leaf, NO-.pdata, 52B).
+      Census E8 x3 (6be1b0 x2, 6d4de0). Plain 9-dword copy [rdx]->[rcx],
+      rax=rcx. Sibling of 1768c0 -- do NOT merge (zero prefix differs).
+  - **Gap leaves 1772a0/1772c0/1772e0 CLOSED (NEW E entry rows, 3).**
+    All NO-.pdata (containing()==None, prev .pdata 0x140177230 / next
+    0x140177310; dumps e110_1771c0_399.txt:80-118).
+    - `float_mat3x3_diag_from_3floats 0x1401772a0` NEW (29B): [0]=xmm1,
+      [4]=0q, [0xc]=0, [0x10]=xmm2, [0x14]=0, [0x1c]=0, [0x20]=xmm3.
+      Census E8 x1 ONLY @0x1406d4de0.
+    - `float_mat3x3_diag_uniform 0x1401772c0` NEW (29B): diag=xmm1 thrice.
+      Census E8 x3 (6d695c x2, 6be1b0). Float twin of double 179b50.
+    - `float_mat3x3_diag_from_vec3 0x1401772e0` NEW (41B): [0]=[rdx] dword
+      copy, [0x10]=[rdx+4] float, [0x20]=[rdx+8] float (other lanes zero).
+      Census E8 x1 ONLY @0x1406d695c.
+  - **Gap leaves 178150/178190/1781d0 + 1783a0/1783c0/1783e0 CLOSED
+    (NEW E entry rows, 6).** All NO-.pdata; dumps e109_178030_250.txt
+    (178150/190/1d0) + e110_178390_570.txt (1783a0/3c0/3e0).
+    - `float_mat3x4_copy_sparse 0x140178150` NEW (53B): copy 9 dwords
+      src->dst at sparse offsets (+0x0c/+0x1c skipped). Census E8 x6 ALL
+      in 6be1b0. rax untouched at ret (recorded).
+    - `float_mat3x4_from_packed_mat3x3 0x140178190` NEW (61B): src
+      contiguous +0..+0x20 -> dst sparse (src[+0xc]->dst[+0x10]
+      @0x1401781a0-a3, src[+0x1c]->dst[+0x24] @0x1401781b8-bb -- re-stride
+      moves). Census E8 x15 (7d6740 x7, 6be1b0 x4, 6d695c x3, 6d4de0).
+    - `float_mat3x4_scale_uniform 0x1401781d0` NEW (113B): 9 sparse lanes
+      each mulss by xmm2-copy. Census E8 x1 ONLY @0x1406c5f48 in 6be1b0.
+      Float sibling of double 1797a0.
+    - `float_mat3x4_diag3 0x1401783a0` NEW (32B): [0]=xmm1, [+0x14]=xmm2,
+      [+0x28]=xmm3, rest zero. Census E8 x4 (6dd2de x2, 6be1b0, 6d695c).
+    - `float_mat3x4_diag_uniform 0x1401783c0` NEW (30B): diag=xmm1 thrice.
+      Census E8 x8 (6be1b0 x4, 6d695c x4).
+    - `float_mat3x4_transform_point_and_basis 0x1401783e0` NEW
+      (body ..ret @0x1401784cf): identity seed ([0]/[+0x14]/[+0x28]=1.0f
+      qwords) + second block at out+0x30 ([r11]=0,[r11+8]=0,[r11+0xc]=1.0f);
+      stack28 vec -> out[0]/[+0x10]/[+0x20]; r9 vec -> out[4]/[+0x14]/[+0x24];
+      r8 vec NEGATED -> out[8]/[+0x18]/[+0x28]; 4-iter loop @0x140178490-cd
+      builds out+0x30 row as basis-linear-combo. Census E8 x2 (194680,
+      194e00 -- same hosts as double twin 179b80). Float sibling -- do NOT
+      merge.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) 176bd0 singular-matrix fallback silently
+  writes identity with no status flag (det==0 leg @0x140176cc8-de2) --
+  correct only if callers never feed singular matrices or check the
+  input themselves (14 sites to confirm, vehicle-build lane);
+  (b) 1769a0 B==A aliasing corruption shape (B re-read after stores);
+  (c) 1768c0 dead pre-zero; (d) 177070 dead stack-arg5 homing;
+  (e) 176960/178150 leave rax stale/unset vs siblings returning rcx --
+  callers must not consume rax there (all 9 sites verified arc-consume
+  no rax use in dumps). Standing proposals unchanged (s13 sea-floor
+  copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape
+  clamp), all pending human review.
+  Perf note (no change proposed without counts): 177310's 617 sites
+  concentrate in the 4749f2 emitted dispatcher (531) -- any per-voxel
+  transform cost there is host-loop trip count, not this 12-FLOP leaf.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s110 -- do not re-open without new evidence:
+     176bd0 (NEW float_mat3x3_inverse, singular->identity fallback),
+     176e90 (NEW float_mat3x3_transform_vector, E8 x1 -- inverse pairing),
+     177070 (NEW float_mat3x3_from_axis_angle, general leg of E s109
+     177730), 1771c0 (NEW float_mat3x3_rotation_about_x), 177230 (NEW
+     float_mat3x3_rotation_about_y; no contiguous about_z sibling),
+     177310 (NEW float_mat3x3_transpose_mul_vec3, E8 x617), 1768c0 (NEW
+     float_mat3x3_zero_then_copy), 1769a0 (NEW float_mat3x3_mul_inplace),
+     176950 (NEW u16_ptr_add12, NO-.pdata), 176960 (NEW
+     float_mat3x3_copy, NO-.pdata), 1772a0/1772c0/1772e0 (NEW contiguous
+     diag leaves, NO-.pdata), 178150/178190/1781d0 (NEW sparse copy/
+     expander/scale gap leaves, NO-.pdata), 1783a0/1783c0/1783e0 (NEW
+     sparse diag/basis gap leaves, NO-.pdata), 176860 (H mat3_identity_init
+     endorsed, untouched), 175690 (H vec3_normalize_in_place endorsed,
+     E8 x192 re-census; untouched). Prior closures s37-s109 stand (see
+     s109 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s110 notes:
+     (a) Nineteen 176xxx-178xxx entries now E-claimed (framing/shape only);
+     A/B/J own inverse/rotation semantics, the 176bd0 singular-fallback
+     callers (14 sites), and the 4749f2 dispatch layout (177310's 531
+     sites). (b) 177070's dead stack-arg5 + 1769a0's alias contract +
+     176bd0's silent identity fallback recorded for A/B review -- no E
+     patch proposed on any of them. (c) If check-in REJECTS NO-.pdata
+     entries (10 gap leaves above), framing stands here -- do not
+     re-census. Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear fragments
+     (B lane); definition+0x58 (B); dims clamp (s17-20) and list0 alloc
+     (s24/25) pending human review; editor flag byte [[editor+0xe38]]
+     writers (B lane, s32); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G); editor+0x1588 ctx writers (needs Ghidra field-xref -- B lane,
+     s53 parked); unwinding-less thunk block 0x1409e1xxx (CRT dtor
+     thunks; F/B own static-init semantics); 178570 neighbour 1784d0
+     (J-claimed s103, stands); 178d90 callee semantics (A/B/F lane,
+     census done s108); 177070's stack-arg5 origin (dead load -- caller
+     trace, A/B); 1773a0 (691B .pdata self, NOT dumped s110 -- next
+     session candidate). Optional small E-lane follow-ups if wanted:
+     1773a0 body frame (census first); 176600/176860 neighbours before
+     176bd0 (176860 H-claimed -- sighted only if revisited); 1784d0
+     transform-point neighbour (J-claimed -- endorsed only).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 20:17 UTC (session 111)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s110 (live
+  file /root/stormworks-re/PROGRESS-E.md, 19835 lines pre-session; sessions
+  1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1216 lines pre-) / TYPES-E (4455) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows), CONFLICTS.md (1763f0 pack4
+  B/J conflict only -- not touched). Took s110 next-step-3 items verbatim:
+  "1773a0 (691B .pdata self, NOT dumped s110 -- next session candidate);
+  176600/176860 neighbours before 176bd0 (176860 H-claimed -- sighted
+  only if revisited); 1784d0 transform-point neighbour (J-claimed --
+  endorsed only)". Ownership check first (strict entry-row grep
+  SYMBOLS A-K + CONFLICTS/overrides): 1773a0/176600/1767c0/176800/
+  176830/177660 had NO entry rows binary-wide (1773a0 mentions only:
+  A creature-update row, B serializer rows 576/586, B camera row,
+  E s60/s61 lines); 1784d0 is J-claimed vec3_transform_point_mat4x4
+  (SYMBOLS-J:148) -- endorsed, no E row; 176860 H mat3_identity_init
+  endorsed (census E8 x84 re-verified s111). Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump +
+  python/pefile (e111_scan.py/_out.txt: .pdata break-on-zero parse,
+  full-.text raw rel32 E8/E9 census partitioned by .pdata containment,
+  s101 lesson; globals decode) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:17 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e111_scan.py/_out.txt,
+  e111_1773a0.txt, e111_176600.txt, e111_177660.txt, e111_1784d0.txt,
+  e111_175fb0_ctx.txt, e111_ctx_53eb30_1773a0.txt, e111_symbols.txt,
+  e111_types_add.txt (append staging -- types block appended inline;
+  staging file kept for the record).
+  SYMBOLS-E/TYPES-E session-111 blocks appended (+7 entry rows ->
+  SYMBOLS-E 1223 lines; TYPES-E 4462 lines; every address entry-verified
+  programmatically after append: 3 .pdata-self validator-safe (1773a0
+  size691, 176600 size447, 177660 size198) + 3 NO-.pdata gap leaves
+  (1767c0/176800/176830 -- check-in validation unproven, framing stands
+  here) + 1784d0 sighted-only J-row endorsement (no E row)).
+
+- Concrete findings:
+  - **1773a0 float mat compose CLOSED (NEW E entry row).**
+    `float_mat3x3_mul_compose 0x1401773a0` NEW (691B .pdata self
+    0x1401773a0..0x140177653 unw 0x140c096d0, dump e111_1773a0.txt).
+    Census: E8 x241 (457520 x7, 6be1b0 x7, 4d1130 x6, 5275e0 x6, 52ba90
+    x6, 71d4c3 x6, 724fe0 x6, 8701d0 x6), E9/qword x0; unclaimed
+    binary-wide pre-session (mentions only -- see above). Body: rbx=
+    out @0x1401773b0; A=[rdx] lanes -> stack rsp+0xe0/e8/f0/f8/0x20 +
+    xmm14/xmm15/xmm13/xmm12 @0x1401773ab/3f6/40f/43a/43f/444/44a/456/
+    45b; B=[r8] lanes -> xmm6/xmm7/xmm8/xmm9/xmm10/xmm11 + stack
+    rsp+0x24/28/2c @0x1401773b3/3bd/3c6/3d1/3dc/3e7/400/464/470;
+    identity init 0x140176860(&local) @0x140177482 (H row stands --
+    callee overwrites the local mat scratch; the A/B staging at
+    rsp+0x20..0x2c is input copy, not the scratch -- recorded);
+    27 mulss + 18 addss computing out[3i+j]=sum_k A[3i+k]*B[3j+k];
+    stores [rbx]+0..+0x20 @0x1401774ef/517/520/54c/555/5e2/62d/63f/
+    644; rax=rbx @0x140177587. Caller ctx verified (53eb30
+    @0x14053ec25/ ecc9/ecd9/ecef: rcx=&pose-local, rdx=&link-link
+    matrix-transformed, r8=&basis -- matches s60 chain; dump
+    e111_ctx_53eb30_1773a0.txt). Out-of-place; out must not alias
+    A/B (fully loaded before first store). In-place sibling 1769a0
+    (E s110) -- do NOT merge. E claims entry + stance only.
+  - **176600 colour run CLOSED (NEW E entry rows, 4).**
+    - `color_rgb_bytes_from_hsv_floats 0x140176600` NEW (447B .pdata
+      self ..0x1401767bf unw 0x140c095d8, dump e111_176600.txt).
+      Census: E8 x20 (3af5b0 x2, 5c7eb0 x2, 5d0b00 x2, 796b40 x2,
+      821660 x2), E9/qword x0; unclaimed pre-session. Body: rbx=out
+      @0x14017660e; clamp01 idiom per arg (comiss ja-or-zero +
+      comiss-1.0f-or-max @0x140176648-55 hue, @0x140176659-6a sat,
+      @0x14017666e-7f val; NaN input -> 0 via unordered comiss);
+      sextant = 1/6 (0x140bb3fb8 u32 0x3e2aaaab @0x140176683);
+      xmm0 = hue*6 @0x14017668c-97 (divss by sextant, with xmm1=
+      2.0f [0x140bb4698] loaded @0x14017668f -- recorded as dumped);
+      chroma product sat*val @0x14017669c; call 0x1409d9b34 @0x1401766a1
+      (trig-block member -- NOT claimed); xmm0=sin(hue*6)-1.0f
+      @0x1401766a9; x = val-sat*val @0x1401766b1; triangle factor
+      1-|sin-1| @0x1401766c0-c5 (abs mask 0x140bb6310); six-leg
+      sextant dispatch vs 1/6, 1/3 (0x140bb4094), 1/2 (0x140bb413c),
+      2/3 (0x140bb41e8), 5/6 (0x140bb4278) @0x1401766d8/6f5/711/72d/
+      749 (all pefile-verified s111); merge adds x @0x14017675e/768/
+      773; *255.0f [0x140bb4c74] + cvttss2si -> RGB bytes
+      @0x14017678a/792/7a5; [out+3]=0xff @0x14017678e. HSV->RGBA8.
+    - `color_rgb_bytes_from_3floats_scaled255 0x1401767c0` NEW (gap
+      leaf, NO-.pdata, containing()==None, prev 176600 / next 176860;
+      62B to ret @0x1401767fd, dump e111_176600.txt:130-148). Census:
+      E8 x1 ONLY @0x1406c68aa in 6be1b0. Body: *255.0f [0x140bb4c74]
+      cvttss2si pack of [rdx]/[rdx+4]/[rdx+8] -> [rcx]/[+1]/[+2],
+      [rcx+3]=0xff @0x1401767d5. NO clamp01 and NO saturation --
+      out-of-range floats truncate/wrap via cvtt+al (recorded;
+      contrast 176600).
+    - `color4_bytes_equal 0x140176800` NEW (gap leaf, NO-.pdata;
+      43B, dump :149-166). Census: E8 x1 ONLY @0x1407d8ce1 in
+      7d6740. Body: 4-byte cmp chain @0x140176800/807/810/819;
+      mismatch -> al=0, equal -> al=1 @0x140176822/825.
+    - `color4_bytes_not_equal 0x140176830` NEW (gap leaf, NO-.pdata;
+      43B, dump :174-197). Census: E8 x19 ALL in 7d6740. Body:
+      identical chain; mismatch -> al=1 @0x140176855, equal ->
+      al=0 @0x140176852. Inverted twin -- do NOT merge.
+  - **177660 inverse-mul CLOSED (NEW E entry row); 1784d0 endorsed.**
+    - `float_mat3x3_inverse_mul_vec3 0x140177660` NEW (198B .pdata
+      self ..0x140177726 unw 0x140c09704, dump e111_177660.txt).
+      Census: E8 x6 ALL in 2d90e5 (@0x1402dca6f/aa6/adb,
+      @0x1402dd147/17e/1b3), E9/qword x0; unclaimed pre-session.
+      Body: /GS cookie @0x14017766f-79; call 176bd0 (E s110 inverse)
+      @0x14017768f with rcx=mat-in rdx=&stack-local; vec=[r8]
+      homed rbx @0x14017768c; out = inv*vec stored scrambled
+      ([rdi+8] first @0x1401776f3, [rdi] @0x140177700, [rdi+4]
+      @0x140177704); rax=rdi @0x1401776f0; cookie check
+      0x14095c3a0 @0x140177711. Caller ctx verified (2d90e5
+      @0x1402dca6f: rcx=&[rbp+0x274] out, rdx=&[rbp+0x418] mat,
+      r8=&[rsp+0x70] vec -- surface-builder leg, J-lane semantics).
+      Singular leg inherits 176bd0 identity fallback (recorded).
+    - `float_mat3x4_transform_point 0x1401784d0` SIGHTED ONLY (J
+      vec3_transform_point_mat4x4 SYMBOLS-J:148 stands; no E row).
+      152B .pdata self ..0x140178568 unw 0x140c0966c (dump
+      e111_1784d0.txt). Census s111: E8 x57 (2d90e5 x51, 6be1b0 x4,
+      7d6740 x2), E9/qword x0. Body re-verified: sparse float
+      affine (translation +0x30/+0x34/+0x38 @0x14017853a/550/54b);
+      float sibling of E s109 double 178c60/178d00 family -- framing
+      only, J owns the name.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) 1767c0 has NO clamp/saturation (contrast
+  176600's clamp01): float3 values outside [0,1] wrap via cvttss2si
+  + al truncate -- correct only if the sole caller (6be1b0 @0x1406c68aa,
+  scene traversal) feeds constructor-normalised colours (recorded;
+  no live-bug claim). (b) 1773a0's identity-init call writes into the
+  local scratch AFTER A/B staging stores -- harmless only because
+  the scratch is dead on return (all lanes recomputed); recorded so
+  nobody "optimises" the call away thinking the staging IS the
+  scratch. (c) 176600's sextant dispatch uses jb (unsigned below)
+  against comiss results -- NaN hue already clamped to 0 upstream,
+  so the dispatch never sees NaN (recorded). Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0
+  alloc count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): 1773a0 (241 sites)
+  is the third-hottest matrix leaf after 177310 (617) and 176860
+  (84); cost is host-loop trip count (pose/build chains), not this
+  27-mulss leaf.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s111 -- do not re-open without new evidence:
+     1773a0 (NEW float_mat3x3_mul_compose, E8 x241),
+     176600 (NEW color_rgb_bytes_from_hsv_floats, clamp01 HSV->RGBA8),
+     1767c0 (NEW color_rgb_bytes_from_3floats_scaled255, NO-.pdata,
+     NO clamp -- wrap recorded), 176800 (NEW color4_bytes_equal,
+     NO-.pdata), 176830 (NEW color4_bytes_not_equal, NO-.pdata,
+     E8 x19 in 7d6740), 177660 (NEW float_mat3x3_inverse_mul_vec3,
+     E8 x6 in 2d90e5), 1784d0 (J-row endorsed, census E8 x57 s111;
+     sighted only), 176860 (H mat3_identity_init endorsed, E8 x84
+     re-census s111; untouched). Prior closures s37-s110 stand (see
+     s110 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s111 notes:
+     (a) Six 176xxx/177xxx entries now E-claimed (framing/shape only);
+     A/B own compose-order semantics for 1773a0 (241 sites) and the
+     2d90e5 surface-builder use of 177660/1784d0 (J-lane); colour-pack
+     caller semantics F/B lane (176600's 20 sites incl. 3af5b0/
+     5cxxxx families, 1767c0's single 6be1b0 site). (b) 1784d0 census
+     (E8 x57) handed to J as the complete direct-edge list (J row
+     carries no count). (c) If check-in REJECTS NO-.pdata entries
+     (1767c0/176800/176830), framing stands here -- do not re-census.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: gap leaves before 176600
+     (175fb0..176600 run head -- check ownership first, framing
+     only); 177930/1779c0 neighbours after 177730 (check ownership
+     first); 9d9b34 trig-block member census (B/J/H lane -- sighting
+     only if revisited). Restore PROGRESS-E sessions 1-12 if
+     transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 20:23 UTC (session 112)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s111 (live
+  file /root/stormworks-re/PROGRESS-E.md, 20013 lines pre-session; sessions
+  1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1223 lines pre-) / TYPES-E (4462) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows). Took s111 next-step-3 items verbatim:
+  "gap leaves before 176600 (175fb0..176600 run head -- check ownership
+  first, framing only); 177930/1779c0 neighbours after 177730 (check
+  ownership first); 9d9b34 trig-block member census (B/J/H lane --
+  sighting only if revisited)". Ownership check first (strict entry-row grep
+  SYMBOLS A-K + CONFLICTS/overrides): 175fb0/175820/1758b0/175c70/177930/
+  1779c0/176060/1760b0/1760f0 had NO entry rows binary-wide (1779c0 hits
+  were mentions inside other rows only: G 1e7ec0, G 3a4760, H 688c00);
+  175690 vec3_normalize_in_place H-row stands (census E8 x192 re-verified
+  s112, no E row); 9d9b34 is F-claimed math_fmod_float (SYMBOLS-F) -- NOT
+  claimed, census only. Parked items (host+0x12200 drain, body+0x238
+  consumer, entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per
+  FOCUS; objdump + python/pefile (e112_scan.py/_out.txt + e112_scan2_out.txt:
+  .pdata break-on-zero parse, full-.text raw rel32 E8/E9 census partitioned
+  by .pdata containment, s101 lesson; globals decode) only. Binary SHA-256
+  re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:19 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e112_scan.py/_out.txt,
+  e112_scan2_out.txt, e112_175800_176130.txt, e112_177930_9c0.txt,
+  e112_1779c0.txt, e112_175120_5820.txt (175140/175210/1752b0 sighted head),
+  e112_ctx_1e7ec0_1779c0.txt, e112_ctx_2d90e5_177930.txt,
+  e112_symbols.txt, e112_types_add.txt (append staging -- types/symbols
+  appended to live files; staging kept for the record).
+  SYMBOLS-E/TYPES-E session-112 blocks appended (+30 entry rows ->
+  SYMBOLS-E 1253 lines; TYPES-E 4474 lines; every address entry-verified
+  programmatically after append: 5 .pdata-self validator-safe (175fb0
+  size170, 175820 size138, 1758b0 size136, 175c70 size452, 177930 size137,
+  1779c0 size1569 -- 6 self) + 24 NO-.pdata gap leaves (176060/1760b0/
+  1760f0/175940/175990/1759e0/175a20/175a60/175a90/175ad0/175b10/175b50/
+  175b80/175bb0/175bf0/175c30/175e40/175e60/175e80/175eb0/175ee0/175f10/
+  175f40/175f80 -- check-in validation unproven, framing stands here).
+
+- Concrete findings:
+  - **175fb0 double normalize CLOSED (NEW E entry row).**
+    `double_vec3_normalize_in_place 0x140175fb0` NEW (170B .pdata self
+    0x140175fb0..0x14017605a unw 0x140c09580, dump e112_175800_176130.txt:650-693
+    + e111_175fb0_ctx.txt). Census: E8 x7 (363e20 x2, 40f3a0 x2, 855e20 x2,
+    71b769 x1), E9/qword x0; unclaimed binary-wide pre-session. Body:
+    lanes [rcx]/[+8]/[+0x10] -> xmm8/xmm7/xmm6 @0x140175fbe-fd9; len2 =
+    x*x+y*y+z*z (3 mulsd + 2 addsd @0x140175fde-ff6); ucomisd 0,len2
+    @0x140175ffa; ja -> callee 0x1409db318 @0x140176009 else sqrtpd
+    @0x140176000; comisd 0,len @0x140176011, jbe -> fallback (1,0,0)
+    ([rbx]=1.0 movsd [0x140bb4640 f64=1.0] @0x140176035, +8/+0x10=0)
+    else divide/lane @0x140176017-01f; stores @0x140176035-03f.
+    Double twin of H 175690 float vec3_normalize_in_place ( same unwind
+    sister 0x140c09580; that row stands, do NOT merge). NaN len ->
+    comisd unordered -> jbe -> (1,0,0) fallback (recorded).
+  - **176060/1760b0/1760f0 double pair leaves CLOSED (NEW E entry rows, 3).**
+    All NO-.pdata (containing()==None, dumps e112_175800_176130.txt).
+    - `double_vec3_distance 0x140176060` NEW (70B to ret @0x14017609d).
+      Census E8 x11 (6be1b0 x5, 3c72c0 x3). dx/dy/dz subsd @0x140176060-078;
+      squares + sums @0x14017607c-08c; sqrt via sqrtpd @0x140176099 or
+      jmp 0x1409db318 @0x1401760a1 (ucomisd ja-gated @0x140176093/97).
+    - `double_vec3_distance_squared 0x1401760b0` NEW (49B to ret
+      @0x1401760e0). Census E8 x7 (6be1b0 x3, 6d695c x2). Same subs, no
+      sqrt (squares/sums @0x1401760cc-dc). Squared twin -- do NOT merge.
+    - `double_vec3_dot 0x1401760f0` NEW (37B to ret @0x140176114).
+      Census E8 x7 (3c72c0 x5, 855e20 x2). a.y*b.y/a.x*b.x/a.z*b.z
+      (mulsd @0x1401760f0-107) + addsd x2 @0x14017610c/110.
+  - **175820/1758b0 float plane rotations CLOSED (NEW E entry rows, 2).**
+    Both .pdata self (138B/136B unw 0x140c09594), dumps
+    e112_175800_176130.txt:7-85. Each E8 x1 ONLY in 0x140855e20
+    (@0x140859d32 / @0x140859d61), E9/qword x0; unclaimed pre-session.
+    - `float_vec3_rotate_about_z 0x140175820` NEW. Copy [rdx]->[rcx]
+      lane0 + lane2 verbatim (movsd + dword @0x14017582a-84d); angle
+      [r8] -> sin 0x1409d8b80 @0x140175850 / cos 0x1409dac20 @0x14017585b;
+      [rdi+4]=y*sin - z*cos @0x14017587d-89a; [rdi+8]=z*sin + y*cos
+      @0x140175881-89f. Rotation in y/z lanes, x preserved.
+    - `float_vec3_rotate_about_y 0x1401758b0` NEW. Same copy prologue;
+      [rdi]=x*sin + z*cos @0x14017590c-929; [rdi+8]=z*sin - x*cos
+      @0x140175910-92d. Rotation in x/z lanes, y preserved. Siblings --
+      do NOT merge (plane differs). Axis labels by preserved lane --
+      A/B/J to adjudicate; byte evidence decisive for lane.
+  - **175c70 robust angle CLOSED (NEW E entry row); 175940/175990 gap
+    leaves framed.**
+    - `float_vec3_angle_between_robust 0x140175c70` NEW (452B .pdata
+      self ..0x140175e34 unw 0x140c095a8, dump :400-503). Census E8 x2
+      (@0x1405194fd, @0x140519ed3 in 0x1405186e0). dot=a.b @0x140175ccb-cf6;
+      clamp [-1,1] (comiss vs -1.0f [0x140bb50b0 f32=-1.0] jbe + vs 1.0f
+      [0x140bb434c] ja @0x140175cfa-d0a); acos-family 0x1409d71ec
+      @0x140175d12 -> xmm13; xmm13 *= xmm2 scale @0x140175d23; residual
+      d=b-a*dot stashed [rsp+0x20/24/28] @0x140175d1b-d52; |d|^2>0 ->
+      H 175690 normalize_in_place @0x140175d88 (row stands); cos/sin
+      (0x1409dac20/0x1409d8b80 @0x140175da5/db1); out=a*cos+d*sin ->
+      [r9] @0x140175e21-2a. Robust rebuild leaf -- distinct from plain
+      175940 below -- do NOT merge.
+    - `float_vec3_angle_between_clamped 0x140175940` NEW (gap leaf,
+      NO-.pdata, 73B to jmp @0x140175984). Census E8 x1 ONLY (host
+      0x1403c72c0 family -- see scan2 for exact site record). dot +
+      [-1,1] clamp (same bounds) @0x140175940-97c; tail-jmp
+      0x1409d71ec @0x140175984 (plain acos return, no scale/rebuild).
+    - `float_vec3_lerp_t 0x140175990` NEW (gap leaf, NO-.pdata, 75B to
+      ret @0x1401759da). Census E8 x9 ALL in 0x1406d695c. Per lane
+      (b-a)*t_xmm2+a @0x140175990-9d4 -> [r9] (t unclamped -- recorded).
+  - **Float vec3 scalar/component run 1759e0..175c30 CLOSED (NEW E
+    entry rows, 11).** All NO-.pdata; dumps e112_175800_176130.txt.
+    Min/max twins: 1759e0 componentwise_min (minss, E8 x2: 40f3a0 host +
+    7d6740 host), 175a20 componentwise_max (maxss, E8 x2 @0x140412e28 /
+    @0x1407d6c52) -- do NOT merge.
+    Add/sub family: 175a60 add_scalar_broadcast (s=[r8] @0x140175a60,
+    E8 x1 @0x140412cde), 175a90 add (E8 x17: 85f6a0 x4, 3f1fa0/6d695c/
+    7d6740 x3 ea), 175ad0 sub_scalar_broadcast (E8 x2), 175b10 sub
+    (E8 x8: 3f1fa0 x4, 3c72c0 x3). Scalar-vs-vec operand shapes differ --
+    do NOT merge across shapes.
+    Mul/div family: 175b50 scale_by_scalar (E8 x110: 6be1b0 x38, 3f1fa0
+    x17, 7d6740 x17 -- hottest scalar leaf in run), 175b80
+    mul_componentwise (E8 x12), 175bb0 mul_reversed_operands (E8 x305:
+    4749f2 x269 -- byte-identical lane formula to 175b80, distinct entry;
+    dispatcher concentration corroborates s101/s102 emitted head --
+    census only, A/B own host), 175bf0 div_scalar_broadcast (E8 x22:
+    2d90e5 x10; divss @0x140175c01-12, NO zero-guard -- recorded).
+    175c30 negate (xorps [0x140bb6380] @0x140175c44/4b/53, E8 x8).
+  - **Double vec3 run 175e40..175f80 CLOSED (NEW E entry rows, 8).**
+    All NO-.pdata; dumps e112_175800_176130.txt.
+    Setter/copy: 175e40 set_from_sse_regs (E8 x106: 6be1b0 x78 -- hottest
+    setter; [rcx]=xmm1/[+8]=xmm2/[+0x10]=xmm3 @0x140175e40-4c),
+    175e60 copy (E8 x142: 6be1b0 x50, 85f6a0 x26, 855e20 x17; 3x qword
+    @0x140175e60-72).
+    In-place ops (dst[i] op= src[i], rax=rcx): 175e80 add_inplace
+    (E8 x28), 175eb0 sub_inplace (E8 x6), 175ee0 mul_inplace (E8 x3),
+    175f10 div_inplace (E8 x1 @0x1406c4839 in 6be1b0; divsd, NO
+    zero-guard -- recorded).
+    Lengths: 175f40 length (E8 x3; squares + sqrtpd/jmp 0x1409db318
+    @0x140175f6b/f73), 175f80 length_squared (E8 x1 @0x1403f3be6 in
+    3f1fa0; no sqrt). Length vs squared-length -- do NOT merge.
+  - **177930 sparse transpose CLOSED (NEW E entry row).**
+    `float_mat3x4_transpose_mul_vec3 0x140177930` NEW (137B .pdata self
+    ..0x1401779b9 unw 0x140c0966c, dump e112_177930_9c0.txt:7-40).
+    Census E8 x6 (2d90e5 x3, 6d695c x3). Body: v=[r8] lanes ->
+    xmm6/xmm4/xmm5 @0x140177957/934/93d; out0=v0*[rcx]+v1*[rcx+0x10]+
+    v2*[rcx+0x20] -> [rdx] @0x14017799a; out1 -> [rdx+4] @0x1401779af;
+    out2 -> [rdx+8] @0x1401779a6 (sparse lanes, transpose). rax=rdx
+    @0x14017793a. Caller ctx verified (2d90e5 @0x1402dc098: rcx=rdi
+    mat, rdx=&[rbp-0x60] out, r8=&[rsp+0x40] vec -- dump
+    e112_ctx_2d90e5_177930.txt). Distinct from plain sparse point
+    transform 1784d0 (J row stands) and contiguous transpose 177310
+    (E s110) -- do NOT merge.
+  - **1779c0 float 4x4 inverse CLOSED (NEW E entry row).**
+    `float_mat4x4_inverse 0x1401779c0` NEW (1569B .pdata self
+    ..0x140177fe1 unw 0x140c09730, dump e112_177930_9c0.txt:48-387 +
+    e112_1779c0.txt). Census E8 x30 (4cfe8d x2, 4d1130 x2, 5c1690 x2,
+    1e7ec0, 29a750, 2cf470, 3a4760, 43380b, 4c2e60 + 13 more hosts x1),
+    E9/qword x0; unclaimed pre-session. Body: loads 16 lanes
+    [rcx]+0..+0x3c @0x1401779ca-9f4/9fe/a09/a18/a27/a4b; cofactor
+    minors mulss/subss pairs staged [rsp]+0..+0x44 @0x140177a55-bc6;
+    det = alternating sum weighted by xmm10=-1.0f [0x140bb50b0]
+    @0x140177c2a/ cab-d28; inv-det = 1.0f/det (divss xmm6=1.0f
+    [0x140bb434c] @0x140177d2e, NO singular guard); scaled cofactors
+    -> [rdx]+0..+0x3c @0x140177d44-f87 (scrambled store order); rax=rdx
+    @0x140177e40. Caller ctx verified (1e7ec0 lua_matrix_lerp
+    @0x1401e7ef4: rcx=matB, rdx=&stack-local -- dump
+    e112_ctx_1e7ec0_1779c0.txt; G row stands for caller). Largest leaf
+    decoded by E to date. Distinct from 176bd0 3x3 inverse
+    (singular-guarded) -- do NOT merge.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) 1779c0 has NO singular guard (det==0 ->
+  divss by zero -> inf/NaN inverse lanes) vs 176bd0's identity
+  fallback -- correct only if all 30 callers feed nonsingular
+  matrices or reject the result (A/B/J/G lane to confirm; no live-bug
+  claim). (b) 175bf0/175f10 scalar/vector divides have no zero-guard
+  (IEEE inf/NaN propagate). (c) 175990 lerp t is unclamped (extrapolation
+  by design or caller contract -- recorded). (d) 175bb0 vs 175b80 are
+  duplicate-entry leaves (identical lane formula, different addresses) --
+  4749f2's 269 sites to 175bb0 suggest the compiler/emitter duplicated
+  the leaf; no perf fix proposed without counts (host trip count dominates).
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): hottest new leaves are
+  175bb0 (305), 175e60 (142), 175b50 (110), 175e40 (106) -- all
+  concentrated in scene-traversal/emitter hosts (6be1b0, 4749f2); cost is
+  host-loop trip count, not these 3-lane leaves.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s112 -- do not re-open without new evidence:
+     175fb0 (NEW double_vec3_normalize_in_place, E8 x7; H 175690 float
+     twin stands), 176060 (NEW double_vec3_distance, NO-.pdata gap),
+     1760b0 (NEW double_vec3_distance_squared), 1760f0 (NEW
+     double_vec3_dot), 175820 (NEW float_vec3_rotate_about_z, E8 x1),
+     1758b0 (NEW float_vec3_rotate_about_y, E8 x1), 175c70 (NEW
+     float_vec3_angle_between_robust, E8 x2 in 5186e0), 175940 (NEW
+     float_vec3_angle_between_clamped, NO-.pdata), 175990 (NEW
+     float_vec3_lerp_t, NO-.pdata), 1759e0/175a20 (NEW componentwise
+     min/max), 175a60/175a90/175ad0/175b10 (NEW add/sub family),
+     175b50/175b80/175bb0/175bf0/175c30 (NEW mul/div/negate family),
+     175e40/175e60 (NEW double setter/copy), 175e80/175eb0/175ee0/175f10
+     (NEW double in-place ops), 175f40/175f80 (NEW double length /
+     length-squared), 177930 (NEW float_mat3x4_transpose_mul_vec3,
+     E8 x6), 1779c0 (NEW float_mat4x4_inverse, E8 x30, NO singular
+     guard), 175690 (H vec3_normalize_in_place endorsed, E8 x192
+     re-census s112; untouched), 9d9b34 (F math_fmod_float stands;
+     census E8 x56 s112 sighting only). Prior closures s37-s111 stand
+     (see s111 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s112 notes:
+     (a) Thirty 175xxx-177xxx entries now E-claimed (framing/shape only);
+     A/B/J own rotation-plane labels (175820/1758b0), angle semantics
+     (175c70's 5186e0 callers), and 1779c0's 30 inverse callers
+     (singular-input contract). (b) 1779c0's unguarded det division +
+     175bf0/175f10 unguarded divides recorded for A/B review -- no E
+     patch proposed. (c) 175bb0's 269-site concentration in 4749f2 handed
+     to A/B as the complete direct-edge list (host owned there; E adds
+     census only). (d) If check-in REJECTS NO-.pdata entries (24 gap
+     leaves above), framing stands here -- do not re-census. Coordinate
+     sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear fragments
+     (B lane); definition+0x58 (B); dims clamp (s17-20) and list0 alloc
+     (s24/25) pending human review; editor flag byte [[editor+0xe38]]
+     writers (B lane, s32); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G); editor+0x1588 ctx writers (needs Ghidra field-xref -- B lane,
+     s53 parked); unwinding-less thunk block 0x1409e1xxx (CRT dtor
+     thunks; F/B own static-init semantics); 178570 neighbour 1784d0
+     (J-claimed s103/s111, stands); 178d90 callee semantics (A/B/F lane,
+     census done s108); 177070's stack-arg5 origin (dead load -- caller
+     trace, A/B). Optional small E-lane follow-ups if wanted: float
+     setter head before 175140 (175120 run head in e112_175120_5820.txt --
+     check ownership first, framing only); gap leaves between 1760f0 and
+     176600 (long NO-.pdata stretch -- census first, small leaves only);
+     178030 neighbour walk (178030..178250 run already E-claimed s109 --
+     endorsed only). Restore PROGRESS-E sessions 1-12 if transcripts
+     surface; keep appending (do not overwrite).
+## 2026-12-09 20:23 UTC (session 113)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s112 (live
+  file /root/stormworks-re/PROGRESS-E.md, 20242 lines pre-session; sessions
+  1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1253 lines pre-) / TYPES-E (4474) tails, REJECTED.txt
+  (unchanged: E x2 stale 790f26 rows). Took s112 next-step-3 items verbatim:
+  "float setter head before 175140 (175120 run head in
+  e112_175120_5820.txt -- check ownership first, framing only); gap leaves
+  between 1760f0 and 176600 (long NO-.pdata stretch -- census first, small
+  leaves only); 178030 neighbour walk (178030..178250 run already
+  E-claimed s109 -- endorsed only)". Ownership check first (strict
+  entry-row grep SYMBOLS A-K): 175110/175140/175190/1751a0/1751b0/1751c0/
+  1751f0/175210/1752b0/175460/175490/1754c0/1754e0/175510/175530/175550/
+  175580/1755b0/1755e0/175610/175620/175660/175740/175790/1757c0/176120/
+  176160/1761a0/1761d0/176200/176240/176280/1762b0/1762e0/176320/176350/
+  176380/1763a0/1763c0/1763d0/176410/1764a0/176500 had NO entry rows
+  binary-wide (175500 vec3_zero_12b B/E/F/H/J rows + 175690 H
+  vec3_normalize_in_place + 1763f0 pack4 B/J + 176600 HSV colour E/I rows
+  all stand -- endorsed only, no E row touched there); 178030 walk skipped
+  per s109 claim (endorsed only, not re-decoded). Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (e113_scan.py/_out.txt: .pdata break-on-zero parse, full-.text raw rel32
+  E8/E9 census partitioned by .pdata containment, s101 lesson; globals +
+  jump-table decode; RIP-relative vt-ref scan) only. Binary SHA-256
+  re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:23 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e113_ownership.py/_out.txt,
+  e113_scan.py/_out.txt, e113_174800_175820.txt, e113_175100_190.txt,
+  e113_175110_210.txt, e113_176120_600.txt, e113_verify1.txt,
+  e113_symbols.txt (append staging -- symbols/types appended to live
+  files; staging + this progress staging kept for the record).
+  SYMBOLS-E/TYPES-E session-113 blocks appended (+43 entry rows ->
+  SYMBOLS-E 1297 lines; TYPES-E 4485 lines; every address entry-verified
+  programmatically after append: 4 .pdata-self validator-safe (175110
+  size34, 175140 size71, 175210 size145, 1752b0 size418) + 39 NO-.pdata
+  gap leaves (175190/1751a0/1751b0/1751c0/1751f0/175460/175490/1754c0/
+  1754e0/175510/175530/175550/175580/1755b0/1755e0/175610/175620/175660/
+  175740/175790/1757c0/176120/176160/1761a0/1761d0/176200/176240/176280/
+  1762b0/1762e0/176320/176350/176380/1763a0/1763c0/1763d0/176410/1764a0/
+  176500 -- check-in validation unproven, framing stands here). One
+  staging-row defect fixed before append (1763d0 row carried a
+  meta-note; rewritten clean, verified absent from live file).
+
+- Concrete findings:
+  - **175110/175140 dtor pair CLOSED (NEW E entry rows, 2).**
+    `vec2_dtor_non_deleting 0x140175110` NEW (34B .pdata self
+    0x140175110..0x140175132 unw 0x140c0950c, dumps
+    e113_175110_210.txt + e113_175100_190.txt). Census: E8 x0, E9 x17 ALL
+    in NO-.pdata thunk block 0x1409e1xxx-0x140a9xxxx (s53-parked jargon --
+    thunk-family semantics F/B lane, sighted only), qword x0. Body:
+    sub rsp,0x28 @0x140175115; vt=0x140b10258 -> [rcx] @0x140175119-120
+    (slot0 qword 0x140175140 pefile-verified: bytes 40 51 17 40 01...;
+    vt+8 = "num 9" string, so vt holds exactly 1 slot); rcx+=8
+    @0x140175123; call 0x14095ebdc @0x140175127 (base-dtor stub, NOT
+    claimed); ret @0x14017512d-131.
+    `vec2_dtor_deleting 0x140175140` NEW (71B .pdata self ..0x140175187
+    unw 0x140c0952c, dump e113_175110_210.txt). Census: E8 x0, E9 x0,
+    qword x1 @0x140b10258 in .rdata (the vtable slot0 itself --
+    entry-verified). Body: ebx=flags @0x14017514f; rdi=rcx @0x140175151;
+    same vt/base-dtor legs @0x140175154-162; test bl,1 @0x140175167;
+    je -> ret @0x14017516a/179; else operator delete(this, 0x50) call
+    0x14095c65c @0x14017516c-174 (edx=0x50 @0x14017516c = object size).
+    Pair -- do NOT merge (deleting leg only in 175140). Framing only:
+    1-slot class, size 0x50; RIP-ref scan finds 15 further lea sites of
+    this vt (17c------- thread-task ctors 17cf50/17d220/17d3c0 +
+    2664b0/2ba3f0/2bf560/4bd460/549540/549660/571f30/573e60/5e6940/
+    794ef0/8e08d0/8ef6f0) -- class identity is B/I lane (thread-task
+    family), sighted only; E claims dtor entries + vt shape only.
+    Note for s112 reader: the "175120" a previous session sighted is an
+    interior lea-store inside 175110, NOT a function entry -- first
+    entry in this run is 175110.
+  - **Float vec2 run 175190..175210 CLOSED (NEW E entry rows, 6).**
+    All NO-.pdata except 175210 (.pdata self); dumps
+    e113_175110_210.txt (+ e112_175120_5820.txt:57-155).
+    - `float_vec2_set_from_sse 0x140175190` NEW (gap leaf, 13B). Census
+      E8 x29 (6d695c x16, 85f6a0 x5). [rcx]=xmm1 @0x140175190,
+      [rcx+4]=xmm2 @0x140175197. 2-lane setter (float sibling of 175510).
+    - `float_vec2_zero_8b 0x1401751a0` NEW (gap leaf, 9B). Census E8 x13
+      (2ba3f0 x5, 6d695c x4). eax=0->[rcx] 8B @0x1401751a0-a5. Sibling of
+      12B vec3 zero 175500 (rows stand) -- do NOT merge (width differs).
+    - `float_vec2_copy 0x1401751b0` NEW (gap leaf, 14B). Census E8 x45
+      (85f6a0 x34, 6d695c x5). 2x dword rcx<-rdx @0x1401751b0-1b7.
+    - `float_vec2_length 0x1401751c0` NEW (gap leaf, 41B). Census E8 x1
+      ONLY @0x14058411d in 57da40 (E-lane tile host -- recorded). len2
+      @0x1401751c9/1cd/1d1; ucomiss ja -> jmp 0x1409db3e4 @0x1401751e8
+      else sqrtss @0x1401751e0.
+    - `float_vec2_length_squared 0x1401751f0` NEW (gap leaf, 17B). Census
+      E8 x2 (3c72c0, 751d70). len2 @0x1401751f9/1fd/201, no sqrt. Squared
+      twin -- do NOT merge.
+    - `float_vec2_normalize_in_place 0x140175210` NEW (145B .pdata self
+      ..0x1401752a1 unw 0x140c09540). Census E8 x5 (3c72c0 x2, 58caa0 x2,
+      6be1b0). len2 @0x14017521e-23a; sqrt leg ja->call 0x1409db3e4
+      @0x140175252 else sqrtss @0x140175249; comisd jbe -> fallback (1,0)
+      ([rbx]=1.0f [0x140bb434c] @0x140175280-288, [rbx+4]=0 @0x14017528c)
+      else divss @0x14017525f/263. 2-lane twin of H 175690 (row stands) +
+      E 175fb0 double (s112) -- do NOT merge. NaN len -> (1,0) (recorded,
+      same stance as s112 siblings).
+  - **1752b0 vec2 robust angle CLOSED (NEW E entry row).**
+    `float_vec2_angle_between_robust 0x1401752b0` NEW (418B .pdata self
+    ..0x140175452 unw 0x140c09550, dump e112_175120_5820.txt:171-274).
+    Census E8 x77 (73c080 x8, 50ee70 x6, 4d8b50 x5 -- full list
+    e113_scan_out.txt), E9/qword x0. Body: dot=a.x*b.x+a.y*b.y
+    @0x1401752e2-30f (rbx=rdx=B); clamp [-1,1] (comiss vs -1.0f
+    [0x140bb50b0] @0x1401752bb ja @0x140175316, vs 1.0f [0x140bb434c]
+    ja-skip @0x140175325-32a); acos-family 0x1409d71ec @0x140175330 ->
+    xmm14; sinf 0x1409d8b80 -> xmm7 @0x14017533e, cosf 0x1409dac20 ->
+    xmm6 @0x14017534a; neg-angle sin/cos -> xmm9/xmm3 @0x14017535e-376
+    (xorps [0x140bb6380] @0x140175356); residual lanes @0x14017537f-404
+    (|d| via andps [0x140bb6310] @0x140175374); comiss @0x140175408
+    jbe -> xmm0=-acos @0x140175413 else xmm0=+acos @0x14017540d (sign
+    pick recorded). Return is the signed angle in xmm0 (NO out-store --
+    contrast E 175c70 vec3 robust which rebuilds a vector to [r9]).
+    2-lane sibling -- do NOT merge.
+  - **Float vec2 ops + vec3 gap leaves 175460..1757c0 CLOSED (NEW E
+    entry rows, 16).** All NO-.pdata; dumps e113_verify1.txt +
+    e112_175120_5820.txt:289-632.
+    Vec2 ops: 175460 add (E8 x1 ONLY in 85f6a0), 175490 sub (E8 x1 ONLY
+    in 85f6a0 -- adjacent pair, same host), 1754c0 mul-componentwise
+    (E8 x2), 1754e0 div-componentwise (E8 x2, divss @0x1401754ec/4f1,
+    NO zero-guard -- recorded). Vec3: 175510 set_from_sse (E8 x2197:
+    001da0 x1395 (!), 4fb7b0 x412, 4749f2 x269 -- hottest vec setter in
+    run, emitter-inline concentration -- see perf note), 175530 copy
+    (E8 x329: 4749f2 x232), 175550 add_inplace (E8 x4), 175580
+    mul_inplace_from_src (E8 x1 -- shape note below), 1755b0
+    mul_inplace_by_vec (E8 x4), 1755e0 div_inplace (E8 x8, NO
+    zero-guard), 175610 swap-projection (E8 x4 -- arg-role note below),
+    175620 length (E8 x10), 175660 length-squared (E8 x3), 175740
+    distance (E8 x2), 175790 dot (E8 x9), 1757c0 cross (E8 x19 -- new
+    op family, lane formula standard right-handed cross). In-place
+    family (175550/175580/1755b0/1755e0) are float twins of the s112
+    double in-place run (175e80/175ee0/175f10) -- do NOT merge across
+    dtype; 175580 vs 1755b0 differ in operand lanes (see proposed-fixes
+    shape note (a)).
+  - **Double vec3 gap run 176120..176350 CLOSED (NEW E entry rows, 11).**
+    All NO-.pdata; dump e113_176120_600.txt. 176120 componentwise_min
+    (minsd, E8 x6), 176160 componentwise_max (maxsd, E8 x6) -- double
+    twins of float 1759e0/175a20 (s112). 1761a0 from_float_vec3 (E8 x162:
+    cvtps2pd widen @0x1401761ac/1af/1bb), 1761d0 to_float_vec3 (E8 x98:
+    cvtpd2ps narrow @0x1401761dc/1e0/1ed) -- NEW convert family in this
+    gap (no float<-double convert leaf existed in s112 run). 176200 add
+    (E8 x66, addsd out-of-place), 176240 sub (E8 x6). 176280
+    scale_by_scalar_ptr (E8 x33: xmm2=[r8] @0x140176280, unpcklpd
+    broadcast @0x14017628b, movups/mulpd @0x14017628f, mulsd lane2
+    @0x140176293 -- scalar-pointer packed form), 1762b0
+    scale_reversed_operands (E8 x2: scalar in rdx, vec in r8 -- swapped
+    sibling). 1762e0 mul_componentwise (E8 x6 ALL in 3f1fa0). 176320
+    div_scalar_ptr (E8 x8: divpd/divsd @0x14017632f/33b, NO zero-guard).
+    176350 negate (E8 x6: movaps mask [0x140bb6350] @0x140176350,
+    xorps @0x140176362/365 -- mask pefile-verified s113: u64 lo/hi =
+    0x8000000000000000 = -0.0/-0.0, double-width sibling of float mask
+    0x140bb6380). All double twins of s112 float runs -- do NOT merge
+    across dtype.
+  - **Vec4 / swap-copy / colour tail 176380..176500 CLOSED (NEW E entry
+    rows, 8).** All NO-.pdata; dump e113_176120_600.txt.
+    - `float_vec4_set_from_sse_stack 0x140176380` NEW (29B). Census E8 x3
+      ALL in 6be1b0. w=[rsp+0x28] -> [rcx+0xc] @0x140176380-389; x/y/z
+      from xmm1/2/3. First 4-lane leaf in the 175xxx run (recorded).
+      Sibling of vec3 setter 175510 -- do NOT merge.
+    - `float_vec4_copy 0x1401763a0` NEW (25B). Census E8 x1 ONLY in
+      6be1b0. 4x dword copy.
+    - `float_vec2_copy_to_out 0x1401763c0` NEW (31B, E8 x1 in 6d4de0) +
+      `float_vec3_copy_to_out 0x1401763d0` NEW (20B to ret @0x1401763e3,
+      E8 x1 in 6be1b0): out-in-rdx twins (rcx=src) of 1751b0/175530 --
+      distinct entries, do NOT merge (arg roles swapped; same family as
+      175610 swapped projection).
+    - `color4_lerp_bytes 0x140176410` NEW (131B). Census E8 x4 (6be1b0 x3,
+      7e0530). Per byte i=0..3: d=(int)b[i]-(int)a[i], f=(float)d*t
+      (t=xmm3, mulss @0x140176424), n=(int)f cvttss2si, out[i]=(uint8)(n+
+      a[i]). t unclamped (extrapolation wraps via byte store -- recorded).
+      First byte-wise lerp leaf in run; sibling of packers/equality
+      (s111) -- do NOT merge.
+    - `color4_close_rgb 0x1401764a0` NEW (81B). Census E8 x30 ALL in
+      7d6740 (editor colour host). Per RGB byte |a[i]-((rgb>>(8*i))&
+      0xff)| <= 2 (cmp $3, jge -> false @0x1401764b6/4d0/4e9; abs via
+      cltd/xor/sub idiom); alpha +3 never compared (recorded). Tolerance
+      predicate -- new family vs exact-equality twins 176800/176830.
+      do NOT merge.
+    - `color_rgba_from_index16 0x140176500` NEW (head 23B + legs). Census
+      E8 x16 (4d2ab0 x5, 48198b x2, 4ad050 x2 + 7 singletons). Body:
+      edx&=0xf @0x140176500; r8=0x140000000 @0x140176503; edx=[r8+rdx*4+
+      0x1765b8] @0x14017650a (16-dword RVA table @0x1401765b8,
+      pefile-verified s113: idx0->0x1401765ad default, idx1..15 ->
+      0x140176517/521/52b/535/53f/549/553/55d/567/571/57b/585/58f/599/5a3);
+      jmp *rdx @0x140176515; each leg mov imm32 ARGB -> [rcx], rax=rcx,
+      ret (leg1 0xff532b1d @0x140176517, leg8 0xff00a3ff @0x14017655d,
+      leg15 0xffaaccff @0x1401765a3, idx0 default 0xffe8f1ff
+      @0x1401765ad -- full 16-value list in dump). 4-bit palette lookup
+      (new family in gap -- recorded). Sibling of s111 packers -- do
+      NOT merge.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **175580 vs 1755b0 operand-lane divergence**
+  (re-verified in e113_verify1.txt): 175580 multiplies dst lane1 and
+  lane2 by [rdx] (src lane0) -- lane0 = src[0]*dst[0] @0x140175587,
+  lane1 = dst[1]*src[0] @0x140175594/5c4, lane2 = dst[2]*src[0]
+  @0x1401755d2 -- i.e. uniform scale by src[0]; 1755b0 multiplies
+  dst[i] by src[i] (@0x1401755b7/5c4/5d2 per-lane). Either 175580 is a
+  deliberate broadcast-scale leaf (its sole caller 7d6740 @0x1407d8a46
+  would feed a uniform/identity src) or it is a compiler-scheduling
+  artefact of a source-level `dst *= src[0]`-style expression; A/B/J to
+  adjudicate from the 7d6740 callsite -- no live-bug claim (E8 x1).
+  (b) 175610/1763c0/1763d0 swap rcx/rdx roles vs their sibling copies
+  (rcx=src, rdx=dst) -- correct only if their 4/1/1 callers pass args in
+  that order (recorded; census-only adjudication goes to A/B hosts).
+  (c) 1754e0/1755e0/176320 divides have no zero-guard (IEEE inf/NaN) --
+  stance matches s112 (175bf0/175f10); no patch proposed. (d) 176410
+  lerp t unclamped (byte wrap on extrapolation) -- recorded. Standing
+  proposals unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25
+  list0 alloc count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): hottest new leaves are
+  175510 (2197 sites -- 1395 in host 001da0, dwarfing every prior vec
+  leaf), 175530 (329), 1761a0 (162), 1761d0 (98); cost is host-loop trip
+  count in emitter/traversal hosts (001da0/4749f2/6be1b0), not these
+  3-lane leaves.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s113 -- do not re-open without new evidence:
+     175110 (NEW vec2_dtor_non_deleting, E9 x17 thunk-block only),
+     175140 (NEW vec2_dtor_deleting, qword x1 vt slot0),
+     175190/1751a0/1751b0/1751c0/1751f0 (NEW float vec2 setter/zero/copy/
+     length/length-squared, NO-.pdata; 1751c0 E8 x1 in 57da40),
+     175210 (NEW float_vec2_normalize_in_place, .pdata, E8 x5; H 175690
+     vec3 twin stands), 1752b0 (NEW float_vec2_angle_between_robust,
+     .pdata, E8 x77, returns signed angle xmm0), 175460/175490 (NEW
+     float_vec2_add/sub, E8 x1 ea in 85f6a0), 1754c0/1754e0 (NEW
+     vec2 mul/div componentwise, NO zero-guard on div),
+     175510 (NEW float_vec3_set_from_sse, NO-.pdata, E8 x2197 -- hottest
+     vec setter), 175530 (NEW float_vec3_copy, E8 x329),
+     175550/175580/1755b0/1755e0 (NEW float vec3 in-place add/mul/
+     mul-by-vec/div; 175580 broadcast-by-src0 shape noted),
+     175610 (NEW float_vec2_to_vec3_swap_copy, swapped arg roles),
+     175620/175660 (NEW float vec3 length / length-squared),
+     175740/175790/1757c0 (NEW float vec3 distance/dot/cross),
+     176120/176160 (NEW double vec3 componentwise min/max),
+     1761a0/1761d0 (NEW double<->float vec3 convert widen/narrow),
+     176200/176240 (NEW double vec3 add/sub out-of-place),
+     176280/1762b0 (NEW double scale-by-scalar-ptr + reversed-operands
+     sibling), 1762e0 (NEW double_vec3_mul_componentwise),
+     176320 (NEW double_vec3_div_scalar_ptr, NO zero-guard),
+     176350 (NEW double_vec3_negate, mask [0x140bb6350]),
+     176380/1763a0 (NEW float vec4 setter-stack/copy, 4-lane family),
+     1763c0/1763d0 (NEW float vec2/vec3 copy_to_out swapped roles),
+     1763f0 (B/J pack4 rows stand -- NOT claimed s113, census E8 x208
+     recorded), 176410 (NEW color4_lerp_bytes, E8 x4),
+     1764a0 (NEW color4_close_rgb, E8 x30 in 7d6740, alpha uncompared),
+     176500 (NEW color_rgba_from_index16, E8 x16, 16-dword RVA palette
+     table @0x1401765b8). Prior closures s37-s112 stand (see s112 block).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s113 notes: (a) Forty-three
+     175xxx/176xxx entries now E-claimed (framing/shape only); 175110/
+     175140 vt-class identity (15 lea sites incl. 17cf50/17d220/17d3c0
+     thread-task ctors) handed to B/I as sighting only -- E adds dtor
+     entries + vt shape, class semantics theirs. (b) 175580's
+     broadcast-by-src0 lane shape + its sole 7d6740 caller handed to
+     A/B for adjudication (intentional scale vs scheduling artefact).
+     (c) 175510's 1395-site concentration in host 001da0 handed to A/B
+     as complete direct-edge list (host owned there; E adds census
+     only). (d) If check-in REJECTS NO-.pdata entries (39 gap leaves
+     above), framing stands here -- do not re-census. Coordinate
+     sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear fragments
+     (B lane); definition+0x58 (B); dims clamp (s17-20) and list0 alloc
+     (s24/25) pending human review; editor flag byte [[editor+0xe38]]
+     writers (B lane, s32); NO-.pdata Lua field-push run @0x14072d5f0+
+     (F/G); editor+0x1588 ctx writers (needs Ghidra field-xref -- B lane,
+     s53 parked); unwinding-less thunk block 0x1409e1xxx (CRT dtor
+     thunks; F/B own static-init semantics; s113 adds 175110's 17 E9
+     edges into it -- census only); 178570 neighbour 1784d0
+     (J-claimed s103/s111, stands); 178d90 callee semantics (A/B/F lane,
+     census done s108); 177070's stack-arg5 origin (dead load -- caller
+     trace, A/B). Optional small E-lane follow-ups if wanted: pre-175000
+     run neighbours before 175110 (174d60..175000 gap -- check ownership
+     first, framing only); post-176500 head before 176600 (gap is now
+     fully covered 176120..176500 -- check for sub-leaves inside
+     176500's 16 legs only if ownership clear); 1752b0's 77 caller
+     semantics (A/B -- sighting only). Restore PROGRESS-E sessions
+     1-12 if transcripts surface; keep appending (do not overwrite).
+## 2026-12-09 20:24 UTC (session 114)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s113
+  (live file /root/stormworks-re/PROGRESS-E.md, 20522 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1297 lines pre-) / TYPES-E (4485) tails, REJECTED.txt,
+  CONFLICTS.md E-rows (reviewed; no E-lane voxel conflict needed action --
+  overrides.txt still settles only the shared helpers + game-state rows).
+  Took s113 next-step-3 verbatim: "pre-175000 run neighbours before 175110
+  (174d60..175000 gap -- check ownership first, framing only); post-176500
+  head before 176600 (gap is now fully covered 176120..176500 -- check for
+  sub-leaves inside 176500's 16 legs only if ownership clear); 1752b0's 77
+  caller semantics (A/B -- sighting only)". Ownership check first (strict
+  entry-row grep SYMBOLS A-K + overrides.txt): 174c10/174c60/174c90/174cb0/
+  174cc0/174d00/174d30/174ed0/174ef0/174f00/174f10/174f30/174fb0 had NO
+  entry rows binary-wide; 1767c0/176800/176830 already E-claimed s111
+  (endorsed only, not re-decoded); 174d60/174e40 settled in overrides.txt
+  (time_ns_qpc / time_ms_since_start, endorsed only, not claimed);
+  175000/1750a0 I-claimed ticket_gate_guard_ctor/dtor (endorsed only);
+  176860 H mat3_identity_init / 1768c0+1769a0 E s110 rows stand (endorsed
+  only); callees 9b379c (A/D/H crt_rand rows), 9b75b8, 95e88c, 95ebdc,
+  95e8d0/95e8f4/95ec38/95ebc4 (D/I rows) all stand -- census sighted only.
+  Hydrated the 176500 legs sub-check (dump e114_1764f0_6860.txt): the 16
+  palette legs 0x140176517..0x1401765ad are shared 10B tails (mov imm32 +
+  mov rax,rcx + ret), not separate functions -- no new entry rows (s113
+  palette framing stands; pefile RVA table @0x1401765b8 re-verified s113).
+  Parked items (host+0x12200 drain, body+0x238 consumer, entry+0x178
+  reader) deliberately NOT taken. No Ghidra/REA per FOCUS; objdump +
+  python/pefile (.pdata break-on-zero parse, full-.text raw rel32 E8/E9
+  census partitioned by .pdata containment, s101 lesson; globals decode)
+  only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:24 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e114_scan.py,
+  e114_174c00_5110.txt, e114_1764f0_6860.txt, e114_census.py/_out.txt,
+  e114_ctx_57da40_rnd.txt, e114_symbols.txt (append staging -- symbols/
+  types appended to live files; staging + this progress staging kept for
+  the record). SYMBOLS-E/TYPES-E session-114 blocks appended (+13 entry
+  rows -> SYMBOLS-E 1311 lines; TYPES-E 4510 lines; every address
+  entry-verified programmatically after append: 8 .pdata-self
+  validator-safe (174c10 size72, 174c60 size42, 174ed0 size21, 174ef0
+  size15, 174f00 size15, 174f10 size20, 174f30 size119, 174fb0 size70) +
+  5 NO-.pdata gap leaves (174c90/174cb0/174cc0/174d00/174d30 -- check-in
+  validation unproven, framing stands here, same stance as s110-s113).
+
+- Concrete findings:
+  - **CRT-rand prime pair CLOSED (NEW E entry rows, 2).**
+    `lcg_rand_float_lerp 0x140174c10` NEW (72B .pdata self
+    0x140174c10..0x140174c58 unw 0x140c093e4, dump
+    e114_174c00_5110.txt:16-40). Census: E8 x28 (855e20 x18, 40f3a0 x3,
+    85f6a0 x3, 3f1fa0 x2, 6be1b0 x2), E9/qword x0. Body: rand
+    0x1409b379c @0x140174c24 (crt_rand rows A/D/H stand, NOT claimed);
+    eax&=0x7fff @0x140174c30; xmm0=(float)eax/32767.0f [0x140bb4d94 u32
+    0x46fffe00 pefile-verified s114] @0x140174c39; xmm0*=(b-a) (subss
+    @0x140174c2c, mulss @0x140174c41); xmm0+=a @0x140174c4a. Uniform
+    lerp a + rand01*(b-a) over the CRT stream.
+    `crt_rand_int_lerp_u16 0x140174c60` NEW (42B .pdata self
+    0x140174c60..0x140174c8a unw 0x140bf87f0, dump
+    e114_174c00_5110.txt:42-61). Census: E8 x6, E9/qword x0. edi=zx
+    lo(cx) @0x140174c6d, ebx=zx hi(dx) @0x140174c6a; eax=rand()
+    @0x140174c70; ecx=ebx-edi @0x140174c75-7f (divisor==0 when hi==lo
+    -- recorded, no guard); idiv @0x140174c7f; eax=edi+remainder
+    @0x140174c81. Prime for stateful sibling 174d00 -- do NOT merge
+    (crt_rand vs state; zx inputs both).
+  - **Caller-state LCG family CLOSED (NEW E entry rows, 5).** All
+    NO-.pdata gap leaves sharing the MSVC step state=state*0x343fd+
+    0x269ec3, out=(state>>16)&0x7fff (verified same constants as
+    crt_rand 0x1409b379c @0x1409b37a5-b8 in this session's objdump --
+    re-verified read-only); dump e114_174c00_5110.txt.
+    - `lcg_state_next_u15 0x140174c90` NEW (25B). Census E8 x2 ALL in
+      57da40 @0x140583caa/@0x140583cc8. Advance @0x140174c90-9b, word
+      @0x140174c9d-a5. Base leaf of the family.
+    - `lcg_state_set_seed 0x140174cb0` NEW (3B). Census E8 x1 ONLY
+      @0x140865e0c in 85f6a0. [rcx]=edx @0x140174cb0. Setter sibling.
+    - `lcg_state_rand_float_lerp 0x140174cc0` NEW (49B). Census E8 x2
+      ALL in 57da40 @0x140583c1c/@0x140583c30. Advance @0x140174cc0-cf,
+      /32767.0f [0x140bb4d94] @0x140174cdd-e0, *(b-a) @0x140174ce8,
+      +a @0x140174cec. Stateful twin of prime 174c10 -- do NOT merge.
+    - `lcg_state_rand_int_lerp_u16 0x140174d00` NEW (42B). Census E8 x2
+      ALL in 57da40 @0x1405838ba/@0x1405838ce. r9d=zx lo(dx)
+      @0x140174d06; divisor=(zx hi(r8w)-r9d)+1 @0x140174d19-21;
+      idiv @0x140174d23; eax=r9d+remainder @0x140174d25 (inclusive
+      range). Divisor==0 iff u16(hi-lo)==0xffff (wrap) -- recorded.
+    - `lcg_state_rand_int_lerp_s16 0x140174d30` NEW (42B). Census E8 x4
+      ALL in 57da40. r9d=sx lo(dx) @0x140174d36 (movswl, vs zx in
+      174d00); divisor=(sx hi-r9d)+1 @0x140174d49-51; idiv (signed)
+      @0x140174d53. Divisor==0 iff hi-lo==-1 signed (hi=lo-1) --
+      recorded. Signed twin -- do NOT merge with 174d00.
+    Caller ctx verified in 57da40 (build_tile_placement_table, E/B rows
+    stand for host; dump e114_ctx_57da40_rnd.txt): state cell is stack
+    local &[rbp-0x38] for the 174cc0/174c90 pair (xmm1=1.0f
+    [0x140bb434c], xmm2=[0x140bb49c0]=6.0f and [0x140bb49d8]=6.2831855
+    (2pi) -- both pefile-verified s114; 174c90 result then %12 via
+    0xaaaaaaab magic @0x140583cb2-c2 and &3 @0x140583cd0 for a variant
+    pick); state is the same &[rbp-0x38] slot for the 174d30
+    [-63, 64) pair (lo=0xffffffc1, hi=lo+0x7f @0x140583880-892, result
+    movswl ax stored at [rbp+0x270]/[rbp-0x18]) and the 174d00
+    [0, u16) pair (lo=0 edx, hi=movzwl [rbp+0x5a]/[rbp+0x58], result
+    stored as ax word @0x1405838bf/8d3). All four call pairs feed the
+    tile-placement scatter loop (0x140583880 loop head, cmp $0x100
+    @0x1405839d6) -- recorded as host context only; E claims entries +
+    stance only.
+  - **Ticket-guard E9-only leaves CLOSED (NEW E entry rows, 4).** All
+    .pdata-self; dump e114_174c00_5110.txt. Census (raw rel32): E8 x0
+    for all four; E9 ALL in NO-.pdata thunk block 0x1409e1xxx-
+    0x140a9xxxx (s53-parked jargon -- thunk-family semantics F/B lane,
+    sighted only); qword x0.
+    - `ticket_guard_destroy_if_active 0x140174ed0` NEW (21B .pdata self
+      ..0x140174ee5 unw 0x140bf878c, dump lines 261-267). E9 x10.
+      cmp $0,0x8(%rcx) @0x140174ed4; jne -> call 0x1409b75b8
+      @0x140174edf (destroy helper, census E8 x28 sighted only, NOT
+      claimed); else ret @0x140174eda-de; int3 pad @0x140174ee4 is the
+      last byte of .pdata range (the call is the last real instr).
+      Null-skip shape: inactive guard -> no-op.
+    - `ticket_guard_release_lock 0x140174ef0` NEW (15B .pdata self
+      ..0x140174eff unw 0x140bfdf10 -- same unwind sister as 174f00,
+      dump lines 279-284). E9 x96. Call 0x14095e88c @0x140174ef4
+      (rcx+=8; jmp *[[*rcx]+0x20] via import 0x140a97c10 @0x14095e890-
+      897 -- SRWLOCK-unlock-shaped, NOT claimed); nop; ret.
+    - `ticket_guard_destroy 0x140174f00` NEW (15B .pdata self
+      ..0x140174f0f unw 0x140bfdf10, dump lines 285-290). E9 x54.
+      Call 0x14095ebdc @0x140174f04 (base-dtor stub, same callee as
+      s113 vec2 dtors 175110/175140 -- sighted only); nop; ret.
+    - `ticket_guard_release_lock_v2 0x140174f10` NEW (20B .pdata self
+      ..0x140174f24 unw 0x140c09444, dump lines 291-296). E9 x95.
+      [rsp+8]=rcx save @0x140174f10; call 0x14095e88c @0x140174f19;
+      nop; ret. Save-then-call twin of 174ef0 (same callee, extra
+      prologue save) -- distinct entry, do NOT merge. All four are
+      E9-only (reached via thunks); the I-claimed ctor/dtor pair
+      175000/1750a0 (rows stand) is the guard's RAII owner -- E adds
+      the four leaf entries only.
+  - **Ticket-gate primitives CLOSED (NEW E entry rows, 2).**
+    `ticket_gate_wait_turn 0x140174f30` NEW (119B .pdata self
+    0x140174f30..0x140174fa7 unw 0x140c09464, dump lines 309-347).
+    Census: E8 x1 ONLY @0x140860026 in 85f6a0, E9/qword x0. Body:
+    lock sync via 0x14095e8d0 @0x140174f4c (crt_lock_acquire D row
+    stands, sighted only); test eax jne -> error 0x14095ef7c
+    @0x140174fa1 (int3 tail @0x140174fa6 -- .pdata end 0x140174fa7
+    covers the int3); my=sync+0x9c @0x140174f5a; sync+0x9c=my+1
+    @0x140174f60-63; condvar-wait loop 0x14095ec38(&sync+0x50, sync)
+    @0x140174f78-83 (I rows stand, sighted only) until sync+0x98==my
+    @0x140174f69/7d; unlock via tail-jmp 0x14095e8f4 @0x140174f88
+    (then mov $1,%al @0x140174f8d on return). Returns al=1.
+    `ticket_gate_notify_next 0x140174fb0` NEW (70B .pdata self
+    ..0x140174ff6 unw 0x140c09730 -- shares unwind info with
+    float_mat4x4_inverse 1779c0 (E s112) family, recorded, distinct
+    entry; dump lines 350-373). Census: E8 x1 ONLY @0x14086015b in
+    85f6a0. Body: lock 0x14095e8d0 @0x140174fc3; test jne -> error
+    0x14095ef7c @0x140174ff0 (int3 tail @0x140174ff5); incl
+    sync+0x98 @0x140174fd1; signal 0x14095ebc4(&sync+0x50)
+    @0x140174fdb (condvar notify_one I rows stand, sighted only);
+    tail-jmp 0x14095e8f4 unlock @0x140174fe9. Waiter/notify pair in
+    the same 85f6a0 host (@0x140860026/@0x14086015b) -- recorded as
+    host context only (85f6a0 owned A/B/F/G/J lanes).
+  - **176500 tail hydration (no new rows).** Dump e114_1764f0_6860.txt
+    confirms the s113 palette body verbatim (16 legs @0x140176517+
+    each mov imm32 -> [rcx], mov rax,rcx, ret; idx0 default
+    0xffe8f1ff @0x1401765ad; table @0x1401765b8 bytes ad 65 17 00...
+    RVAs). Legs are 10B shared tails, NOT functions -- no sub-entry
+    rows. Post-176500 gap to 176600 is int3 pad @0x1401765f9-5ff only
+    (next .pdata entry is 0x140176600 HSV, E/I rows stand). 1767c0/
+    176800/176830 already E-claimed s111 (endorsed only; census
+    re-sighted: 1767c0 E8 x1 in 6be1b0, 176800 E8 x1 in 7d6740, 176830
+    E8 x19 in 7d6740 -- counts recorded, rows untouched).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **idiv-by-zero shapes** (no live-bug claim):
+  174c60 divides by (hi-lo) with no guard (hi==lo -> #DE fault);
+  174d00 divides by ((hi-lo)+1) u16 (faults iff u16(hi-lo)==0xffff,
+  i.e. hi=lo-1 mod 65536); 174d30 divides by ((hi-lo)+1) signed
+  (faults iff hi=lo-1). Caller ranges observed in 57da40 are wide
+  (hi-lo in {127, u16 field, 6.0..2pi lerp}) so none observed to trip;
+  recorded for a human to confirm whether any caller passes degenerate
+  ranges. (b) 174c10/174cc0 /32767.0f maps the 15-bit word to [0,1]
+  inclusive (word 32767 -> exactly 1.0 -> b endpoint) -- inclusive-end
+  lerp shape, recorded. (c) 174ed0's .pdata range includes a trailing
+  int3 (@0x140174ee4) after the jne-call -- compiler pad inside the
+  range, no semantics. Standing proposals unchanged (s13 sea-floor
+  copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape
+  clamp), all pending human review.
+  Perf note (no change proposed without counts): hottest new leaves
+  are the E9-only ticket guards (174ef0 x96, 174f10 x95, 174f00 x54
+  thunk edges) and 174c10 (E8 x28, 18 in 855e20) -- cost is thunk/host
+  trip count, not these leaves; the stateful LCG family is 57da40-only
+  (11 sites total) inside the 0x100-iteration scatter loop -- recorded
+  for B lane, no E perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s114 -- do not re-open without new evidence:
+     174c10 (NEW lcg_rand_float_lerp, .pdata, E8 x28; crt_rand 9b379c
+     rows stand), 174c60 (NEW crt_rand_int_lerp_u16, .pdata, E8 x6,
+     hi==lo #DE shape), 174c90 (NEW lcg_state_next_u15, NO-.pdata,
+     E8 x2 in 57da40), 174cb0 (NEW lcg_state_set_seed, NO-.pdata,
+     E8 x1 in 85f6a0), 174cc0 (NEW lcg_state_rand_float_lerp,
+     NO-.pdata, E8 x2 in 57da40), 174d00 (NEW lcg_state_rand_int_
+     lerp_u16, NO-.pdata, E8 x2 in 57da40, u16-wrap #DE shape),
+     174d30 (NEW lcg_state_rand_int_lerp_s16, NO-.pdata, E8 x4 in
+     57da40, hi=lo-1 #DE shape), 174ed0 (NEW ticket_guard_destroy_
+     if_active, .pdata, E9 x10 thunk-block; int3 tail),
+     174ef0 (NEW ticket_guard_release_lock, .pdata, E9 x96; 95e88c
+     callee sighted), 174f00 (NEW ticket_guard_destroy, .pdata,
+     E9 x54; 95ebdc callee sighted), 174f10 (NEW ticket_guard_
+     release_lock_v2, .pdata, E9 x95; save-twin of 174ef0),
+     174f30 (NEW ticket_gate_wait_turn, .pdata, E8 x1 in 85f6a0;
+     ticket +0x9c/+0x98, condvar +0x50), 174fb0 (NEW ticket_gate_
+     notify_next, .pdata, E8 x1 in 85f6a0; incl +0x98 + signal;
+     unwind shares 1779c0 @0x140c09730). Prior closures s37-s113
+     stand (see s113 block). Hydrated-no-row: 176500 legs (shared
+     10B tails, s113 framing stands), 174d60/174e40 (overrides
+     settled, endorsed only), 175000/1750a0 (I rows stand),
+     1767c0/176800/176830 (E s111 rows stand).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s114 notes: (a) Thirteen
+     174xxx entries now E-claimed (framing/shape only); callees
+     95ebdc/95e88c/95e8d0/95e8f4/95ec38/95ebc4/9b75b8/9b379c semantics
+     stay with their D/I/A/H owners -- E adds entry rows only.
+     (b) 57da40's 11 LCG call sites handed to B as the complete
+     direct-edge list (host owned B/E jointly; E adds census only).
+     (c) If check-in REJECTS NO-.pdata entries (5 gap leaves above),
+     framing stands here -- do not re-census. Coordinate sea-floor
+     fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics;
+     s114 adds 174ed0/174ef0/174f00/174f10's 255 E9 edges into it --
+     census only); 178570 neighbour 1784d0 (J-claimed s103/s111,
+     stands); 178d90 callee semantics (A/B/F lane, census done s108);
+     177070's stack-arg5 origin (dead load -- caller trace, A/B).
+     Optional small E-lane follow-ups if wanted: pre-174c10 run
+     neighbours before 174c10 (174800..174c10 -- check ownership
+     first, framing only); 174af0/174b00-class small leaves adjacent
+     to 174c10 in the same run (ownership first); 1752b0's 77 caller
+     semantics (A/B -- sighting only). Restore PROGRESS-E sessions
+     1-12 if transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 20:30 UTC (session 115)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s114
+  (live file /root/stormworks-re/PROGRESS-E.md, 20522 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1311 lines pre-) / TYPES-E (4510) tails, REJECTED.txt,
+  CONFLICTS.md E-rows (reviewed; no E-lane voxel conflict needed action --
+  overrides.txt still settles only the shared helpers + game-state rows).
+  Took s114 next-step-3 verbatim: "pre-174c10 run neighbours before 174c10
+  (174800..174c10 -- check ownership first, framing only); 174af0/174b00-class
+  small leaves adjacent to 174c10 in the same run (ownership first);
+  1752b0's 77 caller semantics (A/B -- sighting only)". Ownership check
+  first (strict entry-row grep SYMBOLS A-K + overrides.txt): in
+  0x140174600..0x140174c10 ONLY 0x140174ad0 (C mm_application_kernel::
+  virtual_8 empty-string stub) and 0x140174ae0 (K c_debug_logger_global_
+  setter_leaf) had entry rows -- both endorsed only, NOT claimed this
+  session (bodies re-sighted verbatim in dump: lea rax,[0x140ae18ee] (empty
+  string, bytes 00 00 "%s: %s" -- pefile-verified s115) + ret; mov
+  rcx->[0x140cfe3b8] + ret). Callees: 0x1409a1120 crt_memcpy (J row
+  stands), 0x14095c65c sized_delete_thunk (F row stands), 0x1409d97d8
+  floor_float (E row) with a DUAL claim -- D math_floor_from_float_bits
+  row also stands on the same address (flagged for human adjudication
+  below; E does not re-claim it), 0x1409d9728 floor_double (E row stands),
+  0x140172fb0 (unclaimed, census E8 x100 sighted only), 0x140963e38 /
+  0x14095e91c / 0x14095c3a0 (unclaimed, sighted only). Parked items
+  (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (.pdata break-on-zero parse, full-.text raw rel32 E8/E9 census
+  partitioned by .pdata containment, s101 lesson; globals decode) only.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:27 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e115_scan.py/_out.txt,
+  e115_174800_c10.txt, e115_174630_900.txt, e115_174570.txt,
+  e115_symbols.txt (append staging -- symbols/types appended to live
+  files; staging + this progress staging kept for the record).
+  SYMBOLS-E/TYPES-E session-115 blocks appended (+13 entry rows ->
+  SYMBOLS-E 1326 lines; TYPES-E 4515 lines; every address entry-verified
+  programmatically after append: 12 .pdata-self validator-safe
+  (174570 size191, 174630 size272, 174740 size80, 1747e0 size49-head,
+  1748a0 size77, 1748f0 size263, 174a00 size198, 174af0 size26,
+  174b10 size26, 174b30 size58, 174b70 size58, 174bb0 size91) + 1
+  NO-.pdata gap leaf (174890 -- check-in validation unproven, framing
+  stands here, same stance as s110-s114). Fragments 174811/174859 are
+  .pdata continuation pieces of 1747e0 (split entries) -- parent only,
+  NOT claimed as separate rows.
+
+- Concrete findings:
+  - **codecvt_wchar base-vtable block CLOSED (NEW E entry rows, 6).**
+    All six are slots 0/5/6/7/8/9 of the FILE-scope vtable
+    0x140a9a148 for std::codecvt<wchar_t,char,Mbstatet> (RTTI TD
+    .?AV?$codecvt@_WDU_Mbstatet@@@std@@ via COL @0x140bd6620 first dword
+    block -- pefile-verified s115; sibling COL TDs _Facet_base /
+    facet / codecvt_base likewise verified). The DERIVED vtable
+    0x140b105c0 (codecvt_utf8_utf16, TD verified s115) overrides slots
+    6/7 with A-claimed do_in 0x1408dbd80 / do_out 0x1408dbbb0 -- those
+    rows stand; E claims only the base implementations below.
+    `codecvt_wchar_narrow_to_wide_loop 0x140174570` NEW (191B .pdata
+    self 0x140174570..0x14017462f unw 0x140c092b0, dump e115_174570.txt;
+    census E8 x0, E9 x0, qword x1 @0x140a9a178 slot6). Loop: per 2-byte
+    unit via convert helper 0x140963e38 @0x1401745de (rcx=&local,
+    rdx=unit*, r8=&[facet+0x10], r9=&[rsp+0x60]; callee census sighted
+    only, head @0x140963e38 shows the [r9+8]==0 single-byte fast path /
+    locale-facet path -- semantics unclaimed); eax==-2 -> return 1
+    @0x140174623, eax==-1 -> return 2 @0x14017462a, eax==0 -> cmove 1
+    (zero-progress guard); advances *in_next by 2, *out_next by eax
+    sign-extended.
+    `codecvt_wchar_wide_to_narrow_loop 0x140174630` NEW (272B .pdata
+    self ..0x140174740 unw 0x140c092c8, dump e115_174630_900.txt;
+    census E8 x0, E9 x0, qword x1 @0x140a9a180 slot7). Inverse twin:
+    js -> return 2 @0x140174739; fast path (remaining>=5 @0x1401746a5)
+    advances without memcpy @0x1401746be; slow path bounds-checks
+    then crt_memcpy 0x1409a1120 (J row stands) @0x1401746ed, on overrun
+    stores *in_next to *out_ver? @0x140174731 (rbx from [r15]) then
+    exits; final setne al (rdx!=end) @0x140174709.
+    `codecvt_wchar_single_convert 0x140174740` NEW (80B .pdata self
+    ..0x1401747c5 unw 0x140c092e8 area, dump e115_174630_900.txt;
+    census E8 x0, E9 x0, qword x1 @0x140a9a188 slot8). Single-unit
+    form: edx=0 convert @0x14017477b; eax<=0 -> return 2; else dec,
+    overrun -> *in*=*in return 1 @0x1401747a0; else memcpy + advance,
+    return 0 @0x1401747be.
+    `codecvt_wchar_length_count_loop 0x1401747e0` NEW (49B head .pdata
+    self ..0x140174811, fragments 174811..859 / 174859..882 -- ONE
+    function split across three .pdata entries, entry is 1747e0 only;
+    dump e115_174630_900.txt; census E8 x0, E9 x0, qword x1
+    @0x140a9a190 slot9). rsi=max [rsp+0x70]; loop while rsi!=0 and
+    cur!=end: length helper 0x14095e91c(&[rsp+0x70], cur, end-cur,
+    facet+0x10, &[rsp+0x20]) @0x14017483f (sighted only; head shows
+    *buf==0 early-out + mode switch on [obj+8]); eax<0 break, eax==0
+    cmove 1 @0x140174848; result=(cur-begin) clamped 0x7fffffff
+    @0x140174866-71. Do-length-shaped counter.
+    `codecvt_wchar_field14_is_one 0x140174890` NEW (gap leaf:
+    NO-.pdata, containing()==None, prev .pdata 0x140174859..882 / next
+    0x1401748a0; 10B to ret, dump e115_174630_900.txt; census E8 x0,
+    E9 x0, qword x2 @0x140a9a170/@0x140a9a1c8 -- slot5 in TWO vtable
+    blocks (second block @0x140a9a1a8 is a sibling codecvt facet vt
+    family shape -- recorded, owner unclaimed)). Body: sete al iff
+    [rcx+0x14]==1 @0x140174892-99. Slot5 predicate on the 0x40 facet.
+    `codecvt_wchar_char_scalar_deleting_dtor 0x1401748a0` NEW (77B
+    .pdata self ..0x1401748ed unw 0x140c08df8, dump
+    e115_174630_900.txt; census E8 x0, E9 x0, qword x1 @0x140a9a148
+    slot0). Installs vt chain 0x140a9a148 -> 0x140a99738 ->
+    0x140a98560 -> 0x140a98540 (all four COL TDs pefile-verified
+    s115); flags&1 -> sized_delete_thunk 0x14095c65c(obj, 0x40)
+    @0x1401748df (F row stands). Size 0x40 matches the A-row
+    0x1408dc050 facet alloc (0x14095ca68) -- cross-ref recorded.
+  - **MSVC int-to-string pair CLOSED (NEW E entry rows, 2).**
+    `msvc_string_from_int32 0x1401748f0` NEW (263B .pdata self
+    ..0x1401749f7 unw 0x140c09360, dump e115_174800_c10.txt; census
+    E8 x2 (0x1401c6830 @0x1401c6897, 0x1408f4850 @0x1408f48c5), E9 x0,
+    qword x0). Backwards digit build from rsp+0x45 via the
+    0xcccccccd/shr-3 div-10 idiom (neg leg @0x140174933-50 with '-' at
+    @0x14017495d; nonneg @0x140174973-90); pw_msvc_string init
+    (zero qwords, cap 0xf, NUL @0x14017499a-a9) then assign
+    0x140172fb0 @0x1401749c4 (census E8 x100 sighted only); tail
+    stores 2 / and-0xfffffffd / or-1 to [rsp+0x20] @0x1401749c9-dc
+    (recorded verbatim -- SSO scratch dance); cookie 0x14095c3a0
+    @0x1401749eb.
+    `msvc_string_from_uint64 0x140174a00` NEW (198B .pdata self
+    ..0x140174ac6 unw 0x140c09390, dump e115_174800_c10.txt; census
+    E8 x2 BOTH in 0x1401c9370 @0x1401c97d4/@0x1401c9ac4, E9/qword x0).
+    Unsigned 64-bit twin (movabs 0xcccccccccccccccd @0x140174a2d,
+    assign @0x140174a93, same tail @0x140174a98-ab). std::to_string-
+    shaped. Do NOT merge with 1748f0 (width/sign differ).
+  - **Rounding/wrap leaves CLOSED (NEW E entry rows, 5).** All call the
+    floor helpers (rows stand, sighted only; note the 9d97d8 dual-claim
+    D/E flagged below). Constants pefile-verified s115: 0.5f
+    [0x140bb413c] u32 0x3f000000, 1.0f [0x140bb434c], 0.5 [0x140bb4580],
+    1.0 [0x140bb4640]. Dump e115_174800_c10.txt.
+    - `float_round_half_up_to_int 0x140174af0` NEW (26B .pdata self
+      ..0x140174b0a unw 0x140bf878c; census E8 x6). xmm0+=0.5f
+      @0x140174af4; floor_float 0x1409d97d8 @0x140174afc; cvttss2si
+      @0x140174b01. = (int)floor(x+0.5f).
+    - `double_round_half_up_to_int 0x140174b10` NEW (26B .pdata self,
+      same unw 0x140bf878c; census E8 x6 ALL in 0x1407fdf70 @
+      0x1407ff537/543/54f/582/58e/59a). Double twin (cvttsd2si).
+    - `float_round_nearest_multiple 0x140174b30` NEW (58B .pdata self
+      unw 0x140c093b8; census E8 x6 ALL in 0x14088ba90). xmm2=1.0f/
+      xmm1 @0x140174b34-44; xmm2*=xmm0 +0.5f @0x140174b48-4c;
+      floor @0x140174b57; *=xmm1 @0x140174b5c. = round(x/p)*p half-up.
+      period==0 -> div-by-zero shape (no guard, recorded).
+    - `double_round_nearest_multiple 0x140174b70` NEW (58B .pdata
+      self unw 0x140c093c4; census E8 x3 ALL in 0x1406be1b0). Double
+      twin of 174b30 -- do NOT merge.
+    - `float_wrap_range_floor_multiple 0x140174bb0` NEW (91B .pdata
+      self ..0x140174c0b unw 0x140c093d0; census E8 x2 BOTH in
+      0x14040f3a0 @0x140413ee2/@0x140414120). span=xmm2-xmm1 (xmm6)
+      @0x140174bca; rel=xmm0-xmm1 (xmm8) @0x140174bd2; xmm0=rel/span
+      @0x140174bdb; floor @0x140174bdf; *=span @0x140174be4 (xmm6);
+      out=xmm1+(rel-floored) @0x140174bed-fc. Wraps x into
+      [base, end). span==0 (end==base) -> div-by-zero shape, no
+      guard -- recorded. Distinct op from 174b30 (wrap vs nearest)
+      -- do NOT merge.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **div-by-zero / no-guard shapes** (no
+  live-bug claim): 174b30/174b70 divide by period with no guard
+  (period==0 -> inf/NaN lanes through floor); 174bb0 divides by
+  (end-base) with no guard (end==base -> div-by-zero). Caller ranges
+  observed are narrow (6/3/2 sites) -- none observed to pass zero;
+  recorded for a human to confirm. (b) **Half-up asymmetry**: 174af0/
+  174b10 compute (int)floor(x+0.5) which rounds halves toward +inf
+  (e.g. -1.5 -> -1), not ties-away -- recorded; the C-claimed
+  crt_float_round_ties_away 0x1409d8570 is a DIFFERENT leaf (bit-pattern
+  round) -- do NOT conflate. (c) 174570's zero-progress guard (eax==0
+  -> advance 1) and 1747e0's clamp to 0x7fffffff -- recorded, no
+  truncation claim. (d) **9d97d8 dual-claim flagged**: SYMBOLS-D
+  math_floor_from_float_bits and SYMBOLS-E floor_float both claim
+  0x1409d97d8 (E8 x287 this session, was x288 in E row -- census drift
+  recorded). Not adjudicated here (no E-lane action; both framings
+  describe the same floor body read-only). Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0
+  alloc count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): hottest new leaves
+  are callees, not these entries -- floor_float 9d97d8 (E8 x287) and
+  floor_double 9d9728 (E8 x558) host counts dwarf the 2-6-site round
+  wrappers; the 1748f0/174a00 string builders (E8 x2 each) and the
+  vtable-only codecvt leaves (E8 x0) are cold -- recorded for B lane,
+  no E perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s115 -- do not re-open without new evidence:
+     174570 (NEW codecvt_wchar_narrow_to_wide_loop, .pdata, qword x1
+     slot6; convert helper 963e38 sighted), 174630 (NEW
+     codecvt_wchar_wide_to_narrow_loop, .pdata, qword x1 slot7;
+     memcpy J row stands), 174740 (NEW codecvt_wchar_single_convert,
+     .pdata, qword x1 slot8), 1747e0 (NEW codecvt_wchar_length_count_
+     loop, .pdata-head + fragments 174811/174859 one-function -- parent
+     only, qword x1 slot9; length helper 95e91c sighted), 174890 (NEW
+     codecvt_wchar_field14_is_one, NO-.pdata gap, qword x2 slot5 x2
+     vt blocks), 1748a0 (NEW codecvt_wchar_char_scalar_deleting_dtor,
+     .pdata, qword x1 slot0; sized_delete F row stands; vt chain
+     0x140a9a148->0x140a99738->0x140a98560->0x140a98540 TDs verified),
+     1748f0 (NEW msvc_string_from_int32, .pdata, E8 x2; assign
+     172fb0 sighted), 174a00 (NEW msvc_string_from_uint64, .pdata,
+     E8 x2), 174af0 (NEW float_round_half_up_to_int, .pdata, E8 x6),
+     174b10 (NEW double_round_half_up_to_int, .pdata, E8 x6),
+     174b30 (NEW float_round_nearest_multiple, .pdata, E8 x6,
+     period==0 #DE shape), 174b70 (NEW double_round_nearest_multiple,
+     .pdata, E8 x3), 174bb0 (NEW float_wrap_range_floor_multiple,
+     .pdata, E8 x2, span==0 #DE shape). Prior closures s37-s114
+     stand (see s114 block). Endorsed-only (rows stand, NOT claimed):
+     174ad0 (C virtual_8), 174ae0 (K setter leaf), derived-vt
+     8dbd80/8dbbb0 (A do_in/do_out), 9a1120 (J crt_memcpy), 95c65c
+     (F sized_delete_thunk), 9d97d8/9d9728 (E floor rows; 9d97d8
+     dual-claim D/E flagged).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s115 notes: (a) Thirteen
+     174xxx entries now E-claimed (framing/shape only); callees
+     963e38/95e91c/172fb0 semantics stay with their owners -- E adds
+     entry rows only. (b) The codecvt base-vt block (174570..1748a0)
+     is now fully framed; the second slot5 vt block @0x140a9a1a8
+     family handed to A/B as sighting only (owner unclaimed).
+     (c) 9d97d8 dual-claim (D math_floor_from_float_bits vs E
+     floor_float) handed to human/A/D for adjudication -- E takes no
+     action (last-line-wins would flip on append; deliberately NOT
+     appended this session). (d) If check-in REJECTS NO-.pdata
+     entries (174890 above), framing stands here -- do not re-census.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics;
+     s115 adds no new E9 edges -- census only); 178570 neighbour
+     1784d0 (J-claimed s103/s111, stands); 178d90 callee semantics
+     (A/B/F lane, census done s108); 177070's stack-arg5 origin (dead
+     load -- caller trace, A/B). Optional small E-lane follow-ups if
+     wanted: pre-174570 run neighbours before 174570 (174000..174570
+     -- check ownership first, framing only -- note 1740d0 thrower is
+     A-claimed s-head, endorsed only); 1752b0's 77 caller semantics
+     (A/B -- sighting only). Restore PROGRESS-E sessions 1-12 if
+     transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 20:32 UTC (session 116)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s115
+  (live file /root/stormworks-re/PROGRESS-E.md, 20998 lines pre-session;
+  sessions 1-12 still missing; in-dir worker-E/PROGRESS-E.md still absent),
+  SYMBOLS-E (1326 lines pre-) / TYPES-E (4515) tails, REJECTED.txt
+  (2 E-rows for interior 0x140790f26 -- s116 adds no interior rows),
+  CONFLICTS.md E-rows reviewed (no E-lane voxel conflict needed action).
+  Took s115 next-step-3 verbatim: "Optional small E-lane follow-ups if
+  wanted: pre-174570 run neighbours before 174570 (174000..174570
+  -- check ownership first, framing only -- note 1740d0 thrower is
+  A-claimed s-head, endorsed only); 1752b0's 77 caller semantics
+  (A/B -- sighting only)". Ownership check first (strict entry-row grep
+  SYMBOLS A-K + overrides.txt): in 0x140173800..0x140174570 ONLY
+  0x1401740d0 (A throw_range_error_codecvt) and just-below-range
+  0x140173aa0 (C aligned_alloc_32) had entry rows -- both endorsed
+  only, NOT claimed this session (1740d0 body re-sighted verbatim in
+  dump: call 174070 + _CxxThrowException TI 0x140cb6008). Callees:
+  0x140172fb0/0x140172de0/0x14095c3a0/0x1409a09f4/0x1409a1020/
+  0x14016a070/0x14095eb18 (unclaimed, sighted only), 0x1409b652c
+  (C crt_system_time_ms_counter -- endorsed-only via 174140 thunk),
+  0x1409d97d8 (E floor_float + D dual-claim -- endorsed-only via
+  173fe0 thunk; dual-claim flagged s115, no E re-claim here),
+  0x14095e2cc/0x14095e2f4/0x14095eab8 (unclaimed, sighted only),
+  0x1409da2b0/0x1409bdfc0/0x1409dbcb0 trig bodies (unclaimed,
+  sighted only). Parked items (host+0x12200 drain, body+0x238
+  consumer, entry+0x178 reader) deliberately NOT taken. No
+  Ghidra/REA per FOCUS; objdump + python/pefile (.pdata break-on-zero
+  parse, full-.text raw rel32 E8/E9 census partitioned by .pdata
+  containment, s101 lesson; COL/TD/CATA/TI walks; IAT checks) only.
+  Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum this session, 20:32 UTC).
+  New scratch in /root/stormworks-re/worker-E/: e116_scan.py/_out.txt,
+  e116_scan2.py/_out.txt, e116_173fb0_4570.txt, e116_symbols.txt
+  (append staging -- symbols/types appended to live files; staging +
+  this progress staging kept for the record).
+  SYMBOLS-E/TYPES-E session-116 blocks appended (+21 entry rows ->
+  SYMBOLS-E 1347 lines; TYPES-E 4520 lines; every address entry-verified
+  programmatically after append: 10 .pdata-self validator-safe
+  (174020 size76, 174070 size90, 1740f0 size75, 174170 size171,
+  174220 size55, 174280 size104, 174300 size139, 174390 size82,
+  174400 size309, 174540 size46) + 11 NO-.pdata gap leaves
+  (173fd0, 173fe0, 173ff0, 174000, 174010, 174140, 174150, 174260,
+  174270, 1742f0, 1743f0 -- check-in validation unproven, framing
+  stands here, same stance as s110-s115). Validator-style check
+  (entry + snake_case + no-default) clean x21 this session.
+
+- Concrete findings:
+  - **std exception ctor cluster CLOSED around A thrower (NEW E entry
+    rows, 3).** All install the vt chain exception(0x140a97eb0) ->
+    runtime_error(0x140a97f98) [-> range_error(0x140b8e330)] and copy
+    the message via assign helper 0x1409a09f4 (unclaimed, sighted only;
+    head @0x1409a09f4-7f: strlen-gated malloc copy). RTTI TDs
+    pefile-verified s116 (@TD+0x10 names): .?AVexception@std@@ (COL
+    0x140bc0040), .?AVruntime_error@std@@ (COL 0x140bc0168),
+    .?AVrange_error@std@@ (COL 0x140bd5390), .?AVsystem_error@std@@
+    (COL 0x140bc0380). ThrowInfos CATA-walked s116: TI 0x140cb6008
+    {range_error, runtime_error, exception} (A thrower 1740d0's TI,
+    endorsed), TI 0x140cb5f88 {system_error, _System_error,
+    runtime_error, exception}, TI 0x140cb5ae0 {runtime_error,
+    exception} (host 0x14095db6c's TI, unclaimed).
+    `std_runtime_error_ctor_from_cstr 0x140174020` NEW (76B .pdata self
+    0x140174020..0x14017406c unw 0x140c0915c, dump e116_173fb0_4570.txt;
+    census E8 x1 ONLY @0x14095db78 in throw helper 0x14095db6c
+    (unclaimed), E9/qword x0). [rbx]=exception vt @0x140174030-37;
+    [rbx+8..)=0 @0x14017403e-41; local {ptr=rdx msg, flag=1} ->
+    assign @0x140174053; [rbx]=runtime_error vt @0x140174059-60; ret.
+    Host ctx: 0x14095db6c calls this then _CxxThrowException(TI
+    0x140cb5ae0) @0x14095db89 -- thrower pair, host unclaimed.
+    `std_range_error_ctor_from_cstr 0x140174070` NEW (90B .pdata self
+    ..0x1401740ca unw 0x140c09184, dump same; census E8 x1 ONLY
+    @0x1401740d9 in A-claimed 1740d0, E9/qword x0). Same chain plus
+    final [rbx]=range_error vt @0x1401740b7-be; local ptr is the
+    literal 0x140b4ffe8 "bad conversion" (pefile-verified s116) --
+    rdx msg arg NEVER READ (recorded verbatim). A-row thrower 1740d0
+    calls this then throws TI 0x140cb6008 -- endorsed-only, row stands.
+    `std_runtime_error_ctor_from_string 0x1401740f0` NEW (75B .pdata
+    self ..0x14017413b unw 0x140c07f90, dump same; census E8 x0,
+    E9/qword x0). String-ref form: assign rcx=[src+8] @0x140174114-18
+    (pw_msvc_string-shaped ref, semantics unclaimed); final vt is
+    ALSO range_error @0x140174128-2f (recorded verbatim, do not
+    assume runtime_error final). ZERO callers in raw census -- vtable/
+    data-only or dead; framing only.
+  - **system_error throw chain CLOSED (NEW E entry rows, 3).**
+    `std_system_error_code_ctor 0x140174150` NEW (gap leaf: NO-.pdata,
+    prev .pdata 1740f0..13b / next 174170; 21B to ret, dump same;
+    census E8 x1 ONLY @0x140174229 in 174220 below, E9/qword x0).
+    [rcx]=0x16 (22) @0x140174157; [rcx+8]=0x140cc5648 (.data
+    descriptor, first qword 0x140a996b0 system-vt region, pefile-
+    verified s116) @0x14017415d; rax=rcx ret. edx NEVER READ -- 22 is
+    hardcoded (recorded; errc-constant semantics unproven).
+    `std_system_error_ctor_code_string 0x140174170` NEW (171B .pdata
+    self ..0x14017421b unw 0x140c091b4, dump same; census E8 x2
+    (@0x140174240 in 174220, @0x1401eeff2 in G-claimed
+    binding_str16_get_or_create 0x1401eefd0 -- row stands,
+    endorsed-only), E9/qword x0). /GS cookie @0x140cb9010 checked via
+    0x14095c3a0 @0x140174208 (sighted only). Builds local string from
+    "" assign 0x140172fb0 @0x1401741c8 (unclaimed, E8 x100 sighted);
+    copy [rdx] 16B @0x1401741ce-d1; call 0x14016a070 @0x1401741e3
+    (unclaimed; head shows ": " separator 0x140ae78c8 + vcall *0x10
+    on category object -- sighted only); free via 0x140172de0
+    @0x1401741ee; [rdi]=vt 0x140a99698 (system_error, TD verified
+    s116) @0x1401741f3-fa. G-host ctx: 0x1401eefd0 @0x1401eeff2 then
+    throws TI 0x140cb5f88 -- recorded as host context only.
+    `throw_std_system_error_code22 0x140174220` NEW (55B .pdata self
+    ..0x140174257 unw 0x140c06370, dump same; census E8 x1 ONLY
+    @0x1408f6aac in unclaimed holder 0x1408f69c0, E9/qword x0).
+    ctor 174150 @0x140174229; copy 16B @0x140174238-3b; call 174170
+    @0x140174240; _CxxThrowException(TI 0x140cb5f88) via 0x1409a1020
+    @0x140174251. Thrower twin-shape of A-claimed 1740d0 -- distinct
+    entry, do NOT merge.
+  - **error_category / message cluster CLOSED (NEW E entry rows, 4).**
+    `std_system_error_message_from_code 0x140174280` NEW (104B .pdata
+    self ..0x1401742e8 unw 0x140c091f4, dump same; census E8 x0,
+    E9 x0, qword x1 @0x140a996c0 = system_error vt slot5 second block;
+    vt @0x140a99698 slots [4]=174270 [5]=174280 recited). Body:
+    0x14095e2cc(code) @0x140174298 (unclaimed; head: linear scan
+    table @0x140a988e0..0x140a98dc0 step 0x10 {code,msg*}, miss ->
+    0x140a99448 "unknown error" verified s116 -- sighted only);
+    zero out string @0x14017429d-b4; strlen loop @0x1401742c0-c8;
+    assign 0x140172fb0 @0x1401742d0; SSO tail [rsp+0x20]=1.
+    `std_error_category_message_generic 0x140174300` NEW (139B .pdata
+    self ..0x14017438b unw 0x140c09214, dump same; census E8 x0,
+    E9 x0, qword x1 @0x140affc10 slot0). Body: 0x14095eab8
+    (&[rsp+0x28], code) @0x140174325 (unclaimed; head: FormatMessageA
+    via IAT 0x140a970b8 KERNEL32 verified s116, flags 0x1300, trim
+    loop via table @0x140a994c0 -- sighted only); zero out string;
+    result null -> assign "unknown error" @0x140b15b18 (len 0xd) @
+    0x140174359; else assign [rsp+0x28] @0x140174365; LocalFree via
+    0x14095eb18 @0x140174377 (jmp *[0x140a97240] KERNEL32 LocalFree
+    verified s116). Vt slots {[0]=174300 [1]=174390 [2]=16a030
+    [3]=169ff0} + adjacent cstrs "generic"@0x140b84478 /
+    "system"@0x140b845e8 (pefile-verified s116).
+    `std_error_category_name_generic 0x140174390` NEW (82B .pdata
+    self ..0x1401743e2 unw 0x140bfd5e0, dump same; census E8 x0,
+    E9 x0, qword x1 @0x140affc18 slot1). Body: eax=0x14095e2f4(code)
+    @0x1401743a3 (unclaimed; head: scan table @0x140a98660..
+    0x140a988d8 step 8 {code,val-i32}, miss -> 0 -- sighted only);
+    eax==0 -> [rbx]=edi(code), [rbx+8]=0x140cc5638 @0x1401743ae-b5;
+    eax!=0 -> [rbx]=eax, [rbx+8]=0x140cc5648 @0x1401743c9-d0; ret.
+    Returns error_code-shaped {code, category*} pair -- sibling of
+    174300 (slot0 string form), do NOT merge.
+    `std_error_code_message_or_unknown 0x140174400` NEW (309B .pdata
+    self ..0x140174535 unw 0x140c09244, dump same; census E8 x4
+    (@0x1409322e2 in 9321c0, @0x140932b7e in 932b20, @0x140968f17 in
+    968eb8, @0x14096904f in 968ff0 -- all unclaimed hosts, sighted
+    only), E9/qword x0). /GS cookie @0x140cb9010 checked via
+    0x14095c3a0 @0x14017451a. category=[rcx+8]: null -> zero local
+    string, ebx=2 @0x14017448f-b5; else str=[cat+0x28] (or [cat+0x30]
+    if first null @0x140174438-41), strlen loop @0x140174466-77 +
+    assign 0x140172fb0 @0x14017447e, ebx=1; move local->out
+    @0x1401744c1-c8, zero local, ebx|=4; ebx&2 -> free @0x1401744f3;
+    ebx&1 -> free second @0x14017450a. Virtual-category accessor --
+    sibling of 174280/174300 static-table forms, do NOT merge.
+  - **fabs + jmp-thunk leaves CLOSED (NEW E entry rows, 7).** All gap
+    leaves (NO-.pdata); dump e116_173fb0_4570.txt.
+    - `float_abs_mask 0x140173fd0` NEW (8B to ret @0x140173fd7;
+      census E8 x30 (85f6a0 x9, 3f1fa0 x8, 40f3a0 x6, 3c72c0 x3,
+      6d695c x3, 6be1b0 x1), E9/qword x0). andps xmm0,[0x140bb6310]
+      (0x7fffffff mask pefile-verified s116: ff ff ff 7f) @0x140173fd0;
+      ret. Pure fabsf bit-clear (no exponent logic).
+    - `float_floor_thunk 0x140173fe0` NEW (5B jmp -> 0x1409d97d8
+      floor_float E-row / D dual-claim stands, endorsed-only; census
+      E8 x3 ALL in 0x1406be1b0, E9/qword x0). Distinct entry.
+    - `float_sin_thunk 0x140173ff0` NEW (5B jmp -> 0x1409da2b0
+      sin-family head DAT-gated SIMD poly, unclaimed; census E8 x1
+      @0x1406dbb02 in 0x1406d695c, E9/qword x0).
+    - `double_atan2_thunk 0x140174000` NEW (5B jmp -> 0x1409bdfc0
+      atan2-family head xmm6/7 saves + |x| cmp 0x7f800000, unclaimed;
+      census E8 x4 (3f1fa0, 40f3a0, 6be1b0 x2), E9/qword x0).
+    - `float_cos_thunk 0x140174010` NEW (5B jmp -> 0x1409dbcb0
+      cos-family head cvtss2sd + piecewise poly, unclaimed; census
+      E8 x3 (6be1b0, 6d4de0, 6d695c), E9/qword x0).
+    - `fast_time_ms_thunk 0x140174140` NEW (5B jmp -> 0x1409b652c
+      crt_system_time_ms_counter C-row stands, endorsed-only; census
+      E8 x1 ONLY @0x1407a2ed6 in G-claimed c_game_state_simulation::
+      virtual_8 0x1407a2e40 (row stands), E9/qword x0). Caller ctx:
+      ecx=0, rax result -> rcx for 0x1409b37c8 @0x1407a2ede
+      (unclaimed, sighted only) -- sim-init stamp shape.
+    - `std_system_error_deref_thunk 0x140174260` NEW (8B: mov
+      rcx,[rcx] @0x140174260; jmp 0x14095eb18 LocalFree-thunk @
+      0x140174263; census E8 x0, E9 x1 @0x1409e1057 NO-.pdata thunk
+      block sighted only, qword x0). Deref-then-free shape; semantics
+      beyond shape unclaimed.
+  - **category-name getters + codecvt tail CLOSED (NEW E entry
+    rows, 4).**
+    `std_system_error_code_getter 0x140174270` NEW (gap leaf, 8B:
+    lea rax,[0x140b84478] "generic" verified s116 @0x140174270; ret;
+    census E8/E9 x0, qword x1 @0x140a996b8 system vt slot4).
+    `std_error_category_generic_name_getter 0x1401742f0` NEW (gap
+    leaf, 8B: lea rax,[0x140b845e8] "system" verified s116
+    @0x1401742f0; ret; census E8/E9 x0, qword x1 @0x140affc08
+    generic-vt-adjacent slot).
+    `std_error_category_system_name_getter 0x1401743f0` NEW (gap
+    leaf, 8B: lea rax,[0x140cc5648] @0x1401743f0; ret; census E8 x1
+    ONLY @0x14095efcc in unclaimed 0x14095efb8, E9/qword x0).
+    `codecvt_wchar_base_dtor_tail 0x140174540` NEW (46B .pdata self
+    ..0x14017456e unw 0x140c09288, dump same; census E8 x0, E9 x2
+    (@0x140a8e1d3/@0x140a8eed7 NO-.pdata thunk block, sighted only),
+    qword x0). [rsp+8]=rcx save @0x140174540; vt chain a9a148 ->
+    a99738 -> a98560 -> a98540 @0x140174545-6a (same chain as s115
+    scalar-deleting dtor 1748a0, verified s115 TDs); ret @0x14017456d.
+    Base-dtor tail: NO delete leg, NO flags use -- distinct entry
+    from 1748a0, do NOT merge.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **dead-arg shapes** (no live-bug claim):
+  174070 never reads rdx (always "bad conversion" literal); 174150
+  never reads edx (hardcoded 22). Both recorded verbatim for a human
+  to confirm whether callers intend the arg to matter -- compiler-
+  generated std ctors with constant message/code are plausible, no
+  defect claimed. (b) 1740f0/174070 final vt is range_error (not
+  runtime_error) despite the runtime_error framing name -- recorded;
+  A/B to adjudicate naming (E name keeps the arg-form distinction,
+  final-vt noted in row). (c) 174300's FormatMessage result handling:
+  null result -> literal "unknown error" assign, non-null -> buffer
+  assign, LocalFree always via 0x14095eb18 tail -- no leak shape
+  observed from this body alone. (d) 174400's ebx flag dance (2=null
+  local freed, 1|4=moved message) -- recorded verbatim, no double-
+  free claim (locals zeroed after move @0x1401744cc-d8). Standing
+  proposals unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25
+  list0 alloc count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): hottest new leaves
+  are the 173fd0 fabs mask (E8 x30) and string.assign callee 172fb0
+  (E8 x100, sighted) -- cost is host trip count, not these entries;
+  the vt-only getters/leaves (174270/1742f0/174280/174300/174390)
+  are cold (E8 x0) -- recorded for B lane, no E perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s116 -- do not re-open without new evidence:
+     174020 (NEW std_runtime_error_ctor_from_cstr, .pdata, E8 x1 in
+     95db6c; TI cb5ae0 CATA verified), 174070 (NEW std_range_error_
+     ctor_from_cstr, .pdata, E8 x1 in A 1740d0; rdx dead, "bad
+     conversion" literal), 1740f0 (NEW std_runtime_error_ctor_from_
+     string, .pdata, E8 x0; final vt range_error recorded),
+     174150 (NEW std_system_error_code_ctor, NO-.pdata gap, E8 x1 in
+     174220; hardcoded 22, edx dead), 174170 (NEW std_system_error_
+     ctor_code_string, .pdata, E8 x2 incl G 1eefd0 endorsed),
+     174220 (NEW throw_std_system_error_code22, .pdata, E8 x1 in
+     8f69c0), 174280 (NEW std_system_error_message_from_code, .pdata,
+     qword x1 slot5; table 95e2cc sighted), 174300 (NEW std_error_
+     category_message_generic, .pdata, qword x1 slot0; FormatMessage
+     95eab8 + LocalFree sighted), 174390 (NEW std_error_category_
+     name_generic, .pdata, qword x1 slot1; table 95e2f4 sighted),
+     174400 (NEW std_error_code_message_or_unknown, .pdata, E8 x4),
+     174540 (NEW codecvt_wchar_base_dtor_tail, .pdata, E9 x2
+     thunk-block; no-delete twin of 1748a0), 173fd0 (NEW float_abs_
+     mask, NO-.pdata gap, E8 x30), 173fe0 (NEW float_floor_thunk,
+     NO-.pdata gap, E8 x3; callee 9d97d8 rows stand), 173ff0 (NEW
+     float_sin_thunk, NO-.pdata gap, E8 x1; callee 9da2b0 sighted),
+     174000 (NEW double_atan2_thunk, NO-.pdata gap, E8 x4; callee
+     9bdfc0 sighted), 174010 (NEW float_cos_thunk, NO-.pdata gap,
+     E8 x3; callee 9dbcb0 sighted), 174140 (NEW fast_time_ms_thunk,
+     NO-.pdata gap, E8 x1 in G 7a2e40 endorsed; callee 9b652c C row
+     stands), 174260 (NEW std_system_error_deref_thunk, NO-.pdata
+     gap, E9 x1 thunk-block; LocalFree tail sighted), 174270 (NEW
+     std_system_error_code_getter, NO-.pdata gap, qword x1 slot4
+     "generic"), 1742f0 (NEW std_error_category_generic_name_getter,
+     NO-.pdata gap, qword x1 "system"), 1743f0 (NEW std_error_
+     category_system_name_getter, NO-.pdata gap, E8 x1 in 95efb8).
+     Prior closures s37-s115 stand (see s115 block). Endorsed-only
+     (rows stand, NOT claimed): 1740d0 (A throw_range_error_codecvt),
+     173aa0-below (C aligned_alloc_32), 1eefd0 (G binding_str16_
+     get_or_create), 7a2e40 (G c_game_state_simulation::virtual_8),
+     9b652c (C crt_system_time_ms_counter), 9d97d8/9d9728 (E floor
+     rows; 9d97d8 dual-claim D/E flagged s115).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s116 notes: (a) Twenty-one
+     174xxx/173xxx entries now E-claimed (framing/shape only); callees
+     9a09f4/9a1020/16a070/172fb0/172de0/95e2cc/95e2f4/95eab8/95eb18/
+     95c3a0 semantics stay with their owners -- E adds entry rows
+     only. (b) The pre-174570 run is now framed on both sides
+     (173fd0..174540 claim-side + A 1740d0 endorsed + s115 174570+
+     claimed); gap between 174540 end (0x14017456e+2 int3 pad) and
+     174570 head is pad only -- recorded, no row. (c) 1740f0's final
+     vt (range_error) vs arg-form name handed to A/B for adjudication
+     -- E takes no merge action. (d) If check-in REJECTS NO-.pdata
+     entries (11 gap leaves above), framing stands here -- do not
+     re-census. Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics;
+     s116 adds 174260/174540's 3 E9 edges into it -- census only);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-173fd0 run neighbours
+     before 173fd0 (173800..173fd0 -- check ownership first, framing
+     only -- note 173aa0 is C-claimed aligned_alloc_32, endorsed
+     only); sqrt-family gap neighbours of 173fd0 (check ownership
+     first); 1752b0's 77 caller semantics (A/B -- sighting only).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 20:4x UTC (session 117)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s116 tail (the
+  173fd0..174540 closure + its next-step-3 suggestion verbatim: "pre-173fd0 run
+  neighbours before 173fd0 (173800..173fd0 -- check ownership first, framing
+  only -- note 173aa0 is C-claimed aligned_alloc_32, endorsed only); sqrt-family
+  gap neighbours of 173fd0 (check ownership first); 1752b0's 77 caller semantics
+  (A/B -- sighting only)"), SYMBOLS-E (1347 lines pre-) / TYPES-E (4520) tails,
+  REJECTED.txt (2 E-rows for interior 0x140790f26 -- s117 adds no interior rows,
+  all entries .pdata-self or gap-head verified). Took the pre-173fd0 run as the
+  session target with a small extension below 173800 down to 173610 (1736c0
+  spans 1736c0..1738b3, so the 173800 window alone would split it). Ownership
+  check first (strict entry-row grep SYMBOLS A-K + overrides.txt): in
+  0x140173600..0x140174040 ONLY 0x140173aa0 (C aligned_alloc_32, endorsed-only)
+  below 173fd0; 0x140173540..0x140173601 (193B) and 0x140173310..0x140173601
+  neighbours had NO entry rows (exit-grep x0 in 173400..173700 band). Callees:
+  0x14095c65c (C/F sized-delete rows stand, endorsed-only), 0x1409a1120 (J
+  crt_memcpy, endorsed-only), 0x140169e70/0x1409b74e0 (C crt_fatal_failfast
+  row for 169e70 stands, endorsed-only), 0x14095ca68/0x14095d5c4/
+  0x14095d63c/0x14095db00/0x14095db24/0x14095dcf8/0x14095deac/0x14095e318/
+  0x14095dd30/0x14016a5c0/0x1409a0e90/0x14008df20/0x14008df30/0x1409ad934/
+  0x140172540/0x140172680/0x1401726f0/0x14095dd38/0x14016aa70/0x14095e044
+  (all unclaimed, sighted only). Parked items (host+0x12200 drain, body+0x238
+  consumer, entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per
+  FOCUS; objdump + python/pefile (.pdata break-on-zero parse, full-.text raw
+  rel32 E8/E9 census partitioned by .pdata containment, s101 lesson; COL/TD
+  walks via @vt-8 -> COL -> TD+0x10 name; IAT/string checks) only. Binary
+  SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e117_scan.py/_out.txt,
+  e117_scan2.py/_out.txt, e117_1736c0_4030.txt, e117_173540_36c4.txt,
+  e117_symbols.txt (append staging -- symbols/types appended to live files;
+  staging + this progress staging kept for the record).
+  SYMBOLS-E/TYPES-E session-117 blocks appended (+16 entry rows ->
+  SYMBOLS-E 1363 lines; TYPES-E 4526 lines; every address entry-verified
+  programmatically after append: 12 .pdata-self validator-safe (173610
+  size143, 1736a0 size17, 1736c0 size499, 1738c0 size471, 173b20 size569,
+  173d60 size252, 173e60 size58, 173ea0 size17, 173ec0 size45, 173ef0 size48,
+  173f50 size87, 173fb0 size29) + 4 NO-.pdata gap leaves (173b00, 173f20,
+  173f2c, 173f38 -- check-in validation unproven, framing stands here, same
+  stance as s110-s116). Validator-style check (entry + snake_case +
+  no-default) clean x16 this session.
+
+- Concrete findings:
+  - **Locale facet get-or-create pair CLOSED (NEW E entry rows, 3).**
+    All install the vt chain _Facet_base(0x140a98540) ->
+    facet(0x140a98560) [-> codecvt_base(0x140a99738) | ctype_base(
+    0x140a99770) -> ctype<char>(0x140a99790) / codecvt<char,char>(
+    0x140a99938)]; TDs pefile-verified s117 (@TD+0x10 names:
+    .?AV_Facet_base@std@@ COL 0x140bc09b0, .?AVfacet@locale@std@@
+    COL 0x140bc0088, .?AVcodecvt_base@std@@ COL 0x140bc0cc8,
+    .?AUctype_base@std@@ COL 0x140bc0890,
+    .?AV?$ctype@D@std@@ COL 0x140bc0d90,
+    .?AV?$codecvt@DDU_Mbstatet@@@std@@ COL 0x140bc0b00).
+    `locale_ctype_facet_get_or_create 0x1401736c0` NEW (499B .pdata self
+    0x1401736c0..0x1401738b3 unw 0x140c08eb4, dump e117_1736c0_4030.txt;
+    census E8 x19 (173610 sibling @0x140173648 + 18 unclaimed), E9/qword
+    x0). Lock via 0x14095d5c4 @0x1401736e8 (unclaimed); cache [0xcfe388]/
+    id [0xce6478] (counter [0xce6460]++ @0x140173716-26); facet array
+    [locale+8]: id<[arr+0x18] && ptr!=0 -> return; [arr+0x24]!=0 ->
+    0x14095dd30 fallback @0x140173780; else create alloc 0x30 via
+    0x14095ca68 @0x1401737a7, name [arr+0x28]/[arr+0x30]/"" @0x140ae18ee,
+    copy via 0x14095deac @0x140173820, vt chain above @0x14017382e-57,
+    body32 from 0x14095e318 @0x14017385e -> [obj+0x10/+0x20] @
+    0x140173863-6e, register 0x14016a5c0+0x14095dcf8 @0x14017387c/888,
+    slot8 probe @0x140173893, store [0xcfe388] @0x140173896; empty-name
+    throw via 0x14095db6c("bad locale name" @0x140ae78f0) @0x1401738ad.
+    `locale_codecvt_char_facet_get_or_create 0x1401738c0` NEW (471B
+    .pdata self ..0x140173a97 unw 0x140c08f6c, dump same; census E8 x3
+    (@0x14017131c/@0x140172cb5/@0x1409627d6 unclaimed), E9/qword x0).
+    Verbatim skeleton twin: cache [0xcfe380]/id [0xcfed00] (shared counter
+    [0xce6460]++ @0x140173916-26), alloc 0x10 @0x1401739a7, vt chain ending
+    codecvt<char,char> @0x140173a4c-53, register @0x140173a60/6c, store
+    [0xcfe380] @0x140173a7a; NO 32B body-copy leg (header-only 0x10 object
+    -- recorded diff). Twin of 1736c0 -- do NOT merge.
+    `facet_double_call_dispatch_bool 0x140173610` NEW (143B .pdata self
+    ..0x14017369f unw 0x140c08e90, dump e117_173540_36c4.txt; census E8 x2
+    (@0x1401735ba in unclaimed 173540, @0x14092e815 in unclaimed 92e800),
+    E9/qword x0). rdi=[holder+0x40]->+0x8 facade; [rdi]_slot8 probe
+    @0x140173638; rax=1736c0(lea [rsp+0x28]) @0x140173648; r8=[[rax]+0x40]
+    fn-ptr call @0x14017365a (edx=zx dl); guard reset; [rdi]_slot+0x10
+    @0x14017367a + deleting-style cleanup @0x14017368e. Host ctx: 173540
+    (193B .pdata, unclaimed, sighted only -- NO row this session: stores
+    0x201@+0x18, 6@+0x20, facade alloc, call this dl=0x20 @0x1401735ba ->
+    [+0x58]).
+  - **byte-vector grow/resize pair CLOSED (NEW E entry rows, 2).**
+    `byte_vector_grow_insert 0x140173b20` NEW (569B .pdata self
+    ..0x140173d59 unw 0x140c09024, dump e117_1736c0_4030.txt; census E8 x1
+    ONLY @0x1401711ba in K-claimed decode_png_file_to_rgba_buffer
+    0x1401710d0 (row stands, endorsed-only), E9/qword x0).
+    vector<uint8_t>-shaped {begin@+0, cursor@+8, cap_end@+0x10}:
+    len=r9-r8; len==0 -> ret @0x140173b7a; len<=gap -> in-place memmove
+    leg (crt_memcpy 0x1409a1120 J-row @0x140173ce8/d01/d10/d26/d37);
+    else growth: overflow-guard -> 173ea0 throw @0x140173d4d, new_cap=
+    max(needed, cap+(cap>>1)) @0x140173bb7-bcc, alloc via C 173aa0
+    @0x140173bdb (endorsed-only), copy legs @0x140173c11/c2f/c49/c5f
+    (1-byte-alias fast leg len==1 @0x140173c16-2f), free old via
+    0x1000/header/sized-delete 0x14095c65c @0x140173c9b (F/C rows stand),
+    install {begin,cursor,cap_end} @0x140173ca0-cb5.
+    `byte_vector_resize_zero_fill 0x140173d60` NEW (252B .pdata self
+    ..0x140173e5c unw 0x140c09104, dump same; census E8 x1 ONLY
+    @0x140170ee5 in unclaimed 0x140170c10, E9/qword x0). new_size>
+    0x7fffffff -> 173ea0 @0x140173e56; cap/new_cap math @0x140173d91-dae
+    (max(new_size, cap+(cap>>1)) with near-max guard); alloc 173aa0
+    @0x140173dc3; memset-zero via 0x1409a0e90 @0x140173ddc (unclaimed);
+    memcpy @0x140173dee; free leg @0x140173e24; install @0x140173e29-38.
+    Resize twin of 173b20 -- do NOT merge.
+  - **alloc/throw/memmove leaves CLOSED (NEW E entry rows, 5).**
+    `aligned_alloc_32_core 0x140173e60` NEW (58B .pdata self
+    ..0x140173e9a unw 0x140bf878c, dump same; census E8 x10 (95ed8c...
+    96823c unclaimed), E9/qword x0). rax=rcx+0x27; overflow ->
+    0x140169e70 (C failfast row stands); alloc via 0x14095ca68
+    @0x140173e70 (unclaimed; head retry loop via 0x1409b6ab8 sighted);
+    null -> 0x1409b74e0 @0x140173e8e (unclaimed); align-down ~0x1f,
+    [rax-8]=raw @0x140173e85. = C 173aa0's >=0x1000 leg factored
+    standalone -- distinct entry, do NOT merge with C 173aa0.
+    `throw_vector_too_long 0x140173ea0` NEW (17B .pdata self
+    ..0x140173eb1 unw 0x140bf878c; census E8 x14 (173b20-d4d/173d60-e56 +
+    12 unclaimed), E9/qword x0). rcx="vector too long" @0x140ae7968
+    (verified s117); call 0x14095db00 @0x140173eab (unclaimed; head
+    @0x14095db00 builds local + throw TI 0x140cb5a10 @0x14095db1d);
+    int3 tail. Twin-shape of 1736a0 -- do NOT merge.
+    `throw_out_of_range_string 0x1401736a0` NEW (17B .pdata self
+    ..0x1401736b1 unw 0x140bf878c, dump e117_173540_36c4.txt; census E8
+    x11 (1c6210...97e6bc unclaimed), E9/qword x0). rcx="invalid string
+    position" @0x140ae7950 (verified s117); call 0x14095db24
+    @0x1401736ab (unclaimed; head builds local + throw TI 0x140cb5a78
+    @0x14095db41); caller arg preserved only as rdx. Distinct entry.
+    `memmove_to_end_return 0x140173ec0` NEW (45B .pdata self
+    ..0x140173eed unw 0x140bf87f0; census E8 x2 ALL NO-.pdata thunk
+    block, E9/qword x0). len=r8-rdx; memcpy via J-row @0x140173ed9;
+    rax=dst(r9)+len. Arg-order twin of 173ef0 -- do NOT merge.
+    `memmove_from_begin_return 0x140173ef0` NEW (48B .pdata self
+    ..0x140173f20 unw 0x140bf87f0; census E8 x1 thunk-block, E9/qword
+    x0). len=rdx-rcx; memcpy @0x140173f0c; rax=dst(r8)+len.
+  - **deleting-dtor trampoline + this-adjust + stream wrappers CLOSED
+    (NEW E entry rows, 6).**
+    `facet_ptr_deleting_dtor_trampoline 0x140173b00` NEW (gap leaf:
+    NO-.pdata, prev 173aa0 C-row / next 173b20; 20B to ret @0x140173b13;
+    census E8 x3 + E9 x11 ALL NO-.pdata thunk block, qword x0).
+    rcx=[rcx]; null -> ret; edx=1; jmp *[rcx]_slot0 @0x140173b10.
+    Sibling of s116 174260 (LocalFree tail) -- do NOT merge.
+    `basic_ostream_adjust_and_forward_a/b/c 0x140173f20/173f2c/173f38`
+    NEW (3 gap leaves, 12B each to jmp; dump same lines 675-688;
+    census E8/E9 x0 each; qword x1 each @0x140a99928 (a, basic_ostream
+    vt region COL-verified s117) / @0x140ae79d8 (b) / @0x140ae7998 (c)
+    -- b/c hosting blocks are DATA qwords, not vt slots, recorded
+    verbatim). Body: rax=(i64)[rcx-4]; rcx-=rax; jmp 0x140172540 /
+    0x140172680 / 0x1401726f0 (all unclaimed, sighted only).
+    `stream_compare_via_global 0x140173f50` NEW (87B .pdata self
+    ..0x140173fa7 unw 0x140c09144; census E8 x24 (8dxxxx cluster +
+    97c064...97db28 + 984248 unclaimed), E9/qword x0). Singleton
+    getter 0x14008df20() -> [0x140d1f810] @0x140173f70 (gap leaf,
+    unsighted beyond head lea); call 0x1409ad934 @0x140173f8f
+    (unclaimed); eax<0 -> eax=-1 cmovs @0x140173f96-9b. Sign-normalize
+    compare wrapper -- sibling of 173fb0, do NOT merge.
+    `stream_global_singleton_fetch 0x140173fb0` NEW (29B .pdata self
+    ..0x140173fcd unw 0x140c09154; census E8 x4 (@0x140189510,
+    @0x1401c454a, @0x1408f4d44/e4b unclaimed), E9/qword x0). r9=&local;
+    call 0x14008df30 @0x140173fc3 (unclaimed; head calls 0x14008df20);
+    rax pass-through. Fetch twin of 173f50 -- do NOT merge.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **dead-arg shapes** (no live-bug claim):
+  1736a0/173ea0 throw literals regardless of caller arg (arg survives
+  only as rdx into helper) -- compiler-generated MSVC throwers, no
+  defect claimed. (b) **1.5x growth overflow legs**: 173b20 growth
+  guards len>0x7fffffff-(cursor-begin) -> throw @0x140173d4d;
+  173d60 near-max cap guard keeps rbx=0x7fffffff @0x140173dbb (no
+  second cap check before 173aa0 alloc @0x140173dc3 -- recorded
+  verbatim; alloc size there is rbx which in the guarded leg is
+  <=0x7fffffff by construction, no overflow claim). (c) 1736c0/1738c0
+  facet-count bound `id < [arr+0x18]` (jae miss) then unchecked
+  `[arr+0x10]+id*8` load @0x14017374b/94b -- bound-checked, no OOB
+  claim. (d) 173f20-family hosting: b/c qwords sit in DATA blocks,
+  not vtables (caller table unidentified -- left for A/B). Standing
+  proposals unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25
+  list0 alloc count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): hottest new leaves
+  are callees, not these entries -- aligned_alloc_32_core host census
+  (E8 x10 into 173e60 + E8 x64 into C 173aa0 endorsed) and string.assign
+  callees dwarf the facet get-or-create cold paths (1736c0 E8 x19
+  first-call-heavy); 173b20's single K-host call is PNG-decode cold --
+  recorded for B lane, no E perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s117 -- do not re-open without new evidence:
+     173610 (NEW facet_double_call_dispatch_bool, .pdata, E8 x2),
+     1736a0 (NEW throw_out_of_range_string, .pdata, E8 x11; literal
+     "invalid string position", TI cb5a78 sighted), 1736c0 (NEW
+     locale_ctype_facet_get_or_create, .pdata, E8 x19; cache cfe388,
+     alloc 0x30+32B body), 1738c0 (NEW locale_codecvt_char_facet_
+     get_or_create, .pdata, E8 x3; cache cfe380, alloc 0x10 header-only),
+     173b00 (NEW facet_ptr_deleting_dtor_trampoline, NO-.pdata gap,
+     E8 x3+E9 x11 thunk-block), 173b20 (NEW byte_vector_grow_insert,
+     .pdata, E8 x1 in K 1710d0 endorsed; 1.5x growth + in-place leg),
+     173d60 (NEW byte_vector_resize_zero_fill, .pdata, E8 x1 in
+     170c10), 173e60 (NEW aligned_alloc_32_core, .pdata, E8 x10; C
+     173aa0 core factored), 173ea0 (NEW throw_vector_too_long, .pdata,
+     E8 x14; "vector too long", TI cb5a10 sighted), 173ec0 (NEW
+     memmove_to_end_return, .pdata, E8 x2 thunk-block), 173ef0 (NEW
+     memmove_from_begin_return, .pdata, E8 x1 thunk-block), 173f20
+     (NEW basic_ostream_adjust_and_forward_a, NO-.pdata gap, qword x1
+     @a99928; jmp 172540), 173f2c (NEW ..._b, NO-.pdata gap, qword x1
+     DATA @ae79d8; jmp 172680), 173f38 (NEW ..._c, NO-.pdata gap,
+     qword x1 DATA @ae7998; jmp 1726f0), 173f50 (NEW
+     stream_compare_via_global, .pdata, E8 x24; singleton d1f810),
+     173fb0 (NEW stream_global_singleton_fetch, .pdata, E8 x4).
+     Prior closures s37-s116 stand (see s116 block). Endorsed-only
+     (rows stand, NOT claimed): 173aa0 (C aligned_alloc_32), 1710d0
+     (K decode_png_file_to_rgba_buffer), 1740d0 (A throw_range_error_
+     codecvt), 173fb0-below/s116 set (173fd0..174540 E rows stand),
+     95c65c (C/F sized-delete), 9a1120 (J crt_memcpy), 169e70 (C
+     crt_fatal_failfast), 9d97d8/9d9728 (E floor rows; 9d97d8 dual-claim
+     D/E flagged s115).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s117 notes: (a) Sixteen
+     173xxx entries now E-claimed (framing/shape only); callees
+     95d5c4/95d63c/95db00/95db24/95dcf8/95deac/95dd30/95ca68/95e318/
+     16a5c0/172540/172680/1726f0/08df20/08df30/9ad934/9a0e90 semantics
+     stay with their owners -- E adds entry rows only. (b) The
+     pre-173fd0 run is now framed on both sides (173610..173fb0
+     claim-side + s116 173fd0+ claimed); gap between 173540 end
+     (0x140173601+int3 pad) and 173610 head is pad only -- recorded, no
+     row. 173540 itself left UNCLAIMED (ctor neighbour of 173610,
+     sighted only -- claim next session only if it fits E lane or hand
+     to A/B). (c) 173f20-family b/c hosting blocks (DATA qwords
+     @ae79d8/@ae7998) handed to A/B as sighting only (owner unclaimed).
+     (d) If check-in REJECTS NO-.pdata entries (4 gap leaves above),
+     framing stands here -- do not re-census. Coordinate sea-floor fix
+     (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics;
+     s117 adds 173b00/173ec0/173ef0 edges into it -- census only);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-173610 run neighbours
+     before 173610 (173310..173610 -- 173540 already sighted, check
+     ownership first, framing only); sqrt-family gap neighbours of
+     173fd0 (check ownership first); 1752b0's 77 caller semantics
+     (A/B -- sighting only). Restore PROGRESS-E sessions 1-12 if
+     transcripts surface; keep appending (do not overwrite).
+
+## 2026-12-09 20:4x UTC (session 118)
+- What I looked at this session: FOCUS.md, ../GOAL.md, stormworks64_rea_analysis.md,
+  PROGRESS-E s117 tail (live file /root/stormworks-re/PROGRESS-E.md, 21548 lines
+  pre-session; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1364 lines
+  pre-) / TYPES-E (4536) tails, REJECTED.txt (2 E-rows for interior
+  0x140790f26 -- s118 adds no interior rows; all 7 new rows are .pdata-self
+  entries, verified programmatically after append). Took s117 next-step-3
+  verbatim: "pre-173610 run neighbours before 173610 (173310..173610 -- 173540
+  already sighted, check ownership first, framing only); sqrt-family gap
+  neighbours of 173fd0 (check ownership first); 1752b0's 77 caller semantics
+  (A/B -- sighting only)". Ownership check first (strict entry-row grep
+  SYMBOLS A-K + overrides.txt + GHIDRA-A/B): in 0x140173200..0x140173700 NO
+  entry rows below 173610 (173610/1736a0/1736c0 are E s117 rows, endorsed-only
+  here). Extended low end to 1732c0: 1732c0 is the codecvt<char,char> vt
+  slot0 (qword @0xa99938, seen in s117 vt dump) and is the natural floor
+  below 173310; predecessors 173200 (26B .pdata), 17321a (6B .pdata error-tail
+  fragment calling 9b74e0 @0x14017321a), 173220 (160B .pdata string copy/alloc)
+  left UNCLAIMED this session (sighted heads only -- 173220 body seen in dump:
+  SSO copy vs 173aa0-alloc+memcpy legs; 173200 tail fragment) -- next-session
+  candidates, do not re-census. Callees: 0x1401728e0/0x1401728a0/0x14016aa70/
+  0x14095e03c(->9a1798)/0x14095ca68/0x14095dd38/0x14095e044 (all unclaimed,
+  sighted only), 0x14095c65c (C/F sized-delete rows stand, endorsed-only),
+  0x1409b74e0 (unclaimed fail helper, sighted only), 0x140169f30 (unclaimed
+  "string too long" thrower head, sighted only -- NOT claimed, A lane).
+  Parked items (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (.pdata break-on-zero parse, full-.text raw rel32 E8/E9 census partitioned
+  by .pdata containment, s101 lesson; COL/TD walks via TD-RVA @COL+0xc ->
+  name @TD+0x10, s118-verified; string/IAT checks) only. Binary SHA-256
+  re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e118_scan.py/_out.txt,
+  e118_scan2.py/_out.txt, e118_1732c0_3610.txt, e118_173200_3620.txt,
+  e118_ctx_1728a0.txt, e118_symbols.txt (append staging -- symbols/types
+  appended to live files; staging + this progress staging kept for record).
+  SYMBOLS-E/TYPES-E session-118 blocks appended (+7 entry rows ->
+  SYMBOLS-E 1371 lines; TYPES-E 4564 lines; every address entry-verified
+  programmatically after append: 7 .pdata-self validator-safe -- 1732c0
+  size77, 173310 size152, 1733b0 size77, 173400 size61, 173440 size134,
+  1734d0 size99, 173540 size193). Validator-style check (entry + snake_case
+  + no-default) clean x7 this session. No NO-.pdata gap rows added (band gaps
+  are int3 pads only, recorded below).
+
+- Concrete findings:
+  - **codecvt<char,char> scalar-deleting dtor CLOSED (NEW E entry row, 1).**
+    `codecvt_char_base_scalar_deleting_dtor 0x1401732c0` NEW (77B .pdata
+    self 0x1401732c0..0x14017330d unw 0x140c08df8, dump
+    e118_1732c0_3610.txt; census E8 x0, E9 x0, qword x1 @0x140a99938
+    codecvt<char,char> vt slot0). Body: vt chain @0x1401732cd-2f2
+    a99938(codecvt<char,char> COL bc0b00 TD
+    .?AV?$codecvt@DDU_Mbstatet@@@std@@) -> a99738(codecvt_base COL bc0cc8)
+    -> a98560(facet COL bc0088) -> a98540(_Facet_base COL bc09b0), all TDs
+    pefile-verified s118 (@TD+0x10 names); if flags&1 sized-delete
+    edx=0x10 @0x1401732fa-ff via 0x14095c65c (C/F rows stand, endorsed-only);
+    rax=obj ret. Header-only 0x10 facet created by s117 1738c0
+    get-or-create. Distinct from s116 codecvt_wchar_base_dtor_tail 174540
+    (wchar vt chain, NO delete leg) -- do NOT merge.
+  - **facet-holder helper trio + ctor CLOSED (NEW E entry rows, 4).**
+    Shared MI-adjust idiom: adj = obj + (s64)[[obj]+4] (movslq @+4 of
+    primary vt, then add) -- field offsets below are adj-relative.
+    `facet_holder_reset_if_present 0x140173310` NEW (152B .pdata self
+    ..0x1401733a8 unw 0x140c08e24; census E8 x7 (@172931 in 1728e0,
+    @173519 in 1734d0, +5 unclaimed 8dc2e0/8dc4b0/8f26e0/92e800/93b1b0),
+    E9/qword x0). rdi=[adj+0x48] facade @0x140173324; null -> ret obj;
+    local via 1728e0 @0x140173336 (unclaimed helper, head: [local]=rdx,
+    slot8 probe, [local+8]=al -- sighted only); if [local+8]!=0:
+    facade slot+0x68 call @0x140173349, eax==-1 -> flag|4 via 16aa70
+    @0x140173364 (unclaimed; edx&=0x17->[obj+0x10] head sighted); 95e03c
+    thunk @0x14017336a (jmp 9a1798, unclaimed) al==0 -> 1733b0
+    @0x140173378; slot+0x10 call on adjusted [local+0x48] @0x140173397.
+    `facet_holder_flag_reset 0x1401733b0` NEW (77B .pdata self
+    ..0x1401733fd unw 0x140c08e58; census E8 x6 (@1728b9 in 1728a0,
+    @173378 in 173310, +4 unclaimed), E9/qword x0). Gates: [adj+0x10]!=0
+    -> ret; ([adj+0x18]&2)==0 -> ret; slot+0x68 eax==-1 -> flag|4 via
+    16aa70 @0x1401733f1. Flag-reset leg of 173310 -- distinct entry.
+    `facet_holder_is_active 0x1401734d0` NEW (99B .pdata self
+    ..0x140173533 unw 0x140bf90e0; census E8 x4 (@170d8c/@170e45 in
+    170c10 x2, @172227 in 1721d0, @17230d in 1722c0 -- all unclaimed),
+    E9/qword x0). eax=[adj+0x10]; eax!=0 -> edx=([adj+0x48]!=0?2:6)|eax
+    @0x1401734ea-503, 16aa70, return 0; eax==0 -> rcx=[adj+0x50]!=0 ->
+    173310(rcx) @0x140173519; return ([adj+0x10]==0) via sete
+    @0x14017352a. Predicate sibling -- distinct entry, do NOT merge.
+    `facet_holder_ctor_with_probe 0x140173540` NEW (193B .pdata self
+    ..0x140173601 unw 0x140bf9a28, dump e118_1732c0_3610.txt + s117
+    e117_173540_36c4.txt; census E8 x4 (@170cc8 in 170c10, @1729e7 in
+    172960, @1c3fad in 1c3ef0, @8d77fb in 8d7770 -- all unclaimed),
+    E9/qword x0; s117 sighted-only, now claimed). Stores: +0x18=0x201
+    @0x14017355d, +0x20=6 @0x14017357a, +0x08/+0x28/+0x30/+0x38=0,
+    +0x14=0/+0x10=0 (r14=0), ebp=zx r8b; alloc 0x10 via 95ca68
+    @0x140173596, [alloc+8]=95dd38(1) @0x1401735a0 (both unclaimed,
+    sighted only); [obj+0x40]=alloc, [obj+0x48]=rdx, [obj+0x50]=0;
+    call 173610(dl=0x20) @0x1401735ba (E s117 row, endorsed); [obj+0x58]=al;
+    [obj+0x48]==0 -> flag|4 via 16aa70; ebp!=0 -> 95e044(obj)
+    @0x1401735e1 (unclaimed, sighted only). Ctor neighbour of 173610 --
+    distinct entry, do NOT merge. In-band gaps are int3 pads only
+    (17330d..310 x3, 1733a8..3b0 x8, 1733fd..400 x3, 17434d..440 x3
+    [17343d..440], 1734c6..4d0 x10, 173533..540 x13) -- recorded, no rows.
+  - **streambuf ctor + sized-delete wrapper CLOSED (NEW E entry rows, 2).**
+    `basic_streambuf_ctor 0x140173440` NEW (134B .pdata self
+    ..0x1401734c6 unw 0x140bf87f0; census E8 x4 (08c35e in 08c344,
+    172d1d in 172d10, 1c3fbb in 1c3ef0, 8d782c in 8d7770 -- all
+    unclaimed), E9/qword x0). [rcx]=0x140a99818 basic_streambuf vt (COL
+    bc0ad8 TD .?AV?$basic_streambuf@DU?$char_traits@D@std@@@std@@
+    pefile-verified s118) @0x14017344a-454; alloc 0x10 via 95ca68
+    @0x14017345c; [alloc+8]=95dd38(1) @0x140173466; [obj+0x60]=alloc;
+    self-link stores +0x18=obj+8, +0x20=obj+0x10, +0x38=obj+0x28,
+    +0x40=obj+0x30, +0x50=obj+0x48, +0x58=obj+0x4c @0x14017346f-4a7;
+    zero *links @0x1401734ab-bd; rax=obj ret. MSVC basic_streambuf<char>
+    ctor shape (framing only).
+    `sized_delete_aligned_wrapper 0x140173400` NEW (61B .pdata self
+    ..0x14017343d unw 0x140bf878c; census E8 x3 ALL .pdata thunk-block
+    hosts (@9e0ed8 in 9e0ec0, @9e0fe5 in 9e0fd0, @a93ec1 in a93ea0 --
+    sighted only), E9/qword x0). rax=rdx; size<0x1000 -> tail-jmp
+    sized-delete @0x140173428-432 (edx=size) via 95c65c (C/F rows stand);
+    else rcx=[rdx-8], r8+=0x27, rax=rdx-rcx-8, >0x1f -> 9b74e0 fail
+    @0x140173437 (unclaimed), else rax=rcx + same tail. Standalone = the
+    free leg inlined in s117 173b20/173d60 (they call 95c65c directly)
+    factored as own entry -- distinct, do NOT merge with 95c65c.
+  - **Predecessor sightings (NO rows this session).** 173200 (26B .pdata
+    tail fragment, census E9 x1 in 1730c0), 17321a (6B .pdata, call
+    9b74e0 @0x14017321a then int3 -- error tail of 173200 frame), 173220
+    (160B .pdata string copy: cap<0x10 SSO copy leg vs alloc via C 173aa0
+    @0x14017328c (endorsed-only) + memcpy 9a1120 @0x14017329e (J-row);
+    census E8 x3 in 98293c/983fd0/984248 unclaimed). Left for next session
+    if wanted (check ownership first -- currently unclaimed).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **adj-deref without null guard** (no live-bug
+  claim): 173310/1733b0/1734d0 deref [obj] then [vt+4] then [adj+...]
+  with no null check on obj or vt -- compiler-generated holder helpers,
+  callers presumably guarantee non-null (census hosts all pass live
+  objects); recorded verbatim, no defect claimed. (b) 173400 fail leg:
+  aligned-header validation (ptr-hdr-8)>0x1f diverts to 9b74e0 failfast
+  helper instead of freeing -- recorded; same shape as inlined legs in
+  173b20/173d60, no double-free claim. (c) 173540 stores rdx facade arg
+  into [obj+0x48] BEFORE the 173610 probe, then branches on [obj+0x48]==0
+  to set flag|4 -- if caller passes null rdx the probe still runs via
+  [obj+0x40] alloc (173610 reads [holder+0x40]->+8, not +0x48) -- no
+  null-deref claim from 173610 body alone (its [rdi] deref is on the
+  alloc-derived ptr). Standing proposals unchanged (s13 sea-floor copy,
+  s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape clamp), all
+  pending human review. Perf note (no change proposed without counts):
+  hottest new entries are callees/hosts, not these bodies -- 173310's
+  slot+0x68 vcall + 16aa70 flag path and 173540's 4 hosts are setup/cold
+  paths; 173400's thunk-block hosts (9e0xxx) are CRT dtor-thunk traffic
+  (F/B lane) -- recorded, no E perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s118 -- do not re-open without new evidence:
+     1732c0 (NEW codecvt_char_base_scalar_deleting_dtor, .pdata, qword x1
+     slot0; vt chain TD-verified, delete leg size 0x10), 173310 (NEW
+     facet_holder_reset_if_present, .pdata, E8 x7), 1733b0 (NEW
+     facet_holder_flag_reset, .pdata, E8 x6), 173400 (NEW
+     sized_delete_aligned_wrapper, .pdata, E8 x3 thunk-block), 173440
+     (NEW basic_streambuf_ctor, .pdata, E8 x4; vt a99818 TD-verified),
+     1734d0 (NEW facet_holder_is_active, .pdata, E8 x4), 173540 (NEW
+     facet_holder_ctor_with_probe, .pdata, E8 x4; s117 sighting now
+     claimed). Prior closures s37-s117 stand (see s117 block).
+     Endorsed-only (rows stand, NOT claimed): 173610 (E s117
+     facet_double_call_dispatch_bool), 173aa0 (C aligned_alloc_32),
+     95c65c (C/F sized-delete), 9a1120 (J crt_memcpy), 169e70 (C
+     crt_fatal_failfast), 9d97d8/9d9728 (E floor rows; 9d97d8 dual-claim
+     D/E flagged s115).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s118 notes: (a) Seven 173xxx
+     entries now E-claimed (framing/shape only); callees
+     1728e0/1728a0/16aa70/95e03c/95ca68/95dd38/95e044/9b74e0 semantics
+     stay with their owners -- E adds entry rows only. (b) The
+     pre-173610 run is now framed on both sides (1732c0..173540
+     claim-side + s117 173610..173fb0 claimed + s116 173fd0+ claimed);
+     in-band gaps are int3 pads only -- recorded, no rows. (c) 169f30
+     "string too long" thrower sighted (head only) handed to A lane as
+     sighting only (owner unclaimed; TI family cb5a10 via 95db00).
+     (d) Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics;
+     s118 adds 173400's 3 E8 edges into it -- census only);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: immediate predecessors
+     173200/17321a/173220 below 1732c0 (173220 string-copy body already
+     dumped in e118_173200_3620.txt -- check ownership first, framing
+     only); sqrt-family gap neighbours of 173fd0 (check ownership
+     first); 1752b0's 77 caller semantics (A/B -- sighting only).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 20:42 UTC (session 119)
+- What I looked at this session: FOCUS.md, ../GOAL.md, stormworks64_rea_analysis.md,
+  PROGRESS-E s118 tail (live file /root/stormworks-re/PROGRESS-E.md, 21743 lines
+  pre-session; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1371 lines
+  pre-) / TYPES-E (4564) tails, REJECTED.txt (2 E-rows for interior
+  0x140790f26 -- s119 adds no interior rows; all 5 new rows are .pdata-self
+  entries, verified programmatically after append). Took s118 next-step-3
+  verbatim: "immediate predecessors 173200/17321a/173220 below 1732c0
+  (check ownership first, framing only); sqrt-family gap neighbours of
+  173fd0 (check ownership first); 1752b0's 77 caller semantics (A/B --
+  sighting only)". Ownership check first (strict entry-row grep
+  SYMBOLS A-K + overrides.txt + GHIDRA-A/B): 173200/17321a/173220 carry NO
+  entry rows binary-wide (unclaimed); the 173fd0 gap leaves
+  (173fd0/173fe0/173ff0/174000/174010) are already E s116 rows
+  (float_abs_mask / floor / sin / atan2 / cos thunks) -- sqrt-gap item
+  therefore reduces to a closure verification, no new rows there.
+  Extended low end to 1730c0: the three s118 sightings turn out to be
+  fragments of ONE logical std::string append-range operation split
+  across FOUR .pdata entries (1730c0 head / 17312e grow tail / 173200
+  shared epilogue / 17321a free-fail stub), chained unwinds
+  c08d90 -> c08da4 -> c08dbc -> c08dcc; 173220 is its string-copy
+  sibling. Callees: 0x140169f30 (unclaimed "string too long" thrower
+  head, sighted only -- handed to A lane in s118, still unclaimed),
+  0x1409b74e0 (unclaimed failfast-shaped helper, sighted only),
+  0x140173aa0 (C aligned_alloc_32 row stands, endorsed-only),
+  0x1409a1120 (J crt_memcpy row stands, endorsed-only),
+  0x14095c65c (C/F sized-delete rows stand, endorsed-only).
+  Parked items (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (.pdata break-on-zero parse, full-.text raw rel32 E8/E9 census partitioned
+  by .pdata containment, s101 lesson; string checks) only. Binary SHA-256
+  re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e119_scan.py/_out.txt,
+  e119_1730c0_3320.txt, e119_173fb0_4070.txt, e119_symbols.txt
+  (append staging -- symbols/types appended to live files; staging +
+  this progress staging kept for record).
+  SYMBOLS-E/TYPES-E session-119 blocks appended (+5 entry rows ->
+  SYMBOLS-E 1377 lines; TYPES-E 4577 lines; every address entry-verified
+  programmatically after append: 5 .pdata-self validator-safe -- 1730c0
+  size110, 17312e size210, 173200 size26, 17321a size6, 173220 size160).
+  Validator-style check (entry + snake_case + no-default) clean x5 this
+  session. NO-.pdata gap rows added (173fd0 band gaps are int3 pads +
+  the five s116 thunks only, recorded below).
+
+- Concrete findings:
+  - **std::string append-range split entry CLOSED (NEW E entry rows, 4).**
+    Layout is pw_msvc_string (SSO threshold 0x10: buf-or-ptr @+0x00,
+    size @+0x10, cap @+0x18, SSO cap 0xf).
+    `string_append_range_inplace_head 0x1401730c0` NEW (110B .pdata self
+    0x1401730c0..0x14017312e unw 0x140c08d90, dump e119_1730c0_3320.txt;
+    census E8 x34 (16a070 x2, 18eda0 A-row, 18efa0 A-row, 18fe70 via E9,
+    1c43b0 x8, 1c4600, 1c57e0, 1c6270, 1c6830, 1c84d0, 1ca910, 1ef5a0
+    G-row x5, 8ed5d0 A/K-row, 8f3000, 8f5500 x3, 8f5740 x2, 94aab0,
+    955030, 963390 x2 -- hosts sighted only except A/G/K rows endorsed),
+    E9 x1 (@0x140190085 in unclaimed 0x14018fe70), qword x0). Saves
+    rbx/rbp/rsi/rdi/r13/r14, sub rsp 0x20 (@0x1401730c0-cc); rbp=[rcx+0x18]
+    cap, r14=[rcx+0x10] size, rsi=r8 count, r13=rdx src, rdi=rcx str;
+    rax=cap-size (@0x1401730db-de); count>rax -> growth leg @0x140173115
+    (ja @0x1401730ea); else [rcx+0x10]=size+count, buf = cap>=0x10 ?
+    [rcx] : rcx (SSO), memcpy(buf+size, src, count) via J 9a1120
+    @0x140173107, [buf+size+count]=0 @0x14017310c, jmp shared epilogue
+    173200 @0x140173110.
+    `string_append_range_grow_tail 0x14017312e` NEW (210B .pdata self
+    ..0x140173200 unw 0x140c08da4; census E8 x0, E9 x0, qword x0 --
+    reached ONLY by fallthrough from head overflow leg @0x140173115
+    after the 0x7fffffffffffffff guard passes). Saves r12/r15;
+    needed=size+count, rcx=needed|0xf; clamped leg vs 1.5x-cap
+    heuristic (rdx=cap>>1; rax=max-rdx; cap>rax -> newcap=rcx(clamped)
+    else rax=cap+rdx, newcap=max(needed|0xf, rax) @0x140173148-163);
+    alloc(newcap+1) via C 173aa0 @0x14017316b (endorsed); [str+0x10]=
+    needed, [str+0x18]=newcap; memcpy old (heap [str] @0x14017318b-191
+    vs SSO str @0x1401731d8-db) + memcpy src (count) via 9a1120;
+    [newbuf+needed]=0; free old: aligned leg (size>=0x1000: [old-8]
+    header, +0x27, (ptr-hdr-8)<=0x1f else -> fail stub 17321a
+    @0x1401731c9) else sized-delete 95c65c @0x1401731d1 (C/F rows);
+    [str]=newbuf @0x1401731f3; fallthrough epilogue 173200. Zero direct
+    callers -- fallthrough-only entry (validator-safe .pdata start).
+    `string_append_epilogue_shared 0x140173200` NEW (26B .pdata self
+    ..0x14017321a unw 0x140c08dbc; census E8 x0, E9 x1 from head
+    @0x140173110, qword x0). rbx=[rsp+0x60], rax=rdi (str), rsp/callee
+    restore, ret @0x140173213. Reached by head jmp AND grow-tail
+    fallthrough. Interior @+0x14 (@0x140173214 call 169f30, int3 pad)
+    is the head overflow target (jb @0x140173128) -- recorded, NO
+    separate row (interior of .pdata entry; avoids rejection shape).
+    `string_grow_aligned_free_fail 0x14017321a` NEW (6B .pdata self
+    ..0x140173220 unw 0x140c08dcc; census E8/E9/qword x0). call 9b74e0
+    @0x14017321a (unclaimed failfast helper, sighted only), int3 tail.
+    Error stub of the split entry (own .pdata start). Four entries =
+    one logical append; do NOT merge (each is its own .pdata start).
+  - **String copy-from-other CLOSED (NEW E entry row, 1).**
+    `string_copy_from_other 0x140173220` NEW (160B .pdata self
+    ..0x1401732c0 unw 0x140c08de4, dump e119_1730c0_3320.txt; census
+    E8 x3 (@0x14098295a in unclaimed 0x14098293c, @0x1409841a5 in
+    unclaimed 0x140983fd0, @0x140984407 in unclaimed 0x140984248),
+    E9/qword x0). src heap ptr if [src+0x18]>=0x10 else SSO addr;
+    len=[src+0x10]; len<0x10: movups 16B [src]->[dst], [dst+0x10]=len,
+    [dst+0x18]=0xf, ret (rax unset -- recorded); else rbx=len|0xf
+    clamped 0x7fffffffffffffff (cmova @0x140173284), alloc(rbx+1) via
+    C 173aa0 @0x14017328c (endorsed), [dst]=newbuf, memcpy(newbuf,
+    srcbuf, len+1) via J 9a1120 @0x14017329e, [dst+0x10]=len,
+    [dst+0x18]=rbx, ret. Assign-from sibling of the append trio --
+    distinct entry, do NOT merge.
+  - **173fd0 sqrt-gap neighbours CLOSED (no rows).** Gap bytes
+    0x140173fcd..0x140174020 (dump e119_173fb0_4070.txt) = exactly five
+    s116-claimed gap leaves -- 173fd0 float_abs_mask (andps
+    [0x140bb6310] @0x140173fd0), 173fe0 floor thunk (jmp 9d97d8),
+    173ff0 sin thunk (jmp 9da2b0), 174000 atan2 thunk (jmp 9bdfc0),
+    174010 cos thunk (jmp 9dbcb0) -- separated by int3 pads only.
+    NO sqrt leaf exists in this gap (sqrt bodies live with the
+    0x1409dxxxx math bodies; s116 census stands). Recorded closed;
+    do not re-census.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **grow-tail has zero direct callers**
+  (fallthrough-only from head) -- any future refactor touching head
+  1730c0 must preserve the register staging (rdi/r13/rsi/r14/rbp/rbx)
+  across the head->tail seam; recorded for the human, no defect
+  claimed. (b) 173220 SSO leg leaves rax unset (void return assumed;
+  heap leg rax=newbuf is a memcpy side-effect) -- if any caller reads
+  rax after the SSO leg that is a latent shape worth a human look;
+  census hosts are stub-sized (44-618B) and were not decoded this
+  session, so no caller claim is made. (c) 17312e/173220 both clamp
+  capacity growth at 0x7fffffffffffffff and delegate overflow to the
+  unclaimed 169f30 thrower -- consistent MSVC shape, recorded.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human
+  review. Perf note (no change proposed without counts): head 1730c0
+  is a hot entry (E8 x34; 1c43b0 x8, 1ef5a0 x5) but its in-place fast
+  path avoids allocation by design; the grow tail's 1.5x-cap heuristic
+  + full old-buffer copy is the cost centre on repeated appends --
+  worth profiling only if string-heavy paths (header join in
+  18efa0/1ef5a0 hosts) hitch; no E-lane perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s119 -- do not re-open without new evidence:
+     1730c0 (NEW string_append_range_inplace_head, .pdata, E8 x34),
+     17312e (NEW string_append_range_grow_tail, .pdata, fallthrough-
+     only x0), 173200 (NEW string_append_epilogue_shared, .pdata,
+     E9 x1; interior 173214 throw call recorded, no row), 17321a (NEW
+     string_grow_aligned_free_fail, .pdata, x0), 173220 (NEW
+     string_copy_from_other, .pdata, E8 x3), 173fd0 gap (s116 thunks
+     only, NO sqrt leaf -- closed). Prior closures s37-s118 stand
+     (see s118 block).
+     Endorsed-only (rows stand, NOT claimed): 1732c0..173540 (E s118),
+     173610/1736c0/1738c0 (E s117; I _thread twins stand separately),
+     173aa0 (C aligned_alloc_32), 95c65c (C/F sized-delete), 9a1120
+     (J crt_memcpy), 18eda0/18efa0 (A rows), 1ef5a0 (G row),
+     8ed5d0 (A/K rows).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s119 notes: (a) Five 173xxx
+     entries now E-claimed (framing/shape only); callees
+     169f30/9b74e0 semantics stay with their owners -- E adds entry
+     rows only. 169f30 "string too long" thrower remains unclaimed
+     (A lane sighting from s118 stands). (b) The pre-1732c0 run is now
+     framed on both sides (1730c0..173220 claim-side + s118
+     1732c0..173540 + s117 173610..173fb0 + s116 173fd0+ claimed);
+     in-band gaps are int3 pads only -- recorded, no rows.
+     (c) Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics;
+     s119 adds 1730c0's E9 edge into 18fe70 only -- census only);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: immediate predecessors below
+     1730c0 (.pdata entries < 1730c0 -- check ownership first, framing
+     only); 1752b0's 77 caller semantics (A/B -- sighting only).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 20:47 UTC (session 120)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s13-s119 (live
+  file /root/stormworks-re/PROGRESS-E.md, 21921 lines pre-session; sessions 1-12
+  still missing; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1377
+  lines pre-) / TYPES-E (4577) tails, REJECTED.txt (2 E-rows for interior
+  0x140790f26 -- s120 adds no interior rows). Took s119 next-step-3 verbatim:
+  "immediate predecessors below 1730c0 (.pdata entries < 1730c0 -- check
+  ownership first, framing only); 1752b0's 77 caller semantics (A/B --
+  sighting only)". Ownership check first (strict entry-row grep SYMBOLS A-K +
+  overrides + GHIDRA-A/B + PhysicsWorks symbols.txt): in
+  0x140171000..0x1401730c0 ONLY three K rows exist (1710d0
+  decode_png_file_to_rgba_buffer, 1715c0 crt_basic_ostream_xsputn_vtable_body,
+  171726 crt_basic_istream_xsgetn_vtable_body) -- all endorsed-only, NOT claimed
+  this session. The rest of the band (172de0/172e40/172fb0 string trio, the
+  MSVC streambuf/filebuf/ios/istream/ostream bodies, the facet-holder helpers)
+  had NO entry rows binary-wide (mentions only inside A/G/I evidence text).
+  Scope taken: decode the string cluster immediately below s119's 1730c0
+  (172de0 clear 94B / 172e40 push_back 73B-head split / 172fb0 assign-len 91B-head
+  split + gap leaf 172f90 strlen) and entry-claim those four; the MSVC
+  streambuf/istream/ostream bodies interleaved in the same band are K/A/B-owned
+  and are framed-not-claimed here (their vt TDs verified so the next session
+  does not re-derive them). Parked items (host+0x12200 drain, body+0x238
+  consumer, entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per
+  FOCUS; objdump + python/pefile (.pdata break-on-zero parse, full-.text raw
+  rel32 E8/E9 census partitioned by .pdata containment, s101 lesson; COL/TD
+  walks via TD-RVA @COL+0xc -> name @TD+0x10; string checks) only. Binary
+  SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e120_scan.py/_out.txt,
+  e120_scan2.py/_out.txt, e120_171000_30c0.txt (2761 lines, full band),
+  e120_172d00_30c0.txt, e120_symbols.txt/e120_types_add.txt (append staging --
+  symbols/types appended to live files; staging + this progress staging kept
+  for the record).
+  SYMBOLS-E/TYPES-E session-120 blocks appended (+4 entry rows ->
+  SYMBOLS-E 1381 lines; TYPES-E 4592 lines; every address entry-verified
+  programmatically after append: 3 .pdata-self validator-safe (172de0 size94,
+  172e40 size73-head, 172fb0 size91-head) + 1 NO-.pdata gap leaf (172f90 --
+  check-in validation unproven, framing stands here, same stance as
+  s94 290f90 / s110-s119 gap leaves)). Validator-style check (entry +
+  snake_case + no-default) clean x4 this session.
+
+- Concrete findings:
+  - **String clear FREE leg CLOSED (NEW E entry row).**
+    `string_clear_and_reset_sso 0x140172de0` NEW (94B .pdata self
+    0x140172de0..0x140172e3e unw 0x140bfcc7c, dump e120_171000_30c0.txt;
+    census E8 x205, E9 x10, qword x0; unclaimed pre-session -- only
+    mention-rows in A/G/I evidence text, no entry row). Body:
+    rdx=[str+0x18] cap @0x140172de9; cap<0x10 -> SSO reset leg
+    @0x140172e1f; else rdx=cap+1, rcx=[str] heap ptr; rdx<0x1000 (jb
+    @0x140172e00) -> sized-delete @0x140172e1a via 0x14095c65c (C/F rows
+    stand, endorsed-only); else aligned leg (+0x27 size bump, [p-8]
+    header, (p-hdr-8)<=0x1f check ja @0x140172e15 -> fail stub
+    0x1409b74e0 @0x140172e38, unclaimed sighted-only) then same call.
+    Reset leg: [str+0x10]=0, [str+0x18]=0xf, [str]=0 byte. Hottest string
+    free in the band by an order of magnitude (205 E8; next is 172fb0 x100).
+    Distinct from J/A 17b520 pw_str16_destroy (str16 variant, different
+    free path) -- do NOT merge.
+  - **String push_back char CLOSED (NEW E entry row).**
+    `string_push_back_char 0x140172e40` NEW (73B head .pdata self
+    ..0x140172e89, continuations 172e89/172ea8 one logical fn split across
+    three .pdata entries like s119's append trio; census E8 x23
+    (1718b0 x1, 184b40 x2, 18f7b2, 18f9f0 x3, 18fc40, 18fe70 x1 + tail),
+    E9/qword x0; unclaimed pre-session). Head: rsi=[str+0x10] size
+    @0x140172e4d, r15b=zx dl @0x140172e51, rbp=[str+0x18] cap; size<cap ->
+    fast leg [str+0x10]=size+1 @0x140172e65, buf=SSO-select (cap>=0x10 ?
+    [str] : str) @0x140172e69-72, buf[size]=ch @0x140172e72, buf[size+1]=0
+    @0x140172e76, ret. Grow leg (@0x140172e89): 0x7fffffffffffffff max-check
+    @0x140172e98 (jb -> thrower 169f30 @0x140172f77), 1.5x-cap heuristic
+    (rdx=cap>>1; rax=max-rdx; cap>rax -> newcap=needed|0xf else
+    cap+rdx, max), alloc via C 173aa0, memcpy old (heap vs SSO legs) +
+    store ch + NUL, free old via aligned/sized-delete legs, [str]=newbuf.
+    Thrower 169f30 sighted head s120 (lea rcx,"string too long"
+    @0x140ae78b8 pefile-verified + call 95db00) -- NOT claimed, A lane
+    (s118 handoff stands). Distinct from s119 append-range trio
+    (single-char vs range) -- do NOT merge.
+  - **String assign-from-cstr(len) CLOSED (NEW E entry row).**
+    `string_assign_from_cstr_len 0x140172fb0` NEW (91B head .pdata self
+    ..0x14017300b, continuations 17300b/17309a/1730b0/1730b6 one logical
+    fn in four .pdata entries; census E8 x100, E9 x2, qword x0; unclaimed
+    pre-session). Head: rbp=[str+0x18] cap @0x140172fc2, rsi=r8 len,
+    r15=rdx src; len<=cap (ja @0x140172fcf -> grow @0x140172ff5):
+    [str+0x10]=len @0x140172fe0, buf=SSO-select @0x140172fd7-f2,
+    memcpy(buf,src,len) via J 9a1120 @0x140172fe7, [buf+len]=0
+    @0x140172fec, jmp epilogue-cont 17309a @0x140172ff0. Grow leg:
+    0x7fffffffffffffff max-check @0x140172fff -> interior thrower stub
+    1730b6 (@0x1401730b0 entry tail, call 169f30 -- recorded, NO separate
+    row, interior/fragment shape cf. s119 173214), same 1.5x heuristic,
+    alloc C 173aa0, memcpy+free. Assign-len sibling of s119
+    string_copy_from_other (src-only) -- do NOT merge. A-row
+    wstring_convert_utf16_to_utf8_core 0x1408ed5d0 (SYMBOLS-A:269) cites
+    172e40/1730c0 as its append legs -- endorsed, no E conflict.
+  - **strlen fused gap leaf CLOSED (NEW E entry row, NO-.pdata).**
+    `string_strlen_from_cstr 0x140172f90` NEW (gap leaf, containing()==None;
+    prev .pdata 172f77/172f7d 6B stubs / next .pdata 172fb0; live leg
+    @0x140172f90..jmp @0x140172faa, dump lines 2670-2679). Census E8/E9/
+    qword x0 -- inlined only: 172460 computes strlen inline
+    (r8=-1; inc/cmpb $0,(rdx+r8) @0x140172481-488) and tail-jumps straight
+    to 172fb0, bypassing this leaf. Body: r8=0xffffffffffffffff
+    @0x140172f90; loop inc r8 @0x140172fa0, cmpb $0,(rdx+r8) jne
+    @0x140172fa3; jmp 0x140172fb0 @0x140172faa. Fused strlen+assign leaf
+    (len lands in r8 = assign's arg3). Distinct gap head from 172fb0 --
+    do NOT merge (validator may reject NO-.pdata row; framing stands here).
+  - **Band frame (sighted, NOT claimed -- K/A/B lane).** The band
+    0x140171000..0x1401730bc interleaves the string cluster with the MSVC
+    iostream bodies, all vtable-anchored (pefile-verified s120:
+    basic_streambuf vt 0x140a99818 COL bc0ad8 TD @0x140cc9620;
+    basic_filebuf vt 0x140a99898 COL bc0750 TD @0x140cc93d0;
+    basic_ios vt 0x140a99918 COL bc04a0 TD @0x140cc96d8;
+    basic_ostream vt 0x140a99928 COL bc00d8 TD @0x140cc9770;
+    codecvt<char,char> vt 0x140a99938 -- s118 E row stands for its dtor).
+    Census highlights (e120_scan_out.txt): qword-only slots
+    171310/171340/171390/1713f0/1714d0/1715c0(K)1716f0/1718b0/171b00/
+    171b70/171c60/1725c0/172600/172770 (basic_streambuf/istream virtuals);
+    E9-only thunk heads 172410 x49, 172820 x18, 1728a0 x4, 1726c0 x4;
+    unclaimed facet-holder helpers 1728e0/172960 (call E s118
+    173310/173540) and 1721d0/1722c0 (call E s118 1734d0); streambuf
+    guards 172a80/1728a0-shape at 172a80 (E8 x3) -- all left to K/A/B with
+    the band census recorded so nobody re-traces. K rows 1710d0/1715c0/
+    171726 endorsed-only (171726 chain-fragment corrections stand).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **grow-leg max-check asymmetry** (no live-bug
+  claim): 172e40/172fb0 grow legs throw via 169f30 when needed exceeds
+  0x7fffffffffffffff, but the 1.5x-cap heuristic itself
+  (cap+(cap>>1)) is computed after the max guard with cmova clamp-to-max
+  @0x140172ee1/@0x140173038 -- consistent with s119's 17312e grow tail;
+  recorded so a human does not "add" a second guard. (b) 172f90's
+  tail-jmp into 172fb0 means any future split of 172fb0's head must
+  preserve the r8=len staging at the jmp @0x140172faa. (c) 172de0's
+  aligned-free validation ((ptr-hdr-8)<=0x1f else failfast stub) matches
+  the s118 sized_delete_aligned_wrapper shape -- no double-free claim
+  from these bodies alone. Standing proposals unchanged (s13 sea-floor
+  copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape clamp),
+  all pending human review.
+  Perf note (no change proposed without counts): hottest new entries are
+  172de0 (E8 x205, string free on every temp-string teardown) and 172fb0
+  (x100, assign) -- cost is host trip count (codecvt/HTTP/JSON builders),
+  not these leaves; 172e40's grow leg allocates via C 173aa0 on the
+  size==cap edge only. Recorded for B lane, no E perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s120 -- do not re-open without new evidence:
+     172de0 (NEW string_clear_and_reset_sso, .pdata, E8 x205),
+     172e40 (NEW string_push_back_char, .pdata-head + continuations
+     172e89/172ea8 one logical fn, E8 x23), 172fb0 (NEW
+     string_assign_from_cstr_len, .pdata-head + continuations
+     17300b/17309a/1730b0/1730b6 one logical fn, E8 x100; interior
+     thrower stub 1730b6 recorded, no row), 172f90 (NEW
+     string_strlen_from_cstr, NO-.pdata gap leaf, E8/E9/qword x0;
+     tail-jmp into 172fb0). Prior closures s37-s119 stand (see s119 block).
+     Endorsed-only (rows stand, NOT claimed): 1710d0 (K
+     decode_png_file_to_rgba_buffer), 1715c0 (K
+     crt_basic_ostream_xsputn_vtable_body), 171726 (K
+     crt_basic_istream_xsgetn_vtable_body + fragment corrections),
+     1732c0..173540 (E s118), 173610/1736c0/1738c0 (E s117),
+     173aa0 (C aligned_alloc_32), 95c65c (C/F sized-delete), 9a1120
+     (J crt_memcpy), 8ed5d0 (A wstring_convert core + K wide-narrow).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s120 notes: (a) Four 172xxx
+     entries now E-claimed (framing/shape only); callees
+     169f30/9b74e0/95c65c/9a1120 semantics stay with their owners -- E adds
+     entry rows only. 169f30 "string too long" thrower remains unclaimed
+     (A lane sighting from s118 stands; head re-verified s120 @0x140169f30-3b).
+     (b) The MSVC stream cluster in 171000..172c40 (basic_streambuf/
+     filebuf/ios/istream/ostream virtuals + facet-holder helpers
+     1728e0/172960/1721d0/1722c0) is framed-not-claimed s120 for K/A/B --
+     vt TDs @0x140a99818/a99898/a99918/a99928 verified s120 (COL bc0ad8/
+     bc0750/bc04a0/bc00d8); band census in e120_scan_out.txt is the
+     complete edge list for whoever claims them. (c) 172f90's fused
+     strlen->assign tail-jmp recorded for whoever splits 172fb0 later.
+     (d) If check-in REJECTS NO-.pdata entries (172f90 above), framing
+     stands here -- do not re-census. Coordinate sea-floor fix (s13) with
+     G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-171000 run neighbours below
+     171070 (.pdata entries < 0x140171070 -- check ownership first,
+     framing only); 1752b0's 77 caller semantics (A/B -- sighting only).
+     Restore PROGRESS-E sessions 1-12 if transcripts surface; keep
+     appending (do not overwrite).
+
+## 2026-12-09 20:56 UTC (session 121)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s119-s120 (live
+  file /root/stormworks-re/PROGRESS-E.md, 22112 lines pre-session; sessions 1-12
+  still missing), SYMBOLS-E (1381 lines pre-) / TYPES-E (4592) tails,
+  REJECTED.txt (19 lines; 2 E-rows for interior 0x140790f26 -- s121 adds no
+  interior rows). Took s120 next-step-3 verbatim: "Optional small E-lane
+  follow-ups if wanted: pre-171000 run neighbours below 171070 (.pdata entries
+  < 0x140171070 -- check ownership first, framing only); 1752b0's 77 caller
+  semantics (A/B -- sighting only)". Ownership check first (strict entry-row
+  grep SYMBOLS A-K + overrides + GHIDRA-A/B + PhysicsWorks symbols.txt over
+  0x140170000..0x140171070 AND 0x14016f000..0x140171070): ZERO entry rows in
+  either window. Mentions only: K SYMBOLS-K.txt:148 (1710d0 decode_png_file_
+  to_rgba_buffer row cites 170c10/1708e0/16c6c0 + ae79b0/ae7980 pair shape,
+  endorsed-only) and E s117/s118 facet-holder sightings (16aa70/173540/
+  1734d0), A 8ed5d0 (endorsed). The band therefore had no E-claim conflict;
+  scope taken: entry-claim the four .pdata entries below 171070
+  (1708e0 png decode wrapper / 170c10 streambuf open+prime / 170f40 holder
+  teardown / 170ff0 lodepng State scalar-deleting dtor) + the one live-code
+  gap leaf between them (170a90 lodepng state init-defaults, 0x1a8 defaults),
+  framing the 3872B walker 16f9c0 + helpers 1721d0/1722c0/172c40/172d10/
+  171e40 sighted-only. Parked items (host+0x12200 drain, body+0x238
+  consumer, entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per
+  FOCUS; objdump + python/pefile (.pdata break-on-zero parse, full-.text raw
+  rel32 E8/E9 census partitioned by .pdata containment, s101 lesson; COL/TD
+  walks via TD-RVA @COL+0xc -> name @TD+0x10; string checks) only. Binary
+  SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e121_scan.py/_out.txt,
+  e121_scan2.py/_out.txt, e121_170000_1070.txt (1084 lines, full band),
+  e121_169f00_170200.txt (walker 16f9c0 head/tail + 169f60 base dtor +
+  16f4f0 stride helper). SYMBOLS-E/TYPES-E session-121 blocks appended
+  (+5 entry rows -> SYMBOLS-E 1386 lines; TYPES-E 4605 lines; 4 .pdata-self
+  validator-safe (1708e0 size424 unw c087d0, 170c10 size815 unw c08808,
+  170f40 size170 unw c08884, 170ff0 size119 unw c088b8) + 1 NO-.pdata gap
+  leaf (170a90 -- check-in validation unproven, framing stands here, same
+  stance as s94 290f90 / s120 172f90)). Validator-style check (entry +
+  snake_case + no-default) clean x5 this session.
+
+- Concrete findings:
+  - **PNG stream decode wrapper CLOSED (NEW E entry row).**
+    `png_decode_stream_to_rgba 0x1401708e0` NEW (424B .pdata self
+    0x1401708e0..0x140170a88 unw 0x140c087d0, dump e121_170000_1070.txt
+    :601-709; census E8 x1 ONLY @0x140171143 in K-row 1710d0 (endorsed-only,
+    no K re-claim), E9/qword x0; unclaimed pre-session). Body: big frame
+    (sub rsp,0x1f8 @0x1401708f1); state pair dwords 6/8 @[rbp-0x40/-0x3c]
+    (:0x140170928-32); [rdi]=0 @0x140170936; ae79b0 pair staged [rsp+0x30]
+    (r12 @0x140170912) then 170a90 init call @0x140170923; walker call
+    16f9c0(rcx=rdi,r9=&pair) @0x140170956 fail -> cleanup @0x140170a3a;
+    success: mode gate (pair-2)&~0xb==0 or pair2==8 @0x140170996-99c else
+    ebx=0x38 @0x14017099e; bounds [rsi]<=0x1000 + [r14]<=0x1000
+    @0x1401709a8-bb else ebx=0x5e @0x140170a26; stride 16c6c0 @0x1401709c1
+    -> alloc 9b6ab8 @0x1401709c9, [rdi]=rax (NULL->ebx=0x53 @0x1709d9);
+    rasterizer 16dd20 @0x140170a0b; ebx=[rbp+0xd0] fallthrough cleanup
+    (free local, [rbp-0x38/-0x30]=0, 16cdf0 @0x140170a5c). Walker 16f9c0
+    (3872B .pdata 0x14016f9c0..0x1401708e0 unw c087b8, SIGHTED ONLY this
+    session: tail @16fa80 loop head inside 1708e0's .pdata range is the
+    CONTINUATION of walker -- dump e121_169f00_170200.txt:7173+ shows
+    chunk-len/remaining bounds @16fa93-a3, CRC32 table 0x140adf810 loop
+    @16faa9-46e, IHDR/zTXt/tEXt/iTXt/pHYs dispatch @1700b3-386 incl. tag
+    compares "zTXt"@0x1401700d9/"iTXt"@0x14017020e/"tIME"@0x14017028e/
+    "pHYs"@0x140170316, error ladder to [rbx+0x1a0] codes
+    0x26/29/2a/2b/2c/2d/39/3f/40/45/48/49/4a/4b/53/59/5b/5c -- NOT entry-
+    claimed, K-lane; stride helper 16f4f0 (140B, sighted: channel dispatch
+    {0,2->1,3->2,4->3,6->4} * bitdepth @[rdx+0x14] @16f533-6c) corroborates
+    K's 16c6c0 stride cite -- endorsed sightings only.
+  - **Streambuf open+prime CLOSED (NEW E entry row).**
+    `streambuf_open_path_and_prime 0x140170c10` NEW (815B .pdata self
+    0x140170c10..0x140170f3f unw 0x140c08808, dump :791-1001; census E8 x1
+    ONLY @0x140171118 in K 1710d0 (endorsed-only), E9/qword x0; unclaimed
+    pre-session). Body: path select (cap[rdx+0x18]>=8 ? [rdx] : rdx)
+    @0x140170c36-3d; stack holder vt chain [rsp+0x60]=0x140ae7988 (DATA
+    WORD 0xb000000000 pefile-verified -- COL walk here is coincidental,
+    recorded verbatim, do NOT treat as COL) then [rbp+0x10]=rsp+0x10 /
+    0x140a99808 (ios_base COL bc0358 TD .?AVios_base@std@@) ->
+    0x140a99918 (basic_ios COL bc04a0 TD .?AV?$basic_ios@DU?$char_traits@D@std@@@std@@)
+    @0x170c4c-79; xorps zero [rbp+0x40] @0x170c66; MI-adjust idiom (s118
+    E) with ae7998 (basic_istream COL bc0db8) -> ae79d8 (basic_ifstream
+    COL bc0680) @0x170c8e/de; holder ctor 173540 @0x170cc8 (E s117 shape,
+    endorsed sighting); filebuf-set 172d10 @0x170cfd + open 172c40
+    @0x170d0b (both unclaimed sighted-only). TWO identical prime legs
+    (1721d0 probe @0x170d4c/@0x170e05 + slot8 @0x170d80/@0x170e3c + 1734d0
+    @0x170d8c/@0x170e45 + testb $6,[holder+0x70] @0x170d9e/@0x170e57 ->
+    slot+0x50 @0x170dc3/@0x170e7c or -1/zero leg @0x170dc9/@0x170e82 +
+    slot+0x10 @0x170df0/@0x170ea9; rdi += then -= second-leg delta
+    @0x170df3/@0x170eb6). Grow: byte-vec {begin@+0,cursor@+8,cap_end@+0x10}
+    @0x170eb9-cf; 173d60 resize @0x170ee5 (E s117, endorsed) / 9a0e90
+    memset @0x170efa; cursor [rsi+8] @0x170f03; append 1722c0 @0x170f17
+    if rdi>0; teardown 170f40 @0x170f22 (entry row below). One fn, two
+    legs (seek-begin + seek-cur halves) -- do NOT split.
+  - **Holder teardown CLOSED (NEW E entry row).**
+    `streambuf_holder_teardown 0x140170f40` NEW (170B .pdata self
+    0x140170f40..0x140170fea unw 0x140c08884, dump :1003-1045; census
+    E8 x2 (@0x140170f22 in 170c10 above (E-claimed this session),
+    @0x140172696 in unclaimed 172680), E9 x1 @0x1409e0a00 (NO-.pdata thunk
+    block, sighted only), qword x0; unclaimed pre-session). Body: rbx=
+    rcx+0xb0 @0x140170f46; adjust=(s64)[[holder]+4] @0x170f52-59; store
+    ae79d8 @[holder+adjust] @0x170f5d-64; store edx=adjust-0xb0
+    @0x170f77-7d; 171e40(rcx=rbx-0xa0) @0x170f8b (unclaimed 339B sighted);
+    store ae7998 @0x170f91-a3; store edx=adjust-0x18 @0x170fb6-ba;
+    [rbx]=a99918 @0x170fce THEN [rbx]=a99808 @0x170fd8 (back-to-back vt
+    stores, final=ios_base -- base-chain dtor shape, recorded verbatim);
+    95e0bc(rcx=rbx) @0x170fde (unclaimed, call only). Cleanup leg of
+    170c10 -- do NOT merge (open-prime vs teardown).
+  - **LodePNG State dtor + init pair CLOSED (NEW E entry rows x2).**
+    `lodepng_state_scalar_deleting_dtor 0x140170ff0` NEW (119B .pdata self
+    0x140170ff0..0x140171067 unw 0x140c088b8, dump :1046-1075; census
+    E8/E9 x0, qword x1 @0x140ae7980 -- [0x140ae7980]=0x140170ff0 itself
+    pefile-verified s121; vt-8=COL bc0c28 TD .?AVState@lodepng@@, slot+8
+    is DATA 0xb000000000 -- NOT a standard MSVC vt, recorded verbatim).
+    Body: [rcx]=ae7980 @0x14017100b; rcx=[rcx+0x98] @0x14017100e; free via
+    9aa8a4 @0x14017101a if nonzero; [rbx+0x98]=0,[rbx+0xa0]=0
+    @0x140171021-28; 16cdf0(rcx=rbx+0xb8) @0x140171036 (unclaimed sighted);
+    [rbx]=ae79b0 (LodePNGState, COL bc09d8 TD .?AULodePNGState@@)
+    @0x140171043 (derived->base overwrite); flags&1 -> sized-delete
+    edx=0x1a8 via 95c65c @0x14017104c-54 (C/F rows stand, endorsed);
+    rax=rbx ret. Sibling base 169f60 (sighted only: [rcx]=ae79b0 + flags&1
+    delete 0x1a8 @0x140169f60-8a, dump e121_169f00_170200.txt:61-73) -- do
+    NOT merge (derived frees +0x98 + destroys +0xb8 + chain; base trivial).
+    `lodepng_state_init_defaults 0x140170a90` NEW (NO-.pdata gap leaf,
+    live leg @0x140170a90..ret @0x140170c06, containing()==None (prev
+    .pdata 1708e0..a88 / next .pdata 170c10), dump :718-781; census E8 x2
+    (@0x140170923 in 1708e0 above, @0x14017117d in K 1710d0 endorsed-only),
+    E9/qword x0; unclaimed pre-session). Body: zero qwords across
+    +0x08..+0x138 (step-8 stores @0x170a99-b4d) + dword zeros +0x140/+0x15c;
+    defaults verbatim: +0x2c=1 @0x170a92 (dword), +0x30=1 @0x170b59 (qword),
+    +0x38=2 @0x170b61, +0x3c=1 @0x170b68, +0x40=0x800 @0x170b6f, +0x44=3
+    @0x170b76, +0x48=0x80 @0x170b7d, +0x4c=1 @0x170b84, +0x68=1 @0x170b99,
+    +0x6c=1 @0x170b8b, +0x70=1 @0x170b92, +0x88=1 @0x170ba0, +0x90=6
+    @0x170baa, +0x94=8 @0x170bb4, +0xc8=6 @0x170bbe, +0xcc=8 @0x170bc8,
+    +0x1a0=1 @0x170bfc (error field init 1, walker overwrites with ladder
+    codes). Gap leaf (validator may reject -- framing stands here).
+  - **Band frame (sighted, NOT claimed -- K/A/B lane).** The band
+    0x1401708e0..0x140171067 is the file-load preamble for K's 1710d0:
+    ae7980/ae79b0 are .data vptr WORDS (not COLs -- COLs are at vt-8:
+    bc0c28/bc09d8), ae7988 is a raw data qword 0xb000000000, ae7998/ae79d8
+    are basic_istream/basic_ifstream vptr slots ([ae7998]=173f38 adjust-
+    thunk E s117, [ae79d8]=173f2c adjust-thunk E s117 -- both ENDORSED,
+    rows stand). Walker 16f9c0 (3872B) + helpers 16c6c0/16cdf0/16dd20/
+    1721d0/1722c0/172c40/172d10/171e40 remain unclaimed; band census in
+    e121_scan_out.txt is the edge list for whoever claims them. 16f4f0
+    stride helper sighted (K cite corroborated, no row).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **170ff0 chain overwrite**: [rcx]=ae7980 then
+  later [rbx]=ae79b0 before optional delete -- if any caller holds a stale
+  State* across the dtor's free of +0x98 (0x14017101a) that is a UAF shape,
+  but no caller evidence this session (census x0 E8/E9, qword-only) -- no
+  live-bug claim. (b) 1708e0's [rdi]=0 @0x140170936 before walker: walker
+  error paths free locals at @170524-area (dump e121_170000_1070.txt tail
+  0x140170524-5cd frees r12/r14 + sets [rbx+0x1a0]=0x53/0x59) -- consistent
+  ownership, recorded. (c) 170c10's ae7988 store is a DATA qword copied as
+  a vptr-shaped word: [rsp+0x60]=0x140ae7988 (address of the holder slot
+  itself @0x170c40-47) then adjust reads [that+4] -- the s118 MI idiom
+  reads (s64)[[holder]+4] where holder==rsp+0x60, so [ae7988+4] is the
+  adjust dword inside the data block -- recorded so a human does not
+  "fix" it into a vt assignment. Standing proposals unchanged (s13
+  sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66
+  shape clamp), all pending human review.
+  Perf note (no change proposed without counts): 1708e0/170c10 each have a
+  single caller (K 1710d0) -- cost is per-PNG-decode trip count (image
+  loads), not these wrappers; walker CRC32 byte loop @16faa9-46e is the
+  cost centre on large IDATs, K-lane profiling only.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s121 -- do not re-open without new evidence:
+     1708e0 (NEW png_decode_stream_to_rgba, .pdata, E8 x1 K-host),
+     170c10 (NEW streambuf_open_path_and_prime, .pdata, E8 x1 K-host;
+     two prime legs one fn), 170f40 (NEW streambuf_holder_teardown,
+     .pdata, E8 x2 + E9 x1 thunk-block), 170ff0 (NEW
+     lodepng_state_scalar_deleting_dtor, .pdata, qword x1 @ae7980),
+     170a90 (NEW lodepng_state_init_defaults, NO-.pdata gap leaf,
+     E8 x2). Prior closures s37-s120 stand (see s120 block).
+     Endorsed-only (rows stand, NOT claimed): 1710d0 (K decode_png),
+     1715c0 (K xsputn body), 171726 (K xsgetn body + fragment corrections),
+     1732c0..173540 (E s118), 173610/1736c0/1738c0 (E s117),
+     173f20/173f2c/173f38 (E s117 stream thunks -- ae7998/ae79d8 slots),
+     173aa0 (C), 95c65c (C/F), 9a1120 (J), 8ed5d0 (A/K).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s121 notes: (a) Five 170xxx
+     entries now E-claimed (framing/shape only); walker 16f9c0 + helpers
+     16c6c0/16cdf0/16dd20/1721d0/1722c0/172c40/172d10/171e40 semantics stay
+     with K/A/B -- E adds entry rows only. (b) ae7988/ae7980/ae79b0/ae7998/
+     ae79d8 identity table (TYPES-E s121) is the vptr-word map for the
+     PNG/stream cluster -- do not re-derive COL walks. (c) If check-in
+     REJECTS NO-.pdata entries (170a90 above), framing stands here -- do
+     not re-census. Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-1708e0 run neighbours below
+     16f9c0 (.pdata entries < 0x14016f9c0 -- check ownership first,
+     framing only; walker 16f9c0 itself stays K-lane sighted-only);
+     1752b0's 77 caller semantics (A/B -- sighting only). Restore
+     PROGRESS-E sessions 1-12 if transcripts surface; keep appending
+     (do not overwrite).
+
+## 2026-12-09 20:54 UTC (session 122)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s119-s121 (live
+  file /root/stormworks-re/PROGRESS-E.md, 22317 lines pre-session; sessions 1-12
+  still missing; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1386
+  lines pre-) / TYPES-E (4605) tails, REJECTED.txt (19 lines; 2 E-rows for
+  interior 0x140790f26 -- s122 adds no interior rows). Took s121 next-step-3
+  verbatim: "pre-1708e0 run neighbours below 16f9c0 (.pdata entries
+  < 0x14016f9c0 -- check ownership first, framing only; walker 16f9c0 itself
+  stays K-lane sighted-only)". Ownership check first (strict entry-row grep
+  SYMBOLS A-K + overrides + GHIDRA-A/B + PhysicsWorks symbols.txt over
+  0x14016f000..0x14016f9c0 AND 0x14016e000..0x14016f000): ZERO entry rows in
+  either window (only mention is the s121 E-row 1708e0 citing 16f4f0 sighted).
+  Scope taken: entry-claim the five logical heads below the walker
+  (16f020 Adam7 reconstruct / 16f430 bitpack head / 16f4f0 convert head /
+  16f710 text-chunk head / 16ef70 copy-stride), framing the three
+  continuation fragments (16f45e/16f57c/16f755 + epilogues 16f6e5/16f97c) as
+  interior NO-row fragments per s119 stance, and sighting-only the walker
+  callees 16c330/16ac90/16cae0/16e190/16ea70 (no rows, heads-only assertion).
+  Parked items (host+0x12200 drain, body+0x238 consumer, entry+0x178 reader)
+  deliberately NOT taken. No Ghidra/REA per FOCUS; objdump + python/pefile
+  (.pdata break-on-zero parse, full-.text raw rel32 E8/E9 census partitioned
+  by .pdata containment, s101 lesson; table/COL/string pefile checks) only.
+  Binary SHA-256 re-verified d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e122_scan.py/_out.txt,
+  e122_scan2.py/_out.txt, e122_16ef70_16f9c0.txt (787 lines, full band),
+  e122_ctx_710call.txt/e122_ctx_4f0call.txt (walker call sites).
+  SYMBOLS-E/TYPES-E session-122 blocks appended (+5 entry rows ->
+  SYMBOLS-E 1391 lines; TYPES-E 4620 lines; all 5 .pdata-self validator-safe
+  programmatically entry-verified after append: 16f020 size1034 unw c086dc,
+  16f430 size46-head unw c08700, 16f4f0 size140-head unw c08738, 16f710
+  size69-head unw c08780, 16ef70 size167 unw c0759c). Continuation fragments
+  16f45e/16f4d0/16f57c/16f6e5/16f755/16f97c deliberately NOT rowed (interior/
+  fallthrough fragments, cf. s119 173214 + s120 1730b6 stance). Validator-style
+  check (entry + snake_case + no-default) clean x5 this session.
+
+- Concrete findings:
+  - **Adam7 reconstruct CLOSED (NEW E entry row).**
+    `lodepng_adam7_interlace_reconstruct 0x14016f020` NEW (1034B .pdata self
+    0x14016f020..0x14016f42a unw 0x140c086dc, dump e122_16ef70_16f9c0.txt
+    :70-334; census E8 x1 ONLY @0x14016f6c6 in 16f4f0 (E-claimed this session,
+    endorsed-internal), E9/qword x0; unclaimed pre-session). Body: stack
+    locals via 16e190 @0x16f09c (unclaimed 1069B .pdata 0x14016e190..0x14016e5bd
+    unw 0x140c08634 sighted); bitdepth esi=[rsp+0x210] @0x16f049 saved
+    [rsp+0x38]; r11=esi>>3 @0x16f0b5; >=8-bit leg (esi>=8 jb @0x16f0a4):
+    8-pass loop (r8=7 @0x16f0c7) over static tables 0x140adfc10/0x140adfc30/
+    0x140adf7d8/0x140adfdc8 (pefile-verified s122: first dwords
+    [8,8,8,4,4,2,2,0..]/[0,0,4,0,2,0,1,0..]/[8,8,4,4,2,2,1..]/[0,4,0,2,0,1,0..]),
+    byte copy movzbl (%rax,%r13,1)/mov %al,(%rcx,%r9,1) @0x16f1a6-ae; <8-bit
+    leg @0x16f22e (bit-extract shr %cl/and_bpl; or %al,(%r8,%rdi,1)
+    @0x16f374); canary check 95c3a0 @0x16f40a. Caller 16f4f0 @0x16f6c6 passes
+    r9d=[rsp+0x40]/r8d=[rsp+0x44] @0x16f6b0-b8 + stack ebx @0x16f6c2.
+    Distinct from rasterizer head 16dd20 (138B sighted) -- do NOT merge.
+  - **Bitpack head CLOSED (NEW E entry row; continuation framed, no row).**
+    `lodepng_bitpack_or_unpack_bits 0x14016f430` NEW (46B head .pdata self
+    0x14016f430..0x14016f45e unw 0x140c08700, dump :341-354; logical fn
+    continues 16f45e..16f4d0 (114B .pdata self unw 0x140c08714) incl epilogue
+    @0x16f4d0 -- ONE logical fn in two .pdata entries, heads only; census E8
+    x2 ALL in 16f4f0 (@0x16f5dc, @0x16f6a4 endorsed-internal), E9/qword x0;
+    unclaimed pre-session). Head: eax=stack arg5 @0x16f441; r14=r9-r8
+    @0x16f44e; eax==0 je epilogue @0x16f45a-c ->0x14016f4d0. Continuation:
+    read src bit movzbl/shr %cl/and $1 @0x16f48d-a7, btr/bts %r8d,%eax
+    @0x16f4ac/b2, store @0x16f4b9, r11+=r14 @0x16f4c2. Distinct from Adam7
+    walker (raw gather/scatter) -- do NOT merge. 16f45e/16f4d0 NO rows
+    (interior fragments).
+  - **Convert head CLOSED (NEW E entry row; continuation framed, no row).**
+    `lodepng_convert_pixels 0x14016f4f0` NEW (140B head .pdata self
+    0x14016f4f0..0x14016f57c unw 0x140c08738, dump :409-452; continuation
+    16f57c 361B unw 0x140c08754 incl epilogue legs 16f6cb/cd + canary epilogue
+    16f6e5 31B unw 0x140c08770 dump :549-559 -- ONE logical fn, heads only;
+    census E8 x1 ONLY @0x140170891 in walker 16f9c0 sighted-only, E9 x1
+    @0x14016f577 interior fallthrough into epilogue (NO census row), qword x0;
+    unclaimed pre-session). Head: rdx=info* @0x16f519; channel dispatch on
+    [rdx+0x10] {0,2->1,3->2,4->3,6->4} @0x16f533-566 (s121 sighting corroborated
+    verbatim); ebx*=[rdx+0x14] @0x16f56c; ebx==0 -> eax=0x1f @0x16f574 jmp
+    epilogue 16f6e5 @0x16f577. Continuation: interlace gate cmp [rdx+8],0
+    @0x16f594; 16ef70 calls @0x16f5be/5f0/676 (below); bitpack @0x16f5dc/6a4;
+    16e190 layout @0x16f637; Adam7 @0x16f6c6. Walker cite @0x140170891:
+    rcx=rdi, rdx=[rbp-0x21], r8d=[r13], stack=[rbp+0xb8] @0x140170881-88c,
+    result->[rbx+0x1a0] @0x140170896 (e122_ctx_4f0call.txt). NOTE K-cited
+    16c6c0 stride helper is a NO-.pdata gap leaf (containing()==None, prev
+    .pdata 16c570..16c631 / next .pdata 16c7f0) -- NOT tracked here beyond
+    framing; K rows stand, endorsed sighting only.
+  - **Text-chunk parser CLOSED (NEW E entry row; continuation framed, no row).**
+    `lodepng_parse_text_chunk 0x14016f710` NEW (69B head .pdata self
+    0x14016f710..0x14016f755 unw 0x140c08780, dump :572-594; continuation
+    16f755 551B unw 0x140c08794 dump :595-760 + free-quad epilogue 16f97c 63B
+    unw 0x140c087a8 dump :762-782 -- ONE logical fn, heads only; census E8 x1
+    ONLY @0x14017025e in walker 16f9c0 sighted-only, E9 x1 @0x14016f750 head
+    fallthrough into epilogue when len<5 (interior, NO census row), qword x0;
+    unclaimed pre-session). Head: rsi=len @0x16f72a, rdi=payload @0x16f732;
+    len<5 -> ebx=0x1e @0x16f74d jmp 16f97c @0x16f750. Continuation: NUL scan
+    cmp %bpl @0x16f760 (ebx=keylen); r14=ebx+3 @0x16f76f (>=len -> 0x4b
+    @0x16f77b); key-range (ebx-1)>0x4e -> 0x59 @0x16f788/96f; key alloc 9b6ab8
+    @0x16f799 + copy @0x16f7c0; sep2 check @0x16f7d6 (0x48 @0x16f7dc); value
+    allocs @0x16f804/85a + copies @0x16f820/880; 16c330 @0x16f8c9 (unclaimed
+    372B sighted); marker [rsp+0x40]=max @0x16f8e7-ee1; 16ac90 pushes
+    @0x16f8f6/912 (unclaimed 114B sighted); 16cae0 insert @0x16f966 (unclaimed
+    777B sighted); alloc-fail 0x53 @0x16f91b. Epilogue: free-quad via 9aa8a4
+    @0x16f97f-a5, zeros @0x16f999-a0, rax=ebx ret @0x16f9aa. Walker call
+    @0x14017025e (e122_ctx_710call.txt: rdx=rbx+8, r8=rdi, r9 assembled
+    4-byte BE len @0x140170242-25b). Distinct from walker dispatch -- do NOT
+    merge (zTXt/iTXt/tEXt leaf).
+  - **Copy-stride CLOSED (NEW E entry row).**
+    `lodepng_copy_pixels_stride 0x14016ef70` NEW (167B .pdata self
+    0x14016ef70..0x14016f017 unw 0x140c0759c, dump :7-60; census E8 x3 ALL
+    in 16f4f0 (@0x16f5be, @0x16f5f0, @0x16f676 endorsed-internal), E9/qword x0;
+    unclaimed pre-session). Body: bpp stack arg5 @0x16ef8c; r8d*=bpp
+    @0x16ef97; r12=(bpp+7)>>3 @0x16efa7-ab; ebp=(r8+7)>>3 @0x16efaf-b3;
+    row loop y<r9d calling 16ea70 @0x16efe2 (unclaimed 358B .pdata
+    0x14016ea70..0x14016ebd6 unw 0x140c086a4 sighted; stack [rsp+0x20]=cl
+    first-byte); eax!=0 -> ret eax @0x16effa; rdi+=ebp+1 @0x16efed; r9d==0
+    -> xor eax ret @0x16eff8. Sibling of bitpack -- do NOT merge (byte copy
+    vs bit gather).
+  - **Band frame (sighted, NOT claimed -- K lane).** Walker 16f9c0 (3872B
+    .pdata 0x14016f9c0..0x1401708e0 unw 0x140c087b8) + helpers 16e190 (1069B)
+    /16ea70 (358B) /16c330 (372B) /16ac90 (114B) /16cae0 (777B) /16c6c0
+    (NO-.pdata gap leaf) /16cdf0 (94B) /16dd20 (138B) remain unclaimed;
+    e122_scan_out.txt census is the edge list. ee tables verified s122:
+    CRC table @0x140adf810 (256 dwords, first [0, 1996959894(0x77073096),
+    3993919788...]); COL walks re-verified unchanged (a99808/a99918/ae7980/
+    ae79b0 TDs @0x140cc94c0/0x140cc96d8/0x140cc9740/0x140cc9498). Strings
+    "string too long"@0x140ae78b8 etc. re-verified.
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **convert zero-bpp early path**: ebx==0 ->
+  eax=0x1f @0x16f574 then jmp canary epilogue @0x16f577 -- recorded verbatim;
+  the 0x1f lands in [state+0x1a0] via walker @0x140170896, consistent with
+  error-code ladder (no live-bug claim). (b) 16f710's key-range gate
+  (ebx-1)>0x4e (@0x16f788, ja) allows keylen 0x4f (eax=0 passes: (0-1) unsigned
+  = 0xffff... > 0x4e -> ja taken -> 0x59) -- boundary recorded so a human
+  does not "fix" to >= without walker evidence. (c) 16ef70's r9d==0 no-op
+  ret 0 @0x16eff8 bypasses the canary-less epilogue -- consistent with its
+  own .pdata (no canary check in this leaf). Standing proposals unchanged
+  (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc count 4, s66
+  shape clamp), all pending human review.
+  Perf note (no change proposed without counts): 16f020 Adam7 byte loops
+  run per-pixel per-pass on interlaced PNGs (8 passes, tables @adfxxx);
+  cost is per-decode trip count (image loads), not these leaves; 16f4f0's
+  channel-dispatch is once per convert -- recorded for K lane, no E perf claim.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s122 -- do not re-open without new evidence:
+     16f020 (NEW lodepng_adam7_interlace_reconstruct, .pdata, E8 x1 conv-host),
+     16f430 (NEW lodepng_bitpack_or_unpack_bits, .pdata-head + continuation
+     16f45e incl epilogue one logical fn, E8 x2), 16f4f0 (NEW
+     lodepng_convert_pixels, .pdata-head + continuation 16f57c + epilogue
+     16f6e5 one logical fn, E8 x1 walker-host; interior E9 @16f577 noted, no
+     row), 16f710 (NEW lodepng_parse_text_chunk, .pdata-head + continuation
+     16f755 + epilogue 16f97c one logical fn, E8 x1 walker-host; interior E9
+     @16f750 noted, no row), 16ef70 (NEW lodepng_copy_pixels_stride, .pdata,
+     E8 x3). Continuation fragments 16f45e/16f4d0/16f57c/16f6cb/16f6cd/16f6e5/
+     16f755/16f97c deliberately NOT rowed (interior stance). Prior closures
+     s37-s121 stand (see s121 block). Endorsed-only (rows stand, NOT claimed):
+     1710d0 (K decode_png), 1715c0 (K xsputn body), 171726 (K xsgetn body +
+     fragment corrections), 1732c0..173540 (E s118), 173610/1736c0/1738c0
+     (E s117), 173f20/173f2c/173f38 (E s117 stream thunks), 173aa0 (C),
+     95c65c (C/F), 9a1120 (J), 8ed5d0 (A/K).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s122 notes: (a) Five 16fxxx entries
+     now E-claimed (heads only); walker 16f9c0 + helpers 16e190/16ea70/
+     16c330/16ac90/16cae0/16c6c0/16cdf0/16dd20 semantics stay with K -- E adds
+     entry rows only. (b) Adam7 static-table addresses @0x140adfc10/
+     adfc30/adf7d8/adfdc8 + CRC table @0x140adf810 (TYPES-E s122) --
+     do not re-derive. (c) If check-in REJECTS any s122 row, framing stands
+     here -- do not re-census. Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-16ef70 run neighbours below
+     16ef70 (.pdata entries < 0x14016ef70 -- check ownership first,
+     framing only; note 16ea70/16ec2c/16e190 helpers sighted s122, K lane);
+     1752b0's 77 caller semantics (A/B -- sighting only). Restore
+     PROGRESS-E sessions 1-12 if transcripts surface; keep appending
+     (do not overwrite).
+
+## 2026-12-09 20:56 UTC (session 123)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s119-s122 (live
+  file /root/stormworks-re/PROGRESS-E.md, 22502 lines pre-session; sessions 1-12
+  still missing; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1391
+  lines pre-) / TYPES-E (4620) tails, REJECTED.txt (19 lines; 2 E-rows for
+  interior 0x140790f26 -- s123 adds no interior rows). Took s122 next-step-3
+  verbatim: "pre-16ef70 run neighbours below 16ef70 (.pdata entries
+  < 0x14016ef70 -- check ownership first, framing only; note 16ea70/16ec2c/
+  16e190 helpers sighted s122, K lane)". Ownership check first (strict entry-row
+  grep SYMBOLS A-K + overrides + GHIDRA-A/B + PhysicsWorks symbols.txt over
+  0x14016ea70..0x14016ef70 AND 0x14016e000..0x14016ea70 AND
+  0x14016c000..0x14016e000): ZERO entry rows in all windows. Mentions only:
+  E s122 rows cite 16ea70/16e190 as sighted callees (endorsed-internal now).
+  Scope taken: entry-claim the five logical heads below 16ef70
+  (16dd20 rasterise / 16e100 Paeth predictor / 16e190 Adam7 geometry /
+  16e5c0 IHDR header parse / 16ea70 scanline unfilter), framing the
+  continuation fragments (16ddaa/16e0b1, 16e72f/16e94b/16ea12, 16ebd6/16ec2c
+  + interior epilogues 16e930) as interior NO-row fragments per s119-s122
+  stance, and sighting-only the gap-leaf helpers 16c640 info-equality /
+  16c6c0 output-size (NO-.pdata, K-cited, no rows) + callees
+  16c570/16cdf0/16ce50/16ce90/16cf70/16d250/16d5e0/16db10 (heads-only
+  assertion). Parked items (host+0x12200 drain, body+0x238 consumer,
+  entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per FOCUS;
+  objdump + python/pefile (.pdata break-on-zero parse, full-.text raw
+  rel32 E8/E9 census partitioned by .pdata containment, s101 lesson;
+  table/string pefile checks) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e123_scan.py/_out.txt,
+  e123_scan2.py/_out.txt, e123_16dd20_16f017.txt (1427 lines, full band
+  16dd20..16ef70 incl. 16e190/16e5c0/16ea70 bodies),
+  e123_ctx_1708e0_raster.txt (1708e0 rasterise call site),
+  e123_gap_16c640_16c6c0.txt (gap-leaf helper legs).
+  SYMBOLS-E/TYPES-E session-123 blocks appended (+5 entry rows ->
+  SYMBOLS-E 1396 lines staged/1397 total incl. blank; TYPES-E 4639 lines;
+  all 5 .pdata-self validator-safe programmatically entry-verified after
+  append: 16dd20 size138 unw c085e8, 16e100 size136 unw c08624, 16e190
+  size1069 unw c08634, 16e5c0 size367-head unw c0864c, 16ea70 size358-head
+  unw c086a4). Continuation fragments 16ddaa/16e0b1/16e72f/16e94b/16ea12/
+  16ebd6/16ec2c + interior epilogue 16e930 deliberately NOT rowed
+  (interior/fallthrough fragments, cf. s122 stance). Validator-style
+  check (entry + snake_case + no-default) clean x5 this session.
+
+- Concrete findings:
+  - **Rasterise CLOSED (NEW E entry row).**
+    `lodepng_rasterise_pixels 0x14016dd20` NEW (138B head .pdata self
+    0x14016dd20..0x14016ddaa unw 0x140c085e8, dump e123_16dd20_16f017.txt
+    :7-47; logical fn = head + continuation 16ddaa 775B unw c085fc (:48-248)
+    + palette-free fragment 16e0b1 67B unw c08614 (:249-282). Census E8 x1
+    ONLY @0x140170a0b in E 1708e0 (endorsed-internal; staging rcx=rbx,
+    rdx=rbx, r8=&pair @0x140170a04, stack w/h @[rsp+0x20/28] @0x1401709f3-fc,
+    result->[rbp+0xd0] @0x140170a10, dump e123_ctx_1708e0_raster.txt),
+    E9/qword x0; unclaimed pre-session, entry-row grep x0). Head:
+    edi=w*h @0x14016dd48-4a; 16c640 info-equality @0x14016dd60 (gap leaf:
+    compares info {+0,+4,+0x10,+0x18,+0x1c,+0x20,+0x24} + palette ptr/+0x8
+    bytes @0x14016c640-c6b6, dump e123_gap_16c640_16c6c0.txt -- sighted only,
+    no row); equal -> 16c6c0 size @0x14016dd71 (gap leaf: bpp-channel count
+    dispatch * bitdepth * w * h, ((x+7)>>3) @0x14016c6c0-c754, K-cited --
+    endorsed sighting only) then byte-copy loop @0x14016dd90.
+    Unequal -> continuation: palette build 16ce90 @0x14016de37 (211B sighted)
+    then three assemble legs by bitdepth/color (16-bit via 16db10 @0x14016dec7,
+    8-bit via 16d5e0 @0x14016dfe3/e003, sub-byte via 16d250 @0x14016e051 +
+    16cf70 @0x14016e085 -- all sighted-only). Distinct from convert
+    orchestrator 16f4f0 -- do NOT merge (final rasterise vs pre-convert).
+  - **Paeth predictor CLOSED (NEW E entry row).**
+    `lodepng_paeth_predictor 0x14016e100` NEW (136B .pdata self
+    0x14016e100..0x14016e188 unw 0x140c08624, dump :283-334; census E8 x1
+    ONLY @0x14016ebfd in unfilter tail-fragment 16ebd6 (sighted,
+    endorsed-internal), E9/qword x0; unclaimed pre-session, grep x0).
+    Body: edi/ebx/esi=(s16)dx/r8w/cx @0x14016e10f-11a; p=a+b-c with
+    abs-via-cltd/xor/sub idiom @0x14016e118-149; pa<pb && pa<pc ->
+    (u8)ebx @0x14016e157; else pb<=pc -> (u8)sil path @0x14016e16a-174;
+    else (u8)dil @0x14016e16a. Caller stages left/up/up-left bytes
+    @0x14016ebf0-fa then adds result @0x14016ec02. Leaf of unfilter
+    type-4 leg -- do NOT merge with unfilter head 16ea70.
+  - **Adam7 geometry CLOSED (NEW E entry row).**
+    `lodepng_adam7_geometry 0x14016e190` NEW (1069B .pdata self
+    0x14016e190..0x14016e5bd unw 0x140c08634, dump :335-657; census E8 x2
+    (@0x14016f09c in E 16f020, @0x14016f637 in E 16f57c cont, both
+    endorsed-internal), E9/qword x0; unclaimed pre-session, grep x0;
+    ZERO outgoing calls -- raw-scan E8/E9 hits are mid-instruction
+    false positives, confirmed by objdump linear sweep). Body: reads
+    w=[rsp+0x78]/h=[rsp+0x80]/bpp=[rsp+0x88] stack args @0x14016e1ae/bf/d1;
+    fills 8-pass width/height arrays ((x+7)>>3/(x+3)>>3/(x+1)>>2/>>1
+    cascades with cmovne zero-guards) @0x14016e1c9-2d3 into [rcx]/[rdx];
+    then per-pass byte-size accumulators ((dim*bpp+7)>>3 rows * h-pass)
+    into +0x08..+0x38 of three out structs @0x14016e2db-5a9 (stores via
+    [rsp+0x60/70] out-ptrs). Distinct from Adam7 reconstruct 16f020
+    (geometry fill vs pixel scatter) -- do NOT merge. Corrects s122
+    framing ("16e190 layout @0x16f637" -- it is pass-geometry, not layout).
+  - **IHDR header parse CLOSED (NEW E entry row; continuations framed).**
+    `lodepng_parse_ihdr_header 0x14016e5c0` NEW (367B head .pdata self
+    0x14016e5c0..0x14016e72f unw 0x140c0864c, dump :658-742; logical fn =
+    head + continuation 16e72f 540B unw c0865c (:743-907) + validation
+    fragment 16e94b 199B unw c08678 (:908-960) + error epilogues
+    16e930 (interior tail of 16e72f range) / 16ea12 (82B unw c08694,
+    :961-990) -- heads only. Census E8 x1 ONLY @0x14016fa21 in walker
+    16f9c0 (sighted-only; rcx=r12 w-ptr, rdx=rsi h-ptr, r8=rbx state,
+    r9=rdi data @0x14016fa0d-21, result->[rbx+0x1a0] @0x14016fa26),
+    E9/qword x0; unclaimed pre-session, grep x0). Head: len stack
+    @0x14016e5cc; len==0 or data==0 -> 0x30 @0x14016ea48; len<0x21 ->
+    [state+0x1a0]=0x1b @0x14016e5fc; 16cdf0(state+0xb8) @0x14016e61b
+    (sighted helper); zero subobj @+0xb8 (+0x10=6/+0x14=8 dwords
+    @0x14016e623/63a, qwords +0x18..+0xe0 @0x14016e62a-6ab); PNG
+    signature chain @0x14016e6ab-f4 -> 0x1c @0x14016ea2d; "IHDR"
+    @+0xc..+0xf @0x14016e6fa-71c -> 0x1d @0x14016ea12. Continuation:
+    BE32 w/h -> *out_w/*out_h @0x14016e750/772; info fields (bitdepth
+    @+0x14, color @+0x10, comp/filter/interlace @+0/+4/+8 verbatim
+    @0x14016e775-79c); CRC32 unrolled @0x14016e7bf-920 vs table
+    0x140adf810 @0x14016e7bf (mismatch -> 0x39 @0x14016e922). Validation:
+    color/bitdepth/compression/filter/interlace gates -> 0x20/0x21/
+    0x22/0x1f/0x25 via epilogue 16e930. Distinct from walker dispatch
+    (header leaf walker calls first) -- do NOT merge.
+  - **Scanline unfilter CLOSED (NEW E entry row; fragments framed).**
+    `lodepng_unfilter_scanlines 0x14016ea70` NEW (358B head .pdata self
+    0x14016ea70..0x14016ebd6 unw 0x140c086a4, dump :1003-1097; ONE logical
+    fn = head + tail-fragment 16ebd6 86B unw c086b4 (:1098-1122, Paeth
+    tail) + second-half 16ec2c 835B unw c086cc (:1123-1374, filter legs
+    incl. 0x40-chunk SIMD paddb @0x14016eb30/@0x14016ee00) -- heads only.
+    Census E8 x1 ONLY @0x14016efe2 in E 16ef70 (endorsed-internal; rcx=
+    dst-row, rdx=src+1, r8=0, r9=bpp-bytes, stack [rsp+0x20]=cl first-byte
+    @0x14016efc0-d8), E9/qword x0; unclaimed pre-session, grep x0). Head:
+    ecx=filter byte @0x14016ea82; dispatch 0->copy @0x14016ef42, 1->Sub
+    @0x14016eedf, 2->Up @0x14016ed86, 3->Avg @0x14016ec92, 4 (after
+    cmp $1 @0x14016eaad path) Paeth @0x14016eac4, else 0x24 @0x14016eab2.
+    Per-leg rowlen-cap guard [rsp+0x68] vs rdi (jae -> epilogue
+    @0x14016ef60). Distinct from pixel-copy 16ef70 (reconstruction vs
+    row copy) -- do NOT merge.
+  - **Band frame (sighted, NOT claimed -- K lane).** Gap leaves in the
+    0x14016c631..0x14016c7f0 NO-.pdata run: 16c640 info-equality
+    (field compare + palette byte loop, dump e123_gap_16c640_16c6c0.txt)
+    and 16c6c0 output-size (channel-count * bitdepth * w * h, ((x+7)>>3);
+    twin 16c760 w-only variant) -- both NO-.pdata gap leaves between
+    .pdata 16c570..16c631 / 16c7f0 (containing()==None verified s123),
+    K-cited at 1708e0 @0x1401709c1 + walker @0x140170830 + 1710d0
+    @0x1401711a7 (census E8 x4 s123) -- endorsed sightings only, NO rows.
+    Helpers 16c570 (193B, E8 x1 from 1708e0 @0x140170a2d) / 16cdf0 (94B,
+    E8 x5 incl. 16e5c0) / 16ce50 (60B, E8 x2) / 16ce90 / 16cf70 / 16d250 /
+    16d5e0 / 16db10 remain unclaimed; e123_scan_out.txt census is the
+    edge list. ee: CRC table @0x140adf810 re-sighted in 16e72f unrolled
+    loop (vs s122 walker loop).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **16e5c0 len<0x21 gate**: header parse
+  requires len>=0x21 (33 = sig(8)+len(4)+type(4)+IHDR(13)+CRC(4)) before
+  signature check -- recorded verbatim; walker passes stream len from
+  [rsp+0x70] -- consistent, no live-bug claim. (b) 16e190 cmovne
+  zero-guards: pass dims zeroed when source dim>>shift==0 (@0x14016e1e0/
+  205/232...) -- tiny-image passes correctly empty; recorded so a human
+  does not "simplify" to unconditional stores. (c) 16ea70 filter>4 ->
+  0x24 @0x14016eab2 even when rowlen==0 (dispatch precedes rowlen test)
+  -- caller 16ef70 passes filter byte from stream first-byte; recorded.
+  Standing proposals unchanged (s13 sea-floor copy, s17-20 dims clamp,
+  s24/s25 list0 alloc count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): 16ea70 SIMD legs run
+  per-scanline on PNG decode (0x40-byte chunks); 16e72f CRC is unrolled
+  per-header (17 bytes) -- cost is per-decode trip count (image loads),
+  not these leaves; K-lane profiling only.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s123 -- do not re-open without new evidence:
+     16dd20 (NEW lodepng_rasterise_pixels, .pdata-head + cont 16ddaa +
+     free-frag 16e0b1 one logical fn, E8 x1 1708e0-host),
+     16e100 (NEW lodepng_paeth_predictor, .pdata, E8 x1 tail-host),
+     16e190 (NEW lodepng_adam7_geometry, .pdata, E8 x2; zero calls),
+     16e5c0 (NEW lodepng_parse_ihdr_header, .pdata-head + cont 16e72f +
+     validation 16e94b one logical fn, E8 x1 walker-host),
+     16ea70 (NEW lodepng_unfilter_scanlines, .pdata-head + tail-frag
+     16ebd6 + second-half 16ec2c one logical fn, E8 x1 16ef70-host).
+     Continuation fragments 16ddaa/16e0b1/16e72f/16e94b/16ea12/16ebd6/
+     16ec2c + interior epilogue 16e930 deliberately NOT rowed.
+     Gap leaves 16c640/16c6c0 (NO-.pdata, sighted, K rows stand).
+     Prior closures s37-s122 stand (see s122 block). Endorsed-only
+     (rows stand, NOT claimed): 1710d0 (K decode_png), 1715c0 (K xsputn
+     body), 171726 (K xsgetn body + fragment corrections), 1708e0/170c10/
+     170f40/170ff0/170a90 (E s121), 16f020/16f430/16f4f0/16f710/16ef70
+     (E s122), 1732c0..173540 (E s118), 173610/1736c0/1738c0 (E s117),
+     173f20/173f2c/173f38 (E s117 stream thunks), 173aa0 (C), 95c65c (C/F),
+     9a1120 (J), 8ed5d0 (A/K).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s123 notes: (a) Five 16dxxx/16exxx
+     entries now E-claimed (heads only); gap leaves 16c640/16c6c0 +
+     helpers 16c570/16cdf0/16ce50/16ce90/16cf70/16d250/16d5e0/16db10 stay
+     K-lane sighted-only, E adds entry rows only. (b) Error-code ladder
+     0x1b/0x1c/0x1d/0x1f/0x20/0x21/0x22/0x24/0x25/0x30/0x39 + CRC table
+     @0x140adf810 (TYPES-E s123) -- do not re-derive. (c) If check-in
+     REJECTS any s123 row, framing stands here -- do not re-census.
+     Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-16dd20 run neighbours below
+     16dd20 (.pdata entries < 0x14016dd20 -- check ownership first,
+     framing only; note gap leaves 16c640/16c6c0 sighted s123, K lane);
+     1752b0's 77 caller semantics (A/B -- sighting only). Restore
+     PROGRESS-E sessions 1-12 if transcripts surface; keep appending
+     (do not overwrite).
+
+## 2026-12-09 21:00 UTC (session 124)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s119-s123 tail (live
+  file /root/stormworks-re/PROGRESS-E.md, 22709 lines pre-session; sessions 1-12
+  still missing; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1397
+  lines pre-) / TYPES-E (4639) tails, REJECTED.txt (19 lines; 2 E-rows for
+  interior 0x140790f26 -- s124 adds no interior rows). Took s123 next-step-3
+  verbatim: "pre-16dd20 run neighbours below 16dd20 (.pdata entries
+  < 0x14016dd20 -- check ownership first, framing only; note gap leaves
+  16c640/16c6c0 sighted s123, K lane)". Ownership check first (strict entry-row
+  grep SYMBOLS A-K + overrides + GHIDRA-A/B + PhysicsWorks symbols.txt over
+  0x14016c000..0x14016dd20 AND 0x140169000..0x14016c000 AND
+  0x14016dd20..0x14016e000): ZERO entry rows in the claim window; predecessor
+  window has only C-row 0x140169e70 crt_fatal_failfast (below, untouched);
+  successor window has E s123 16dd20 (above, untouched). Mentions only: E
+  rows cite 16c330/16cae0/16cdf0/16ce90/16cf70/16d250/16d5e0/16db10 as sighted
+  callees (s121-s123). Scope taken: entry-claim the logical heads in
+  0x14016c000..0x14016dd20 -- zlib/DEFLATE cluster (16c330 wrapper / 16c080
+  block / 16c270 adler / 16c4b0 stored-copy / 16c022 free-quad frag), info
+  cluster (16c570 copy / 16c640 equal GAP head / 16cdf0 destroy), palette
+  cluster (16c7f0 clear-A / 16ca20 clear-B / 16c870 insert / 16ce50 recursive
+  free / 16ce90 build-entry), text insert (16cae0), pixel legs (16cf70 put /
+  16d250 get / 16d5e0 convert-block / 16db10 expand16) -- framing the
+  continuation/interior fragments (16c289/16c318 second entries of adler,
+  16c80c/16c847 interior of clear-A, 16ca3c/16caa2 interior of clear-B,
+  16c8e0/16c8f2/16c98d/16c9ed 4-entry insert, 16d315/16d359 get continuations,
+  16dbaa/16dc65 expand16 continuations) as interior NO-row fragments per
+  s119-s123 stance, and sighting-only the gap heads 16c6c0 out-size (E8 x4,
+  K rows stand) + 16c760 w-only size (E8 x8 walker, sighted) + callees
+  16ac90/16bc70 (heads-only assertion). Parked items (host+0x12200 drain,
+  body+0x238 consumer, entry+0x178 reader) deliberately NOT taken. No
+  Ghidra/REA per FOCUS; objdump + python/pefile (.pdata parse, full-.text raw
+  rel32 E8/E9 census partitioned by .pdata containment, s101 lesson; caller
+  staging ctx dumps) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e124_scan.py/_out.txt,
+  e124_16c000_16dd20.txt (2274 lines, full band 16c000..16dd20 incl.
+  16c640/16c6c0/16c760 gap bodies),
+  e124_ctx_walker_a.txt (zTXt/tEXt legs @170081/1701ea, raw start mid-instr),
+  e124_ctx_walker_b.txt (stored-block leg @1703ba + pHYs),
+  e124_ctx_walker_c.txt, e124_ctx_1708e0.txt (info-equal/copy call sites).
+  SYMBOLS-E/TYPES-E session-124 blocks appended (+18 entry rows ->
+  SYMBOLS-E 1416 lines; TYPES-E 4677 lines; all 18 .pdata-self except
+  16c640 gap head validator-safe programmatically entry-verified after
+  append: 16c330 size372 unw c08480, 16c080 size495 unw c08434, 16c270
+  size25-head unw c08450, 16c4b0 size192 unw bf9568, 16c570 size193 unw
+  bf8a04, 16cae0 size777 unw bf9ebc, 16cdf0 size94 unw bf87f0, 16ce50
+  size60 unw bf87f0, 16ce90 size211 unw bf9568, 16cf70 size726 unw c0853c,
+  16d250 size197-head unw c08554, 16d5e0 size1324 unw c08590, 16db10
+  size154-head unw c085ac, 16c022 size86 unw c08424, 16c7f0 size28-head unw
+  bf93c0, 16ca20 size28-head unw bf93c0, 16c870 size112-head unw c084bc;
+  16c640 NO-.pdata gap correction head). Continuation fragments
+  16c289/16c318/16c80c/16c847/16ca3c/16caa2/16c8e0/16c8f2/16c98d/16c9ed/
+  16d315/16d359/16dbaa/16dc65 deliberately NOT rowed (interior fragments,
+  cf. s122 stance). Validator-style check (entry + snake_case + no-default)
+  clean x18 this session.
+
+- Concrete findings:
+  - **zlib wrapper CLOSED (NEW E entry row).**
+    `zlib_stream_decompress_wrapper 0x14016c330` NEW (372B .pdata self
+    0x14016c330..0x14016c4a4 unw 0x140c08480, dump e124_16c000_16dd20.txt
+    :261-367; census E8 x3 (@0x14016f8c9 in E-cont 16f755 text-chunk leaf,
+    @0x1401701b0 + @0x1401707e1 in walker 16f9c0 sighted-only -- staging
+    rcx=&[rbp-0x51] out-vec, rdx=&[rbp-0x49] len, r8=in-site, r9=chunk-len,
+    stack [rsp+0x20]=[rbx+8] cb @0x14017019a, dump e124_ctx_walker_a.txt:158),
+    E9/qword x0; unclaimed pre-session, entry-row grep x0). Body: cb=
+    [rsp+0x80] (stack arg) @0x14016c34a; [cb+8]!=0 -> indirect call
+    @0x14016c35e-6c then epilogue 16c489; len<2 -> 0x35 @0x14016c379;
+    CMF/FLG mul-check @0x14016c387-3b8 -> 0x18 @0x14016c3ae; method
+    (b0&0xf)==8 @0x14016c3bc-c0 else 0x19; window (b0&0xf0)<=0x70
+    @0x14016c3c6-ce else 0x19; FLG bit5 @0x14016c3d4-df -> 0x1a;
+    [cb+0x10] custom-inflate leg @0x14016c3e4-406 (r8=src+2, r9=len-2);
+    local desc @[rsp+0x30] -> DEFLATE block 16c080 @0x14016c426, store-backs
+    @0x14016c432/43a; [rbx]!=ecx gate @0x14016c441; adler32 16c270
+    @0x14016c44b; trailing BE32 adler @in[len-4..] @0x14016c450-471 vs
+    result -> mismatch 0x3a @0x14016c477 else 0 @0x14016c47e. Distinct
+    from block head 16c080 -- do NOT merge (wrapper header/adler vs block).
+  - **DEFLATE block CLOSED (NEW E entry row).**
+    `deflate_block_read 0x14016c080` NEW (495B .pdata self
+    0x14016c080..0x14016c26f unw 0x140c08434, dump :49-192; census E8 x1
+    ONLY @0x14016c426 in 16c330 endorsed-internal, E9/qword x0; unclaimed
+    pre-session, grep x0). Body: 3-bit header decode loop (loop head
+    16c0c0, jmp-back @0x14016c227) @0x14016c0c0-12a; code==3 -> 0x14
+    @0x14016c245; code==0 stored leg @0x14016c13e: byte-align @16c13e-49,
+    bounds (len+4<=nbits) @16c14f-156 jae->0x34, BE16 len @16c15c-180,
+    0xffff-sum jne->0x15 @16c183-188, reserve 16ac90 @16c198 (fail->0x53
+    @16c19f), byte-copy loop @16c1b7-1d4 with bounds re-check @16c1a5-1ac
+    (ja->0x17 @16c22c); else dynamic leg @0x14016c1e8 -> 16bc70
+    @0x14016c204 (args: [rsp+0x28]=code, r9=&[rsp+0x88], r8=&[rsp+0x30],
+    [rsp+0x20]=nbits) -> err propagate @16c209-211; final-bit r13b gate
+    @16c21a-21d (set -> eax=0 @16c241). Error ladder {0x14,0x15,0x17,0x34,
+    0x53} recorded verbatim -- do NOT renumber. Distinct from wrapper
+    16c330 -- do NOT merge.
+  - **Adler32 CLOSED (NEW E entry row; continuations framed).**
+    `adler32_checksum 0x14016c270` NEW (25B head .pdata self
+    0x14016c270..0x14016c289 unw 0x140c08450 + continuation 16c289 143B
+    unw c0845c (dump :201-251) + epilogue fragment 16c318 15B unw c08470
+    -- ONE logical fn, head row only. Census E8 x1 ONLY @0x14016c44b in
+    16c330 endorsed-internal, E9/qword x0; unclaimed pre-session, grep
+    x0). Head: edi=len (0 -> epilogue 16c318 ebx=0) @0x14016c270-288,
+    r8d=1 (a-init) @0x14016c27d. Continuation: esi=0x15ae chunk cap
+    @0x14016c28e; pairwise byte sums (r8+=b, r10+=r8, r11+=r8 @0x14016c2b0-
+    301) + tail byte @0x14016c2e0; fold ebx=r11+r10+eax @0x14016c2e3-e7;
+    mod-65521 magic mul 0x80078071 both accumulators @0x14016c2e9-30d;
+    epilogue (b<<16)|a @0x14016c318-31e. Distinct from block 16c080.
+  - **Stored-block copy CLOSED (NEW E entry row).**
+    `deflate_stored_block_copy 0x14016c4b0` NEW (192B .pdata self
+    0x14016c4b0..0x14016c570 unw 0x140bf9568, dump :380-440; census E8
+    x1 ONLY @0x1401703ba in walker 16f9c0 sighted-only -- staging
+    rcx=(rbx+0x2e..) out-len-ptr @0x1401703a7-3b6 (via
+    lea 0x188(%rbx),%rdx @0x1401703a7: rdx=rbx+0x188 in-pos, rcx computed
+    (rbx+rcx*8) with rcx=0x2e+len-1, r8=rsi payload), result->
+    [rbx+0x1a0] @0x1401703bf (e124_ctx_walker_b.txt:57), E9/qword x0;
+    unclaimed pre-session, grep x0). Body: BE32 len @0x14016c4c8-f1,
+    ebx+=0xc @0x14016c4f6, double bounds jb->0x4d @0x14016c4ff-507,
+    reserve 9ada48 @0x14016c50f (NULL->0x53 @0x14016c519), store-backs
+    @0x14016c520/525, copy loop in+4 @0x14016c540-54c. Distinct from
+    block 16c080 (stored-only walker leg) -- do NOT merge.
+  - **Info copy CLOSED (NEW E entry row).**
+    `lodepng_info_copy 0x14016c570` NEW (193B .pdata self
+    0x14016c570..0x14016c631 unw 0x140bf8a04, dump :441-496; census E8
+    x1 ONLY @0x14016c570-... @0x140170a2d in E 1708e0 endorsed-internal
+    -- staging: the call @0x140170a2d is the je-taken twin of the
+    info-equal call (cmp %ebx,0x5c(%rsp) je @0x140170971-975 when the
+    6/8-pair locals match), with rcx=&[rbp-0x40] pair and rdx=rbx
+    in-descriptor (e124_ctx_1708e0.txt:29-33/80), E9/qword x0;
+    unclaimed pre-session, grep x0). Body: free [dst+8] @0x14016c585-58e,
+    zero +0x8/+0x10 @0x14016c595-99, 0x28B xmm copy @0x14016c59d-b0,
+    palette alloc 0x400 @0x14016c5bb-c0 (store [dst+8] @0x14016c5c5),
+    NULL->[src+0x10]==0 ? skip : err 0x53 @0x14016c5ce-dc, byte copy
+    count*4 @0x14016c5eb-61d, eax=0 @0x14016c624. Distinct from
+    info-equal gap 16c640 (copy vs compare).
+  - **Text-kv insert CLOSED (NEW E entry row).**
+    `lodepng_text_kv_insert 0x14016cae0` NEW (777B .pdata self
+    0x14016cae0..0x14016cde9 unw 0x140bf9ebc, dump :889-1102; census E8
+    x1 ONLY @0x14016f966 in E-cont 16f755 endorsed-internal, E9/qword
+    x0; unclaimed pre-session, grep x0). Body: count=[state+0x60]
+    @0x14016cafc; four 9ada48 growth allocs (size 8+count*8) @0x14016cb18/
+    30/48/63 -> r13/rbx/rdi/rsi; null-gate @0x14016cb6b-689 else
+    free-quad+0x53 @0x14016cda7-dc7; inc/store-back @0x14016cb8f-ad;
+    per-string NUL-scan+alloc+copy x4 (key @0x14016cbf6-cd0a5, val
+    @0x14016cc71-cd25, val2 @0x14016ccf1-cd25, extra @0x14016cd74-cda3);
+    eax=0 @0x14016cda3. Distinct from palette insert 16c870 (text lists
+    +0x60 family vs palette +0x48) -- do NOT merge.
+  - **Info destroy CLOSED (NEW E entry row).**
+    `lodepng_info_destroy 0x14016cdf0` NEW (94B .pdata self
+    0x14016cdf0..0x14016ce4e unw 0x140bf87f0, dump :1110-1135; census
+    E8 x5 (@0x14016e61b E 16e5c0, @0x140170a5c E 1708e0 cleanup,
+    @0x140171036 E 170ff0 dtor, @0x1401710af unclaimed 171070,
+    @0x1401711f7 K 1710d0 -- endorsed/sighted, hosts not re-claimed),
+    E9/qword x0; unclaimed pre-session, grep x0). Body: free [+0x18]
+    @0x14016cdfd-06, zero +0x18/+0x20, calls 16c7f0 @0x14016ce18 +
+    16ca20 @0x14016ce20, rbx+=0xb8 loop x3 free info+0xb8/+0xc0/+0xc8
+    @0x14016ce25-41. Distinct from State dtor 170ff0.
+  - **Palette recursive free CLOSED (NEW E entry row).**
+    `lodepng_palette_free_recursive 0x14016ce50` NEW (60B .pdata self
+    0x14016ce50..0x14016ce8c unw 0x140bf87f0, dump :1138-1155; census
+    E8 x2 (@0x14016ce6a SELF, @0x14016e0cb E-frag 16e0b1), E9/qword x0;
+    unclaimed pre-session, grep x0). Body: edi=0x10, loop: rcx=[rbx]
+    recurse @0x14016ce6a then free @0x14016ce72, rbx+=8 dec jne
+    @0x14016ce77-7f. 16 qword slots. Distinct from flat clears
+    16c7f0/16ca20 -- do NOT merge.
+  - **Palette build-entry CLOSED (NEW E entry row).**
+    `lodepng_palette_build_entry 0x14016ce90` NEW (211B .pdata self
+    0x14016ce90..0x14016cf63 unw 0x140bf9568, dump :1160-1222; census
+    E8 x1 ONLY @0x14016de37 in E-cont 16ddaa endorsed-internal --
+    staging rcx=&[rbp-0x79], bytes dl/r8b/r9b + [rsp+0x20]=al,
+    [rsp+0x28]=index @0x14016de2b-33, dump e123_16dd20_16f017.txt:83),
+    E9/qword x0; unclaimed pre-session, grep x0). Body: 8-iteration
+    bit-pack idx=b1+2*b0+4*b2+8*b3 (lea chain @0x14016ced1-e8);
+    slot=base+idx*8; null -> alloc 0x88 @0x14016cefc-f01, zero 0x88
+    (8x movups), [+0x80]=-1 @0x14016cf2b; final [node+0x80]=index
+    @0x14016cf52. Distinct from palette insert 16c870 (node tree vs
+    flat list) -- do NOT merge.
+  - **Info-equal GAP HEAD claimed s124 (CORRECTION row).**
+    `lodepng_info_equal 0x14016c640` CORRECTION (NO-.pdata gap head
+    @0x14016c640..ret1 @0x14016c6ae/ret0 @0x14016c6b4, containing()==None
+    (prev .pdata 16c570..c631 / next 16c7f0), dump :512-554; census E8
+    x2 (@0x14016dd60 E 16dd20, @0x14017097b E 1708e0), E9/qword x0).
+    s123 deliberately sighted-only; s124 claims the gap head itself
+    (same stance as s94 290f90 / s120 172f90 / s121 170a90 -- framing
+    stands if validator rejects NO-.pdata). Body: dwords +0/+4
+    @0x14016c640-64c; [+0x18]!=0 gate @0x14016c64e-658 then +0x1c/+0x20/
+    +0x24 @0x14016c65a-670; qword +0x10 @0x14016c672-67a; palette bytes
+    count*4 @0x14016c67c loop @0x14016c689-ac. Distinct from info-copy
+    16c570 -- do NOT merge.
+  - **Put-pixel CLOSED (NEW E entry row).**
+    `lodepng_put_pixel_component 0x14016cf70` NEW (726B .pdata self
+    0x14016cf70..0x14016d246 unw 0x140c0853c, dump :1236-1449; census
+    E8 x1 ONLY @0x14016e085 in E-cont 16ddaa endorsed-internal --
+    staging rcx=rbx, rdx=r12 idx, r8=r13 info, r9=&palette, stack bytes
+    @0x14016e030-81, dump e123_16dd20_16f017.txt:237), E9/qword x0;
+    unclaimed pre-session, grep x0). Body: color=[r8] dispatch
+    {0@16cf97 (bd8 store @16cfa8 / bd16 dual @16cfba / sub-byte bitfield
+    mask/shift @16cfdc-ea + bitpos @16d00c-13 + addr @16d01c-23),
+    2@16d03d (bd8 3B @16d049 / bd16 6B @16d06c-94), 3@16d099 (palette
+    8-bit index loop @16d0c0-104 -- null/neg node's [+0x80] -> 0x52
+    @16d181-186, then store legs), 4@16d18b (bd8 2B / bd16 4B),
+    6@16d1cc (bd8 4B / bd16 8B)}; epilogue 16d22b eax=0 ret. Distinct
+    from get-pixel 16d250 + convert-block 16d5e0 -- do NOT merge.
+  - **Get-pixel CLOSED (NEW E entry row; continuations framed).**
+    `lodepng_get_pixel_component 0x14016d250` NEW (197B head .pdata
+    self 0x14016d250..0x14016d315 unw 0x140c08554 + continuation 16d315
+    68B unw c0856c + second-half 16d359 636B unw c08580 -- ONE logical
+    fn, head row only. Dump :1450-1706; census E8 x1 ONLY
+    @0x14016e051 in E-cont 16ddaa endorsed-internal -- staging
+    r9=&out0, rdx=&[rsp+0x40] out1, r8=&out2, stack [rsp+0x20]=src,
+    [rsp+0x28]=idx, [rsp+0x30]=info @0x14016e030-47, dump
+    e123_16dd20_16f017.txt:224), E9/qword x0; unclaimed pre-session,
+    grep x0). Head: color==0 legs (bd8 3-output copy @0x14016d289-a4 +
+    key compare @0x14016d2aa-e8 jmp 16d37b; bd16 BE16 @0x14016d2b3-ec;
+    sub-byte extract loop @0x14016d2f1-352 + scale *0xff/div @0x14016d359-
+    362 tail in cont 16d315) with transparency-zero-alpha @0x14016d381-
+    386. Second-half: color==2 @0x14016d38b, color==3 @0x14016d457
+    (palette lookup, OOR -> zero+0xff @0x14016d4dd-eb), color==4
+    @0x14016d52b, color==6 @0x14016d56d; epilogue 16d5c0 (interior of
+    16d359 tail). Distinct from put-pixel 16cf70 (load vs store).
+  - **Convert-block CLOSED (NEW E entry row).**
+    `lodepng_convert_block_to_rgba 0x14016d5e0` NEW (1324B .pdata self
+    0x14016d5e0..0x14016db0c unw 0x140c08590, dump :1718-2113; census
+    E8 x2 BOTH in E-cont 16ddaa (@0x14016dfe3 with r8d=lea -0x5(%rax)
+    @0x14016dfd6 flag-leg, @0x14016e003 r8d=0 gray-leg -- endorsed-
+    internal), E9/qword x0; unclaimed pre-session, grep x0). Body:
+    color==0 loops {bd8 3-store+alpha @0x14016d640-676, bd16
+    @0x14016d6a0-e2, sub-byte @0x14016d710-788}; color==2 @0x14016d78f
+    {bd8 @0x14016d7c0-809, bd16 @0x14016d820-895}; color==3 palette
+    @0x14016d89a {direct @0x14016d8cf, sub-byte @0x14016d8f0-921, range
+    gate [info+0x10] @0x14016d925-929, RGBA fetch @0x14016d93e-97b};
+    color==4 @0x14016d992; color==6 @0x14016da3a; out-stride
+    3+(flag!=0) @0x14016d634. Distinct from single-pixel put/get --
+    do NOT merge.
+  - **Expand16 CLOSED (NEW E entry row; continuations framed).**
+    `lodepng_expand16_grayscale 0x14016db10` NEW (154B head .pdata
+    self 0x14016db10..0x14016dbaa unw 0x140c085ac + continuation
+    16dbaa 187B unw c085bc + tail 16dc65 178B unw c085d8 -- ONE logical
+    fn, head row only. Dump :2118-2265; census E8 x1 ONLY
+    @0x14016dec7 in E-cont 16ddaa endorsed-internal -- staging
+    rcx=&out0, rdx=&out1, r8=&[rsp+0x44], r9=&[rsp+0x40], stack
+    src/idx/info @0x14016de90-c7, dump e123_16dd20_16f017.txt:116),
+    E9/qword x0; unclaimed pre-session, grep x0). Head: color==0 BE16
+    expand cx=(hi*0x100+lo) @0x14016db4e-52, key compare [info+0x1c]
+    @0x14016db67-73 -> alpha 0 @0x14016db75-77 / 0xffff @0x14016db84-89.
+    Continuation color==2: three expands + 3-key @0x14016dc14-44.
+    Tail color==4/6: expands to shared alpha tail 16dd03-0a. Distinct
+    from 8-bit put/get leaves -- do NOT merge.
+  - **Free-quad fragment CLOSED (NEW E entry row).**
+    `zlib_free_quad_epilogue 0x14016c022` NEW (86B .pdata self
+    0x14016c022..0x14016c078 unw 0x140c08424, dump :19-40; census E8
+    x0, E9 x0, qword x0 -- fallthrough-only tail of preceding
+    off-window fn (live bytes at 16c000 are mid-instruction tail of the
+    body before), six 9aa8a4 frees @0x14016c027/31/3b/45/4f/59
+    (raw-scan +2 hits are mid-instruction false positives, linear sweep
+    confirms); unclaimed pre-session, grep x0). Distinct from 16f97c
+    free-quad epilogue (s122) -- do NOT merge.
+  - **Palette clears + insert CLOSED (3 NEW E entry rows; interiors).**
+    `lodepng_palette_list_clear_a 0x14016c7f0` NEW (28B head .pdata
+    self 0x14016c7f0..0x14016c80c unw 0x140bf93c0, dump :667-698;
+    census E8 x1 ONLY @0x14016ce18 in 16cdf0 endorsed-internal --
+    arrays {[state+0x50],[state+0x58]}, count [+0x48], loop
+    @0x14016c811-840, tail-free @0x14016c847-863; entries 16c80c/16c847
+    are INTERIOR fragments of this logical fn (28B head covers
+    16c7f0..16c868 via fallthrough) -- NOT rowed. Distinct from
+    clear-B -- do NOT merge).
+    `lodepng_palette_list_clear_b 0x14016ca20` NEW (28B head .pdata
+    self 0x14016ca20..0x14016ca3c unw 0x140bf93c0, dump :835-880;
+    census E8 x1 ONLY @0x14016ce20 in 16cdf0 endorsed-internal --
+    FOUR arrays {[+0x68],[+0x70],[+0x78],[+0x80]}, count [+0x60],
+    interior fragments 16ca3c/16caa2 NOT rowed. Distinct from
+    clear-A -- do NOT merge).
+    `lodepng_palette_insert 0x14016c870` NEW (112B head .pdata self
+    0x14016c870..0x14016c8e0 unw 0x140c084bc; logical fn = head +
+    continuation 16c8e0 18B unw c084d0 + body 16c8f2 155B unw c084e4 +
+    tail 16c98d 96B unw c084f8 + epilogue-frag 16c9ed 41B unw c08508 --
+    ONE logical fn, head row only. Dump :707-824; census E8 x2 BOTH
+    in walker 16f9c0 (@0x140170081 tEXt-leg, @0x1401701ea zTXt-leg --
+    sighted-only; staging rcx=rbx+0xb8, rdx=r12 key, r8=r14/r8 val,
+    result->[rbx+0x1a0] @0x140170098, e124_ctx_walker_a.txt:80/174),
+    E9/qword x0; unclaimed pre-session, grep x0). Head: count=[+0x48],
+    two realloc grows @0x14016c894-9c/@0x14016c8ac-b4, null-gate @0x14016c8bc-
+    c8 -> 16c9ed free-pair; inc/store-back @0x14016c8ce-dc. Body: key
+    NUL-scan+copy @0x14016c920-964, val @0x14016c9a0-e2, eax=0
+    @0x14016c9e9-eb; fail leg free-pair+0x53 @0x14016c9ed-fd. Distinct
+    from text-kv insert 16cae0 (palette +0x48 vs text +0x60) -- do NOT
+    merge.
+  - **Band frame (sighted, NOT claimed -- K lane).** Gap heads in the
+    0x14016c631..0x14016c7f0 NO-.pdata run: 16c640 info-equal (CLAIMED
+    s124 as correction gap row above), 16c6c0 output-size (channel
+    dispatch * bitdepth * w * h, ((x+7)>>3) @0x14016c6c0-c754; census
+    E8 x4 @16dd71/170830/1709c1/1711a7 -- K rows stand, endorsed
+    sighting only, NO row), 16c760 w-only size (twin: same dispatch,
+    ((x*bpp+7)>>3)*h form @0x14016c760-c7ef; census E8 x8 ALL in
+    walker 16f9c0 -- sighted only, NO row). Helpers 16ac90 (114B
+    vec-push, called @16c198 from 16c080 + @16c1c6 walker) / 16bc70
+    (176B, called @16c204 dynamic leg) / 9ada48 realloc / 9aa8a4 free /
+    9b6ab8 malloc remain unclaimed; e124_scan_out.txt census is the
+    edge list. ee: adler result placed by wrapper @16c44b, CRC table
+    @0x140adf810 re-sighted in walker @0x140170442 (vs s122).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **16c4b0 double bounds**: stored-copy
+  checks jb->0x4d twice (@0x14016c4ff vs rbp and @0x14016c504 vs rax) --
+  recorded verbatim; walker passes r15/r14 lens from chunk header --
+  consistent, no live-bug claim. (b) 16c080 stored-sum check: eax (sum
+  of 4 BE16 bytes) compared vs 0xffff @0x14016c183 jne->0x15 -- recorded
+  so a human does not "fix" to per-byte NLEN complement form without
+  walker evidence. (c) 16c330 CMF/FLG mul-check @0x14016c387-3b8: the
+  (CMF*256+FLG)*0x8421085 test -- recorded verbatim. Standing proposals
+  unchanged (s13 sea-floor copy, s17-20 dims clamp, s24/s25 list0 alloc
+  count 4, s66 shape clamp), all pending human review.
+  Perf note (no change proposed without counts): 16c080 stored-copy and
+  16d5e0 bulk-convert loops run per-chunk/per-pixel on PNG decode;
+  16c270 adler runs per zlib stream in 0x15ae chunks -- cost is
+  per-decode trip count (image loads), not these leaves; K-lane
+  profiling only.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s124 -- do not re-open without new evidence:
+     16c330 (NEW zlib_stream_decompress_wrapper, .pdata, E8 x3),
+     16c080 (NEW deflate_block_read, .pdata, E8 x1 16c330-host),
+     16c270 (NEW adler32_checksum, .pdata-head + conts 16c289/16c318
+     one logical fn, E8 x1 16c330-host),
+     16c4b0 (NEW deflate_stored_block_copy, .pdata, E8 x1 walker-host),
+     16c570 (NEW lodepng_info_copy, .pdata, E8 x1 1708e0-host),
+     16cae0 (NEW lodepng_text_kv_insert, .pdata, E8 x1 16f755-host),
+     16cdf0 (NEW lodepng_info_destroy, .pdata, E8 x5),
+     16ce50 (NEW lodepng_palette_free_recursive, .pdata, E8 x2 self+frag),
+     16ce90 (NEW lodepng_palette_build_entry, .pdata, E8 x1 16ddaa-host),
+     16c640 (CORRECTION gap head lodepng_info_equal, NO-.pdata, E8 x2;
+     validator-risk framing stands),
+     16cf70 (NEW lodepng_put_pixel_component, .pdata, E8 x1 16ddaa-host),
+     16d250 (NEW lodepng_get_pixel_component, .pdata-head + conts
+     16d315/16d359 one logical fn, E8 x1 16ddaa-host),
+     16d5e0 (NEW lodepng_convert_block_to_rgba, .pdata, E8 x2 16ddaa-host),
+     16db10 (NEW lodepng_expand16_grayscale, .pdata-head + conts
+     16dbaa/16dc65 one logical fn, E8 x1 16ddaa-host),
+     16c022 (NEW zlib_free_quad_epilogue, .pdata frag, E8/E9/qword x0),
+     16c7f0 (NEW lodepng_palette_list_clear_a, .pdata-head; interior
+     16c80c/16c847 NOT rowed),
+     16ca20 (NEW lodepng_palette_list_clear_b, .pdata-head; interior
+     16ca3c/16caa2 NOT rowed),
+     16c870 (NEW lodepng_palette_insert, .pdata-head + conts
+     16c8e0/16c8f2/16c98d/16c9ed one logical fn, E8 x2 walker-host).
+     Interior fragments 16c289/16c318/16c8e0/16c8f2/16c98d/16c9ed/
+     16d315/16d359/16dbaa/16dc65/16c80c/16c847/16ca3c/16caa2 deliberately
+     NOT rowed. Gap heads 16c6c0/16c760 (NO-.pdata, sighted, K rows
+     stand). Prior closures s37-s123 stand (see s123 block).
+     Endorsed-only (rows stand, NOT claimed): 1710d0 (K decode_png),
+     1715c0 (K xsputn body), 171726 (K xsgetn body + fragment
+     corrections), 1708e0/170c10/170f40/170ff0/170a90 (E s121),
+     16f020/16f430/16f4f0/16f710/16ef70 (E s122),
+     16dd20/16e100/16e190/16e5c0/16ea70 (E s123),
+     1732c0..173540 (E s118), 173610/1736c0/1738c0 (E s117),
+     173f20/173f2c/173f38 (E s117 stream thunks), 173aa0 (C),
+     95c65c (C/F), 9a1120 (J), 8ed5d0 (A/K).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s124 notes: (a) Eighteen
+     16cxxx/16dxxx entries now E-claimed (heads only) + 16c640 gap
+     correction; helpers 16ac90/16bc70 + gap sizes 16c6c0/16c760 stay
+     K-lane sighted-only, E adds entry rows only. (b) Error-code ladders
+     {zlib 0x14/0x15/0x17/0x18/0x19/0x1a/0x34/0x35/0x3a/0x53, stored
+     0x4d, palette 0x52} + adler chunk cap 0x15ae (TYPES-E s124) -- do
+     not re-derive. (c) If check-in REJECTS any s124 row (esp. 16c640
+     gap head), framing stands here -- do not re-census. Coordinate
+     sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-16c022 run neighbours
+     below 16c000 (.pdata entries < 0x14016c022 -- check ownership
+     first, framing only; note gap run 16c631..16c7f0 now framed s124,
+     K lane for 16c6c0/16c760); 1752b0's 77 caller semantics (A/B --
+     sighting only). Restore PROGRESS-E sessions 1-12 if transcripts
+     surface; keep appending (do not overwrite).
+
+## 2026-12-09 21:03 UTC (session 125)
+- What I looked at this session: FOCUS.md, ../GOAL.md, PROGRESS-E s124 tail (live file
+  /root/stormworks-re/PROGRESS-E.md, 23092 lines pre-session; sessions 1-12
+  still missing; in-dir worker-E/PROGRESS-E.md still absent), SYMBOLS-E (1417
+  lines pre-) / TYPES-E (4677) tails, REJECTED.txt (19 lines; 2 E-rows for
+  interior 0x140790f26 -- s125 adds no interior rows). Took s124 next-step-3
+  optional follow-up verbatim: "pre-16c022 run neighbours below 16c000 (.pdata
+  entries < 0x14016c022 -- check ownership first, framing only; note gap run
+  16c631..16c7f0 now framed s124, K lane for 16c6c0/16c760)". Ownership check
+  first (strict entry-row grep SYMBOLS A-K + overrides + GHIDRA-A/B +
+  PhysicsWorks symbols.txt over 0x14016ac10..0x14016c080 AND
+  0x140169000..0x14016ac10 AND 0x14016c080..0x14016c330): ZERO entry rows in
+  the claim window except E's own s124 16c022 (cited only, not re-rowed);
+  predecessor window has only C-row 0x140169e70 crt_fatal_failfast (below,
+  untouched); successor window has E s124 16c080/16c270 (above, untouched).
+  Mentions only: E s122/s124 rows cite 16ac90/16bc70 as sighted callees.
+  Scope taken: entry-claim the logical heads in 0x14016ac10..0x14016c080 --
+  vec-grow pair (16ac10 elem-4 / 16ac90 elem-1), canonical builder (16ad10),
+  counting-sort builder (16aea0), fixed-tree fills (16b080 litlen / 16b270
+  dist), dynamic-Huffman header (16b330 head + 16b5a7 continuation) + free
+  tail (16bc18), inflate dispatcher (16bc70 head + 16bd20 decode
+  continuation) -- framing the continuation fragments (16b5a7 = second half
+  of 16b330 logical fn, 16bd20 = decode half of 16bc70 logical fn reached
+  by fallthrough/jmp only, census E9 x0 to 16bd20) as interior fragments
+  per s119-s124 stance. Parked items (host+0x12200 drain, body+0x238
+  consumer, entry+0x178 reader) deliberately NOT taken. No Ghidra/REA per
+  FOCUS; objdump + python/pefile (.pdata parse, full-.text raw rel32
+  E8/E9 census partitioned by .pdata containment, s101 lesson; caller
+  staging ctx dumps) only. Binary SHA-256 re-verified
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  (sha256sum session start).
+  New scratch in /root/stormworks-re/worker-E/: e125_scan.py/_out.txt,
+  e125_16ac10_16c080.txt (1525 lines, full band 16ac10..16c080 incl.
+  16b330/16b5a7/16bc70/16bd20 bodies), e125_16bd20_16c080.txt,
+  e125_ctx_bc70.txt (16c1e8 staging + dispatcher prologue/continuation map).
+  SYMBOLS-E/TYPES-E session-125 blocks appended (+9 entry rows ->
+  SYMBOLS-E 1427 lines; TYPES-E 4693 lines; all 9 .pdata-self
+  programmatically entry-verified after append: 16ac10 size117 unw bf8a04,
+  16ac90 size114 unw bf8a04, 16ad10 size386 unw c08384, 16aea0 size466 unw
+  c083a4, 16b080 size496 unw bf87f0, 16b270 size190 unw bf87f0, 16b330
+  size631-head unw c083bc (logical +16b5a7 1649B +16bc18 tail), 16bc18
+  size84 unw c083e8, 16bc70 size176-head unw c083f8 (+16bd20 770B cont)).
+  Continuation fragments 16b5a7/16bd20 deliberately NOT rowed (interior
+  fragments of 16b330/16bc70 logical fns, cf. s122 stance). Validator-style
+  check (entry + snake_case + no-default) clean x9 this session.
+
+- Concrete findings:
+  - **Vec-grow pair CLOSED (2 NEW E entry rows).**
+    `zlib_vec_grow_by4_reads 0x14016ac10` NEW (117B .pdata self
+    0x14016ac10..0x14016ac85 unw 0x140bf8a04, dump e125_16ac10_16c080.txt
+    :7-42; census E8 x2 ALL in 16aea0 (@0x14016af00, @0x14016af37
+    endorsed-internal), E9/qword x0; unclaimed pre-session, grep x0).
+    Body: need=rdx*4 @0x14016ac23; cap=[rcx+0x10] @ac1f; grow 1.5x via
+    3*cap>>1 @ac3e-42, realloc 9ada48 @ac4b, count=[vec+8]=rdx @ac5c,
+    ret 1/0. `zlib_vec_grow_bytes 0x14016ac90` NEW (114B .pdata self
+    0x14016ac90..0x14016ad02 unw 0x140bf8a04, dump :54-88; census E8 x6
+    (@0x14016bf7d in 16bd20-cont endorsed-internal, @0x14016c198 in E
+    16c080 endorsed-internal, @0x14016f8f6/@0x14016f912 in E-cont 16f755,
+    @0x1401701c6/@0x14017084e in walker 16f9c0 sighted-only), E9/qword x0;
+    unclaimed pre-session, grep x0). Twin with need=rdx direct @aca3.
+    Distinct elem-size twins -- do NOT merge either pair.
+  - **Canonical builder CLOSED (NEW E entry row).**
+    `zlib_huffman_canonical_build 0x14016ad10` NEW (386B .pdata self
+    0x14016ad10..0x14016ae92 unw 0x140c08384, dump :103-226; census E8 x2
+    ALL in 16aea0 (@0x14016b012, @0x14016b031 endorsed-internal), E9/qword
+    x0; unclaimed pre-session, grep x0). Body: codes alloc
+    (2*nsyms)<<2 via 9b6ab8 @0x14016ad2b-2f -> [tree] @ad34 (null->0x53
+    @ad3f); 0x7fff sentinel fill x(2*nsyms) @ad60-70; per-symbol bit-walk
+    (len=[+0x10+i*4] @adae, shr-by-bit @adc0-dcb, node guards 0x7fffffff
+    @adce-d4 -> 0x37 @ae43, 2*nsyms bound @add6-dc); leaf store @ae0d;
+    tail-zero pass @ae56-70. Distinct from counting-sort 16aea0 -- do NOT
+    merge.
+  - **Counting-sort builder CLOSED (NEW E entry row).**
+    `zlib_huffman_tree_sort_build 0x14016aea0` NEW (466B .pdata self
+    0x14016aea0..0x14016b072 unw 0x140c083a4, dump :241-377; census E8 x5
+    (@0x14016b254 in 16b080, @0x14016b312 in 16b270, @0x14016b695/
+    @0x14016bba6/@0x14016bc03 in 16b330/16b5a7 -- endorsed-internal), E9/
+    qword x0; unclaimed pre-session, grep x0). Body: sorted alloc
+    nsyms<<2 via 9b6ab8 @0x14016aedc -> [tree+8] @aee4; temp vecs via
+    16ac10 x2 @af00/af37 (+9a0e90 zeroing @af23/af5a); histogram
+    count[len]++ @af80-8e; prefix next_code @afa0-b8; assign
+    sortedcode[i]=next_code[len]++ @afd0-ff4; free temps @b002/b00a;
+    16ad10(tree) @b012. Distinct from canonical assign -- do NOT merge.
+  - **Fixed-tree fills CLOSED (2 NEW E entry rows).**
+    `zlib_fixed_litlen_tree_fill 0x14016b080` NEW (496B .pdata self
+    0x14016b080..0x14016b270 unw 0x140bf87f0, dump :392-513; census E8 x1
+    ONLY @0x14016bce2 in 16bc70 (rcx=&[rsp+0x38]), E9/qword x0; unclaimed
+    pre-session, grep x0). Bands: 0..143 len8 (@0x140bb5960), 144..255
+    len9 (@0x140bb5990), 256..279 len7 (@0x140bb5950), 280..287 len8;
+    [tree+0x1c]=0x120 @b246, [+0x18]=0xf @b24d, 16aea0 @b254.
+    `zlib_fixed_dist_tree_fill 0x14016b270` NEW (190B .pdata self
+    0x14016b270..0x14016b32e unw 0x140bf87f0, dump :514-566; census E8 x1
+    ONLY @0x14016bcec in 16bc70 (rcx=&[rsp+0x58]), E9/qword x0; unclaimed
+    pre-session, grep x0). Len5 x32 (@0x140bb5930); [0x1c]=0x20 @b304,
+    16aea0 @b312. Distinct -- do NOT merge.
+  - **Dynamic-Huffman header CLOSED (NEW E entry row; continuation framed).**
+    `zlib_dynamic_huffman_header 0x14016b330` NEW (631B head .pdata self
+    0x14016b330..0x14016b5a7 unw 0x140c083bc + continuation 16b5a7 1649B
+    unw c083d4 + free tail 16bc18 84B unw c083e8 -- ONE logical fn, head
+    row only. Dump :569-1228; census E8 x1 ONLY @0x14016bd0d in 16bc70
+    (staging rcx=&[rsp+0x38] lit, rdx=&[rsp+0x58] dist, r8=in,
+    r9=&desc, [rsp+0x20]=inlen @0x14016bcf8-d0d, dump e125_ctx_bc70.txt),
+    E9/qword x0 to head or continuation; unclaimed pre-session, grep x0).
+    Head: inlen stack @b345; bitpos+14<=bitlen @b375-7c else 0x31 @b37e;
+    HLIT 5b @b38d-b432, HDIST 5b @b550 (+1 @b558), HCLEN 4b @b563 (+4,
+    3*codebits bound @b567-6d else 0x32 @b56f); workbuf 0x4c alloc
+    @b58c. Continuation: CL order @0x140adef30=[16,17,18,0,8,7,9,6,10,5,11,
+    4,12,3,13,2,14,1,15] pefile-verified s125; 19 CL lengths @b5bb-b635;
+    CL tree via 16aea0 {[rsp+0x28] 7/0x13} @b695; litlen/dist decode loop
+    @b750-bc13 (0..15 @b7c7, 16 rep-prev caps->0xd @ba87, 17 rep-zero->
+    0xe @ba9d, 18 rep-zero->0xf @baae, bad->0x10 @bac8, trunc->0x32
+    @bab3); copies to [lit+0x10]/[dist+0x10] + 16aea0 @bba6/@bc03.
+    Distinct from dispatcher -- do NOT merge. Continuations 16b5a7 NOT
+    rowed (fallthrough-only, no E8).
+  - **Free tail CLOSED (NEW E entry row).**
+    `zlib_huffman_free_tail 0x14016bc18` NEW (84B .pdata self
+    0x14016bc18..0x14016bc6c unw 0x140c083e8, dump :1206-1228; census E8
+    x0, E9 x1 @0x14016b5a2 in 16b330 head (endorsed-internal), qword x0;
+    unclaimed pre-session, grep x0). Six 9aa8a4 frees @bc1d-4b, eax=r12d
+    @bc50. Distinct from 16c022 free-quad -- do NOT merge.
+  - **Inflate dispatcher CLOSED (NEW E entry row; decode continuation framed).**
+    `zlib_inflate_block_dispatch 0x14016bc70` NEW (176B head .pdata self
+    0x14016bc70..0x14016bd20 unw 0x140c083f8 + continuation 16bd20 770B
+    unw c0840c -- ONE logical fn, head row only. Dump :1233-1517; census
+    E8 x1 ONLY @0x14016c204 in E 16c080 (staging dump e125_ctx_bc70.txt),
+    E9/qword x0; unclaimed pre-session -- was sighted-only in s124
+    ("16bc70 (176B, called @16c204 dynamic leg)"), now claimed). Head:
+    btype [rsp+0xd8] @bc89; zeroed lit/dist locals @bc9e-bd2; rbp=inlen*8
+    @bcc1; btype==1: 16b080 @bce2 + 16b270 @bcec jmp 16bd20 @bcf1;
+    btype==2: 16b330 @bd0d, err->[rsp+0x30] @bd12 jne->16c022 @bd1a.
+    Continuation: bit-reader lit decode @bd70-d94 (guards @bd97-da2 ->
+    sbb+0xb err @bdb2/c004 recorded verbatim, 0xa/0xb by direction -- do
+    NOT renumber), literal push inline grow @bded/be17, 256 end-block ->
+    [rsp+0x30] @c00e -> 16c022 @c012, len/dist copy (lenbits@adfcd0/
+    lenbase@adfd50 @be35-3d, distbits@adfcf0/distbase@adfc50 @bef2-f0f
+    pefile-verified s125; dist-too-far 0x12 @bee8; reserve 16ac90 @bf7d;
+    copy loop @bfa0-bd / memcpy 9a1120 @bfd6; errs 0x33 @bff5, 0x34 @bfee,
+    0x53 @bfe7). Distinct from block reader 16c080 -- do NOT merge.
+    Continuation 16bd20 NOT rowed (fallthrough/jmp-only, E9 x0).
+
+- Proposed fixes: none applied (read-only; no patch proposed).
+  Shapes recorded only: (a) **16b330 caps**: repeat-copy caps checked
+  against r11d (inlen*8 bit budget) @0x14016b876/@0x14016b923/@0x14016ba50
+  with errs 0xd/0xe/0xf -- recorded verbatim; dispatcher passes inlen from
+  chunk header -- consistent, no live-bug claim. (b) 16bd20 sbb+0xb err:
+  truncated-input path computes ebx=0xa or 0xb by borrow direction
+  (@0x14016bdad-b2 / @0x14016c004-09) -- recorded verbatim so a human does
+  not "normalize" to a single code without walker evidence. (c) 16ac10/
+  16ac90 1.5x growth: newcap=3*cap>>1 truncates -- recorded; callers pass
+  n+1 -- consistent. Standing proposals unchanged (s13 sea-floor copy,
+  s17-20 dims clamp, s24/s25 list0 alloc count 4, s66 shape clamp), all
+  pending human review.
+  Perf note (no change proposed without counts): 16bd20 per-symbol bit
+  reads (shr/&7 per bit @bd70-d94/be60-8f/bf30-5c) and 16b330 per-bit
+  HLIT/HDIST/HCLEN reads run per-DEFLATE-block on PNG decode (IDAT
+  inflate); 16ad10/16aea0 per-tree-build sorts run per-dynamic-block --
+  cost is per-decode trip count (image loads), not these leaves; K-lane
+  profiling only.
+
+- Exact next steps for the following session:
+  1. PARKED (do not re-census, needs Ghidra/dynamic worker):
+     host+0x12200 drain, body+0x238 consumer, entry+0x178 reader.
+     CLOSED s125 -- do not re-open without new evidence:
+     16ac10 (NEW zlib_vec_grow_by4_reads, .pdata, E8 x2 16aea0-host),
+     16ac90 (NEW zlib_vec_grow_bytes, .pdata, E8 x6),
+     16ad10 (NEW zlib_huffman_canonical_build, .pdata, E8 x2 16aea0-host),
+     16aea0 (NEW zlib_huffman_tree_sort_build, .pdata, E8 x5),
+     16b080 (NEW zlib_fixed_litlen_tree_fill, .pdata, E8 x1 16bc70-host),
+     16b270 (NEW zlib_fixed_dist_tree_fill, .pdata, E8 x1 16bc70-host),
+     16b330 (NEW zlib_dynamic_huffman_header, .pdata-head + cont 16b5a7
+     1649B + tail 16bc18 one logical fn, E8 x1 16bc70-host),
+     16bc18 (NEW zlib_huffman_free_tail, .pdata frag, E9 x1 16b330-host),
+     16bc70 (NEW zlib_inflate_block_dispatch, .pdata-head + cont 16bd20
+     770B one logical fn, E8 x1 16c080-host).
+     Interior fragments 16b5a7/16bd20 deliberately NOT rowed. Prior
+     closures s37-s124 stand (see s124 block).
+     Endorsed-only (rows stand, NOT claimed): 16c022 (E s124 free-quad,
+     cited not re-rowed), 16c080/16c270 (E s124), 1710d0 (K decode_png),
+     1715c0 (K xsputn body), 171726 (K xsgetn body + fragment
+     corrections), 1708e0/170c10/170f40/170ff0/170a90 (E s121),
+     16f020/16f430/16f4f0/16f710/16ef70 (E s122),
+     16dd20/16e100/16e190/16e5c0/16ea70 (E s123),
+     16c330/16c4b0/16c570/16c640/16c7f0/16ca20/16c870/16cae0/16cdf0/
+     16ce50/16ce90/16cf70/16d250/16d5e0/16db10 (E s124),
+     1732c0..173540 (E s118), 173610/1736c0/1738c0 (E s117),
+     173f20/173f2c/173f38 (E s117 stream thunks), 173aa0 (C),
+     95c65c (C/F), 9a1120 (J), 8ed5d0 (A/K).
+  2. G/A/B/F/J handoffs outstanding (s30/s33/s34/s39/s41/s66/s67)
+     unchanged -- await responses. New s125 notes: (a) Nine
+     16axxx/16bxxx entries now E-claimed (heads only) + 16bc18 tail;
+     continuations 16b5a7/16bd20 stay interior fragments, E adds entry
+     rows only. (b) Error-code ladders {vec 0/1, canonical 0x37/0x53,
+     dynamic 0x31/0x32/0xd/0xe/0xf/0x10/0x53, dispatcher 0x12/0x33/0x34/
+     0x53 + sbb 0xa/0xb} + CL order table @0x140adef30 + len/dist tables
+     @adfcd0/adfd50/adfcf0/adfc50 (TYPES-E s125) -- do not re-derive.
+     (c) If check-in REJECTS any s125 row, framing stands here -- do not
+     re-census. Coordinate sea-floor fix (s13) with G unchanged.
+  3. Still open: 49bb80 containers beyond decoded reset/clear
+     fragments (B lane); definition+0x58 (B); dims clamp (s17-20) and
+     list0 alloc (s24/25) pending human review; editor flag byte
+     [[editor+0xe38]] writers (B lane, s32); NO-.pdata Lua field-push
+     run @0x14072d5f0+ (F/G); editor+0x1588 ctx writers (needs Ghidra
+     field-xref -- B lane, s53 parked); unwinding-less thunk block
+     0x1409e1xxx (CRT dtor thunks; F/B own static-init semantics);
+     178570 neighbour 1784d0 (J-claimed s103/s111, stands); 178d90
+     callee semantics (A/B/F lane, census done s108); 177070's
+     stack-arg5 origin (dead load -- caller trace, A/B). Optional
+     small E-lane follow-ups if wanted: pre-16ac10 run neighbours below
+     16ac10 (.pdata entries < 0x14016ac10 -- check ownership first,
+     framing only; note gap run 16c631..16c7f0 now framed s124, K lane
+     for 16c6c0/16c760); 1752b0's 77 caller semantics (A/B -- sighting
+     only). Restore PROGRESS-E sessions 1-12 if transcripts surface;
+     keep appending (do not overwrite).

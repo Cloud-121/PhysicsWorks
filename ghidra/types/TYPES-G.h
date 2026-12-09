@@ -1136,3 +1136,25 @@ struct storm_steam_ugc_upload_job_view {
   uint8_t result_30[0x18];    /* +0x30 result payload (0x10 for Submit arm) */
   uint64_t update_handle_40;   /* +0x40 SubmitItemUpdate arm only (StartItemUpdate handle echo) */
 };
+
+/* --- appended 2026-12-09 (sess114): vehicle logic-slot ring holds + slot dword vectors ---
+   Read from the six vehicle-logic-slot bodies 0x1402ed2c0/0x1402ecb60/0x1402ecf20 (listen),
+   0x1402ed320/0x1402eccd0/0x1402ec8b0 (clear) + vector helper 0x1402ec510. All rings share
+   the {buf@+0, cap@+8, head@+0xc, count@+0x10} header shape used everywhere in this file,
+   just at different offsets into the (large) slot objects:
+   +0x48/+0x50/+0x54/+0x58 audio slot ring (0x1402ed2c0: divl @0x1402ed2e7, elem=[buf+idx*8],
+     call *0x70([elem vt])(elem, this+0x18))
+   +0xa0/+0xa8/+0xac/+0xb0 composite slot ring (0x1402ecb60: divl @0x1402ecb8a, call *0x60)
+   +0x238/+0x240/+0x244/+0x248 video slot ring (0x1402ecf20: divl @0x1402ecf4a, call *0x68)
+   Clear side: audio clears [this+0x18] ptr + [this+0x20] dword, zeroes +0x28/+0x30/+0x38 qwords
+   +0x40 dword (0x1402ed320); composite/f32 clears run editor_connected/value finds instead
+   (0x1402eccd0 @0x1402ecd01/15, 0x1402ec8b0 @0x1402ec8e1/900). */
+struct storm_slot_dword_vector_view {
+  uint32_t* buf_00;             /* +0x00 dword-row buffer (16B/row copies in 0x1402ec510) */
+  uint32_t count_08;            /* +0x08 row count (also the size gate; zeroed on free) */
+  uint32_t _pad0c;              /* +0x0c */
+  uint64_t hdr_10;              /* +0x10 copied verbatim src->dst @0x1402ec585/597/59f */
+  uint64_t hdr_18;              /* +0x18 */
+  uint64_t hdr_20;              /* +0x20 */
+  uint32_t hdr_28;              /* +0x28 */
+};
