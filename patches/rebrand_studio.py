@@ -3,11 +3,12 @@
 
 rom/graphics/studio_title.txtr is the first screen shown at startup
 (TXTR v3, format 3 compressed BC3/DXT5, 512x512). This script replaces
-it with a format-3 single-mip BC3 texture of the same dimensions showing
-the disclaimer text centred on black. (Format-2 variants are rejected by
-the splash texture slot in practice even though the TXTR loader parses
-them — loader/upload traced in the binary; the splash only ever shows
-the stock compressed texture or nothing. Header layout follows the
+it with a format-3 BC3 texture (full mip chain, like stock) of the same
+dimensions showing the disclaimer text centred on black. (Format-2
+variants and single-mip format-3 are rejected by the splash texture slot
+in practice even though the TXTR loader parses them — loader/upload
+traced in the binary: the splash sampler uses a mipmapped min filter,
+so single-level textures are incomplete. Header layout follows the
 loader's stream: magic+version (8B), format/flag/w/h block (9B), u16
 level count, then per-level u32 size + data. BC3 encoding is done with
 ImageMagick's DXT5 DDS writer.)
@@ -39,6 +40,7 @@ KNOWN_PREVIOUS_OUTPUTS = {
     "cb6fb3e3af2db94d994d6a3c17959f2d92e23726a48a742e2d28548bca3516e4",  # fmt2, datasize-fixed
     "64f028f04a00cad1e6280c5f0695d123fbb66a32694fe7b6d7b9f346d394d36a",  # fmt2, logo-template header
     "a5ab42aba1ec06238822d0d20cea74beb9717778be229965cd5db0e0e88ae886",  # fmt2, first attempt
+    "216b842a38f192c3c36d5a8eff0da7d02b26c0b1313d724788e4a99714c8bfa5",  # fmt3 BC3 single-mip (incomplete under mipmapped min filter)
 }
 DISCLAIMER = ("PhysicsWorks is a heavy reworking of Stormworks, With the end goal of "
               "making Stormworks a more playable and enjoyable game; "
@@ -102,8 +104,13 @@ def composite_over_black(visual: Image.Image) -> Image.Image:
     return canvas
 
 
-def encode_bc3(opaque: Image.Image, width: int, height: int) -> bytes:
-    """Encode an opaque RGBA image to a single BC3 (DXT5) mip level via ImageMagick."""
+def encode_bc3_levels(opaque: Image.Image, width: int, height: int) -> list:
+    """Encode an opaque RGBA image to all BC3 (DXT5) mip levels via ImageMagick.
+
+    The full mip chain matters: the splash texture's sampler is set to a
+    mipmapped min filter (GL_LINEAR_MIPMAP_LINEAR), so a single-level
+    texture is incomplete and samples black.
+    """
     magick = shutil.which("magick") or shutil.which("convert")
     if magick is None:
         raise RuntimeError("ImageMagick (`magick`) not found on PATH; needed for BC3 encoding")
@@ -116,19 +123,28 @@ def encode_bc3(opaque: Image.Image, width: int, height: int) -> bytes:
         data = Path(dds).read_bytes()
     if len(data) < 128 or data[84:88] != b"DXT5":
         raise RuntimeError(f"unexpected DDS output (fourcc {data[84:88]!r})")
-    level0_len = max(1, (width + 3) // 4) * max(1, (height + 3) // 4) * 16
-    return data[128:128 + level0_len]
+    mipcount = struct.unpack_from("<I", data, 28)[0]
+    levels, off = [], 128
+    w, h = width, height
+    for _ in range(mipcount):
+        size = max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * 16
+        levels.append(data[off:off + size])
+        off += size
+        w, h = max(1, w // 2), max(1, h // 2)
+    if off != len(data):
+        raise RuntimeError(f"DDS level split mismatch: accounted {off} of {len(data)} bytes")
+    return levels
 
 
 def pack(data: bytes, visual: Image.Image) -> bytes:
     _fmt, width, height = parse_header(data)
-    level0 = encode_bc3(composite_over_black(visual), width, height)
+    levels = encode_bc3_levels(composite_over_black(visual), width, height)
     # TXTR stream layout the loader reads: magic+version (8B), format/flag/
     # w/h block (9B), u16 level count, per-level u32 size + data.
     header = (b"TXTR" + struct.pack("<II", 3, 3) + b"\x00"
               + struct.pack("<HH", width, height)
-              + struct.pack("<H", 1) + struct.pack("<I", len(level0)))
-    return header + level0
+              + struct.pack("<H", len(levels)))
+    return header + b"".join(struct.pack("<I", len(lvl)) + lvl for lvl in levels)
 
 
 def sha256_hex(b: bytes) -> str:

@@ -443,13 +443,17 @@ at the user's request. Instead, the Geometa splash texture itself
 (`rom/graphics/studio_title.txtr`, TXTR fmt3 512×512) is replaced by
 `rebrand_studio.py`, so the first screen on startup shows the disclaimer
 in place of the Geometa logo, followed by the intact photosensitivity
-warning. The replacement stays format 3 (single-mip BC3/DXT5, white text
-on black, encoded via ImageMagick): three format-2 variants were traced
-through the loader (`texture_image_file_load` 0x14019ba70, stream advance
-0x140954690, upload 0x14020bb30) and parse correctly, yet the splash
-slot never displayed them (stage skipped or stock logo shown), so the
-compressed stock format is used. Rebranded texture SHA-256:
-`216b842a38f192c3c36d5a8eff0da7d02b26c0b1313d724788e4a99714c8bfa5`
+warning. The replacement stays format 3 (full-mip-chain BC3/DXT5, white
+text on black, encoded via ImageMagick): three format-2 variants and a
+single-mip format-3 were traced through the loader
+(`texture_image_file_load` 0x14019ba70, stream advance 0x140954690,
+upload 0x14020bb30) and parse correctly, yet the splash slot never
+displayed them (stage skipped or stock logo shown). The splash sampler
+uses a mipmapped min filter (descriptor `[tex+0x54]=2` →
+GL_LINEAR_MIPMAP_LINEAR), so single-level textures are incomplete and
+sample black; the replacement therefore mirrors the stock compressed
+format including all 10 mip levels. Rebranded texture SHA-256:
+`2dace3e3a6c0a422ab5b22e82c07ba6489778317d57f595b381e947495bbbaa4`
 (original `008dbbf533ef24a44b0ec91c21e835f81adc4c80e2399bd708db739f9bcbab44`;
 `--restore` copies the `.pre-physicsworks.bak` backup back).
 Current exe: `0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.
