@@ -8896,3 +8896,716 @@ struct pw_h_cursor_json_ctx { /* stack ctx built by payload @0x1401ced70 + send 
     uint32_t flags;          /* +0x14 first-char flag */
     /* +0x15..+0x24 depth-flag bytes */
 };
+/* s336: mm_ui_element(/composite) vtable slots 0,4,5,6,7,8 (CONFLICTS:504/:508-:512 re-verified s336; bodies 0x1401df6d0/0x1401df950/0x1401dfb20/0x1401dfd90/0x1401dfe60/0x1401dff30). Vtables read fresh this session via COL+TD_RVA (TD name @TD+16): base 0x140b93570 -> COL 0x140bde1f0 TD .?AUmm_ui_element@@; composite 0x140babb70 -> COL 0x140bd6ac8 TD .?AUmm_ui_element_composite@@. Slot indices = byte-offset/8. */
+struct pw_h_ui_element_vtable { /* base vt 0x140b93570; composite vt 0x140babb70 inherits slots verbatim where not overridden (fresh reads this session) */
+    void *slot0_scalar_deleting_dtor;  /* +0x00 base=0x1401df6d0 / composite=0x1401e04f0 (fresh pdata 1e04f0-1e0530 52b: lea composite vt + tail-chain via callee 0x1401e0530 + sized-delete 0x14095c65c; census E8/E9 x0 qword x1 @0x140babb70 -- neighbour cited only, not adjudicated/minted this session) */
+    void *slot1;                       /* +0x08 = 0x14008fce0 (noop-class stub, fresh) in both */
+    void *slot2_detach_children;       /* +0x10 base=stub 0x14008fce0 / composite=0x1401df7a0 (CONFLICTS:506, next pool; NO H line yet) */
+    void *slot3_shared_composite;      /* +0x18 base=stub / composite=0x1401df890 (CONFLICTS:507; H lines :1597/:1647 s283/s290) */
+    void *slot4_children_draw;         /* +0x20 base=stub / composite=0x1401df950 THIS s336 */
+    void *slot5_children_update;       /* +0x28 base=stub / composite=0x1401dfb20 THIS s336 */
+    void *slot6_hit_test_reverse;      /* +0x30 base=0x14008fcf0 / composite=0x1401dfd90 THIS s336 */
+    void *slot7_hit_test_reverse_b;    /* +0x38 base=0x14008fcf0 / composite=0x1401dfe60 THIS s336 */
+    void *slot8_drag_bounds_update;    /* +0x40 base=stub / composite=0x1401dff30 THIS s336 (FORWARD ascending walk fresh; s238 'REVERSE-ORDER' gloss corrected s336) */
+    void *slot9;                       /* +0x48 = 0x1400cee90 in both (fresh) */
+    void *slot10;                      /* +0x50 = 0x1400cee90 in both (fresh) */
+    void *slot11_children_overlay;     /* +0x58 base=0x14008fcf0 / composite=0x1401e0200 (CONFLICTS:513 K/C/I; fresh body scratch/objdump_1e0200_s336.txt pdata self 338b/86 insns ret @0x1401e034c, E8/E9 x0 qword x521 -- neighbour cited as chain-context only, NOT adjudicated/minted this session; slot index 11 confirmed by vt slot read) */
+};
+struct pw_h_ui_element_composite { /* self (rcx) for slots 4-8; offsets from fresh bodies s336 */
+    /* +0x00 vtable ptr */
+    float pos_x;             /* +0x10 projected parent origin (project helper 0x1401e03d0 arg) @0x1401dfab6-class */
+    float pos_y;             /* +0x14 */
+    uint32_t colour_packed;  /* +0x4a bg colour for slot4 quad (r8d @0x1401dfa03) */
+    uint8_t has_bg;          /* +0x4d slot4 own-bg gate (cmp @0x1401df998) */
+    void **child_buckets;    /* +0x30 ring bucket array base (slots 4/5/6/7/8 identical) */
+    uint32_t child_cap;      /* +0x38 ring capacity divisor (div sites @dfa77/dfb77/dfdc7/dfe97/dffb8) */
+    uint32_t child_head;     /* +0x3c ring head index */
+    uint32_t child_count;    /* +0x40 ring count (slots 4/5/8 ascending; 6/7 count-1 descending) */
+};
+struct pw_h_ui_element_child { /* child ptrs from ring; gate byte+0x1c != 0 in all five bodies fresh */
+    /* +0x00 vtable ptr (dispatched +0x20/+0x28/+0x30/+0x38/+0x40/+0x48/+0x50 per slot) */
+    float w;                 /* +0x10 size (slot8 AABB + centre) */
+    float h;                 /* +0x14 size */
+    uint8_t visible;         /* +0x1c gate byte (cmp je next @dfa82/dfb82/dfdd2/dfea2/dffc3) */
+};
+struct pw_h_ui_drag_record { /* 0x18 alloc via 0x14095ca68 @0x1401e00ca in slot8; zeroed 3 qwords @0x1401e00d9-0e0 then filled */
+    void *child;             /* +0x00 = 0 fresh then overwritten by tail-store leg @0x1401e017f (ring tail [rdx]=rbx child) */
+    float centre_x;          /* +0x08 = px + 0.5*w @0x1401e0129 */
+    float centre_y;          /* +0x0c = py + 0.5*h @0x1401e012f */
+    float half_w;            /* +0x10 = 0.5*w @0x1401e0149 */
+    float half_h;            /* +0x14 = 0.5*h @0x1401e014f */
+};
+/* Slot-8 ring arg (rdi stack arg @0x1401dff90 [rsp+0x108] reads): {ptr@+0x00, cap@+0x08, start@+0x0c, count@+0x10} standard pw_msvc ring shape; grow via 0x1408e2260 max(2cap,0x20) -- 0x8e2260 is the shared generic ring-resize (s296-era), NOT a slot8-local helper. */
+/* Project helper 0x1401e03d0 (fresh body scratch/objdump_1e03d0_s336.txt pdata self 1e03d0-1e04e8 280b/69 insns ret @0x1401e04af, E8x27; neighbour citation only): calls parent vcall+0xe0 for base pos, adds child+8/+0xc, alignment switch on child+0x18 (0/0.5/full fractions of [self+0x10/0x14] sizes). All five slots call it exactly once per visible child. */
+/* GL teardown in slot4 own-bg leg (fresh): prog=[drawctx+0xa8]; for i<[prog+0x4e0]: glDisableVertexAttribArray([prog+i*16+0x468]) via GLEW [0x140cec600]; then glUseProgram(0) via GLEW [0x140ce71d0] @0x1401dfa50 -- same disable-all+useProgram(0) pattern as render_unbind_program_disable_attribs 0x140678e60 (s236/s238), now also in UI slot4. */
+/* s337: settings singleton + mm_ui_element(_composite) slots 2/3/11 re-verified
+   (CONFLICTS:863/:513/:514/:515/:521; bodies 0x14026cf10/0x1401df700/0x1401df7a0/
+   0x1401df890/0x1401e0200; fresh vt decode: base 0x140b93570 COL 0x140bde1f0
+   TD .?AUmm_ui_element@@, composite 0x140babb70 COL 0x140bd6ac8
+   TD .?AUmm_ui_element_composite@@). */
+struct pw_h_settings_singleton { /* static block &0x140cff680, accessed via settings_singleton_accessor @0x14026cf10 (DCLP, guard dword 0x140d02038, TLS slot4 via gs:[0x58]); init fn 0x14026cf90 (sole E8 from accessor, 1185b) zeroes head + [single+0x48..]=-1 qwords @0x14026cfeb-43-class, then 32x dword stamps via 0x1408d22a0 (body shape, semantics not walked) */
+    uint8_t pad_00[0x48];
+    int64_t sentinel_48;  /* +0x48 = -1 lanes @0x14026cfeb-43 fresh (eight qword lanes +0x48..+0x78 step8 recorded in dump head only) */
+};
+struct pw_h_ui_element_constructed_fields { /* self (rcx) after ui_element_base_ctor_chain @0x1401df700 */
+    void *vtable_base;       /* +0x00 = base 0x140b93570 then restamped composite 0x140babb70 @0x1401df74b-752 */
+    float pos_x;             /* +0x08 xmm1 @0x1401df713 */
+    float pos_y;             /* +0x0c xmm2 @718 */
+    float pos2_x;            /* +0x10 xmm3 @71d (project-helper origin; slot3 inherit target) */
+    float pos2_y;            /* +0x14 stack40 @722-728 (project origin; slot3 inherit target) */
+    uint32_t field_18;       /* +0x18 [rsp+0x48] dword @72d-731 */
+    uint16_t visible_word;   /* +0x1c = 1 @734 (visible byte+0x1c=1, pad+0x1d=0) */
+    uint8_t pad_1e;          /* +0x1e = 0 @73a */
+    uint8_t pad_1f;
+    uint64_t field_20;       /* +0x20 = 0 @740 (slot3 parent ptr read here) */
+    float field_28;          /* +0x28 = 1.0f bits @744 */
+    /* children ring at +0x30: {buckets@+0x30, cap@+0x38, head@+0x3c, count@+0x40} -- zeroed @75d-764; same ring in slots 2/3/4/5/6/7/8/11 */
+    uint16_t sign_word_48;   /* +0x48 = 0 word @767 then sign bytes [+0x48]/[+0x49] from comiss vs xmm3/xmm1 @783/790 */
+    uint32_t field_4a;       /* +0x4a [rsp+0x50] @76b-76f (slot4 packed colour home) */
+};
+/* Slot2 detach @0x1401df7a0: walk1 nulls ctx+0x188/+0x190 on child-match then vcall+0x10(child,ctx); walk2 (NO byte+0x1c gate) vcall+0x00(child,1); then free buckets when cap!=0 (zero buckets/cap/count @857-85f) else head=0 @865. 2 divs (one per walk) STAY DIV. */
+struct pw_h_ui_detach_ctx { /* rdx arg to slot2 */
+    uint8_t pad_00[0x188];
+    void *focus_188;         /* +0x188 nulled on child match @0x1401df7ef */
+    void *focus_190;         /* +0x190 nulled on child match @0x1401df7ff */
+};
+/* Slot11 search @0x1401e0200: FORWARD ascending (inc esi @0x1401e0314) -- distinct from slot6/7 reverse (count-1). Inside-rect gate (comiss x4 vs rectmin r14=[rsp+0xc0]/rectmax rbp=r9, child w/h [+0x10/0x14]) -> vcall+0x60(child) slot12 test al -> return child; else vcall+0x58(child slot11, rect args) test rax -> return. Project helper 0x1401e03d0 (fresh 280b/69 insns ret @0x1401e04af, E8x27) called once per visible child. 1 div STAY DIV. */
+/* s338: guarded label/colour setters + editbox gamepad legs + sound-from-field + nav-maintain
+   (CONFLICTS:522/:523/:524/:525/:526/:527; bodies 0x1401e0ee0/0x1401e0f70/0x1401e18e0/
+   0x1401e2280/0x1401e3660/0x1401e4100; fresh vt decode: editbox_content 0x140b14050
+   COL 0x140be6400 TD .?AUeditbox_content@c_ui_element_editbox@@ slot15=THIS,
+   mm_ui_element_editbox 0x140b8b7b8 COL 0x140be9908 TD .?AUmm_ui_element_editbox@@ slot15=THIS). */
+struct pw_h_ui_guarded_label { /* dst (rcx) shared by string-set 0x1401e0ee0 + colour-set 0x1401e0f70 */
+    void *vtable_base;       /* +0x00 */
+    /* +0x30 label/geometry object passed to rebuild 0x1401ba790 / 0x1401ba990 */
+    uint8_t pad_30[0x28];
+    void *geom_58;           /* +0x58 geometry ptr swapped by colour-set via 0x1408bce20 (0x18-stride fields +0x28/+0x38 in geom) */
+    uint32_t colour_60;      /* +0x60 packed copy @0x1401e0fcd (colour-set) */
+    uint8_t dirty_64;        /* +0x64 byte cleared @0x1401e0fd0 */
+    /* +0x78 str16 buf ptr (string-set writes; colour-set reads for rebuild) */
+    uint8_t pad_78[8];
+    uint32_t str_len_80;     /* +0x80 stored len @0x1401e0f48 (string-set guard cmp vs [src+8] @0x1401e0f03) */
+    /* +0x94 packed colour bytes (guard cmp x4 @0x1401e0f93-class) */
+    uint32_t colour_94;
+};
+struct pw_h_ui_editbox_gamepad { /* editbox (rcx) for fetch 0x1401e18e0 + show 0x1401e2280 */
+    uint8_t pad_00[0x30];
+    uint32_t cursor_30;      /* +0x30 shown=0 @0x1401e22b8 / fetched=len @0x1401e1a4c */
+    uint8_t flag_40;         /* +0x40 =1 on fetch success @0x1401e1a4f */
+    uint32_t len_copy_44;    /* +0x44 <-- [+0xc0] on show @0x1401e229f/a5 */
+    uint8_t pad_45[0x23];
+    uint8_t active_68;       /* +0x68 show gate !=0 @0x1401e228a */
+    /* str16 at +0xb8: {buf@+0xb8, len@+0xc0}; maxlen +0xcc clamp/show arg */
+    void *str_buf_b8;
+    uint32_t str_len_c0;
+    uint32_t maxlen_cc;      /* +0xcc fetch clamp min @0x1401e1939-41 / show stack arg @0x1401e22f0 */
+    uint32_t len_dc_copy;    /* +0xdc --> [+0x64] on show @0x1401e22a8 */
+    uint8_t in_gamepad_e8;   /* +0xe8 fetch gate !=0 @0x1401e18ff / show gate ==0 then =1 @0x1401e2296/b1 */
+};
+/* Editbox ctx (rdx): byte+0x198 gates Steam show @0x1401e22bf; byte+0x199=1 set on show exit (except inactive gate bypasses ret with NO store fresh @0x1401e2294->230b); fetch requires initial byte[rdx]!=0 @0x1401e1915. Utils ctx 0x140cc5660 via IAT [0x140a97be8]=SteamInternal_ContextInit; slots +0xa8 length / +0xb0 fetch / +0xa0 show (A pins). */
+/* Sound-from-field @0x1401e3660: holder temp [rsp+0x48]={ptr,ref@+8} frame object released by plain dec (sized-free 0x14095c65c sizes 8/0x10 @0x1401e36ab/b8); NO pitch/filter write after ac300 @0x1401e368d. Nav-maintain @0x1401e4100: candidates ring {buckets@[rbp-0x20], cap@[rbp-0x18], head@[rbp-0x14], count@[rbp-0x10]}; focused [navctx+0x1d8], pending [navctx+0x1f8] gated [navctx+0x1f0], collect gate byte[navctx+0x1e8], throttle stamp dword[navctx+0x4a8] vs time 0x140174e40; 4 divs STAY DIV. */
+/* s339: nav render + keyboard/mouse/pointer steps + value-noise twins
+   (CONFLICTS:528/:529/:530/:531/:532/:533; bodies 0x1401e4360/0x1401e5190/
+   0x1401e52e0/0x1401e55d0/0x1401e6ed0/0x1401e74e0; fresh GL imports
+   glDisable [0x140a97648] / glDepthMask [0x140a976f0] / glEnable [0x140a97700];
+   fresh consts 1.0f [0x140bb434c], 2.0f [0x140bb4698], 0.5f [0x140bb413c],
+   -0.0f sign mask [0x140bb6380], hash 43758.546875 [0x140bb4da4] +
+   12.9898/78.233/137.315/7.693/6.0/15.0/10.0 fresh decodes). */
+struct pw_h_navctx { /* rcx in 0x1401e4360 render + 0x1401e5190/52e0/55d0 steps (rsi/rbx homes) */
+    uint8_t pad_00[0x10];
+    float scale_w_10;        /* +0x10 = 2*scale or 2.0f-bits @0x1401e43a1/b3 (render); read *0.5f in steps */
+    float scale_h_14;        /* +0x14 = 2.0f or 2.0/scale @0x1401e43c2/ba (render); read *0.5f in steps */
+    uint8_t pad_18[0x1b0];
+    void *focused_1d8;       /* +0x1d8 focused elem (1e4100 maintain + 1e55d0 store @56f2; byte+0x1d focus flag via +0x68/+0x70) */
+    void *captured_1e0;      /* +0x1e0 captured elem (1e5190 forward +0xb0 @51ec / release +0x80 @522c; 1e52e0 press store @53d6) */
+    uint16_t word_1e8;       /* +0x1e8 word cleared FIRST in 1e5190 @51b0 + 1e55d0 @55f4 (1e52e0 does NOT clear it) */
+    uint32_t dword_1ec;      /* +0x1ec dword cleared @51bc (1e5190 first) */
+    uint8_t pad_1f0[0x10];
+    void *vt_200;            /* +0x200 subobj whose [rax] vcall begins render @43da/4429; +0x200 arg to both draws */
+    uint8_t pad_208[0x270];
+    float half_neg_478;      /* +0x478 = -0.5*scale_w @43ec (render halfs; +0x47c=-0.5*scale_w @43fe, +0x480=-0.5*scale_h @4412, +0x484=+0.5*scale_h @440a) */
+    uint8_t byte_488;        /* +0x488 press-edge byte (1e52e0 gate @5363 store @536f; 1e55d0 hit-test gate @5689) */
+};
+/* Nav render @0x1401e4360: GL pair glDisable(0xb71)+glDepthMask(0)+glDisable(0xb44) before draws,
+   glEnable(0xb71)+glDepthMask(1)+tail-jmp glEnable(0xb44) after; draws slot4 0x1401df950 then
+   slot5 0x1401dfb20 with identical args (rcx=navctx, rdx=app, r8=navctx+0x50, r9=navctx+0x200,
+   stack halfs). NO ret in 410B (tail-jmp exit fresh). */
+/* Kbd-capture @0x1401e5190: code [rsp+0x70]==0 -> mouse step 0x1401e52e0 @5206; flag edi==1 ->
+   captured vcall+0x80 + byte[captured+0x1e]=0 @5239 + [navctx+0x1e0]=0 @523d. */
+/* Mouse step @0x1401e52e0 (749B 5-frag): press leg vcall+0x88 @54a0 + byte[focused+0x1e]=1 @54b2;
+   release leg vcall+0x90 @5593 + byte[captured+0x1e]=0 @55a5 (null-guarded); focus flag
+   byte+0x1d cleared @551b on hit-change release leg. Pointer step @0x1401e55d0 (603B):
+   NO edge gate; dispatch focused vcall+0xc0 @57e3; ret=(byte+0x488!=0 && +0x1e0!=0). */
+/* Value-noise twins (discriminator = sqrt/normalize legs):
+   - gradient @0x1401e6ed0 (1508B): dims {sx@+0,sy@+4} + seed r9d USEd (ebp @f26);
+     2x floor 9d97d8, 4x sqrt-normalize (sqrtss/9db3e4 pairs @ffd-152), 8x sin-hash
+     (9dac20+9d9b34, consts 12.9898/78.233/137.315/7.693), hash*43758.546875 [0x140bb4da4],
+     (2h-1) remap, falloff cubic 6.0/15.0/10.0. Sole caller frag 0x14071bcab of
+     camera_freefly_update chain 0x14071b630-0x14071be81, dims {0x200,0x200} fresh.
+   - plain @0x1401e74e0 (1127B): dims {sx@+0,sy@+4}; r9d/stack args spilled UNUSED @4e3-e7;
+     2x floor, 8x sin-hash corners, bilinear+falloff; NO db3e4/sqrtss legs fresh.
+   Do NOT merge. */
+struct pw_h_noise_dims {
+    int32_t sx;              /* +0x00 scale_x @0x1401e6ee8 / @0x1401e74fb */
+    int32_t sy;              /* +0x04 scale_y @0x1401e6eed / @0x1401e7500 */
+};
+/* s340 block: finite-validate / matrix-compose / binding-collapse / debug-logger / fs-probe layouts (fresh bodies scratch/objdump_*_s340.txt). */
+/* transform_finite_validate @0x1401e7ce0: const double triple at rcx (lanes +0x00/+0x08/+0x10); per lane fpclass 0x1409cc2c4 -> cmp ax,1 fail, then ucomisd self setp fail; ret 1 pass / 0 fail. Failing = zero/Inf/NaN; passing = normal+denormal. */
+typedef struct pw_h_finite_triple {
+    double lane0; /* +0x00 */
+    double lane1; /* +0x08 */
+    double lane2; /* +0x10 */
+} pw_h_finite_triple;
+/* matrix_compose_from_elem_mats @0x1401e7ec0: rcx=dstA (rbx), rdx=srcB (rsi), xmm2=scale (xmm6), r9=out (rdi); mat4 ops 1779c0/178570/8f2b90/17b0c0/17ae10; const rows [0x140bb54d0]=(1,0,0,0), [5520]=(0,1,0,0), [5830]=(0,0,1,0), [5d90]=(0,0,0,1); translation lanes +0x30/+0x34/+0x38 lerp. */
+/* binding_script_vm_str_op_collapse @0x1401ec260: state rcx, ring rdx, out r8, flag r9b; ring elem tag 0xa immediate; str16 churn reserve/memcpy/free; shrink guard 1408e13a0 when count>0x20. */
+/* c_debug_logger: FILE* @+0x10; ring @+0x18 {buf@+0x18, cap@+0x20, head@+0x24, count@+0x28, elemsize 0x10 {ptr@+0, len@+8}}; out str16 @+0x38 (slot1 dump target, seed "Last log messages:\n" @0x140b92888). vtable 0x140b99640: slot0 1eec30 append+flush (mode==3), slot1 1eedc0 dump-to-buf. */
+/* fs_probe_file_open_read_close @0x1401f0220: gate rcx (rbx) { serving@+0x98, submit@+0x9c, cv@+0x50 }; path str16 rdx (rsi); wide resolve + 2x '/'->'\\' passes (cmpw 0x2f @f0320/f0360); _wfopen_s-class 1409afc4c mode L"rb" @0x140b8511c; fclose-class 1409b0454; ticket finish inc [+0x98] on both legs. */
+typedef struct pw_h_fs_gate {
+    uint8_t _pad50[0x50]; /* +0x00..+0x4f (cv obj @+0x50) */
+    uint8_t _cv[0x48];    /* +0x50..+0x97 */
+    uint32_t serving;     /* +0x98 */
+    uint32_t submit;      /* +0x9c */
+} pw_h_fs_gate;
+/* s341 block: fs-cluster layouts (fresh bodies scratch/objdump_*_s341.txt). Ticket-gate struct reuses pw_h_fs_gate (s340); no redefinition here (would collide). */
+/* list_directory_wide @0x1401f0680: gate rcx (rsi), dir str16 rdx (r14), out T48 ring r8 (r15), exclude-ext str24 r9 (r13 {ptr,len}), sort flag stack+0x20 ([rbp+0x310]), include-dirs flag stack+0x28 ([rbp+0x318]). Ring header {buf@+0x00, cap@+0x08, head@+0x0c, count@+0x10}; grow 1408e5280 max(2cap,0x20); append slot=((head-1)+count)%cap (div @0x1401f0baa, head loaded @0x1401f0ba0 dec-in-reg). */
+typedef struct pw_h_dir_entry_t48 {
+    pw_msvc_string path;  /* +0x00 */
+    uint64_t mtime_unix;  /* +0x20 FILETIME->unix magic @0x1401f0b3b-66 */
+    uint8_t attr;         /* +0x28 */
+    uint8_t is_dir;       /* +0x29 */
+} pw_h_dir_entry_t48; /* stride 0x30; hdr {buf@+0, cap@+8, head@+0xc, count@+0x10} */
+/* write_file_copy_data @0x1401f0ee0: mgr rcx (rbp), path rdx (rsi), data r8 (rdi); temp str16 {buf@[rsp+0x20], len@[rsp+0x28]}; writer 1401f1320 flag=0. */
+/* fs_write_bin_and_delete_original @0x1401f0f90: gate rcx (rsi), path rdx ([rbp-0x59]), data r8 (rdi), r9 unused fresh. Blob {md5 hdr16@+0x00 via 184de0, origlen@+0x10, payload@+0x14 deflate 17d880}; name=path+'.bin' [0x140b93020]; write flag=0 @0x1401f1184; DeleteFileW IAT [0x140a971e8] @0x1401f124f second ticket unconditional. */
+typedef struct pw_h_bin_sidecar_blob {
+    uint8_t md5_hdr[16];  /* +0x00 md5(payload) via 0x140184de0 */
+    uint32_t orig_len;    /* +0x10 */
+    uint8_t payload[];    /* +0x14 deflate stream */
+} pw_h_bin_sidecar_blob;
+/* write_file_at_virtual_path @0x1401f1320: gate rcx (rdi), path rdx (r15), data r8 (r14), flag r9b (r12b); flag!=0 abs / flag==0 user-base 1f43e0+concat; fopen _wfopen_s 9afc4c mode wide L"wb" [0x140b85100] hex 77006200 fresh; fwrite 9b188c 0x1000 chunks. */
+/* read_entire_file_at_user_path_copy_out @0x1401f1650: mgr rcx passthrough, path rdx passthrough, out str16 r8 (rdi); temp {[rsp+0x20] buf, [rsp+0x28] len}; callee 1401f1900. */
+/* read_bin_sidecar_or_original @0x1401f16f0: mgr rcx (r13), base rdx (r15), out r8 (r12); binname=base+'.bin'; binbuf {[rbp-0x38], len [rbp-0x30]}; origbuf {[rbp-0x48], len [rbp-0x40]}; hdr16 [rbp-0x18], tmp16 [rbp-0x28]; sidecar leg len>=0x14 + memcmp16 @0x1401f1800 + inflate 17dd50 @0x1401f1848; fallback leg read-orig 1401f1900 @0x1401f1861; both r9d=0 flag-0. */
+/* s342 H fs-cluster tail: ticketed whole-file read + temp/user writes + tree copy + image loadflip.
+   (plain C, no includes; fs gate reuse: {+0x50 CV, +0x9c submit, +0x98 serve}). */
+
+/* tick: acquire lock 0x14095e8d0, submit [gate+0x9c]++/CV-wait 0x14095ec38(gate+0x50) until submitted==[gate+0x98],
+   unlock 0x14095e8f4; finish = relock + [gate+0x98]++ + notify 0x14095ebc4 + unlock. Short turns, unlock precedes I/O. */
+
+/* 0x1401f1900 read_entire_file_at_user_path blob out {+0x00 buf, +0x08 len} */
+struct h_fs_blob { void *buf; uint32_t len; }; /* out +0/+8 pins @0x1401f1b75/78 */
+
+/* 0x1401f1ce0 temp-workshop write: gate = arg2 rdx->rbx; arg1 rcx saved [rbp-0x59] unused for gate */
+struct h_fs_temp_path { void *out_rcx; void *gate_rdx; const void *rel_r8; const void *data_r9; }; /* data {+0 buf, +8 size} @0x1401f1f14-1b */
+
+/* 0x1401f1fa0 copy-tree stack ring (T32 collect) */
+struct h_fs_t32_ring { void **buckets; uint32_t cap; uint32_t head; uint32_t count; }; /* grow 0x1408e13a0 @0x1401f26bc; push div @0x1401f26e3 */
+
+/* 0x1401f2e60 image load out dims via *r9/*stack */
+struct h_fs_image_dims { uint32_t w; uint32_t h; }; /* stores @0x1401f317d/181; flip div w @0x1401f314c */
+
+/* 0x1401f3300 generated blob stack {+0 buf, +8 len} from 0x1401f3d50 */
+struct h_fs_gen_blob { void *buf; uint32_t len; }; /* fwrite edx=1 r8d=len @0x1401f34bc/c2; free gated @0x1401f34dc */
+
+/* s343 H fs temp/delete cluster: encoded-temp write + user-rel deletes + temp-path query.
+   (plain C, no includes; fs gate reuse: {+0x50 CV, +0x9c submit, +0x98 serve}). */
+
+/* tick: acquire lock 0x14095e8d0, submit [gate+0x9c]++/CV-wait 0x14095ec38(gate+0x50) until submitted==[gate+0x98],
+   unlock 0x14095e8f4; finish = relock + [gate+0x98]++ + notify 0x14095ebc4 + unlock. Short turns, unlock precedes I/O. */
+
+/* 0x1401f3570 encoded-temp write: gate rcx->rdi; src-desc rdx->r15 (gen via 1f3d50); rel r8->r12; out-path wstring r9->rsi (move-leg @0x1401f3653-3663) */
+struct h_fs_encoded_temp_write { void *gate; const void *src_desc; const void *rel; void *out_path; }; /* blob {buf,len} stack [rsp+0x20/28] @0x1401f3613; wide wb @0x140b85100; sil ret @0x1401f3768 */
+
+/* 0x1401f37a0 / 0x1401f3910 user-rel wrappers: convert 17b5c0 + base 1f43e0 + concat 93b400 -> joined [rsp+0x50]; copy to temp [rsp+0x28] (SSO/heap); delegate 1f3c20 (file, flag r15b) / 1f3a80 (tree) */
+struct h_fs_user_rel_delete { void *mgr; const void *rel_path; uint8_t flag; }; /* file ret discarded @0x1401f38cd; tree ret ignored (void) */
+
+/* 0x1401f3a80 gated tree-delete wrapper: pre round-trip wide->narrow 8dcc90 @0x1401f3acf + narrow->wide 17b6b0 @0x1401f3adc; in-place '\\'->'/' normalize @0x1401f3b80; delegate 1f4770 @0x1401f3bad */
+struct h_fs_tree_delete_path { void *gate; void *path_str16; }; /* ret ignored; walk lives in callee 1f4770 */
+
+/* 0x1401f3c20 gated single-path delete: flag r8b->r14b; widen 8dcc90 @0x1401f3cc3; delegate shell-delete 1f4260 @0x1401f3cd0; al preserved movzx edi,al @0x1401f3cd5 */
+struct h_fs_gated_delete { void *gate; void *path_str16; uint8_t flag; }; /* bool ret @0x1401f3d1c */
+
+/* 0x1401f3e90 get-temp-path-wide: out wstring rcx->rbx; GetTempPathW ecx=0x104 rdx=&[rsp+0x30] @0x1401f3ec7 via IAT [0x140a97158]; (ret-1)>0x103 @0x1401f3ee1 -> empty assign [0x140ae18ec] */
+struct h_fs_temp_path_out { void *out_wstring; }; /* seed SSO empty @0x1401f3ecf-ed6; rax=rbx ret @0x1401f3f28 */
+
+/* s344 H fs delete-shell/userbase/recursive-delete + circular-progress/string-table cluster:
+   (plain C, no includes; fs gate reuse: {+0x50 CV, +0x9c submit, +0x98 serve} in callers only). */
+
+/* 0x1401f4260 flag-dispatch delete: path wstring rcx->rdi; use_shell dl (test @0x1401f4287); shell leg widen 8dcc90 @0x1401f4293 + SHFILEOPSTRUCTW op=3 @0x1401f42b1 flags 0x654 @0x1401f42be via IAT [0x140a97850]; plain leg DeleteFileW IAT [0x140a971e8] @0x1401f430f */
+struct h_fs_delete_shell { void *path_wstring; uint8_t use_shell; }; /* bool ret movzx bl @0x1401f4322; sole caller 1f3c20 @0x1401f3cd0 */
+
+/* 0x1401f4350 TLS override accessor: guard [0x140d03050], static narrow str16 [0x140d04ad0] ({buf@+0,len@+8,cap@+0x10}); slow init 17b550 @0x1401f43a1 + atexit 0x140a95c10 @0x1401f43ad */
+struct h_vfs_override_static { void *buf; uint32_t len; uint32_t pad; void *cap_view; }; /* len@+8 gates 1f43e0 @0x1401f4412; sole owner 1f43e0 x2 */
+
+/* 0x1401f43e0 user-base resolve: out wstring rcx->rbx (rdx ignored); override hit -> convert 17b5c0 @0x1401f4422; miss -> SHGetFolderPathW [0x140a97860] csidl 0x801a @0x1401f4443 + concat L"\Stormworks\" [0x140b93040] len 0xc via 93b5e0 @0x1401f44e4; fail -> empty [0x140ae18ec] @0x1401f4521 */
+struct h_vfs_user_base { void *out_wstring; }; /* rax=rbx ret @0x1401f4539; E8x48 binary-wide */
+
+/* 0x1401f4770 recursive wide delete walk: gate rcx->r15 (passthrough to self-call); path wstring rdx->rdi; saved-cwd seed [rbp-0x50]; len guard (len-1)<=0x100 @0x1401f4817; pattern path+L"\*" [0x140b93030] @0x1401f4831; dir-bit only test @0x1401f487f */
+struct h_fs_recursive_tree_walk { void *gate; void *path_wstring; void *saved_cwd_seed; }; /* FindFirst/Next/Close + DeleteFileW + RemoveDirectoryW + SetCurrentDirectoryW; E8x2 (wrapper + self) */
+
+/* 0x1401f4b80 circular progress 32-seg build: holder rcx->rsi; xmm1 start-float, xmm2 sweep-float (negated xorps [0x140bb6380] @0x1401f4be8); target [[rcx+8]+0x30] @0x1401f4bff; seg verts stride 0x18 @r14+0x1c; centre from [+0x48..+0x54] *0.5 [0x140bb413c]; angle step pi [0x140bb4830]=3.14159.. *0.03125 [0x140bb3e84]; loop ebp 0..0x20 (33 trips) @0x1401f4d48 */
+struct h_ui_circular_progress_holder { void *inner; float x0; float x1; float y0; float y1; uint32_t word58; }; /* +0x48/+0x4c/+0x50/+0x54 floats, +0x58 word; callers 1f4db0 (vt-slot0 [0x140b8d270]) + 27dfd0 */
+struct h_ui_circular_segment_vert { float a; float b; float c; uint32_t word58; float d; float e; }; /* 0x18 stride stores @0x1401f4d20-40 (r14-4..r14+0x10) */
+
+/* 0x1401f68e0 string-table full clear: table rcx->rbx; ring8db930(rcx+0xb0) @0x1401f68fb; six embedded legs {buf,cap,head,count} @(0x98/a0/a4/a8) (0x80/88/8c/90) (0x68/70/74/78) (0x50/58/5c/60) (0x38/40/44/48) (0x20/28/2c/30); tail 8db930(rcx+8) @0x1401f6b61 */
+struct h_string_table_ring { void *buf; uint32_t cap; uint32_t head; uint32_t count; }; /* stride 0x18 (lea*3) or 0x20 (shl5) per leg; divl %cap x6; entry jmp-stub a95c40 */
+
+/* s345 H blob-transfer / string-ring / Steam-job cluster: mode ctx + callresult job + static table.
+   (plain C, no includes; holder {stream+0x10, obj+0x18, mode+0x20, flagbyte+0x24}; blob {ptr+0, len+8}). */
+
+/* 0x1401f6ed0 blob->string: holder rcx->r14; out rdx->rdi {buf+0, len+8}; mode0 temp str16 [rsp+0x30] + convert 93c3b0 @0x1401f6f2a; mode1 slice [stream+8]-[[*stream]] @0x1401f6f40/@0x1401f6fe9 */
+struct h_blob_ctx_to_string { void *blob0; uint32_t bloblen; void *pad8; void *stream; void *obj; uint32_t mode; uint8_t flagbyte; }; /* blob0+0, len+8, stream+0x10, obj+0x18, mode+0x20 */
+struct h_blob_out { void *buf; uint32_t len; }; /* realloc-if-len-differs + memcpy; modes>1 no-op */
+
+/* 0x1401f7050 string->blob: ctx rcx->rdi; src rdx->rsi {ptr+0, len+8}; mode0 append [obj+0x488]/[0x490] + tail-jmp memcpy @0x1401f70b9; mode1 ctx realloc + 0x18 wrapper {@+0=ctx,@+8=ctxbuf,@+0x10=len,@+0x14=flagbyte} @0x1401f7114-48 -> [ctx+0x10] */
+struct h_blob_ctx_from_string { void *buf; uint32_t len; void *wrap; void *obj; uint32_t mode; uint8_t flagbyte; }; /* buf+0, len+8, wrap+0x10, obj+0x18, mode+0x20, flag+0x24 */
+
+/* 0x1401f7160 string-ring copy: dst rcx->rdi, src rdx->r14; rings {buf+0,cap+8,head+0xc,count+0x10,tail+0x18 dword,tailbyte+0x1c}; elem stride 0x10 {buf+0,len+8,cap+0xc} */
+struct h_str16_ring { void *buf; uint32_t cap; uint32_t head; uint32_t count; uint32_t tail18; uint8_t tail1c; };
+struct h_str16_ring_elem { void *buf; uint32_t len; uint32_t cap0c; }; /* 0x10 stride, shl4 @0x1401f71b4 */
+
+/* 0x1401f7560 UGC-query submit job: job rcx->rbx; filter rdx->r15 ring; cb r8->rdi [job]; owner r9->rsi [job+8]; subring job+0x48 (copy 1f7160 @0x1401f7589); token [job+0x38]; handle [job+0x20], self [job+0x28], handler [job+0x30]=&1f7320; type r12d ([filter+0x18]!=0?6:0) @0x1401f7595-a4 */
+struct h_steam_job { void *cb; void *owner; void *ccb10; uint64_t handle20; void *self28; void *handler30; uint64_t token38; uint32_t page40; }; /* +0x00 cb, +0x08 owner, +0x10 CCB, +0x20 handle, +0x28 self, +0x30 handler, +0x38 token, +0x40 page, +0x48 subring, +0x64 tagflag */
+
+/* 0x1401f7320 completion: job rcx->r14 (h_steam_job); result rdx->rsi {status+8==1, count+0xc}; elem stride 0x2630; GetQueryUGCResult vcall+0x28 @0x1401f73d2; ReleaseQuery vcall+0x98 @0x1401f74e8/@0x1401f7537; paginate ==0x32 via [job+0x40]++ @0x1401f7423 */
+struct h_steam_job_result_elem { uint8_t opaque2630[0x2630]; }; /* ring elem stride 0x2630, imul @0x1401f73ab */
+
+/* 0x1401f7a20 static string table get-or-init: TLS slot4 guard [0x140d02034]; table &0x140d0a900 (2723 x 0x18 elems, ctor 20efe0/dtor 1addb0); query-ring zeros 0x140d1a848..0x140d1a8a8 + str-init &0x140d1a898 @0x1401f7af2; atexit 0xa95c50 */
+struct h_static_str_table_elem { void *lit; void *buf; uint32_t len; }; /* stride 0x18: {ptr+0, buf+8, len+0x10}; setter 1f7b30 neighbour */
+
+/* s346 H string-table setter/lookup + dual-read-parse + deferred-destroy + mesh-register cluster.
+   (plain C, no includes; static table &0x140d0a900 x2723 stride 0x18; mgr ring {buckets+0x18,cap+0x20,head+0x24,count+0x28}). */
+
+/* 0x1401f7b30 setter: table rcx, idx edx movsxd, src r8; elem=rcx+idx*0x18 {[elem]=src lit @0x1401f7b4b, buf+8 via reserve 17ca10 @0x1401f7b67, len+0x10 strlen @0x1401f7b60}; tail-jmp memcpy @0x1401f7b84 */
+struct h_static_str_table_elem346 { void *lit; void *buf; uint32_t len; uint32_t pad14; }; /* stride 0x18, len+1 memcpy */
+
+/* 0x14020c2b0 dual: holder rcx->r12, ctx rdx->rbx ([rbx+8] gate), path r8->rsi, type r9d->edi; type==4 -> 1f1900 @0x14020c30e else 183bc0 @0x14020c3a4; parse doc [rbp-0x28] {buf+0,len+8 @0x1401f6ed0-shape, streamword, ...}; meta-dispatch 8f71e0 @0x14020c481 stack20=r12 */
+struct h_dual_io_doc { void *buf; uint32_t len; uint32_t streamw; void *stream10; void *obj18; uint32_t mode20; uint8_t flag24; }; /* doc args at 8f71e0: rcx=&doc, rdx=filebuf, r8=stream-or-0 */
+
+/* 0x14020e550 lookup: out rcx->rdi, id edx; slot rbx=id*24; getter 1f7a20 x3; len==0 -> 17b4a0 copy @0x14020e593 else reserve+memcpy @0x14020e5b4/c7; doneflag [rsp+0x20]=1 @0x14020e5cd */
+struct h_static_str_lookup_out { void *buf; uint32_t len; }; /* out str16 shape {buf+0,len+8} */
+
+/* 0x14020efe0 elem ctor: rcx=elem; [elem+8]=0,[elem+0x10]=0 @0x14020eff3-f6 + 17b550(elem+8) @0x14020effa; lea-registered in 95c9f8 at 1affcf/1b177c/1f7a6b */
+struct h_vec24_elem346 { void *lit; void *buf; uint32_t len; }; /* 0x18 stride, ctor zero+reset (dtor 1addb0 frees buf) */
+
+/* 0x14020f1c0 slot1: event rcx->rbx {container+8}; call [container.vt+8](container,mgr) @0x14020f1d0; null-guarded tail-jmp [container.vt+0](container,1) @0x14020f1e9; vt 0x140b83b98 slot0=210d80 slot1=THIS; next pdata 0x14020f200 separate string-builder */
+struct h_event_destroy_object { void *vt; void *container; }; /* +0x08 container; slot0 0x140210d80 restamp+free0x10 */
+
+/* 0x14020f8a0 get-or-create: mgr rcx->r15 ring {buckets+0x18,cap+0x20,head+0x24,count+0x28}; key r8->rsi {buf+0,len+8,cap+0xc}; holder r9->r12 (**holder early-out @0x14020f8c5); entry 0x58 {...+0x48 str16 key, +0x50 len}; wrapper 0x10 {entry+0,0+8} @0x14020f9a9; load_mesh 2106f0 @0x14020fa06 ignored; divs @0x14020f8f4/@0x14020f930/@0x14020fa47 */
+struct h_named_mesh_mgr { uint8_t pad18[0x18]; void **buckets; uint32_t cap; uint32_t head; uint32_t count; };
+struct h_named_mesh_entry { uint8_t opaque48[0x48]; void *keybuf; uint32_t keylen; uint32_t keycap; }; /* 0x58 entry: key str16 at +0x48 */
+struct h_named_mesh_wrapper { void *entry; uint32_t zero8; }; /* 0x10 wrapper via 8ec660 */
+/* s347 H deferred-queue / event-destroy-vt / extension-predicate / key-table cluster.
+   (plain C, no includes; ring header {buckets+0,cap+8,head+0xc,count+0x10}; deferred evt 0x10 {vt+0,target+8}). */
+
+/* 0x14020ff20 get-or-create: ring rcx->rbx, cell rdx->rdi ([cell]=container @0x14020ff6e, [cell+8]=owner rcx @0x14020ff3f); container 0x10 vt 0x140b62cf8->0x140b772e8 (+8=0) @0x14020ff52-66; event 0x10 vt 0x140bb02b0->0x140b68cf8 (+8=container) @0x14020ff86-9a; inline append grow max(2cap,0x20) 8e2260 @0x14020ffbb, div @0x14020ffd5 */
+struct h_deferred_geo_cell { void *container; void *owner; };
+struct h_deferred_geo_event { void *vt; void *target; }; /* vt 0x140b68cf8 slot0=210d80 slot1=twin-side; twin 20fff0 evt 0x20 */
+
+/* 0x1402104f0 field-drain: owner rcx->r13 (registry ring owner+0x18 {+0,+8,+0xc,+0x10}, count [owner+0x28]); field rdx->r14 (**field target); holder {items+8,count+0x10,stride 0x48}, slot tests [entry+8]<=1 @0x140210596; release evt 0x10 vt 0x140bb02b0->0x140b83b98 (+8=slotptr) -> 8f4750 push ring0 @0x140210604; shift divs @0x14021067d/687, shrink 8e2260 @0x1402106ce */
+struct h_deferred_registry_ring { void **buckets; uint32_t cap; uint32_t head; uint32_t count; }; /* header at owner+0x18 */
+struct h_deferred_holder { uint8_t flag0; uint32_t pad4; void *items8; uint32_t count10; }; /* items stride 0x48 (first qword per slot) */
+
+/* 0x140210d80 slot0 dtor: self rcx->rbx; restamp [self]=0x140bb02b0 @0x140210d94; dl&1 -> sized-free 0x10 via 95c65c @0x140210da1; vt homes 0x140b83b98/0x140b68cf8 slot0 (fresh qwords this session) */
+struct h_event_destroy_obj347 { void *vt; void *target; }; /* 0x10 obj; slot1 20f1c0 calls container vt+8 then tail slot0 */
+
+/* 0x140211690 hex: out rcx->rsi {buf+0,len+8}, bytes rdx->rbp, count r8 IGNORED fresh; fixed 20-byte loop @0x1402116cd, table 0x140b75ab8 '0123456789ABCDEF' fresh */
+struct h_hex_out { void *buf; uint32_t len; }; /* per-nibble reserve-append 17ca10 @0x1402116fa/727 */
+
+/* 0x140212050 extension: path rcx->rbx {buf+0,len+8} (len zeroed both exits @0x1402122e3/30a); last-dot walk 9a5050 vs '.' @0x140ae1f54 @0x1402120a0; substr 17bc40 @0x1402120c6; 12 NUL-inclusive prefix cmps .xml/.ogg/.mesh/.phys/.anim/.glslv/.glslf/.glslh/.txtr/.png/.txt/.bin */
+struct h_path_str16_347 { void *buf; uint32_t len; }; /* temp substr [rbp-0x18] freed both legs; al=1/0 ret */
+
+/* 0x140213e30 key-table init: table rcx->r14 (135 entries x 0x58, bulk-ctor 95c9f8 @0x140213e8e ctor 218880/dtor 21aca0); entry {name str16 @+0x08?, cat+0x14, lookup-str16 @+0x18, len+0x20, slotA+0x28/2c/30/34, slotB+0x38/3c, -1 pair+0x40/48, flags+0x50}; generated hotkeys 'action_hotkey_'+'%d' @0x140b11400/0x140b84bdc loop cmp 0x30 @0x140216843; singleton &0x140d07a80 getter 21abb0 */
+struct h_key_table_entry { void *namebuf; uint32_t namelen; uint32_t cat14; void *str18buf; uint32_t len20; uint32_t slotA28; uint32_t slotA2c; uint32_t slotA30; uint32_t slotA34; uint32_t slotB38; uint32_t slotB3c; uint64_t m1_40; uint64_t m1_48; uint32_t flags50; }; /* stride 0x58; ctor 218880 defaults cat=5, 106/106/9/9, 49/49, -1/-1, 0x01000000 */
+/* s348 H key-table getter / transform codec / blob compress / item-subserialize / chat cluster.
+   (plain C, no includes; stream {cursor+8, remaining+0x10, mode@+0x14}; str16 {buf+0,len+8}). */
+
+/* 0x14021abb0 singleton getter: guard [0x140d1a8ac], table &0x140d07a80 (135x0x58), init 213e30 @0x14021abf1, lock 95c818/unlock 95c7b8, atexit 95cce4; returns table ptr (rax) */
+struct h_key_table_singleton348 { uint8_t storage_0xce80; }; /* 135-byte-stride entries below; getter only */
+
+/* 0x14021b7f0 transform codec: stream rcx->rbx {cursor@+8, remaining@+0x10, mode@+0x14}; out rdx->rsi 0x78B (12 doubles: [0..0x58] 9 lanes, gaps +0x18/+0x38 never stored fresh, +0x60/68/70 tail); local identity seed [0x140bb5d90]={0,0,0,1} fresh @0x14021b827; wire 24B vec + 16B mat, gated >=0x18/>=0x10 */
+struct h_stream_cursor { void *cursor8; uint32_t remaining10; uint8_t mode14; };
+struct h_transform_block_78 { double lane00; double lane08; double lane10; double gap18; double lane20; double lane28; double lane30; double gap38; double lane40; double lane48; double lane50; double gap58; double tail60; double tail68; double tail70; }; /* 0x78: gap58/gaps never stored fresh per E pin concurred */
+
+/* 0x14021ce40 compress / 0x14021cf70 decompress: blob pair {buf+0,len+8}; core 17d880 deflate / 17dd50 inflate; bound max(len*0x6e/100+0x80, len+len/0x7c00*5+0x85) fresh @0x14021ce73-a8; out = u32 origlen header + payload; decompress header [in] u32 trusted @0x14021cfa3, alloc(header,0x10) unchecked @0x14021cfc9 */
+struct h_blob_pair348 { void *buf; uint32_t len; }; /* scratch {ptr,len} on stack in both fns */
+
+/* 0x14021d3f0 c2s item subserialize gap leaf (NO .pdata): sub rcx->r9 {i32@+0,+4,+8, bool@+0xc, i32@+0xd unaligned, i32@+0x14, bool@+0x18} span 0x19; stream rdx mono-mode @+0x14, silent short-read skip (I32@+0 read-zero lane @0x14021d3fd) */
+struct h_c2s_item_sub19b { int32_t f00; int32_t f04; int32_t f08; uint8_t bool0c; int32_t f0d; int32_t f14; uint8_t bool18; }; /* 0x19 span; bools ==1-normalized both legs */
+
+/* 0x14021dc30 chat serialize slot0 (vt 0x140b4d678 fresh slot0=THIS, COLptr 0x140be9878): self rcx->rbx {str16 text@+0x10, str16 sender@+0x20}, stream rdx->rdi; 2x 1889c0 (call + tail-jmp), NO ret in 50B */
+struct h_chat_msg348 { void *vt; uint8_t pad08[8]; void *text_buf10; uint32_t text_len18; void *sender_buf20; uint32_t sender_len28; }; /* str16 blocks at +0x10/+0x20 via helper args */
+/* s349: S2C single-home exchange codecs + shared-dword codec (fresh bodies
+   21dc70/21de90/21ded0/21dfe0/21e160/21e2c0). stream = {cursor@+8 (u8*),
+   remaining@+0x10 (i32), mode@+0x14 (u8; 0=read, !=0=write)} -- fresh in all six.
+   Per-field silent-skip on remaining<width (cascade continues), except the
+   transponder tail lanes which short-RETURN. Bool lanes ==1-normalized on both
+   arms (read side collapses the wire byte to 0/1 in the object). */
+struct pw_h_s2c_set_popup_event_s349 { /* alloc 0x58, vt 0x140b5bc50 slot0 0x14021dc70 (TRUE .pdata 541B) */
+  uint8_t _hdr[0x10]; /* +0x00 type/vt -- codec never touches */
+  void *_str10_buf; uint64_t _str10_len; /* +0x10 str16 text -- net_str16_exchange 0x1401889c0 */
+  uint8_t bool20; uint8_t bool21; uint8_t _pad22[6]; /* +0x20/+0x21 ==1-norm */
+  void *_str28_buf; uint64_t _str28_len; /* +0x28 str16 */
+  int32_t f38; int32_t f3c; int32_t f40; int32_t f44; int32_t f48; int32_t f4c; int32_t f50; /* +0x38..+0x50 */
+  uint8_t _slack54[4]; /* +0x54..0x57 unwritten by codec; end +0x54 */
+};
+struct pw_h_s2c_peer_data_event_s349 { /* alloc 0x18, vt 0x140b7b340 slot0 0x14021ded0 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t peer_u16; /* +0x10 */
+  uint8_t bool12; uint8_t bool13; /* +0x12/+0x13 ==1-norm; end +0x14, slack 4B */
+};
+struct pw_h_s2c_door_seal_event_s349 { /* alloc 0x20, vt 0x140b64690 slot0 0x14021dfe0 (GAP) */
+  uint8_t _hdr[0x10];
+  int32_t f10; int32_t f14; int32_t f18; /* +0x10/+0x14/+0x18 */
+  uint8_t bool1c; uint8_t bool1d; /* +0x1c/+0x1d ==1-norm; end +0x1e, slack 2B */
+};
+struct pw_h_s2c_magall_event_s349 { /* alloc 0x30, vt 0x140b7b2d8 slot0 0x14021e160 (GAP) */
+  uint8_t _hdr[0x10];
+  double dbl10; /* +0x10 (12B block with f18) */
+  int32_t f18; int32_t f1c; int32_t f20; int32_t f24; /* +0x18/+0x1c/+0x20/+0x24 */
+  uint8_t bool28; /* +0x28 ==1-norm; end +0x29, slack 7B. NOTE: wire order is
+                     block/f1c/f20/bool28/f24 -- bool@+0x28 streams BEFORE
+                     i32@+0x24 (offset order != wire order). */
+};
+struct pw_h_s2c_transponder_event_s349 { /* alloc 0x28, vt 0x140b8a318 slot0 0x14021e2c0 (GAP) */
+  uint8_t _hdr[0x10];
+  double dbl10; /* +0x10 (12B block with f18) */
+  int32_t f18; int32_t f1c; int32_t f20; /* end +0x24, slack 4B. Self homed in r8
+                                           (not r9 as in the other four GAP codecs). */
+};
+/* shared dword codec 0x14021de90 (GAP, 38 vt homes): payload i32@+0x10 only;
+   end +0x14. Per-class allocs vary (0x18 typical; see F:433 for the 0x10 case). */
+struct pw_h_shared_dword_packet_s349 { uint8_t _hdr[0x10]; int32_t dword10; /* +0x10 */ };
+/* s350: s2c player-connected / shared-u16 / set-input-ai / repair-vehicle / shared-u16i32 / add-vehicle ctor */
+struct pw_h_s2c_player_connected_event_s350 { /* alloc per F:574 wire-0x03 family, vt 0x140b6b6b8 slot0 0x14021e510 (.pdata) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10 */
+  uint8_t _str18[0x10]; /* +0x18 str16 via 0x1401889c0 (16B slot assumed per family; codec writes str16 only) */
+  uint8_t bool28; uint8_t bool29; uint8_t bool2a; /* +0x28/+0x29/+0x2a ==1-norm; end +0x2b */
+};
+struct pw_h_shared_u16_packet_s350 { /* alloc 0x18 typical, 4 vt homes slot0 0x14021e660 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10; end +0x12, slack 6B at alloc 0x18 */
+};
+struct pw_h_s2c_set_input_ai_event_s350 { /* alloc 0x48, vt 0x140b82410 slot0-head 0x14021e760 (GAP) -> tail 0x14021ad20 */
+  uint8_t _hdr[0x10];
+  int32_t i32_10; /* +0x10 (head lane) */
+  uint8_t block14[0x30]; /* +0x14..+0x43 tail bool block (per A/F pins, attributed) */
+  uint8_t bool44; /* +0x44; end +0x45, slack 3B at alloc 0x48 */
+};
+struct pw_h_s2c_repair_vehicle_event_s350 { /* alloc 0x48, vt 0x140b10f90 slot0 0x14021ea40 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10 */
+  int32_t f14; int32_t f18; int32_t f1c; int32_t f20; int32_t f24; /* +0x14..+0x27 */
+  uint8_t blk28[0x18]; /* +0x28..+0x3f 24B block (movups+movsd) */
+  int32_t f40; /* +0x40; end +0x44, slack 4B */
+};
+struct pw_h_shared_u16i32_packet_s350 { /* alloc 0x18 exact, 4 vt homes slot0 0x14021f310 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10 */
+  int32_t i32_14; /* +0x14; end +0x18 == alloc (EXACT FIT) */
+};
+struct pw_h_s2c_add_vehicle_event_s350 { /* alloc 0xe0, vt 0x140b62d30 slot0-codec 0x14021fa00, ctor 0x14021f920 (.pdata) */
+  uint8_t _pad[0x8];
+  uint64_t wire_stamp_2b; /* +0x08 = 0x2b */
+  double one10; /* +0x10 = 1.0 (movabs 0x3ff0...) */
+  uint64_t zero18[2]; /* +0x18/+0x20 */
+  uint64_t zero28[2]; /* +0x28/+0x30 */
+  double one38; /* +0x38 = 1.0 */
+  uint64_t zero40[3]; /* +0x40/+0x48/+0x50 + +0x58 (4 qwords total with next) */
+  uint64_t zero58; /* +0x58 */
+  double one60; /* +0x60 = 1.0 */
+  uint64_t zero68[3]; /* +0x68/+0x70/+0x78 + +0x80 below */
+  uint64_t zero80; /* +0x80 */
+  double one88; /* +0x88 = 1.0 */
+  uint8_t str90[0x10]; /* +0x90 str16 init 0x14017b550 */
+  uint8_t strA0[0x10]; /* +0xa0 str16 init 0x14017b550 */
+  uint64_t zeroB0[5]; /* +0xb0..+0xd7 */
+  uint16_t zeroD8; /* +0xd8; ctor end +0xda */
+};
+/* s351: shared-two-i32 / workbench-inv / set-inv / offset-object / shared-3xi32 / add-hud-notification payloads */
+struct pw_h_shared_two_i32_packet_s351 { /* 15 vt homes slot0 0x14021fde0 (GAP); codec end +0x18, alloc per home (unwalked) */
+  uint8_t _hdr[0x10];
+  int32_t f10; /* +0x10 */
+  int32_t f14; /* +0x14; end +0x18 */
+};
+struct pw_h_s2c_update_workbench_inventory_event_s351 { /* alloc 0x30 per F:1145, vt 0x140b4d390 slot0 0x14021fe50 (GAP) */
+  uint8_t _hdr[0x10];
+  uint64_t q10; /* +0x10 */
+  int32_t f18; int32_t f1c; int32_t f20; int32_t f24; int32_t f28; /* +0x18..+0x2b; end +0x2c, slack 4B */
+};
+struct pw_h_s2c_set_inventory_event_s351 { /* vt 0x140b57920 slot0-head 0x14021ff90 (GAP) -> tail 0x1408f80f0; alloc per A/F pins (unwalked) */
+  uint8_t _hdr[0x10];
+  uint8_t blob10[0x10]; /* +0x10 embedded blob ring head (tail owns lanes per F:1066 pins, attributed) */
+};
+struct pw_h_s2c_offset_object_event_s351 { /* alloc 0x98 EXACT per F:1169, 2 vt homes slot0 0x1402201c0 (GAP) -> tail 0x140188bb0 */
+  uint8_t _hdr[0x10];
+  int32_t f10; /* +0x10 (head lane) */
+  uint8_t pad14[4]; /* +0x14..+0x17 */
+  uint8_t matrix18[0x80]; /* +0x18..+0x97 tail 80B matrix (per F:1169 pins, attributed); end +0x98 == alloc */
+};
+struct pw_h_shared_three_i32_packet_s351 { /* 4 vt homes slot0 0x140220200 (GAP); codec end +0x1c, alloc per home (unwalked) */
+  uint8_t _hdr[0x10];
+  int32_t f10; /* +0x10 */
+  int32_t f14; /* +0x14 */
+  int32_t f18; /* +0x18; end +0x1c */
+};
+struct pw_h_s2c_add_hud_notification_event_s351 { /* alloc 0x38 per F:1056, vt 0x140bb1c38 slot0 0x1402202a0 (.pdata) */
+  uint8_t _hdr[0x10];
+  uint8_t str10[0x10]; /* +0x10 str16 via 0x1401889c0 */
+  uint8_t str20[0x10]; /* +0x20 str16 via 0x1401889c0 */
+  int32_t f30; /* +0x30; end +0x34, slack 4B */
+};
+/* s352: shared-transform24-bool / give-rewards / shared-single-bool / initialise-map-data pair / set-map-label payloads */
+struct pw_h_shared_transform24_bool_packet_s352 { /* 2 vt homes slot0 0x1402203d0 (GAP); codec end +0x29 <= alloc 0x30 per A:975/F:870 pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B transform block (movups+movsd), guard rem>=0x18 */
+  uint8_t bool28; /* +0x28 */
+  uint8_t _pad29[7]; /* +0x29..+0x2f slack to alloc 0x30 */
+};
+struct pw_h_s2c_give_rewards_event_s352 { /* alloc 0x30 per A:1055/F:1058, vt 0x140b1c2d0 slot0 0x1402205d0 (GAP) -> tail 0x1408f8300 */
+  uint8_t _hdr[0x10];
+  uint8_t bool10; /* +0x10 ==1-normalized */
+  uint8_t _pad11[7]; /* +0x11..+0x17 */
+  uint8_t ring18[0x14]; /* +0x18 ring head (tail owns lanes per A/F pins, attributed); header to +0x2c */
+};
+struct pw_h_shared_single_bool_packet_s352 { /* 13 vt homes slot0 0x140220640 (GAP); codec end +0x11 <= alloc 0x18 per A/F/E/D home pins */
+  uint8_t _hdr[0x10];
+  uint8_t bool10; /* +0x10 ==1-normalized both arms */
+  uint8_t _pad11[7]; /* +0x11..+0x17 slack to alloc 0x18 */
+};
+struct pw_h_map_data_elem_s352 { /* 0x90B elem, codec slot0-elem 0x1402208e0 (.pdata chain) in parent 0x140220b60 ring @event+0x10 stride 0x90 */
+  uint8_t str00[0x10]; /* +0x00 str16 via 0x1401889c0 */
+  uint64_t q10; /* +0x10 */
+  int32_t f18; int32_t f1c; int32_t f20; /* +0x18/+0x1c/+0x20 */
+  uint8_t _pad24[4];
+  uint8_t sub28[0x18]; /* +0x28 sub-blob via 0x1408f84e0 (ring hdr; lanes per F:567 pins, attributed) */
+  uint8_t sub40[0x18]; /* +0x40 sub-blob via 0x1408f84e0 */
+  uint8_t _pad58[0x30]; /* +0x58 inner ring {buf@+0x58,cap@+0x60,head@+0x64,count@+0x68} + pad to +0x88 */
+  uint8_t bool88; /* +0x88 ==1-normalized */
+  uint8_t _pad89[3];
+  int32_t f8c; /* +0x8c; end +0x90 == elem size per E:507/F:567 pins */
+};
+struct pw_h_s2c_initialise_map_data_event_s352 { /* alloc 0x40 per E:506, vt 0x140ba0aa8 slot0 0x140220b60 (.pdata) -> tail 0x1408f8820 */
+  uint8_t _hdr[0x10];
+  uint8_t ring10[0x18]; /* +0x10 ring {buf@+0x10,cap@+0x18,head@+0x1c,count@+0x20} stride 0x90 elems */
+  uint8_t tail28[0x18]; /* +0x28 tail block via 0x1408f8820 (per E:506 pins, attributed) */
+};
+struct pw_h_s2c_set_map_label_event_s352 { /* vt 0x140b8aa90 slot0 0x140220d70 (.pdata self); item codec 0x140220c70 attributed */
+  uint8_t _hdr[0x10];
+  uint8_t ring10[0x14]; /* +0x10 ring {buf@+0x10,cap@+0x18,head@+0x1c,count@+0x20} stride 0x38 items */
+};
+/* s353: shared-blob-thunk / shared-two-int32-bool / set-camera-position / set-net-stats / set-peer-transform / set-animation-state payloads */
+struct pw_h_shared_blob_thunk_slot_s353 { /* slot0 0x140220e70 (GAP) tails to blob 0x140188f40; slot end +0x20 == alloc per F pins */
+  uint8_t _hdr[0x10];
+  uint8_t blob10[0x10]; /* +0x10 {ptr@+0x10,len@+0x18} u32-prefixed via tail */
+};
+struct pw_h_shared_two_int32_bool_packet_s353 { /* 6 vt homes slot0 0x140221180 (GAP); codec end +0x19 <= alloc 0x20 per A/E/F pins */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  int32_t i14; /* +0x14 */
+  uint8_t bool18; /* +0x18 ==1-normalized */
+  uint8_t _pad19[7]; /* +0x19..+0x1f slack to alloc 0x20 */
+};
+struct pw_h_s2c_set_camera_position_event_s353 { /* alloc 0x2c per E/F pins, vt 0x140b05c30 slot0 0x140221250 (GAP) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x0c]; /* +0x10 12B (8B+4B), guard rem>=0xc */
+  uint8_t block1c[0x10]; /* +0x1c 16B (movups), guard rem>=0x10; end +0x2c */
+};
+struct pw_h_s2c_set_net_stats_event_s353 { /* vt 0x140b76530 slot0 0x1402212d0 (GAP) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  uint16_t w14; /* +0x14 */
+  uint8_t _pad16[2];
+  int32_t i18; int32_t i1c; int32_t i20; int32_t i24; int32_t i28; int32_t i2c; /* +0x18..+0x2f; end +0x30 */
+};
+struct pw_h_s2c_set_peer_transform_event_s353 { /* alloc 0x38 per E/F pins, vt 0x140b4b478 slot0 0x140221470 (GAP); wire order != offset order */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B block, guard rem>=0x18 (wire 2nd) */
+  uint16_t w28; /* +0x28 u16, guard rem>=2 (wire 1st) */
+  uint8_t _pad2a[2];
+  int32_t i2c; /* +0x2c (wire 3rd) */
+  int32_t i30; /* +0x30 (wire 4th); end +0x34 <= alloc 0x38 */
+};
+struct pw_h_s2c_set_animation_state_event_s353 { /* alloc 0x20 per E/F pins, vt 0x140b4c920 slot0 0x140221560 (GAP); wire order == offset order */
+  uint8_t _hdr[0x10];
+  uint16_t w10; /* +0x10 */
+  uint16_t w12; /* +0x12 */
+  uint16_t w14; /* +0x14 */
+  uint8_t bool16; /* +0x16 ==1-normalized */
+  uint8_t bool17; /* +0x17 ==1-normalized */
+  uint8_t bool18; /* +0x18 ==1-normalized */
+  uint8_t bool19; /* +0x19 ==1-normalized */
+  uint8_t _pad1a[6]; /* +0x1a..+0x1f slack to alloc 0x20 */
+};
+/* s354: shared/single-home net-stream codec payloads discharged fresh (CONFLICTS:618-:623).
+   All GAP bodies (no .pdata): stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+id+pad) precedes payload. */
+struct pw_h_shared_i32_bool_event_s354 { /* SHARED-5 homes incl vt 0x140b1cc68 mod_file_download slot0 0x140221c20 (GAP); alloc 0x18 per A/F pins */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  uint8_t bool14; /* +0x14 ==1-normalized; end +0x15 <= alloc 0x18 */
+  uint8_t _pad15[3];
+};
+struct pw_h_s2c_respawn_character_event_s354 { /* single-home vt 0x140ae9988 slot0 0x140221cc0 (GAP); alloc 0x30 per A/E pins; wire order u16-first */
+  uint8_t _hdr[0x10];
+  uint16_t w10; /* +0x10 (wire 1st) */
+  uint8_t _pad12[6];
+  uint8_t block18[0x18]; /* +0x18 24B (movups+movsd), guard rem>=0x18 (wire 2nd); end +0x30 == alloc 0x30 */
+};
+struct pw_h_shared_sync_health_event_s354 { /* SHARED-2 homes vt 0x140b73ba8 c2s + 0x140b930c0 s2c slot0 0x140222140 (GAP); alloc 0x28 per A/F pins; bit-transparent dword lanes */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  uint8_t bool14; /* +0x14 ==1-normalized */
+  uint8_t _pad15[3];
+  int32_t i18; int32_t i1c; int32_t i20; int32_t i24; /* +0x18..+0x27; end +0x28 == alloc 0x28 */
+};
+struct pw_h_s2c_add_vehicle_physics_contact_event_s354 { /* single-home vt 0x140baf030 slot0 0x1402222b0 (GAP); alloc 0x40 per F pin (exact-fit); D audio identity refuted by TD fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; int32_t i18; /* +0x10..+0x1b */
+  uint8_t block1c[0x0c]; /* +0x1c 12B (movsd +0x1c, dword +0x24), guard rem>=0xc */
+  uint8_t block28[0x0c]; /* +0x28 12B (movsd +0x28, dword +0x30), guard rem>=0xc */
+  int32_t i34; /* +0x34 */
+  uint8_t bool38; /* +0x38 ==1-normalized (read/write short asymmetry fresh) */
+  uint8_t _pad39[3];
+  int32_t i3c; /* +0x3c tail; end +0x40 */
+};
+struct pw_h_s2c_add_vehicle_damage_event_s354 { /* single-home vt 0x140b83960 slot0 0x1402224d0 (GAP); alloc 0x30 per A/D/E/F pins; D audio identity refuted by TD fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* +0x10..+0x17 */
+  uint8_t block18[0x0c]; /* +0x18 12B (movsd +0x18, dword +0x20), guard rem>=0xc */
+  int32_t i24; int32_t i28; /* +0x24..+0x2b */
+  uint8_t bool2c; /* +0x2c ==1-normalized (write-short skips normalize fresh) */
+  uint8_t bool2d; /* +0x2d ==1-normalized (read-short reaches normalize @0x1402226bd fresh); end +0x2e <= alloc 0x30 */
+  uint8_t _pad2e[2];
+};
+struct pw_h_shared_spawn_fish_event_s354 { /* SHARED-2 homes vt 0x140b6adb0 s2c + 0x140b831e8 c2s slot0 0x1402226d0 (GAP); alloc 0x40 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* +0x10..+0x17 */
+  uint8_t block18[0x18]; /* +0x18 24B (movups+movsd), guard rem>=0x18 */
+  uint8_t block30[0x0c]; /* +0x30 12B (movsd +0x30, dword +0x38), guard rem>=0xc */
+  int32_t i3c; /* +0x3c tail; end +0x40 == alloc 0x40 */
+};
+/* s355: shared/single-home net-stream codec payloads discharged fresh (CONFLICTS:624-:629).
+   All GAP bodies (no .pdata): stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+id+pad) precedes payload. */
+struct pw_h_shared_24b_block_event_s355 { /* SHARED-5 homes incl vt 0x140b6d710 strike_lightning slot0 0x140222db0 (GAP); alloc 0x28 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18; end +0x28 == alloc 0x28 */
+};
+struct pw_h_s2c_spawn_meteor_event_s355 { /* single-home vt 0x140b79ab0 slot0 0x140222e00 (GAP); alloc 0x40 per A/F pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 */
+  uint8_t block28[0x0c]; /* +0x28 12B (movsd +0x28, dword +0x30), guard rem>=0xc */
+  int32_t i34; /* +0x34 */
+  uint8_t bool38; /* +0x38 ==1-normalized (write-short skips normalize fresh); end +0x39 <= alloc 0x40 */
+  uint8_t _pad39[7];
+};
+struct pw_h_s2c_meteor_impact_event_s355 { /* single-home vt 0x140ba07d0 slot0 0x140222f30 (GAP); alloc 0x30 per A/F pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 */
+  int32_t i28; /* +0x28 */
+  uint8_t bool2c; /* +0x2c ==1-normalized (write-short skips normalize fresh); end +0x2d <= alloc 0x30 */
+  uint8_t _pad2d[3];
+};
+struct pw_h_s2c_spawn_volcanic_eruption_event_s355 { /* single-home vt 0x140b6e468 slot0 0x140223010 (GAP); alloc 0x18 per A/F pins (exact-fit); NAMESAKE of finding 1's c2s volcano home -- different body */
+  uint8_t _hdr[0x10];
+  uint64_t q10; /* +0x10 single qword, guard rem>=8; end +0x18 == alloc 0x18 */
+};
+struct pw_h_s2c_sync_creative_menu_settings_event_s355 { /* single-home vt 0x140b11278 slot0 0x140223050 (GAP); alloc 0x38 per A/F pins; 33 bools wire order swaps +0x21/+0x22 */
+  uint8_t _hdr[0x10];
+  uint8_t bools[0x21]; /* +0x10..+0x30 (33B), each ==1-normalized, wire order +0x10..+0x20,+0x22,+0x21,+0x23..+0x30; end +0x31 <= alloc 0x38 */
+  uint8_t _pad31[7];
+};
+struct pw_h_shared_spawn_emp_event_s355 { /* SHARED-2 homes vt 0x140b72e38 c2s + 0x140ba7d70 s2c slot0 0x140223de0 (GAP); alloc 0x38 per A/F pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 */
+  int32_t i28; int32_t i2c; int32_t i30; /* +0x28..+0x33; end +0x34 <= alloc 0x38 */
+  uint8_t _pad34[4];
+};
+/* s356: spawn-explosion / shared vec3+i32 / set-master-data-tail / update-map-zone / add-map ctors (CONFLICTS:630-:635).
+   GAP codecs (223ed0/223f90/224020): stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_spawn_explosion_event_s356 { /* single-home vt 0x140b879f0 slot0 0x140223ed0 (GAP); alloc 0x30 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 read @0x140223edc-ef / write @0x140223ef8-fb, advance @0x140223f12-17 only on taken lane */
+  int32_t i28; /* +0x28, guards @0x140223f24-27/@0x140223f35-38 -> ret 0x140223f82 on short (whole remainder abandoned, no next lane) */
+  int32_t i2c; /* +0x2c tail, guard @0x140223f50-53 -> ret; rets @0x140223f6e(read done)/@0x140223f82; end +0x30 == alloc 0x30 */
+};
+struct pw_h_shared_vec3_i32_event_s356 { /* SHARED-4 homes vt 0x140b5b310 s2c spawn_chaff + 0x140afa070 c2s spawn_meteor + 0x140b6aaa8 c2s spawn_rogue_wave + 0x140b97dd8 c2s spawn_whirlpool, slot0 0x140223f90 (GAP); alloc 0x30 per A/F pins; F s381 correction (qword=4, not s380 qword=1) concurred fresh */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guards rem>=0x18 @0x140223f9c-9f/@0x140223fbb-be -> lane2 test @0x140223fde on short (cascade CONTINUES) */
+  int32_t i28; /* +0x28 tail, guard rem>=4 @0x140223fde-e1 -> ret @0x140224010 on short; rets @0x140223ffc/@0x140224010; end +0x2c <= alloc 0x30 (4B slack) */
+};
+struct pw_h_shared_set_master_data_event_s356 { /* SHARED-2 homes vt 0x140b9dfe8 s2c set_master_data + 0x140b91850 c2s set_master_data, slot0 0x140224020 (GAP) tail-trampoline: mov rax,rdx @0x140224020 / lea rdx,[rcx+0x10] / mov rcx,rax / jmp 0x1408f89d0 @0x14022402a (15B body, no ret); pair helper 0x1408f89d0 GAP: stream-in-rcx pair codec {i32@pair+0, i32@pair+4} swapped-arg; alloc 0x18 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* payload @+0x10/+0x14 via helper (obj+0x10 as pair base); end +0x18 == alloc 0x18 */
+};
+struct pw_h_s2c_update_map_addon_zone_event_s356 { /* single-home vt 0x140b77618 slot0 0x1402241b0 (TRUE pdata 0x1402241b0-0x14022426f 191B); alloc 0x40 per A/F pins; str16 field is pw_msvc_string-shaped 0x10B at +0x28 (ptr/len/cap) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B, guard cmp rem,0x18 @0x1402241ba jb skip-string @0x1402241fd (lane skipped, string lane still runs -- cascade) */
+  uint8_t str28[0x10]; /* +0x28 16B str16 via helper 0x1401889c0 @0x140224204 (stream rbx->rcx, [obj+0x28]->rdx); variable wire length, no fixed end */
+  int32_t i38; /* +0x38, guards @0x140224212-15/@0x140224222-25 -> ret-spill @0x140224264 (SHORT CHAIN-BREAK: skips i3c) */
+  int32_t i3c; /* +0x3c tail, guard @0x14022423c-3f -> shared ret @0x140224264-26e; fixed-lane end +0x40 == alloc 0x40 (exact-fit) */
+};
+struct pw_h_s2c_add_map_vehicle_event_s356 { /* single-home vt 0x140b02968 slot0 codec 0x1402242f0 (ctor is 0x140224270 TRUE pdata 119B; alloc 0x68 in helper 0x1408f8d40, exact-fit codec end per F s504) */
+  uint8_t _hdr[0x10]; /* +0x00 vptr 0x140b02968, +0x08 wire 0x37 */
+  int32_t i10; /* +0x10 zeroed by ctor */
+  uint8_t block18[0x18]; /* +0x18..+0x2f zeroed (qwords @+0x18/+0x20/+0x28) */
+  uint8_t field30[8]; /* +0x30 zeroed */
+  int32_t i38; /* +0x38 zeroed */
+  float f3c; /* +0x3c = 1.0f (0x3f800000) ctor @0x1402242ac */
+  uint16_t w40; /* +0x40 word 0 @0x1402242b3 */
+  uint8_t _pad42[6];
+  uint8_t str48[0x10]; /* +0x48 str16 init via 0x14017b550 @0x1402242c2 (ctor) */
+  uint8_t str58[0x10]; /* +0x58 str16 init via 0x14017b550 @0x1402242d3 (ctor); end +0x68 == alloc 0x68 */
+};
+struct pw_h_s2c_add_map_object_event_s356 { /* single-home vt 0x140b56328 slot0 codec 0x1402244e0 (ctor is 0x140224450 TRUE pdata 133B; alloc 0x80 in helper 0x1408f8e60, exact-fit codec end per F s507) */
+  uint8_t _hdr[0x10]; /* +0x00 vptr 0x140b56328, +0x08 wire 0x3a */
+  uint8_t zero10_47[0x38]; /* +0x10..+0x47 zeroed qwords/dwords by ctor */
+  int32_t i48; /* +0x48 = -1 ctor @0x140224492 (exchanged LAST on wire per F s507/maker note) */
+  uint64_t q4c; /* +0x4c zeroed @0x140224499 */
+  uint8_t _pad54[4];
+  uint8_t str58[0x10]; /* +0x58 str16 init via 0x14017b550 @0x1402244a8 */
+  uint8_t str68[0x10]; /* +0x68 str16 init via 0x14017b550 @0x1402244b9 */
+  uint64_t q78; /* +0x78 = 0x3f800000 qword-shape (1.0f bits in low dword, high dword 0) @0x1402244bf; span +0x78..+0x7f; end +0x80 == alloc 0x80 */
+};
+/* s357: vehicle-body-motion / shared motion (2 homes) / grounded-motion / add-local-research / shared research (3 homes) / set-unlocked-research stub (CONFLICTS:636-:641).
+   Stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_set_vehicle_body_motion_state_event_s357 { /* single-home vt 0x140b02468 slot0 0x140224ad0 (TRUE pdata 370B); alloc 0x28 per maker 0x1408f9240 fresh (wire 0x81) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x140224ae9-ec/@0x140224af9-fc jb lane2-test @0x140224b13 on short (cascade) */
+  int32_t i14; /* +0x14, guards @0x140224b19-1c/@0x140224b29-2c jb ring-lane @0x140224b43 on short */
+  void *ring_buf; /* +0x18 grow-buffer ptr via 0x1408d41c0 @0x140224bb7; cap/head in ring header per s356 class (not re-derived) */
+  int32_t /* +0x1c..+0x1f ring header (head/cap positions per s356 class; do not cite offsets beyond use) */;
+  uint32_t cnt20; /* +0x20 u16 count (word at +0x20, dword zero @0x140224b70 on clear) */
+  /* wire after +0x22: count x 0x30B elems via 0x140224900 (read @0x140224bda / write @0x140224c21); count==0/missing-rem uses zeroed count (read @0x140224bab); count-1>0x7fff reject @0x140224bbc-c7 */
+};
+struct pw_h_shared_motion_event_s357 { /* SHARED-2 homes vt 0x140b70810 s2c set_dynamic_motion_state (wire 0x82) + 0x140ba0488 s2c set_wildlife_motion_state (wire 0x84), slot0 0x140224c50 (GAP); alloc 0x40 per makers 0x1408f9400/0x1408f94f0 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guard rem>=4 @0x140224c5c-5f/@0x140224c6d-70 jb next-lane on short */
+  int32_t i14; /* +0x14, guards @0x140224c8e-91/@0x140224c9f-a2 jb 24B-test @0x140224cba on short */
+  uint8_t block18[0x18]; /* +0x18 24B (movups+movsd), guards rem>=0x18 @0x140224cc0-c3/@0x140224cde-e1 jb 16B-test @0x140224d06 on short */
+  uint8_t block30[0x10]; /* +0x30 16B tail, guard rem>=0x10 @0x140224d06-09 jb ret @0x140224d38 BEFORE mode dispatch; end +0x40 == alloc 0x40 */
+};
+struct pw_h_s2c_grounded_motion_event_s357 { /* single-home vt 0x140b87118 slot0 0x140224d40 (GAP); alloc 0x58 per maker 0x1408f9470 fresh (wire 0x83) */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* prefix lanes @+0x10/+0x14 (guards @0x140224d4c-75/@0x140224d7e-a7) */
+  uint8_t block18[0x18]; /* @+0x18 24B (mode @0x140224daa, guard @0x140224db0-d4) */
+  uint8_t block30[0x10]; /* @+0x30 16B (mode cmp @0x140224df6 BEFORE rem guard @0x140224dfc -- unlike shared sibling) */
+  int32_t i40; /* +0x40, guards @0x140224e32-35/@0x140224e43-46 jb lane5 @0x140224e5e on short */
+  int32_t i44; /* +0x44, guards @0x140224e64-67/@0x140224e75-78 jb 12B-test @0x140224e90 on short */
+  uint8_t tail48[0xc]; /* @+0x48 12B both-or-nothing (double @+0x48 + dword @+0x50), single rem>=0xc guard @0x140224e90-93 jb ret; end +0x54 <= alloc 0x58 (4B slack) */
+};
+struct pw_h_s2c_add_local_research_event_s357 { /* single-home vt 0x140b57778 slot0 0x140224ee0 (TRUE pdata 171B); alloc 0x30 per maker 0x1408f9090 fresh (wire 0x7d) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140224ef9-fc/@0x140224f09-0c jb str16-lane @0x140224f4b on short (cascade) */
+  int32_t i14; /* +0x14, reloaded-rem guard @0x140224f23-26 jb str16-lane BEFORE mode retest @0x140224f28 */
+  uint8_t str18[0x10]; /* +0x18 16B str16-shaped via subcall 0x1401889c0 @0x140224f52 (unconditional, no rem-guard at site) */
+  int32_t i28; /* +0x28 tail, guard cmp [rbx+0x10],4 @0x140224f57-5b jb ret @0x140224f80 BEFORE mode dispatch @0x140224f5d; fixed end +0x2c inside alloc 0x30 */
+};
+struct pw_h_shared_research_event_s357 { /* SHARED-3 homes vt 0x140b0dc70 s2c remove_local_research (0x7e) + 0x140b7ed00 s2c unlock_research (0x7f) + 0x140b74b40 c2s begin_research, slot0 0x140224f90 (GAP) tail-jmp str16; alloc 0x28 per s2c makers 0x1408f9100/0x1408f9170 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140224fa1-a4/@0x140224fb1-b4 jb str16-tail @0x140224ff7 on short */
+  int32_t i14; /* +0x14, reloaded-rem guard @0x140224fcd-d0 jb str16-tail BEFORE mode retest @0x140224fd2 */
+  uint8_t str18[0x10]; /* +0x18 16B str16-shaped (ptr@+0x18,len@+0x20 for makers); tail-jmp @0x140224ff7-ffe (add rdx,0x18; mov rcx,r8; jmp 0x1401889c0) -- NO trailing i32 */
+};
+struct pw_h_s2c_set_unlocked_research_event_s357 { /* single-home vt 0x140b0dd28 slot0 0x140225010 (GAP adapter stub 15B tail-jmp 0x1408f8ad0); alloc 0x28 per maker 0x1408f91e0 fresh (wire 0x7a) */
+  uint8_t _hdr[0x10];
+  uint8_t ring10[0x18]; /* +0x10 embedded int ring {buf@+0x10, cap@+0x18, head@+0x1c, count@+0x20} per A:1051 pin + maker zeros @0x1408f9213-1b; wire = u16 N + N*i32 via helper (variable) */
+};

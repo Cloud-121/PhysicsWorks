@@ -7282,3 +7282,86 @@ typedef struct pw_b_vehicle_octree_node_touched {
    mask; 17:17 per-instance exclusion confirmed). Census:
    worker-B/ring1_pusher_20261210.txt. */
 
+
+/* 2026-12-10 19:05 UTC (worker B) 5618d0 birth addendum: T8 append ring
+   {arr@[rbx],cap@[rbx+8],head@[rbx+0xc],count@[rbx+0x10]} is world+0x1728
+   {arr@+0x1728,cap@+0x1730,head@+0x1734,count@+0x1738} (rbx=[rbp+0x90]+0x2d0
+   @0x14056235d-64; [rbp+0x90]=arg8=world+0x1458 via 563f40 [rsp+0x100]->
+   [rsp+0x38] @0x140563fc4 + tick-all lea r15,[r13+0x1458] @0x1405ec443).
+   Birth: world ctor 0x1405e6940 builds +0x1458 (lea @0x1405e6d9c, [rbx]=0
+   @6da7, [rbx+8]=1.0f bits @6daa, subobjs +0x10/+0x130/+0x250, +0x17c8);
+   header fields +0x1728..+0x1738 have NO explicit store in ctor (fresh
+   census: zero hits) -- alloc-zero only (fresh alloc 0xbbbe0 @0x1405f4ca1
+   plain, no memset; app-embedded lea [rdi+0x120c0] @0x14089971a).
+   Grower: 5618d0 append @0x140562385 max(2cap,0x20) is the sole located
+   grower (r15d=0x20 @0x14056232c fresh); heads load-only, grower head=0.
+   VERDICT: append divs @0x14056239f/@0x1405623ce JOINED (AND cap-1, head
+   retained, grow-first kept; 8e2260 NOT masked). Supersedes the STAY DIV
+   sentence in pw_b_audio_spawner5618d0_touched above for these two divs. */
+
+/* 2026-12-10 19:13 UTC (worker B): world+0xbb3a0 ring census-negative note.
+   Layout (563f40 rcx = lea [world+0xbb3a0] @0x1405ec4fc):
+     +0xbb3a0 arr (qword)   +0xbb3a8 cap (dword)   +0xbb3ac head (dword)
+     +0xbb3b0 count (dword)  element stride 0x110
+   Birth: world ctor @0x1405e6940 lea rax,[rsi+0xbb3a0] @0x1405e7332;
+   [rax]=r14 @0x1405e733d; [rax+8]=r14 @0x1405e7340; dword [rax+0x10]=r14d
+   @0x1405e7344 (r14=0).
+   Grower census (worker-B/bb3a0grower_20261210.txt): 3060 E8 sites to
+   ring_realloc_capacity 0x1408e2260 (0 with bb3a0 window) + 55 disp
+   touches binary-wide, all reads, zero header stores outside birth.
+   Read divs: 563f40 @0x140563fab + loop2 @0x140564035 + clear callee
+   0x1405641d0 div @0x140564216 (callers 563f40-loop2 + 0x1405e5820
+   @0x1405e58fa). VERDICT: STAY DIV (caps unproven; computed-base bulk
+   fill formally unexcluded). */
+struct pw_b_world_bb3a0_ring_touched {
+    /* offsets +0xbb3a0.. relative to world base; see comment above */
+    void *arr;        /* +0xbb3a0 */
+    uint32_t cap;     /* +0xbb3a8 */
+    uint32_t head;    /* +0xbb3ac */
+    uint32_t count;   /* +0xbb3b0 */
+};
+
+/* 2026-12-10 19:45 UTC (worker B): game+0xce130 int-ring layout (game_state_tick_update drain).
+   Ring: { arr@+0xce130 (dword codes, stride 4), cap@+0xce138, head@+0xce13c, count@+0xce140 }.
+   Birth: factory memset 0xce7c0 (J:1108, cited); grower slot15 appender
+   @0x14084f230 max(2cap,0x20) -> resize4 0x1408e7fa0 (verbatim-cap, head=0 @0x1408e8054).
+   Drain: 869530 div [R14+0xce138] @0x14086967b JOINED (AND cap-1, head retained,
+   count gate KEPT); tail free+zero arr/cap/head @0x1408696a6-c9, count KEPT.
+   Voice-ring divs by [R8+0x68] x10 in the same body EXCLUDED (settings-holder rings,
+   births unquoted -- not this layout). */
+struct pw_b_game_ce130_ring_touched {
+    uint32_t *arr;    /* +0xce130 */
+    uint32_t cap;     /* +0xce138 */
+    uint32_t head;    /* +0xce13c */
+    uint32_t count;   /* +0xce140 */
+};
+
+/* 2026-12-10 19:51 UTC (worker B): voice-ring holder layout (869530 census-negative).
+   Holder = [game+0xce2e0] == ui_root([game+0xce150]) + 0xa8, sole store @0x14084ba62
+   in factory FUN_14084b0d0. Children +0xd8+{0x88..0xd0} each carry a ring descriptor
+   at child+0x78: { arr@+0x60, cap@+0x68, head@+0x6c, count@+0x70, cursor@+0x94 }
+   (descriptor-relative; child-relative arr at child+0x78+0x60). Reads: slot =
+   (cursor+head) % cap -> arr[slot] into [tick+0x56..0x208] fields x10. Holder+0xc0
+   sibling object feeds blend_clamp_snap_value reads (+0xf8/+0x100/+0x108 -> +0x90).
+   VERDICT: STAY DIV (grower/birth unlocated on all static routes; caps unproven).
+   Leaf sibling 6fbc60 walks {arr@[R9+0x78],cap@[+0x80],head@[+0x84],count@[+0x88]}
+   via holder+0xd0 -> +0xa0 -> +0x60 -- same header family, different base view. */
+struct pw_b_voice_holder_ring_touched {
+    uint32_t *arr;    /* desc+0x60 */
+    uint32_t cap;     /* desc+0x68 */
+    uint32_t head;    /* desc+0x6c */
+    uint32_t count;   /* desc+0x70 */
+    uint32_t cursor;  /* desc+0x94 */
+};
+
+/* 2026-12-10 20:56 UTC (worker B) prepare ctx rings (render_subcontext 0x988 / whole ctx):
+   27 ring headers read by simulation_camera_render_prepare @0x1406d3860, each
+   { arr@cap-8 (qword), cap@cap (dword), head@cap+4 (dword), count@cap+8 (dword) }
+   for cap in {0x140,0x158,0x170,0x188,0x1a0,0x1b8,0x1e8,0x230,0x248,0x260,0x278,
+   0x3b0,0x3c8,0x3e0,0x3f8,0x458,0x488,0x4a0,0x4b8,0x4d0,0x4e8,0x500,0x518,0x560,
+   0x578,0x590,0x5a8}. Strides vary per ring (0xe8/0xf0/0xf8/0x118/0x70/0xb8/0xd8/
+   0x80/0x3c...). Birth: render_subcontext_init @0x1406e8bc0 zeroes all headers
+   (cap qword covers cap+head). Grow: reserve @0x14066fcb0 next-pow2 for 19 of
+   them; traversal pushers max(2cap,0x20) for the other 8 (arr +0x270/+0x450/
+   +0x498/+0x4b0/+0x4c8/+0x4e0/+0x4f8/+0x510). Heads load-only in prepare
+   (counters at ctx+0x8d8/ctx+0x8dc). Caps pow2-or-0, heads==0. Window 0x1406d3860. */

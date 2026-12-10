@@ -16558,3 +16558,1431 @@ struct pw_f_s2c_case18_leg_args_s480_note_shim {
     uint8_t pad0f[7];
     uint8_t pad10[16];
 }; /* 4-slot leg-args record (48B with pad) */
+/* session481: S2C 0x19 repair_vehicle note shims (byte-verified
+   this session). Codec 0x14021ea40 SINGLE-home GAP-entry (qword=1
+   census this session: sole vt 0x140b10f90), wire 50B past header
+   (u16@+0x10 + 5xi32@+0x14..+0x24 + 24B block@+0x28 + i32@+0x40,
+   offset order), codec end +0x44 <= alloc 0x48 (4B tail slack
+   +0x44..47). Leg 0x1408608b5 reads ev+0x10 (u16 sender) +
+   ev+0x14/+0x18 (i32 stack) + ev+0x1c/+0x24 (pair block) +
+   ev+0x28..+0x3f (24B block ptr) + ev+0x40 (i32 stack); delegate
+   0x14077ac70 (no F row minted this session; .pdata fragment
+   0x14077ac70-0x14077acda pefile, logical body ret @0x14077ae58).
+   Prior authoritative knowledge: s277 codec row F:801 +
+   s277 maker row F:804 (@0x14022c320) + s118 maker row F:51 +
+   s277 host-C2S-0x09 row F:795 stand verbatim. Offsets below. */
+struct __attribute__((packed)) pw_f_s2c_case19_payload_s481_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; = envelope id forwarded by maker) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg stack arg [rsp+0x20]) */
+    int32_t  f18;   /* +0x18 i32 (codec lane3; leg stack arg [rsp+0x28]) */
+    double   f1c;   /* +0x1c pair double lo (codec lane4; pair block [rbp+0x3a0]) */
+    int32_t  f24;   /* +0x24 pair dword hi (codec lane5; pair block [rbp+0x3a8]) */
+    double   blk28; /* +0x28 24B block qword0 (codec lane6 movups+movsd; blk block [rbp+0x840]) */
+    double   blk30; /* +0x30 24B block qword1 */
+    double   blk38; /* +0x38 24B block qword2 */
+    int32_t  f40;   /* +0x40 i32 (codec lane7; leg stack arg [rsp+0x40]) */
+    uint8_t  pad44[4]; /* +0x44..+0x47 tail slack to alloc 0x48 */
+} __attribute__((packed)); /* packed sizeof 0x48; codec end +0x44, 4B slack */
+struct pw_f_s2c_case19_leg_args_s481_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    void *queue_r8; /* r8 = lea [r13+0xce5d0] (queue staging) */
+    uint16_t sender_r9; /* r9d = (u16)[r12+0x10] */
+    uint8_t pad0a[6];
+    int32_t f14_stack; /* [rsp+0x20] = [r12+0x14] (5th slot) */
+    int32_t f18_stack; /* [rsp+0x28] = [r12+0x18] (6th slot) */
+    void *pair_ptr_stack; /* [rsp+0x30] = lea [rbp+0x3a0] (7th slot) */
+    void *blk_ptr_stack; /* [rsp+0x38] = lea [rbp+0x840] (8th slot) */
+    int32_t f40_stack; /* [rsp+0x40] = [r12+0x40] (9th slot) */
+}; /* 9-slot leg-args record (64B with pad) */
+/* session482: S2C 0x1a use_vehicle_button note shims (byte-verified
+   this session). Codec 0x14021ec00 SINGLE-home GAP-entry (qword=1
+   census this session: sole vt 0x140b8bd00), wire 36B past header
+   (u16@+0x10 + 5xi32@+0x14..+0x24 + bool@+0x28 + 12B@+0x2c..+0x34 +
+   bool@+0x38, offset order), codec end +0x39 <= alloc 0x40 (7B tail
+   slack +0x39..3f; string16 @+0x3c is NEVER streamed by this codec).
+   Leg 0x14086093b reads ev+0x10 (u16 sender) + ev+0x14 (veh key) +
+   ev+0x18 (index) + ev+0x1c/+0x24 (pair block) + ev+0x28/+0x38
+   (bool stack bytes) + ev+0x2c/+0x34 (triple block); delegate
+   0x14077ae60 (no F row minted this session; .pdata owner
+   0x14077ae60-0x14077af17 pefile, logical body ret @0x14077afc8).
+   Prior authoritative knowledge: s277 codec row F:802 +
+   s277 maker row F:805 (@0x14022c430) + s118 maker row F:52 +
+   s277 host-C2S-0x0a row F:796 stand verbatim. Offsets below. */
+struct __attribute__((packed)) pw_f_s2c_case1a_payload_s482_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; = envelope id forwarded by maker/host) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg r9 veh key) */
+    int32_t  f18;   /* +0x18 i32 (codec lane3; leg stack [rsp+0x20] index) */
+    int32_t  f1c;   /* +0x1c i32 (codec lane4; pair-block movsd bits lo) */
+    int32_t  f20;   /* +0x20 i32 (codec lane5; pair-block movsd bits hi; carried on wire, NOT separately staged by leg) */
+    int32_t  f24;   /* +0x24 pair dword hi (codec lane6; pair block [rbp+0x3c8]) */
+    uint8_t  b28;   /* +0x28 bool (codec lane7 sete-normalized; leg stack [rsp+0x38]) */
+    uint8_t  pad29[3];
+    double   f2c;   /* +0x2c triple movsd (codec lane8; spans +0x2c..+0x33 incl f30 bits; triple block [rbp+0x3b0]) */
+    int32_t  f34;   /* +0x34 triple dword hi (codec lane8; triple block [rbp+0x3b8]) */
+    uint8_t  b38;   /* +0x38 bool (codec lane9 sete-normalized; leg stack [rsp+0x40]) */
+    uint8_t  pad39[7]; /* +0x39..+0x3f tail slack to alloc 0x40 (string16 @+0x3c unstreamed) */
+} __attribute__((packed)); /* packed sizeof 0x40; codec end +0x39, 7B slack */
+struct pw_f_s2c_case1a_leg_args_s482_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    uint16_t sender_r8; /* r8d = (u16)[r12+0x10] */
+    uint8_t pad0a[6];
+    int32_t vehkey_r9; /* r9d = [r12+0x14] */
+    int32_t index_stack; /* [rsp+0x20] = [r12+0x18] (5th slot) */
+    void *pair_ptr_stack; /* [rsp+0x28] = lea [rbp+0x3c0] (6th slot) */
+    void *triple_ptr_stack; /* [rsp+0x30] = lea [rbp+0x3b0] (7th slot) */
+    uint8_t bool28_stack; /* [rsp+0x38] byte = (u8)[r12+0x28] (8th slot) */
+    uint8_t pad39[7];
+    uint8_t bool38_stack; /* [rsp+0x40] byte = (u8)[r12+0x38] (9th slot) */
+    uint8_t pad41[7];
+}; /* 9-slot leg-args record (64B with pads) */
+/* session483: S2C 0x1b set_vehicle_button_float_input note shims (byte-verified
+   this session). Codec 0x14021ee90 SHARED-4-home GAP-entry (qword=4
+   census this session: vts 0x140b01550/0x140b0f818/0x140af12b8/0x140b899d0),
+   wire 30B past header (u16@+0x10 + 7xi32@+0x14..+0x2c, offset order),
+   codec end +0x30 == alloc 0x30 (0B slack). +0x28 is f32 bits verbatim
+   (leg movss lane). Leg 0x140860a4c reads ev+0x10 (u16 sender) +
+   ev+0x14 + ev+0x18 + ev+0x1c/+0x24 (pair block) + ev+0x28 (movss
+   float) + ev+0x2c; delegate 0x14077b430 (.pdata
+   0x14077b430-0x14077b78a pefile; CONFLICTS row D/I at this address --
+   F mints NO row, no settlement taken).
+   Prior authoritative knowledge: s277 codec row F:803 (float_input
+   home) + s280 codec row F:816 (attach_ladder home) + s471 codec row
+   F:1225 (attach_ladder _s471_f addendum) + s118 ctor row F:34
+   (0x14021ee60) + E:932 maker row (0x14022c540) + s277 types block
+   pw_f_s2c_case1b_payload (TYPES-F.h:8422) stand verbatim.
+   Offsets below (s483 shim concurs with s277 payload offsets). */
+struct __attribute__((packed)) pw_f_s2c_case1b_payload_s483_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; = envelope id) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg stack [rsp+0x20]) */
+    int32_t  f18;   /* +0x18 i32 (codec lane3; leg stack [rsp+0x28]) */
+    int32_t  f1c;   /* +0x1c i32 (codec lane4; pair-block movsd bits lo) */
+    int32_t  f20;   /* +0x20 i32 (codec lane5; pair-block movsd bits hi; carried on wire, NOT separately staged by leg) */
+    int32_t  f24;   /* +0x24 pair dword hi (codec lane6; pair block [rbp+0x3e8]) */
+    float    f28;   /* +0x28 float bits (codec lane7; leg movss -> [rsp+0x38]) */
+    int32_t  f2c;   /* +0x2c i32 (codec lane8 tail; leg stack [rsp+0x40]) */
+} __attribute__((packed)); /* packed sizeof 0x30; codec end +0x30, 0B slack */
+struct pw_f_s2c_case1b_leg_args_s483_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    void *queue_r8; /* r8 = lea [r13+0xce600] (queue-by-r8) */
+    uint16_t sender_r9; /* r9d = (u16)[r12+0x10] */
+    uint8_t pad0a[6];
+    int32_t f14_stack; /* [rsp+0x20] = [r12+0x14] (5th slot) */
+    int32_t f18_stack; /* [rsp+0x28] = [r12+0x18] (6th slot) */
+    void *pair_ptr_stack; /* [rsp+0x30] = lea [rbp+0x3e0] (7th slot) */
+    float f28_stack; /* [rsp+0x38] movss [r12+0x28] (8th slot) */
+    int32_t f2c_stack; /* [rsp+0x40] = [r12+0x2c] (9th slot) */
+}; /* 9-slot leg-args record */
+/* session484: S2C 0x1c set_vehicle_tank_level note shims (byte-verified
+   this session). Codec 0x14021ee90 SHARED-4-home GAP-entry (qword=4
+   census this session: vts 0x140b01550/0x140b0f818/0x140af12b8/0x140b899d0),
+   wire 30B past header (u16@+0x10 + 7xi32@+0x14..+0x2c, offset order),
+   codec end +0x30 == alloc 0x30 (0B slack). +0x28 is f32 bits verbatim
+   (leg movss lane). Leg 0x140860abb reads ev+0x10 (u16 sender) +
+   ev+0x14 + ev+0x18 + ev+0x1c/+0x24 (pair block) + ev+0x28 (movss
+   float) + ev+0x2c; delegate 0x14077b790 (.pdata
+   0x14077b790-0x14077b8a3 pefile; CONFLICTS row D/I at this address --
+   F mints NO row, no settlement taken).
+   Prior authoritative knowledge: s277 codec row F:803 (float_input
+   home) + s280 codec row F:816 (attach_ladder home) + s471 codec row
+   F:1225 (attach_ladder _s471_f addendum) + s483 codec row F:1249
+   (set_vehicle_button_float_input _s483_f addendum) + E:934 maker row
+   (0x14022c630) + s277 types block pw_f_s2c_case1b_payload
+   (TYPES-F.h:8422) stand verbatim.
+   Offsets below (s484 shim concurs with s277/s483 payload offsets). */
+struct __attribute__((packed)) pw_f_s2c_case1c_payload_s484_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; = envelope id / maker 0xffff sentinel) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg stack [rsp+0x20]) */
+    int32_t  f18;   /* +0x18 i32 (codec lane3; leg stack [rsp+0x28]) */
+    int32_t  f1c;   /* +0x1c i32 (codec lane4; pair-block movsd bits lo) */
+    int32_t  f20;   /* +0x20 i32 (codec lane5; pair-block movsd bits hi; carried on wire, NOT separately staged by leg) */
+    int32_t  f24;   /* +0x24 pair dword hi (codec lane6; pair block [rbp+0x3f8]) */
+    float    f28;   /* +0x28 float bits (codec lane7; leg movss -> [rsp+0x38]) */
+    int32_t  f2c;   /* +0x2c i32 (codec lane8 tail; leg stack [rsp+0x40]) */
+} __attribute__((packed)); /* packed sizeof 0x30; codec end +0x30, 0B slack */
+struct pw_f_s2c_case1c_leg_args_s484_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    void *queue_r8; /* r8 = lea [r13+0xce600] (queue-by-r8) */
+    uint16_t sender_r9; /* r9d = (u16)[r12+0x10] */
+    uint8_t pad0a[6];
+    int32_t f14_stack; /* [rsp+0x20] = [r12+0x14] (5th slot) */
+    int32_t f18_stack; /* [rsp+0x28] = [r12+0x18] (6th slot) */
+    void *pair_ptr_stack; /* [rsp+0x30] = lea [rbp+0x3f0] (7th slot) */
+    float f28_stack; /* [rsp+0x38] movss [r12+0x28] (8th slot) */
+    int32_t f2c_stack; /* [rsp+0x40] = [r12+0x2c] (9th slot) */
+}; /* 9-slot leg-args record */
+/* session485 S2C wire 0x1d set_vehicle_hopper_level payload + leg-args shim.
+   Codec 0x14021ee90 (SHARED-4-home, SAME body as s483 0x1b / s484 0x1c homes).
+   Offsets below concur with s277/s280/s471/s483/s484 payload offsets. */
+struct __attribute__((packed)) pw_f_s2c_case1d_payload_s485_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; = envelope id / maker 0xffff sentinel) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg stack [rsp+0x20]) */
+    int32_t  f18;   /* +0x18 i32 (codec lane3; leg stack [rsp+0x28]) */
+    int32_t  f1c;   /* +0x1c i32 (codec lane4; pair-block movsd bits lo) */
+    int32_t  f20;   /* +0x20 i32 (codec lane5; pair-block movsd bits hi; carried on wire, NOT separately staged by leg) */
+    int32_t  f24;   /* +0x24 pair dword hi (codec lane6; pair block [rbp+0x408]) */
+    int32_t  f28;   /* +0x28 i32-as-float-bits (codec lane7; leg cvttss2si -> [rsp+0x38] int) */
+    int32_t  f2c;   /* +0x2c i32 (codec lane8 tail; leg stack [rsp+0x40]) */
+} __attribute__((packed)); /* packed sizeof 0x30; codec end +0x30, 0B slack */
+struct pw_f_s2c_case1d_leg_args_s485_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    void *queue_r8; /* r8 = lea [r13+0xce600] (queue-by-r8) */
+    uint16_t sender_r9; /* r9d = (u16)[r12+0x10] */
+    uint8_t pad0a[6];
+    int32_t f14_stack; /* [rsp+0x20] = [r12+0x14] (5th slot) */
+    int32_t f18_stack; /* [rsp+0x28] = [r12+0x18] (6th slot) */
+    void *pair_ptr_stack; /* [rsp+0x30] = lea [rbp+0x400] (7th slot) */
+    int32_t f28_stack; /* [rsp+0x38] cvttss2si [r12+0x28] (8th slot, int) */
+    int32_t f2c_stack; /* [rsp+0x40] = [r12+0x2c] (9th slot) */
+}; /* 9-slot leg-args record */
+/* session486 S2C wire 0x1f set_vehicle_gun payload + leg-args shim.
+   Codec 0x14021f030 (SHARED-2-home: gun + battery_level sibling).
+   Offsets below concur with s485-class SHARED payload offsets (u16 @+0x10,
+   i32 lanes @+0x14..+0x28); +0x2c lane exists in codec framing only as
+   guard-fallthrough (see probe: lane6 +0x24 then tail guard rem>=4 before
+   mode retest @0x14021f16b -- +0x28 is last streamed lane, codec end +0x2c). */
+struct __attribute__((packed)) pw_f_s2c_case1f_payload_s486_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; maker 0xffff sentinel) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg stack [rsp+0x20]) */
+    int32_t  f18;   /* +0x18 i32 (codec lane3; leg stack [rsp+0x28]) */
+    int32_t  f1c;   /* +0x1c i32 (codec lane4; pair-block movsd bits lo) */
+    int32_t  f20;   /* +0x20 i32 (codec lane5; pair-block movsd bits hi; carried on wire, NOT separately staged by leg) */
+    int32_t  f24;   /* +0x24 pair dword hi (codec lane6; pair block [rbp+0x418]) */
+    int32_t  f28;   /* +0x28 i32 lane (codec lane7 tail; leg stack [rsp+0x38] as raw dword) */
+} __attribute__((packed)); /* packed sizeof 0x2c; codec end +0x2c, 4B tail pad to alloc 0x30 */
+struct pw_f_s2c_case1f_leg_args_s486_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    void *queue_r8; /* r8 = lea [r13+0xce600] (queue-by-r8) */
+    uint16_t sender_r9; /* r9d = (u16)[r12+0x10] */
+    uint8_t pad0a[6];
+    int32_t f14_stack; /* [rsp+0x20] = [r12+0x14] (5th slot) */
+    int32_t f18_stack; /* [rsp+0x28] = [r12+0x18] (6th slot) */
+    void *pair_ptr_stack; /* [rsp+0x30] = lea [rbp+0x410] (7th slot) */
+    int32_t f28_stack; /* [rsp+0x38] = [r12+0x28] raw dword (8th slot; NO [rsp+0x40] f2c slot in this leg) */
+}; /* 8-slot leg-args record */
+/* session487 S2C wire 0x1e set_vehicle_battery_level payload + leg-args shim.
+   Codec 0x14021f030 (SHARED-2-home: battery_level + gun sibling).
+   Offsets below concur with s486 payload offsets (u16 @+0x10,
+   i32 lanes @+0x14..+0x28); +0x2c has NO codec lane (codec end +0x2c,
+   4B tail pad to alloc 0x30). +0x28 is f32 bits (leg/maker movss,
+   delegate movss -> [obj+0x250] gated on [obj+0x1420]==2). */
+struct __attribute__((packed)) pw_f_s2c_case1e_payload_s487_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; maker 0xffff sentinel) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg stack [rsp+0x20]) */
+    int32_t  f18;   /* +0x18 i32 (codec lane3; leg stack [rsp+0x28]) */
+    int32_t  f1c;   /* +0x1c i32 (codec lane4; pair-block movsd bits lo) */
+    int32_t  f20;   /* +0x20 i32 (codec lane5; pair-block movsd bits hi; carried on wire, NOT separately staged by leg) */
+    int32_t  f24;   /* +0x24 pair dword hi (codec lane6; pair block [rbp+0x428]) */
+    float    f28;   /* +0x28 float bits (codec lane7 tail; leg/maker movss -> [rsp+0x38] / [+0x28]) */
+} __attribute__((packed)); /* packed sizeof 0x2c; codec end +0x2c, 4B tail pad to alloc 0x30 */
+struct pw_f_s2c_case1e_leg_args_s487_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    void *queue_r8; /* r8 = lea [r13+0xce600] (queue-by-r8) */
+    uint16_t sender_r9; /* r9d = (u16)[r12+0x10] */
+    uint8_t pad0a[6];
+    int32_t f14_stack; /* [rsp+0x20] = [r12+0x14] (5th slot) */
+    int32_t f18_stack; /* [rsp+0x28] = [r12+0x18] (6th slot) */
+    void *pair_ptr_stack; /* [rsp+0x30] = lea [rbp+0x420] (7th slot) */
+    float f28_stack; /* [rsp+0x38] movss [r12+0x28] (8th slot; NO [rsp+0x40] f2c slot in this leg) */
+}; /* 8-slot leg-args record */
+/* session488 S2C wire 0x20 use_vehicle_inventory payload + leg-args shim.
+   Codec 0x140221d90 (SINGLE-home; .pdata owner 0x140221d90-0x140221f09).
+   Payload: u16 @+0x10 (2B) + i32 @+0x14 (4B) + block 28B @+0x18..+0x33
+   (helper 0x14021d3f0: 3xi32 + bool-byte + 3xi32 + bool-byte + dword +
+   bool-byte) + 4xi32 @+0x34/+0x38/+0x3c/+0x40 + tail i32 @+0x44 = 54B wire
+   past subtype header; codec end +0x48 == alloc 0x48 both producers
+   (0B tail pad). Leg stages ONLY +0x10(u16)/+0x14/+0x18ptr/+0x34/+0x38/
+   +0x3cpair/+0x44 -- records verbatim; helper block interior lanes
+   sighted own read, no leg staging beyond the +0x18 pointer. */
+struct __attribute__((packed)) pw_f_s2c_case20_payload_s488_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; ctor/factory seed 0) */
+    uint8_t  pad12[2];
+    int32_t  f14;   /* +0x14 i32 (codec lane2; leg [rsp+0x38]) */
+    uint8_t  block18[28]; /* +0x18..+0x33 helper 0x14021d3f0 block (3xi32+bool+3xi32+bool+dword+bool = 28B; leg stages pointer [rsp+0x40] only) */
+    int32_t  f34;   /* +0x34 i32 (codec lane4; leg [rsp+0x48]) */
+    int32_t  f38;   /* +0x38 i32 (codec lane5; leg [rsp+0x50]) */
+    int32_t  f3c;   /* +0x3c pair lo (codec lane6; leg movsd pair lo) */
+    int32_t  f40;   /* +0x40 i32 (codec lane7; NOT staged by this leg) */
+    int32_t  f44;   /* +0x44 tail i32 (codec lane8 tail; leg pair dword hi) */
+} __attribute__((packed)); /* packed sizeof 0x48; codec end +0x48 == alloc 0x48 */
+struct pw_f_s2c_case20_leg_args_s488_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *queue_rdx_rbx; /* rdx = saved rbx (dispatcher queue ptr) */
+    void *r15_r8;   /* r8 = saved r15 (dispatcher arg) */
+    void *ptr_r9;   /* r9 = lea [rbx+0x08] (NOT sender here -- r15d/r10-style) */
+    void *other_r10; /* [rsp+0x20] = lea [r13+0xce5d0] */
+    void *queue2_r8stack; /* [rsp+0x28] = lea [r13+0xce600] */
+    uint16_t sender_stack; /* [rsp+0x30] = (u16)[r12+0x10] */
+    uint8_t pad32[6];
+    int32_t f14_stack; /* [rsp+0x38] = [r12+0x14] */
+    void *block18_ptr_stack; /* [rsp+0x40] = lea [r12+0x18] */
+    int32_t f34_stack; /* [rsp+0x48] = [r12+0x34] */
+    int32_t f38_stack; /* [rsp+0x50] = [r12+0x38] */
+    void *pair_ptr_stack; /* [rsp+0x58] = lea [rbp+0x3d0] (12B pair: f3c/f44) */
+}; /* 12-slot leg-args record */
+/* session489 S2C wire 0x21 set_parachute_open payload + leg-args shim.
+   Codec 0x14021e9a0 (SHARED-2-home GAP-entry: parachute_open THIS +
+   set_throwing sibling s480; NO .pdata owner, prev 0x14021e510
+   next 0x14021f920). Wire: u16 @+0x10 (2B) + bool @+0x12 (1B) = 3B;
+   codec end +0x13 <= alloc 0x18 (5B tail slack +0x13..+0x17).
+   Leg 0x140864403 stages ONLY +0x10(u16 sender)/+0x12(bool) via rax==ev
+   (NO stack args); delegate 0x14077afd0-class NOT walked here --
+   own delegate 0x140781800 TRUE .pdata entry. Prior s252 parachute
+   codec row F:705 + s480 throwing codec row F:1243 stand verbatim.
+   Offsets below concur with s252/s480 payload offsets. */
+struct __attribute__((packed)) pw_f_s2c_case21_payload_s489_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; envelope sender forwarded by maker) */
+    uint8_t  f12;   /* +0x12 bool byte ==1-normalized (codec lane2; = C2S 0x44 ev+0x10) */
+    uint8_t  pad13[5]; /* +0x13..+0x17 tail slack to alloc 0x18 */
+} __attribute__((packed)); /* packed sizeof 0x18; codec end +0x13, 5B tail pad */
+struct pw_f_s2c_case21_leg_args_s489_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    uint16_t sender_r8; /* r8d = (u16)[rax+0x10] */
+    uint8_t pad0a[6];
+    uint8_t open_r9; /* r9d = byte [rax+0x12] (4th slot) */
+    uint8_t pad0f[7];
+    uint8_t pad10[16];
+}; /* 4-slot leg-args record (48B with pad) */
+/* session490 S2C wire 0x25 transponder_locator_pulse payload + leg-args shim.
+   Codec 0x14021e660 (SHARED-4-home GAP-entry: player_disconnected s466 +
+   detach_from_scope s284/s475 + use_wardrobe + transponder_locator_pulse
+   THIS; NO .pdata owner, prev 0x14021e510 next 0x14021f920). Wire: u16
+   @+0x10 (2B) ONLY; codec end +0x12 <= alloc 0x18 (6B tail slack
+   +0x12..+0x17). Leg 0x1408645e3 stages ONLY +0x10(u16 sender) via rax==ev
+   (NO stack args, NO r9 slot); delegate 0x14077a9d0 TRUE .pdata entry.
+   Prior s228/s284/s466/s475 codec rows stand verbatim. */
+struct __attribute__((packed)) pw_f_s2c_case25_payload_s490_note_shim {
+    uint8_t  pad00[0x10];
+    uint16_t f10;   /* +0x10 sender u16 (codec lane1; envelope sender forwarded by producer INLINE) */
+    uint8_t  pad12[6]; /* +0x12..+0x17 tail slack to alloc 0x18 */
+} __attribute__((packed)); /* packed sizeof 0x18; codec end +0x12, 6B tail pad */
+struct pw_f_s2c_case25_leg_args_s490_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *rdx_r15;  /* rdx = saved r15 (dispatcher arg) */
+    uint16_t sender_r8; /* r8d = (u16)[rax+0x10] (only payload slot; r9 never staged) */
+    uint8_t pad0a[6];
+    uint8_t pad10[22];
+}; /* 3-slot-with-holder leg-args record (32B with pad) */
+/* session491 S2C wire 0x26 set_inventory_item payload + leg-args shim.
+   Codec 0x140225020 (SINGLE-home .pdata-owned: TRUE entry
+   0x140225020-0x1402250f4 pefile; qword raw==aligned==1 {@0x140b76548}).
+   Wire: i32 @+0x10, i32 @+0x14, string16-inline @+0x18 (strhelper
+   0x14021d3f0), bool-byte @+0x34 normalize-1; codec end +0x35 <= alloc
+   0x38 (3B tail pad +0x35..+0x37). Leg 0x140864600 forwards
+   lea[rax+0x18] string-ptr (NOT by-value) + [r12+0x10]/[r12+0x14]
+   full dwords + byte [rax+0x34] to delegate 0x140782f80
+   (s205/s276 F rows stand). */
+struct __attribute__((packed)) pw_f_s2c_case26_payload_s491_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 search i32 (codec lane1; delegate [rsp+0x98] search id) */
+    int32_t  f14;   /* +0x14 write-idx i32 (codec lane2; delegate [rsp+0xa0] write idx) */
+    uint8_t  f18[0x1c]; /* +0x18 string16 inline struct (codec lane3 via 0x14021d3f0; leg forwards lea[rax+0x18] ptr -- delegate write-src) */
+    uint8_t  f34;   /* +0x34 bool byte normalize-1 (codec lane4 sete; delegate [rsp+0xb0] bool: 1->equip-SFX leg) */
+    uint8_t  pad35[3]; /* +0x35..+0x37 tail pad to alloc 0x38 */
+} __attribute__((packed)); /* packed sizeof 0x38; codec end +0x35, 3B tail pad */
+struct pw_f_s2c_case26_leg_args_s491_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *peer_container_rdx; /* rdx = saved r15 (dispatcher arg; lea[rax+0x18] overwritten before call, lives only in stack38) */
+    void *arg_r8;   /* r8 = lea[rbx+8] (rbx = saved rdx dispatcher arg) */
+    void *arg_r9;   /* r9 = lea[r13+0xce5d0] */
+    void *queue_stack20; /* [rsp+0x20] = lea[r13+0xce600] (queue ring header ptr) */
+    int32_t search_stack28; /* [rsp+0x28] = [r12+0x10] full dword */
+    int32_t write_idx_stack30; /* [rsp+0x30] = [r12+0x14] full dword */
+    void *write_src_stack38; /* [rsp+0x38] = lea[rax+0x18] string-struct ptr */
+    uint8_t bool_stack40; /* [rsp+0x40] = movzbl [rax+0x34] stack byte */
+    uint8_t pad41[7];
+}; /* 9-slot leg-args record (64B with pad) */
+/* session492 S2C wire 0x27 set_active_inventory_slot payload + leg-args shim.
+   Codec 0x14021fde0 (SHARED-15 GAP-entry: NO .pdata owner pefile;
+   qword raw==aligned==15 incl. {@0x140b5dc28 THIS HOME}).
+   Wire: i32 @+0x10, i32 @+0x14; codec end +0x18 == alloc 0x18
+   EXACT-FIT 0B slack both producers. Leg 0x1408646a9 forwards
+   [rax+0x14]/[r12+0x10] full dwords + queue/holder leas to delegate
+   0x1407832f0 (s205 F row :493 stands).
+   Authoritative TYPES-F row pw_f_s2c_set_active_inventory_slot
+   @TYPES-F:2661 stands verbatim -- this shim is the s492 leg/codec
+   view record only, NO duplicate authoritative row minted. */
+struct __attribute__((packed)) pw_f_s2c_case27_payload_s492_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 envelope/search i32 (codec lane1; delegate [rsp+0x60] search key [elem+0x98]) */
+    int32_t  f14;   /* +0x14 slot i32 (codec lane2; delegate [rsp+0x68] slot <0xb gate -> [elem+0x240]) */
+} __attribute__((packed)); /* packed sizeof 0x18; codec end +0x18 == alloc, EXACT-FIT */
+struct pw_f_s2c_case27_leg_args_s492_note_shim {
+    void *holder38; /* rcx = [r13+0xce190]+0x38 (no null test sighted in leg) */
+    void *peer_container_rdx; /* rdx = rbx at call (saved rdx dispatcher arg; lea[rbx+8] first staged to stack20 via r9, then rdx overwritten with rbx) */
+    void *arg_r8;   /* r8 = lea[r13+0xce5d0] (live at call) */
+    void *arg_r9;   /* r9 = r15 at call (lea[rbx+8] value lives ONLY in stack20 after overwrite) */
+    void *queue_stack20; /* [rsp+0x20] = lea[rbx+8] */
+    void *queue_stack28; /* [rsp+0x28] = lea[r13+0xce600] */
+    int32_t envelope_stack30; /* [rsp+0x30] = [r12+0x10] full dword */
+    int32_t slot_stack38; /* [rsp+0x38] = [rax+0x14] full dword */
+    uint8_t pad40[8];
+}; /* 8-slot leg-args record (64B with pad) */
+/* session493 S2C wire 0x28 on_use_inventory_equipment payload + leg-args shim.
+   Codec 0x140225240 (.pdata-owned TRUE entry 0x140225240-0x140225301 pefile;
+   SINGLE-home qword raw==aligned==1 {@0x140b0bf28 THIS HOME}).
+   Wire: i32 @+0x10, i32 @+0x14, string16 @+0x18 (via strhelper
+   0x14021d3f0, wire length NOT derived this session), double+dword
+   block @+0x34/+0x3c (12B); codec end +0x40 == alloc 0x40 EXACT-FIT
+   0B slack both producers. Leg 0x1408646f0 lookup+resolve chain ->
+   forwarder 0x140783420 (s205 F row :494 stands; forwards to
+   0x14076d150 s206 F row :497 stands).
+   No authoritative TYPES-F row for this payload sighted at s493 head
+   -- this shim is the s493 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case28_payload_s493_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 id/server-id i32 (codec lane1; leg edx for lookup 0x140547050) */
+    int32_t  f14;   /* +0x14 write-idx i32 (codec lane2; leg [rsp+0x30] via r12) */
+    uint8_t  f18_str[0x1c]; /* +0x18 string16-struct INLINE in ev (codec writes via lea[r11+0x18]; leg forwards lea[r12+0x18] by pointer) */
+    double   f34;   /* +0x34 double (codec read/write movsd; maker composes from stack-triple dwords [+0x34]=lo [+0x38]=hi) */
+    int32_t  f3c;   /* +0x3c dword (codec lane after double; maker [rcx+8] stack-triple) */
+} __attribute__((packed)); /* packed sizeof 0x40; codec end +0x40 == alloc, EXACT-FIT */
+struct pw_f_s2c_case28_leg_args_s493_note_shim {
+    void *lookup_ctx_rcx; /* rcx = lea[r13+0x18438] (lookup 0x140547050 arg1 @0x1408646f0) */
+    void *peer_container_rdx; /* rdx = r15 at call (saved r8 dispatcher arg) */
+    void *arg_r8;   /* r8 = [rbp-0x80]+8 at call (rbx+8 via saved rdx; mov/add @0x14086476d-71) */
+    void *arg_r9;   /* r9 = lea[r13+0xce5d0] at call */
+    void *queue_stack20; /* [rsp+0x20] = lea[r13+0xce600] */
+    void *lookup_result_stack28; /* [rsp+0x28] = rbx (lookup 0x140547050 result, null-dropped @0x140864708) */
+    int32_t idx_stack30; /* [rsp+0x30] = [r12+0x14] full dword (ev+0x14 write-idx via r12) */
+    void *string_ptr_stack38; /* [rsp+0x38] = lea[r12+0x18] (ev string-struct by pointer) */
+    void *frame_quad_ptr_stack40; /* [rsp+0x40] = lea[rbp+0x190] (frame block: movsd [r12+0x34] @0x140864740 + dword [r12+0x3c] @0x140864754) */
+}; /* 9-slot leg-args record (72B) */
+/* session494 S2C wire 0x29 play_equipment_sfx payload + leg-args shim.
+   Codec 0x140225310 (.pdata-owned TRUE entry 0x140225310-0x140225440 pefile;
+   SHARED-2-home qword raw==aligned==2 {@0x140b63648 C2S 0x52 +
+   @0x140b93350 S2C 0x29 THIS HOME}). Wire: i32 @+0x10, i32 @+0x14,
+   u16-string @+0x18 (via helper 0x1401889c0, wire length NOT derived
+   this session), bool @+0x28 (==1-normalize), i32 @+0x2c, i32 @+0x30;
+   codec end +0x34 <= alloc 0x38 (4B tail slack +0x34..+0x37 both
+   producers). Leg 0x1408647b1 scalars+floats+byte+string-ptr ->
+   delegate 0x140783690 (s206 F row :496 stands; shared applier with
+   @0x14077a3e2 caller).
+   No authoritative TYPES-F row for this payload sighted at s494 head
+   -- this shim is the s494 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case29_payload_s494_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 id/server-id i32 (codec lane1; leg r8d via r12) */
+    int32_t  f14;   /* +0x14 idx i32 (codec lane2; leg r9d via r12) */
+    uint8_t  f18_str[0x10]; /* +0x18 u16-string INLINE in ev (codec writes via helper 0x1401889c0 @lea[rdi+0x18]; leg forwards lea[rax+0x18] by pointer; span to +0x28) */
+    uint8_t  f28;   /* +0x28 bool byte ==1-normalized (codec lane4; leg [rsp+0x28] via rax) */
+    uint8_t  gap29[3]; /* +0x29..+0x2b codec-untouched gap (own count) */
+    float    f2c;   /* +0x2c float (codec lane5 verbatim dword; leg movss -> [rsp+0x30]) */
+    float    f30;   /* +0x30 float (codec lane6 verbatim dword; leg movss -> [rsp+0x38]) */
+} __attribute__((packed)); /* packed sizeof 0x34; codec end +0x34, 4B slack to alloc 0x38 */
+struct pw_f_s2c_case29_leg_args_s494_note_shim {
+    void *holder_rcx; /* rcx = [r13+0xce190]+0x38 (holder+0x38) */
+    void *peer_container_rdx; /* rdx = r15 at call (saved r8 dispatcher arg) */
+    int32_t id_r8;   /* r8d = [r12+0x10] full dword (ev+0x10 search-id via r12) */
+    int32_t idx_r9;  /* r9d = [r12+0x14] full dword (ev+0x14 write-idx via r12) */
+    void *string_ptr_stack20; /* [rsp+0x20] = lea[rax+0x18] (ev string-struct by pointer) */
+    uint8_t flag_stack28; /* [rsp+0x28] = byte [rax+0x28] (ev+0x28 bool via rax) */
+    float lane1_stack30; /* [rsp+0x30] = movss [rax+0x2c] (ev+0x2c float via rax) */
+    float lane2_stack38; /* [rsp+0x38] = movss [rax+0x30] (ev+0x30 float via rax) */
+}; /* 8-slot leg-args record (48B; runtime sizeof=48) */
+/* session495 S2C wire 0x2a set_character_data payload + leg-args shim.
+   Codec 0x140225100 (GAP-entry, NO .pdata owner pefile;
+   SINGLE-home qword raw==aligned==1 {@0x140b71130 THIS HOME}).
+   Wire: i32 @+0x10, i32/float @+0x14, bool @+0x18 (==1-normalize),
+   bool @+0x19 (==1-normalize); codec end +0x1a <= alloc 0x20
+   (6B tail slack +0x1a..+0x1f). Leg 0x140864652 queue+float+bytes ->
+   delegate 0x1407831a0 (s205 F row :492 stands; shared applier with
+   S2C 0x29 leg caller @0x1408647f0 -- SAME delegate, different leg).
+   No authoritative TYPES-F row for this payload sighted at s495 head
+   -- this shim is the s495 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case2a_payload_s495_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 id i32 (codec lane1; leg [rsp+0x28] via r12) */
+    float    f14;   /* +0x14 float (codec lane2 verbatim dword; leg movss -> [rsp+0x30]) */
+    uint8_t  f18;   /* +0x18 bool byte ==1-normalized (codec lane3; leg [rsp+0x38] via r12) */
+    uint8_t  f19;   /* +0x19 bool byte ==1-normalized (codec lane4; leg [rsp+0x40] via rax) */
+} __attribute__((packed)); /* packed sizeof 0x1a; codec end +0x1a, 6B slack to alloc 0x20 */
+struct pw_f_s2c_case2a_leg_args_s495_note_shim {
+    void *holder_rcx; /* rcx = [r13+0xce190]+0x38 (holder+0x38) */
+    void *peer_container_rdx; /* rdx = r15 at call (saved r8 dispatcher arg) */
+    void *arg_r8;   /* r8 = lea[rbx+8] at call (rbx = saved rdx dispatcher arg) */
+    void *arg_r9;   /* r9 = lea[r13+0xce5d0] at call */
+    void *queue_stack20; /* [rsp+0x20] = lea[r13+0xce600] */
+    int32_t id_stack28; /* [rsp+0x28] = [r12+0x10] full dword (ev+0x10 id via r12) */
+    float lane_stack30; /* [rsp+0x30] = movss [r12+0x14] (ev+0x14 float via r12) */
+    uint8_t byte_stack38; /* [rsp+0x38] = byte [r12+0x18] (ev+0x18 bool via r12) */
+    uint8_t byte_stack40; /* [rsp+0x40] = byte [rax+0x19] (ev+0x19 bool via rax) */
+}; /* 9-slot leg-args record (56B with tail padding; runtime sizeof=56) */
+/* session496 S2C wire 0x2c remove_vehicle payload + leg-args shim.
+   Codec 0x14021de90 (GAP-entry, NO .pdata owner pefile;
+   SHARED-38 homes raw==38 aligned==38, THIS home @0x140b7c170).
+   Wire: i32 @+0x10 only (4B); codec guard-first short ret;
+   alloc 0x18 (4B tail slack +0x14..alloc 0x18). Leg 0x140860fb1
+   inline multi-call shape -> seat-scan 0x140769590 (E-owned row
+   stands) + conditional 0x140694e70 + registry-remove 0x140549c30
+   (CONFLICTS B/I, no settlement) + link-clear 0x14058c3a0
+   (CONFLICTS E/I, no settlement); counter-tail-direct exit.
+   Producers (2 PRIMARY): factory stub 0x14022960a (imm 0x18 +
+   INLINE-slot0 + ring-push-tail jmp) + maker 0x14022d110
+   (inline ring-push, NO slot0 call; host owners
+   0x1405d8960/0x1405ddc50, call sites x3). Phantom C2S
+   set_weather_stepping controls excluded (vt 0x140b7b948,
+   alloc 0x18/0x18, slot0 0x140220640 SHARED-13).
+   No authoritative TYPES-F row for this payload sighted at s496
+   head -- this shim is the s496 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case2c_payload_s496_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 id i32 (codec sole lane; leg reads via rax + r12) */
+} __attribute__((packed)); /* packed sizeof 0x14; codec end +0x14, 4B slack to alloc 0x18 */
+struct pw_f_s2c_case2c_leg_args_s496_note_shim {
+    void *holder_rcx; /* rcx = [r13+0xce190]+0x38 for seat-scan call @0x140860fbf (holder+0x38) */
+    int32_t id_rdx;   /* edx = [rax+0x10] for seat-scan call; [r12+0x10] for purge compares + remove/link calls */
+    void *game_rdx;   /* rdx = [r13+0xce190] for the four +0x598/+0x590/+0x558/+0x550 slot checks */
+    void *queue_stack20; /* [rsp+0x20] = lea[r13+0xccf98] for registry-remove; stack28 = lea[r13+0x18368], stack30 = lea[r13+0x18380] */
+    void *arg_r8;     /* r8 = r14 (saved dispatcher r9) at registry-remove call */
+    void *arg_r9;     /* r9 = lea[r13+0x18590] at registry-remove call; rcx = lea[r13+0x16a50] */
+    void *remove_rcx; /* rcx = lea[r13+0x16a50] at registry-remove call */
+    void *link_rcx;   /* rcx = lea[r13+0x17fe8] at link-clear call */
+}; /* leg-args record (rcx/rdx/r8/r9 + 3 stack slots for remove; seat-scan is 2-arg) */
+/* session497 (2026-12-10): S2C wire 0x30 create_connection payload + leg args.
+   Codec 0x1402217b0 SINGLE-home GAP-entry, 8x i32-pair lanes +0x10..0x2c,
+   wire past subtype header 32B, codec end +0x30 == alloc 0x30 (0B EXACT-FIT).
+   Leg 0x1408633ac 6-slot SCALARS+BLOCKS SINGLE-DELEGATE to 0x14054a5f0,
+   counter-tail-direct exit. Producers: factory stub 0x140229fb5 SHARED-TAIL
+   slot0 + maker 0x14022e7d0 inline ring-push (call sites x3) + 6 inline
+   producers in owner 0x14054e930 (alloc 0x30, stamp $0x30, vt 0x140b6eaf8).
+   No authoritative TYPES-F row for this payload sighted at s497 head --
+   this shim is the s497 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case30_payload_s497_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane 1 (leg: r8d=[r12+0x10]) */
+    double   f14;   /* +0x14 8B lane 2 (leg: movsd [r12+0x14] -> block10) */
+    int32_t  f1c;   /* +0x1c i32 lane 3 (leg: eax=[r12+0x1c] -> block10+8) */
+    int32_t  f20;   /* +0x20 i32 lane 4 (leg: eax=[r12+0x20] -> [rsp+0x20] stack20) */
+    double   f24;   /* +0x24 8B lane 5 (leg: movsd [rax+0x24] via rax==ev -> block24) */
+    int32_t  f2c;   /* +0x2c i32 lane 8 (leg: eax=[rax+0x2c] via rax==ev -> block24+8) */
+} __attribute__((packed)); /* packed sizeof 0x30; codec end +0x30, 0B slack to alloc 0x30 EXACT-FIT */
+struct pw_f_s2c_case30_leg_args_s497_note_shim {
+    void *queue_rcx;   /* rcx = lea[r13+0xce600] queue base for delegate @0x14054a5f0 */
+    void *ring1_rdx;   /* rdx = lea[r13+0x18590] ring1 */
+    int32_t id_r8;     /* r8d = [r12+0x10] ev+0x10 id (r12==ev copy) */
+    void *block10_r9;  /* r9 = lea[rbp+0x490] block10 {double f14; i32 f1c} */
+    int32_t f20_stack; /* [rsp+0x20] = [r12+0x20] ev+0x20 i32 */
+    void *block24_stack; /* [rsp+0x28] = lea[rbp+0x480] block24 {double f24; i32 f2c} */
+}; /* leg-args record (rcx/rdx/r8/r9 + stack20/stack28 for delegate @0x14086340b) */
+/* session498 (2026-12-10): S2C wire 0x31 destroy_connection payload + leg args.
+   Codec 0x140220300 SHARED-2-home GAP-entry, 4x i32-pair lanes +0x10..0x1c,
+   wire past subtype header 16B, codec end +0x20 == alloc 0x20 (0B EXACT-FIT;
+   factory alloc size = r13d=0x20 lea @0x140228d0b, stub rcx=r13 @0x140229ff0).
+   Leg 0x140863415 4-slot SCALARS+BLOCK SINGLE-DELEGATE to 0x14054a930,
+   counter-tail-direct exit. Producers: factory REGISTER-r13 SHARED-TAIL stub
+   0x140229ff0 ONLY distinct S2C-0x31 PRIMARY (rax48 census 4 hits incl
+   1 C2S-factory + 2 C2S-inline non-primary; lea48->vt 0x140b907c8 = 1 hit).
+   No authoritative TYPES-F row for this payload sighted at s498 head --
+   this shim is the s498 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case31_payload_s498_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane 1 (leg: r8d=[r12+0x10]) */
+    double   f14;   /* +0x14 8B lane 2 (leg: movsd [rax+0x14] -> block [rbp+0x4a0]) */
+    int32_t  f1c;   /* +0x1c i32 lane 4 (leg: eax=[rax+0x1c] -> block+8) */
+} __attribute__((packed)); /* packed sizeof 0x20; codec end +0x20, 0B slack to alloc 0x20 EXACT-FIT (f18 lane carried on wire, NOT staged by leg) */
+struct pw_f_s2c_case31_leg_args_s498_note_shim {
+    void *queue_rcx;   /* rcx = lea[r13+0x16a50] queue base for delegate @0x14054a930 */
+    void *ring1_rdx;   /* rdx = lea[r13+0x18590] ring1 */
+    int32_t id_r8;     /* r8d = [r12+0x10] ev+0x10 id (r12==ev copy) */
+    void *block_r9;    /* r9 = lea[rbp+0x4a0] block {double f14; i32 f1c} */
+}; /* leg-args record (rcx/rdx/r8/r9 for delegate @0x14054a930 -- 4-arg NO stack slots) */
+/* session499 (2026-12-10): S2C wire 0x32 set_train_connector_state payload + leg args.
+   Codec 0x140221950 SINGLE-home GAP-entry, i32 lanes +0x10..0x1c + 24B block
+   @+0x20 + 12B block @+0x38 {double; i32} + bool @+0x44, wire past subtype
+   header 53B, codec end +0x45 <= alloc 0x48 (3B tail slack +0x45..0x47);
+   factory alloc $0x48 @0x14022a021. Leg 0x14086344f 7-slot BLOCK-PTRS+ID+BYTE
+   SINGLE-DELEGATE to 0x14054adb0, counter-tail-direct exit. Producers:
+   factory IMMEDIATE SHARED-TAIL stub 0x14022a021 + maker 0x14022e8b0 inline
+   ring-push (E8=7 census). No authoritative TYPES-F row for this payload
+   sighted at s499 head -- this shim is the s499 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case32_payload_s499_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane 1 (leg: r8d=[r12+0x10] id) */
+    int32_t  f14;   /* +0x14 i32 lane 2 (codec only; leg ptr lea[rax+0x14] covers block) */
+    int32_t  f18;   /* +0x18 i32 lane 3 (codec only) */
+    int32_t  f1c;   /* +0x1c i32 lane 4 (codec only) */
+    uint8_t  f20[0x18]; /* +0x20 24B block lane (leg: lea[rax+0x20] -> [rsp+0x20]) */
+    double   f38;   /* +0x38 double (12B block lane head; leg ptr lea[rax+0x38] -> [rsp+0x28]) */
+    int32_t  f40;   /* +0x40 i32 (12B block lane tail @+0x40) */
+    uint8_t  f44;   /* +0x44 bool byte ==1-normalized (leg: [rsp+0x30]=byte [rax+0x44]) */
+} __attribute__((packed)); /* packed sizeof 0x45; codec end +0x45, 3B slack to alloc 0x48 */
+struct pw_f_s2c_case32_leg_args_s499_note_shim {
+    void *queue_rcx;   /* rcx = lea[r13+0x16a50] queue base for delegate @0x14054adb0 */
+    void *ring1_rdx;   /* rdx = lea[r13+0x18590] ring1 */
+    int32_t id_r8;     /* r8d = [r12+0x10] ev+0x10 id (r12==ev copy) */
+    void *block14_r9;  /* r9 = lea[rax+0x14] ev+0x14 block-ptr (rax==ev) */
+    void *block20_stack20; /* [rsp+0x20] = lea[rax+0x20] ev+0x20 24B block-ptr */
+    void *block38_stack28; /* [rsp+0x28] = lea[rax+0x38] ev+0x38 12B block-ptr */
+    uint8_t flag_stack30; /* [rsp+0x30] = byte [rax+0x44] (ev+0x44 bool via rax) */
+}; /* leg-args record (rcx/rdx/r8/r9 + stack20/stack28/stack30 for delegate @0x140863480) */
+/* session500 (2026-12-10): S2C wire 0x33 handle_force payload + leg args.
+   Codec 0x140221b20 SINGLE-home GAP-entry, i32 lanes +0x10/+0x14 + 12B block
+   @+0x18 {double; i32} + 12B block @+0x24 {double; i32}, wire past subtype
+   header 32B, codec end +0x30 == alloc 0x30 (0B EXACT-FIT);
+   factory alloc $0x30 @0x14022a06c. Leg 0x14086348a 6-slot
+   SCALARS+BLOCKS SINGLE-DELEGATE to 0x14054acf0, counter-tail-direct exit.
+   Producers: factory IMMEDIATE SHARED-TAIL stub 0x14022a06c + inline maker
+   loop in owner 0x140760950-0x140761cb6 (alloc $0x30; gate [elem+0xa0]==0
+   + elem=[elem+0x108] before alloc; ring push via elem+0x18 grow/div/store).
+   No authoritative TYPES-F row for this payload sighted at s500 head --
+   this shim is the s500 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case33_payload_s500_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane 1 (leg: r8d=[r12+0x10] id) */
+    int32_t  f14;   /* +0x14 i32 lane 2 (leg: r9d=[r12+0x14] index) */
+    double   f18;   /* +0x18 12B block lane head (leg: movsd [r12+0x18] -> [rbp+0x4c0]) */
+    int32_t  f20;   /* +0x20 12B block lane tail (leg: eax=[r12+0x20] -> block+8) */
+    double   f24;   /* +0x24 12B block lane head (leg: movsd [rax+0x24] via rax==ev -> [rbp+0x4b0]) */
+    int32_t  f2c;   /* +0x2c 12B block lane tail (leg: eax=[rax+0x2c] -> block+8) */
+} __attribute__((packed)); /* packed sizeof 0x30; codec end +0x30 == alloc 0x30 EXACT-FIT */
+struct pw_f_s2c_case33_leg_args_s500_note_shim {
+    void *queue_rcx;   /* rcx = lea[r13+0x16a50] queue base for delegate @0x14054acf0 */
+    void *ring1_rdx;   /* rdx = lea[r13+0x18590] ring1 */
+    int32_t id_r8;     /* r8d = [r12+0x10] ev+0x10 id (r12==ev copy) */
+    int32_t index_r9;  /* r9d = [r12+0x14] ev+0x14 index */
+    void *block18_stack20; /* [rsp+0x20] = lea[rbp+0x4c0] block {double f18; i32 f20} */
+    void *block24_stack28; /* [rsp+0x28] = lea[rbp+0x4b0] block {double f24; i32 f2c} */
+}; /* leg-args record (rcx/rdx/r8/r9 + stack20/stack28 for delegate @0x1408634ea) */
+/* session501 (2026-12-10): S2C wire 0x34 add_vehicle_physics_contact payload + leg args.
+   Codec 0x1402222b0 SINGLE-home GAP-entry, i32 lanes +0x10/+0x14/+0x18 + 12B blocks
+   @+0x1c {double; i32} + @+0x28 {double; i32} + i32 @+0x34 + bool @+0x38 + i32 @+0x3c,
+   wire past subtype header 52B, codec end +0x40 == alloc 0x40 (0B EXACT-FIT);
+   factory alloc $0x40 @0x14022a56d. Leg 0x140863b69 LOOKUP+GATE+RESOLVE+BOUNDS+APPLY
+   RESTORE-tail exit (all gate-fail + success exits -> 0x14085f974). Producers:
+   factory IMMEDIATE SHARED-TAIL stub 0x14022a56d + maker fn 0x14022eb20 inline
+   ring-push (E8=2 census) + inline loop window in owner 0x1405991e0-0x14059a5f0
+   (alloc $0x40; ring push via [r12+0x108]+0x18 grow/div/store; owner NOT minted).
+   Leg does NOT stage ev+0x34 float (float reaches apply via xmm2 register) and does
+   NOT stage ev+0x38 bool (bool lane is codec-only on this leg -- recorded precisely).
+   No authoritative TYPES-F row for this payload sighted at s501 head --
+   this shim is the s501 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case34_payload_s501_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane 1 (leg: codec-only; lookup key is +0x14) */
+    int32_t  f14;   /* +0x14 i32 lane 2 (leg: edx=[rax+0x14] -> lookup 0x14054c8a0) */
+    int32_t  f18;   /* +0x18 i32 lane 3 (leg: edx=[r12+0x18] bounds index) */
+    double   f1c;   /* +0x1c 12B block lane head (leg: r9=lea[r12+0x1c] -> apply) */
+    int32_t  f24;   /* +0x24 12B block lane tail (leg: block via r9 ptr, callee reads) */
+    double   f28;   /* +0x28 12B block lane head (leg: rcx=lea[r12+0x28] -> stack20 ptr) */
+    int32_t  f30;   /* +0x30 12B block lane tail (leg: block via stack20 ptr, callee reads) */
+    float    f34;   /* +0x34 float i32 lane (leg: movss [r12+0x34] -> xmm2 -> apply; codec i32 verbatim) */
+    uint8_t  f38;   /* +0x38 bool byte ==1-normalized (codec-only; leg does NOT stage) */
+    uint8_t  pad39[3]; /* +0x39..+0x3b pad to +0x3c lane */
+    int32_t  f3c;   /* +0x3c i32 lane (leg: movss [r12+0x3c] -> [rsp+0x28] -> apply; codec i32 verbatim) */
+} __attribute__((packed)); /* packed sizeof 0x40; codec end +0x40 == alloc 0x40 EXACT-FIT */
+struct pw_f_s2c_case34_leg_args_s501_note_shim {
+    void *ring_rcx;    /* rcx = result of resolve chain ([rbx+8] deref x2) for apply @0x1404a36e0 */
+    int32_t id_rdx;    /* edx = [r12+0x10] ev+0x10 id (r12==ev copy) */
+    void *block28_stack20; /* [rsp+0x20] = lea[r12+0x28] ev+0x28 12B block-ptr */
+    float f3c_stack28; /* [rsp+0x28] = movss [r12+0x3c] (ev+0x3c staged as stack float) */
+    void *block1c_r9;  /* r9 = lea[r12+0x1c] ev+0x1c 12B block-ptr */
+    float f34_xmm2;    /* xmm2 = movss [r12+0x34] (ev+0x34 float in xmm reg for apply @0x1404a36e0) */
+}; /* leg-args record (rcx/rdx/r9 + stack20/stack28 + xmm2 for apply @0x140863bf1) */
+/* session502 (2026-12-10): S2C wire 0x35 add_vehicle_damage payload + leg args.
+   Codec 0x1402224d0 SINGLE-home GAP-entry, i32 lanes +0x10/+0x14 + 12B block
+   @+0x18 {double; i32} + i32 @+0x24/+0x28 + bools @+0x2c/+0x2d,
+   wire past subtype header 30B, codec end +0x2e <= alloc 0x30 (2B tail slack);
+   factory alloc $0x30 @0x14022a5b4. Leg 0x140863bfb LOOKUP+GATE+RESOLVE+BOUNDS+ELEM
+   +CONDITIONAL-POS+APPLY RESTORE-tail exit (all exits -> 0x14085f974). Producers:
+   factory IMMEDIATE SHARED-TAIL stub 0x14022a5b4 + maker fn 0x14022ec40 inline
+   ring-push (grow/div/store; NOT minted). Conditional pos call 0x1404a19d0 gated
+   on ev+0x2c bool; dominant apply 0x1404a1bf0 unconditional in leg (prototype
+   from leg staging only; body head pins in session502_fn4a1bf0_wide.txt).
+   No authoritative TYPES-F row for this payload sighted at s502 head --
+   this shim is the s502 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case35_payload_s502_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane 1 (leg: edx=[rax+0x10] -> lookup 0x14054c8a0; stack48=[r12+0x10]) */
+    int32_t  f14;   /* +0x14 i32 lane 2 (leg: bounds [r12+0x14] + elem idx edx -> 0x1408bac00; stack50) */
+    double   f18;   /* +0x18 12B block lane head (leg: rbx=lea[r12+0x18] -> pos/apply; maker ([r9], [r9+4]) {double; i32}) */
+    int32_t  f20;   /* +0x20 12B block lane tail */
+    float    f24;   /* +0x24 float i32 lane (leg: movss [r12+0x24] -> [rsp+0x28] -> apply; codec i32 verbatim) */
+    float    f28;   /* +0x28 float i32 lane (leg: movss [r12+0x28] -> [rsp+0x30] -> apply; codec i32 verbatim) */
+    uint8_t  f2c;   /* +0x2c bool byte ==1-normalized (leg: cmpb $0,[r12+0x2c] je skip pos; if !=0 -> 0x1404a19d0) */
+    uint8_t  f2d;   /* +0x2d bool byte ==1-normalized (leg: movzbl [r12+0x2d] -> [rsp+0x38] -> apply) */
+    uint8_t  pad2e[2]; /* +0x2e..+0x2f tail slack to alloc 0x30 (codec end +0x2e) */
+} __attribute__((packed)); /* packed sizeof 0x30; codec end +0x2e <= alloc 0x30 (2B slack) */
+struct pw_f_s2c_case35_leg_args_s502_note_shim {
+    void *elem_rcx;    /* rcx = rsi elem result of 0x1408bac00 for apply @0x1404a1bf0 */
+    void *ev_rdx;      /* rdx = r14 (dispatcher saved arg; semantics sighted call-shape only) */
+    void *pos_r9;      /* r9 = lea[r13+0x133e0] */
+    void *grp_r8;      /* r8 = lea[r13+0x16da8] */
+    void *block18_stack20; /* [rsp+0x20] = rbx = lea[r12+0x18] ev+0x18 block-ptr */
+    float f24_stack28; /* [rsp+0x28] = movss [r12+0x24] */
+    float f28_stack30; /* [rsp+0x30] = movss [r12+0x28] */
+    uint8_t f2d_stack38; /* [rsp+0x38] = movzbl [r12+0x2d] */
+    void *holder_stack40; /* [rsp+0x40] = [r13+0xce190]+0x40 */
+    int32_t f10_stack48; /* [rsp+0x48] = [r12+0x10] */
+    int32_t f14_stack50; /* [rsp+0x50] = [r12+0x14] */
+}; /* leg-args record (rcx/rdx/r8/r9 + stack20/28/30/38/40/48/50 for apply @0x140863cd2) */
+/* session503 (2026-12-10): S2C wire 0x36 purchase_fuel_from_vehicle payload + leg args.
+   Codec 0x140224030 SINGLE-home GAP-entry, 6x i32 lanes @+0x10..+0x24 + 24B block
+   @+0x28 {double; double; i32}, wire past subtype header 48B, codec end +0x40 ==
+   alloc 0x40 (0B EXACT-FIT); factory helper alloc $0x40 @0x1408f8c80 (delegated
+   stub @0x14022ad6c). Leg 0x1408647fa QUEUE-NOTIFY + APPLY counter-tail exit
+   (jmp @0x140864819 -> 0x14085f978). Producers: factory DELEGATE stub
+   0x14022ad6c -> 0x1408f8c80 INLINE slot0 + append 0x1408f4750 + shared tail
+   0x14022b385 + maker fn 0x14022f9c0 inline ring-push (grow/div/store; NOT
+   minted). Apply 0x1407816f0 rcx=[r13+0xce190]+0x38 rdx=r12==ev (prototype
+   from leg staging only; CONFLICTS:2066 A-vs-I stands, no settlement taken).
+   No authoritative TYPES-F row for this payload sighted at s503 head --
+   this shim is the s503 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case36_payload_s503_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane 1 (apply: ring key cmp [elem+4]==[ev+0x10]; codec silent-skip @rem<4) */
+    int32_t  f14;   /* +0x14 i32 lane 2 (apply: second-ring idx [ev+0x14]; codec silent-skip) */
+    int32_t  f18;   /* +0x18 i32 lane 3 (apply: third-ring idx [ev+0x18]; codec silent-skip) */
+    float    f1c;   /* +0x1c float i32 lane 4 (apply: addss [ev+0x1c] -> [elem+0x70]; codec verbatim bits) */
+    int32_t  f20;   /* +0x20 i32 lane 5 (apply: cost sub gate check [ev+0x20]; codec silent-skip) */
+    int32_t  f24;   /* +0x24 i32 lane 6 (apply: slot idx cmp $0xd jae exit; codec silent-skip) */
+    double   f28a;  /* +0x28 24B block head double (apply: block deref only via rdx==ev; maker qword from stack78 ptr) */
+    double   f30;   /* +0x30 24B block mid double (maker qword [rcx+8]) */
+    int32_t  f38;   /* +0x38 24B block tail i32 (maker qword [rcx+0x10] low dword; codec end +0x40) */
+    int32_t  f3c_pad; /* +0x3c block tail high dword (codec movsd covers +0x38..+0x3f; end +0x40 == alloc) */
+} __attribute__((packed)); /* packed sizeof 0x40; codec end +0x40 == alloc 0x40 (0B EXACT-FIT) */
+struct pw_f_s2c_case36_leg_args_s503_note_shim {
+    void *queue_rcx;    /* rcx = lea[r13+0xce600] for notify 0x1406948d0 @0x140864801 */
+    void *holder_rcx;   /* rcx = [r13+0xce190]+0x38 for apply 0x1407816f0 @0x140864814 */
+    void *ev_rdx;       /* rdx = r12==ev (full event ptr) for apply */
+}; /* leg-args record (rcx/rdx only; NO stack staging in this leg) */
+/* ========== appended session503 block ends ========== */
+/* session504 (2026-12-10): S2C wire 0x37 add_map_vehicle payload + leg args.
+   Codec 0x1402242f0 SINGLE-home TRUE-entry, i32 @+0x10 + 24B block @+0x18
+   {movups16; movsd8} + 16B block @+0x30 {movups16} + bool @+0x40 +
+   normalized bool @+0x41 + 2x str16 slots @+0x48/@+0x58, wire past subtype
+   header 46B fixed + 2 variable strings, codec end +0x68 == alloc 0x68
+   (0B EXACT-FIT); factory helper alloc $0x68 @0x1408f8d40 -> ctor
+   0x140224270 (delegated stub @0x14022ad9c); inline ctor-caller
+   @0x1405e1abc queued-by-ring-push. Leg 0x1408648bf UPSERT-OR-CREATE
+   delegate counter-tail exit (jmp @0x1408648d5 -> 0x14085f978). Callee
+   0x14058b920 rcx=[r13+0x17fe8] rdx=r12==ev r8=[r13+0x16a50] (prototype
+   from leg staging only). No authoritative TYPES-F row for this payload
+   sighted at s504 head -- this shim is the s504 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case37_payload_s504_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane (callee: ring key [elem+0x5c]<-[ev+0x10]; codec silent-skip @rem<4) */
+    uint8_t  pad14[4]; /* +0x14..+0x17 ctor zero (qword @+0x10..+0x17 seed; codec jumps +0x10 -> +0x18) */
+    double   f18a;  /* +0x18 24B block head movups16 lo double (callee: ->[obj+0x20] and ->[obj+0x8]) */
+    double   f20;   /* +0x20 24B block head movups16 hi double (callee: ->[obj+0x28] and ->[obj+0x10]) */
+    double   f28;   /* +0x28 24B block tail movsd8 double (callee: ->[obj+0x30] and ->[obj+0x18]) */
+    double   f30a;  /* +0x30 16B block lo double (callee: movups ->[obj+0x38] and ->[obj+0x48]) */
+    double   f38;   /* +0x38 16B block hi double (callee: duplicated to both obj slots) */
+    uint8_t  f40;   /* +0x40 bool byte (callee: ->[obj+0x100] low byte; codec silent-skip @rem<1) */
+    uint8_t  f41;   /* +0x41 normalized bool byte (callee: ->[obj+0x101]; codec cmp/sete normalize) */
+    uint8_t  pad42[6]; /* +0x42..+0x47 zero pad (ctor zero stores @+0x40 word covers +0x40/+0x41; codec end +0x68) */
+    uint8_t  f48[0x10]; /* +0x48 str16 slot 1 header (callee: copy gated [ev+0x54]!=0; helper 0x1401889c0) */
+    uint8_t  f58[0x10]; /* +0x58 str16 slot 2 header (callee: copy gated [ev+0x64]!=0; helper via tail-jmp) */
+}; /* packed sizeof 0x68; codec end +0x68 == alloc 0x68 (0B EXACT-FIT) */
+struct pw_f_s2c_case37_leg_args_s504_note_shim {
+    void *addon_registry_rcx; /* rcx = lea[r13+0x17fe8] for callee 0x14058b920 @0x1408648c6 */
+    void *ev_rdx;             /* rdx = r12==ev (full event ptr) for callee */
+    void *vehicle_aux_r8;     /* r8 = lea[r13+0x16a50] for callee (aux ring [rbx+0x320..] link scan) */
+}; /* leg-args record (rcx/rdx/r8 only; NO stack staging in this leg) */
+/* session505 (2026-12-10): S2C wire 0x38 remove_map_vehicle payload + leg args.
+   Codec 0x14021de90 SHARED-38-home GAP-entry, single i32 lane @+0x10,
+   wire past subtype header 4B, codec end +0x14 <= alloc 0x18 (4B tail
+   slack +0x14..+0x17); factory helper alloc $0x18 @0x1408f8f30 (delegated
+   stub @0x14022ae14, INLINE slot0 in helper); inline queued producer
+   alloc $0x18 @0x1405e15c2 stamp+vt, ring-push queued (no slot0 call in
+   window). Leg 0x1408648da REMOVE-AT-INDEX delegate counter-tail exit
+   (jmp @0x1408648e9 -> 0x14085f978). Callee 0x14058bea0
+   rcx=[r13+0x17fe8] rdx=r12==ev (prototype from leg staging only). No
+   authoritative TYPES-F row for this payload sighted at s505 head --
+   this shim is the s505 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case38_payload_s505_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 single i32 lane (callee: ring key [elem+0x5c]<-[ev+0x10]; codec silent-skip @rem<4) */
+}; /* packed sizeof 0x14; codec end +0x14 <= alloc 0x18 (4B tail slack) */
+struct pw_f_s2c_case38_leg_args_s505_note_shim {
+    void *registry_rcx; /* rcx = lea[r13+0x17fe8] for callee 0x14058bea0 @0x1408648da */
+    void *ev_rdx;       /* rdx = r12==ev (full event ptr) for callee */
+}; /* leg-args record (rcx/rdx only; NO stack staging in this leg) */
+/* session506 (2026-12-10): S2C wire 0x39 update_map_vehicle payload + leg args.
+   Codec 0x140224840 SINGLE-home GAP-entry (vt 0x140b809c0, COL
+   0x140bf2498, TD 0x140cd2260 .?AUc_server_to_client_event_update_map_vehicle@@),
+   lanes i32 @+0x10 / 12B @+0x14 {double;i32} / 16B @+0x20 (movups),
+   wire past subtype header 32B (4+12+16), codec end +0x30 == alloc
+   0x30 (0B EXACT-FIT); factory helper alloc $0x30 @0x1408f9020
+   (delegated stub @0x14022ae5c -> helper, INLINE slot0 in helper);
+   inline queued producer alloc $0x30 @0x1405e1c33 stamp+vt in owner
+   0x1405ddc50, ring-push queued (no slot0 call in window). Leg
+   0x1408648ee UPDATE-MAP delegate counter-tail exit (jmp @0x1408648fd
+   -> 0x14085f978). Callee 0x14058c220 rcx=[r13+0x17fe8] rdx=r12==ev
+   (prototype from leg staging only). No authoritative TYPES-F row
+   for this payload sighted at s506 head -- this shim is the s506
+   leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case39_payload_s506_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane (callee: ring key [elem+0x5c]<-[ev+0x10]; codec silent-skip @rem<4) */
+    double   f14;   /* +0x14 12B block head double (codec movsd; inline producer cvtpd2ps <- double <- movsd [rbp-0x50]) */
+    int32_t  f1c;   /* +0x1c 12B block tail i32 (codec dword; inline producer cvtpd2ps <- double) */
+    uint8_t  f20[0x10]; /* +0x20 16B block movups (codec movups16; inline producer movups [rbp+0x118]) */
+}; /* packed sizeof 0x30; codec end +0x30 == alloc 0x30 (0B EXACT-FIT) */
+struct pw_f_s2c_case39_leg_args_s506_note_shim {
+    void *registry_rcx; /* rcx = lea[r13+0x17fe8] for callee 0x14058c220 @0x1408648ee */
+    void *ev_rdx;       /* rdx = r12==ev (full event ptr) for callee */
+}; /* leg-args record (rcx/rdx only; NO stack staging in this leg) */
+/* session507 (2026-12-10): S2C wire 0x3a add_map_object payload + leg args.
+   Codec 0x1402244e0 SINGLE-home TRUE-entry (vt 0x140b56328, COL
+   0x140bd1af0, TD 0x140ce30a0 .?AUc_server_to_client_event_add_map_object@@),
+   lanes i32 @+0x10 / i32 @+0x14 / 24B @+0x18 {movups16;movsd} /
+   24B @+0x30 {movups16;movsd} / i32 @+0x4c / i32 @+0x50 /
+   str16 @+0x58 / str16 @+0x68 / i32 @+0x78 / i32 @+0x7c /
+   i32 @+0x48 (exchanged LAST), wire past subtype header 76B fixed
+   (4+4+24+24+4+4 + 4+4+4) + 2 variable str16, codec end +0x80 ==
+   alloc 0x80 (0B EXACT-FIT); factory helper alloc $0x80 @0x1408f8e60
+   -> ctor 0x140224450 (F row s228 stands) + slot0 vcall INLINE in
+   helper; ctor-caller @0x14022fac0 alloc $0x80 + ctor + field fills
+   + ring-push (no slot0 call in caller window -- queued shape).
+   Leg 0x140864902 ADD-MAP-OBJECT delegate counter-tail exit
+   (jmp @0x140864911 -> 0x14085f978). Callee 0x14058bc10
+   rcx=[r13+0x17fe8] rdx=r12==ev (prototype from leg staging only).
+   No authoritative TYPES-F row for this payload layout beyond the
+   s228 blob shim (alloc 0x80) sighted at s507 head -- this shim is
+   the s507 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case3a_payload_s507_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 lane1 (codec guard rem<4 fall-through; callee [elem+0x00]<-[ev+0x10]) */
+    int32_t  f14;   /* +0x14 i32 lane2 (codec guard rem<4 fall-through; callee [elem+0x04]<-[ev+0x14]) */
+    uint8_t  f18[0x18]; /* +0x18 24B block {movups16 @+0x18; movsd @+0x28} (codec guard rem<0x18; callee qwords -> elem+0x08/+0x10) */
+    uint8_t  f30[0x18]; /* +0x30 24B block {movups16 @+0x30; movsd @+0x40} (codec guard rem<0x18; callee qwords -> elem+0x18/+0x20) */
+    int32_t  f48;   /* +0x48 i32 -- PHYSICAL home here; codec exchanges it LAST (@0x1402246e6, after +0x78/+0x7c lanes; ctor -1 default @+0x48; callee [elem+0x68]<-[ev+0x48]) */
+    int32_t  f4c;   /* +0x4c i32 (codec guard rem<4; write-arm rem-=4 @0x14022462c BEFORE cursor+=4 @0x140224630 -- ORDER REVERSAL recorded) */
+    int32_t  f50;   /* +0x50 i32 (codec guard rem<4 fall-through to str16 @0x140224660) */
+    uint8_t  pad54[4]; /* +0x54..+0x57 pad (ctor zeroes [rcx] @+0x58-str via add $0x58 lea; f58 header starts +0x58 -- 4B gap recorded) */
+    uint8_t  f58[0x10]; /* +0x58 str16 slot1 header (codec 0x1401889c0 @0x140224667; callee str -> elem+0x40) */
+    uint8_t  f68[0x10]; /* +0x68 str16 slot2 header (codec 0x1401889c0 @0x140224673; callee str -> elem+0x50) */
+    int32_t  f78;   /* +0x78 i32 (codec guard rem<4 jb skip-to-@0x1402246ab; callee [elem+0x60]<-[ev+0x78]) */
+    int32_t  f7c;   /* +0x7c i32 (codec guard rem<4 jb ret @0x140224703; callee [elem+0x64]<-[ev+0x7c]) */
+}; /* packed sizeof 0x80; codec end +0x80 == alloc 0x80 (0B EXACT-FIT). NOTE: codec exchange order ends ...@+0x50, str16,+0x58, str16,+0x68, +0x78, +0x7c, +0x48-LAST (@0x1402246e6); the f48 field above records the PHYSICAL +0x48 home (declaration order == memory order); wire exchange order differs (f48 LAST) -- see codec lane pins. */
+struct pw_f_s2c_case3a_leg_args_s507_note_shim {
+    void *registry_rcx; /* rcx = lea[r13+0x17fe8] for callee 0x14058bc10 @0x140864902 */
+    void *ev_rdx;       /* rdx = r12==ev (full event ptr) for callee */
+}; /* leg-args record (rcx/rdx only; NO stack staging in this leg) */
+/* session508 (2026-12-10): S2C wire 0x3b remove_map_object payload + leg args.
+   Codec 0x14021de90 SHARED GAP body (38 qword homes; S2C 0x3b home
+   vt 0x140afab08, COL 0x140bca610, TD 0x140ce08c0
+   .?AUc_server_to_client_event_remove_map_object@@),
+   single i32 lane @+0x10 (guard rem<4 silent-skip ret, lane
+   untouched), wire past subtype header 4B, codec end +0x14 <=
+   alloc 0x18 (4B tail slack +0x14..+0x18); factory helper alloc
+   $0x18 @0x1408f8f80 + INLINE stamp 0x3b @0x1408f8f9f + vt
+   @0x1408f8fa9 + zero-seed [obj+0x10]=0 @0x1408f8fb3 + slot0
+   vcall INLINE in helper; inline queued caller @0x14022fc40
+   alloc $0x18 + stamp + vt + [obj+0x10]=edx key @0x14022fc7d +
+   ring-push (no slot0 call in caller window -- queued shape).
+   Leg 0x140864916 REMOVE-MAP-OBJECT delegate-by-key counter-tail
+   exit (jmp @0x140864925 -> 0x14085f978); key edx=[rax+0x10] i32
+   scalar (NOT ev ptr), registry rcx=lea[r13+0x17fe8]. Callee
+   0x14058bfd0 rcx=registry rdx=i32 key (prototype from leg
+   staging only); callee matches [elem+0x64]==key, frees str
+   slots @elem+0x50/+0x40 then elem $0x70 via 0x14095c65c,
+   compacts ring at [rcx+0x88], shrinks via 0x1408e2260 when
+   count<cap/2 && cap>0x20 (body walked finding 1).
+   No authoritative TYPES-F row for this payload layout beyond
+   the shared-dword family shims sighted at s508 head -- this
+   shim is the s508 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case3b_payload_s508_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 key lane (codec guard rem<4 silent-skip; callee [elem+0x64] match key; helper zero-seed @0x1408f8fb3; inline caller [obj+0x10]=edx @0x14022fc7d) */
+    uint8_t  pad14[4]; /* +0x14..+0x17 tail slack (codec end +0x14 <= alloc 0x18) */
+}; /* packed sizeof 0x18; codec end +0x14 <= alloc 0x18 (4B tail slack). NOTE: codec is the SHARED 38-home GAP body 0x14021de90 (SYMBOLS-F:433 s192 stands; CONFLICTS 589 stands) -- this shim records the S2C 0x3b home view only. */
+struct pw_f_s2c_case3b_leg_args_s508_note_shim {
+    void *registry_rcx; /* rcx = lea[r13+0x17fe8] for callee 0x14058bfd0 @0x140864916 */
+    int32_t key_edx;    /* edx = [rax+0x10] i32 key scalar (NOT ev ptr) for callee */
+}; /* leg-args record (rcx/edx only; NO stack staging in this leg) */
+/* session509 (2026-12-10): S2C wire 0x3c add_map_line payload + leg args.
+   Codec 0x140224710 SINGLE-home GAP body (qword raw==aligned==1
+   {@0x140b8dbe0 THIS HOME} vt 0x140b8dbe0, COL 0x140be46e0,
+   TD 0x140ce33d8 .?AUc_server_to_client_event_add_map_line@@),
+   NO .pdata owner (prev 0x1402244e0-0x14022470e, next
+   0x140224900-0x140224ace): 2x 24B blocks @+0x10 {movups16@
+   +0x10; movsd8@+0x20} + @+0x28 {movups16@+0x28; movsd8@+0x38}
+   (each guard rem<0x18 silent-skip fall-through) + i32 lanes
+   @+0x40 (cursor/rem advance both arms) + @+0x44 (rem-=4 FIRST
+   then cursor+=4 -- ORDER REVERSAL, own read @0x1402247fe-802)
+   + @+0x48 (guard cmp $4 eax jb ret shared-tail @0x14022483c;
+   mode retest; ret @0x140224828 read-complete / @0x14022483c
+   short-shared), wire past subtype header 60B @+0x10..0x4b,
+   codec end +0x4c == alloc 0x50 (4B tail slack +0x4c..+0x4f);
+   factory helper alloc $0x50 @0x1408f8eb0 + INLINE stamp 0x3c
+   @0x1408f8ecf + vt @0x1408f8ed9 + zero-seeds @+0x10..+0x38
+   qwords + 1.0f dword @+0x40 + -1 dword @+0x48 + slot0 vcall
+   INLINE in helper; inline queued caller window in owner
+   0x1405abd90-0x1405ac2c6 alloc $0x50 @0x1405ac165 + INLINE
+   stamp @0x1405ac177 + vt @0x1405ac182 + zero-seeds + field
+   fills (i32 @+0x44, 6x movsd endpoints (2nd mulsd-scaled),
+   movss @+0x40, i32 @+0x48) + ring-push to [rbx+0x18] sub-ring
+   (no slot0 call in window -- queued shape).
+   Leg 0x14086492a ADD-MAP-LINE delegate counter-tail exit
+   (jmp @0x140864939 -> 0x14085f978); registry rcx=lea[r13+
+   0x17fe8], ev rdx=r12 (by-pointer, NOT key scalar -- contrast
+   0x3b). Callee 0x14058bdb0 rcx=registry rdx=ev: allocs $0x40
+   elem, zero-seeds @+0x00..+0x28 + 1.0f @+0x30 + -1 @+0x38,
+   ring-push to [rcx+0xa0] sub-ring, copies [ev+0x44]->[elem+
+   0x34] + qwords [ev+0x10..+0x38]->[elem+0x00..+0x28] + dwords
+   [ev+0x40]/[ev+0x48]->[elem+0x30]/[elem+0x38] (prototype from
+   leg staging + callee body only; body walked finding 1).
+   No authoritative TYPES-F row for this payload layout beyond
+   the add_map_line-adjacent shims sighted at s509 head -- this
+   shim is the s509 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case3c_payload_s509_note_shim {
+    uint8_t  pad00[0x10];
+    double   f10a;  /* +0x10 endpoint-A qword0 (codec 24B block @+0x10 movups16; helper zero-seed @0x1408f8ee3; inline fill movsd @0x1405ac1ce; callee [elem+0x00]<-[ev+0x10]) */
+    double   f18a;  /* +0x18 endpoint-A qword1 (movups16 hi; mulsd-scaled in inline caller @0x1405ac1c5; callee [elem+0x08]<-[ev+0x18]) */
+    double   f20a;  /* +0x20 endpoint-A qword2 (movsd8 @+0x20; callee [elem+0x10]<-[ev+0x20]) */
+    double   f28b;  /* +0x28 endpoint-B qword0 (codec 24B block @+0x28; callee [elem+0x18]<-[ev+0x28]) */
+    double   f30b;  /* +0x30 endpoint-B qword1 (mulds-scaled in inline caller @0x1405ac1e7; callee [elem+0x20]<-[ev+0x30]) */
+    double   f38b;  /* +0x38 endpoint-B qword2 (movsd8 @+0x38; callee [elem+0x28]<-[ev+0x38]) */
+    float    f40;   /* +0x40 float lane (codec i32-copy guard rem<4; helper 1.0f seed @0x1408f8efb; inline movss xmm7 @0x1405ac1ff; callee [elem+0x30]<-[ev+0x40]) */
+    int32_t  f44;   /* +0x44 i32 lane (codec rem-first ORDER REVERSAL @0x1402247fe; inline [obj+0x44]=[rsp+0x30] @0x1405ac1b8; callee [elem+0x34]<-[ev+0x44]) */
+    int32_t  f48;   /* +0x48 i32 lane (codec GUARD-FIRST shared-tail ret; helper -1 seed @0x1408f8f03; inline dword @0x1405ac208; callee [elem+0x38]<-[ev+0x48]) */
+    uint8_t  pad4c[4]; /* +0x4c..+0x4f tail slack (codec end +0x4c <= alloc 0x50) */
+}; /* packed sizeof 0x50; codec end +0x4c <= alloc 0x50 (4B tail slack). NOTE: codec exchange order == memory order here (blocks @+0x10,+0x28 then i32 @+0x40,+0x44,+0x48) EXCEPT +0x44 advance order reversed (rem-=4 before cursor+=4 -- recorded verbatim). */
+struct pw_f_s2c_case3c_leg_args_s509_note_shim {
+    void *registry_rcx; /* rcx = lea[r13+0x17fe8] for callee 0x14058bdb0 @0x14086492a */
+    void *ev_rdx;       /* rdx = r12==ev (full event ptr, by-pointer) for callee */
+}; /* leg-args record (rcx/rdx only; NO stack staging in this leg) */
+/* session510 (2026-12-10): S2C wire 0x3d remove_map_line payload + leg args.
+   Codec 0x14021de90 SHARED-38 GAP body (qword raw==aligned==38
+   incl {@0x140ba4fc0 THIS HOME} vt 0x140ba4fc0, COL 0x140bd8c18,
+   TD 0x140cd0450 .?AUc_server_to_client_event_remove_map_line@@),
+   NO .pdata owner (prev 0x14021dc70-0x14021de8d, next
+   0x14021e380-0x14021e503): single i32 lane @+0x10 (guard
+   cmpl $4,0x10(rdx) jb ret shared-tail @0x14021dec7 short-stream
+   silent-skip; mode cmpb $0,0x14(rdx); read dword buf->ev+0x10 /
+   write dword ev+0x10->buf; cursor+=4/rem-=4 both arms), wire
+   past subtype header 4B @+0x10..0x13, codec end +0x14 <= alloc
+   0x18 (4B tail slack +0x14..+0x17); factory helper alloc $0x18
+   @0x1408f8fd0 + INLINE stamp 0x3d @0x1408f8fef + vt @0x1408f8ff9
+   + zero-seed @+0x10 + slot0 vcall INLINE in helper; inline queued
+   caller 0x14022fce0 .pdata TRUE 0x14022fce0-0x14022fd71 alloc
+   $0x18 @0x14022fcf4 + INLINE stamp @0x14022fd06 + vt @0x14022fd10
+   + zero-then-key double-store @+0x10 + ring-push (no slot0 call
+   in caller -- queued shape).
+   Leg 0x14086493e REMOVE-MAP-LINE delegate-by-key counter-tail
+   exit (jmp @0x14086494d -> 0x14085f978); registry rcx=lea[r13+
+   0x17fe8], key edx=[rax+0x10] (i32 KEY scalar, NOT ev ptr --
+   contrast 0x3c by-pointer). Callee 0x14058c110 rcx=registry
+   edx=key: guard [rcx+0xb0]==0 no-op; scan [rcx+0xa0] sub-ring
+   for [elem+0x34]==key; sized-free $0x40 @0x14095c65c on match +
+   compaction shift + count-- + shrink/free tail (max(2cap,0x20)
+   floor, free-buf-on-empty); dec/inc loop-advance shape verbatim
+   (s508-class scan-after-compact skip, recorded NOT minted).
+   No authoritative TYPES-F row for this payload layout beyond
+   the remove_map_line-adjacent shims sighted at s510 head -- this
+   shim is the s510 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case3d_payload_s510_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 i32 KEY lane (codec guard-first short-skip @0x14021de90; helper zero-seed @0x1408f8fd0-ish @0x1408f9003; inline zero-then-key @0x14022fd1a/1d; callee compare [elem+0x34]==key @0x14058c161) */
+    uint8_t  pad14[4]; /* +0x14..+0x17 tail slack (codec end +0x14 <= alloc 0x18) */
+}; /* packed sizeof 0x18; codec end +0x14 <= alloc 0x18 (4B tail slack). */
+struct pw_f_s2c_case3d_leg_args_s510_note_shim {
+    void *registry_rcx; /* rcx = lea[r13+0x17fe8] for callee 0x14058c110 @0x14086493e */
+    int32_t key_edx;    /* edx = [rax+0x10] i32 key (by-key scalar, NOT ev ptr) for callee */
+    uint8_t pad08[4];
+}; /* leg-args record (rcx/edx only; NO stack staging in this leg) */
+/* session511 (2026-12-10): S2C wire 0x3e load_tree_states payload + leg args.
+   Codec 0x140220e70 SHARED-3 GAP thunk (qword raw==aligned==3
+   incl {@0x140b79a90 THIS HOME} vt 0x140b79a90, COL 0x140bd8008,
+   TD 0x140cd9f10 .?AUc_server_to_client_event_load_tree_states@@),
+   NO .pdata owner (prev 0x140220d70-0x140220e62, next
+   0x140221040-0x1402210a2): 10B thunk (mov rdx->rax @0x140220e70,
+   lea rcx+0x10->rdx @0x140220e73, jmp blob helper 0x140188f40
+   @0x140220e7a). Sibling body @0x140220e80 is a DIFFERENT class
+   (5-lane) -- do NOT merge. Helper 0x140188f40 (.pdata
+   0x140188f40-0x14018901b, SYMBOLS-F:10) transfers {ptr+0,len+8}
+   u32-prefixed blob at rcx=stream, rdx=blob: read len guard
+   remaining<4 silent-skip @0x140188f67 + realloc 0x1409b6adc
+   @0x140188fa3 + copy 0x1409a1120 @0x140188fbf; write len+copy
+   @0x140188fdb/fffa. Here blob home is ev+0x10 (ptr@+0x10,
+   len@+0x18), wire past subtype = 4B len + N variable bytes,
+   codec end +0x20 <= alloc $0x20 (0B EXACT-FIT -- factory stub
+   @0x140229c9f mov rcx=r13 alloc + inline producer @0x14085428a
+   mov esi=$0x20). Leg 0x140862a69 MULTI-CALL restore-tail exit
+   (jmp @0x140862ab8 -> 0x14085f974, NOT counter-tail): pre-clear
+   0x140559330(rcx=lea[r13+0xccd60]) + stream-frame 0x1401889a0
+   (rcx=lea[rbp+0x8e0],rdx=lea[r12+0x10],r8b=0) + apply-batch
+   0x140559400(rcx=lea[r13+0xccd60],rdx=lea[rbp+0x8e0],
+   r8=lea[r13+0x16da8],r9=lea[r13+0xccfb0]) + empty-stub
+   0x14008fce0(rcx=lea[rbp+0x8e0]). Pre-clear callee 0x140559330
+   (.pdata 0x140559330-0x140559356 + continuation 0x140559356-
+   0x1405593e6, ret @0x1405593eb own read): zero-fills u16 states
+   across [holder+0xc0] elems (free+realloc per elem when
+   [elem+0x20]!=[elem+0x10] paths). Apply callee 0x140559400
+   (.pdata 0x140559400-0x1405597c4, ret @0x1405597c3): count-led
+   batch of {u64 key, i32 state, u16 val} records; upsert-or-
+   create path via 0x1408e2770 lookup + ring-pushes; miss path
+   skips 2*count bytes. No authoritative TYPES-F row for this
+   payload layout beyond the blob_ptr_len shim -- this shim is
+   the s511 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case3e_payload_s511_note_shim {
+    uint8_t  pad00[0x10];
+    void    *blob_ptr; /* +0x10 blob ptr home (helper 0x140188f40 reads [blob+0]/[blob+8]; factory zero-seed @0x140229cc3; inline swap @0x1408542c9) */
+    int32_t  blob_len; /* +0x18 blob len home (helper u32 prefix; factory zero-seed @0x140229cc7; inline swap @0x1408542d7) */
+    uint8_t  pad1c[4]; /* +0x1c..+0x1f tail pad to alloc 0x20 */
+}; /* packed sizeof 0x20; codec end +0x20 == alloc 0x20 (0B EXACT-FIT). */
+struct pw_f_s2c_case3e_leg_args_s511_note_shim {
+    void *holder_rcx;  /* rcx = lea[r13+0xccd60] for pre-clear 0x140559330 @0x140862a69 and apply 0x140559400 @0x140862a9f */
+    void *stream_rdx;  /* rdx = lea[rbp+0x8e0] stack frame for apply (built by 0x1401889a0 from lea[r12+0x10]) */
+    void *ring1_r8;    /* r8 = lea[r13+0x16da8] for apply */
+    void *ring2_r9;    /* r9 = lea[r13+0xccfb0] for apply */
+}; /* leg-args record (rcx/rdx/r8/r9 only; NO stack staging beyond the frame build) */
+/* session512 (2026-12-10): S2C wire 0x3f update_tree payload + leg args.
+   Codec 0x140220e80 SINGLE-home GAP-entry (qword raw==aligned==1
+   incl @0x140b128a0 THIS HOME, vt 0x140b128a0, COL 0x140be15e0,
+   TD 0x140cca6c0 .?AUc_server_to_client_event_update_tree@@),
+   NO .pdata owner (prev 0x140220d70-0x140220e62, next
+   0x140221040-0x1402210a2): 5-lane fallthrough-skip exchange
+   (i32 ev+0x10 rem>=4 @0x140220e8c, qword ev+0x14 UNALIGNED
+   rem>=8 @0x140220ebe, i32 ev+0x1c rem>=4 @0x140220ef2,
+   i32 ev+0x20 rem>=4 @0x140220f24, u16 ev+0x24 rem>=2
+   @0x140220f50; rets @0x140220f70/86). Sibling body @0x140220f90
+   is a DIFFERENT class -- do NOT merge. Wire past subtype =
+   4+8+4+4+2 = 22B, codec end +0x26 <= alloc $0x28 (factory stub
+   @0x140229cd0 imm mov ecx=$0x28 + maker @0x14022e170 .pdata
+   0x14022e170-0x14022e23c imm $0x28; 2B tail slack +0x26..+0x28).
+   Leg 0x140862abd TYPE-DISPATCHED MULTI-CALL restore-tail exit
+   (jmp @0x140862b25/96 -> 0x14085f974, NOT counter-tail):
+   type=ebx=[ev+0x10]; type==0 -> lookup 0x140559990
+   (rcx=lea[r13+0xccd60],rdx=[ev+0x14]) + apply 0x14055c0c0
+   (rcx=lea[r13+0xccd60],rdx=lookup, r8=[ev+0x1c], r9=[ev+0x20],
+   stack20=r15, stack28=lea[r13+0x18590],
+   stack30=lea[r13+0x16da8], stack38=lea[r13+0x13518]) +
+   fn 0x1402378a0 (rcx=lea[r15+0x340],edx=[ev+0x20]);
+   type 1/2/3 -> same lookup + apply 0x14055be40
+   (rcx=lea[r13+0xccd60],edx=ebx type, r8=lookup, r9=[ev+0x1c],
+   stack20=(u16)[ev+0x24], stack28=r15,
+   stack30=lea[r13+0x16da8]); other types / null-lookup ->
+   restore-tail directly. Lookup callee 0x140559990 (.pdata
+   0x140559990-0x140559a19, ret @0x140559a10/a18): key-split
+   decode of qword rdx + helper 0x1408e2770
+   (rcx=holder+0x90, rdx=lea[rsp+0x48], r9=lea[rsp+0x40],
+   [rsp+0x20]=0x100). Apply-1/2/3 callee 0x14055be40 (.pdata
+   head-fragment 0x14055be40-0x14055be6b, logical body to ret
+   @0x14055bf89 own read): online-flag-gated (cmpb $0,0x140cef64f
+   @0x14055be47 jne ret) ushort-slot update + mode dispatch
+   (type2 -> clear+remove via 0x14055bc20; type1 -> create via
+   0x14055c150 head; else -> store-only @0x14055bf70).
+   Apply-0 callee 0x14055c0c0 (.pdata 0x14055c0c0-0x14055c145,
+   ret @0x14055c144): calls 0x14055dde0 + gated 0x14055e770
+   (byte [holder+0x128]). Fn 0x1402378a0 (.pdata
+   0x1402378a0-0x1402378ed, tail-jmp @0x1402378e8): C2S-0x68
+   sync_tree_velocity queued producer (alloc $0x18, stamp 0x68
+   @0x1402378be, vt 0x140b5ff68, dead-zero+live store @+0x10,
+   tail-jmp enqueue 0x140236ed0) -- on this leg rcx=lea[r15+0x340],
+   edx=[ev+0x20] (logic-event enqueue shape -- recorded,
+   semantics NOT claimed beyond call shape). Maker fn
+   0x14022e170 (.pdata 0x14022e170-0x14022e23c, ret
+   @0x14022e23b): imm alloc $0x28, zero-seeds then field fills
+   (edi->[ev+0x10] @0x14022e1c5, rbx qword->[ev+0x14] UNALIGNED
+   @0x14022e1c9, esi->[ev+0x1c] @0x14022e1cd,
+   stack60->[ev+0x20] @0x14022e1d5, stack68 word->[ev+0x24]
+   @0x14022e1de) + ring-push into [ring] (grow 0x1408e2260
+   @0x14022e201, div @0x14022e21e). No authoritative TYPES-F row
+   for this payload layout beyond the note shim -- this shim is
+   the s512 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case3f_payload_s512_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  field10;   /* +0x10 i32 type/key (codec rem>=4 @0x140220e8c; factory zero-seed @0x140229cf6; maker edi @0x14022e1c5) */
+    uint64_t field14;   /* +0x14 qword UNALIGNED (codec rem>=8 @0x140220ebe; factory zero-seed @0x140229cfa; maker rbx @0x14022e1c9) */
+    int32_t  field1c;   /* +0x1c i32 (codec rem>=4 @0x140220ef2; factory zero-seed @0x140229cfe (dword part); maker esi @0x14022e1cd) */
+    int32_t  field20;   /* +0x20 i32 (codec rem>=4 @0x140220f24; factory zero-seed @0x140229cfe-adjacent; maker stack60 @0x14022e1d5) */
+    uint16_t field24;   /* +0x24 u16 (codec rem>=2 @0x140220f50; factory zero-seed @0x140229d02; maker stack68 @0x14022e1de) */
+    uint8_t  pad26[2];  /* +0x26..+0x27 tail slack to alloc 0x28 (2B) */
+}; /* packed sizeof 0x28; header 0x10 + payload 22B; codec end +0x26 <= alloc 0x28 (2B slack). */
+struct pw_f_s2c_case3f_leg_args_s512_note_shim {
+    void *holder_rcx;  /* rcx = lea[r13+0xccd60] for lookup 0x140559990 + applies 0x14055be40/0x14055c0c0 */
+    void *lookup_r8;   /* r8 = lookup result rax (be40 type1/2/3 arm) */
+    int32_t type_edx;  /* edx = ebx=[ev+0x10] type (be40 only) */
+    int32_t arg1c_r9;  /* r9 = [ev+0x1c] (both arms) */
+    uint16_t arg24;    /* stack20 low u16 = (u16)[ev+0x24] (be40 arm only) */
+    void *queue_rcx;   /* rcx = lea[r15+0x340] for fn 0x1402378a0 (type-0 arm only) */
+    int32_t arg20_edx; /* edx = [ev+0x20] for fn 0x1402378a0 (type-0 arm only) */
+}; /* leg-args record (rcx/rdx/r8/r9 + stack staging; see codec/leg walks) */
+/* session513 (2026-12-10): S2C wire 0x40 update_tree_dynamic payload + leg args.
+   Codec 0x140220f90 SINGLE-home GAP-entry (qword raw==aligned==1
+   incl @0x140aedc60 THIS HOME, vt 0x140aedc60, COL 0x140bc5988,
+   TD 0x140cd0750 .?AUc_server_to_client_event_update_tree_dynamic@@),
+   NO .pdata owner (prev 0x140220d70-0x140220e62, next
+   0x140221040-0x1402210a2): 3-lane exchange
+   (i32 ev+0x10 rem>=4 @0x140220f9c skip-continue, i32 ev+0x14
+   rem>=4 @0x140220fce skip-continue, u16 ev+0x18 rem>=2 checked
+   BEFORE mode @0x140220ffa ret-on-short @0x140221030; rets
+   @0x14022101a/1030). Preceding body @0x140220e80 is the s512
+   0x3f codec -- DIFFERENT class, do NOT merge. Wire past subtype =
+   4+4+2 = 10B, codec end +0x1a <= alloc $0x20 (factory stub
+   @0x140229d0c rcx=r13=r13d=0x20 lea @0x140228d0b + maker
+   @0x14055bce0 .pdata 0x14055bce0-0x14055be3c rcx=r9=0x20;
+   6B tail slack +0x1a..+0x20). Leg 0x140862b9b TYPE-FILTERED
+   SINGLE-CALL counter-tail exit (jmp @0x140862bca -> 0x14085f978,
+   FLIP vs s512 restore-tail): type=[ev+0x10]; type 1/2/3 ->
+   callee 0x14055bf90 (GAP-entry, ret @0x14055bfee) with
+   rcx=lea[r13+0xccd60], r8=[ev+0x14], r9=(u16)[ev+0x18] (edx type
+   NOT passed callee-side -- leg filter only); type 0 / >=4 ->
+   counter-tail directly. Callee 0x14055bf90: online-set early-ret
+   (cmpb $0,0x140cef64f @0x14055bf90 jne ret), count==0 early-ret
+   ([holder+0x108] cmp @0x14055bf9f), ring scan slot=(head+idx)%%cap
+   divl @0x14055bfbc (elem size 0xc8), hit stores (u16)r9w ->
+   [elem+0x88]. Factory stub @0x140229d0c INLINE slot0
+   (call *(%r8) @0x140229d42) + jmp 0x140228db9 ring-push-tail
+   (SKIPS shared slot0 @0x140228dae -- CONTRAST s512 shared-tail
+   slot0). Maker fn 0x14055bce0 (.pdata above, ret @0x14055be3b):
+   online-gated broadcast, QUEUED shape (no slot0 call), alloc
+   $0x20 stamp 0x40 @0x14055bda0 vt @0x14055bdaa, fills
+   [stack78]->+0x10, edi->[+0x14], si->[+0x18], ring-push via
+   [peer+0x108]+0x18 holder chain, grow 0x1408e2260 @0x14055bded.
+   No authoritative TYPES-F row for this payload layout beyond
+   the note shim -- this shim is the s513 leg/codec view record
+   only. */
+struct __attribute__((packed)) pw_f_s2c_case40_payload_s513_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  field10;   /* +0x10 i32 type (codec rem>=4 @0x140220f9c; factory zero-seed @0x140229d30 (qword part); maker stack78 @0x14055bdc1) */
+    int32_t  field14;   /* +0x14 i32 (codec rem>=4 @0x140220fce; factory zero-seed @0x140229d30-adjacent; maker edi @0x14055bdc5) */
+    uint16_t field18;   /* +0x18 u16 (codec rem>=2 @0x140220ffa; factory zero-seed @0x140229d34; maker si @0x14055bdc9) */
+    uint8_t  pad1a[6];  /* +0x1a..+0x1f tail slack to alloc 0x20 (6B) */
+}; /* packed sizeof 0x20; header 0x10 + payload 10B; codec end +0x1a <= alloc 0x20 (6B slack). */
+struct pw_f_s2c_case40_leg_args_s513_note_shim {
+    void *holder_rcx;  /* rcx = lea[r13+0xccd60] for callee 0x14055bf90 */
+    int32_t arg14_r8;  /* r8 = [r12+0x14] (callee elem-key compare) */
+    uint16_t arg18_r9; /* r9 low u16 = (u16)[r12+0x18] (callee [elem+0x88] store) */
+    int32_t type_edx;  /* edx = [rax+0x10] type -- leg-filter only (sub1/sub1/cmp1 @0x140862ba0-bad), NOT passed to callee */
+}; /* leg-args record (rcx/r8/r9 + type filter; see codec/leg walks) */
+/* session514 (2026-12-10): S2C wire 0x41 load_env_state payload + leg args.
+   Codec 0x140221040 SINGLE-home TRUE-entry (.pdata 0x140221040-0x1402210a2,
+   qword raw==aligned==1 incl @0x140af7820 THIS HOME, vt 0x140af7820,
+   COL 0x140be7038, TD 0x140cd4938
+   .?AUc_server_to_client_event_load_env_state@@): 6x blob-helper
+   0x140188f40 calls @0x140221057/63/6f/7b/87 + tail-jmp @0x14022109d,
+   lanes ev+0x10/0x20/0x30/0x40/0x50/0x60 in order. Wire past subtype =
+   6x (4B len + N blob bytes), fixed part 24B. Codec end +0x70 == alloc
+   $0x70 0B EXACT-FIT (factory imm @0x140229d4a + inline imm
+   @0x140854cbd). Leg 0x140862bcf SIX-BLOCK string-fanout counter-tail
+   exit (jmp @0x140862e30 -> 0x14085f978): per block str-ctor
+   0x1401f6b80 + str-init 0x1401f6b90 (edx=1,r8b=0) + assign
+   0x1401f7050(lea[ev+off]) + get 0x1401f6cd0 + apply + free
+   0x14020f010; holders [r13+0xccfb0]/[r13+0x18380]/[r13+0x12c98]/
+   [r13+0xcd460]/vcall*[r13+0xcd488]/[r13+0xcd4b0] + final broadcast
+   0x140563c20([r13+0xcd460]). No authoritative TYPES-F row for this
+   payload layout beyond the note shim -- this shim is the s514
+   leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case41_payload_s514_note_shim {
+    uint8_t  pad00[0x10];
+    void    *blob10_ptr;  /* +0x10 blob0 ptr (helper 0x140188f40 lane; factory zero-seed @0x140229d70) */
+    uint32_t blob10_len;  /* +0x18 blob0 len (factory zero-seed @0x140229d74) */
+    uint8_t  pad1c[4];    /* +0x1c..+0x1f lane stride pad to next blob home +0x20 */
+    void    *blob20_ptr;  /* +0x20 blob1 ptr (factory zero-seed @0x140229d78) */
+    uint32_t blob20_len;  /* +0x28 blob1 len (factory zero-seed @0x140229d7c) */
+    uint8_t  pad2c[4];
+    void    *blob30_ptr;  /* +0x30 blob2 ptr (factory zero-seed @0x140229d80) */
+    uint32_t blob30_len;  /* +0x38 blob2 len (factory zero-seed @0x140229d84) */
+    uint8_t  pad3c[4];
+    void    *blob40_ptr;  /* +0x40 blob3 ptr (factory zero-seed @0x140229d88) */
+    uint32_t blob40_len;  /* +0x48 blob3 len (factory zero-seed @0x140229d8c) */
+    uint8_t  pad4c[4];
+    void    *blob50_ptr;  /* +0x50 blob4 ptr (factory zero-seed @0x140229d90) */
+    uint32_t blob50_len;  /* +0x58 blob4 len (factory zero-seed @0x140229d94) */
+    uint8_t  pad5c[4];
+    void    *blob60_ptr;  /* +0x60 blob5 ptr (factory zero-seed @0x140229d98) */
+    uint32_t blob60_len;  /* +0x68 blob5 len (factory zero-seed @0x140229d9c) */
+    uint8_t  pad6c[4];    /* +0x6c..+0x6f tail pad to alloc 0x70 (0B EXACT-FIT end) */
+}; /* packed sizeof 0x70; header 0x10 + 6x {ptr,len,pad4} lanes stride 0x10; codec end +0x70 == alloc 0x70 (0B EXACT-FIT). */
+struct pw_f_s2c_case41_leg_args_s514_note_shim {
+    void *holder0; /* rcx = lea[r13+0xccfb0] block0 (ev+0x10) -> callee 0x140310b10 */
+    void *holder1; /* rcx = lea[r13+0x18380] block1 (ev+0x20) -> callee 0x14051f890 */
+    void *holder2; /* rcx = lea[r13+0x12c98] block2 (ev+0x30) -> callee 0x14058eae0 */
+    void *holder3; /* rcx = lea[r13+0xcd460] block3 (ev+0x40) + final broadcast 0x140563c20 */
+    void *holder4; /* rcx = lea[r13+0xcd488] block4 (ev+0x50) -> vcall *[holder4] */
+    void *holder5; /* rcx = lea[r13+0xcd4b0] block5 (ev+0x60) -> callee 0x140312750 */
+}; /* leg-args record (6 holder pointers; see codec/leg walks) */
+/* session515 (2026-12-10): S2C wire 0x42 load_oil_spill_states payload + leg args.
+   Codec 0x140220e70 SHARED-3 GAP thunk (.pdata GAP prev
+   0x140220d70-0x140220e62 next 0x140221040-0x1402210a2, qword
+   raw==aligned==3 incl @0x140b852e0 THIS HOME, vt 0x140b852e0,
+   COL 0x140bf51e0, TD 0x140cd70d0
+   .?AUc_server_to_client_event_load_oil_spill_states@@): tail-thunk
+   lea ev+0x10 -> jmp blob-helper 0x140188f40 @0x140220e7a.
+   Wire past subtype = 4B len + N blob bytes. Codec end +0x20 ==
+   alloc $0x20 0B EXACT-FIT (factory rcx=r13 @0x140229da5 + inline
+   imm @0x1408543c6). Leg 0x140862e35 THIN frame-apply-stub
+   counter-tail exit (jmp @0x140862e69 -> 0x14085f978): frame-build
+   0x1401889a0(lea[rbp+0x8f8], lea[ev+0x10], r8b=0) + apply
+   0x1403129f0(lea[r13+0xcd4b0], lea frame) + empty-stub
+   0x14008fce0(lea frame). No authoritative TYPES-F row for this
+   payload layout beyond the note shim -- this shim is the s515
+   leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case42_payload_s515_note_shim {
+    uint8_t  pad00[0x10];
+    void    *blob10_ptr;  /* +0x10 blob ptr (helper 0x140188f40 lane; factory zero-seed @0x140229dc9) */
+    uint32_t blob10_len;  /* +0x18 blob len (factory zero-seed @0x140229dcd) */
+    uint8_t  pad1c[4];    /* +0x1c..+0x1f tail pad to alloc 0x20 (0B EXACT-FIT end) */
+}; /* packed sizeof 0x20; header 0x10 + {ptr,len,pad4} lane; codec end +0x20 == alloc 0x20 (0B EXACT-FIT). */
+struct pw_f_s2c_case42_leg_args_s515_note_shim {
+    void *frame;    /* rcx=lea[rbp+0x8f8] frame-build 0x1401889a0 tmp + apply 0x1403129f0 rdx + stub 0x14008fce0 rcx */
+    void *holder;   /* rcx=lea[r13+0xcd4b0] apply 0x1403129f0 rcx (shared with s514 B5 holder) */
+}; /* leg-args record (frame + holder; see codec/leg walks) */
+/* session516 (2026-12-10): S2C wire 0x43 initialise_island_positions payload + leg args.
+   Codec 0x1402206a0 TRUE-.pdata SINGLE-home (.pdata
+   0x1402206a0-0x1402207a4, qword raw==aligned==1, vt 0x140b60c00,
+   COL 0x140bdd7f0, TD 0x140cd3930
+   .?AUc_server_to_client_event_initialise_island_positions@@):
+   bidirectional container exchange at ev+0x10 (20B elems).
+   Wire past subtype = 2B count + N*20B elems variable. Container
+   fields end +0x24 <= alloc $0x28 (factory imm @0x140229bb3 +
+   inline imm @0x14085358c; 4B tail slack recorded). Leg
+   0x1408618e8 THIN single-delegate counter-tail exit
+   (jmp @0x1408618fb -> 0x14085f978): apply
+   0x14057cdf0(lea[r13+0x18538], r14, lea[ev+0x10]). No authoritative
+   TYPES-F row for this payload layout beyond the note shim -- this
+   shim is the s516 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_heightpoint_elem_s516_note_shim {
+    uint64_t f00;    /* +0x00 elem qword0 (0x14093d6e0 lane1; insert zero-seed @0x1408d44e0) */
+    uint64_t f08;    /* +0x08 elem qword1 (0x14093d6e0 lane2; insert zero-seed @0x1408d44e3) */
+    int32_t  f10;    /* +0x10 elem i32 (0x14093d6e0 lane3; insert seed -10.0f 0xc1200000 @0x1408d44e7) */
+}; /* 20B elem; stride *5*4 (codec @0x140220780, apply @0x14057cf41) */
+struct __attribute__((packed)) pw_f_s2c_case43_payload_s516_note_shim {
+    uint8_t  pad00[0x10];
+    void    *cont_buf;     /* +0x10 container buf ptr (factory zero-seed @0x140229bd9) */
+    uint32_t cont_cap;     /* +0x18 container cap (factory zero-seed @0x140229bdd) */
+    uint32_t cont_head;    /* +0x1c container head (codec zero @0x1402206d5) */
+    uint32_t cont_count;   /* +0x20 container count (factory dword seed @0x140229be1) */
+    uint8_t  tail24[4];    /* +0x24..+0x27 tail pad to alloc 0x28 (container fields end +0x24; 4B tail slack to alloc 0x28) */
+}; /* packed sizeof 0x28; header 0x10 + container {ptr,cap,head,count} lane; container fields end +0x24 <= alloc 0x28 (4B tail slack). */
+struct pw_f_s2c_case43_leg_args_s516_note_shim {
+    void *holder;   /* rcx=lea[r13+0x18538] apply 0x14057cdf0 rcx */
+    void *ctx;      /* rdx=r14 (dispatcher arg4) apply 0x14057cdf0 rdx + tail-jmp 0x14057cd50 rdx */
+    void *cont;     /* r8=lea[ev+0x10] apply 0x14057cdf0 r8 (container ptr) */
+}; /* leg-args record (holder + ctx + cont; see codec/leg walks) */
+/* session517 (2026-12-10): S2C wire 0x44 init_tile payload + leg args.
+   Codec 0x1402210b0 TRUE-.pdata SINGLE-home (.pdata
+   0x1402210b0-0x14022117e, qword raw==aligned==1, vt 0x140b15010,
+   COL 0x140bdbd78, TD 0x140ce2c30
+   .?AUc_server_to_client_event_init_tile@@):
+   4-lane exchange {i32@+0x10, i32@+0x14, string@+0x18 via
+   0x1401889c0, bool@+0x28 normalized}. Wire past subtype =
+   4+4+2+N+1 variable (u16 string len). Codec end +0x29 <=
+   alloc $0x30 (factory imm @0x140229dd6 + inline imm
+   @0x140853972; 7B tail slack recorded). Leg 0x140862e6e
+   TWO-APPLY counter-tail exit (jmp @0x140862f6d ->
+   0x14085f978): apply-A 0x1405895a0(h18538, [ev+0x10], [ev+0x14],
+   strtmp740, bl) + string tail (0x17bb30/0x17bc40/0x17b4a0/
+   0x17b9a0 + frees) + apply-B via thunk 0x140589380 ->
+   0x140577ed0(h18538, [rbp-0x80], hccd60, lea[rbp+0x588],
+   [rax]). No authoritative TYPES-F row for this payload
+   layout beyond the note shim -- this shim is the s517
+   leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_str_lane_s517_note_shim {
+    void    *ptr;   /* +0x00 string buf ptr (0x14017b550 init) */
+    uint32_t len;   /* +0x08 string len u32 (codec u16 wire) */
+    uint32_t cap;   /* +0x0c string cap (0x14017b550 floor 0x20) */
+}; /* 16B string lane at ev+0x18 */
+struct __attribute__((packed)) pw_f_s2c_case44_payload_s517_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  f10;   /* +0x10 lane1 i32 (id; factory zero-seed @0x140229dfc) */
+    int32_t  f14;   /* +0x14 lane2 i32 (index; second qword half of +0x10..+0x17 zero) */
+    void    *str_ptr;  /* +0x18 string ptr (factory str-init @0x140229e00) */
+    uint32_t str_len;  /* +0x20 string len (factory zero-seed @0x140229e07) */
+    uint32_t str_cap;  /* +0x24 string cap (0x14017b550 sets 0x20) */
+    uint8_t  bool28;   /* +0x28 bool byte (factory 0 @0x140229e11; normalized ==1) */
+    uint8_t  tail29[7]; /* +0x29..+0x2f tail pad to alloc 0x30 (codec end +0x29; 7B tail slack) */
+}; /* packed sizeof 0x30; header 0x10 + lanes; codec end +0x29 <= alloc 0x30 (7B tail slack). */
+struct pw_f_s2c_case44_leg_args_s517_note_shim {
+    void *holder;      /* rcx=lea[r13+0x18538] apply-A 0x1405895a0 + apply-B 0x140589380 */
+    void *str18;       /* rdx=lea[r12+0x18] 0x14017b450 copy source / 0x14017bb30+0x14017bc40 src */
+    void *frame740;    /* rcx=lea[rbp+0x740] 0x14017b450 tmp -> apply-A r9 */
+    void *frame588;    /* rdx/r9=lea[rbp+0x588] 0x14017b9a0 out + apply-B r9 */
+    void *holderccd60; /* r8=lea[r13+0xccd60] apply-B 0x140589380 r8 */
+}; /* leg-args record (holder + string lanes + frames; see codec/leg walks) */
+/* session518 (2026-12-10): S2C wire 0x45 add_tile payload + leg args.
+   Codec 0x140221180 GAP-entry SHARED-6-home (.pdata GAP prev
+   0x1402210b0-0x14022117e next 0x140221d90-0x140221f09, qword
+   raw==aligned==6, vt 0x140ba3640, COL 0x140bcbd80, TD 0x140cd0bf8
+   .?AUc_server_to_client_event_add_tile@@):
+   3-lane exchange {i32@+0x10, i32@+0x14, bool@+0x18 normalized}.
+   Wire past subtype = 4+4+1 = 9B. Codec end +0x19 <= alloc $0x20
+   (factory r13d=0x20 @0x140228d0b + stub @0x140229e1a + maker
+   imm $0x20 @0x14022e261; 7B tail slack recorded). Leg 0x140862f72
+   THIN single-call counter-tail exit (jmp @0x140862f8a ->
+   0x14085f978): wrapper 0x140589680(h18538, [ev+0x10], [ev+0x14],
+   (u8)[ev+0x18]) tail-jmp -> 0x14057b280. No authoritative
+   TYPES-F row for this payload layout beyond the note shim --
+   this shim is the s518 leg/codec view record only. */
+struct __attribute__((packed)) pw_f_s2c_case45_payload_s518_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  gx10;     /* +0x10 lane1 i32 gx (factory zero qword @0x140229e3e; maker @0x14022e291) */
+    int32_t  gy14;     /* +0x14 lane2 i32 gy (overwrites qword high half) */
+    uint8_t  hint18;   /* +0x18 bool byte (factory 0 @0x140229e42; maker @0x14022e29d; normalized ==1) */
+    uint8_t  tail19[7]; /* +0x19..+0x1f tail pad to alloc 0x20 (codec end +0x19; 7B tail slack) */
+}; /* packed sizeof 0x20; header 0x10 + lanes; codec end +0x19 <= alloc 0x20 (7B tail slack). */
+struct pw_f_s2c_case45_leg_args_s518_note_shim {
+    void   *holder;   /* rcx=lea[r13+0x18538] wrapper 0x140589680 rcx (own read leg) */
+    int32_t gx;       /* edx=[rax+0x10] wrapper edx (rax==r12==ev per JT/disp-head) */
+    int32_t gy;       /* r8d=[rax+0x14] wrapper r8d */
+    uint8_t hint;     /* r9d=movzbl [rax+0x18] wrapper r9b -> tail [entry+0xcd] */
+}; /* leg-args record (holder + gx/gy/hint; see codec/leg walks) */
+/* session519 (2026-12-10): S2C wire 0x46 remove_tile payload + leg args.
+   Codec 0x14021fde0 GAP-entry SHARED-15-home (.pdata GAP prev
+   0x14021fa00-0x14021fd8f next 0x1402202a0-0x1402202fc, qword
+   raw==aligned==15, vt 0x140b73f68, COL 0x140bf7c20, TD 0x140cd18c0
+   .?AUc_server_to_client_event_remove_tile@@):
+   2-lane exchange {i32@+0x10, i32@+0x14}.
+   Wire past subtype = 4+4 = 8B. Codec end +0x18 <= alloc $0x18
+   (factory imm $0x18 @0x140229e57 + inline-producer imm $0x18
+   @0x140589c28; 0B EXACT-FIT, no tail slack recorded). Leg
+   0x140862f8f THIN single-call counter-tail exit (jmp @0x140862fc0
+   -> 0x14085f978): wrapper 0x1405896e0(holder18538, [ev+0x10],
+   [ev+0x14], r14, stack20=lea[r13+0x18590],
+   stack28=lea[r13+0xccf98]) wrapper tail-jmp -> 0x14057b4b0.
+   No authoritative TYPES-F row for this payload layout beyond
+   the note shim -- this shim is the s519 leg/codec view record
+   only. */
+struct __attribute__((packed)) pw_f_s2c_case46_payload_s519_note_shim {
+    uint8_t  pad00[0x10];
+    int32_t  gx10;     /* +0x10 lane1 i32 gx (factory zero qword @0x140229e7d; producer @0x140589c57=[entry+0xc]) */
+    int32_t  gy14;     /* +0x14 lane2 i32 gy (overwrites qword high half; producer @0x140589c5b=[entry+0x10]) */
+}; /* packed sizeof 0x18; header 0x10 + lanes; codec end +0x18 <= alloc 0x18 (0B EXACT-FIT; fields renamed gx/gy by leg symmetry with s518 -- offsets only are load-bearing). */
+struct pw_f_s2c_case46_leg_args_s519_note_shim {
+    void   *holder;   /* rcx=lea[r13+0x18538] wrapper 0x1405896e0 rcx (own read leg) */
+    int32_t gx;       /* edx=[r12+0x10] wrapper edx */
+    int32_t gy;       /* r8d=[r12+0x14] wrapper r8d */
+    void   *r9arg;    /* r9d=r14-disp-reg wrapper r9? see finding 1 (no payload offset claimed) */
+    void   *stack20;  /* 0x20(rsp)=lea[r13+0x18590] wrapper stack arg */
+    void   *stack28;  /* 0x28(rsp)=lea[r13+0xccf98] wrapper stack arg */
+}; /* leg-args record (holder + gx/gy + r9/stack args; see codec/leg walks) */
+struct pw_f_s2c_case46_tail57b4b0_record_s519_note_shim {
+    uint8_t  pad00[0x28];
+    int32_t  lo28;     /* +0x28 bounds half (entry math @0x14057b4d6 own read; NO semantic name claimed) */
+    int32_t  hi2c;     /* +0x2c bounds half (@0x14057b4fb own read) */
+    int32_t  lo30;     /* +0x30 bounds half (@0x14057b4de own read) */
+    int32_t  hi34;     /* +0x34 bounds half (@0x14057b503 own read) */
+    uint8_t  pad38[0x130];
+    void    *ring63c;  /* entry+0x1c8 mutex-ring base (lea @0x14057b51e own read: rbx=lea[entry+0x1c8]; mutex helpers 0x14095e8d0/ec38/e8f4/ebc4) */
+    uint8_t  pad164[0x4c];
+    void    *pend1b0;  /* entry+0x1b0 pending ring (add 0x1b0 @0x14057b58f; grow/insert own read) */
+}; /* tail-record note shim (bounds + rings only; see finding 4 -- NO struct claim for entry semantics) */
+/* session520 S2C 0x47 update_tile_state payload + leg args (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case47_payload_s520_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x47 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_gx;          /* +0x10 codec lane1 i32 */
+    int32_t  f14_gy;          /* +0x14 codec lane2 i32 */
+    void*    f18_blob_ptr;    /* +0x18 blob ptr (blob helper reads ptr+0x18,len+0x20) */
+    uint32_t f20_blob_len;    /* +0x20 blob len */
+    uint32_t f24_pad1;        /* +0x24 slack to alloc 0x28 (codec end +0x28 == alloc) */
+} pw_f_s2c_case47_payload_s520_note_shim;
+typedef struct pw_f_s2c_case47_leg_args_s520_note_shim {
+    void*    stack20_28[9];   /* rsp+0x20..0x60 in order: 18590/ccf98/16da8/ccfb0/13888/133e0/ccea8/cd460/cdac8 */
+    int32_t  stack68_gx;      /* rsp+0x68 <- [ev+0x10] */
+    int32_t  stack6c_pad;     /* rsp+0x6c pad (slot accounting only) */
+    int32_t  stack70_gy;      /* rsp+0x70 <- [ev+0x14] */
+    int32_t  stack74_pad;     /* rsp+0x74 pad */
+    void*    stack78_blob;    /* rsp+0x78 <- ev+0x18 (rax+0x18) */
+} pw_f_s2c_case47_leg_args_s520_note_shim;
+#pragma pack(pop)
+/* session521 S2C 0x4a purchase_island payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case4a_payload_s521_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x4a */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_gx;          /* +0x10 codec lane1 i32 (gx) */
+    int32_t  f14_gy;          /* +0x14 codec lane2 i32 (gy) */
+} pw_f_s2c_case4a_payload_s521_note_shim;
+typedef struct pw_f_s2c_case4a_leg_args_s521_note_shim {
+    int32_t  pair610_x;       /* +0x00 [rbp+0x610] vec2 pair via 0x14017a6b0 first component */
+    int32_t  pair610_y;       /* +0x04 */
+    int32_t  pair618_x;       /* +0x08 [rbp+0x618] second pair */
+    int32_t  pair618_y;       /* +0x0c */
+    int32_t  iso130_pad0;     /* +0x10 [rbp+0x130] iterator node0 (ptr+gen in helpers) */
+    uint32_t iso130_pad1;     /* +0x14 */
+    int32_t  iso598_pad0;     /* +0x18 [rbp+0x598] iterator sentinel node */
+    uint32_t iso598_pad1;     /* +0x1c */
+} pw_f_s2c_case4a_leg_args_s521_note_shim;
+#pragma pack(pop)
+/* session522 S2C 0x4c remove_map_label payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case4c_payload_s522_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x4c */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_label_id;    /* +0x10 codec lane i32 (label id) */
+} pw_f_s2c_case4c_payload_s522_note_shim;
+typedef struct pw_f_s2c_case4c_leg_args_s522_note_shim {
+    void* scene_ce600;        /* +0x00 lea[r13+0xce600] rcx to 0x140695050 */
+    int32_t label_id;         /* +0x08 edx=[ev+0x10] */
+    uint32_t pad0;            /* +0x0c */
+    uint32_t pad1;            /* +0x10 */
+} pw_f_s2c_case4c_leg_args_s522_note_shim;
+#pragma pack(pop)
+/* session523 S2C 0x4d add_object payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case4d_payload_s523_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x4d */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane i32 (object id) */
+    uint32_t f14_pad1;        /* +0x14 */
+    uint64_t f18_blob_ptr;    /* +0x18 blob {ptr} */
+    uint32_t f20_blob_len;    /* +0x20 blob {len} */
+    uint32_t f24_pad2;        /* +0x24 */
+} pw_f_s2c_case4d_payload_s523_note_shim;
+typedef struct pw_f_s2c_case4d_leg_args_s523_note_shim {
+    void* owner_18438;        /* +0x00 lea[r13+0x18438] rcx to 0x140547320 / 0x1405474a0 */
+    int32_t object_id;        /* +0x08 edx=[ev+0x10] */
+    uint32_t pad0;            /* +0x0c */
+    void* blob_18;            /* +0x10 r8=lea[ev+0x18] to 0x140547320 */
+    void* stack20_owner;      /* +0x18 r15 copy */
+    void* stack28_18590;      /* +0x20 */
+    void* stack30_133e0;      /* +0x28 */
+    void* stack38_13888;      /* +0x30 */
+    void* stack40_ccfb0;      /* +0x38 */
+    void* stack48_16da8;      /* +0x40 */
+    void* stack50_cd348;      /* +0x48 */
+    void* stack58_18368;      /* +0x50 */
+} pw_f_s2c_case4d_leg_args_s523_note_shim;
+#pragma pack(pop)
+/* session524 S2C 0x4e update_object payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case4e_payload_s524_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x4e */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane i32 (object id) */
+    uint32_t f14_pad1;        /* +0x14 */
+    uint64_t f18_blob_ptr;    /* +0x18 blob {ptr} */
+    uint32_t f20_blob_len;    /* +0x20 blob {len} */
+    uint32_t f24_pad2;        /* +0x24 */
+} pw_f_s2c_case4e_payload_s524_note_shim;
+typedef struct pw_f_s2c_case4e_leg_args_s524_note_shim {
+    void* owner_18438;        /* +0x00 lea[r13+0x18438] rcx to 0x1405475a0 */
+    int32_t object_id;        /* +0x08 edx=[ev+0x10] */
+    uint32_t pad0;            /* +0x0c */
+    void* blob_18;            /* +0x10 r8=lea[ev+0x18] to 0x1405475a0 */
+} pw_f_s2c_case4e_leg_args_s524_note_shim;
+#pragma pack(pop)

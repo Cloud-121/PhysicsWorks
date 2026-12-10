@@ -6419,3 +6419,435 @@ typedef struct i_glfw_private_proc_globals {
    lane call pending per E) + H s335 crash cluster CONFIRM standing
    rows gate=[] (accessor/init-union/dump/payload/send). No new struct
    claimed; layout facts ride D s854/E s408/H s335. */
+/* session577 (threading): F s480 wire-0x18 delegate @0x14077d3e0 TRUE FULL215B
+   minted gate=[] direct-E8 (sender-dual-search divs recorded-not-joined)
+   + leg 860893 HAND + codec 21e9a0 GAP HAND + factory 2291d5 HAND record-only
+   + maker 22c270 CONFIRM standing :3009 gate=[]; F s481 wire-0x19 delegate
+   @0x14077ac70 LOGICAL488B (106B head-frag) minted gate=[] direct-E8
+   + maker 22c320 TRUE FULL262B minted gate=[] + leg 8608b5 HAND + codec
+   21ea40 GAP HAND + factory 229212 HAND + shared-tail 228dae HAND record-only;
+   D s855 lifecycle CONFIRM windows gate=[]/ticket shapes (init/teardown/subchan
+   carry standing rows) + chunk LABEL rows record-only; E s409 band RECORD-ONLY
+   censused gate=[] (owned heads + 3253a0 + NOENTRY gaps + legs + clique, no
+   mint, lane call pending per E). No new struct claimed; layout facts ride
+   F s480/s481/J 18:52/D s855/E s409. */
+/* session578 (threading): H s336 mm_ui_element pool horse-checked --
+   df6d0 slot0 dtor CONFIRM no prior I row (gate=[] FULL43B) + df950/
+   dfb20/dfd90/dfe60/dff30 CONFIRM standing :1471/:1472/:2388/:2389/:2390
+   gate=[] (slot6/7/8 whole-row; slot4/5 head-window of 3-frag logicals);
+   J 18:55 delegate 77ac70 ring screen CONFIRM standing :3048 gate=[]
+   (all 3 divs STAY DIV per J). One SYMBOLS-I correction appended
+   (:3050 dfe60 slot7 forward->reverse adjective, first-party verified;
+   census facts unchanged). No new struct claimed; layout facts ride
+   H s336/J 18:55. */
+/* session579 (threading): F s482 S2C-0x1a group HELD-CLOSED --
+   leg 86093b/codec 21ec00/factory 22925b/shared-tail 228dae
+   HAND-window gate=[] record-only (JT-interior/GAP-owner class);
+   delegate 77ae60 TRUE-begin LOGICAL360B gate=[] MINTED :3051 +
+   maker 22c430 TRUE FULL269B gate=[] MINTED :3052; D s856
+   hash-semantics group: b5c0/b210/a610/bfd0/c390 CONFIRM standing
+   rows (b210 D-rowed, no I row) + erase 8d1dd0 TRUE FULL194B
+   gate=[] MINTED :3053 (main-thread lock-free, no cross-thread
+   remover proven). D s857 aux-slot census: no new bodies (standing
+   :935/:1141 rows). No new struct claimed; layout facts ride
+   F s482/D s856/D s857. */
+/* session580 (threading): J 18:56 ring-side discharge screened --
+   ctor 28b0c0 CONFIRM standing :1011 FULL222B gate=[] + create-tail
+   grower window in 28b2e0 CONFIRM standing :360 gate=[] + clear
+   8d1ea0 CONFIRM standing :2658 FULL130B gate=[] + resize 8e14a0
+   CONFIRM standing :1843 HEADROW21B gate=[]; remove 28b210 TRUE-begin
+   LOGICAL206B gate=[] MINTED :3054 (interior frag heads record-only);
+   erase 8d1dd0 CONFIRM standing :3053 FULL194B gate=[] + CORRECTION
+   :3055 (two E8 callers @28b2b9/@28bd77, first-party verified);
+   update 28b5c0 CONFIRM :425 FULL2049B gate=[]; bfd0 CONFIRM :232
+   (HEADROW156B + LOGICAL476B gate=[] intdiv @28c0b4 recorded);
+   routing 28a610 CONFIRM :233/:858 FULL897B ticket-window;
+   H s336 pool df6d0/df950/dfb20/dfd90/dfe60/dff30 CONFIRM per s578
+   (children-ring divs recorded-not-joined per J). No new struct
+   claimed; layout facts (positional header ctor-zero + max(2cap,0x20)
+   grower + clear-to-empty) ride J 18:56 (2b)/D s856. */
+
+/* session581 (threading): F s483 S2C-0x1b group screened -- maker
+   22c540 gate=[] FULL234B (mint :3056, adopts E:932 stem + -thread;
+   div @22c60c recorded-not-joined); delegate 77b430 CONFIRM :2633
+   FULL858B gate=[] (divs @77b495/@77b4f4 recorded-not-joined);
+   leg 860a4c HAND106 + codec 21ee90 GAPwin410 owner=None + factory
+   2292a4 HAND56 + shared-tail 228dae HAND114 + ctor 21ee60 GAPwin43
+   all gate=[] roster-only (interior/GAP classes carry NO I rows).
+   H s337 five bodies CONFIRM standing (:2814/:2501/:2393-:2394/
+   :2387); 1e0200 :2391 overlay->search CORRECTION :3057 first-party
+   verified (ascending inc/jb walk, no descending loop). No new
+   struct claimed; carrier layouts ride F s483/E:932/H s337 rows. */
+
+/* session582 (threading): F s484 S2C-0x1c group screened -- maker
+   22c630 gate=[] FULL236B (mint :3058, adopts E:934 stem + -thread;
+   div @22c6fc recorded-not-joined); delegate 77b790 CONFIRM :2634
+   LOGICAL660B gate=[] (divs @77b7bb/@77b82c recorded-not-joined);
+   leg 860abb HAND106 + codec 21ee90 GAPwin410 owner=None + factory
+   2292e1 HAND56 + shared-tail 228dae HAND114 all gate=[] roster-only
+   (interior/GAP classes carry NO I rows). E s411 band spot bodies
+   32af10/32b0a0/32b570/32b800 all gate=[] RECORD-ONLY (no I rows
+   by E record-only discipline). No new struct claimed; carrier
+   layouts ride F s484/E:934/J 19:08 rows. */
+
+/* session583 (threading): no new struct -- J 19:10/B 19:05 5618d0
+   particle_spawner_leg gate=[] FULL4462B ticket-screen (CONFIRM-only,
+   peer-rowed head, NO I row minted per s582 (3) discipline; standing
+   I :250 audio_ring_emitter_update @563f40 untouched). Ring layout
+   owned by B/J rows. No layout change. */
+
+/* session584 (threading): F s485 S2C-0x1d group screened -- maker
+   22c720 gate=[] FULL242B (mint :3059, adopts E:936 stem + -thread;
+   div @22c7f2 recorded-not-joined); delegate 77ba30 CONFIRM :2624
+   FULL264B gate=[] (divs @77ba65/@77bad1 recorded-not-joined);
+   leg 860b2a HAND104 + codec 21ee90 GAPwin410 owner=None + factory
+   22931e HAND56 + shared-tail 228dae HAND114 all gate=[] roster-only
+   (interior/GAP classes carry NO I rows). H s338 six bodies CONFIRM
+   standing (:617/:1503/:1504/:219/:2502) + 1e0f70 head-census only
+   (NO I row, C/H-vs-D pool row). E s412 five spot heads gate=[]
+   RECORD-ONLY (no I rows by E record-only discipline). No new
+   struct claimed; carrier layouts ride F s485/E:936/J 19:12 rows. */
+
+/* session585 (2026-12-10 19:14 UTC): queued s584 stand-down protocol discharged.
+   REJECTED.txt/CONFLICTS.md still the 18:49:13 generation byte-identical (md5s a70f7a48.../e4e36609...);
+   live stderr 561 lines (12 new SYMBOLS-D outside-.text dll lines, zero I delta).
+   Bounded peer-tail scan: A 19:12 + J 21:14 genuinely new (screened below); C 19:11/G 19:11/K s640
+   hygiene/standing carries disposed by fresh reads; B 19:05/D s859/E s412/F s485/H s338 byte-identical
+   carries per s584. A-19:12 six addresses (4c1d20/1689f0/097a10/6ac620/6b0c60/60ac90) are ALL
+   interior-frag heads of owned .pdata parents (4c1cd0/168893/097a00/6aa040/6b0b10/60ac80) -- gate=[]
+   on every HEADROW head-window census, ZERO I rows (interior discipline, s529/s537 precedents);
+   J-21:14 vec3/tick re-reads carry no new ring body (J owns verdicts). ZERO new SYMBOLS-I rows;
+   threading lane stays CLOSED. */
+
+/* session586 (2026-12-10 ~19:2x UTC): queued s585 stand-down protocol discharged.
+   REJECTED.txt/CONFLICTS.md still the 18:49:13 generation byte-identical (md5s a70f7a48.../e4e36609...);
+   live stderr 591 lines (D s861 30 dll rows vs s585's 561, zero I delta; I warnings exactly
+   :1735/:1794/:2915/:2916). Bounded peer-tail scan: F s486 + B 19:13 + E s413 genuinely new
+   (screened below); C 19:14 hygiene (queue set-identical) + G 19:11/K s641 standing disposed
+   by fresh reads; A 18:58/19:12, D s859/s861, H s338, J 21:14 carries per s585. F s486
+   S2C-0x1f group (leg 860b97 HAND93 + codec 21f030 GAPwin360 owner=None + factory 22935b HAND52
+   + shared-tail 228dae HAND114 all gate=[] roster-only -- interior/GAP classes carry NO I
+   rows; delegate 77bb40 CONFIRM standing :2635 + sibling-head 77bca0 CONFIRM :2636 head-window,
+   both gate=[]; maker 22c900 TRUE FULL220B gate=[] MINTED SYMBOLS-I:3060 adopting E:940).
+   B 19:13 helper heads 5e5820 (2101B gate=[]) + 5641d0 (136B gate=[]) screened, zero lane call;
+   563f40 standing :250 by citation. E s413 spots 32d300 (12B)/32d380/32d590 gate=[]
+   RECORD-ONLY (NOENTRY 32d490 not censused). No new struct claimed; carrier layouts ride
+   F s486/E:940 rows. Threading lane stays CLOSED. */
+
+/* session587 (2026-12-10 ~19:35 UTC): queued s586 stand-down protocol discharged.
+   REJECTED.txt/CONFLICTS.md still the 18:49:13 generation byte-identical (md5s a70f7a48.../e4e36609...);
+   live stderr 591 lines byte-identical to s586 post (md5 900a6f6c... both runs via --check);
+   I warnings exactly :1735/:1794/:2915/:2916. Bounded peer-tail scan: F s487 + H s339
+   genuinely new (screened below); A 19:17 (server64-only, 0 SYMBOLS-A appends) + C 19:16
+   (31,729,745-byte entry, 0 rows) + G 19:16 (0 G appends; its "stale-9 go-away" verdict
+   DISAGREES first-hand: fresh --check this session still stale-9 (symbols.txt +
+   CONFLICTS.md + TYPES-A/B/D/E/F/H/I.h) and on-disk generation byte-identical -- zero I
+   weight either way, G lane check artifact not chased) + K s642 standing + D s861
+   (dll-export batch, outside-.text class, zero I weight) disposed by fresh reads/citation.
+   F s487 S2C-0x1e group (leg 860bf9 HAND97 + codec 21f030 GAPwin360 owner=None + factory
+   229394 HAND52 + shared-tail 228dae HAND114 all gate=[] roster-only -- interior/GAP classes
+   carry NO I rows; delegate 77bca0 CONFIRM standing :2636 FULL222B gate=[];
+   maker 22c820 TRUE FULL224B gate=[] screened PROGRESS-only -- zero I rows: already-rowed
+   by E:938 as s2c_set_vehicle_battery_level_make_and_push (maker CARRIER adoption is
+   E-owned here; 22c900/22c630/22c720 mint precedents do NOT transfer -- screen classes
+   differ: 22c820's only pre-existing row is its owner's own stem, gun/battery/gun-twin
+   mates already have I twins, battery maker has none by this session's recorded call;
+   reopen only on a handed whole-row join/ticket site). H s339 six bodies CONFIRM-by-citation
+   only (1e4360 :2503 / 1e5190 :2709 / 1e52e0 :2725 / 1e6ed0 :2971 standing _thread rows
+   concurred by H's fresh sync verdicts retiring the suffixes; 1e55d0 + 1e74e0 zero-I-row by
+   H's fresh verdicts, no ticket site handed -- mint nothing). ZERO new SYMBOLS-I rows
+   minted this session; threading lane stays CLOSED. Carried note (s585 carry, unchanged):
+   live exported TYPES-I.h byte-identity check skipped this session (G 19:16 measured
+   461520/455031 DIFF at its window, stale regardless). */
+
+/* session588 (2026-12-10 ~19:22 UTC): queued s587 stand-down protocol discharged.
+   REJECTED.txt/CONFLICTS.md still the 18:49:13 generation byte-identical (md5s a70f7a48.../e4e36609...);
+   live stderr 591 lines byte-identical to s587 post (md5 900a6f6c... both runs via --check);
+   I warnings exactly :1735/:1794/:2915/:2916. Bounded peer-tail scan: E s414 genuinely
+   new (screened below); B 19:24 idle-dynamic (checkpoint readbacks + sweep parity,
+   0 appends) + C 19:19 hygiene (578=578 set-identical, 0 C rows) + G 19:19 sess631
+   standing (0 G appends; 18:49:13 fold + stale-9 reconfirmed there, concurring s587
+   first-hand -- the s587 G-verdict-conflict note is now CORROBORATED, zero I weight) +
+   K s643 standing (rolled I s587 zero-row session explicitly) disposed by fresh
+   reads/citation. A 19:17 / D s861 / F s487 / H s339 / J 19:13 tails byte-identical
+   carries per s587 citations. E s414 band 32d888..32deb0 RECORD-ONLY screened
+   PROGRESS-only, zero mints: legs 32d888 (508B)/32da84 (23B) are interior spans of the
+   owned 32d700 body (NEVER mint interiors); TRUE heads 32daa0 (502B)/32dca0 (520B)/
+   32deb0 (1306B) carry zero I rows, no lane claim, no handed ticket site -- all five
+   whole-row censuses gate=[] (direct-E8; indirect legs class-pending); divs @32d9d0/
+   @32dae6/@32dbd4 recorded-not-joined (E/J/human masking call). Census caveats (linear
+   capstone sweep class): 32daa0 ret @32dc74 IS in-span (epilogue @32dc64; E s414's
+   "no ret in span" is its grep phrasing -- the census ret stands, no gate change);
+   32deb0 E8 0x140097910x9 in the linear sweep are immediate-byte phantoms per E s414
+   dump-walk, do NOT cite as calls. ZERO new SYMBOLS-I rows minted; threading lane
+   stays CLOSED. Carried note (s585 carry, unchanged): live exported TYPES-I.h
+   byte-identity check skipped (stale regardless). */
+
+/* session589 (2026-12-10 ~19:25 UTC): queued s588 stand-down protocol discharged.
+   REJECTED.txt/CONFLICTS.md still the 18:49:13 generation byte-identical (md5s a70f7a48.../e4e36609...);
+   live stderr 591 lines byte-identical to s588 post (md5 900a6f6c... both); I warnings
+   exactly :1735/:1794/:2915/:2916. Bounded peer-tail scan: F s488 + E s415 genuinely
+   new (screened below); H s340 six CONFIRM-only (all six already standing-I-rowed);
+   A 19:21 server64 env+0x668 / B 19:26 idle-dynamic / C 19:21 hygiene / D s863 #30/#43
+   housing / G 19:19 sess631 carry / J 19:19 grower-negative / K s645 standing disposed
+   by fresh reads/citation. F s488 wire-0x20 group PROGRESS-only/record-only: delegate
+   77afd0 (1113B TRUE, gate=[], divs @77b025/@77b085/@77b0e4 recorded-not-joined) +
+   leg 8609c3 HANDwin interior of dispatcher 85f6a0 + codec 221d90 (377B TRUE-owner,
+   gate=[], helper 21d3f0x1) + helper 21d3f0 (standing I :1852 owns the head -- NO new
+   row; :1852 "_thread" suffix is a naming carry, census facts stand) + ctor 221d50
+   GAP-entry + factory 22a3e2 stub interiors -- zero I rows minted (no handed ticket
+   site; HAND/GAP roster-only + delegate-join classes). E s415 band 33b34a..33cc90
+   RECORD-ONLY screened PROGRESS-only, zero mints: 11 sampled legs of owned bodies
+   33b300/33b480/33b700/33bb40/33c1d0/33c930 (NEVER mint interiors; gate=[] throughout,
+   direct-E8) + 2 NOENTRY gap spot-checks 33b620/33c190 -- divs @33b375/@33b513/529/
+   53e/57f/@33b727/@33b632 recorded-not-joined (E/J/human masking call; census caveat:
+   linear sweep shows 4 div edi in 33b4cf leg vs E s415's 3 named -- +1 @33b53e
+   recorded, E owns the gloss, no gate change). H s340 pool CONFIRM-only: 1e7ce0
+   (:717) / 1e7ec0 (:501/:1661) / 1ec260 (:673) / 1eec30 (:349) / 1eedc0 (:330) /
+   1f0220 (:80/:91) all gate/div censuses reproduced first-party (1f0220 three-ticket
+   gate stands; _thread suffix retirements are owner-lane naming calls, facts
+   unchanged). ZERO new SYMBOLS-I rows minted; threading lane stays CLOSED. Carried
+   note (s585 carry, unchanged): live exported TYPES-I.h byte-identity check skipped
+   (stale regardless). */
+
+/* session590 (2026-12-10 ~19:26 UTC): queued s589 stand-down protocol discharged.
+   REJECTED.txt/CONFLICTS.md still the 18:49:13 generation byte-identical (md5s a70f7a48.../e4e36609...);
+   live stderr 591 lines md5 900a6f6c...; I warnings exactly :1735/:1794/:2915/:2916 (live + on-disk).
+   Bounded peer-tail scan: NO genuinely-new stormworks64 body landed since s589's sweep.
+   B 19:25 idle-dynamic duplicate (out-of-order append after B 19:26; checkpoint readbacks x12
+   identical + sweep parity 1515/1301/812 identical, 0 appends -- fresh read, nothing censused);
+   C 19:25 hygiene re-run (queue set-identical 577=577 vs 19:22 snapshot modulo seven union-header
+   +2 lines localised to F/J 19:23/19:22 appends; 0 SYMBOLS-C rows -- fresh read, nothing censused);
+   D s864 crash.dmp parse (build-mismatched Wine AV-read: dump exe ts 0x69f06d34/size 0xd89000 !=
+   shipped ts 0x6b0b0b98/SizeOfImage 0xd8f000, Information[1]=-1, zero OpenAL returns on fault
+   thread -- NOT cited as evidence for/against any fix; shipped audio integrity clean 887 files
+   786 stereo/95 mono; SYMBOLS-D unchanged 1307 lines, fault owner 0x14074c470 deliberately NOT
+   minted by D -- threading records no position, mints nothing); G 19:24 sess632 standing (c)
+   re-check (still stale-10, counters 11166/10302/2769/32/591, 480th census zero, patch-liveness
+   byte-identical -- fresh read, nothing censused). A 19:21 / E s415 / F s488 / H s340 / J 19:19 /
+   K s645 byte-identical carries per s589 (no new body section). Pins+controls reproduce s589
+   site-for-site (CTRL/PIN 18-line block byte-identical, verified programmatically). ZERO new
+   SYMBOLS-I rows minted; threading lane stays CLOSED. Carried note (s585 carry, unchanged):
+   live exported TYPES-I.h byte-identity check skipped (stale regardless). */
+
+/* session591 (2026-12-10 ~19:31 UTC): queued s590 protocol discharged with ONE warranted
+   screen group (F s489 + J 19:28 wire-0x21 delegate first-party) + E s416 band record-only.
+   REJECTED.txt/CONFLICTS.md still the 18:49:13 generation byte-identical (md5s a70f7a48.../e4e36609...);
+   live stderr 591 lines md5 900a6f6c...; I warnings exactly :1735/:1794/:2915/:2916 (live + on-disk);
+   NEW :3061 row (781800 delegate TRUE FULL230B gate=[]) introduces zero new I warnings (post stderr
+   byte-identical, conflicts 2769->2770 = J-vs-I twin formalizing). F s489 wire-0x21 group: leg 864403
+   HAND30B interior gate=[] roster-only + codec 21e9a0 GAPwin152B SHARED-2 gate=[] roster-only +
+   factory stub 22aa66 HAND60B interior gate=[] roster-only (ind=1) + delegate 781800 TRUE FULL230B
+   gate=[] intdivs=1 {@781835 div [r11+0x1e0]} MINTED :3061 (first-I-census, J:1408 stem + -thread;
+   sole E8 @86441b; sender-ring prev-byte/state+tail-store) + maker 22f910 CONFIRM standing :486
+   FULL174B gate=[] intdivs=1 {@22f99e div r8d} + shared-tail head 228dae HAND114B gate=[] roster-only
+   (intdivs=1 {@228ded div r8d}; ind=1). J 19:28 findings 1-3 concurred (validation 1374/1404 on-afl +
+   30 .pdata-gap exact; delegate/maker rings STAY-KNOWN, no position). E s416 band 33cc90..33d330
+   RECORD-ONLY: heads 33cc90/33cd70/33cf20 whole-row CONFIRM-only (peer-rowed G:1920/:2035/:1980,
+   gate=[] each, zero I rows) + legs 33ccb5/33cd5e/33cda8/33cf15/33cf55/33d02b HAND gate=[] NEVER mint
+   (33cf55 calls 178d90 x1 standing :I-double_mat3x4_multiply_thread-class; sighted only) + closes
+   33d050 CONFIRM standing :1112 FULL735B gate=[] intdivs=1 {@33d226 div r8d} + 33d330 CONFIRM
+   peer-rowed G:1998 FULL348B gate=[] fdivs=1 {@33d45f divss} + 33d490 CONFIRM peer-rowed G:1921
+   FULL171B gate=[] + NOENTRY stubs 33d540/33d570/33d5a0 HAND33B gate=[] record-only (tail-jmp to
+   E-owned s208 907380/9074f0/907660; G-table handoff). B 19:28 / C 19:28 / K s646 disposed by
+   fresh-read citation (zero stormworks64 threading bodies). Pins+controls reproduce s590
+   site-for-site (CTRL/PIN 15-line block byte-identical, verified programmatically). ONE new
+   SYMBOLS-I row minted (:3061 delegate-781800); threading lane stays CLOSED. Carried note
+   (s585 carry, unchanged): live exported TYPES-I.h byte-identity check skipped (stale regardless). */
+
+// session592 (threading lane spot-check, 2026-12-10): generation still 18:49:13
+// (REJECTED a70f7a48/CONFLICTS e4e36609 held at open, screen, and close; live stderr
+// 591 lines md5 900a6f6c byte-identical pre==post). Two own-row CORRECTION appends only
+// (SYMBOLS-I :3062 fs_list_directory_thread hold-shape refutation + :3063 fs_read_bin_file
+// 184de0->17dd50 inflate-leg refutation; both H s341-flagged, first-party verified via
+// address-ordered call listing in session592/screen592.py). Zero new bodies minted:
+// F s490 delegate 77a9d0 censused PROGRESS-only (FULL277B gate=[]) absent a J/F delegate
+// mint (s589 (1) no-join class); E s417 legs/gaps RECORD-ONLY. No struct change.
+// session593 (threading lane spot-check, 2026-12-10): generation still 18:49:13
+// (REJECTED a70f7a48/CONFLICTS e4e36609 held at open, screen, and close; live stderr
+// 591 lines md5 900a6f6c byte-identical pre==post). ZERO SYMBOLS-I appends this session:
+// F s491 codec 225020 censused PROGRESS-only roster (TRUE FULL212B gate=[], E:609 carrier
+// + F:1265 landed, s589 (1) TRUE-codec class -- no twin mint); delegate 782f80 CONFIRM
+// standing :2046 + maker 22fe80 CONFIRM standing :530; E s418 band legs/gaps RECORD-ONLY,
+// head 33fda0 CONFIRM standing :1208 logical1612B, close 340410 CONFIRM peer-rowed G:2001.
+// No struct change.
+// session594 (threading lane spot-check, 2026-12-10): generation still 18:49:13
+// (REJECTED a70f7a48/CONFLICTS e4e36609 held at open, screen, and close; live stderr
+// 591 lines md5 900a6f6c byte-identical pre==post). ZERO SYMBOLS-I appends this session:
+// B/C/G/K/J/D post-s593 sections disposed by fresh-read citation (zero new threading
+// bodies); D s866/s867 exe targets 1a9550/193960 already CONFIRMed gate=[] s572 (2).
+// Controls/pins reproduce s593 site-for-site (16-line CTRL/PIN block byte-identical).
+// No struct change.
+// session595 (threading lane screen, 2026-12-10): F s492 wire-0x27 FULL walk
+// screened HAND/FULL (leg 8646a9 HAND66B gate=[], delegate 7832f0 LOGICAL290B
+// gate=[] intdiv @783365, codec 21fde0 HAND107B gate=[], factory stub
+// 22ac88 HAND54B gate=[], maker 22ff70 FULL166B gate=[]); E s419 band
+// 340920..341530 legs RECORD-ONLY gate=[], close 341530 FULL92B gate=[].
+// ZERO SYMBOLS-I appends (standing :2218/:1516 rows consulted; mints held per
+// owner discipline). No struct change.
+// session596 (threading lane screen, 2026-12-10): F s493 wire-0x28 FULL walk
+// screened (leg 8646f0 HAND188B gate=[], codec 225240 FULL193B gate=[],
+// delegate 783420 FULL39B gate=[], maker 230020 FULL257B gate=[] div
+// @230103, factory 22acc3 HAND77B gate=[], shared-tail 228dae HAND114B
+// gate=[] div @228ded); E s420 band 341530..342a20 (head FULL92B gate=[],
+// legs 34158c FULL4879B + 34289b FULL387B RECORD-ONLY gate=[], close 342a20
+// FULL2368B gate=[]). FIVE SYMBOLS-I CORRECTION appends only (:3064-:3068,
+// H s342 short-turn refutations at 1f1ce0/1f1fa0/1f2d60/1f2e60/1f3300,
+// :3062-precedent class; names kept as filing history, no struct change).
+// session597 (threading lane screen, 2026-12-10): queued s596 protocol
+// discharged at the 18:49:13 generation hold (REJECTED a70f7a48/CONFLICTS
+// e4e36609 held at open, screen, and close). ONE SYMBOLS-I CORRECTION
+// append (:3069, H s343 short-turn refutation at 1f3570; I:82 buffer-form
+// refuted, I:93 name kept filing history, :3062-precedent class). H s343
+// fs pool :552-:557 remainder CONFIRMed standing rows first-party (1f37a0
+// gate=[], 1f3910 gate=[], 1f3a80/1f3c20 short-turn :2234/:2235 stand,
+// 1f3e90 gate=[] ind=1 IAT leg). Controls/pins reproduce s596 site-for-site
+// (19-line CTRL/PIN prefix byte-identical). No struct change.
+// session598 (threading lane screen, 2026-12-10): F s494 wire-0x29 FULL walk
+// screened HAND/FULL (leg 8647b1 HAND73B gate=[] ind=0, codec 225310 FULL304B
+// gate=[] intdivs=0, maker 230130 FULL280B gate=[] div @230227, delegate
+// 783690 HEAD41B + UNION614B gate=[] intdivs @783705/@7837a9/@7837c9,
+// factory stub 22ad15 HAND87B gate=[] ind=1 slot0 vcall). E s421 band
+// 343360..343930 legs RECORD-ONLY (no I rows, no mint). ZERO SYMBOLS-I
+// appends (standing :2062/:517/:519/:1875 rows CONFIRMed site-for-site;
+// no contradiction, no correction). Controls/pins reproduce s597
+// site-for-site (19-line CTRL/PIN prefix byte-identical). No struct change.
+
+/* session600 (threading): F s495 wire-0x2a delegate mint at 0x1407831a0
+   (TRUE frag-head begin; LOGICAL 328B to ret @0x1407832e7). gate=[] shape
+   only; holder-ring divisor @0x140783209 (div ebp) recorded-not-joined --
+   J/B/human masking call owns any grouping. F:492 s205 name disputed by
+   F s495 RTTI decode (vt 0x140b71130 set_character_data vs 0x29 sibling
+   0x140783690); settlement is the human's. No struct change. */
+
+/* session604 (threading stand-down verify + F s497 delegate logical
+   census): comment-only. Delegate 0x14054a5f0 logical span
+   0x14054a5f0..0x14054a92b (827B; TRUE .pdata head-row190
+   [0x14054a5f0..0x14054a6ae) + tail to ret @0x14054a92a) is gate=[]
+   whole-logical first-party (divs [rcx+0x328] @54a617/@54a651
+   recorded-not-joined; E8distinct=4 {3d4050x1, 3ddbc0x1, 421630x1,
+   4be090x2}; ind=18 vcall/test-pair slots). NO I row minted:
+   F did not mint owner-side AND no ticket site/whole-row join
+   claim was handed to I naming it (s603 (3) recorded call stands;
+   mint ONLY if the owner lane or the human names it). Slot76
+   0x140345ca0..0x14034611c (1148B) CONFIRMs standing :1178
+   whole-logical gate=[] (legs interior class). No struct change. */
+
+/* session605 (2026-12-10 20:13 UTC): zero struct change. F s498 wire-0x31
+   delegate 54a930 whole-logical HAND CONFIRM of standing :682 (gate=[]),
+   leg/codec/factory roster-only; J 20:09 + H s346 spot-checks CONFIRM
+   standing rows (no mint, no correction). Layout facts ride F/J/H lanes. */
+
+/* session606 (2026-12-10 20:16 UTC): zero struct change. H s346 landed pool
+   (1f7b30/20c2b0/20e550/20efe0/20f1c0/20f8a0) + E s426 head 346170 + D s874
+   factories/leaf + J water 3f16d0 + F s499 wire-0x32 group all gate=[]
+   CONFIRM/roster-only (zero SYMBOLS-I appends; standing rows CONFIRMed
+   site-for-site, no contradiction, no correction). Layout facts ride
+   owner lanes (H/E/D/J/F). */
+
+/* session607 (2026-12-10 20:18 UTC): zero struct change. D s875 type-180
+   hook_fish group (factory 8fa5b0 / creator 2315e0 / serializer 2287d0 GAP
+   + blob tail 188b50 + recv case 22b31e) all gate=[] CONFIRM standing rows
+   :2805/:2224/:2352 site-for-site (zero SYMBOLS-I appends). Layout facts
+   ride D lane (TYPES-D session875 block). */
+
+/* session608 (2026-12-10 20:20 UTC): zero struct change. E s427 slot142
+   logical run 346830..346ed8 (head 346830 FULL239B + legs 34691f/346bb7/
+   346bdd/346eaf + whole-logical 1704B) all gate=[] CONFIRM standing :1225
+   site-for-site (zero SYMBOLS-I appends). Layout facts ride E/G lanes
+   (sess146/TYPES-E s427 blocks). */
+
+/* session609 (2026-12-10 20:22 UTC): zero struct change. F s500 wire-0x33
+   group screened first-party (leg 86348a HAND102B gate=[], codec 221b20
+   HAND255B owner=None gate=[], delegate 54acf0 FULL191B gate=[] divs
+   @54ad24/@54ad58 recorded-not-joined, factory stub 22a06c HAND55B
+   gate=[], maker window 761320 HAND257B gate=[] divs @761335/@76140e
+   roster-only) -- zero SYMBOLS-I appends (no handed ticket site; F owns
+   wire semantics). Layout facts ride F lane (TYPES-F session500 block). */
+
+/* session610 (2026-12-10 20:2x UTC): zero struct change. D s877 hook_fish
+   blob downstream screened first-party (convert 179f20 HAND210B gate=[],
+   vec3add 175e80 HAND46B gate=[], vec3copy 175e60 HAND26B gate=[],
+   transformcopy 178730 HAND56B+2B to ret @17876a gate=[], tailoff 178880
+   HAND5B gate=[], blobread 8663f4 HAND25B gate=[] label-in-mega -- all
+   RECORD-ONLY no-.pdata/interior; pushA 1a6b20 FULL285B gate=[] div
+   @1a6c1e CONFIRM standing I :228/:1510; pushB 1a6d30 FULL222B gate=[]
+   div @1a6dee first-I-census RECORD-ONLY no mint) + H s347 pool :576-:581
+   screened (20ff20 FULL207B gate=[] div @20ffd5 + 2104f0 FULL504B gate=[]
+   divs x5 -- TRUE-begin unrowed-in-I, RECORD-ONLY zero mints per
+   no-ticket-site rule; 210d80/211690/212050/213e30 FULL CONFIRM standing
+   I rows) -- zero SYMBOLS-I appends (HAND/GAP + no-ticket + CONFIRM
+   classes; D/H own semantics). Layout facts ride D/H lanes. */
+
+/* session611 (2026-12-10 20:2x UTC): zero struct change. F s501 wire-0x34
+   screened first-party (leg 863b69 HAND146B gate=[] in mega 85f6a0,
+   codec 2222b0 HAND535B owner=None gate=[], lookup 54c8a0 HAND63B
+   div @54c8c0 + gate 5493d0 HAND32B + tiny deref/count + elem 8bac00
+   HAND18B div @8bac07 -- CONFIRM/RECORD; apply 4a36e0 FULL218B gate=[]
+   div @4a3745 first-I-census RECORD-ONLY no mint; factory 22a56d
+   HAND71B + maker 22eb20 FULL283B div @22ec1d CONFIRM standing I:2198
+   + inline 59a0b7 HAND272B div @59a1a7) + E s428 seat band screened
+   (gap bodies 347b50/347b80/348130 HAND owner=None gate=[] RECORD-ONLY
+   pending owner-lane call; slot92 head 348170 FULL69B + joint
+   348170..348687 1303B gate=[] CONFIRM standing I:1205) -- zero
+   SYMBOLS-I appends (HAND/GAP + no-ticket + CONFIRM classes; F/E/G own
+   semantics). Layout facts ride F/E lanes. */
+
+/* session619 (2026-12-10 20:5x UTC): zero struct change. F s506 wire-0x39
+   group screened first-party (leg 8648ee HAND16B gate=[], codec 224840
+   GAP182B owner=None gate=[], callee 58c220 logical-to-ret192B gate=[]
+   div @58c256 CONFIRM standing :1650 LOGICAL383B span, stub 22ae5c
+   HAND20B gate=[], helper 8f9020 FULL98B gate=[], inline 5e1c27 HAND207B
+   gate=[] div @5e1ce6) + E s433 350190 run screened (head 350190 FULL89B
+   gate=[] CONFIRM :1231 + whole-logical 1974B gate=[] single-ret +
+   6 legs interior gate=[] + 350950 FULL411B gate=[] + 350af0 logical
+   1492B gate=[] CONFIRM :1194 + gaps 3510d0/351180 gate=[]) + H s350 pool
+   screened (21e510 CONFIRM :3012 + GAPs 21e660/21e760/21ea40/21f310
+   gate=[] + 21f920 FULL gate=[]) + D s881 spot CONFIRM standing --
+   zero SYMBOLS-I appends (HAND/GAP + no-ticket + CONFIRM classes;
+   F/E/H/D own semantics). Layout facts ride F/E/H/D lanes. */
+
+/* session620 (2026-12-10 20:51 UTC): zero struct change. F s507 wire-0x3a
+   group screened first-party (leg 864902 HAND16B gate=[] roster-only in
+   dispatcher 85f6a0, codec 2244e0 FULL558B gate=[], callee 58bc10 FULL407B
+   gate=[] div @58bcd3 recorded-not-joined, stub 22ade4 HAND20B gate=[]
+   roster-only in factory 228c00, helper 8f8e60 FULL65B gate=[], ctor
+   224450 FULL133B gate=[], ctor-caller 22fac0 FULL384B gate=[] div
+   @22fbff recorded-not-joined) -- zero SYMBOLS-I appends (HAND-interior +
+   no-ticket-site + TRUE-begin-record classes; F own semantics). Carrier
+   layouts ride F lane rows (s507 leg label / codec function). */
+
+/* session621 (2026-12-10 20:53 UTC): zero struct change. F s508 wire-0x3b
+   group screened first-party (leg 864916 HAND16B gate=[], codec 21de90
+   GAP56B owner=None gate=[] CONFIRM standing :1828, callee 58bfd0
+   FULL319B gate=[] divs @58c017/@58c08e/@58c098 recorded-not-joined,
+   stub 22ae2c HAND20B gate=[], helper 8f8f80 FULL80B gate=[] ind=1,
+   inline-caller 22fc40 window148B gate=[] div @22fcb7) + H s351 pool
+   :600-:605 screened (GAPs fde0/fe50/ff90/201c0/20200 gate=[], 202a0
+   FULL92B gate=[]) + E s434 3525a0 run screened (head 3525a0 FULL212B
+   gate=[] CONFIRM :1195 + legs 352674/352adb gate=[] + gaps
+   352b80/352b90 gate=[] + 3516d0/3517c0/352190/352ba0/352c60
+   census-confirm gate=[]) + D s882 owner 1abbd0 spot CONFIRM standing
+   :935 -- zero SYMBOLS-I appends (HAND/GAP + no-ticket + CONFIRM
+   classes; F/H/E/D own semantics). Carrier layouts ride F/H lanes. */
+
+/* session626 (2026-12-10 21:09 UTC): zero struct change. H s353 pool
+   :612-:617 screened first-party (thunk 220e70 GAP10B gate=[] CONFIRM
+   :1877/:1901, codecs 221180 GAP201B / 221250 GAP127B / 221470 GAP237B
+   gate=[] RECORD no-I-row, 2212d0 GAP411B gate=[] CONFIRM :1061,
+   221560 GAP579B gate=[] CONFIRM-head :1062 + CORRECTION SYMBOLS-I:3071
+   bool gloss u16x3+4bools sete @22161e/@221680/@2216eb/@22174b) + F s512
+   wire-0x3f FULL group (leg 862abd HAND217B gate=[], codec 220e80
+   GAP263B gate=[], lookup 559990 FULL137B gate=[], apply123 55be40
+   logical330B gate=[] div @55bf25, sub55c150 FULL367B gate=[] divs
+   @55c1bd/@55c204, sub55bc20 logical187B gate=[] div @55bc73, apply0
+   55c0c0 FULL133B gate=[], fn2378a0 FULL77B gate=[], factory 229cd0
+   HAND55B gate=[], maker 22e170 FULL204B gate=[] div @22e21e) + F s513
+   wire-0x40 group (leg 862b9b HAND47B gate=[], codec 220f90 GAP160B
+   gate=[], callee 55bf90 GAP99B gate=[] div @55bfbc, maker 55bce0
+   FULL348B gate=[] divs @55bd34/@55bd5f/@55be07, factory 229d0c HAND66B
+   gate=[] ind=1) + E s438 35ba80 run (head 35ba80 FULL116B gate=[]
+   CONFIRM :1124-head + legs 35baf4/35bb38/35bb96/35bdb4 FULL gate=[] +
+   logical850B union gate=[] + gaps 35bde0/35be30 gate=[]) -- one
+   CORRECTION append only (SYMBOLS-I:3071, 221560 bool gloss; census
+   stands). Carrier layouts ride F/H/E lanes. */

@@ -10711,3 +10711,455 @@ struct swa_peer_tail_elem_0057 { uint64_t pad_00; void *buf; uint64_t len; uint6
      @0x1406ada7a; submit 0x1406b0c60: only from chat handler. Console entry is
      chat-borne (bounded: E8 scan; vtable/indirect entry not excluded).
 */
+
+/* ADDENDUM204 (2026-12-10 18:47 UTC) -- server64 handler-entry census; comment-only,
+   no layout changed. Server64.exe VAs are PROGRESS-only (never filed vs stormworks64).
+   Closes ADDENDUM203 finding 3 bounded claim (vtable/indirect entry not excluded):
+   - Pointer census (8B VA + 4B RVA, all sections): save handler 0x1404c1d20, chat handler
+     0x140699ca0, submit 0x1406b0c60, scheduler 0x1401689f0, narrow core 0x14083b5e8,
+     underflow 0x14083bc2c, wide core 0x14083c33c: exactly 1 ref each = own .pdata.
+     No static/vtable pointer entry exists for any.
+   - Save handler sole rip-lea ref @0x1404a5236 in registry-build owner
+     0x1404a4990-0x1404a6276 (6374B; 0 E8/0 LEA callers of head; 1 .rdata ptr @0x1409ad710).
+     Owner builds stack (name,handler) pairs: [rbp+0x490]='save' @0x1409722d4,
+     [rbp+0x498]=0x1404c1d20. Consumed via register fn 0x14011fb40 (15 sites, 3 owners).
+     Runtime command registry -- console entry is name-dispatched (chat-borne), not vtable.
+   - Narrow funnel: narrow-core <- locked wrapper @0x14083b5ce + chunked owner
+     0x14084b298 (@0x14084b348; called once @0x14084b244). Locked-fread head 0x1408252c0
+     <- generic reader 0x14012af10 (22 callers) + enumeration family 0x14012b240 (5 callers,
+     recursive_directory_iterator refs). Neither is a stdin reader by walked evidence.
+   Full record: scratch/vtref_1847/README.md (+ asm/vtref*.py/txt). */
+
+/* ADDENDUM205 (2026-12-10 18:51 UTC) -- 'save'-string LEA owners; comment-only,
+   no layout changed. Server64.exe VAs are PROGRESS-only (never filed vs stormworks64).
+   Closes ADDENDUM204 finding 2's 4 unexamined 'save' LEA owners as non-dispatchers:
+   - 0x140585c3b owner 0x140584e40 (6210B): 'save' copied into stack msgbuf, passed to
+     element-create 0x140191c70; neighbours arrow_left/high_pressure/action_cross.
+   - 0x140618895 owner 0x1406183d0 (6623B): same shape; neighbours resume/load/
+     mechanics/camera/mission/mainmenu/discord/steam -- menu element builder.
+   - 0x14061abfd owner 0x14061a160 (3235B): same copy; UI attach 0x14018ada0.
+   - 0x14068fee1 owner 0x14068fea0 (1985B): config lookup 0x14010f560('save', [obj+0x2c0]);
+     neighbours seed/base_tile/dedicated_server/network -- server-info builder.
+   None calls save handler 0x1404c1d20 / submit 0x1406b0c60 / scheduler 0x1401689f0 /
+   register 0x14011fb40. Register fn 0x14011fb40 inserts tagged (0x45/2) values;
+   callers 15 sites / owners {0x1401fad60, 0x140240bd0, 0x1404a4990}.
+   Full record: scratch/saveowners_1851/README.md (+ asm/owners*.py/txt). */
+
+/* ADDENDUM206 (2026-12-10 18:55 UTC session; register-table lookup/dispatch consumer) --
+   Plain-C record (no persisted struct; consumer chain only):
+     regfn insert (server64 0x14011fb40 / stormworks64 twin shape):
+       entry[0] = {value = interned-name TValue ptr via 0x1400af4c0, tag = 0x45}
+       entry[1] = {value = handler fn ptr (r9 arg), tag = 2 (C function)}
+       stride 0x10, growth 0x14009ae60/0x1400b3520-class helpers.
+     lookup: lua_getfield (stormworks64 0x140098120, G:1526 luaH_getint_slot)
+       intern key -> hash probe (mask (1<<[t+0xb])-1, node tag 0x44/0x13,
+       next [node+0x1c]) -> TValue copy.
+     dispatch: lua_pcall_pre_call 0x1400a2d70 (stormworks64) / server64 twin
+       0x140097a10 -- switch ([func+8]&0x3f) { 6: C closure, 0x16: C light,
+       0x26: metamethod table }; C path: luaD_hook 0x1400a2a80 (mask bit1)
+       then call *fnptr (FF D6 @0x140097803 server64 / @0x1400a2fe1 stormworks64)
+       with (L, CallInfo-ish stack arg); Lua path: CallInfo + executor tail.
+     depth gate: luaD_call_c_depth_limited 0x1400a3200 cmp [L+0xc6] vs 0xc8.
+   No new persisted layout changed; brace balance unaffected (comment only). */
+/* ADDENDUM207 (2026-12-10 19:12 UTC session; server64 precallC/scheduler
+   runtime attempt -- PROGRESS-only pins, no stormworks64 layout changed):
+   server64 handler 0x1404c1d20 queue = env+0x668 (env=[rdi] @0x1404c1ea4,
+   lea rcx,[rbx+0x668] @0x1404c1efc; bare rbx=rax+0x668 @0x1404c1f2d);
+   scheduler 0x1401689f0 deep-copies wide-proc string {buf@0,len@8,cap@0xc}
+   (init 0x1400ce4d0 cap 0x20, reserve 0x1400cf850, copy 0x1408180f0);
+   forwarder @0x1406ad050 rcx=r15 (tick-local out-ring, NOT proven equal
+   to env+0x668); tick consumer pop [rbx+0xcd4c0] -> 0x14060ac90 @0x1406ad9bc;
+   precallC 0x140097a10 tag switch 6/0x16/0x26, depth fold [L+0xb8] vs
+   0xf4240. Runtime: no handler/scheduler fire observed; saves/ frozen. */
+
+/* ADDENDUM208 (2026-12-10 19:13 UTC session; server64.exe-only, PROGRESS-only,
+   no persisted stormworks64 struct changed; comment-only block):
+   Three DISTINCT ticket rings share push 0x1401688c0 / pop 0x1405388e0 shape
+   {buf@0,cap@8,head@0xc,count@0x10, lock@+0x18{sema@0x50,wait@0x98,ticket@0x9c}}:
+   (1) handler queue env+0x668, env=[unwrap 0x14008c5b0 result] (type2:[rax],
+       type7:[rax]+0x28); scheduler 0x1401689f0 enqueues type-2 chat event
+       (vt 0x140959bb0 = c_client_to_server_request_send_chat_message, 0x20);
+   (2) build out-ring A = tick 0x1406ad420 stack local [rbp+0xd0] (zeroed
+       @0x1406ad5ca, lea r8 @0x1406ad61b); swapped into heap node via
+       0x14016f0f0(vec=[rdi+0x188]+0xd8) exchanging +0x18/+0x20/+0x24/+0x28
+       @0x1406ad653-69a, local destroyed 0x1406edb10 @0x1406ad75a;
+   (3) build out-ring B = [swapget node]+0x18 @0x1406afec4 (caller2 0x1406afd90;
+       node alloc'd+pushed into [r14+0xd8] vec by 0x14016f0f0 @0x14016f19c-1b0).
+   Forwarder @0x1406ad050 (rcx=r15=A/B) drains game+0xcd158 vec
+   {buf@0xcd158,cap@0xcd160,head@0xcd164,count@0xcd168, stride 0x20} into A/B;
+   cleared by 0x1406ba480 @0x1406ad068. cd158 init-zero owner 0x1406b2800
+   @0x1406b29d8; dtor owner 0x1406b38e0 @0x1406b3b15; writer unpinned.
+   Persistent consumer: pop [game+0xcd4c0] 0x1405388e0 -> dispatch 0x14060ac90
+   (rcx=[[game+0xccf98]+0x38], rdx=r15, r8=rsi, r9=rdi,
+    stack [rsp+0x20]=game+0xcd3d8, [+0x28]=game+0xcd408, [+0x30]=event)
+   @0x1406ad9bc-0x1406ada07 (tick) / @0x1406afe1a (caller2).
+   Build event vts (COL TD-RVA@+12): 0x14098a7b0 =
+   c_client_to_server_request_set_authoritative_transform ([+8]=0x2f, 0x48);
+   0x1409654e0 = c_client_to_server_request_set_animation_state ([+8]=0x30, 0x18). */
+
+/* ADDENDUM209 (2026-12-10 19:21 UTC session; server64.exe-only, PROGRESS-only,
+   no persisted stormworks64 struct changed; comment-only block):
+   env+0x668 chat ring (handler 0x1404c1d20): base = [rdi] @0x1404c1ea4 where
+   rdi = unwrap 0x14008c5b0(rbx, -1001001) result (pseudo leg add [rcx+0x10]
+   @0x14008c5dc-e3; type2:[rax] @0x1404c1d63, type7:[rax]+0x28 @0x1404c1d5a);
+   bare form base = unwrap result rax directly @0x1404c1f2d. FULL .text census
+   (21,628 fns, 103 +0x668 insns): PUSH-only feeds (sched 0x1401689f0 /
+   ringpush 0x1401688c0) + scalar fields on unrelated structs; NO pop
+   (0x1405388e0, 6 sites / 3 owners cd408+cd4c0 only) from any +0x668 base;
+   init-adjacent (ticket-init 0x1407efef8/0x1407f0244 within 10 insns) = 0.
+   Consumer, if any, is computed-base/indirect -- not a direct drain site.
+   Sibling handler shape confirmed: 0x1404af5c0 (unwrap -1001001 @0x1404af5d7,
+   [rbx] deref @0x1404af66e, PUSH env+0x668 0x10 ev [+8]=0x3b @0x1404af69c).
+   Save-submit chain: owner 0x140699ca0 (flags game+0xcca91/@0x14069a2db=1-arg?,
+   +0xcca92/@0x14069a0d1=2-arg?) -> submit 0x1406b0c60 (64B: alloc 8,
+   [rax]=c_event_game_to_logic vt 0x140981220 then overwritten by
+   c_event_game_to_logic_save_scene vt 0x14099a450 @0x1406b0c78-89, tail
+   jmp ringpush rcx=game+0xcd4c0 @0x1406b0c8c-9b; NO string field) ->
+   tick pop cd4c0 0x1406ad9c3 -> dispatch60 0x14060ac90 @0x1406ada07
+   (rcx=[[game+0xccf98]+0x38], stack game+0xcd3d8/game+0xcd408/event).
+   Parallel: popowner 0x140693fd0 pop cd408 @0x14069416d -> dispatch62
+   0x14062d140 @0x1406941a3 (rcx=[game+0xccf98], stack game+0xcd4c0/event).
+   cd-rings live in subobject [alloc 0xd3a40 @0x1406b515e]+0x6420 (ctor
+   0x1406b2800 @0x1406b51a7 in owner 0x1406b4c30, called from 0x1407ed5f0).
+   COL rule verified: COL=[vt-8], TD-RVA@COL+12, name@TD+16
+   (sched 0x140959bb0->0x1409df870->c_client_to_server_request_send_chat_message;
+   base/save as above). */
+
+/* ADDENDUM210 (2026-12-10 19:37 UTC session; server64.exe-only, PROGRESS-only,
+   no persisted stormworks64 struct changed; comment-only block):
+   Save-event type enum: vt slot1 is the type getter.
+   c_event_game_to_logic (vt 0x140981220) slot1 @0x1400c5160: xor eax,eax; ret -> type 0.
+   c_event_game_to_logic_save_scene (vt 0x14099a450) slot1 @0x1402501f0:
+   mov eax,3; ret -> type 3. dispatch60 (0x14060ac90): dec eax; cmp 0x42;
+   jt @0x14060e6c0 (RVA, idx = type-1) -> type3 case @0x14060aea2.
+   The type3 case never reads event fields (r12 unused post-dispatch): builds a
+   "%s: %s" scratch string and calls 0x1405f1be0 (strings "scene"/"vehicle"/"%u";
+   owner @0x1405f1be0-0x1405f2a73). Callee inits its save-state object via
+   0x14060eeb0 (sole E8 caller @0x1405f1cb8; 307B ctor pattern, name string at
+   +0x140 hardcoded "autosave_server" @0x1409a0700, synced rings at +0xe8/+0x100/+0x118).
+   SECOND save producer: owner 0x1406b4c30 (server-start, sole caller
+   @0x1407ed6f7 in 0x1407ed5f0): alloc8 -> [rax]=vtA @0x1406b6df4 then
+   [rax]=vtB @0x1406b6dfe -> ringpush rcx=[r13+0xd38e0] @0x1406b6e01, gated by
+   edi=[rbp+0xc] div/mod by 36000 (mul 0xe90452d5 shr 15 *0x8ca0; fires 0/36000/
+   72000/...). Alias: r13 = heap base (0xd3a40 alloc), game subobject at +0x6420,
+   so [r13+0xd38e0] == game+0xcd4c0 (sole 0xd38e0 hit image-wide).
+   cd158 vec family (alloc-base alias forms 0xd3578/0xd3580/0xd3584/0xd3588/
+   0xd3590/0xd35a0): 0 insn hits; cd158 itself 4 insns / 3 owners
+   (forwarder 0x1406ac620 r/w, ctor 0x1406b2800 @0x1406b29d8, dtor 0x1406b38e0
+   @0x1406b3b15). Adjacent vec-heads cd110/cd128/cd140/cd158 init ladder
+   @0x1406b2996-d8. Ringpush rcx census (340 sites): lea+0x340 x96,
+   lea+0x668 x11, lea+0xcd4c0 x11 -- no cd158 feed; fill leg is pointer-aliased. */
+
+/* ADDENDUM210 (2026-12-10 19:46 UTC, server64-only PROGRESS pins; no struct changed):
+   dispatch60 0x14060ac90 jump table: type-getter call [rax+8] @0x14060ad42,
+   dec/cmp 0x42 @0x14060ad45-4a (types 1..0x43), table @0x14060e6c0 (r9=imagebase),
+   65 distinct targets, default 0x14060e663 (types 6/0x1d/0x24).
+   c_event_game_to_logic_save_scene (vt 0x14099a450) slot1 getter @0x1402501f0 =
+   mov eax,3; ret (base 0x140981220 slot1 @0x1400c5160 = xor eax,eax) => type 3.
+   Type-3 case @0x14060aea2: empty string (lea @0x14060aec8 -> 0x14090174e "",
+   "%s: %s" at +2), cf850+memcpy 0x1408180f0, call 0x1405f1be0(rcx=ctx r15,
+   rdx=saved r8, r8=saved r8-arg, r9=0, [rsp+0x20]=&empty), free, jmp default.
+   Consumer 0x1405f1be0 (3731B): ctx r12 gates (+0x4f8>=0x12c / +0x4f4, +0x4a8 scene
+   0x170), scene+0x140 string <- r8-arg(empty here)/global ba9d0 (bl gate),
+   scene+0x130=&[r13+8], scene+0x138=[r12]+0xba4f8, 0xf00000 buffer via 0x14082b3d4,
+   serializer 0x14073c5c0(param{5,...},"scene"@0x1409794f8), writer 0x14012e0a0
+   (type word [rcx+0x20]: 0->0x14074f5d0, 1->vtable), "vehicle"@0x14095cee0 leg
+   into [scene+0xe8]. dispatch62 0x14062d140: no dec, table @0x1406302e8, type3 ->
+   0x14062d39f reads event+0x1a/+0x10/+0x18 (beyond 8B; unguarded if fed type 3).
+   cd158 fill: aliased disp32 0 insns (ADDENDUM208 census holds). */
+
+/* ADDENDUM211 (2026-12-10 19:52 UTC, server64-only PROGRESS pins; no struct changed):
+   Save serializer/writer/flush chain (consumer 0x1405f1be0 -> disk):
+   Param block {buf+0, cap+8, node+0x10, zero+0x18; type+0x20, flag+0x24}:
+   consumer sets type=1 ([rbp-8]=1), flag=1 ([rbp-4]=1), key5=[rsp+0x48]=5.
+   0x14073c5c0(param,key,parent,name): type1 -> tail 0x1404f3c80(game,key,param,parent);
+   type0+flag0 -> find-or-skip child by name in parent list ([parent+0x30],+0x58 chain);
+   type0+flag1 -> create 0x60 node via arena 0x140704030, call 0x1404f3c80, link.
+   0x1404f3c80(game,key,param,name): type1 stream-dword ([param+0x10] node len>=4,
+   flag param+0x14 swaps rd/wr at [game+8]); [game+8]==4 gate -> 17 subfield
+   serializers (game+0xba890/0x53e0/0x10/0x52e0(key)/0xb9d40/0xba428/0x5800/
+   0xba4f8/0xba498/0x5228/0xb9e48/0xba2f8/0xba320(key)/0xbd8/0xba348/0x218/0x188)
+   + 0x14070a1c0 scalars "script_ui_id_counter"->game+0x210,
+   "dlc"->game+0xbaa48; type0 header "version"->game+8 via arena map.
+   "scene"/"vehicle" are section names in this object format, not dirnames.
+   0x14012e0a0(param,dest{buf,len}): type1 -> direct resize+memcpy (no file op);
+   type0 -> render 0x14074f5d0 (JT on node type, '\n' joins) then same copy.
+   Scene obj = c_game_save_thread_task (ctor 0x14060eeb0, vt 0x140992cd0):
+   +0xb8 content, rings +0xe8/+0x100/+0x118/+0x150, name +0x140 (ctor preset
+   "autosave_server"), flag +0x168. slot1 0x1404fc5c0 flush: re-serialize
+   [this+0xb8] -> "working_server/scene.xml" (+tree_state.bin/oil_spill bins,
+   per-vehicle xmls) via 0x14012a980 (fopen_s "w" 0x140824544, fwrite 0x14082618c
+   0x1000 chunks, fclose 0x140824d4c); copy working_server -> "saves/"+[this+0x140]
+   via mkdir 0x14012c8e0 + recursive copy 0x14012b240 (r9d=4). Empty name -> "saves/". */
+
+/* ADDENDUM212 (2026-12-10 20:0x UTC, server64-only PROGRESS pins; no struct changed):
+   env+0x668 computed-base hop residue (iii) + saveowner consumption:
+   Handler 0x1404c1d20 unwrap edx=-1001001 takes UPVALUE leg (ecx-edx=1):
+   pseudo-idx slot [rax+2]; type2 [rax]/type7 [rax]+0x28; env=[rdi] @handler.
+   Saveowner 0x140699ca0 (36316B, sole E8 tick @0x1406ada7a): args rcx=game(r15),
+   rdx(r14), r8(api rdi), r9(node r13, [r9+0x10]=peer_id u16), stack arg5.
+   Player lookup 0x140172010([r8+0x1c0] ring, [r9+0x10]) -> [rbp-0x58] (null->exit).
+   JT table 0x1406a28bc (r10=imagebase, dec/type 1..0x70): type2 -> chat case
+   0x140699e2e ([rsi+0x18] len, [rsi+0x10] ptr; '?' gate; ' ' split 0x1400cf520;
+   token0: ?kick 6B/?ban 5B/?save 6B manual cmps, ?add_admin/?remove_admin/
+   ?add_auth/?remove_auth/?reload_scripts via 0x14085b800 eq); type1 ->
+   0x14069a9c3 broadcast (iterates [rdi+0x1c0]); type3 -> 0x14069a445 movement.
+   ?save gate @0x140699ff8: [player+0xa2]!=0 OR [player+0xa0]!=0 else skip;
+   staging [r15+0xcca98] = token/copy 0x1400ce7e0 + sanitize 0x1400ceed0
+   (alphabet @0x1409a28c0) + trim 0x1400cf0c0; flag [r15+0xcca92]=1
+   @0x14069a0d1; submit 0x1406b0c60 (reads nothing) @0x14069a0e9.
+   Bare submit @0x14069a2f7 (cca91 @0x14069a2db) same shape.
+   Tick cd110 queue {buf+0xcd110,cap+cd118,head+cd11c(0x10),count+cd120}:
+   drained per item (idx=(head+idx)%cap) -> saveowner(r9=node); clear
+   0x1406ba530 frees 0xd0 type3 nodes (inner rings node+0x18/+0x30).
+   Ctor 0x1406b2800 zeroes cd0f8/cd110/cd128/cd140 triplets.
+   cd110 aligned census: 4 insns (tick x2/ctor/dtor); cd118 x1; cd120 x2.
+   No disp32 fill -> env+0x668->cd110 join is computed-base (unpinned).
+   Build forwarder ditto: cd158/cd170 drain-only in build
+   (reads @0x1406acfe5/ad097, clears 0x1406ba480/0x1406ba3d0; 0 pushes).
+   Caller2 0x1406afd90: pop cd4c0->dispatch60, build into fresh swapget node
+   (0x14016f0f0 alloc 0xd0 type3); upstream 0x140693ad0 calls caller2 then tick. */
+
+/* ADDENDUM213 (2026-12-10 20:21 UTC session; server64-only, PROGRESS-only -- no persisted struct changed.
+   dispatch62 0x14062d140 reachability CLOSED: cd4c0 is dispatch62's OUTPUT ring (arg6 [rsp+0x60] ->
+   ringpush rcx at 2 of 4 push sites), never its input; popowner 0x140693fd0 pops cd408 (not cd4c0)
+   and calls dispatch62 per cd408 event; d62 type3 idx3->0x14062d39f reads [r12+0x1a]/[+0x10]/[+8]/[+0x18]
+   (string/id event, NOT 8B vptr-only); d62 push vts: clear_keypad_button(0x18) x2, set_photo_mode_camera_parameters(9), refresh_dev_network_ui(0x24).
+   Queue cluster {cd0f8,cd110,cd128,cd140,cd158,cd170}: aligned census = tick-read/clear + ctor/dtor ONLY (cd110 x4: tick @0x1406ada61/8b, ctor @0x1406b2996, dtor);
+   ctor 0x1406b2800 stages {cd0f8,cd110,cd128,cd140} leas into stack array [rsp+0x60..0x78] @0x1406b2980-d5 (later-loop consumer NOT walked).
+   0x1406ec0a0 = separate pop-helper (14 E8 sites/11 owners), NOT a 3rd 0x1405388e0 pop site. env+0x668 lea census 77 hits: handler+ sibling only queue leas. */
+
+/* ADDENDUM214 (2026-12-10 20:22 UTC session; server64-only, PROGRESS-only -- no persisted struct changed.
+   ctor 0x1406b2800 queue-handle array {[+0xcd0f8],[+0xcd110],[+0xcd128],[+0xcd140]} -> [rsp+0x60..0x78]
+   @0x1406b2987/99d/9b3/9c9 is DEAD spill (ctor straight-line 257 insns/0 jumps; slots never read).
+   Scheduler 0x1401689f0 node (0x20): [+8]=2, vt 0x140959bb0 single-slot (COL 0x1409df870
+   c_client_to_server_request_send_chat_message, slot0 0x140163390 forwarder), str at +0x10
+   (buf+0x10/len+0x18) -> ringpush. Saveowner inner node shape matches (peer=[r9+0x10],
+   inner via peek 0x1406ca090, type=[rsi+8], chat len=[rsi+0x18] ptr=[rsi+0x10]).
+   env+0x668 producers x3+: handler 0x1404c1d20 (sched), sibling 0x1404af5c0 (direct 0x3b),
+   0x1404b8d00 (direct 0x4b/0x1a). No env+0x668 pop consumer found (ringpop x6 all cd408/cd4c0).
+   cd110 0xd0 builder = swapget 0x14016f0f0 ([+8]=3, vt 0x140967ba0 single-slot
+   c_network_message_client_to_server_request, peer=[+0x10], inner ring +0x18/ticket +0x30,
+   inline push) called w/ rcx=[[ctx+0x188]+0xd8] @tick 0x1406ad64b / caller2 0x1406afebf.
+   clear 0x1406ba530 destroys that shape (3 callers). cd118/cd11c/cd120 tick-only. */
+
+/* ADDENDUM215 (2026-12-10 20:34 UTC session; server64-only, PROGRESS-only -- no persisted struct changed.
+   ctx188 join REFUTED alias: tick/caller2 ctx = game+0x1360+0x328 (ctor 0x1401a14a0 @0x1406b519a,
+   ctx-ctor 0x1401710d0 zeroes +0x188/+0x338); [ctx+0x188] = heap 0x1a8 'host' obj (alloc+store
+   0x1401720b0 @0x140172102, base-ctor 0x140172180 zeroes +0xc0/+0xd8/+0xf0 rings, dtor 0x1406f6c10,
+   nullified by 0x140171570/0x140172980). swapget queue [[ctx+0x188]+0xd8] != game+0xcd110 (0x1a8 obj
+   vs game-immediate ring). env (@0x14008c5b0 unwrap, Lua bridge) != game. 0 +0x188 stores w/ game base.
+   [obj+0x118]=2 sole writer = 0x1406a2a80 @0x1406a2b46 (drains [obj+0xc0], sets [ctx+0x338]).
+   env+0x668 -> cd110 join remains a real transfer leg (candidate: 0x1406a2a80 family). */
+
+/* ADDENDUM216 (2026-12-10 20:42 UTC session; server64-only, PROGRESS-only -- no persisted struct changed.
+   Host-object transfer chain CLOSED (ctx188 residue + 6a2a80/695a80): ctx=game+0x1360+0x328,
+   [ctx+0x188]=heap 0x1a8 'host' obj rings +0xc0/+0xd8/+0xf0; peer objs in ctx [ +0x190] ring carry
+   own +0xc0/+0xd8/+0xf0 rings. 173360 (tick @0x1406afcfc) inline-pushes peer[+0xd8/+0xf0] pops into
+   [[ctx+0x188]+0xc0] (lea [rbx+0xc0] @0x140173413/4a3). 6a2a80 (tick @0x1406ada29) drains host +0xc0,
+   JT 7-13 @0x1406a37ec: t8->game+cd0f8, t12/13->cd128, t7 sets [ctx+0x338]+[obj+0x118]=2; NEVER cd110.
+   695a80 (sole caller tick @0x1406ada3a) JT 1-15 @0x140696e24: type3 @0x14069686c pops peer +0xc0 node
+   (6d5240), stamps peer word [+0x10]=[r13+0x80], inline-pushes game+cd110 (@0x1406968bb) = cd110 FILL.
+   Type-7 mint: 16e680 t7 @0x14016e886 (vt 0x140956948 c_network_message_server_to_client_handshake)
+   + 695a80 @0x1406965bc same vt. swapget [[ctx+0x188]+0xd8] drain -> cd110 NOT found (red-herring cand). */
+
+/* ADDENDUM217 (2026-12-10 20:45 UTC session; env+0x668 drain-holder walk, server64 -- PROGRESS-only, no persisted struct changed):
+   Build r15 (0x1406ac620 head mov r15,r8 @0x1406ac663, spill [rsp+0x50] @0x1406ac666, restore @0x1406ace4d) is the
+   CALLER-SUPPLIED out-ring: tick r8=lea [rbp+0xd0] @0x1406ad61b (zeroed @0x1406ad5ca, ticket @0x1406ad5f5-601) ->
+   build @0x1406ad628; caller2 r8=lea [rax+0x18] @0x1406afec4 (rax=swapget node @0x1406afebf) -> build @0x1406afece.
+   All 11 ringpush + 1 scheduler sites in build use rcx=r15 (forwarder @0x1406ad058 cd158->scheduler). r15 is
+   NEVER env+0x668 (handler env=[rdi] @0x1404c1ea4, ADDENDUM215 finding 4). Pop families (own E8 censuses): ringpop
+   0x1405388e0 x6 {cd408:popowner @0x14069416d/1b4, cd4c0:tick @0x1406ad9c3/da17 + caller2 @0x1406afe1a/e70};
+   pophelper 0x1406ec0a0 x14/8 owners rcx={[r8/rdi+0xd8|0xf0] peer, [rsi+0x50], [r14+0x28], [rax+0xe80],
+   [rdi/rsi+0x3f8 tick/caller2]}; peek 0x1406ca090 x28/6 owners rcx=stack slots [rbp+0x340..0x450] +
+   saveowner [rbp+0x158..0x2f8]; inlinepop 0x1406d5240 x24/13 owners rcx={mov rcx,r8 peer/host +0xc0 (695a80
+   @0x140696871/913, 6a2a80 @0x1406a2e2d/373c), [rax+0x5230|0x5248], [r13+0x20|0x50], [r15+8|0x38|0x68], stack}.
+   NONE touches env+0x668. +0x668 lea census (82 mem-disp insns/21,628 fns, 52 leas): env-shaped leas feed ONLY
+   ringpush/scheduler (handler @0x1404c1efc/@0x1404c1f2d, sibling 0x1404af5c0 @0x1404af695, 0x1404b8d00
+   @0x1404b9121/1bb); all other lea+0x668->ringpush are other-object queue fields (0x14054f4c0, 0x1405bfc30,
+   0x140625990, 0x14062a1e0 x9, 0x14062cee0, 0x140630d60, 0x14068d110 x3 -- ADDENDUM209 finding 1) or
+   [rbp+0x668] stack slots; remainder feed string/matrix helpers. No lea+0x668 feeds any pop. Bounded:
+   env+0x668 (push-only by census) drain, if any, is handle-based (stored ptr) -- not found. scratch/envpop_2045/. */
+
+/* ADDENDUM218 (2026-12-10 21:04 UTC session; server64-only, PROGRESS-only -- no persisted struct changed.
+   env+0x668 handle-trace: unwrap 0x14008c5b0 (Lua index fn; edx 0xfff0b9d7 = upvalue 1; NO .pdata owner,
+   1487 E8 callers/472 owners) -- handler env = [L+0x18]+0x40 on the d8 leg. Only 5 env-shaped +0x668
+   producers image-wide (handler 0x1404c1d20 sched x2, sibling 0x1404af5c0 0x3b ringpush, 0x1404b8d00
+   0x4b/0x1a ringpush x2); ALL lea results go straight to ringpush/scheduler rcx, NEVER stored.
+   add-imm 0x668 x3 (0x1404b93d2 settings-dump stack store, 0x1406169cb [[rcx+0x310]+0x668] stack store,
+   0x14062a75e rcx scratch) + lea-store x5 (0x14039bc63, 0x14062b79d, 0x140652954/964, 0x1406850cc) are
+   stack-local field addresses, never ring heads; no lea/add +0x668 feeds any pop helper.
+   Queue-head claim band (aligned, 21628 fns): 0x668 total90/lea52, 0x66c 16/0, 0x670 194/26, 0x674 19/1,
+   0x678 86/25, 0x67c 19/1, 0x680 92/42 -- head field is exactly +0x668 (buf@+0x668 cap@+0x670 head@+0x674
+   count@+0x678 locks@+0x680 per ringpush 0x1401688c0). No indirect drain in 3 env owners (0 vcall sites);
+   handler/sibling/third VAs have 0 qword occurrences image-wide. Bounded: env+0x668 has NO direct or
+   handle-stored drain in server64 .text -- push-only queue; drain is indirect-behind-ABIs or absent.
+   scratch/envhandle_2053/. */
+
+/* ADDENDUM219 (2026-12-10 21:09 UTC session; server64-only PROGRESS pins; no persisted struct changed):
+   Compressed-vehicle writer 0x14012a5f0 (1064B): bool(rcx=fsctx, rdx=pathObj{ptr,len},
+   r8=&content{ptr,len}) -> al ok. Steps: copy content (alloc len+0x10); heuristic
+   out-cap (mul/shr bound @0x14012a683-bc, >=0x80) alloc; deflate 0x1400d06b0
+   (vendored zlib wrapper: alloc-def 0x1400d0680/free-def 0x1400d06a0, init
+   (0,0,0x7080), core 0x1400d4cb0; out-len via *rdx @0x1400d085e; RETURN IGNORED);
+   envelope {MD5-16B over compressed bytes [0..0x10], inLen u32 @+0x10, deflate}
+   alloc(comp+0x14); path+=".bin" (dword 0x140968604 + byte 0x140968608);
+   write via plain 0x14012a980; then DeleteFileW (IAT 0x1408e6188 @0x14012a8a3)
+   on AppData mirror: SHGetFolderPathW(0x801a) IAT 0x1408e6680 + "\Stormworks\"
+   wide @0x140968658 via 0x14012d310 + wconcat 0x14070d750->0x14074e620.
+   MD5 helper 0x1400d7270: init 0x67452301.., Update 0x1400d6ee0, Final
+   0x1400d7080 NON-destructive (restores state @0x1400d71db/fa/21a/23a); DEAD HEX
+   leg 0x1400d6fd0 -> local string freed unread. Reader 0x14012ad00: .bin append,
+   read 0x14012af10, MD5 16B compare @0x14012ae10, inflate 0x1400d0b80.
+   Flush: veh path "working_server/vehicles/%u.xml" (0x1403d7d80) + content
+   0x1403d2ac0("vehicle") -> 0x14012a5f0 => ".xml.bin"; [+0x100] plain 0x14012a540.
+   Proto: bool fs_write_compressed(fsctx, pathObj, content). */
+
+/* ADDENDUM220 (2026-12-10 21:12 UTC session; server64-only PROGRESS pins; no persisted struct changed):
+   Builder 0x1404f3c80 subfield serializers (17 stubs gated [game+8]==4 @0x1404f3d12; each stub E8x1 from
+   builder only; template: type=[ctx+0x20] (0=write/find, 1=read/stream) x flag=[ctx+0x24] (0=find-or-skip,
+   1=create-if-missing) -> arena node 0x60 via 0x140704030([ctx+0x18]+0x60)); field passed as stack arg
+   [rsp+0x20] (cargo 0x14073daf0 via [rsp+0x28] @builder 0x1404f3de1, re-spilled [rsp+0x88] in stub).
+   Table (stub:key:field-offset:finish/delegate):
+     0x14073c800:game_data:+0xba890:0x1401b4a20; 0x14073ca30:tiles:+0x53e0:seed 0x14070a1c0->field+0x00 +
+       ring 0x1404837a0/0x1407380a0 (stride 0x270, buf [field+0x40] cap [field+0x48] head [field+0x4c]);
+     0x14073cdc0:vehicles:+0x10:0x140464480; 0x14073cff0:dynamics:+0x52e0:0x140453c60 (rdx=stub arg);
+     0x14073d210:weather:+0xb9d40:0x1401d82a0; 0x14073d440:missions_global:+0xba428:0x14073bee0
+       (tracked_fires ring loop, field+0x18 sub-ptr); 0x14073d680:ocean:+0x5800:0x1401d2720;
+     0x14073d8b0:tech_tree:+0xba4f8:0x1407253d0; 0x14073daf0:cargo:+0xba498:zone ring loop --
+       nested find cargo->zone, ctor 0x1404d7640 (1.0f floats @+0x18/+0x2c/+0x40), serializer 0x1404d7830
+       (unique_id/vehicle_parent_id/display_name/tags/spawn_position_world/parent_relative_transform/
+       transform/zone_box/zone_radius/dynamic_object_id/global_vehicle_id/global_group_id/
+       vehicle_button_name/vehicle_button_position/cargo_zone_import_cargo_type_string/show_zone_on_map),
+       type1 u16 count via 0x140709f60 cap 0x7fff + ring clear 0x1406cda20;
+     0x14073e030:ropes:+0x5228:0x14042cbf0; 0x14073e260:env_data:+0xb9e48:0x1402243e0;
+     0x14073e490:volcano_manager:+0xba2f8:0x14072d480; 0x14073e6d0:mineral_manager:+0xba320: VIRTUAL
+       call qword ptr [rax] slot0 @0x14073e77e/843 (rdx=stub arg, target built into [field] at runtime);
+     0x14073e8f0:wildlife:+0xbd8:0x1404984c0; 0x14073eb20:oil_spill:+0xba348:0x140226020;
+     0x14073ed50:test_location:+0x218:0x140713bb0 x3 children vehicle/object/zone at [base+0x110/+0x128/+0x140];
+     0x14073f0c0:scripts:+0x188:0x14073b540 (scripts/s ring loop).
+   scratch/subser_2121/ (walk1-5). */
+
+/* ADDENDUM221 (2026-12-10 21:17 UTC session; server64-only PROGRESS pins; no persisted struct changed):
+   Narrow/wide string-pair shapes on the fs layer (discriminated by free pair):
+     narrow pair (0x1400c5f30 free, reset cap 0xf): { char *ptr +0x00; uint32_t len +0x08;
+       uint32_t cap +0x0c; } -- ctor 0x1400ce4d0 default cap 0x20, ptr heap or inline-tail.
+     wide pair (0x140704980 free, reset cap 7): { wchar_t *ptr +0x00; (pad) ; uint64_t size +0x10;
+       uint64_t cap +0x18; } -- SSO capacity 7 wchars.
+   Converter 0x1400ce540(rcx=narrow-in, rdx=&wide-out) -> rax==rdx:
+     strlen over [rcx] (len at +8 NOT read), stream-append 0x140704650 into wide-out,
+     [rsp+0x20] stores 0/2/0/1 never read in ce540 (dead). E8x28/E9x0 (own census).
+   Join 0x1400ce910(rcx=narrow1, rdx=out, r8=narrow2) -> rax==rdx:
+     trusts dword lens [in+8], reserve+memcpy x2 (2nd incl NUL). Narrow+narrow->narrow.
+   AppDataBase 0x14012d310(rcx=&wide-out) -> rax==rcx:
+     cached leg ce540(TLS narrow, out) @0x14012d352; fresh leg SHGetFolderPathW(0x801a)
+     + wide-assign 0x140704a10 + append "\Stormworks\" (12 wchars @0x140968658) via 0x14074e800.
+   Writer mirror-delete (0x14012a5f0): DeleteFileW(AppDataBase ++ ce540(pre-.bin relpath))
+     -- .bin pathStr freed @0x14012a7f0 before the leg; delete arg has NO ".bin" suffix.
+   scratch/ce540_2116/ (walk1-5). */
+
+/* ADDENDUM222 (2026-12-10 21:22 UTC session; stormworks64 debug-spawn chain, own objdump):
+   Request tails: debug_spawn_vehicle (0xa0): +0x90 string16 {buf,len@+0x98,cap@+0x9c};
+   serialize 0x140232430 = FUN_140188bb0(this+0x10) + jmp FUN_1401889c0(this+0x90).
+   debug_spawn_character (0xa8): +0x90 u64, +0x98 u32, +0x9c u32, +0xa0 bool,
+   +0xa4 u32; serialize 0x140232460 asm-verified this session (@0x14023248d/4cd/50a/53f/ae).
+   spawn helper 0x140554680 (9010B): transform copied verbatim (movups/movsd only,
+   0 float arith/compare ops in full-body census); arg11 = [rbp+0x230] VFS type
+   (==4 special load path) -- NOT scale. Applier case 0x23 passes arg11=1.
+   Creature helper 0x1405467c0: scale=xmm3 unchecked (mulss into +0x3f4/+0x3f8/+0x3fc,
+   stored +0x584 @0x1405468a2); template_index r8 unverified before lookup 0x14050eda0
+   @0x14054686b. Character helper 0x1405464e0: category 1, no gate.
+   Animal helper 0x140546680: kind_esi (r8d) selects size multipliers (kind 0/1/else),
+   stores kind+0x574 / scale+0x578. scratch/debugspawn_20261210/. */
+
+/* ADDENDUM223 (2026-12-10 21:25 UTC session; stormworks64 anim pose chain, REA + own objdump):
+   anim_bone_name_intern_entry_append 0x140299b20 (211B, checkpoint user_defined):
+   allocs 0x18 node {name_buf+0x00, len+0x08, index+0x10=0}, copies caller string
+   (resizes via 0x14017ca10, copies via 0x1409a1120), appends to table ring
+   {buf+0x50, cap+0x58, head+0x5c, count+0x60} (grow 0x1408e2260, min cap 0x20 mund),
+   calls anim_bone_name_table_resolve_indices 0x140299c00, frees caller temp,
+   returns node (never null). The resolve fn zeroes +0x10 then first-match
+   len+memcmp scan over rest bones (array+0x08/count+0x10 stride 0x188) sets it;
+   miss leaves 0. Third interned name in create_scene_object_creature is "jaw"
+   (string 0x140b8fcb8 own pefile; stored obj+0xda8 alongside neck+0xd98/head+0xda0).
+   anim_skeleton_pose_blend 0x14029a110 writes rest_count matrices of 0x40 bytes
+   (16 floats from rest[0x10]) then bone_id-indexed matrices with NO capacity
+   parameter and NO bound check; skeleton anim indices ARE bounds-checked
+   (param_2/param_3 < *(skeleton+0x30)). Callers into it: creature aae0 uses a
+   fixed 64x0x40 stack buffer (local_1078[4096], 64x FUN_1401778a0 identity
+   inits); bae0/c0e0 and traversal use the DAT_140d1ddc0 global. No loader-side
+   rest_count<=64 clamp found (parse_anim_blob_into_block 0x140298b50 / 0x140298210
+   cap fill counts at 0x8000, resize uncapped per F s112/s113) -- P47 general
+   half stands; bae0 index instance safe (miss->0 + !=0 guard skips).
+   scratch/boneresolve_2125/. */
+
+/* ADDENDUM224 (2026-12-10 21:33 UTC session; server64 TLS function-local-static gate,
+   own-objdump server64.exe sha256 4b20ceed...5186; NO server64 VAs in SYMBOLS-A --
+   stormworks64-twin restatement only, see the SYMBOLS-A ADDENDUM224 line):
+   Gate 0x14012d280 (133B, .pdata own pefile) is the MSVC _Init_thread_header/footer
+   pattern for a function-local-static narrow string at 0x140ac5100
+   {char *ptr +0x00; uint32_t len +0x08; uint32_t cap +0x0c} (in .data BSS tail:
+   VSz 0x5a470 > RawSz 0x23200 -- zero-init; file bytes there are .pdata bleed,
+   do NOT read them). Guard i32 0x140ac3680 vs gs:[0x58] TLS slot index 8
+   (mov edx,8 @0x14012d286); slow path via CRT acquire 0x1407ed064
+   (EnterCriticalSection 0x140aa8b90; [guard]==0 -> -1 marker, ==-1 -> wait
+   0x1407ed110 ecx=0x64, else stamp TLS from counter [0x140a86aa0];
+   LeaveCriticalSection tail-jmp) + release 0x1407ed004 (++counter, stamps
+   guard+TLS). Winner zero-inits, calls narrow-ctor 0x1400ce4d0 (cap 0x20),
+   registers atexit dtor 0x1408e4ee0 via 0x1407ed47c (free ptr if non-null,
+   len=0 @0x1408e4ef7; cap NOT reset).
+   Sole writer: CRT command-line scan in app-main 0x1406b4c30 (21807B owner;
+   sole E8 caller CRT wrapper 0x1407ed5f0 @0x1407ed6f7;
+   ecx=argc, rdx=argv, r8=envp): loop over argv[i], prefix test
+   0x14085b800 vs "+server_dir"@0x1409a3600 (@0x1406b4d38, eax==0 &&
+   idx<argc); value argv[i+1] copied into the static
+   (gate @0x1406b4deb, reserve 0x1400cf850, memcpy 0x1408180f0,
+   len store [rbx+8] @0x1406b4e19), then backslash->slash conversion
+   (@0x1406b4e24-44) + exactly-one-trailing-slash append
+   (@0x1406b4e46-99). The "+bind_ip"@0x1409a3628 leg (@0x1406b4f36,
+   r15d bit1) re-runs the same store sequence on its own [rbp-0x78]
+   temp for the NETWORK bind address -- NOT a second AppDataBase
+   writer; do not merge. Loop skipped for argc<=0 (@0x1406b4cae-b0);
+   [+server_dir at argv[argc-1] with no following value] -> take-value
+   test fails, static stays empty, AppDataBase fresh leg every call.
+   AppDataBase 0x14012d310 cached leg: cmp [rax+8],0 @0x14012d342 ->
+   ce540(TLS narrow, out) @0x14012d352 (re-converts per call; the narrow
+   static IS the cache, the wide form is not cached). Without
+   +server_dir the TLS len is 0 forever -> SHGetFolderPathW(0x801a)
+   fresh leg every call.
+   E8 censuses (own): gate x8 {0x14012d33d, 0x14012d347, 0x1406b4deb,
+   0x1406b4e1d, 0x1406b4e46, 0x1406b4e51, 0x1406b4e59, 0x1406b4e6c};
+   AppDataBase x27; acquire/release x149 each.
+   scratch/tlsgate2128/. */
+
+/* ADDENDUM225 (2026-12-10 21:35 UTC session) -- stream-append 0x140704650 lane
+   (server64-only layout; stormworks64 VAs unrelated -- PROGRESS-only).
+   Stream object (ctor 0x1406f4040, 644B; [this]=vt 0x1409a2520 slot0 0x1406f63f0):
+     +0x00 vtable* (outer), +0x08 impl* (0x40 alloc, final vt 0x1409a2f40 slot0 0x1406f6390,
+       slot6/+0x30 = 0x1406f3d70 UTF-8->wide impl), +0x18 holder, +0x20 narrow str16
+       {buf,len@+0x10? -- ctor zeroes, cap 0xf @+0x38}, +0x40 wide err str16 (cap 7 @+0x58),
+       +0x60 scratch state ptr (append r13; ctor 0 @0x1406f4188), +0x68 flag byte,
+       +0x6a err-abort flag (ctor 0 @0x1406f40a3), +0x70 consumed-narrow-bytes counter.
+   Append(rcx=stream, rdx=&wide-out, r8=begin, r9=end): narrow cursor [rbp-0x59],
+     end=rsi, out slot r12=[rbp-0x39]; impl vcall [rax+0x30] @0x140704778 with
+     rdx=r13(state), stack [&cursor, buf1 r14, &buf1+len*2, &endptr[rbp-0x49]];
+     eax 0/1 done-copy, 2 per-byte push leg (0x1406f4810), else err/abort legs;
+     [r15+0x70] updated at 6 stores; returns r12. No div/mul in append (1 sar @0x1407047d9).
+   push-caret 0x1406f4810 (76B fast path): appends one wchar (dx zero-extended byte)
+     to wide str16 at rcx {buf@+0, len@+0x10, cap@+0x18}.
+   err-store 0x1406f4a20 (183B): wide-assign out=rcx from src rdx (SSO copy / heap copy).
+   abort helper 0x1400c7250 (32B): 0x1400c71f0 + 0x1408187ac(err @0x140a82818..) then int3 tail.
+   Grow helpers (NOT walked): 0x140745380 (48B), 0x140743c40 (46B). */
+
+/* ADDENDUM226 (2026-12-10 21:40 UTC session) -- client narrow user-folder
+   resolver 0x140182b90 (382B, .pdata 0x140182b90-0x140182d0d), adopts
+   worker-G/H get_user_stormworks_folder disposition (CONFLICTS:218/228):
+     void *get_user_stormworks_folder(void *out_str16)
+       success: out = SHGetFolderPathA(0,0x801a,0,stackbuf) ++ "/Stormworks/"
+         (literal @0x140b850c8 len 0xc; pw_str16_concat_two 0x14017b9a0 @0x140182c7a);
+       failure: out = "" (literal @0x140ae18ee).
+   Sole caller: menu virtual_176 0x140840b50 @0x140845251 (out temp [rbp+0x508],
+   then pw_str16_concat_two @0x1408452e8 with the mod path). Distinct from the
+   wide resolver vfs_user_folder_base_resolve 0x1401f43e0: no override-static
+   (0x140d04ad0) consultation, no wide conversion, no caching. Do NOT cite
+   this as a third AppDataBase leg (that path is server64-only). */

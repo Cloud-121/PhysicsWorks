@@ -14051,3 +14051,1311 @@ struct e_volcano_halo_fields {
    -- all stay record-only until their lanes call (census-only
    re-check s409).
    Flag census UNCHANGED s409: 41 mechanical, 0 NEW. */
+/* s326 window i24437..i24516 @0x140a63080 (38B head is next window's i24517 @0x140a64901;
+   window a63080..a64840, last end 0x140a6485d; next begin i24517 0x140a64901,
+   164B right-boundary range (13 jmp stubs) -- objdump-verified s326). All 80 unw
+   0x140bfce08; lengths 32Bx26 + 49Bx16 + 29Bx15 + 47Bx13 + 41Bx3 + 46Bx2 + 42Bx2 + 61Bx2 + 38Bx1
+   (matches s325 preview exactly). Cumulative flag-word census over e268..e326 extract2
+   dumps recounts 31 distinct words (mechanical count over files <=s326; e327+ future files
+   excluded -- see PROGRESS-E s326 item 3(a) future-file note; prose 31 incl. +0x54 excl. +0xe0
+   -- different compositions, same total, do not conflate):
+   {+0x20/+0x24/+0x28/+0x2c/+0x30/+0x34/+0x38/+0x3c/+0x40/+0x48/+0x4c/+0x50/+0x54/
+    +0x60/+0x64/+0x68/+0x70/+0x78/+0x80/+0x88/+0x90/+0xa0/+0xb0/+0xb4/+0xc8/+0xe0/+0xe8/
+    +0x120/+0x128/+0x140/+0x1e0}. s326 ADDS +0xb4/+0xe8 NEW (a6331c..a633a9 +0xb4 x4 ladder;
+   a64120..a6426c +0xe8 x5 ladder; flag words this window {+0xb0 x4/+0xb4 x4/+0xe8 x5/+0x20 x4} --
+   +0xb0/+0x20 in set; +0x2c absent s326 (last s325 x15 ladder);
+   +0x60 absent s326 (last s325 x7);
+   +0x68/+0x90/+0x54/+0x50/+0x70 absent this window);
+   window-max mask 0x20 x1 (a6426c +0xe8); crawl-high remains 0x80000000 s318 a55d47 (tied s324, not s326).
+   Window shape: 41 sized-delete via 95c65c (26x 32B disp32 + 15x 29B disp8;
+   size census 0x28 x8 dominant + 0x40 x6,
+   singletons 0x148/0x50/0x58/0xb0/0xee0/0x988/0x790 (0xee0 max a647cc mov[f+0xc0]; 0x10 min x3);
+   fields +0x20..+0x1d0) + 17 flag-gated via 17b520 (14x lea + 3x mov; +0x20 mov-form x3 s326) +
+   22 vector via 95c928 (elem-dtors 8d4a80 x12 + 2dde00 x4 + 8fce0 x6; costliest r8d 0xf3=243 elems x2
+   @a6391b/a63ccb -- below s299 506-elem max). 7 window raw-byte phantoms s326 (vector addend 0xbe8 x2
+   at a638ea/a63c9a; flag disp32 0xe8 x2 each on 5 +0xe8 heads a64120/a641bb/a641f6/a64231/a6426c;
+   scan-E counts 94 raw hits for 81 heads (80 window + anchor))
+   -- objdump resolves each head to exactly one real call.
+   Gap targets first sighted by E s326: none strict-0-hit (smallest DYN prior-count 794ad0
+   pre326shortform=13 per DYN -- previously sighted, do not mint); 8d4a80 (x38, NOENTRY) is the
+   window's dominant non-17b520 gap target and the vector elem-dtor (r9) -- record only, owner lane decides.
+   No SYMBOLS-E rows minted s326; owner lane (EH/frame + accessor) decides. */
+/* s410 E additions: NONE minted. Band 327630..32af10 audited RECORD-ONLY:
+   owned rows (census-only s410 -- J direction_code_select_from_matrix
+   327630 (1040B, E8x2 fn 326d90 @326f96 + fn 392ae0 @392d15; ecx
+   0/1/2/3 ladder @32765f..6d, jt cmp $5 edx guard @3276d8, table
+   @327a28 idx @3276e7, 95c3a0 cookie only outgoing; ret @327a25 +
+   jt data @327a28..327a3f), J embedded_struct_a0_clear_rings
+   327a40 (208B, E8x16 fn 8846d0 + E9x32 gap-stub sites + lea x10;
+   ->9b6ac0 x5), J slot_entry64_copy 327b10 (162B, E8x2;
+   ->17ca10 x2 + 9a1120 x2), J slot_array16_append_ptr_pair 327c00
+   (144B, E8x4+E9x3; ->296940 x1 + 8e14a0 x1), B/I/J
+   matrix3x3_at30_is_signed_permutation 327ce0 (233B, E8x9 fn
+   489520 x7; no real outgoing), D/E
+   c_scene_vehicle_component_dynamic_base::virtual_24_helper /
+   vehicle_component_resize_int_array_to_definition_count 327de0
+   (373B, E8x4; ->9b6ac0 x2 + 9b6adc x2), B/D
+   c_scene_vehicle_component_base::allocate_slot_array /
+   virtual_16 327f60 (197B, qword x68 table home; ->9b6ac0 x1 +
+   9b6adc x1), E c_scene_vehicle_component_base::write_data_fields
+   328750 (9925B, E8x2 fn 32b8c0 @32b8e0 + fn 32d590 @32d5b4; field-
+   write fan-out 17b550 x36 + 17ca10 x35 + 1889c0 x19 + 190a90 x19
+   ...) -- PROGRESS-E s410 finding 3(a)).
+   Unowned begins RECORD-ONLY, no mint (finding 3(b)/4):
+   327c90 (70B, E9x7 sites @a0fce7..@a26024; lea rax=@0x140b11798
+   ->[rcx] @327ca4, free [rcx+0x70] via 9b6ac0 @327cb6 when
+   [rcx+0x78]!=0, ret @327cd5); 328050 (149B, qword x68, key-match
+   scan over [rcx+0x58] ring, div edi @328095, 0x40 stride);
+   3280f0 (31B, qword x68, shim ->324a70 @328105);
+   328110 (65B, E8x4 fn 7fdf70, free [rcx+0x88] via 1dfc30 @32812f);
+   328160 (1516B, qword x69, affine-divsd @328244/248, sqrt-guard
+   @328288, normalize gate @32829f, vtbl *0x258 @328321);
+   32ae20 (232B, E8x2 fn 80acc0 @80adee + fn 80c5c0 @80c6e2;
+   dual byte-set flags [r8+0x24]/[rax+0x14] + 9117c0 x2 @32ae97/
+   aee1 with lea @0x140ae18ee shape, restore [rsi+0x18/20],
+   ret @32af07) -- all RECORD-ONLY (finding 3(e)/4).
+   NOENTRY gap bodies NEW s410 (finding 2):
+   327bc0 (51B incl ret @327bf2: r8d=ecx; ecx==0 -> al=1 ret;
+   ecx>0x12c -> al=0 ret; else mul $0xcccccccd by-r8d divmod
+   shape: eax=r8d, ecx=(edx>>4)+1, div ecx (divisor >=1 by
+   construction shape), setb al on edx<5 @327bec..ef, ret) in the
+   78B gap after 327b10 -- sole E8 caller fn 6be1b0 @6c2dd2
+   (ecx=[r15+0x24f0] @6c2dcb, test al je-skip @6c2dd7 -- recorded-not-joined);
+   327dd0 (5B: mov rdx->[rcx+0x58] @327dd0, ret @327dd4) in the
+   23B gap after 327ce0 -- E8/E9/lea/qword 0 s410. Joint at
+   32742e/327630 walked s410 (2 int3 + NOENTRY 327430 328B incl
+   jt @327570 then fresh prologue @327630; 327630 ret @327a25 +
+   jt data inside span).
+   Hosts full re-grep DISCHARGED s410 (finding 5; dumps
+   e410_host_*_full.txt byte-identical to e400 s410):
+   2b6c20 (3375B idx5999, owners=[] strict s410, 763-line dump,
+   121 call lines, string-describe shape 17ca10/9a1120 + field-
+   register legs via 2a64e0/2a5e90, ret @2b794e);
+   3d1180 (1747B idx7943, owners=[] strict s410, 474-line dump,
+   vt *0x2a8/*0x420 calls, divss @3d14fc, 9b6ac0 frees, ret
+   @3d1851); 2be295 (1671B idx6047, owners=[] strict s410,
+   404-line dump, mid-body xmm chunk -- head @2be295 has no
+   prologue, jmp @2be299 into body, divss lattice x10+, calls
+   2bea20 etc, falls past end @2be91c to 2be95b -- CORRECTING-leg
+   candidate, NOT an independent head; full re-grep confirms
+   record-only) -- all stay record-only until their lanes call.
+   Flag census UNCHANGED s410: 41 mechanical, 0 NEW. */
+/* s411 E additions: NONE minted. Band 32af10..32b800 audited RECORD-ONLY:
+   unowned begins (census-only s411 -- walk joints first after 32ae20
+   end @32af08: 8B int3 to 32af10, owners=[] strict s411, all true
+   .pdata begins containing()==self):
+   32af10 (400B idx6768, E8x0/E9x0, qword x68 table-home --
+   6-arm index-mapper over [rcx+0x30/34/38/3c/40/44/48/4c/50] +
+   ring scan over [rcx+0x58]->[+0x48/50/54/58], divl [rbx+0x50]
+   @32b025, jt @32b088 (6 entries), ret @32b075/@32b087;
+   NOENTRY callee 14?2f8cc0 gate call @32b033);
+   32b0a0 (400B idx6769, E8x0/E9x0, qword x68 table-home --
+   400B twin of 32af10, same jt @aligned 32b218, gate call
+   2f8cc0 @32b1c3, ret @32b204/@32b216; table slot [x+8] vs
+   32af10 slot [x+0] consecutive qword homes);
+   32b230 (267B idx6770, E8x0/E9x0, qword x68 table-home --
+   6-arm index-mapper over tail [rcx+0x58] field, jt @32b3b0,
+   no gate call, fall into 32b33b @32b33b-region);
+   32b33b (141B idx6771, E8x0/E9x0, qword x0 -- ring-scan tail:
+   div [rsi] @32b357, gate 2f8cc0 @32b360, [rbx+0/{4,8}] vs
+   [r9+{0,4,8,c}] cmp, out-index [r15]=r8d on hit @32b3a8,
+   ret @32b3a7);
+   32b430 (49B idx6772, E8x0/E9x0, qword x3 -- flag0/call/flag1
+   forwarder: ->31f210 @32b449 on [rcx+0x58], ret @32b45f);
+   32b470 (49B idx6773, E8x0/E9x0, qword x68 --
+   vtbl-slot-0x2a0 twin of 32b430: call *0x2a0(%rax) @32b488,
+   ret @32b49f);
+   32b4b0 (68B idx6774, E8x0/E9x0, qword x58 -- stack-arg
+   repacker shim [rsp+0x80/88/90/98]->[rsp+0x20/28/30/38] +
+   byte0= + ->31fdd0 @32b4ea, ret @32b4f3);
+   32b500 (98B idx6775, E8x0/E9x0, qword x1 @0x140b11798 --
+   vptr-store 0x140b11798->(rcx) @32b51b + gated free
+   [rcx+0x70] via 9b6ac0 @32b52d when [rcx+0x78]!=0 + sized-free
+   0xa8 via 95c65c @32b54f when dl&1, ret @32b561; scalar-dtor
+   shape);
+   32b570 (321B idx6776, E8x2 fn 49b9a0 @49b9cf + fn 4bf060
+   @4bf4a4, qword x0 -- 18-field clear: 9x ptr+len free/zero
+   pairs via 9b6ac0 @32b587/59f/5b8/5d1/5ea/606/62b/653/67b +
+   9x len-only zeroes, ret @32b69e/@32b6b0);
+   32b710 (166B idx6778, E8x0/E9x0, qword x44 -- vtbl 0x2a8 +
+   gate r9d>1 -> 0x420 accessor + str-reserve 17ca10 @32b76a +
+   memcpy 9a1120 @32b77f + free buf 9b6ac0 @32b794, ret @32b7b4);
+   32b800 (178B idx6779, E8x35 E9x1, qword x26 -- wide-caller
+   dual-leg: ->31f210 @32b828 + ->8ca030 @32b837 + flag-bit
+   0x2000 gate @32b855/861 -> 20e550(0x63f) @32b86d ->
+   8b7f20 @32b883 + 9b6ac0 x2 @32b847/893, ret @32b8b1).
+   Owned row inside band (census s411 -- endpoint, NOT rewalked):
+   32b6c0 (78B idx6777, G-owned get_name, qword x137 table-home;
+   ->17ca10 @32b6e0 + ->9a1120 @32b6f6 per scan2 sec D s411).
+   NOENTRY gap bodies NEW s411 (finding 2):
+   32b3d0 (8B incl ret @32b3d7: rax=[rcx+0x58], eax=[rax+0x58],
+   ret) in the 104B gap @32b3c8..32b430 after 32b33b --
+   first body candidate;
+   32b3e0 (29B incl ret @32b3fc: rax=[rcx+0x58], xmm0=[rax+0xc0],
+   eax=[rax+0xc8] -> (rdx) 12B store) second body;
+   32b400 (29B incl ret @32b41c: rax=[rcx+0x58], xmm0=[rax+0xcc],
+   eax=[rax+0xd4] -> (rdx) 12B store) third body;
+   32b420 (13B incl ret @32b42c: rax=[rcx+0x58],
+   xmm0=movss [rax+0x2b0], ret) fourth body -- 4 getter bodies
+   in 78 non-int3 bytes (26 int3-pad bytes in gap per scan sec C);
+   32b7c0 (29B incl ret @32b7dc: 48B zero-store (rdx) 6 qwords
+   + rax=rdx ret) + 32b7e0 (21B incl ret @32b7f4: rax=[rcx+0x58],
+   test 0x2000 [rax+0x2b8], seta al) in the 74B gap
+   @32b7b6..32b800 after 32b710 (50 non-int3 bytes).
+   All true .pdata begins (except NOENTRY gap bodies) stay
+   RECORD-ONLY this session (finding 3); no SYMBOLS-E rows
+   minted s411; owner lanes (327f60-table / vehicle-component
+   lane) decide.
+   Frontier (finding 4): 32b8c0 (143B idx6780, E-owned
+   vehicle_component_write_data_with_custom_name -- census-only
+   s411, body walked census-confirm: ->328750 @32b8e0 +
+   flag-1 leg ->17b550 @32b8fc ->8f7410 @32b920 + free
+   9b6ac0 @32b930) + 32b950 (136B idx6781, G-owned
+   c_scene_vehicle_component_lua::get_sender_name) abut the band;
+   run 32b9e0..32deb0 all unowned (221B/349B/674B/1625B/3081B +
+   micro chain 32d30c/31e/36c/380 + 32d888/da84/daa0/dca0/deb0),
+   owned heads 32d300/32d590/32d700/32e3d0+ close the frontier
+   window (first unowned after band = 32b9e0 idx6782).
+   Flag census UNCHANGED s411: 41 mechanical, 0 NEW. */
+/* s412 E additions: NONE minted. Band 32b9e0..32c530 audited RECORD-ONLY:
+   unowned begins (census-only s412 -- walk joints first after 32b950
+   end @32b9d8: 8B int3 to 32b9e0, owners=[] strict s412, all true
+   .pdata begins containing()==self):
+   32b9e0 (221B idx6782, E8x0/E9x0, qword x65 table-home --
+   gated string getter: test 0x2000 [rcx+0x58]+0x2b8 @32ba06/10
+   jbe -> rsi=[rsp+0x28] + bl=0 @32ba79/7e; else build temp via
+   17ca10(1) @32ba2f + memcpy 9a1120 @32ba4b from 0x140ae18ee (empty
+   string, s412 str read) + compare-vs 9a1850 @32ba6c on [rbp+0xa8]
+   len [rbp+0xb0] -- equal -> strcmp-style cmp result drives bl;
+   ret @32babc; outgoing 17ca10/9a1120/9a1850/9b6ac0 -- the [rsp+0x20]
+   0/1 guard pair @32ba02/51/89 is the EH-scope shape);
+   32bac0 (349B idx6783, E8x6 fn 33e580/353150/39a520/3a1e00/3e1fd0/
+   4392b0, qword x0 -- integer-space mapper: sign-bit flags
+   bit0/bit1/bit2 of byte [rax+0x40] (rax=[rcx+0x58]) -> negations
+   (not/and $1 @32baf8/fa, lea -1(,%rax,2) @32bafd; cmovne negs
+   @32bb10/20) + linear form over [rbx+0x18/1c/20/30/34/38/3c/40/44/
+   48/4c/50] (imul @32bb23/27/2e/32/3b/44/48/59/60) + [r9+0/4/8]
+   affine inputs -> stack int3 [rsp+0x40/44/48] @32bb50/70/75; then
+   octree_cell_lookup 8e15a0 (B-named checkpoint) @32bbe2 on
+   (rbp, lea[rsp+0x40], r8=lea[r8+signs*8] @32bbb0 lane, lea[rsp+0x30]
+   flag3) -> [rsp+0x20]=0x100 @32bb85 + sign-clamped lanes; hit-path
+   ring divl [rdi+8] @32bbfa with cmp-vs-[rdi+0x10] jae-empty @32bbee/f1
+   + elem ([rdi]+rdx*8) @32bc00; ret @32bc1c);
+   32bc20 (674B idx6784, E8x7 fn 34c7d0/360630/3ef6f0/3fc610/404fa0/
+   41ee80/434bc0, qword x59 -- Lua table writer: 9x luaH_new_table_obj
+   ba820 tail-push (ret tail ->[rcx+0x10] + tag 0x45 @+8 @32bc47/4a +
+   +0x10+=0x10, GC-gated luaC_step a61c0 @32bc69 gated [rax+0x18]>0
+   @32bc5f/64) + 5x luaS_newlstr b5640 intern (keys @0x140ae2764='name'
+   @32bc81, @0x140b1278c='pos' @32bcf7, @0x140ae0aac='x' @32bd74,
+   @0x140ae0ab0='y' @32bdd8, @0x140b86c68='z' @32be3c -- str reads s412;
+   tag-byte |=0x40 @32bc9b/0d11/8e/f2/56) + 5x lua_settable 984a0 @32bcf2/
+   dd3/e37/e9b/ea5 + vcall *0x2a0 (32b470 twin slot) @32bcc4 +
+   lua_pushstring 97f50 @32bcd1 + luaC_step x7 total + 9b6ac0 @32bce1;
+   scalars cvtdq2pd [r14+0x18/1c/20] -> tag 3 @32bdb4/be/7c; ret @32bec1);
+   32bed0 (1625B idx6785, E8x26 fn 32c530 x9 + 3fa470 x5 + 3d1180 x4 +
+   39f6a0 x3 + 419f10 x2 + 4044a0/422ff0/45be90 x1, qword x0 --
+   slot-string builder: 17b550 x4 @32bf2d/c055/c12b/c3b5 + snprintf
+   0923b0('%u' @0x140b915f8) @32bf41 + strstr 99f958('$[' @0x140b19af0)
+   @32bfc9 + memcmp 9a5050(']' @0x140b8dd8c) @32c010 backward scan +
+   format-string legs 17c240('%.2fL/s' @0x140b69618 @32cb1b, ' / %.1fAtm'
+   @0x140b69608 @32cb7e) + 17c340('%f' @0x140ae2218) x4 @32c8d9/c994/
+   d99/ed5 + append 17b9a0 x4 @32c2e4/c337/c347/c39d + reserve/memcpy
+   17ca10 x13/9a1120 x13 + free 9b6ac0 x14; ret @32c527);
+   32c530 (3081B idx6786, E8x0/E9x0, qword x62 -- host serializer
+   over five ring subobjects [r13+0xb8/c0/c4/c8, +0xd0/d8/dc/e0,
+   +0xe8/f0/f4/f8, +0x100/108/10c/110, +0x118/120/124/128]: per-ring
+   divl cap @32c5c8 + divl [d8] @32caa9 + divl [f0] @32cd57 + divl [108]
+   @32ce63 + divl [120] @32cf93 (all UNGUARDED in-span -- parked
+   dynamic-test family; see PROGRESS s412 finding 5(a)) + vtbl
+   probes *0x88/@c5f7 *0x90/@c74e *0x98/@c89f *0xa0/@c95a *0xa8/b0/b8/
+   c0/c8/d0/@ca1a..ca56 + subobj+0x18 test + [subobj+0x20] test @32cabd/
+   cac8 + [subobj+0x34] id -> -0x30/80 scalars; builds via 20e550(0x48/
+   0x49) @c636/c64c/c788/c79e/cfdf/cff6 + 17ca10 x14 + 9a1120 x14 +
+   17b550 x2/17b9a0 x1/17c240 x2/17c340 x4 + 296940 singleton @32ce92 +
+   2ed970 fallback @32cb3e + 2e5010 str16-assign x9 + 32bed0 builder
+   x9 @32c6b8/c807/c906/c9c2/cbc1/cccc/cdc9/cf04/d066 + this+0x10 test
+   @32ca20..ca56; ret @32d137; 455B gap after @32d139..32d300 holds 14
+   NOENTRY vtable bodies (finding 2) -- qword x62 tables @0x140af4820/
+   0x140b01398 family: [.., 32c530, 32b710, ..] consecutive at +0x00/+0x08).
+   Owned rows abutting (census s412 -- census-confirm walks, NOT
+   re-minted):
+   32b950 (136B idx6781, G-owned get_sender_name, qword x65 table-home;
+   vcall *0x2b0 gate @32b973 -> copy [rdi+0xa8/0xb0] via 17ca10 @32b992 +
+   9a1120 @32b9a8 else ->31f210 @32b9b6, ret @32b9d6 -- finding 4(a));
+   32d300 (12B idx6787, base::slot_1_update_logic_slots x7 strict rows,
+   qword x62 -- head 11B walked s412: mov rbp,[rsp+0x18] @32d300 + push
+   rdi + sub $0x20 + xor ebp @32d30a (prologue-only; body is the 32d30c+
+   chain head under it -- finding 4(b)); gap bodies NEW s412 (finding 2):
+   32d140 (69B incl ret @32d184: decrement loop over ring5 [rcx+0x100/
+   108/10c/110], divl [rcx+0x108] @32d15b, dec [rdx+0x28] if nonzero
+   @32d16c/73/75, ret @32d184) in the 455B gap @32d139..32d300 after
+   32c530 -- first body candidate, qword x62 table-home slot adjacent
+   to 32c530's (@0x140af47e8 vs 32c530 @0x140af4820 -- same family run);
+   32d190 (60B incl ret @32d1cc: increment loop, divl [rcx+0x108]
+   @32d1ae, add r10d(=edx) to [rdx+0x28] @32d1bf, ret @32d1cc) second body,
+   qword x61;
+   32d1d0 (7B incl ret @32d1d6: eax=[rcx+0xc8] ret) third body, qword x62;
+   32d1e0 (28B incl ret @32d1fb: ring1 getter -- eax=[rcx+0xc4]+edx,
+   divl [rcx+0xc0] @32d1ea, rax=[rcx+0xb8]+rdx*8 -> rax ret) fourth body,
+   qword x62;
+   32d200 (7B incl ret @32d206: eax=[rcx+0xe0] ret) fifth body;
+   32d210 (28B incl ret @32d22b: ring2 getter divl [d8] @32d21a) sixth body;
+   32d230 (7B incl ret @32d236: eax=[rcx+0xf8] ret) seventh body;
+   32d240 (28B incl ret @32d25b: ring3 getter divl [f0] @32d24a) eighth body;
+   32d260 (7B incl ret @32d266: eax=[rcx+0x110] ret) ninth body;
+   32d270 (28B incl ret @32d28b: ring5 getter divl [108] @32d27a) tenth body;
+   32d290 (7B incl ret @32d296: eax=[rcx+0x128] ret) eleventh body;
+   32d2a0 (28B incl ret @32d2bb: ring4 getter divl [120] @32d2aa) twelfth body;
+   32d2c0 (7B incl ret @32d2c6: eax=[rcx+0x140] ret) thirteenth body;
+   32d2d0 (41B incl ret @32d2f6: ring6 guarded getter -- cmp edx vs
+   [rcx+0x140] jae -> eax=0 ret @32d2f4/f6 @32d2d0; else divl [rcx+0x138]
+   @32d2e2 + elem [rcx+0x130]) fourteenth body -- 14 bodies, 350 non-int3
+   bytes (105 int3-pad bytes in gap per scan sec C).
+   All true .pdata begins (except NOENTRY gap bodies) stay
+   RECORD-ONLY this session (finding 3); no SYMBOLS-E rows
+   minted s412; owner lanes (327f60-table / vehicle-component
+   lane) decide.
+   Frontier (finding 4): owned heads 32d300 (12B idx6787,
+   slot_1_update_logic_slots) / 32d590 (362B idx6792,
+   component_custom_name_and_children_load) / 32d700 (392B idx6793,
+   microprocessor_logic_slots_xml_transfer) / 32e3d0 (2674B idx6799,
+   mm_ui_element::virtual_296) close the frontier window; run
+   32d30c..32deb0 all unowned (18B/78B/20B/263B + 508B/23B/502B/520B/
+   1306B), first unowned after owned abutment = 32d30c idx6788.
+   Flag census UNCHANGED s412: 41 mechanical, 0 NEW. */
+/* s413 E additions: NONE minted. Band 32d30c..32d380 + 265B gap after
+   32d380 @32d487..32d590 audited RECORD-ONLY (census-only s413 --
+   walk joints first after owned 32d300 abutment: 0B int3 gaps between
+   32d300/32d30c/32d31e/32d36c/32d380, owners=[] strict s413, all true
+   .pdata begins containing()==self (e413_scan sec B/F + e413_verify
+   sec 1 s413); the four unowned begins are interior legs of the one
+   B-owned logical body headed at 32d300 -- RECORD-ONLY, never mint
+   interiors (validator lesson s410/s411/s412)):
+   32d30c (18B idx6788, E8x0/E9x0, qword x0 -- ring1 head leg:
+   rsi saved [rsp+0x38] @32d30c, rdi=rcx @32d311, esi=ebp @32d314,
+   cmp 0(%rcx,%rbp),[rcx+0xc8] @32d316 jbe ->32d36c @32d31c);
+   32d31e (78B idx6789, E8x0/E9x0, qword x0 -- ring1 loop leg: rbx
+   saved [rsp+0x30] @32d31e + nop-alignment to @32d330; loop eax=
+   [rdi+0xc4]+esi @32d330/338, divl [rdi+0xc0] @32d33a (cap
+   [rdi+0xc0] UNGUARDED in-span -- parked dynamic-test family; see
+   PROGRESS s413 finding 5(a)), rbx=[rdi+0xb8]+rdx*8 @32d340/347,
+   vcall *0x48 @32d351 + *0x40 @32d35a on rbx, inc esi/cmp [rdi+0xc8]/
+   jb loop @32d35d/35f/365, rbx restore @32d367 -- falls through to
+   32d380 chain via 32d36c @32d36c);
+   32d36c (20B idx6790, E8x0/E9x0, qword x0 -- ring2 head leg: r8d=
+   ebp @32d36c, rsi restore @32d36f, cmp [rdi+0xe0] @32d374 jbe
+   ->32d3b4 @32d37a, nop @32d37c -- falls through to 32d380 @32d380);
+   32d380 (263B idx6791, E8x0/E9x0/E8-real-x0 (phantom @32d3d7
+   immediate, dump-walked), qword x0 -- rings 2..5 reset legs of the
+   same 32d300-headed body: ring2 loop eax=[rdi+0xdc]+r8d @32d388,
+   inc r8d @32d38b, divl [rdi+0xd8] @32d38e (cap [rdi+0xd8] UNGUARDED),
+   rdx=[rdi+0xd0]+rdx*8 @32d394/39b, [rdx+0x20]=rbp @32d39f,
+   movq $0x3f800000,[rdx+0x28] @32d3a3 (1.0f bit pattern, walked bytes
+   not a claimed float semantic), cmp/jb loop @32d3ab/b2; ring3 head
+   @32d3b4 (r8d=ebp, cmp [rdi+0xf8] @32d3b7 jbe ->32d406) + nop @32d3bf
+   + loop eax=[rdi+0xf4]+r8d @32d3c0/c8, divl [rdi+0xf0] @32d3ce (cap
+   [rdi+0xf0] UNGUARDED), rdx=[rdi+0xe8]+rdx*8 @32d3d4/db, zero
+   [rdx+0x20/28/30/38] @32d3df/e3/e7/eb + 0x3f800000 @[rdx+0x40/44]
+   @32d3ef/f6, cmp/jb @32d3fd/404; ring4 head @32d406 (cmp [rdi+0x110]
+   @32d409 jbe ->32d43d) + loop eax=[rdi+0x10c]+r8d @32d411/419, divl
+   [rdi+0x108] @32d41f (cap [rdi+0x108] UNGUARDED), rcx=[rdi+0x100]+
+   rdx*8 @32d425/42c, [rcx+0x20]=rbp @32d430, cmp/jb @32d434/43b;
+   ring5 head @32d43d (cmp [rdi+0x128] @32d440 jbe ->32d47c) + nop-pad
+   @32d448..44f + loop eax=[rdi+0x124]+r8d @32d450/458, divl
+   [rdi+0x120] @32d45e (cap [rdi+0x120] UNGUARDED), rcx=[rdi+0x118]+
+   rdx*8 @32d464/46b, [rcx+0x20]=rbp @32d46f, cmp/jb @32d473/47a;
+   epilogue @32d47c: rbp restore [rsp+0x40] @32d47c, rsp+=0x20
+   @32d481, pop rdi @32d485, ret @32d486 -- the ONLY ret in the
+   32d300-headed logical body; extent 32d300..32d486 (ret) = 390B).
+   Gap body NEW s413 (finding 2): NOENTRY 32d490 (255B incl ret
+   @32d58e: r10d=0 @32d490, rcx->r8 @32d493, ring2 loop @32d4a2..4d0
+   (divl [rcx+0xd8] @32d4b0, [rdx+0x20/28]=r10 @32d4c1/c5), ring3 loop
+   @32d4e0..512 (divl [rcx+0xf0] @32d4ee, [rdx+0x20/28]=r10 @32d4ff/503
+   + [rdx+0x30]=r10d @32d507), ring4 loop @32d520..54c (divl [r8+0x108]
+   @32d530, [rcx+0x20]=r10 @32d541), ring5 loop @32d560..58c (divl
+   [r8+0x120] @32d56f, [rcx+0x20]=r10 @32d581), ret @32d58e) in the
+   265B gap @32d487..32d590 after 32d380 -- 9B int3 pad to @32d490 +
+   1B int3 pad @32d58f; qword x62 table-home (first home
+   @0x140af47e0; neighbors read s413 at 0x140af47b0:
+   [.., 32d300, 0x14008fce0, 32d490, 32d140, 32d190, 0x14008fce0,
+   32d2c0, 32d2d0, .., 32c530, 32b710, ..] -- the same
+   vehicle-component vtable family as 32d300/32c530, between the
+   32d300 head and the s412 gap bodies 32d140/32d190); NOENTRY (no
+   .pdata entry -- e413_verify sec 1d s413: 0x14032d487
+   is_begin=False containing=None for the gap start; 32d490 is
+   interior by the same test).
+   Owned rows abutting (census s413 -- census-confirm walks, NOT
+   re-minted):
+   32d300 (12B idx6787 span, unw 0x140bf94b0, B-owned
+   c_scene_vehicle_component_base::slot_1_update_logic_slots x7
+   strict rows s413, qword x62 -- head walked s412+s413: mov
+   rbp,[rsp+0x18] @32d300 + push rdi @32d305 + sub $0x20 @32d306 +
+   xor ebp @32d30a; logical body 32d300..32d486(ret) 390B via the
+   four interior legs above -- finding 4(a));
+   32d590 (362B idx6792, component_custom_name_and_children_load,
+   E8x54/E9x1 census-confirm s413, qword x4 -- head walk s413:
+   prologue @32d590..5a4 + ->328750 @32d5b4 + testb $1,[r14+0x10]
+   @32d5bb jbe @32d6e1 + 17b550 @32d5d5 + 8f7410 @32d5f9 + 9b6ac0
+   @32d609 + vcall *0x3c0 @32d62a/*0x3f8 @32d636 + ->32d700 @32d64f
+   -- census-confirm only, B/E/J rows stand, no correction;
+   finding 4(b)).
+   All true .pdata begins (except NOENTRY gap body 32d490) stay
+   RECORD-ONLY this session (findings 3-4); no SYMBOLS-E rows
+   minted s413; owner lanes (B slot_1 family / vehicle-component
+   lane) decide.
+   Frontier (finding 4): owned head 32d300 (12B span idx6787) heads
+   the logical body under the s413 band; owned heads closing the
+   window: 32d590 (362B idx6792) / 32d700 (392B idx6793) /
+   32e3d0 (2674B idx6799) / Lua matrix block 32ee50..32fed0 (G lane);
+   run 32d888..32deb0 still unowned (508B/23B/502B/520B/1306B),
+   first unowned after owned abutment = 32d888 idx6794.
+   Flag census UNCHANGED s413: 41 mechanical, 0 NEW. */
+
+/* s414 (2026-12-10 19:18 UTC): band 32d888..32deb0 RECORD-ONLY audit
+   (no new struct; no mint). 32d888 (508B idx6794) + 32da84 (23B
+   idx6795) are the interior/epilogue legs of the OWNED 32d700 body
+   (392B idx6793 span; logical extent 32d700..32da9a(ret) 922B --
+   32d888 has no ret in-span; 32da84 is the shared epilogue reached
+   by E9 x3 @32d7df/866/878 + rel32 je/jae x3 + fall-through).
+   True unowned heads 32daa0 (502B idx6796, E8x4) / 32dca0 (520B
+   idx6797, E8x1, E9-tail to 984a0) / 32deb0 (1306B idx6798, E8x1,
+   ret @32e3ab + post-ret tail @32e3ac..c4) stay RECORD-ONLY; owner
+   lanes decide. Frontier: owned 32e3d0 (2674B idx6799) + Lua
+   matrix block 32ee50..32fed0 above; next unowned frontier =
+   33010c+ (begin after 32fed0). Flag census UNCHANGED s414: 41
+   mechanical, 0 NEW (s326-window flag words +0xb0/+0x20/+0xe8
+   already in set; band has no 17b520 heads). */
+/* s415 (2026-12-10 19:22 UTC): band 33b34a..33cc90 RECORD-ONLY audit
+   (no new struct; no mint). 22 unowned .pdata begins are all
+   split-span interior/epilogue legs of the surrounding OWNED
+   c_scene_vehicle_component_lua slot bodies (33b300 slot160_pose_sample
+   x2 + 33b480 slot161_pose_sample_blend x2 + 33b700
+   slot_electric_charge_factor_query x3 + 33bb40 sfx_update x4 +
+   33c1d0/33c300/33c430 slot182/183/184_pose_publish + 33c560
+   slot185_pose_snapshot_write + 33c6b0 slot186_pose_snapshot +
+   33c790 slot187_pose_publish + 33c930 slot188_ray_nearest_dist;
+   every 0B gap + no ret in-span or epilogue-only + interior-branch
+   edges only from the owned head -- e415_scan2 s415). NOENTRY gap
+   micro-bodies 33b620/33b660 (in the 155B gap after 33b5fb) +
+   33be30/33bee0 (227B gap after 33bde0) + 33bf50/33bf70 (92B gap
+   after 33bf10) + 33c190/33c1b0 (66B gap after 33c120) are
+   table-homed (0x140b65620/28, 0x140b65670/78, 0x140b65688/90,
+   0x140b656b0/b8) in the same vehicle-component vtable family as
+   the owned slot heads (0x140b65610..0x140b65738); RECORD-ONLY,
+   owner/G-table lane decides. Frontier: owned 33cc90
+   (slot189_transform_from_link x2) + unowned legs 33ccb5/33cd5e/
+   33cda8/33cf15/33cf55/33d02b (RECORD-ONLY below); next routine
+   hosts census-confirm s415 (2b6c20/3d1180/2be295 still owners=[]
+   -- e415_scan sec A2 s415). Flag census UNCHANGED s415: 41
+   mechanical, 0 NEW (band has no 17b520 heads). */
+
+/* s416 (2026-12-10 19:27 UTC): band 33cc90..33d050 RECORD-ONLY audit
+   (no new struct; no mint). 6 unowned .pdata begins are all
+   split-span interior legs of the surrounding OWNED
+   c_scene_vehicle_component_lua slot bodies (33cc90
+   slot189_transform_from_link x2 + 33cd70 slot190_transform_apply x2
+   + 33cf20 slot191_transform_from_link x2; every 0B gap + no ret
+   in-span or epilogue-only + interior-branch edges only from the
+   owned head -- e416_scan2 s416). Owned closes 33d050
+   (slot192_pose_record_push x3, single-span 735B) + 33d330
+   (slot193_transform_project x2, single-span 348B, census-confirm
+   only) + 33d490 (slot194_transform_apply x2, census-confirm only)
+   confirmed in-band: qword homes 0x140b65700/08/10/18/20. The 149B
+   gap after 33d490 (33d53b..33d5d0, nonint3=99) holds the 3 NOENTRY
+   gate stubs 33d540/33d570/33d5a0 (tail-jmp to E-owned ring entries
+   907380/9074f0/907660, s208 rows stand; RECORD-ONLY, owner lane
+   decides). Frontier: owned deleting_destructor 33d5d0 (slot at
+   0x140b65738 is 33d5a0, the stub) + vessel_dtor_clear 33d610 +
+   ctors 33d820/33d8a0 (below); next unowned frontier = first
+   unowned begin after 33d490 (census s417 first -- the 149B gap
+   bodies are walked s416). Flag census UNCHANGED s416: 41
+   mechanical, 0 NEW (band has no 17b520 heads). */
+
+/* s417 (2026-12-10 19:29 UTC): band 33ecf0..33f9e0 RECORD-ONLY audit
+   (no new struct; no mint). 8 unowned .pdata begins are all
+   split-span interior legs of the single OWNED G-lane body headed at
+   scene_comp_pose_broadcast_apply 33ecf0 (x2: symbols.txt:3853 +
+   SYMBOLS-G.txt:1518, sess126 full body 3525B, sole ret @33fab4 --
+   e417_scan sec B s417; SYMBOLS-G.txt:1518 verbatim agrees ret
+   @0x14033fab4, re-grepped s417). Every 0B gap head->leg and NO ret
+   in-span except the shared epilogue tail 33fa9a (cookie check +
+   ret): 33ed39 (310B vox-int->double + call 9a1120 @33edcc + gated
+   1a69e0/1a5d10 clear-broadcast) + 33ee6f (13B rsi save + cvtss2sd) +
+   33ee7c (120B double-mat mulsd) + 33eef4 (1504B float/double legs
+   incl divss-by-cvtsi2ss @33f146) + 33f4d4 (1292B vec convert +
+   175500 x3-stride loop self-branch @33f4e4) + 33f9e0 (127B ring walk:
+   divl [rbx+0x310] @33fa35 + 1a6890 @33fa04 + 1a8370 per-elem) +
+   33fa5f (59B xmm restore) + 33fa9a (27B epilogue: 95c3a0 @33faa4 +
+   ret @33fab4) -- e417_joint_33ecf0_33fae0.txt (835 lines) s417.
+   interior-branch hits x4 all from inside the owned head/legs
+   (33ed33->33fa9a, 33ee2e+33ee5b->33fa5f, 33f4e4 self-loop;
+   e417_scan2 s417); E8x0/E9x0/lea x0/qword x0 for all 8 unowned
+   (e417_scan2 sec A s417; owned head 33ecf0 E8x3 sess126).
+   Owned close 33fae0 (force_emitter slot93_physics_link_clear x2,
+   216B, single-span) census-confirm only s417 (qword home
+   0x140b7cc30). NOENTRY gap bodies walked s417, RECORD-ONLY (owner
+   lane decides): 33dc80 (25B gated dword getter in the 35B gap after
+   scene_comp_str16_quintuple_clear 33dbd0) + 33e010 (64B ctor-form
+   zero-init + vt store [0x140b6b518] in the 78B gap after
+   force_emitter::ctor 33dd50) + 33fac0/33fad0 (10B/7B float setters in
+   the 43B gap after the epilogue leg). Frontier: owned closes below
+   33fae0 are all owned (slot120 33fbc0 census-confirm; the 66B gap
+   after it census-only s417, walk s418 if an unowned slice calls);
+   next unowned frontier = first unowned begin after 33fae0 =
+   33fdcb (idx6967 len394, 0B gap after slot76_serialize 33fda0 x3;
+   census s418 first -- do NOT re-walk the 33ecf0 body). Flag census
+   UNCHANGED s417: 41 mechanical, 0 NEW (band has no 17b520 heads,
+   grep x0 s417). */
+
+/* s418 (2026-12-10 19:40 UTC): band 33fda0..3402f8 RECORD-ONLY audit
+   (no new struct; no mint). 4 unowned .pdata begins are all
+   split-span interior legs of the single OWNED G-lane body headed at
+   force_emitter::slot76_serialize_fields 33fda0 (x3: symbols.txt:3856
+   + SYMBOLS-G.txt:2159 + SYMBOLS-I.txt:1208; G sess145 full body 1612B
+   ret @3403eb, sole qref @0x140b7cba8 = slot76 of vt 0x140b7c948 --
+   e418_scan sec B s418; the sess145 call-site list matches the s418
+   joint walk line-for-line). 0B gaps head->legs; interior branch
+   rel32 jbe 33fdc2 (in owned head 33fda0) ->33ff55 (+ fall-through
+   merges at 33fdcb/33ff60; e418_scan2 s418, hit x1). Legs: 33fdcb
+   (394B bit0 fields: blade_count via 8f36c0 @33fe00 + blade_pitch
+   via 8f3920 @33fe77 + blade_length via 8f3de0 @33fef5 + clamp 2..8
+   @33ff34-4a) + 33ff55 (11B bit2 gate head: test $4 @33ff55 + jbe
+   3403df; je @33ff57) + 33ff60 (920B bit0'/slot pumps: input_value
+   via 190dc0 @33ffb8 + collective 8f3de0 @340032 + folded 192ce0
+   @3400a4 + 9059d0 x2 @340128/149 + E-owned 905c20 x2 @340167/185 +
+   prop_rot/prop_vel/render_rotation_vel 8f3de0 @3401c1/237/2ad) +
+   3402f8 (244B ints: active_rotors via 8f36c0 @340324 + 
+   rotor_repair_ticks via 8f36c0 @340395; dual rets @3403a6
+   mode-leg + @3403eb shared epilogue) -- e418_joint_33fda0_3403ec.txt
+   (449 lines) s418. E8x0/E9x0/lea x0/qword x0 for all 4 unowned
+   (e418_scan2 sec A s418). Owned close 340410
+   (force_emitter::slot3_table_lookup_init x2, 351B single-span)
+   census-confirm only s418 (sole qref @0x140b7c960 slot3,
+   SYMBOLS-G.txt:2001 sess139). NOENTRY gap bodies walked s418,
+   RECORD-ONLY (owner lane decides): 33fd60 (64B find/serialize-
+   helper zero-init of +0x148/+0x150/+0x258/+0x260/+0x270/+0x274/
+   +0x27c/+0x284/+0x28c in the 66B gap after slot120_link_register
+   33fbc0) + 3403f0 (17B setter [rcx+0x58]=rdx +
+   [rcx+0x268]=[rdx+0x85c] in the 36B gap after the 3402f8 leg;
+   the [rdx+0x85c] read matches the slot3 owner-[rcx+0x58] shape
+   sess139 -- sighted only). Frontier: owned closes below 340410
+   are slot3 340410 then the 145B gap after it (34056f..340600,
+   nonint3=134, census only s418 -- walk s419 only if an unowned
+   slice calls); next unowned frontier = first unowned begin after
+   340410 (census s419 first -- do NOT re-walk the 33fda0 body).
+   Flag census UNCHANGED s418: 41 mechanical, 0 NEW (band has no
+   17b520 heads, grep x0 s418). */
+
+/* s419 (2026-12-10 19:38 UTC): band 340920..341530 RECORD-ONLY audit
+   (no new struct; no mint). 4 unowned .pdata begins are all
+   split-span interior legs of the single OWNED G-lane body headed at
+   force_emitter::slot107_height_pose_apply 340920 (x3: symbols.txt:3861
+   + SYMBOLS-G.txt:2184 + SYMBOLS-I.txt:1289; G sess148 full body 3088B
+   ret @34152f, sole qref @0x140b7cca0 = slot107 of vt 0x140b7c948 --
+   e419_scan sec B s419; the sess148 call-site list matches the s419
+   joint walk line-for-line). 0B gaps head->legs; interior branch
+   rel32 jne 34099a (in the unowned 340954 leg) ->3414d4 (+ fall-through
+   merges at 340954/3409b1/341500; e419_scan2 s419, hit x1). Legs: 340954
+   (93B broadcast leg: [this+0x344]!=0 -> 33ecf0 @340987 + clear +0x344
+   @34098c + [this+0x270] gate @340993) + 3409b1 (2851B main leg: owner
+   [[this+0x58]+0x2b8] bit0x2 test @3409c1 + vox lane [this+0x268]*0.25f
+   @0x140bb403c @3409d7 + 2bdfd0 @340b7d + 17a9a0 x3 @340ba8/10a5/12e5 +
+   300e60 @340f77) + 3414d4 (44B restore leg: [this+0x2f8] load + callee-
+   saved restores @3414db-f3) + 341500 (48B shared epilogue: [this+0x270]
+   sign-mask and $4 @34150c + 1a70d0 @341513 + ret @34152f)
+   -- e419_joint_340920_341530.txt (715 lines) s419. E8x0/E9x0/lea x0/
+   qword x0 for all 4 unowned (e419_scan2 sec A s419). Owned close 341530
+   (force_emitter::slot108_height_apply x6, 92B head-span of the 5358B
+   sess149 logical body ret @3428be) census-confirm only s419 (sole
+   qref @0x140b7cca8 slot108, SYMBOLS-G.txt:2191 sess149). NOENTRY gap
+   body walked s419, RECORD-ONLY (owner lane decides): 340570 (135B
+   blade_count-scale helper: [rcx+0x264] count @340570 + [rcx+0x304]
+   flag-word rol-accumulate loop @3405a0-ac + owner [rcx+0x58] chain +
+   cvtsi2ss*mulss @3405e1/e6 + [rcx+0x848] scale @3405ee in the 145B gap
+   after slot3 340410; text-wide E8 x3 @34088c/341784/3428d4 s419 --
+   slot106/slot108 callers, G-lane handoff). Frontier: owned closes
+   below 341530 are slot3 340410 then slot105 340600 then slot106
+   340780 (all census-confirm); next unowned frontier = first unowned
+   begin after owned 341530 (the 34158c span: census s420 first -- do
+   NOT re-walk the 340920 body). Flag census UNCHANGED s419: 41
+   mechanical, 0 NEW (band has no 17b520 heads, grep x0 s419). */
+/* s420 (2026-12-10 19:41 UTC): band 341530..342a20 RECORD-ONLY audit
+   (no new struct; no mint). 2 unowned .pdata begins are both
+   split-span interior legs of the single OWNED G-lane body headed at
+   force_emitter::slot108_height_apply 341530 (x6: symbols.txt:3862 +
+   GHIDRA-B.txt:145 + SYMBOLS-B.txt:809 + SYMBOLS-G.txt:2191 +
+   SYMBOLS-I.txt:1516 + SYMBOLS-J.txt:733; G sess149 full body 5358B
+   ret @3428be, sole qref @0x140b7cca8 = slot108 of vt 0x140b7c948 --
+   e420_scan sec B s420; sess149 call-site list matches the s420
+   joint walk line-for-line). 0B gaps head->legs; interior edges:
+   jne 3428bf @341577 (owned head -> 34289b second lane) + fall-
+   through merges at 34158c/34289b + E9 re-entry jmp @342a19 (tail
+   leg -> 34289b shared epilogue) (e420_scan2 s420). Legs: 34158c
+   (4879B main lane: vox [this+0x1c/20]*0.25f @0x140bb403c @3415cd-
+   d9 + 2bdfd0 @3416bc + 340570 @341784 + 17a9a0 x4 @341b26/cb8/
+   ece/f41 + 1a8cc0 @341a0c + 1a7b20 @341eab + 1a7980 x2 @34233c/39f
+   + 9bdfc0 x2 @341e10/2029 + 9d9b34 @34242a + L1 bit-test loop
+   @341810-825 + L2 interpolation loop @3425b0-6a2 (gated 290e40
+   @34264c + 28ff10 @34268d) + ring40 x2 @3426da/7ec) + 34289b
+   (387B tail leg: shared epilogue @34289b-be (95c3a0 @3428a2 + ret
+   @3428be) + second lane @3428bf ([this+0x1d8] gate @3428c7 +
+   340570 @3428d4 + 28ff10 @342a14 + jmp 34289b @342a19))
+   -- e420_joint_341530_342a20.txt (1258 lines, SHA
+   8abac707abcbab6c126a9490dd65747e0a35148019a648149052303fb4a037c7)
+   s420. E8x0/lea x0/qword x0 for both unowned (34289b E9x1 self-
+   loop @342a19 only; e420_scan2 sec A s420). The band's only gap
+   is the 2B int3 pad 342a1e..342a20 (no NOENTRY body; e420_scan
+   sec C s420). Owned close 342a20 (slot100_shape_rebuild x3,
+   2368B single-span sess147 body ret @34335f) census-confirm only
+   s420 (sole qref @0x140b7cc68 slot100, SYMBOLS-G.txt:2176 sess147).
+   Frontier below: OWNED 343360 slot68_quad_batch_emit (58B head-
+   span x3; sess145 1480B body THROUGH 6 unowned legs -- s421 walk
+   must reconcile span arithmetic by direct walk) then OWNED
+   343930 slot142 + 344450 slot87 (all census-confirm); next
+   unowned frontier = first unowned begin after owned 343360
+   (34339a, census s421 first -- do NOT re-walk the 341530 body).
+   Flag census UNCHANGED s420: 41 mechanical, 0 NEW (band has no
+   17b520 heads, grep x0 s420). */
+/* s421 (2026-12-10 19:47 UTC): band 343360..343930 RECORD-ONLY audit
+   (no new struct; no mint). 6 unowned .pdata begins are all
+   split-span interior legs of the single OWNED G-lane body headed at
+   force_emitter::slot68_quad_batch_emit 343360 (x3: symbols.txt:3864
+   + SYMBOLS-G.txt:2153 + SYMBOLS-I.txt:1207; G sess145 full body
+   1480B ret @343927, sole qref @0x140b7cb68 = slot68 of vt
+   0x140b7c948 -- e421_scan sec B s421; sess145 call-site list
+   matches the s421 joint walk line-for-line). 0B gaps head->legs;
+   interior edges: je 3437db @3433b6 (34339a leg null-gate -> loop
+   head) + jmp 3437db @3435ba (3434f2 leg tail -> loop head) + E9
+   self-loop jmp @3438f0 (3437f5 leg -> loop head) (e421_scan2
+   s421). Legs: 34339a (47B staging: test r13 [rsp+0x170] null-gate
+   @3433b3-b6 -> loop head) + 3433c9 (297B mat-build: 17a9a0
+   @3433d4 + 0.25f@0x140bb403c @3433d9 + widen 16 movsd @3433f5-4bf
+   + [this+0x18/1c/20] cvtdq2ps*0.25f @343467-4a3 + 17a260
+   @3434c9) + 3434f2 (256B branch-A emit: owner-bit4 set lane:
+   cvtsi2ssl [this+0x268] @3434f2 + addss [this+0x260] + mulss
+   [this+0x150] + mulss 4.0f@0x140bb4908 @34352f + 1be220
+   @3435b5 + jmp loop-head @3435ba) + 3435f2 (489B branch-B emit:
+   owner-bit4 clear lane: cvtsi2ssl [this+0x1c/18/20] + mulss
+   4.0f@0x140bb4908 x2 @34361e/633 + [r13 matrix 0x18..0x88]
+   mulsd lane + 0.001f@0x140bb3d78 @3436b1 + 0.5f@0x140bb413c
+   addss @3436d2 + 1be220 @3437c4) + 3437db (26B ring-draw loop
+   head: edi=[this+0x330] + ebx=0 + xmm8 const @0x140bb4490 +
+   r13=[rsp+0x208] merge point of 3 lanes) + 3437f5 (307B loop
+   body + shared epilogue: cmp edi,ebx je exit @3437f7 + divl
+   [this+0x328] @34380d (UNGUARDED divisor -- recorded-not-
+   joined) + 64B stride r9 + 176500 @343828 + 1c0d20 @3438e9 +
+   inc ebx + jmp loop-head @3438f0; exit 95c3a0 @3438ff + ret
+   @343927) -- e421_joint_343360_343930.txt (356 lines, SHA
+   0c223903ab6312248b532bf335c04a350380f67ee76a060a5e5d07f2c8946e33)
+   s421. E8x0/lea x0/qword x0 for all 6 unowned (3437db E9x1 jmp-in
+   @3435ba + je @3433b6 only; 3437f5 E9x1 self-loop @3438f0 only;
+   e421_scan2 sec A s421). The band's only gap is the 8B int3 pad
+   343928..343930 (no NOENTRY body; e421_scan sec C s421). NOTE:
+   the run is 343360..343928 = 1480B, NOT ..343930 = 1488B (8B is
+   pad -- the s420 types note's "58B discrepancy" is RESOLVED
+   s421: sess145 1480B EXACT). Owned close 343930
+   (slot142_pose_publish x3, 324B head-span; sess148 2836B logical
+   body ret @344443 THROUGH 343a74/343d20/3443ed) census-confirm
+   only s421 (sole qref @0x140b7cdb8 slot142, SYMBOLS-G.txt:2182
+   sess148). Frontier below: OWNED 344450 slot87_pose_publish
+   (1005B head-span i6994 x3; sess147 2181B body THROUGH 34483d +
+   344c87) census-confirm only s421 (sole qref @0x140b7cc00 slot87,
+   SYMBOLS-G.txt:2172 sess147); next unowned frontier = first
+   unowned begin after owned 344450 (34483d, census s422 first --
+   do NOT re-walk the 343360 body). Flag census UNCHANGED s421:
+   41 mechanical, 0 NEW (band has no 17b520 heads, grep x0 s421). */
+/* s422 (2026-12-10 19:51 UTC): band 344450..344ce0 RECORD-ONLY audit
+   (no new struct; no mint). 2 unowned .pdata begins are all
+   split-span interior/epilogue legs of the single OWNED G-lane body headed at
+   force_emitter::slot87_pose_publish 344450 (x3: symbols.txt:3866
+   + SYMBOLS-G.txt:2172 + SYMBOLS-I.txt:1236; G sess147 full body
+   2181B ret @344cd4, sole qref @0x140b7cc00 = slot87 of vt
+   0x140b7c948 -- e422_scan sec B s422; sess147 call-site list
+   matches the s422 joint walk line-for-line). 0B gaps head->legs;
+   interior edges: jbe 344c87 @34481d (bit2 clear) + jbe 344c87
+   @344825 (bit4 clear) + je 344c87 @344837 (count zero) -- all
+   head-tail -> epilogue leg (e422_scan2 s422). Legs: 34483d
+   (1098B dual-lane second-branch loop body: xmm10/11 consts
+   @0x140bb6350/4830 + loop head test edi,[this+0x304] @344871 +
+   divss idx/count @3448aa (entry-guarded by test r15d @344834) +
+   sin 9d8600/cos 9da6b0 x2 pairs @3448cf/da+a9e/aa9 + owner-bit4
+   testb @3448fc branch-A/B scale lanes @344926/a56 + clamp
+   @344a5a-97 + SIX 17a260 @344ba9-c17 + 323680 @344c53 + tail inc/
+   rol/cmp/jb 344871 @344c58-5f) + 344c87 (78B shared epilogue:
+   cookie 95c3a0 @344c91 + xmm restore + pops + ret @344cd4 --
+   merge point of the 3 head-tail jumps + fall-through) --
+   e422_joint_344450_344ce0.txt (531 lines, SHA
+   14c50497b216b685a3f4296a0eefc57b1da282deac8ae10535b6d2467c34893a)
+   s422. E8x0/lea x0/qword x0 for both unowned (e422_scan2 sec A
+   s422). The band's only gap is the 11B int3 pad
+   344cd5..344ce0 (no NOENTRY body; e422_scan sec C s422). NOTE:
+   the run is 344450..344cd5 = 2181B, NOT ..344ce0 = 2192B (11B is
+   pad -- sess147 2181B EXACT). Owned close 344ce0
+   (scene_comp_matrix_build_slot x2, 713B single-span; sess122 row,
+   sole qrefs x30 s422) census-confirm only s422. Frontier below:
+   OWNED 344fb0 slot104_ring_dispatch (135B i6998 x2; 57B gap after
+   it @345037..345070) census-confirm only s422; next unowned
+   frontier = first unowned begin after owned 344ce0 (census s423
+   first -- do NOT re-walk the 344450 body). Flag census UNCHANGED
+   s422: 41 mechanical, 0 NEW (band has no 17b520 heads, grep x0 s422). */
+/* s423 (2026-12-10 19:56 UTC): band 344ce0..3454e0 RECORD-ONLY audit
+   (no new struct; no mint). 3 .pdata begins are ALL owned single-span
+   heads (no split-span legs): 344ce0 scene_comp_matrix_build_slot
+   (713B i6997, x2: symbols.txt:3867 + SYMBOLS-G.txt:1389, G sess122
+   full body ret @344fa8, 0 E8 + 30 Q -- re-dumped s423 byte-identical
+   to s422) / 344fb0 slot104_ring_dispatch (135B i6998, x2, G sess136
+   ret @345036, sole qref @0x140b7cc88 slot104 of vt 0x140b7c948) /
+   345070 slot67_error_row_and_blade_rows (1102B i6999, x3, G sess144
+   ret @3454bd, sole qref @0x140b7cb60 slot67); 7B int3 pad
+   344fa9..344fb0. 2 NOENTRY gap predicates (ownersx0, containing=None,
+   E8x0/E9x0/lea x0 -- e423_scan2 sec A s423): 345040 (46B nonint3 in
+   57B gap after slot104; qword x1 @0x140b7c970 = slot5 of vt
+   0x140b7c948; gates [owner+0x580]==0 -> 345059 + testb $2,[owner+0x2b8]
+   jbe 345068 (ret 1) + mov [owner+0x2b8] test $2/$4 jbe 34506b (ret 0)
+   -- dual-lane owner-bit predicate, rets @34506a/@34506d) + 3454c0
+   (31B nonint3 in 34B gap after slot67; qword x2 @0x140b7cd58 slot130 +
+   @0x140b7cd88 slot136 of vt 0x140b7c948 -- SHARED dual-slot home;
+   [owner+0x580]==0 -> 3454dc (ret 0) + testb $2,[owner+0x2b8] ja 3454dc
+   (ret 0) else ret 1 @3454db -- single-test predicate, rets
+   @3454db/@3454de) -- e423_joint_344ce0_3454e0.txt (537 lines, SHA
+   32a1140710933c44d13a0019a975ef2718d323bcb2c41267c7a303a11a1e7262)
+   s423. SLOT5-vs-130/136 LOGIC NOTE: same owner doubles [owner+0x580] +
+   [owner+0x2b8], inverted polarity ([owner+0x580]==0 falls to the bit2/4
+   test in slot5 vs returns 0 in slot130/136) -- deliberate per-slot
+   predicates, do not merge. Owned close 3454e0 slot137_height_profile_
+   update (211B head-span i7000, x3, G sess143 804B body ret @345803
+   through 4 unowned legs 3455b3/3455c2/345780/3457ff, sole qref
+   @0x140b7cd90 slot137; legs E8x0/E9x0/lea x0/qword x0 s423) census-
+   confirm only s423; next unowned frontier = slot137 legs (census/
+   walk s424 -- do NOT re-walk the 344ce0/344fb0/345070 bodies).
+   Flag census UNCHANGED s423: 41 mechanical, 0 NEW (band has no
+   17b520 heads, grep x0 s423). */
+/* s424 (2026-12-10 20:01 UTC): slot137 run 3454e0..345810 RECORD-ONLY
+   leg walk (no new struct; no mint). 3454e0 slot137_height_profile_
+   update (211B head-span i7000, x3: symbols.txt:3870 +
+   SYMBOLS-G.txt:2107 + SYMBOLS-I.txt:1118, G sess143 804B logical body
+   ret @345803, sole qref @0x140b7cd90 slot137 of vt 0x140b7c948) heads
+   FOUR unowned legs (ownersx0, containing()==self, E8x0/E9x0/lea x0/
+   qword x0 -- e424_scan2 sec A s424) walked s424: 3455b3 (15B i7001,
+   spill rsi + cmp $4,%r11d jb 345782 sparse) + 3455c2 (446B i7002,
+   main unrolled loop: 4 rol-gated gathers write [r8-4]/[r8]/[r8+4]/
+   [r8+8] (out base this+0x278, stride 0x10) + divss x4 @345602/661/6bc/
+   71b, loop jb 3455e6 @34576c, fall-through dup test @34577b-7e) +
+   345780 (127B i7003, sparse tail: jmp 34578a @345780 + test r11d==0 ->
+   3457fa @345782-85 + per-elem loop @345795-f8 (divss @3457b1 x5th,
+   out [this+0x274+idx*4])) + 3457ff (5B i7004, shared epilogue
+   add $8,%rsp @3457ff + ret @345803 -- sole ret in-span).
+   211+15+446+127+5 = 804 (3454e0..345804, NOT ..345810; trailing
+   12B is int3 pad @345804..345810 -- e424_pad_345804_345810.txt s424).
+   Interior edges (e424_scan2 + joint grep s424): head je/ja/je/jne ->
+   3457ff @3454f5/503/50b/526 (x4); leg1 jb rel32 -> 345782 @3455bc;
+   main jb rel32 -> 3455e6 @34576c; fall-through jae rel8 -> 3457fa
+   @34577e; sparse jmp rel8 -> 34578a @345780; sparse je rel8 ->
+   3457fa @345785; sparse jb rel8 -> 345795 @3457f8 -- ONE logical body
+   headed at owned 3454e0, NOT 4 independent mints (legs RECORD-ONLY
+   s424, NEVER mint -- 3454e0 owner lane (G sess143) decides).
+   Constants (pefile-read s424): 1.0f @0x140bb434c / -1.0f @0x140bb50b0 /
+   pi @0x140bb4830 / 0.5pi @0x140bb44f8 / 2pi @0x140bb49d8; count =
+   [this+0x264] (r11d @345591), rol-flag word [this+0x304] (test @3455e6/
+   645/6a1/6ff/795), phase addend [this+0x148], one-shot [this+0x270].
+   Next unowned frontier = parachute legs 345d5a (655B i7013,
+   ownersx0, E8x4) + 345fe9 (307B i7014, ownersx0, E8x2) inside owned
+   345ca0 slot76 (186B i7012, x3) -- census/walk s425 (do NOT re-walk
+   the slot137 legs). Flag census UNCHANGED s424: 41 mechanical, 0 NEW
+   (slot137 run has no 17b520 heads, grep x0 s424). */
+/* s425 (2026-12-10 20:10 UTC): parachute slot76 run 345ca0..346130
+   RECORD-ONLY leg walk (no new struct; no mint). 345ca0 slot76_
+   serialize_fields (186B head-span i7012, x3: symbols.txt:3878 +
+   SYMBOLS-G.txt:2131 + SYMBOLS-I.txt:1178, G sess144 1148B logical
+   body ret @34611b, sole qref @0x140b98bb0 slot76 of vt 0x140b98950)
+   heads TWO unowned legs (ownersx0, containing()==self, E8x0/E9x0/
+   lea x0/qword x0 -- e425_scan2 sec A s425) walked s425: 345d5a
+   (655B i7013, bit2 pump via 9059d0 @345d74 + bools is_open/is_used
+   dual-mode @345d7e-0e/345e14-a9 via 192ce0 x2 @345dac/e47 + float
+   parachute_factor @345ebf-ee via 8f3de0 @345ee9 + vec3 resistance_
+   dir @345f28-fd9 via 1911f0 @345f8e) + 345fe9 (307B i7014, int
+   stall_tick_counter @345fe9-53 via 8f36c0 @346014 + vec3d trail_
+   position @346053-104 via 191470 @3460b9 + epilogue @346104-11b
+   sole ret @34611b). 186+655+307 = 1148 (345ca0..34611c, NOT
+   ..346130 = 1168B; trailing 20B gap @34611c..346130 =
+   4x int3 + shared stub mov $0x23,%eax @346120; ret @346125 +
+   10x int3 -- e425_gap_34611c_346130.txt s425; stub is vt slot6
+   of parachute vt @0x140b98980, qword x4 -- RECORD-ONLY, NEVER
+   mint without lane call). Interior edges (joint grep s425):
+   head jbe/jmp rel8 -> 345d49 @345cc9/d0f (bit0 join, inside head);
+   head jbe rel32 -> 346104 @345d4d (bit2 clear -> epilogue, inside
+   leg 345fe9); leg2 je -> 345e14 @345d8c etc. -- ONE logical body
+   headed at owned 345ca0, NOT 2 independent mints (legs RECORD-
+   ONLY s425, NEVER mint -- 345ca0 owner lane (G sess144) decides).
+   Constants/keys pefile-read s425: scale @0x140b63f30 /
+   input_bool @0x140b6adc8 / is_open @0x140b6adc0 / is_used
+   @0x140b6adf0 / parachute_factor @0x140b6add8 / resistance_dir
+   @0x140b6ae20 / stall_tick_counter @0x140b6adf8 / trail_position
+   @0x140b6af70; 0.5f @0x140bb413c; fields [this+0x148/168/16c/16d/
+   170/174/180/188]; binary arms guard remaining >=0x24 vec3d
+   (12B) / >=0x18 vec3 (24B) before deref. Below-frontier census
+   (s425 scan sec C3): gap after 345810/3458f0/345970/345a70/
+   345b50 all-int3; gap after 3459d0 (16B) head 345a60 mov
+   [rcx+0x1d0],%rdx; ret (vt slot134 @0x140b98d80, RECORD-ONLY);
+   gap after 345bf0 (65B) head 345c60 xor eax,eax zero-fill
+   [this+0x16c..198]; ret @345c94 (vt slot121 @0x140b98d18,
+   RECORD-ONLY; s424 census said head 345c61 -- corrected s425:
+   345c5f is int3 pad, first non-int3 is 345c60, qword x1 @345c60,
+   0x140345c61 qword x0 -- see finding 3). Next unowned frontier
+   = slot107 legs 346305 (1162B i7017, ownersx0) + 34678f (157B
+   i7018, ownersx0) inside owned 346170 slot107 (405B i7016, x5) --
+   census/walk s426 (do NOT re-walk the slot76 legs). Flag census
+   UNCHANGED s425: 41 mechanical, 0 NEW (slot76 run has no 17b520
+   heads, grep x0 s425). */
+/* s426 (2026-12-10 20:10 UTC): parachute slot107 run 346170..346830
+   RECORD-ONLY leg walk (no new struct; no mint). 346170 slot107_
+   height_apply / slot107_tick_Bcost (405B head-span i7016, x5:
+   symbols.txt:3880 + SYMBOLS-B.txt:1391 + SYMBOLS-G.txt:2162 +
+   SYMBOLS-I.txt:1226 + SYMBOLS-J.txt:1238, G sess146 / B / J 1724B
+   logical body ret @34682b, sole qref @0x140b98ca8 slot107 of vt
+   0x140b98950) heads TWO unowned legs (ownersx0, containing()==self,
+   E8x0/E9x0/lea x0/qword x0 -- e426_scan2 sec A s426) walked s426:
+   346305 (1162B i7017, second mat apply + dist lane: abs-mask
+   andps @bb6310 @3463db/eb + *0.2f @bb3ff0 @3463ff + sqrtss @34642e /
+   crt 9db3e4 @346437; latch set + anchor [this+188/190/198]=point
+   @346479-96; spring branch @3464a2 anchor += delta/60.0d
+   @bb4840 + normalize vs 1e-4d @bb41a8 (sqrtpd @34654c / crt 9db318
+   @346555) + step *10.0d @bb47b0 + vel [this+174..] @3465ec-602 +
+   counter [this+180] to 30 @346614-27)
+   + 34678f (157B i7018, drag clamp tail: [this+170] +/- 0.025f
+   @bb3e60 @34678f/ab + clamp [0,1.0f] + terminal 2921f0
+   (&this+1a0,&point,flag) @3467f4 + epilogue @3467f9-82b sole ret
+   @34682b). 405+1162+157 = 1724 (346170..34682c, NOT ..346830 =
+   1728B; trailing 4B gap @34682c..346830 = 4x int3 --
+   e426_gap_34682c_346830.txt s426). Interior edges (joint grep
+   s426): head je rel32 -> 346799 @3462b9 (gate-fail latch-clear,
+   inside leg 34678f); NO branch targets a .pdata begin in this
+   run (scan2 interior 0 hits for slot107 targets s426; leg entry
+   346305 reached by fall-through mid-head @346300-305; joint
+   joins 34675e/3467b3/3467ab in-span in leg 34678f) -- ONE logical
+   body headed at owned 346170, NOT 2 independent mints (legs
+   RECORD-ONLY s426, NEVER mint -- 346170 owner lanes (G sess146 +
+   B/J/I rows) decide). Constants pefile-read s426: 0.25f @bb403c /
+   1.0f @bb434c / 0.2f @bb3ff0 / 20.0f @bb4b50 / 1e-4d @bb41a8 /
+   60.0d @bb4840 / 10.0d @bb47b0 / 40000.0d @bb4a08 / 2.241e-5f
+   @bb3d00 / 5.3595f @bb4984 / 1600.0f @bb4cf0 / 100.0f @bb4c18 /
+   0.025f @bb3e60 / 5.0f @bb4960; fields [this+8/18/1c/20/160/16c/
+   16d/168/170/174/180/188/190/198/1a0]; far branch x>40000.0d
+   @34662f + pow decay via 9bdfc0 @346698 gated cef64f @34669d +
+   heavy terminal 1a7980 @346759. Below-frontier census (s426 scan
+   secs B0/C3): owned close 346130 slot3 (53B i7015, x2; 11B gap
+   all-int3 after it); above-frontier slot142 head 346830 (239B
+   i7019, x3) + unowned legs 34691f (664B i7020) + 346bb7 (38B
+   i7021) + 346bdd (722B i7022) + 346eaf (41B i7023; 8B gap
+   all-int3 after it to owned 346ee0 slot67) -- the slot142 leg
+   quartet is the s427 frontier (walk joints first, RECORD-ONLY);
+   gap after 346ee0 (98B) holds TWO NOENTRY bodies @346fe0 (55B
+   key-compare/store, ret @347016) + @347020 (25B predicate pair,
+   rets @347035/347038) -- qword x2 each (@0x140b98b50 slot64 +
+   @0x140b01178 foreign; @0x140b98ba8 slot75 + @0x140b011d0
+   foreign), ownersx0 -- RECORD-ONLY carry, NEVER mint without
+   lane call. Next unowned frontier = slot142 legs 34691f (664B
+   i7020, ownersx0) + 346bb7 (38B i7021) + 346bdd (722B i7022) +
+   346eaf (41B i7023) inside owned 346830 slot142 (239B i7019, x3)
+   -- census/walk s427 (do NOT re-walk the slot107 legs). Flag
+   census UNCHANGED s426: 41 mechanical, 0 NEW (slot107 run has no
+   17b520 heads, grep x0 s426). */
+/* s427 (2026-12-10 20:16 UTC): parachute slot142 run 346830..346ee0
+   RECORD-ONLY leg walk (no new struct; no mint). 346830 slot142_
+   pose_publish (239B head-span i7019, x3: symbols.txt:3881 +
+   SYMBOLS-G.txt:2161 + SYMBOLS-I.txt:1225, G sess146 / I sess179
+   1704B logical body ret @346ed7, sole qref @0x140b98dc0 slot142 of
+   vt 0x140b98950) heads FOUR unowned legs (ownersx0,
+   containing()==self, E8x0/E9x0/lea x0/qword x0 -- e427_scan2 sec A
+   s427) walked s427:
+   34691f (664B i7020, second lane: owner+0x6c0 float16 widen
+   [owner+0x7b0..+0x7ec] @346959-67 -> double_mat4x4_multiply_out
+   0x14017a260 x2 @346a6c/b5e + definition_mesh_append_pairs_to_list_
+   variant 0x1402ce190 @346b95 (flip byte [this+8]>0-seta, vox ints
+   [this+0x60/64/68] vs stack packet [rbp+0x1f8] by [rbp+0x1e8] flag))
+   + 346bb7 (38B i7021, fallback gate: [this+0x170]>0.001f @bb3d78
+   @346bc0 + [rbp+0x1d8]==0 @346bcd) + 346bdd (722B i7022, fallback
+   lane: vec [this+0x170/174/178/17c] -> vec3_normalize_in_place
+   0x140175690 @346c8f (len2>0 guard @346c81-84), scale *4.0f
+   @bb4908*[this+0x168] @346cb2/cc6, memcpy 0x80 0x1409a1120
+   @346d8a, THREE definition_mesh_append_one_pair 0x1402cdf10
+   @346e16/e53/e90 (5.0f @bb4960 packet, facets owner+0x580/+0x40/
+   +0x58/+0x70; flip byte stored only on append 1 @346ddf, zeroed
+   @346e1b/e58)) + 346eaf (41B i7023, cookie check 0x14095c3a0
+   @346eb9 + epilogue @346ebe-ed7 sole ret @346ed7).
+   239+664+38+722+41 = 1704 (346830..346ed8, NOT ..346ee0 = 1712B;
+   trailing 8B gap @346ed8..346ee0 = 8x int3 --
+   e427_gap_346ed8_346ee0.txt s427). Interior edges (joint grep
+   s427): head jne/je rel32 -> 346bb7 @346893/907/915 (x3, leg-entry
+   targets); leg-2 jbe/jne rel32 -> 346eaf @346bc7/bd4 (x2,
+   leg-entry targets); leg-3 jbe -> 346e95 @346c84 (mid-span join,
+   xmm-restore block, NOT a begin) -- ONE logical body headed at
+   owned 346830, NOT 4 independent mints (legs RECORD-ONLY s427,
+   NEVER mint -- 346830 owner lanes (G sess146 + I row) decide).
+   Constants pefile-read s427: 0.001f @bb3d78 / 1.0d @bb4640 /
+   4.0f @bb4908 / 5.0f @bb4960; fields [this+8/58/60/64/68/16c/16d/
+   168/170/174/178/17c], owner+0x580/+0x6c0/+0x7b0; first lane
+   publish 0x140323360 @3468f8. Below-frontier census (s427 scan
+   secs B0/C3): owned close 346170 slot107 (405B i7016 head-span,
+   x5; walked s426 finding 2); above-frontier slot67 head 346ee0
+   (254B i7024, x2) + gap bodies 346fe0 (55B) + 347020 (25B) in its
+   98B trailing gap (qword x2 each: @0x140b98b50 slot64 +
+   @0x140b01178 foreign; @0x140b98ba8 slot75 + @0x140b011d0
+   foreign) -- carried census s427, RECORD-ONLY, NEVER mint without
+   lane call; owned 347040 (809B i7025) / 347370 (73B i7026) /
+   3473c0 (137B i7027) / 347450 (1782B i7028, 90B gap head @347b50)
+   census-confirm only. Next unowned frontier = gap head @347b50
+   (90B gap inside owned 347450, ownersx0 census pending walk) --
+   census/walk s428 (do NOT re-walk the slot142 legs). Flag census
+   UNCHANGED s427: 41 mechanical, 0 NEW (slot142 run has no 17b520
+   heads, grep x0 s427; no div instructions in joint walk s427). */
+/* s428 (2026-12-10 20:2x UTC) RECORD-ONLY, no mint: seat-component
+   band 347450..348690 census + gap-head walks. Owned census-confirm
+   only: 347450 scene_comp_zero_init_wide (1782B i7028 x2 sess126,
+   ret @347b45; 90B follow-gap) / 347ba0
+   c_scene_vehicle_component_seat::slot120_link_register (921B i7029
+   x3, seat vt 0x140b0ae40 = slot120 of seat vt 0x140b0aa80; 7B
+   all-int3 follow-gap) / 347f40
+   c_scene_vehicle_component_seat::slot_3_update (488B i7030 x3,
+   seat vt slot3 @0x140b0aa98; 72B follow-gap) / 348170
+   c_scene_vehicle_component_seat::slot92_physics_link_insert (69B
+   head-span i7031 x3, seat vt slot92 @0x140b0ad60; 1303B logical
+   body sess145 -- head 348170 + legs 3481b5 (8B) / 3481bd (607B) /
+   34841c (590B) / 34866a (29B epilogue, sole ret @348686; head
+   type-gate cmpl $4,0x7f8(%rax) jne 34866a @3481af; 3481b5 splits
+   an instruction into 3481bd: mov r15,0x20(r11) @3481b5 + lea
+   -0x70(rbp),rdx @3481b9..3481bd; legs RECORD-ONLY, NEVER mint --
+   sess145 body owned by G/I) / 348690 (113B i7036 x2
+   symbols.txt:3890 + SYMBOLS-G:1873 slot93?, seat vt slot93
+   @0x140b0ad68; census-confirm only s428).
+   NOENTRY gap bodies walked s428 (ownersx0 strict, containing()=None,
+   NEVER mint without owner-lane call): 347b50 (38B: vt store
+   0x140b72620 fluid COL + zero +0x8..+0x30, ret @347b76; E8 x1 from
+   owned ctor 441cb0 @441ce3 loop x6 over [this+0x148] stride 0x38 --
+   fluid-slot element ctor, vt-appoints its element class; 441cb0
+   owner lane decides) + 347b80 (26B predicate: [rcx+0x1a0]!=0 ||
+   [rcx+0x360]!=0 -> al=1, rets @347b96/b99; E8 x1 from 7425a0
+   @7495c8 -- owner lane decides) in the 90B gap after 347450;
+   348130 (53B: four dword fan-outs [rcx+0x1150/68/80/98] ->
+   [rcx+0x1588/8c/90/94], ret @348160; seat vt slot123 @0x140b0ae58
+   -- RECORD-ONLY under the seat-vt owner (G sess145 lane)) in the
+   72B gap after 347f40. 347b50 cursor sanity: 347b50+38=347b76(ret)+9
+   int3 -> 347b80+26=347b99(ret)+6 int3 -> 347ba0 (10+9+6 int3 pad =
+   25 of the 90B gap; 65 non-int3 B = 38+26+1(c3 @347b76 counted in
+   body) -- pad census byte-verified s428).
+   Constants pefile-read s428: 0.25f @0x140bb403c / 0.375f
+   @0x140bb40b8 / 1.0d @0x140bb4640 / 10.0f @0x140bb4ad4.
+   Flag census UNCHANGED s428: 41 mechanical, 0 NEW (347450..348690
+   run has no 17b520 flag heads -- grep x0 over e428_scan_out/
+   e428_scan2_out s428; 347b50/347b80/348130 gap bodies carry no
+   flag-gated destroy either). Hosts 2b6c20/3d1180/2be295 census-
+   confirm carried s428 (still ownersx0, containing()==self;
+   next routine re-check DUE ~s430, NOT owed s429). Validator watch
+   carried s428: NO post-s410 check-in (REJECTED/symbols/CONFLICTS
+   mtimes 18:49:13 UTC unchanged); the s410 corrected rename for
+   2bf4e0 still awaits its own check-in. Next unowned frontier:
+   first unowned begin after owned 348690 (census/walk s429 first --
+   34866a is a leg (s428 finding 2), do NOT walk it as a head; walk
+   joints first, census owners=[] strict before any claim; the
+   gap bodies 347b50/347b80/348130 stay RECORD-ONLY until their
+   owner lanes call -- seat vt 0x140b0aa80 lane (348130) / 441cb0
+   ctor lane (347b50) / 7425a0 lane (347b80)). */
+/* s429 (2026-12-10 20:3x UTC) RECORD-ONLY, no mint: seat-component
+   band 348690..349330 census + broadcast-run walk. Owned
+   census-confirm only: 348690 slot93_physics_link_clear (113B
+   i7036 x2, seat vt slot93 @0x140b0ad68; 15B all-int3 follow-gap;
+   type gate cmpl $4,0x7f8 jne 3486f6 + calls 1a69e0/1a4ec0) /
+   348710 slot146_pose_snapshot (190B i7037 x2 sess137, seat vt
+   slot146 @0x140b0af10; 2B all-int3 gap; mode-4 gate jne 3487c4
+   ret0 + call 2ce470 @3487b7) / 3487d0 slot107_height_apply
+   (1682B i7038 x3 sess145, seat vt slot107 @0x140b0add8; 14B
+   all-int3 gap; census-confirm, body stands sess145) / 348e70
+   scene_comp_transform_broadcast_apply (1185B logical body sess128
+   split as spans 348e70 30B i7039 x2 + 348e8e 20B i7040 / 348ea2
+   189B i7041 / 348f5f 785B i7042 / 349270 161B i7043 legs
+   ownersx0 -- ONE body, rets @3492fa/@349310, 0 real calls,
+   0 divs; prologue sub $0x18 @348e70 + consts -1.0f @0x140bb50b0 /
+   1.0f @0x140bb434c / 0.1f @0x140bb3f50; legs RECORD-ONLY, NEVER
+   mint -- sess128 body owned by G) / 349330 virtual_536 (2865B
+   i7044 x2, seat vt slot67 @0x140b0ac98; census-confirm only).
+   NOENTRY gap body walked s429 (ownersx0 strict, containing()=None,
+   NEVER mint without seat-vt owner call): 349320 (8B: lea
+   0x1568(%rcx),%rax @349320; ret @349327; seat vt slot148
+   @0x140b0af20 -- RECORD-ONLY under the seat-vt owner (G sess145
+   lane)) in the 31B gap after 349270 (15 int3 + 8 body + 8 int3).
+   Flag census UNCHANGED s429: 41 mechanical, 0 NEW (348690..349330
+   run has no 17b520 flag heads -- grep x0 over e429_scan_out/
+   e429_scan2_out s429; broadcast legs + 349320 gap body carry no
+   flag-gated destroy either). Hosts 2b6c20/3d1180/2be295 census-
+   confirm carried s429 (still ownersx0, containing()==self;
+   next routine re-check DUE ~s430, NOT owed s430 -- DUE s430).
+   Validator watch carried s429: NO post-s410 check-in
+   (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC unchanged);
+   the s410 corrected rename for 2bf4e0 still awaits its own
+   check-in. Next unowned frontier: first unowned begin after
+   owned 349330 (349330 2865B ends 349e61, 15B all-int3 gap ->
+   349e70 owned slot142 x3 (128B), then unowned legs 349ef0/34a088/
+   34a32c/34a3c6 -- census/walk s430 first; walk joints first,
+   census owners=[] strict before any claim; the gap bodies
+   347b50/347b80/348130/349320 stay RECORD-ONLY until their owner
+   lanes call -- seat vt 0x140b0aa80 lane (348130/349320) / 441cb0
+   ctor lane (347b50) / 7425a0 lane (347b80)). */
+
+/* s430 (2026-12-10) seat band 349330..34a3f0 + slot142 349e70 run:
+   OWNED 349330 virtual_536 (2865B i7044, x2) / OWNED 349e70 slot142_pose_publish
+   (128B i7045, x3) / unowned legs 349ef0 (408B i7046) / 34a088 (676B i7047) /
+   34a32c (154B i7048) / 34a3c6 (33B i7049) / OWNED 34a3f0 slot76_serialize_fields
+   (4330B i7050, x2). The 349e70 run is ONE 1399B logical body (128+408+676+154+33 =
+   349e70..34a3e7) headed at owned 349e70, ONE ret @34a3e6 (34a3c6 epilogue);
+   the 4 legs have NO external entry (E8/E9/lea/qword x0) except the leg2->leg4
+   E9 tail-edge @34a2d1 + jne @34a1b9 -- RECORD-ONLY under the 349e70 head,
+   NEVER mint (s429/s428 discipline). Leg callees (real, objdump s430):
+   9a1120 x3 (leg1 @349f0c/@349fce, leg2 @34a221) / 323360 x2 (leg2 @34a0e1,
+   leg3 @34a3b9) / 323680 x1 @34a149 / 3239a0 x1 @34a1a9 / 2cdf10 x1 @34a2cc /
+   17a260 x2 @34a371/@34a385 / 95c3a0 x1 @34a3d0 (epilogue __security_check_cookie
+   shape). Hosts 2b6c20/3d1180/2be295 routine re-check s430: still ownersx0.
+   Below-frontier census s430: OWNED 34b4e0 slot103 (122B) then 38B gap body
+   34b560 (unowned, RECORD-ONLY) -> OWNED 34b580 axis_label (828B) -- census s431
+   first. */
+
+/* s431 (2026-12-10) seat band 34a3f0->34b580 + 34b560 gap body:
+   OWNED 34a3f0 slot76_serialize_fields (4330B i7050, x2) ends 34b4da,
+   6B all-int3 gap -> OWNED 34b4e0 slot103_pose_publish (122B i7051, x2) ends
+   34b55a -> 38B gap with 24-nonint3 NOENTRY body @34b560 (owners x0, seat vt
+   0x140b0aa80 slot104 qword==0x14034b560; 24B gated tail-jmp thunk:
+   mov rdx,rax; mov [rcx+0x1608],rdx; test rdx,rdx; je ret @34b577;
+   mov rcx,rax; jmp 0x1401a6c40 @34b572 -- RECORD-ONLY, NEVER mint without
+   the seat-vt owner lane) -> OWNED 34b580 axis_label (828B i7052, x3).
+   Above-frontier census s431: gaps after 34b580/34b8c0/34bad0 all-int3; next
+   NOENTRY gap bodies 34d5e0 (45 nonint3, 2 rets) + 34dca0 (53 nonint3) --
+   census s432 first. Slot103 callees (real, objdump s431): 17a260 @34b520,
+   1a6b20 @34b534, 95c3a0 @34b544 (cookie check). Hosts 2b6c20/3d1180/2be295
+   census-confirm s431: still ownersx0 (routine re-check was DUE s430,
+   next due ~s440). */
+
+/* s432 (2026-12-10) engine band 34d580..34dce0 + gap walks:
+   OWNED 34d580 slot135_reset_stub (81B i7070, x2) ends 34d5d1,
+   79B gap (15 int3 + 6B body @34d5e0 mov eax,5;ret + 10 int3 +
+   39B body @34d5f0 field-reset [this+0x40c]=0/[+0x3e0]=0/
+   [+0x448]=0/[+0x5ca]=0/[+0x410]=20.0f + 9 int3; both NOENTRY
+   ownersx0, vt-homed (34d5e0 qword x6 shared const getter;
+   34d5f0 qword x1 @0xb7a2b8 adjacent to 34d620 @0xb7a2b0) --
+   RECORD-ONLY, NEVER mint without engine-vt owner lane) ->
+   OWNED 34d620 slot120_link_register (925B i7071, x3) ends
+   34d9bd, 3B all-int3 -> OWNED 34d9c0 slot3_table_lookup_init
+   (725B i7072, x3) ends 34dc95, 75B gap (11 int3 + 53B body
+   @34dca0 + 11 int3; 34dca0 = E-owned set_damage_int slot4
+   override (SYMBOLS-E:251 + symbols.txt:3919, x2) -- CORRECTS
+   s431 "ownersx0" for 34dca0; row stands, byte-matches s432) ->
+   OWNED 34dce0 slot105_push_triple_ring (236B i7073, x2).
+   Above-frontier census s432: 34fe30/34ff30/350190 owned;
+   first unowned begins 3501e9 cluster (3501e9/3501f1/350217/
+   350380/3505b0/3508d3, gap_from_prev=0) -- census s433 first.
+   Slot135 callees (real, objdump s432): 28fd10 x2 @34d59f/@34d5b6.
+   Flag census UNCHANGED s432: 41 mechanical, 0 NEW (band has no
+   17b520 heads). Hosts 2b6c20/3d1180/2be295 census-confirm
+   s432: still ownersx0 (routine re-check was DUE s430, next
+   due ~s440). Validator watch carried s432: NO post-s410
+   check-in (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC
+   unchanged); the s410 corrected rename for 2bf4e0 still awaits
+   its own check-in. */
+
+/* s433 (2026-12-10) engine band 350190..3511c0 census + frag walks:
+   OWNED 350190 slot142_pose_publish (89B i7078 head frag, x3;
+   logical body 350190..350946 = 1974B in 7 frags: 350190 head +
+   legs 3501e9 8B / 3501f1 38B / 350217 361B / 350380 560B /
+   3505b0 803B / 3508d3 115B -- ONE body, ONE ret @350945,
+   legsRECORD-ONLY under the 350190 head, NEVER mint; G sess146) /
+   OWNED 350950 slot67_error_row (411B i7085, x2; census-confirm) /
+   OWNED 350af0 slot76_serialize_fields (315B i7086 head frag, x3;
+   logical body 350af0..3510c4 = 1492B in 3 frags: 350af0 head +
+   legs 350c2b 506B / 350e25 671B -- ONE body, ONE ret @3510c3,
+   legs RECORD-ONLY, NEVER mint; G sess145) / 252B gap with TWO
+   J-owned NOENTRY bodies 3510d0 (172B virtual_512 slot64,
+   owners x2 symbols.txt:3928 + SYMBOLS-J.txt:39) + 351180 (60B
+   virtual_600, owners x2 symbols.txt:3929 + SYMBOLS-J.txt:40;
+   census-confirm, rows stand) -> OWNED 3511c0 slot74_error_build
+   (1294B i7089, x3).
+   Above-frontier census s433: owned begins 3516d0..3525a0
+   census-confirm; first unowned begins 352674 (1127B i7094) /
+   352adb (161B i7095), legs of the next owned head -- census
+   s434 first. Slot142 callees (real, objdump s433): 175500 x3
+   (vec3-zero loops) / 9d8b80 x2 + 9dac20 x2 (angle trig) /
+   17a260 x2 + 1773a0 x2 (compose) / 323360 x1 + 95c3a0 x1
+   (publish+cookie). Angle2 divss by constant 60.0f
+   @0x140bb4be8. Flag census UNCHANGED s433: 41 mechanical,
+   0 NEW (band has no 17b520 heads). Hosts 2b6c20/3d1180/2be295
+   census-confirm s433: still ownersx0 (routine re-check DUE
+   ~s440). Validator watch carried s433: NO post-s410 check-in
+   (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC unchanged);
+   the s410 corrected rename for 2bf4e0 still awaits its own
+   check-in. */
+
+/* s434 (2026-12-10) jet band 3516d0..352b7c census + slot76 frag walk:
+   OWNED 3516d0 slot0_scalar_deleting_dtor (227B i7090, x2) /
+   OWNED 3517c0 audio_positional_mode_apply (2500B i7091, x3) /
+   OWNED 352190 jet_engine::ctor (1027B i7092, x2) /
+   OWNED 3525a0 jet_engine::slot76_serialize_fields (212B i7093 head
+   frag, x3; logical body 3525a0..352b7b = 1500B in 3 frags: 3525a0
+   head + legs 352674 1127B / 352adb 161B -- ONE body, ONE ret
+   @352b7b, legs RECORD-ONLY under the 3525a0 head, NEVER mint;
+   G thread-twin I sess1195 concur) / 36B gap with TWO unowned
+   NOENTRY setters 352b80 (8B [this+0x480]=r8, slot91 of inferred
+   jet vt 0x140b93f68, qword x1 @0x140b94240) + 352b90 (8B
+   [this+0x488]=rdx, slot134, qword x1 @0x140b94398) -> OWNED
+   352ba0 slot135_reset_stub (174B i7096, x2; clears the two setter
+   fields [this+0x480]/[this+0x488] @352b30/352b37 of the walk) /
+   OWNED 352c60 slot121_field_clear (154B i7097, x2) / OWNED 352d00
+   slot120_link_register (717B i7098, x3).
+   Above-frontier census s434: 353150..3531a0 gap body 353180 is
+   E-owned set_damage_int (symbols.txt:3941 + SYMBOLS-E.txt:252, x2,
+   census-confirm only); first unowned begins after the s434 band
+   are 35751f (369B i7108) / 357690 (28B i7109), interiors of the next
+   owned heads -- census s435 first.
+   Slot76 callees (real, objdump s434): 32d590 x1 @3525c0 (head) /
+   192ce0 x2 @3525ff/@352b03 / 9059d0 x6 @35268e..352733 /
+   905e60 x1 @352751 / 9060a0 x1 @35276f / 905c20 x1 @35278d /
+   8f3de0 x7 @3527cc..352a90. Field-name strings (pefile s434):
+   spawn_particles @0x140b6bee0 / input_f32 @0x140b6bed0 /
+   input_f32_2 @0x140b6bf00 / input_bool @0x140b6adc8 /
+   output_f32_1..3 @0x140b6bef0/bf20/bf10 / input_fluid
+   @0x140b6b630 / electric @0x140af6da8 / torque @0x140b6bcf0 /
+   air_in @0x140b6bf38 / air_out @0x140b6bf30 / temp_in
+   @0x140b6bf50 / temp_out @0x140b6bf40 / rps @0x140afcbd4 /
+   rps_prev @0x140b6bf68 / prop_rotation @0x140b6bf58 / fire
+   @0x140b6bd1c. Mode word [rbx+0x20] x9 in chain (hex dump-verified
+   s434), testb $1/$4 on [rbp+0x10] @3525c5/@352663. Seven 8f3de0
+   float fields carry the identical remaining<4 guard
+   (cmpl $4,0x10(rdx) @3527dc/352852/3528c8/35293e/352a2a/352aa0 +
+   first-leg analog -- count x7 per grep; 6 explicit cmpl $4 hits
+   + head-leg shape; objdump s434).
+   Flag census UNCHANGED s434: 41 mechanical, 0 NEW (band has no
+   17b520 heads). Hosts 2b6c20/3d1180/2be295 census-confirm s434:
+   still ownersx0 (routine re-check DUE ~s440). Validator watch
+   carried s434: NO post-s410 check-in (REJECTED/symbols/CONFLICTS
+   mtimes 18:49:13 UTC unchanged); the s410 corrected rename for
+   2bf4e0 still awaits its own check-in. */
+
+/* s435 (2026-12-10) jet band 352ba0..3576ac census + slot68/register frag walks:
+   OWNED 352ba0 slot135_reset_stub (174B i7096, x2) / OWNED 352c60
+   slot121_field_clear (154B i7097, x2) / OWNED 352d00 slot120_link_register
+   (717B i7098, x3) / OWNED 352fd0 slot3_table_lookup_init (383B i7099, x2) /
+   OWNED 353150 slot101_dispatch (38B i7100, x2) / OWNED 3531a0
+   slot105_ring_insert (365B i7101, x2) / OWNED 353310 slot106_pose_project
+   (420B i7102, x2) / OWNED 3534c0 slot107_height_apply (12763B i7103, x4) /
+   OWNED 3566a0 slot92_physics_link_insert (1529B i7104, x3) / OWNED 356ca0
+   slot100_attach_or_link (2018B i7105, x3) / OWNED 357490 scene_comp_clear_field198
+   (49B i7106, x2; jet slot93 home @0x140b94250) / OWNED 3574d0
+   slot68_quad_batch_emit (79B i7107 head frag, x2; logical body
+   3574d0..3576ab = 476B in 3 frags: 3574d0 head + legs 35751f 369B / 357690
+   28B -- ONE body, ONE ret @3576ab, legs RECORD-ONLY under the 3574d0 head,
+   NEVER mint; fall-through + 2x jne/jbe to 357690 from head).
+   Above-frontier (census-confirm only s435): OWNED 3576b0 slot108_ring_dispatch
+   (311B i7110, x3) / OWNED 357800 slot67_error_row (120B i7111, x2) /
+   OWNED 357880 scene_comp_ring_listen_register (46B i7112 head frag, x2;
+   logical body 357880..3579ee = 367B in 3 frags: 357880 head + legs
+   3578ae 307B / 3579e1 14B -- ONE body, ONE ret @3579ee, E8-self x2 from
+   leg @357988/@3579c8, legs RECORD-ONLY under the 357880 head, NEVER mint) /
+   OWNED 3579f0 scene_comp_ring_listen_register_vcall (334B i7115, x2).
+   Gap bodies (RECORD-ONLY, census-confirm): 352c50 const-0x22 (C-owned
+   virtual_0 x2 + jet slot6 home @0x140b93f98) / 353180 set_damage_int
+   (E-owned x2 + jet slot4 home @0x140b93f88) / 3577f0 mode==4 predicate
+   (15B, ownersx0, jet slot5 home @0x140b93f90) / 357b40 field-avg helper
+   (306B body in 322B gap, ownersx0, E8 x5 from OWNED 3534c0 slot107).
+   Slot68 callees (real, objdump s435): 176500 x1 @357559 (phantom-encoded,
+   do not cite as begin) / 1bfdb0 x1 @35765b / 95c3a0 x1 @35769b (cookie
+   check in 357690 epilogue leg). Divisor [rdi+0x1a8] @357598 (divl, no
+   zero-guard visible in walk); threshold f32 0.001 @0x140bb3d78; box
+   half-extent f64 0.1 @0x140bb4490.
+   Register callees (real): 8e2260 x1 @35792c (grow) / 357880 x2 self-calls
+   @357988/@3579c8. Divs: div %r9d @3578d6 / div %r8d @357946 /
+   divl [rbx+0x428] @357972 / divl [rbx+0x410] @3579b2.
+   357b40 callees: none (leaf; divl [rcx+0x428] @357b7e, divl [r8+0x410]
+   @357c0f, divss by (count+1) @357bcb/@357c58; E8-callers all in 3534c0).
+   Flag census UNCHANGED s435: 41 mechanical, 0 NEW (band has no 17b520
+   heads). Hosts 2b6c20/3d1180/2be295 census-confirm s435: still ownersx0
+   (routine re-check DUE ~s440). Validator watch carried s435: NO
+   post-s410 check-in (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC
+   unchanged); the s410 corrected rename for 2bf4e0 still awaits its own
+   check-in. Next unowned frontier after s435: pair at 35959d (102B i7131) /
+   359603 (542B i7132) -- interiors presumed; census/walk s436 first. */
+
+/* s436 (2026-12-10) multibody band 357c80..359f50 census + slot94 frag walk:
+   OWNED 357c80 jet slot142_pose_publish (1435B i7116, x3) / OWNED 3582d0
+   jet slot74_error_build (1078B i7117, x3) / OWNED 358710 scalar_deleting_dtor
+   (52B i7118, x2) / OWNED 358750 multibody_dtor_clear (568B i7119, x2) /
+   OWNED 358990 audio_holder_clear_shared (84B i7120, x2) / OWNED 3589f0
+   orphan_zero_head_stub (16B i7121, x2) / OWNED 358a00 ring_touch_get (23B
+   i7122, x2) / OWNED 358a20 multibody::ctor (784B i7123, x2) / OWNED 358d40
+   pair_link_init_shared (75B i7124, x2) / OWNED 358d90 multibody slot120
+   (597B i7125, x2) / OWNED 358ff0 ring_append_shared (153B i7126, x2) /
+   OWNED 359090 multibody slot3_table_lookup_init (672B i7127, x3) / OWNED
+   3593b0 multibody slot134_table_find (340B i7128, x2) / OWNED 359510
+   slot135_reset_stub (35B i7129, x2) / OWNED 359540 multibody slot94_physics_link
+   (93B i7130 head frag, x3; logical body 359540..359ede = 2463B in 5 frags:
+   359540 head + legs 35959d 102B / 359603 542B / 359821 1696B / 359ec1 30B
+   -- ONE body, ONE ret @359ede, legs RECORD-ONLY under the 359540 head,
+   NEVER mint; G) / OWNED 359ee0 slot95_physics_link_clear (84B i7135, x2) /
+   OWNED 359f50 dual_ring_push (176B i7136, x2; census-confirm).
+   Gap bodies (RECORD-ONLY, census-confirm): 358220 jet slot64 pair-id matcher
+   (123B body in 181B gap, ownersx0, home @0x140b94168) + 3582a0 jet slot75
+   predicate (44B body, ownersx0, home @0x140b941c0; neighbours slot74
+   @0x140b941b8 -> 3582d0, slot76 @0x140b941c8 -> 3525a0) / 358d30 multibody
+   slot96 [this+0x148] getter (8B body, ownersx0, homes @0x140b0e0f0 +
+   @0x140ba1c20) / 359330 multibody slot121 zero-fill (116B body in 128B gap,
+   ownersx0, home @0x140b0e1b8) / 359f40 const-7 getter (6B body, ownersx0,
+   qword x7; multibody slot6 home @0x140b0de20).
+   Slot94 callees (real, objdump s436): 17a9a0 x4 (@359615/@3598e3/@359be8/
+   @359cf3) / 17ab40 x1 @3598d7 / 1773a0 x2 @359bfb/@359d06 / 1a66a0 x1
+   @359a3d / 1a84f0 x1 @359a71 / 1a85b0 x1 @359a82 / 1a6890 x1 @359e00 /
+   1a8c00 x1 @359e5e / 9d8b80 x2 + 9dac20 x2 (sin/cos) / 95c3a0 x1 @359ecb
+   (cookie in 359ec1 epilogue leg). Phantoms (do not cite): 175500 x1
+   @359aa3 / 17a5f0 x2 / 17a650 x2. Constants: f32 0.25 @0x140bb403c,
+   0.5 @0x140bb413c, -2pi @0x140bb53a8, +2pi @0x140bb49d8; f64 1.0
+   @0x140bb4640; basis {1,0,0,0} @0x140bb54c0.
+   Flag census UNCHANGED s436: 41 mechanical, 0 NEW (band has no 17b520
+   heads). Hosts 2b6c20/3d1180/2be295 census-confirm s436: still ownersx0
+   (routine re-check DUE ~s440). Validator watch carried s436: NO
+   post-s410 check-in (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC
+   unchanged); the s410 corrected rename for 2bf4e0 still awaits its own
+   check-in. Next unowned frontier after s436: pair at 35a256 (191B i7139) /
+   35a315 (2707B i7140) -- interiors presumed; census/walk s437 first. */
+/* E s437: no new struct. Band 359f50..35b0d0 walked RECORD-ONLY: 35a240
+   slot108 8-frag logical body (22+191+2707+41+68+280+189+130 = 3628B frag
+   extent; live ret @35b053) + gap bodies 35b070 (66B multibody slot5 flag
+   predicate, home @0x140b0de18) + 35b0c0 (15B mode==1 setter, no home).
+   Validator watch carried s437: NO post-s410 check-in (REJECTED/symbols/
+   CONFLICTS mtimes 18:49:13 UTC unchanged); the s410 corrected rename
+   for 2bf4e0 still awaits its own check-in. Next unowned frontier after
+   s437: cluster at 35baf4 (68B i7149) / 35bb38 (94B i7150) / 35bb96 (542B
+   i7151) / 35bdb4 (30B i7152) -- interiors presumed; census/walk s438
+   first (walk the 35ba80 joint first). */
+/* E s438: no new struct. Band 35b0d0..35be50 walked RECORD-ONLY: 35ba80
+   slot142 5-frag logical body (116+68+94+542+30 = 850B frag extent; live ret
+   @35bdd1) + gap bodies 35bde0 (67B multibody slot64 compound-match
+   accumulator, homes @0x140b0dff0 + @0x140ba1b20) + 35be30 (25B multibody
+   slot75 predicate, homes @0x140b0e048 + @0x140ba1b78; neighbour slot74
+   @0x140b0e040 -> 35be50, slot76 @0x140b0e050 -> 35b660). 35b0c0 census
+   CORRECTED s438: home @0x140b0e250 = multibody vt slot140 (s437 "no home" is
+   superseded). Validator watch carried s438: NO post-s410 check-in
+   (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC unchanged); the s410
+   corrected rename for 2bf4e0 still awaits its own check-in. Next unowned
+   frontier after s438: cluster at 35e3d1 (3001B i7166) / 35ef8a (384B i7167) /
+   35f10a (514B i7168) / 35f30c (19B i7169) / 35f31f (1468B i7170) /
+   35f8db (57B i7171) -- interiors presumed; census/walk s439 first (walk
+   the 35e260 joint first). */
+/* E s439: no new struct. Band 35be50..35fd30 walked RECORD-ONLY: 35e260
+   button slot142 7-frag logical body (369+3001+384+514+19+1468+57 = 5812B
+   frag extent; live ret @35f8f6 = 5783B incl ret; 29B past the ret inside
+   the 35f8db frag is switch-table data) + gap bodies 35c750 (27B button
+   slot121 zero-fill, home @0x140b769b8) + 35c770 (34B button slot123
+   mode-sync setter, home @0x140b769c8) + 35d4d0 (8B button slot139 byte
+   getter, home @0x140b76a48) + 35d4e0 (10B button slot138 word-zero, home
+   @0x140b76a40) + 35d4f0 (129B button slot137 mode-dispatch setter, home
+   @0x140b76a38) + 35d580 (67B button slot64 compound-match accumulator,
+   home @0x140b767f0) + 35d5d0 (25B button slot75 predicate, home
+   @0x140b76848; neighbours slot74 @0x140b76840 -> 35d5f0, slot76
+   @0x140b76850 -> 35c7a0) + 35fd20 (15B button slot69 mode!=4 predicate,
+   home @0x140b76818). Button vt base 0x140b765f0 inferred s439 (ten
+   owned homes agree). 35be50/35d5f0 slot74 bodies are byte-clones
+   (identical modulo the two 95ca68 rel32s). Validator watch carried
+   s439: NO post-s410 check-in (REJECTED/symbols/CONFLICTS mtimes
+   18:49:13 UTC unchanged); the s410 corrected rename for 2bf4e0 still
+   awaits its own check-in. Next unowned frontier after s439: pair at
+   363403 (818B i7188) / 363735 (21B i7189) -- legs presumed; census/walk
+   s440 first (walk the 363330 joint first). */
+/* E s440: no new struct. Band 35fd30..365070 walked RECORD-ONLY: 363330
+   camera slot76 3-frag logical body (211+818+21 = 1050B frag extent = live
+   extent to ret @363749; frag ends AT the ret, NO table tail) + gap bodies
+   363310 (23B camera slot121 field-zero, home @0x140b5e938) + 363750 (6B
+   camera slot6 const-42 getter, homes @0x140b5e5a0 + 3 more tables) +
+   363950 (123B camera slot64 dual-holder accumulator, homes
+   @0x140b5e770 + 5 more) + 3639d0 (44B camera slot75 dual-holder predicate,
+   homes @0x140b5e7c8 + 5 more) + 364fd0 (21B camera slot5 flag predicate,
+   home @0x140b5e598). Camera vt base 0x140b5e570 directly stored by ctor
+   @362c67 s440 (7 owned homes agree). Hosts census-confirm DONE s440,
+   still ownersx0 (next due ~s450). Validator watch carried s440: NO
+   post-s410 check-in (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC
+   unchanged); the s410 corrected rename for 2bf4e0 still awaits its own
+   check-in. Next unowned frontier after s440: slot142 legs at 3650de
+   (9B i7195) / 3650e7 (49B) / 365118 (480B) / 3652f8 (3118B) / 365f26
+   (1207B) / 3663dd (32B) -- legs presumed; census/walk s441 first (walk
+   the 365070 joint first). */
+/* E s441: no new struct. Band 365070..3686d0 walked RECORD-ONLY: 365070
+   camera slot142 7-frag logical body (110+9+49+480+3118+1207+32 = 5005B
+   frag extent = live extent to ret @3663fc; frag ends AT the ret, NO
+   table tail) + gap bodies 367540 (12B monitor-ctor field-zero helper,
+   no vt home, E8 caller @3673f6) + 367a00 (8B monitor slot121 byte-zero,
+   home @0x140b7e608) + 367ae0 (6B monitor slot6 const-43 getter, homes
+   @0x140b7e270 + 3 more) + 367cd0 (172B monitor slot64 dual-holder
+   accumulator, home @0x140b7e440) + 367d80 (63B monitor slot75 dual-holder
+   predicate, home @0x140b7e498). Monitor vt base 0x140b7e240 directly
+   stored by ctor @3673dd s441 (slot121/64/6/75 offsets exact). Hosts
+   census-confirm NOT due s441 (DONE s440, next due ~s450). Validator
+   watch carried s441: NO post-s410 check-in (REJECTED/symbols/CONFLICTS
+   mtimes 18:49:13 UTC unchanged); the s410 corrected rename for 2bf4e0
+   still awaits its own check-in. Next unowned frontier after s441:
+   slot142 legs at 368767 (1958B i7218) / 368f0d (194B) / 368fcf (20B) /
+   368fe3 (20B) / 368ff7 (19B) / 36900a (18B) / 36901c (20B) / 369030
+   (289B) / 369151 (104B) -- legs presumed; census/walk s442 first (walk
+   the 3686d0 joint first). */
+/* E s442: no new struct. Band 3686d0..369740 walked RECORD-ONLY: 3686d0
+   monitor slot142 10-frag logical body (151+1958+194+20+20+19+18+20+289+104 =
+   2793B frag extent = live extent to ret @3691b8; frag ends AT the ret, NO
+   table tail) + gap bodies 3691c0 (11B [this+0x4f4] predicate, E8 caller
+   @756b63 in 751d70, no vt home) + 3692e0 (40B monitor slot139
+   [this+0x4f4]/cell-pair predicate, home @0x140b7e698) + 369310 (15B monitor
+   slot138 [this+0x150/+0x15c] byte-zero pair, home @0x140b7e690). Monitor vt
+   base 0x140b7e240 directly stored by ctor @3673dd s441 (slot142/139/138
+   offsets exact). Hosts census-confirm NOT due s442 (DONE s440, next due
+   ~s450). Validator watch carried s442: NO post-s410 check-in
+   (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC unchanged); the s410
+   corrected rename for 2bf4e0 still awaits its own check-in. Next unowned
+   frontier after s442: slot142 legs at 373bed (23B i7249) / 373c04 (8B) /
+   373c0c (54B) / 373c42 (29B) / 373c5f (10B) / 373c69 (25B) of the OWNED
+   373be0 head -- legs presumed; census/walk s443 first (walk the 373be0
+   joint first). */
+/* E s443: no new struct. Band 373be0..374410 walked RECORD-ONLY: 373be0
+   microcomp_release_nested_ptr 7-frag logical body (13+23+8+54+29+10+25 =
+   162B frag extent = live extent to ret @373c81; frag ends AT the ret, NO
+   table tail) + gap bodies 373cf0 (17B [nested+0x18]-gated byte pull,
+   home @0x140b141b8) + 373e70 (5B [this+0x30] getter) + 373e80 (17B
+   [this+0x30].[this+0x20] byte pull) + 373ea0 (17B [this+0x28].[this+0x18]
+   byte pull) + 373ec0 (8B dword push-out, homes @0x140b17180-family) +
+   374090 (16B [nested+0x18]-gated dword pull, home @0x140b10330) + 3741f0
+   (16B [this+0x28].[this+0x18] dword pull, home @0x140b7c858) + 374200 (7B
+   dword push-out, home @0x140b7c868) + 3743b0 (89B [nested+0x18]-gated
+   0x20..0x94 field-block copy, home @0x140b7bbb0). Hosts census-confirm
+   NOT due s443 (DONE s440, next due ~s450). Validator watch carried s443:
+   NO post-s410 check-in (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC
+   unchanged); the s410 corrected rename for 2bf4e0 still awaits its own
+   check-in. Next unowned frontier after s443: legs at 374434 (97B i7268) /
+   374495 (22B i7269) of the OWNED 374410 head -- legs presumed;
+   census/walk s444 first (walk the 374410 joint first). */
+/* E s444 (2026-12-10 21:45 UTC): walked the 374410 composite slot10 ring-scan
+   run (36+97+22=155B, ONE logical body headed at OWNED 374410, ret @3744aa)
+   and the 288B gap 3744e0..374600 (THREE NOENTRY bodies 3744e0 95B
+   [this+0x30]-gated 0x20..0x94 block pull, ret @37453e, home @0x140b7c5f0 /
+   374540 92B [this+0x28]-gated 0x18..0x8c block pull, ret @37459b, home
+   @0x140b7c5e8 / 3745a0 86B [out]-unguarded [this+0x38..0xac]->[out+0x20..0x94]
+   push-out, ret @3745f5, home @0x140b7c5f8). NO new struct (gap bodies are
+   leaf copies; slot10 legs are interior frags of the owned head -- handled
+   in PROGRESS-E s444 findings 2-3). NO post-s410 check-in
+   (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC unchanged); the s410
+   corrected rename for 2bf4e0 still awaits its own check-in. Validator watch
+   carried, no new check-in. Next unowned frontier after s444: legs at 374674
+   (97B i7273) / 3746d5 (22B i7274) of the OWNED 374650 head -- legs presumed;
+   census/walk s445 first (walk the 374650 joint first). */
+/* E s445 (2026-12-10 21:49 UTC): walked the 374650 input-composite slot14 ring-scan
+   run (36+97+22=155B, ONE logical body headed at OWNED 374650, ret @3746ea;
+   legs differ from the 374434 bp leg in exactly 3 bytes: *0xa8 vs *0xb0 x2 +
+   store [this+0x28] vs [this+0x18]) and the 37B gap 37474b..374770 (ONE
+   NOENTRY body 374750 22B live [this+0x18]-gated tail-jmp struct-block copy,
+   ret @374766, home @0x140b036f8; 5B pad + 22B body + 10B pad = 37). NO new
+   struct (gap body is a leaf tail-jmp; slot14 legs are interior frags of the
+   owned head -- handled in PROGRESS-E s445 findings 2-3). NO post-s410
+   check-in (REJECTED/symbols/CONFLICTS mtimes 18:49:13 UTC unchanged); the
+   s410 corrected rename for 2bf4e0 still awaits its own check-in. Validator
+   watch carried, no new check-in. Next unowned frontier after s445: legs at
+   374794 (97B i7277) / 3747f5 (22B i7278) of the OWNED 374770 head -- legs
+   presumed; census/walk s446 first (walk the 374770 joint first). */
