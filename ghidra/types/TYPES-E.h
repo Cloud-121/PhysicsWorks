@@ -4713,3 +4713,1708 @@ struct e_ios_base_holder_s126 { /* ios_base/streambuf holder operand (rcx in 16a
     uint8_t pad_24[4];
     void *buf_28;             /* +0x28: freed @a95f */
 };
+
+/* ---- worker-E session 127 (2026-12-09 21:xx UTC): pre-169e90 run neighbours 0x140167c00..0x140169e90 (FFT/tile cluster: dispatch wrapper 167c00, tile gather/shuffle/scatter 167c60, twiddle-pair producer 1681e0, chunked transform 1683e0 (11 chunks), pow2 transform 169960 (5 chunks); std exception base run 169c60..169e40: base copy ctor 169c60, base dtor stubs 169ca0/169d80/169e40, scalar-deleting dtors 169ce0(exception slot0)/169d30(bad_alloc+runtime_error+bad_cast shared slot0)/169df0(bad_array_new_length slot0), bad_array_new_length literal ctor 169db0); C 169e70 crt_fatal_failfast cited only (row stands); gap leaf 169cc0 what() sighted only (NO row) ---- */
+/* FFT/tile cluster (sighting frame): terrain-grid owner host 0x140165790 (unclaimed) stages (rcx=dstA [host+0xa0], rdx=srcB, r8d=[[host+0x90]] stride, r9d=[[host+0x98]] count) into tile fill 167c60 x2 @0x140165821/@0x1401658b2, which dispatches via wrapper 167c00 (bsf([obj+0x50])&1 -> 166450 even / 166a30 odd subdivision loops) then tail-jmps recursive splitter 0x140166b10. Tile kernel 167c60: 8x8-ish blocks (ceil div sar>>3), 24 precomputed dst offsets, movups+shufpd transpose via 0x200B stack tile, scatter 16B chunks; cookie via cb9010/95c3a0. Twiddle producer 1681e0: binary-reduction index (step 0x20) into sin/cos table @0x140adef80 (32B entries: i0=[1,0,0,0], i1=[cos(2pi/512)=0.99992470,~0,sin=0.01227154,~0] -- pefile-verified s127; step 2pi/512) + Horner poly (pi @adf7a0, coeffs adf7a8..adf7d0, scale 1/256 @bb42d0, sign 1.0/-1.0 @bb4640/bb5250). Chunked transform 1683e0: null->-1, n==1->[buf]=(1.0f), pow2->tail-jmp 169960, else per-block 1681e0 + butterfly (16B double pairs) + cvtpd2ps float narrowing + sign-xor mask 0x8000000080000000 @bb6380. Pow2 sibling 169960: (1.0f,-0.0f) init, n==2 literal pair (0x3f3504f3/0xbf3504f3 @c27), bit-reversal gathers from @0x140ade900 (32B complex-double rows, first elem 1.0 + pi-derived) / @0x140aded20 (0.5 halves) indexed by (32-bsf(n)), staged addpd/mulpd butterflies with sign mask @0x140ade8f0. Exception base run: vtables a97eb0 exception (COL bc0040)/a97ec8 bad_alloc (COL bc08b8)/a97ef0 bad_array_new_length (COL bc0a80) pefile-verified s127 (TD names at COL+12 RVA-see TYPES notes); sized-delete 0x18 via gap 95c65c for all three deleting dtors -- recorded verbatim, do NOT renumber/unify; literal msg "bad array new length" @ae78a0 (169db0), gap what() default "Unknown exception" @ae7888 (169cc0, sighted). */
+struct e_fft_complex_f64_s127 { /* 16B element in 1683e0 buffer (rcx) */
+    double re_00;
+    double im_08;
+};
+struct e_fft_complex_f32_s127 { /* 8B element out of 169960 / narrowed leg of 1683e0 */
+    float re_00;
+    float im_04;
+};
+struct e_sincos_entry32_s127 { /* 32B table entry @0x140adef80 (1681e0) */
+    double cos_00;            /* +0x00 */
+    double pad_08;            /* +0x08: ~0 (1e-17 noise) */
+    double sin_10;            /* +0x10: sin(2*pi*i/512), i0=0 */
+    double pad_18;            /* +0x18: ~0 */
+};
+struct e_std_exception_base_s127 { /* std::exception base operand (rcx in 169c60..169e40) */
+    void *vt_00;              /* +0x00: 0xa97eb0 base -> a97ec8/a97ef0 derived */
+    uint8_t msg_08[0x10];     /* +0x08: pw_msvc_string (16B SSO) */
+};
+
+/* ---- worker-E session 128 (2026-12-09 21:xx UTC): pre-167c00 run neighbours 0x1401660d0..0x140167c00 (terrain dispatch+butterfly cluster: indexed kernels 1660d0 (8pt) / 1662e0 (6pt), even/odd dispatch loops 166450/166a30, block kernels 166590 (8-float scalar) / 1666a0 (4-vector) / 1667b0 (8-vector), recursive splitter 166b10 (3 chunks); gap leaf 166540 (4-float add/sub) sighted only (NO row); wrong-arg-size callees 165a90/165ca0/165eb0 sighted only (NO rows)) ---- */
+/* terrain butterfly cluster (sighting frame): dispatch wrapper 167c00 (E s127, bsf parity) -> even 166450 / odd 166a30 loops stepping ctrl [r8+0x00]=baseA, rdx=baseB, [r8+0x28]=r9 pass-through, counts [r8+0x38]/[r8+0x40], stack mode esi from r9d; tail-jmp recursive splitter 166b10 (ctx+8 twiddle table r12, ctx+0x30 index table; n>0x80 -> 5 self-calls n/4+n/8 + combine; n==0x40 unrolled; n<=0x80 staged blocks with twiddle stride +0x60). Indexed kernels gather [grid_r8 + [idx_table_r9+k]*4] k in {0,8,0x10,0x18,0x20,0x28,0x30,0x38} (1660d0) / {0,8,0x10,0x18,0x30,0x38} (1662e0) and scatter to [dst_rcx + src_idx*4(+0x20..0x30 leg)]. Block kernels read contiguous [rdx+0..] (8 floats / 4vec / 8vec) and write [r8+0..] with trig-const mulps ladder {ade7f0=[1,1,s,s], ade800=[0,0,-s,s], ade810=[1,1,c8,c8], ade820=[0,0,-s8,s8], ade830/ade840} s=sqrt(1/2)=0.70710677, c8=cos(pi/8)=0.9238795, s8=sin(pi/8)=0.38268343 (pefile-verified s128) + sign-xor masks bb6350 (0,-0.0,...) / bb5860 (-0.0,0,-0.0,0,...) selected by stack mode in indexed kernels. Wrong-arg-size callees (sighting only, census s128): 165a90 E8 x2 (16649a/166a7a, 523B) / 165ca0 E8 x2 (1664fb/166ada, 523B) / 165eb0 E8 x1 (166a97, 530B) -- all called (dst, idx-pair, grid, mode) but bodies are 3-arg-class kernels; do NOT claim arity without host framing. Gap leaf 166540 (movss [rdx+8]/[rdx+0xc]/[rdx]/[rdx+4] add/sub pair -> [r8+0..0xc], 64B incl padding, NO-.pdata, census x0): sighted only, cf. s122-s127 gap stance. */
+struct e_terrain_ctrl_s128 { /* ctrl operand (r8 in 166450/166a30) */
+    void *base_a_00;          /* +0x00: [r8] baseA ptr (rbx/rdi) */
+    uint8_t pad_08[0x20];
+    void *pass_r9_28;         /* +0x28: [r8+0x28] -> r9 pass-through @166478/a58 */
+    uint8_t pad_30[8];
+    uint64_t count_a_38;      /* +0x38: [r8+0x38] loop-A count */
+    uint64_t count_b_40;      /* +0x40: [r8+0x40] loop-B count */
+};
+struct e_terrain_ctx_s128 { /* ctx operand (rcx in 166b10) */
+    uint8_t pad_00[8];
+    void *twiddle_08;         /* +0x08: [rcx+8] -> r12 twiddle base */
+    uint8_t pad_10[0x20];
+    void **index_30;          /* +0x30: [[rcx+0x30]+idx*8] twiddle-index table */
+};
+struct e_terrain_quad_f32x4_s128 { /* 16B float-quad element (block kernels / indexed gathers) */
+    float v_00;
+    float v_04;
+    float v_08;
+    float v_0c;
+};
+
+/* ---- worker-E session 129 (2026-12-09 21:xx UTC): pre-1660d0 run neighbours 0x140165120..0x1401660d0 (ocean-wave thread cluster: run 165120, dtor 1656c0, fill-dispatch 165790, ctor 1658f0; indexed butterflies 165a90 (forward order) / 165ca0 (reversed order) / 165eb0 (full form, in-body cmov picks); handler-factory callee 0x1401644f0 sighted only (NO row)) ---- */
+/* ocean-wave field cluster (sighting frame): wave field obj (rcx in 165120/1656c0/165790, alloc 0xd0 in 1658f0) holds handler table [obj+0x80] (ptr array, count [obj+0x88], ctor fills 2 slots via factory 0x1401644f0), stride/count arrays [obj+0x90]/[obj+0x98] (u64 per handler, ctor inits [ptr]=0x40), data buffer [obj+0xa0] (0x8000 alloc in ctor), count [obj+0x50] (rsi in 165120), base offset [obj+0xb8] (rbx in 165120), fill fnptr [obj+0x60]=165790, dtor fnptr [obj+0xb0]=1656c0 -- method ptrs stored in-object (no vtable). Run 165120: three scalar float-quad butterfly passes over [obj+0x50] floats in-place on [obj+0xa0] with vcall *0x60 between passes. Fill 165790: per-handler [handler vt+0x60] on strided slices then E s127 167c60 tile scatter. Dtor 1656c0: dedup walk O(n^2) over [obj+0x80] vs [obj+0x90] uniques + vcall *0xb0 per unique, then frees all four arrays. Indexed butterflies (165a90/165ca0/165eb0): dst rcx, src-idx pair rdx {rbx=[rdx], rdx=[rdx+8]}, grid r8, index table r9 (8 qwords), mode stack [rsp+0xa0] selects sign masks bb5860/bb6350 + const rows ade8b0/ade7b0 (165a90/165ca0 entry cmov; both [s,s,s,s]) or ade8e0/ade7e0 + ade8d0/ade7d0 (165eb0 in-body cmov) -- pefile-verified s129. Arity RESOLVED (s128 "wrong-arg-size" superseded: r9 read throughout). Below-window callees sighted only (NO rows): 0x1401644f0 handler factory (1658f0 @165a38), 0x1409aa89c/0x1409aa8a4 alloc/free primitives, 0x1409b6ab8/0x1409b6adc/0x1409b6ac0 CRT allocators. */
+struct e_wave_field_obj_s129 { /* wave-field object operand (rcx in 165120/1656c0/165790; 0xd0 alloc in 1658f0) */
+    uint8_t pad_00[0x50];
+    uint64_t count_50;          /* +0x50: float count for run passes (rsi in 165120) */
+    uint8_t pad_58[8];
+    void *fill_fn_60;           /* +0x60: 165790 fill fnptr (stored in ctor @16591f) */
+    uint8_t pad_68[0x18];
+    void **handlers_80;         /* +0x80: handler ptr array (ctor 2 slots; run/dtor walk) */
+    int32_t handler_count_88;   /* +0x88: handler count (ctor =2) */
+    uint8_t pad_8c[4];
+    uint64_t *strides_90;       /* +0x90: per-handler stride array (ctor [0]=0x40) */
+    uint64_t *counts_98;        /* +0x98: per-handler count array (ctor 0x1000/stride) */
+    float *data_a0;             /* +0xa0: data buffer (0x8000 alloc) */
+    uint8_t pad_a8[8];
+    void *dtor_fn_b0;           /* +0xb0: 1656c0 dtor fnptr (stored in ctor @165939) */
+    uint64_t base_b8;           /* +0xb8: base offset (rbx in 165120) */
+    uint64_t len_c0;            /* +0xc0: [obj+0xc0] read in run head @16513c (sighted only, semantics unproven) */
+};
+struct e_terrain_idx_pair_s129 { /* src-idx pair operand (rdx in 165a90/165ca0/165eb0) */
+    int64_t dst_idx_a_00;       /* +0x00: [rdx] -> rbx/r11 scatter base */
+    int64_t dst_idx_b_08;       /* +0x08: [rdx+8] -> rdx/r10 scatter base */
+};
+
+/* ---- worker-E session 130 (2026-12-09 21:25 UTC): pre-165120 run neighbours 0x1401644f0..0x140165120 (handler factory 1644f0 (pow2 vs non-pow2 tail to 164730; small-stride run-fnptr picks 166540/166590/1666a0/1667b0), dtor 1646c0, wave-handler ctor 164730 (0xd8, chunked-FFT twiddle init, mode<0 -> run-B 164b80 else run-A 165120), run-B alt scalar 164b80 (twin of 165120); below-window 163d10/163ac0/163850/163cc0 sighted only (NO rows)) ---- */
+/* handler/wave cluster (sighting frame): stride factory 1644f0(rcx=stride, stack arg5): stride<2 -> 0; non-pow2 (rcx&(rcx-1)!=0) tail-jmps 164730 with edx=-1 (164730 then picks run-B 164b80 + inner 1644f0(ceil_pow2(2*stride))); pow2 -> 0xd0 alloc, [obj+0x50]=stride, [obj+0xb0]=163cc0 fnptr, >=0x20: 163d10(obj,stride,-1) init, [obj]=163ac0(stride), [obj+0x28]=163850(stride), counts [obj+0xc8]=stride/3-ish (div3 via mul 0xaaaaaaaaaaaaaaab shr), [obj+0x38]=ceil/2-ish, [obj+0x40]>>1, [obj+0x60]=167c00 dispatch; <0x20: [obj+0x60] = {2:166540 gap, 4:166590, 8:1666a0, else:1667b0}. Wave-handler ctor 164730(rcx=stride, edx=mode): 0xd8 alloc, [obj+0xb0]=1646c0, [obj+0x50]=stride, [obj+0x88]=1, [obj+0x80]=&obj+0xd0, [obj+0x60]=(mode<0?164b80:165120); rbx=2*stride, rbp=pow2-ceil(rbx); inner[0]=1644f0(rbp); bufs [obj+0xb8]=alloc(stride*8), [obj+0xc0]=alloc(rbp*8), [obj+0xa0]=alloc(rbp*16); tmp=alloc(rbx*8) -> fft_transform_chunked 1683e0(tmp,rbx) -> permuted gather into [obj+0xb8] (mod rbx indices) -> free tmp; scale 1.0f@bb434c/(float)rbp applied [obj+0xa0][0..1] + fill loop + zero tail; vcall [inner+0x60](inner,[obj+0xa0],[obj+0xc0]). Dtor 1646c0: frees [obj+0xc0]/[obj+0xb8]/[obj+0xa0] (9b6ac0), vcall *0xb0 on [obj+0x80][0], tail 9aa8a4(obj). Run-B 164b80: three passes over [obj+0x50] floats on [obj+0xa0] base [obj+0xb8], vcall *0x60 x3 total (@db0/@f52 + entry-family), zero-fill @d89 -- twin-variant of 165120 (s130 insn-diff 75/315). Below-window callees sighted only (NO rows): 0x140163d10 (2011B init), 0x140163ac0 (498B), 0x140163850 (612B), 0x140163cc0 (77B dtor fnptr stored [obj+0xb0]); CRT 0x1409aa89c/0x1409aa8a4/0x1409b6adc/0x1409b6ac0. */
+struct e_wave_handler_obj_s130 { /* wave-handler operand (rcx in 1646c0/164b80; 0xd8 alloc in 164730, 0xd0 alloc in 1644f0 pow2 leg) */
+    void *inner_00;             /* +0x00: 163ac0(stride) result (1644f0 @4578); [obj+0x80][0] array elem in 164730 */
+    uint8_t pad_08[0x20];
+    void *aux_28;               /* +0x28: 163850(stride) result (1644f0 @4588) */
+    uint8_t pad_30[0x10];
+    uint64_t count_38;          /* +0x38: ceil-div3/2-ish (1644f0 @45c5) */
+    uint64_t count_40;          /* +0x40: count_38>>1 (1644f0 @45d3) */
+    uint64_t count_50;          /* +0x50: stride (1644f0 @453f / 164730 @4780); run float-count */
+    void *vt_58;                /* +0x58: [obj+0x58] (fill/run-vcall site @164b3f-family uses +0x60; sighted) */
+    void *run_fn_60;            /* +0x60: run fnptr -- 1644f0: 167c00 (>=0x20) / 166540 / 166590 / 1666a0 / 1667b0 ; 164730: 165120 (mode>=0) / 164b80 (mode<0) */
+    uint8_t pad_68[0x18];
+    void **handlers_80;         /* +0x80: handler ptr array (164730: &obj+0xd0 inline; run walks [0]) */
+    int32_t handler_count_88;   /* +0x88: handler count (164730 =1 @478b) */
+    uint8_t pad_8c[4];
+    uint64_t *strides_mix_90;   /* +0x90: sighted only in 164730-adjacent framing (unproven this session) */
+    uint8_t pad_98[8];
+    float *data_a0;             /* +0xa0: twiddle/output buffer (9b6adc allocs in 164730) */
+    uint8_t pad_a8[0x10];
+    void *dtor_fn_b0;           /* +0xb0: fnptr -- 1644f0: 163cc0 @454a ; 164730: 1646c0 @4769 */
+    uint64_t base_b8;           /* +0xb8: base offset (164b80 run; 164730 bufs) */
+    float *buf_c0;              /* +0xc0: second buffer (164730 alloc; 1646c0 frees) */
+    uint64_t count_c8;          /* +0xc8: div3 quotient (1644f0 @45a8) */
+    void *inline_handler_d0;    /* +0xd0: inline 1-elem handler slot (164730 [obj+0x80]=&this+0xd0) */
+};
+
+/* ---- worker-E session 131 (2026-12-09 21:33 UTC): pre-1644f0 run neighbours 0x140163580..0x1401644f0 (index-table producers 163580 recursive / 1636a0 scalar quad emitter / 163850 aux / 163ac0 main+sort, handler dtor 163cc0, handler init 163d10 (pow2 FFT 169960 + gather/shuffle into [obj+8]); gap leaf 163560 int3-compare + B profiler 163310..163550 sighted/cited only (NO rows)) ---- */
+/* handler-init cluster (sighting frame): stride factory E s130 1644f0 (stride>=0x20) calls 163d10(obj,stride,-1) -> eax!=0 fail; then [obj]=163ac0(stride) (main index table, sorted B leg undoubled into A), [obj+0x28]=163850(stride) (aux index table); [obj+0xb0]=163cc0 dtor fnptr. 163850 loop1/3 call scalar emitter 1636a0(&cursor, stride, idx, bsf(stride>>3)) writing 0x20/record quads (8 int64) with negative->+stride fixup + doubling; loop2 inline-SIMD 8-store variant (bb58b0=[1,1,1,1]<<(bsf), bb5900=[0,2,1,3] pattern). 163ac0 seeds [B+0x10..0x38]={2*w,8,w,-w,0x10,0x18} (w=1<<(bsf-4)), bsf>5 recursion via 163580 x2/level into B slots, step-2 negative fixup, sort via 9af510(B, stride>>3, 0x10, gap-cmp 163560), A[i]=2*B[2i+1]. 163d10: r14=bsf(stride>>3); sign pair xmm6 from -0.0f@bb4e60 by r9d sign; [obj+8]=alloc(((1<<r14)*3-5)<<6,0x20), [obj+0x30]=alloc(8*r14); FFT buf n=8*2^r14 -> E s127 169960; per-level r12<r14 loop: [obj+0x30][r12]=(cursor-[obj+8])>>3, level0 gather/scatter (0x20 stride) or level>0 3-alloc gather/scatter into [obj+8], edi*=2 / esi>>=1; outputs [obj+0x58]=[obj+8]-tail ptr, [obj+0x48]=r14. Gap leaf 163560 (NO-.pdata): int3 compare ([rcx] vs [rdx] -> -1/0/1), passed as sort cmp to 9af510 -- sighted only. Constants pefile-verified s131: bb5900=[0,2,1,3], bb58b0=[1,1,1,1], bb4e60=-0.0f. Below-window callees sighted only (NO rows): 0x1409b6ab8/0x1409b6adc allocs, 0x1409aa8a4 free, 0x1409b6ac0 free, 0x1409af510 sort, E s127 0x140169960 fft_transform_pow2_inplace (cited). */
+struct e_handler_obj_s131 { /* handler operand (rcx in 163cc0/163d10; 0xd0 alloc in E s130 1644f0) */
+    void *main_table_00;        /* +0x00: 163ac0(stride) result (1644f0 @4578); freed 9aa8a4 in 163cc0 @163cfb */
+    uint8_t pad_08[0x20];
+    float *data_08;             /* +0x08: 163d10 tables buffer ((1<<r14)*3-5)<<6 alloc; freed 9b6ac0 in 163cc0 @163ce0; ALSO ndi alias [obj+8] in 163d10 head */
+    uint8_t pad_10[0x18];
+    void *aux_table_28;         /* +0x28: 163850(stride) result (1644f0 @4588); freed 9aa8a4 in 163cc0 @163cee */
+    uint8_t pad_30[0x18];
+    uint64_t count_48;          /* +0x48: r14=bsf(stride>>3) (163d10 @1644d3) */
+    uint64_t stride_50;         /* +0x50: stride (1644f0) */
+    void *tail_58;              /* +0x58: [obj+8] tail ptr after init loop (163d10 @1644c7) */
+    uint8_t pad_60[0x4c];
+    void *dtor_fn_b0_alt;       /* +0xb0: 163cc0 fnptr (1644f0 @454a); cf. E s130 1646c0 alt */
+};
+struct e_index_quad_s131 { /* 0x20 index-quad record (1636a0 emitter / 163850 cursor records) */
+    int64_t idx_00;
+    int64_t idx_08;
+    int64_t idx_10;
+    int64_t idx_18;
+};
+
+/* ---- worker-E session 133 (2026-12-09 21:xx UTC): entry+0x38 writer hunt closed negative ----
+   Host tile entry stride-0x270 array is at [host+0x40] cap@[host+0x48] off@[host+0x4c]
+   (idx = (off+row)%cap, entry = base + idx*0x270; imul $0x270 sites in 589730 x28 /
+   57da40 x17 / 584a80 x12 -- entry+0x38 double is READ at 5 sites in 589730
+   (@0x1405898c6/8924/8a7f/89ea8/8a645 movsd [entry+0x38] with [entry+six regs] SIB),
+   copied into every created holder +0x18 by ctor 572260, and compared against
+   owner-elem +0x48 with 8000.0/40000.0 windows -- but NEVER stored by any
+   SIB-aware-verified instruction binary-wide (movsd-store 438 hits / movq-store
+   ~800 hits all decode to stack locals, other structs (7425a0 task+0x38 @0x14074612e
+   is the serializer TASK not an entry), or vanilla fields; the s8 "no movsd store"
+   claim was INCORRECT in method (disp8-only scan missed SIB forms) and is CORRECTED
+   here with full SIB-aware coverage incl. 16B movups/movaps covering +0x38 from
+   +0x28/+0x30). Entry array allocation (mirrors the 0x930 large-tile case @0x140570800
+   where +0x840+0x38 is zeroed @0x1405708c9): no mov-ecx 0x270 hits in tile range;
+   the array is most plausibly zero-initialised by the host ctor / calloc path
+   (unfound statically; needs Ghidra field-xref or Wine watchpoint). Consequence:
+   entry+0x38 is constant for the session (0.0 if zero-init) unless an indirect/
+   computed-base writer exists -- holder +0x18 doubles inherit it verbatim and
+   572640's translation never depends on it beyond that copy. DO NOT re-census
+   without a new addressing form. */
+struct e_host_tile_entry_270_s133_delta {
+    uint8_t _pad_00[0x38];
+    double entry_value_38;   /* +0x38 READ-ONLY in static evidence (s133);
+                                writers: NONE found (see note above) */
+};
+
+/* ---- worker-E session 134 (2026-12-09 21:43 UTC): 5842b0 claimed; entry-array allocator hunt bounded-negative ----
+   0x1405842b0 (NEW E row s134, 1991B .pdata self) = seabed/ocean-floor sampling legs
+   run inside build_tile_placement_table 0x14057da40 (sole E8 caller @0x1405841c5,
+   gated r14b). Host tile-entry array access idiom (third full decode of the ring):
+   entry = [host+0x40] + (([host+0x4c] divl [host+0x48]) idx)*0x270 -- with edx
+   zeroed @0x1405842ea the first leg's idx is 0 %cap (recorded verbatim), second
+   leg @0x1405848a1-a9 uses eax=[host+0x4c] without the zero (edx still 0 from
+   xor @4842? eax loaded after divl setup -- idx shape recorded at dump lines).
+   Sampler legs call 2c48f0(entry+0x88 container) x3 @0x14058444e/979/9c2 and
+   helper 3116b0(&pair, arg2, h1, h2) x6 @0x14058449c/56b/61c/6cd/77d/a0a.
+   Helper 3116b0 (685B .pdata self 0x1403116b0..0x14031195d, SIGHTED ONLY):
+   builds spatial index via 8e7790(rcx=[arg4+0x208],rdx=&local,r8=&localpair)
+   @0x140311721 over the arg2 container @+0x208, then per-elem dist2 vs
+   pair doubles thresholds DBL_MAX@bb4e50 / 10000.0@bb49d0 (f64 pefile s134) --
+   nearest-hit query shape; owner unclaimed (A/B lane).
+   266700 (SIGHTED ONLY): 25B NO-.pdata leaf @0x140266700: al = ([0x140cfe3aa]!=0 &&
+   [0x140cfe3ab]!=0) -- the same two feature bytes 5842b0 gates leg B on
+   @0x1405844a1-b5 (cmpb cfe3aa/aaab direct). Twin at 0x140266720 gates
+   cfe3ac/cfe3ad. Do not row (F/B lane).
+   CORRECTION to s133 scan wording: the [reg+0x38] hit at 0x140584a34 inside
+   5842b0 is `mov 0x38(%r11),%rsi` epilogue restore (r11 = rsp+0x100 frame top),
+   NOT an entry+0x38 reader; 5842b0 never touches entry+0x38. s133's entry+0x38
+   census conclusion (no static writer; readers only in 589730/579670/57afc0/
+   57b280) STANDS -- 5842b0 is simply removed from the reader list (it was
+   listed as sighting only there, no row depended on it).
+   Entry-array allocator hunt (s134, bounded negative): SIB-aware disp32
+   store census for [host+0x64b8/+0x64c0/+0x64c4] (the world-object ring
+   {buf@+0x64b8 cap@+0x64c0 head@+0x64c4} used by c_script_operators getters)
+   found ZERO stores binary-wide (48/49/4c/4d 89 mod=10 disp32 scan) -- the
+   array pointer is never written by a direct disp32 store; owner-init +
+   at most one indirect/constructor-memset path remains (needs Ghidra
+   field-xref / Wine watchpoint). The [reg+0x40] mov-store census in
+   56-61xxxx owners (25 owners, e134_scan3_out.txt) is dominated by
+   unrelated structs; the only 5842b0-adjacent imul-270 owner carrying a
+   +0x40 store is 5887f0 (store is a 0x80-stride matrix fill
+   @0x140588a5c-a97: movabs 1.0 @+0/+0x28/+0x50/+0x78, r11=0 elsewhere incl
+   +0x40/+0x48 -- per-node temp matrix, NOT the entry array; 5887f0 itself
+   sole E8 @0x14074205d in scene_load_build_and_finalize 741cf0 with
+   rcx=&world+0x6478 -- B/E s1 cited, frame only here). 5887f0's matrix
+   fill zeroes +0x40/+0x48 of its temp nodes but that object is not the
+   host tile-entry array ([host+0x40] in 5842b0 is read at @0x140584433/
+   5848d7 from r14=host, never stored in 5842b0 or 57da40-chain census).
+   CONSEQUENCE unchanged: entry-array allocation site still unfound
+   statically; entry+0x38 stays constant-0.0-if-zero-init (s133). DO NOT
+   re-census either hunt without a new addressing form. */
+struct e_host_tile_ring_world_s134 {
+    uint8_t _pad_00[0x64b8];
+    void *buckets_64b8;      /* [world+0x64b8] 0x270-stride tile entries (readers: 732f60/734710/732fb0 + 5842b0's host+0x40 twin) */
+    uint32_t cap_64c0;       /* [world+0x64c0] ring capacity (divisor) */
+    uint32_t head_64c4;      /* [world+0x64c4] ring head offset */
+};
+struct e_seabed_sample_pair_s134 { /* 5842b0 stack pair at [rsp+0x20] (rcx of 3116b0) */
+    double x_00;             /* arg4lo*1000 cvt / fixed -20588.0@bb53c0 etc per leg */
+    double y_08;             /* sample-derived (sampler result - rand terms) */
+    double z_10;             /* arg4hi*1000 cvt / fixed -27988.0@bb53e0 etc */
+};
+
+/* ---- worker-E session 135 (2026-12-09 21:xx UTC): 5887f0 + 3116b0 claimed; creature spawn placement pass ----
+   0x1405887f0 (1973B .pdata self ..588fa5, sole E8 @741cf0 fresh-scene heavy-flag block)
+   = tile_entry_spawn_pass_place_creatures_from_template. Grid sweep: counters
+   [rsp+0x40]/[rsp+0x3c] init 0xffff0600 (-65000) step 1000 to <65000 (130x130 cells).
+   Per cell: entry via host ring [host+0x40] ((off+cl)%cap)*0x270, cl=(x>156000.0f@bb4de0);
+   lookup 578e00(entry,{x,0,z}); hit -> walk hit+0x38 buckets stride-0xa0 ((head44+i)%cap40):
+   [elem+0x80]==5 -> collect sel idx into ringA [rsp+0x20]; ==8 -> identity-matrix fill
+   of 0x80 cell node + 32q copy. Then LCG-pick loop spawns 0x5e8 creatures via ctor
+   536a80 (A/F) + insert 545bf0, obj+0xbc=[elem+0x84]; ringA swap-remove each spawn.
+   Miss -> 10% rand spawn at rand offset (r/32767*2-1)*450.0f@bb4ca8, obj+0xbc=mod2fix.
+   Constants pefile-verified s135: bb4640=1.0d, bb4d94=32767.0f, bb3f50=0.1f,
+   bb434c=1.0f, bb4ca8=450.0f, bb5630={0,1.875}x2 lanes, bb60c0={0,0,0,1.875},
+   bb4a98=156000.0d, bb4de0=156000.0f.
+   0x1403116b0 (685B .pdata self ..31195d, E8 x6 all in 5842b0 E s134)
+   = tile_heightpoint_nearest_insert_or_accumulate(pair,arg2,h1,h2). Spatial gather
+   8e7790 over [arg2+0x208]; nearest payload within dist2<10000.0@bb49d0 accumulates
+   h1 into payload+0x20/+0x24 floats (h2 unused there); else alloc 0x28 node
+   {pair doubles @0/+8/+0x10, 1.0f->h2 @0x18, h1 @0x20/@0x24} + halo insert 8cbdc0
+   (box pair+-h2d) pushed into arg2+0x1f0 ring. Mutating counterpart of pure sampler
+   2c48f0. Corrects s134 'nearest-hit query' sighting (query only -- it writes).
+   Adjacent sighting: 0x140588fd0 (246B self) = script-operators-shaped quantize +
+   tail-jmp 578f80 (entry @5890c0); 0x1405890d0/0x140589160/0x1405891f0 undecoded
+   neighbours -- NO rows. */
+struct e_spawn_cell_elem_s135 { /* stride-0xa0 bucket elem in hit+0x38 array (r9 holder) */
+    uint8_t _pad_00[0x60];
+    double tf_60;               /* +0x60: copied to stack tf @+0x40 (588bd4) */
+    double tf_68;               /* +0x68: (sighting -- copy reads +0x60/+0x70 only) */
+    double tf_70;               /* +0x70: copied to stack tf @+0x50 (588bdc) */
+    uint8_t _pad_78[8];
+    int32_t purpose_80;         /* +0x80: 5=collect-spawn | 8=identity-fill else skip @588999 */
+    int32_t field_84;           /* +0x84: -> creature obj+0xbc @588c78 */
+};
+struct e_heightpoint_node_s135 { /* 0x28 alloc in 3116b0 insert leg */
+    double x_00;                /* +0x00: pair[0] */
+    double y_08;                /* +0x08: pair[1] */
+    double z_10;                /* +0x10: pair[2] */
+    float h2_18;                /* +0x18: h2 (xmm7 store @311851; init 1.0f imm overwritten) */
+    float acc0_20;            /* +0x20: h1 accumulate target (+=h1 @3117df found leg) */
+    float acc1_24;            /* +0x24: h1 accumulate target (+=h1 @311800 found leg) */
+};
+
+/* ---- worker-E session 136 (2026-12-09 21:xx UTC): 588fd0/5890d0/589160 claimed; neighbours right of 5887f0 ----
+   0x140588fd0 (246B .pdata self ..5890c6, E8 x2 both in 751d70 E s56)
+   = tile_world_lookup_quantized_pair(host, pair). Quantizes pair doubles
+   (v*0.001@bb4260+0.5@bb4580 -> floor 9d9728 -> *1000@bb4938/1000 -> +0.5 ->
+   floor; cvttsd2si) into int pair at [rsp+0x80], entry via host ring
+   ([host+0x40]+((gx*1000>156000.0f@bb4de0 ? [host+0x4c]+1 : [host+0x4c])%[host+0x48])*0x270),
+   tail-jmp 578f80 tile_entry_lookup_by_coords (E s1). Standalone twin of
+   734710 slot68 (E s81) -- s135 sighting CONFIRMED.
+   0x1405890d0 (136B .pdata self ..589158, E8 x2: 5ddc50 G + 7ba0b0 unclaimed)
+   = tile_world_any_entry_holder_present(host). Probes the 2 ring entries at
+   [host+0x4c] over [host+0x40] cap [host+0x48]: per entry scans its +0x58
+   ptr array (([entry+0x64]+i)%[entry+0x60], count [entry+0x68]) for *ptr==1;
+   returns 1 on first hit else 0. No calls, no mutation.
+   0x140589160 (144B .pdata self ..5891f0, E8 x4: 5e8ad0/5e9820/731380/732140 G)
+   = tile_name_is_special_island_template(&str16). memcmp 9db4a0 vs
+   "data/tiles/island_41_underwater_mining.xml"@b98e58 /
+   "data/tiles/island_37_container_depot.xml"@b98e20; strstr-prefix (offset 0)
+   vs "arctic"@b98f00 / "ice_shelf"@b98ed8 / "volcano"@b92830. Returns 1 on any
+   hit. Callers gate on DLC bytes cfe3ac/ad and substitute consts
+   200000.0@bb4aa8 / 114000.0@bb4a70 / 150000.0f@bb4ddc("track"-gated).
+   0x140588fb0 (18B NO-.pdata leaf, E8 x1 @862838 in 85f6a0 dispatcher):
+   comisd [rcx] vs 156000.0@bb4a98 seta -- threshold predicate, NO row (s135
+   staging re-verified s136: rcx=&[rbp+0x8c0] pair, result -> r15d @86283d).
+   0x1405891f0 (389B .pdata self ..589375): CONFLICT E pseudo_tile_process_two_entries
+   vs I pseudo_tile_build_pass_through (CONFLICTS.md:729) -- body re-verified
+   s136 (ebx 0..1 ring walk -> 5797b0 @589344 E9-free E8; callers 5ebd20/7b9d2c/
+   86a4c0 census identical E+I). NOT re-claimed s136; arbitrator settles. */
+struct e_tile_entry_subcontainer_probe_s136 { /* per-entry fields read by 5890d0 */
+    uint8_t _pad_00[0x58];
+    void *buckets_58;           /* +0x58: ptr array base */
+    int32_t cap_60;             /* +0x60: ring capacity (divisor @58911d) */
+    int32_t off_64;             /* +0x64: head offset added to idx */
+    int32_t count_68;           /* +0x68: element count (inner bound) */
+};
+struct e_quantized_grid_pair_s136 { /* [rsp+0x80] buffer built by 588fd0 (rdx of 578f80) */
+    int32_t gx_00;              /* +0x00: floor-quantized pair[0] */
+    int32_t gy_04;              /* +0x04: floor-quantized pair[2] (pair[1] unused) */
+};
+
+/* ---- worker-E session 137 (2026-12-09 21:xx UTC): anchored run right of 589730 giant claimed ----
+   0x14058ae50 (51B .pdata self ..58ae83, E9 x3 NO-.pdata thunk farms)
+   = tile_str16_buckets_clear_if_present(obj). Guard [obj+8]!=0 and [obj]!=0,
+   free [obj] via 9b6ac0 (B), zero [obj]/[obj+8].
+   0x14058ae90 (18B .pdata self ..58aea2, E9 x3 NO-.pdata thunk farms)
+   = tile_host_field10_tailcall_8b9f40(host). No-op frame, tail-jmp 8b9f40
+   (sighted ring-clear owner, not claimed).
+   0x14058aeb0 (39B .pdata self ..58aed7, E9 x59 NO-.pdata thunk farms)
+   = tile_field18_ptr_clear_if_present(obj). Guard [obj+0x10]!=0, free via
+   9b6ac0, zero [obj+0x18].
+   0x14058aee0 (123B .pdata self ..58af5b, E8 x59 all in 584a80 E s134)
+   = tile_str16_node_copy_with_grow(dst, src). Copies [dst]=[src], [dst+8]=
+   [src+8]; pw_str_reserve 17ca10(dst+0x10, [src+0x1c]); if [src+0x1c]!=0
+   crt_memcpy 9a1120(dst+0x10, [src+0x10], [src+0x18]+1); copies +0x18/+0x20..
+   +0x22 bytes/+0x24. Distinct from pw_str16_assign_copy 17b450 (s103).
+   0x14058af60 (285B .pdata self ..58b07d, E8 x2 both in 85f6a0 dispatcher)
+   = tile_host_grid_window_flush_small(host, arg2, gx, gy). Calls 8b9c60
+   (sighted 0x80 insert); 16B 0xff alloc (9b6adc + bb66a0 all-0xff pefile-
+   verified s137); 3x3 bounds vs [host+0x68]/[host+0x6c] ((2*g+0xff) js / -3
+   jge bails); enqueues 2103f0 (I) with {3,3}; frees local.
+   0x14058b080 (160B .pdata self ..58b120, E8 x1 in 85f6a0 dispatcher)
+   = tile_host_grid_full_flush(host, arg2). Calls 8b9d10 (sighted 4-slot
+   clear); 0x40000 memset-0 buffer; enqueues 2102f0 (sighted only) with
+   [host+0x68]/[host+0x6c]; frees local.
+   589730 giant (5918B self ..58ae4e) + 589390/5894b0/5895a0/589680/5896e0:
+   E-prior rows stand (census re-verified s137, endorsed-only, not re-claimed).
+   589380 thunk: E prior row stands (NO-.pdata, E8 x1 @862f57 in 85f6a0). */
+struct e_str16_node_fields_s137 { /* layout touched by 58aee0 copy + 58ae50/58aeb0 clears */
+    void *buckets_00;         /* +0x00: freed+zeroed by 58ae50 when [obj+8]!=0 */
+    int32_t cap_or_flag_08;   /* +0x08: guard dword of 58ae50; copied from src @58aefe */
+    uint8_t _pad_0c[4];
+    void *buf_10;             /* +0x10: reserved via 17ca10; memcpy dst @58af1e */
+    int32_t len_18;           /* +0x18: copied @58af27-2f; +1 memcpy count @58af1b */
+    int32_t cap_1c;           /* +0x1c: reserve arg @58af05; grow guard @58af0d */
+    uint8_t flags_20[3];      /* +0x20..22: byte-copied @58af32-44 */
+    uint8_t _pad_23;
+    int32_t field_24;         /* +0x24: copied @58af47-4f */
+};
+struct e_tile_host_grid_dims_s137 { /* host fields read by 58af60/58b080 flush legs */
+    uint8_t _pad_00[0x58];
+    void *grid_58;            /* +0x58: lea passed as rdx to 2103f0/2102f0 legs */
+    uint32_t dim68_68;        /* +0x68: bound A ([host+0x68]-3 cmp @58b001; r9d @58b0e5) */
+    uint32_t dim6c_6c;        /* +0x6c: bound B ([host+0x6c]-3 cmp @58b011; [rsp+0x20] @58b0de) */
+};
+
+/* ---- worker-E session 138 (2026-12-09): anchored run right of 58b080 claimed ----
+   58b120 (224B) = tile_host_grid_sweep_full_flush(host,arg2): 257x257 (edi/ebx
+   -256..256) 8b9c60 sweep + 0x40000 flush via 2102f0 (same tail as 58b080).
+   58b200 (45B) = tile_entries_advance_interp_transforms(host). Gate
+   [host+0x80]<=0 -> epilogue 58b595 else fall-through.
+   58b22d (872B) = tile_entries_sync_inner_transforms(host). Per-entry sync over
+   host+0x70 ring (cap +0x78, head +0x7c, count +0x80); upsert leg vs advance
+   leg (lerp + 1/60 step). 58b595 (24B) is this function's epilogue chunk.
+   58b5b0 (548B) = tile_host_entry_b8_upsert_by_key(host,arg). 0xa8 nodes on
+   host+0xb8 ring (buckets+0, cap+8, head+0xc, count+0x10 rel.; count cmp
+   [host+0xc8]), key [arg+0x38]==[node+0xa0].
+   58b7e0 (319B) = tile_host_entry_b8_remove_by_key(host,key). Remove-all on
+   +0xb8 ring by [node+0xa0]; esi NOT decremented after removal.
+   58b920 (751B) = tile_entry_upsert_70_by_key10_link(host,arg,arg3). 0x108
+   nodes on host+0x70 ring (count [host+0x80]), key [arg+0x10]==[node+0x5c];
+   link scan in [arg3+0x320] ring.
+   58bc10 (407B) = tile_entry_append_88_from_arg(host,arg). 0x70 nodes on
+   host+0x88 ring (count [host+0x98]), no search.
+   58bdb0 (229B) = tile_entry_append_a0_from_arg(host,arg). 0x40 nodes on
+   host+0xa0 ring, no search.
+   58bea0 (295B) = tile_entry_remove_first_70_by_key10(host,arg). Remove-first
+   on +0x70 ring by [arg+0x10]==[node+0x5c].
+   58bfd0 (319B) = tile_entry_remove_all_88_by_key64(host,key). Remove-all on
+   +0x88 ring by [node+0x64]==key (edx). esi dec+inc (net same). */
+struct e_host_entry_rings_s138 { /* host (scene+0x17fe8) containers touched by s138 run */
+    uint8_t _pad_00[0x70];
+    void *buckets_70;         /* +0x70: ring A buckets (divl +0x78 @58b268/58b965) */
+    int32_t cap_78;           /* +0x78: ring A capacity */
+    int32_t head_7c;          /* +0x7c: ring A head offset */
+    int32_t count_80;         /* +0x80: ring A count (gate @58b221; bound @58b945) */
+    uint8_t _pad_84[4];
+    void *buckets_88;         /* +0x88: ring B buckets (58bc10/58bfd0; count +0x98) */
+    int32_t cap_90;           /* +0x90: ring B capacity (rel +8) */
+    int32_t head_94;          /* +0x94: ring B head (rel +0xc) */
+    int32_t count_98;         /* +0x98: ring B count */
+    uint8_t _pad_9c[4];
+    void *buckets_a0;         /* +0xa0: ring C buckets (58bdb0 appends 0x40 nodes) */
+    uint8_t _pad_a8[0x10];
+    void *buckets_b8;         /* +0xb8: ring D buckets (58b5b0/58b7e0; count +0xc8) */
+    int32_t cap_c0;           /* +0xc0: ring D capacity (rel +8) */
+    int32_t head_c4;          /* +0xc4: ring D head offset (rel +0xc) */
+    int32_t count_c8;         /* +0xc8: ring D count (rel +0x10) */
+};
+struct e_entry_b8_node_0xa8_s138 { /* 0xa8 node created by 58b5b0, destroyed by 58b7e0 */
+    void *link_00;            /* +0x00: link target set by 58b920-style scan; zero-init */
+    double field_08;          /* +0x08/+0x10/+0x18: zero-init (copied from arg +0x10/18/20) */
+    double m00_60;            /* +0x60: copied from arg+0x10 @58b79e; also 1.0 init @+0x28/0x50/0x78 */
+    int32_t key_a0;           /* +0xa0: key ([arg+0x38] @58b794; cmp @58b60b) */
+    int32_t field_a4;         /* +0xa4: copied from [arg+0x3c] @58b7b5 */
+};
+struct e_entry_70_node_0x108_s138 { /* 0x108 node created by 58b920, destroyed by 58bea0 */
+    void *link_00;            /* +0x00: [arg3+0x320] match or 0 @58bbf5 */
+    double field_08;          /* +0x08/+0x10/+0x18: copied from arg +0x18/20/28 @58bb2c-36 */
+    double quat_38;           /* +0x38/+0x48: movups from arg+0x30 @58bb3b-43 */
+    double mat_44_54_58;      /* +0x44/+0x54/+0x58: 1.0f/1.0/1.0 inits @58b9cb-de */
+    int32_t key_5c;           /* +0x5c: key ([arg+0x10] @58bb08; cmp @58b96b) */
+    uint8_t flags_100[2];     /* +0x100/+0x101: bytes from arg+0x40/41 @58bb47-55 */
+};
+struct e_entry_88_node_0x70_s138 { /* 0x70 node created by 58bc10, removed by 58bfd0 */
+    int32_t key_00;           /* +0x00: copied from [arg+0x10] @58bcdd */
+    int32_t key2_04;          /* +0x04: copied from [arg+0x14] @58bce2 */
+    double m60_60;            /* +0x60: 1.0f qword init @58bc89; then overwritten by [arg+0x78] @58bd7c */
+    int32_t rmkey_64;         /* +0x64: remove key field (cmp @58c021); = [arg+0x7c] copy @58bd82 */
+    int32_t link_68;          /* +0x68: copied from [arg+0x48] @58bd88; -1 init @58bc91 */
+};
+struct e_entry_a0_node_0x40_s138 { /* 0x40 node created by 58bdb0 */
+    double field_00;          /* +0x00: copied from [arg+0x10] @58be4a */
+    int32_t field_34;         /* +0x34: copied from [arg+0x44] @58be44 */
+    double one_30;            /* +0x30: 0x3f800000 qword init @58bdf4 (low float 1.0) -- then overwritten by [arg+0x40] @58be79 */
+    int32_t field_38;         /* +0x38: -1 init @58bdfc; then [arg+0x48] @58be7f */
+};
+
+/* ---- worker-E session 139 (2026-12-09): anchored run continues right of 58bfd0 claimed ----
+   58c110 (237B folded, 3 chunks ..58c13d/..58c1fc/..58c212)
+   = tile_entry_remove_all_a0_by_key34(host,key). Remove-all on host+0xa0
+   ring by [node+0x34]==key; sized-free 0x40; edi dec+inc (net same).
+   58c220 (190B folded, 2 chunks ..58c240/..58c279)
+   = tile_entry_70_find_and_update_by_key10(host,arg). Host+0x70 scan by
+   [arg+0x10]==[elem+0x5c]; je -> 58c279 hit chunk.
+   58c279 (101B chunk of 58c220, ..58c2de)
+   = tile_entry_70_update_pos_from_arg. Found leg: [elem+8/10/18]->+0x20/28/30,
+   widens [arg+0x14/18/1c]f->+8/10/18, movups [arg+0x20]->+0x38, [elem+0x58]=0.
+   58c2e0 (191B folded, 2 chunks ..58c2fe/..58c34c)
+   = tile_entry_70_link_refresh_by_key(host,key,arg3). Host+0x70 scan by
+   [elem+0x5c]==key; hit -> [elem]=arg3+0x320-ring match by [elem+4]==key.
+   58c34c (81B chunk of 58c2e0, ..58c39d)
+   = tile_entry_70_link_refresh_hit_leg. Arg3-ring scan + [elem]=rdx @58c38b.
+   58c3a0 (125B folded, 2 chunks ..58c3ba/..58c3fa)
+   = tile_entry_70_clear_link_by_key(host,key). Host+0x70 scan; hit clears
+   [elem]=0. Callers: 85f6a0 dispatcher (x3) + 5d9450/5dbe70 vehicle-load
+   builders (58c2e0 only, rcx=[r15+0x78] host-view).
+   Sighted only (NO rows): 58c420 (1657B .pdata self ..58ca99) bird/wildlife
+   pose-name state builder over a +0x200 object (sitting_idle/taking_off/
+   preening_idle/flapping/gliding/landing @b98f58/..fb8/fe0, b99020/48, b99558
+   pefile s139; pi@bb4830/2pi@bb49d8/32767@bb4d94/-0.0@bb6380; 58d990 call
+   @58c99d; E8 x1 @58fcc3 in 58f920); 58caa0 (3812B self) undecoded neighbour. */
+struct e_entry_a0_node_0x40_s139 { /* 0x40 node created by 58bdb0 (s138), removed by 58c110 */
+    double field_00;          /* +0x00: copied from [arg+0x10] @58be4a */
+    int32_t field_34;         /* +0x34: copied from [arg+0x44] @58be44; REMOVE KEY (cmp [elem+0x34] @58c161) */
+    double one_30;            /* +0x30: 0x3f800000 qword init @58bdf4; overwritten by [arg+0x40] @58be79 */
+    int32_t field_38;         /* +0x38: -1 init @58bdfc; overwritten by [arg+0x48] @58be7f */
+};
+struct e_entry_70_node_0x108_s139 { /* 0x108 node (s138 struct) -- s139 touches */
+    void *link_00;            /* +0x00: set by 58c2e0 scan @58c38b; cleared by 58c3a0 @58c3ff; zero-init by 58b920 */
+    double pos_08;            /* +0x08/+0x10/+0x18: prev-pos; rewritten from arg floats @58c296-b8 */
+    double pos2_20;            /* +0x20/+0x28/+0x30: prev copied from +8/+0x10/+0x18 @58c27e-92 */
+    double field_38;          /* +0x38..0x47: movups from arg+0x20 @58c2d0; old -> +0x48 @58c2bd-c1 */
+    float interp_58;          /* +0x58: 1.0f upsert @58bb5b; reset 0 by 58c279 @58c2c9 */
+    int32_t key_5c;           /* +0x5c: key ([arg+0x10] @58bb08); scan key of 58c220/58c2e0/58c3a0 */
+};
+struct e_arg3_link_ring_s139 { /* arg3 object (+0x320) scanned by 58c2e0/58c34c */
+    void *buckets_320;        /* +0x320: ring buckets (divl +0x328 @58c370) */
+    int32_t cap_328;          /* +0x328: capacity */
+    int32_t head_32c;          /* +0x32c: head offset */
+    int32_t count_330;        /* +0x330: count */
+};
+/* ---- worker-E session 140 (2026-12-09): anchored wildlife cluster right of 58c3a0 claimed ----
+   58c420 (1657B .pdata self ..58ca99) = wildlife_pose_state_build_from_template(obj,mode,arg).
+   Builds six 0x30 pose nodes (sitting_idle/preening_idle/taking_off/gliding/flapping/
+   landing @b98f58/fe0/fb8/b99048/b99020/b99558) into obj+0x258/260/268/278/270/280
+   rings via 8bbd70; sets [obj+0x204/208], pose timers [obj+0x238/24c]=1.0, calls
+   58d990(obj,0), then rand yaw -> [obj+8/0x18] doubles.
+   58caa0 (3812B .pdata self ..58d984) = wildlife_state_tick_and_pose_select(elem,...).
+   Sole caller G playlist_wildlife_spawn_scan @591379. Head gates [obj+0x208]+0x30
+   and byte [obj+0x288]; name-match over 6 slots; FSM on [obj+0x200] (0 idle/1 fly/
+   2 takeoff/3 glide) with vel [obj+0x210/214], pos doubles [obj+0x68/70/78],
+   target [obj+0x290]; pose timer decrement/jitter legs; calls 58d990 x3.
+   58d990 (528B .pdata self ..58dba0) = wildlife_state_set_and_yaw(obj,state).
+   [obj+0x200]=state; per-state yaw/matrix rebuild (1752b0/175500/1773a0/1796e0) and
+   pose [obj+0x220] sets (3->3, 2->4+rand400 timer, 1->2+unlink [obj+0x290],
+   0->0+rand timer); shared tail [obj+0x224/23c/238/248/24c].
+   58f920 (1022B .pdata self ..58fd1e) = wildlife_scene_spawn_pass(scene,arg).
+   Reached only via D c_scene slot0 thunk 5f2e60 (E9 @5f2e67, scene+0xbd8).
+   Per iter: rand%3 gate, habitat pick from [scene+0x38] ring, alloc 0x698 +
+   ctor 2a6c50 + vt 0x140b0edf8 (slot0 58def0), field inits, 95c9f8 ring at
+   obj+0x258, 16x 1778a0 subobjects at obj+0x298, ring append [scene+0x8],
+   58c420(obj,habitat,scene+habitat*0xa8+0x50), [obj+0x290]=elem.
+   Sighted only (NO rows): caller ctx 5912a0 (G-claimed spawn scan), D thunk
+   5f2e60 (D-claimed), obj vt slot0 58def0 (103B self), helpers 2a6c50/1778a0/
+   8bbd70/95c9f8/8e7fa0/8e2260/1752b0/1773a0. */
+struct e_wildlife_pose_node_0x30_s140 { /* 0x30 node alloc'd x6 by 58c420, wrapped via 8bbd70 */
+    int32_t field_00;         /* +0x00: -1 imm @58c4bd et seq. */
+    float dur_04;             /* +0x04: duration f32 imm (4.0 sitting/preening/gliding, 24.0 takeoff, 30.0 flapping, 12.0 landing) */
+    void *name_buf_08;        /* +0x08: str16 buf (17ca10 reserve, 9a1120 copy of literal) */
+    int32_t name_len_10;      /* +0x10: name length dword (=[-0x31] cap-1) */
+    uint16_t remain_18;       /* +0x18: remaining ticks u16 (0-init; decremented in 58caa0 @d77b; zeroed on state set) */
+    uint8_t _pad_1a[6];
+    void *field_20;           /* +0x20: 0-init qword */
+    uint16_t field_28;        /* +0x28: 0xffff sentinel word */
+    uint8_t _pad_2a[6];
+};
+struct e_wildlife_obj_0x698_s140 { /* 0x698 obj alloc'd by 58f920 (95ca68 @fae1), pose-init by 58c420 */
+    double pos_08;            /* +0x08/+0x10/+0x18: yaw-derived doubles (58c420 tail / 58d990 matrix) */
+    double pos2_20;           /* +0x20/+0x28/+0x30: [obj+0x30]=1.0 @ca46 */
+    double wpos_68;           /* +0x68/+0x70/+0x78: world pos doubles (ctor 2a6c50 from elem; tick integrates) */
+    void *link_290;           /* +0x290: linked neighbour elem (set @fcc8; unlinked in 58d990 edx==1) */
+    int32_t state_200;        /* +0x200: FSM state (58d990 store; 58caa0 switch @cd29); byte-form [obj+0x200]=1 set on elem @fccf */
+    int32_t mode_204;         /* +0x204: mode/set by 58c420 [obj+0x204]=edx; tested nonzero in 58f920 @f9e4 */
+    void *arg_208;            /* +0x208: arg ptr (58c420 [obj+0x208]=r8); +0x30 count gates 58caa0 head */
+    float vel_210;            /* +0x210/+0x214: velocity floats (58caa0 integrates; 58d990 yaw source) */
+    float field_218;          /* +0x218: float (rand14/32767*200+300 @fb85-a5; compared vs y in 58caa0 @d47f) */
+    int32_t timer_21c;        /* +0x21c: rand timer (58d990 edx==2: rand%400+200; edx==0: 0x12c+rand%0x384) */
+    int32_t pose_220;         /* +0x220: current pose idx (0..5); decremented logic in 58caa0 tail @d730 */
+    int32_t pose_prev_224;    /* +0x224: prev pose (58c420/58d990 [obj+0x224]=pose) */
+    void *vt228_228;          /* +0x228: 0x140b9fbd8 (qwords 8de590/8d2880, pefile s140) @fbc0 */
+    float field_244;          /* +0x244: 15.0f imm 0x41700000 @fbe4 */
+    float field_250;          /* +0x250: 1.7f imm 0x3fd9999a @fbef */
+    uint8_t field_254;        /* +0x254: byte 2 @fbfa */
+    void *slot258_258;        /* +0x258..0x280 step 8: six pose-slot ptrs wrapped by 8bbd70 (58c420); ring alloc'd by 95c9f8 @fc33 */
+    uint8_t lip_288;          /* +0x288: name-match flag (0-init @fc39; set 1 @cd15 when no slot matches; gates tail @d730) */
+    void *subobjs_298;        /* +0x298: 16x 0x40-stride subobjects (1778a0 x16 @fc57-64) */
+};
+struct e_wildlife_state_obj_s140 { /* [obj+0x220..0x24c] pose-timer fields shared by 58c420/58caa0/58d990 */
+    int32_t pose_220;         /* +0x220: current pose */
+    int32_t pose_prev_224;    /* +0x224: previous pose */
+    int32_t timer_21c;        /* +0x21c: countdown timer (rand ranges above) */
+    uint32_t field_238;       /* +0x238: float-bits pair (1.0f 0x3f800000 stores -- shared-tail reset) */
+    uint32_t field_23c;       /* +0x23c: zeroed qword @dd08 (mov r14=0) */
+    int32_t field_248;        /* +0x248: zeroed (r14d) */
+    uint32_t field_24c;       /* +0x24c: 1.0f */
+};
+/* ---- worker-E session 141 (2026-12-09): anchored run right of 58f920 claimed ----
+   58fd20 (285B FOLDED owner, 3 chunks ..58fe3d) = tile_host_6f8_ring_upsert_by_triple(host,keys,arg5).
+   host+0x6f8 ring (buckets+0 cap+8 head+0xc count+0x10) of 0x30 nodes; probe ANY-field
+   match (ebp@+0x1c / esi@+0x20 / edi@+0x24) -- NOT triple-equality. Write leg copies
+   arg5 qwords -> node+0/8/0x10, keys -> +0x1c/20/24, zero byte +0x18, 0x5a @+0x28.
+   58fd5c probe + 58fda8 alloc are folded chunks of 58fd20 (NO separate functions).
+   Grow leg uses B ring30_realloc_capacity 8e5280 (max(2cap,0x20)) -- B-canonical.
+   58fe40 (849B .pdata self ..590191) = playlist_wide_spawn_and_place(host,id,type,pos,stack).
+   Reached only via frameless thunk 0x14077fa40 (E9 @77fa6d, host+0xbd8-=rcx deref+add).
+   Alloc 0x798 + 9a0e90 zero + G playlist_wide_defaults_init 592ab0; host+0x20 ring append;
+   [obj+0]=id [obj+4]=type, pos -> +0x68/70/78, optional 4x4 transpose (flag .data 0x140cef64f),
+   sin/cos 3x3 build (angles -pi/2 @bb51c4, pi @bb4830) -> 177730/1773a0/1796e0 matrix @obj+8,
+   [obj+0xa8/ac/b0] from stack arg, [obj+0x9c] float; [host+0x738] counter inc.
+   Sighted only (NO rows): frameless thunk 77fa40, network applier 855e20 caller ctx,
+   5901a0 playlist_ring_remove_by_id (G-claimed; its rcx+0xbd8 sibling thunk @77fa80),
+   neighbours 58dba0/58dc60/58def0/58df70/58e220/58eae0/58ebc0/58ef60/58f310..58f630. */
+struct e_tile_host_6f8_node_0x30_s141 { /* 0x30 node in 58fd20 host+0x6f8 ring */
+    void *arg5_0;             /* +0x00: qword from arg5+0 @fe0a */
+    uint64_t arg5_8;          /* +0x08: qword from arg5+8 @fe11 */
+    uint64_t arg5_10;         /* +0x10: qword from arg5+0x10 @fe22 */
+    uint8_t flag_18;          /* +0x18: byte 0 @fe26 */
+    uint8_t _pad_19[3];
+    int32_t key1_1c;          /* +0x1c: key1 (ebp) @fefe; probe cmp @fd83 */
+    int32_t key2_20;          /* +0x20: key2 (esi) @fe19; probe cmp @fd88 */
+    int32_t key3_24;          /* +0x24: key3 (edi) @fe2b; probe cmp @fd8d */
+    int32_t field_28;         /* +0x28: imm 0x5a (90) @fe2f */
+};
+struct e_tile_host_6f8_hdr_s141 { /* host+0x6f8 ring header used by 58fd20 */
+    void *buckets_00;         /* +0x6f8: node buckets (0x30 stride, divl by cap) */
+    int32_t cap_08;           /* +0x700: capacity (grow via 8e5280) */
+    int32_t head_0c;          /* +0x704: head offset (slot bias) */
+    int32_t count_10;         /* +0x708: count (probe loop bound) */
+};
+struct e_playlist_wide_obj_0x798_s141 { /* 0x798 obj alloc'd by 58fe40, defaults by G 592ab0 */
+    int32_t id_00;            /* +0x00: id (edx/r12d) @ff1c */
+    int32_t type_04;          /* +0x04: type (r8d/esi) @ff1f */
+    double xf_08;             /* +0x08: matrix doubles start (1796e0 dst @59010a) */
+    uint64_t pos_68;          /* +0x68/+0x70/+0x78: pos qwords from r9 @ff23-36 */
+    int32_t field_88;         /* +0x88: [host+0x738] snapshot @ff0f-15 */
+    float field_9c;           /* +0x9c: [rsp+0x168] float @59012f-38 */
+    int32_t field_a8;         /* +0xa8/+0xac/+0xb0: ints from stack arg r15 @59010f-28 */
+};
+struct e_playlist_host_6f8_s141 { /* host passed to 58fe40 (+0xbd8 of scene-deref) */
+    int32_t field_738;        /* +0x738: counter (snapshot->obj+0x88; incl @590141) */
+};
+/* ---- worker-E session 142 (2026-12-09): LEFT wildlife band left of 58fd20 claimed ----
+   58def0 (103B self) = bird-obj scalar-deleting dtor (vt 0xb0edf8 slot0; slots1-7 null-stub).
+   58df70 (676B self) = fish-volume exchange (pos/mult/radius/half_height/fish_type).
+   58e220 (2232B self) = c_scene_wildlife_manager ctor (scene+0xbd8; vt b525f0 slots G-owned).
+   58eae0 (221B self) = fish_uid + ring exchange delegation (923110/923650 sighted).
+   58ebc0 (918B self) = load 10 bird .anim meshes into host+0x50.. step 0xa8; [host+0x744]=1.
+   58ef60 (941B self) = habitat fish scatter into host+0x710 ring (0x28 records).
+   58f310 (397B folded 5-chunk) = wildlife teardown reset (counterpart of 58ebc0).
+   58f4a0 (395B folded 3-chunk) = playlist 4x4 qword transpose pass (flag cef64f).
+   58f630 (747B self) = debug-draw playlist elems + fish spheres (1bec10/1c29a0 sighted).
+   58dba0/58dc60 = cold chunks OF s140 58d990 (NO separate functions). */
+struct e_fish_volume_obj_0x28_s142 { /* obj exchanged by 58df70 */
+    double pos_00;              /* +0x00..0x10: pos vec3 ("pos" tag) */
+    float multiplier_18;        /* +0x18: "multiplier" (skip-if-zero) */
+    float radius_1c;            /* +0x1c: "radius" */
+    float half_height_20;       /* +0x20: "half_height" */
+    int32_t fish_type_24;       /* +0x24: "fish_type" (skip-if-zero) */
+};
+struct e_exch_ctx_s142 { /* r8 ctx for 58df70/58eae0 field exchanges */
+    void *stream_10;            /* +0x10: stream ctx {+8 cursor, +0x10 remaining, +0x14 dir byte} */
+    void *named_18;             /* +0x18: named-doc obj for field helpers */
+    int32_t mode_20;            /* +0x20: 0=named, 1=stream */
+    uint8_t byte_24;            /* +0x24: if 0, named path / ring-clear in 58eae0 */
+};
+struct e_wildlife_host_s142 { /* scene+0xbd8 subobject (58e220 ctor writes [this]=vt 0xb525f0) */
+    void *vt_00;                /* +0x00: 0x140b525f0 (slots: G 591030/591160/5911f0) */
+    void *ring8_buckets;        /* +0x08: ptr ring buckets (cap +0x10, head +0x14, count +0x18) */
+    int32_t ring8_count_18;     /* +0x18: cleared-link ring (58f310 leg1) */
+    void *playlist_buckets_20;  /* +0x20: playlist ring (cap +0x28, head +0x2c, count +0x30) */
+    void *habitat_buckets_38;   /* +0x38: habitat ring 12B elems (cap +0x40, head +0x44, count +0x48) */
+    uint8_t mesh_holders_50[0xa8 * 10]; /* +0x50..+0x6e0: 10 bird mesh holders (58ebc0/58f310) */
+    void *fish710_buckets;      /* +0x710: fish ring 0x28 records (cap +0x718, head +0x71c, count +0x720) */
+    uint8_t type_lists_728[0x18 * 10]; /* +0x728: 10 per-type shape-id ring hdrs (58e220 tail) */
+    int32_t fish_uid_738;       /* +0x738: "fish_uid" exchange int (58eae0) */
+    uint8_t gate_744;           /* +0x744: spawn gate: set 1 by 58ebc0 load, 0 by 58f310 teardown, read by 58f920 */
+};
+struct e_habitat_entry_12_s142 { /* 12B elem in host+0x38 ring, seeded by 58e220 */
+    int32_t id_00;              /* +0x00: 0..9 */
+    float a_04;                 /* +0x04: lo bound */
+    float b_08;                 /* +0x08: hi bound */
+};
+struct e_fish_spawn_rec_0x28_s142 { /* 0x28 record pushed by 58ef60 into host+0x710 ring */
+    double x_00;                /* +0x00 */
+    double y_08;                /* +0x08 */
+    double z_10;                /* +0x10 */
+    float f18_4_0;              /* +0x18: 4.0f imm */
+    float f1c_2000_0;           /* +0x1c: 2000.0f imm 0x44fa0000 */
+    float f20_60_0;             /* +0x20: 60.0f imm 0x42700000 */
+    int32_t type_24;            /* +0x24: habitat row r12d */
+};
+struct e_bird_obj_0x698_s142 { /* 0x698 bird obj (58f920 alloc; 58def0 dtor frees 0x698) */
+    void *vt_00;                /* +0x00: 0x140b0edf8 @fb65 (58f920) */
+    uint8_t pose_ring_258[0x30]; /* +0x258: 6 slot ptrs (58c420); ring cleared by 58def0 via 95c928 */
+    void *pair_228;             /* +0x228: 0x140b9fbd8 (qwords 8de590/8d2880) */
+};
+/* ---- worker-E session 143 (2026-12-09): chunk rows in G-owned 59xxxx band (parser visibility only) ----
+   590d07/591021 = loop/epilogue chunks OF E s88 590ca0 push_host_subobject_table_fields (entry stands).
+   59105c/591146 = loop/epilogue chunks OF G c_scene_wildlife_manager::slot0_radius_filter 591030 (G-owned).
+   5912bf/591599 = loop/epilogue chunks OF G playlist_wildlife_spawn_scan 5912a0 (G-owned).
+   593dca/594654 = grid/epilogue chunks OF G playlist_wind_particle_step 593d40 (G-owned; grid leg has ZERO calls).
+   59c0ac/59c2e5 = loop/epilogue chunks OF G playlist_arg_ring_dispatch_typed 59c080 (G-owned; jt @59c2fc).
+   59ecc4/59ee68 = body/recurse legs OF G lua_str16_to_table_recursive 59ecb0 (G-owned).
+   No new structs: layouts already in TYPES-G (wildlife mgr / wind particles / arg ring / lua table).
+   No new E-lane entries claimed this session (all .pdata starts 590ca0..5b0000 already claimed by G/B/J/K/I). */
+struct e_wind_particle_rec_0x2c_s143 { /* 0x2c record written by 593dca grid leg (G 593d40 wind step) */
+    float x_00;         /* +0x00: transformed coord (store @59417b/4213/42c5/435a family) */
+    float y_04;         /* +0x04: -0.5f imm 0xbf000000 @593e36 / transformed */
+    float z_08;         /* +0x08: transformed coord */
+    float c_0c;         /* +0x0c: coord from xmm2/xmm3 @593e2d family */
+    float c_10;         /* +0x10: 1.0f (0x3f800000) or 0 @593e36/40xx family */
+    uint8_t _pad_14[0xc];
+    float px_20;        /* +0x20: source triple x (read @5940e9) */
+    float py_24;        /* +0x24: source triple y */
+    float pz_28;        /* +0x28: source triple z */
+    int32_t id_2c;      /* +0x2c==next rec base; id field at +8 per rec @593e2d (ebx) */
+};
+
+/* session 144: volcano marker elem fields (0x240) */
+struct e_volcano_marker_elem_s144 {
+  /* base fields 0x00..0x1ff NOT decoded here (ctor 2a6c50 base) */
+  float radius;             /* +0x200 (560240 "radius", 560400 stream-dword leg) */
+  float height;             /* +0x204 ("height") */
+  pw_msvc_string heightmap_filename; /* +0x208 ("heightmap_filename", str16) */
+  /* +0x218 vec12 heightmap_size (2x f64 + f32); +0x224 eruption_radius f32; +0x228 particle_effect int;
+     +0x22c particle_offset vec12; +0x238 particle_radius f32 -- offsets from 560240/560400 segs */
+  void* _pad_0x23c;         /* object 0x240 total (ctor alloc @560b72, dtor sized-free 0x240 @560b24) */
+};
+struct e_tile_obj_overlap_s144 {
+  double box_x;             /* +0x70 */
+  double box_z;             /* +0x78 */
+  float radius_half;        /* +0x200 (halved for X box) */
+  float width_half;         /* +0x204 */
+};
+
+/* session 145: volcano 0x110 entry fields (5610b0 dual exchange) */
+struct e_volcano_entry_0x110_s145 {
+  int32_t tile_pos;         /* +0x00 ("tile_pos"@b92718 via 190ff0 dword leg) */
+  double position_x;        /* +0x08 ("position"@b87550 vec24 via 191470) */
+  double position_y;        /* +0x10 */
+  double position_z;        /* +0x18 */
+  float radius;             /* +0x20 ("radius"@b12e4c via 8f3de0) */
+  /* +0x24..0x27 gap */
+  pw_msvc_string heightmap_filename; /* +0x28 ("heightmap_filename"@b926c0 str16) */
+  /* +0x38 vec12 heightmap_size (f64@+0 + f32@+8); +0x44 eruption_radius f32;
+     +0x48 is_eruption_capable bool; +0x60 is_eruption_triggered bool;
+     +0x61 is_erupting bool; +0x64 eruption_anim_prev f32; +0x68 eruption_anim_next f32;
+     +0x6c volcanic_heat f32; +0x70 rumble_volume f32;
+     +0xa8 particle_effect int; +0xac particle_offset vec12; +0xb8 particle_radius f32;
+     gaps +0x49..0x5f, +0x74..0xa7, +0xbc..0x10f NOT decoded here */
+  uint8_t _pad_tail[0x54];  /* object 0x110 total (owner ring stride 0x110 @918359/55d/679/742) */
+};
+
+/* session 146: tile-definition container rings (56d500 host legs, chunk 56e049) */
+struct e_tile_container_rings_s146 {
+  void** ring_a;            /* +0x70 host head leg (56d500 @56d559; cap@+0x78, off@+0x7c, count@+0x80) */
+  /* ring B: buckets@+0x210, cap divl@+0x218, off@+0x21c, count@+0x220 (leg @56e050-111) */
+  /* ring C: buckets@+0x228, cap divl@+0x230, off@+0x234, count@+0x238 (overlap leg @56e117-156 feeds 560850) */
+  /* ring D: buckets@+0x240, cap divl@+0x248, off@+0x24c, count@+0x250 (sibling chunk 56e170, sighted) */
+  uint8_t _pad[0x250];
+};
+struct e_tile_overlap_ring_ctx_s146 {
+  void* buckets;            /* +0x00 */
+  uint32_t capacity;        /* +0x08 */
+  uint32_t offset;          /* +0x0c */
+  uint32_t count;           /* +0x10 (16B slots {ptr@+0, f32^2@+8}) */
+};
+
+/* ---- session 147 continuation is in e147_types_add.txt staging (appended below) ---- */
+/* ---- worker-E session 147 (2026-12-09): tile scan host + mineral spawn + quad mesh helpers ----
+   56d4e0/56d500/56e049/56e170 = folded tile_container_ring_scan_collect_all (rings @+0x70..+0x250).
+   568e50 = mineral_marker_spawn_wrapper (identity matrix + 5169e0 into container+0x240).
+   2c0860 = definition_quad_surface_mesh_build (0x38 records -> 28B verts, 0x1000 bulk alloc).
+   2c0de0 = quad_corner_normalize_height (XZ clamp01 + smoothstep blend; tail flows past .pdata). */
+struct e_tile_container_rings_all_s147 {
+  void** ring_70;           /* +0x70 LEG1 (cap@+0x78, off@+0x7c, count@+0x80; sentinel 2.5f) */
+  /* +0x88 LEG2 (cap@+0x90, off@+0x94, count@+0x98; sentinel 1.0f) */
+  /* +0xa0 LEG3 (cap@+0xa8, off@+0xac, count@+0xb0; sentinel 2.5f) */
+  /* +0xd0 LEG4 shape-B (cap@+0xd8, off@+0xdc, count@+0xe0; 187280 probe, *10000.0 f64) */
+  /* +0xe8 LEG5 delegate 315b10; +0x108 LEG6 (cap@+0x110, off@+0x114, count@+0x118; 0.25f) */
+  /* +0x120 LEG7 (cap@+0x128, off@+0x12c, count@+0x130; 0.25f) */
+  /* +0x138 LEG8 (cap@+0x140, off@+0x144, count@+0x148; 0.25f) */
+  /* +0x150 LEG9 (cap@+0x158, off@+0x15c, count@+0x160; 0.25f) */
+  /* +0x168 LEG10 (cap@+0x170, off@+0x174, count@+0x178; 0.25f) */
+  /* +0xb8/0x28/0x58 delegate subobjects (2b07d0/2aa980/2ac560) */
+  /* +0x180 LEG11 w-variant (cap@+0x188, off@+0x18c, count@+0x190; [elem+0x204] f32) */
+  /* +0x198/0x1e0 delegates (316ed0/515440) */
+  /* +0x1b0 LEG12 delegate-inline 513270; +0x1c8 LEG13 delegate-inline 4f2f40 */
+  /* +0x1f8 LEG14 (cap@+0x200, off@+0x204, count@+0x208; sentinel 2.5f) */
+  /* +0x210 LEG15 (s146 chunk 56e049; sentinel 2.0f) */
+  /* +0x228 LEG16 overlap via E 560850 */
+  /* +0x240 LEG17 (s147 chunk 56e170; cap@+0x248, off@+0x24c, count@+0x250; sentinel 2.0f) */
+  uint8_t _pad[0x250];
+};
+struct e_quad_surface_rec_0x38_s147 { /* 0x38 record read by 2c0860 build */
+  double x_00;              /* +0x00 */
+  double y_08;              /* +0x08 */
+  double z_10;              /* +0x10 */
+  float w_18;               /* +0x18 (also written by 2c0de0 caller A @2c0780) */
+  float _1c;                /* +0x1c */
+  float axis_20;            /* +0x20 (2c0de0 writes normalize result here @2c0790) */
+  float axis_24;            /* +0x24 (corner-scale lane @2c09a0 area) */
+  int32_t f_28;             /* +0x28 divisor lane */
+  int32_t f_2c;             /* +0x2c numerator lane */
+  int32_t tag_30;           /* +0x30 -> vert+0xc @2c0b57 */
+  /* +0x34..0x37 pad */
+};
+struct e_quad_vert_0x1c_s147 { /* 28B vert written by 2c0860 (bulk alloc 0x1000) */
+  float x_00;               /* +0x00 */
+  float y_04;               /* +0x04 */
+  float z_08;               /* +0x08 */
+  int32_t tag_0c;           /* +0x0c = rec+0x30 */
+  float c_10;               /* +0x10 corner vec lane */
+  float c_14;               /* +0x14 corner vec lane */
+  uint64_t zero_18;         /* +0x18 = 0 @2c0b3d */
+  float h_20;               /* +0x20 = exp([mesh+0x94])*0.1f + t */
+};
+struct e_mineral_spawn_mat_s147 { /* 0x80 identity block built by 568e50 (stack) */
+  double diag01[2];         /* [rsp+0x50] = {1.0, 0.0} f64 (bb5630) */
+  uint8_t zeros_60[0x30];   /* +0x60..0x8f zeros + {0.0,1.0} at +0x70 (bb60c0) */
+  double w_inf;             /* +0xc8 = 1.0 f64 (bb4640) -- offsets per dump e147_568e50.txt */
+};
+
+/* ---- worker-E session 148 (2026-12-09): tile translate fan-out + spawn-window wrappers + mineral ctor + quad tail ----
+   56e890 = tile_container_ring_translate_all (23 ptr rings @+0x10..+0x240 (s148 correction; entry row count superseded), slot+0x128 dispatch).
+   568070..568b40 = 12 marker spawn wrappers (perch/interact/fire/logic/light_switch/audio/
+     rotation/multi_switch/physics_mesh/physics_static/physics_dynamic/ladder) sharing the
+     format->str16temp->incl->[rbx+8]->spawn-ctor template; containers/counters per wrapper.
+   5169e0 = mineral_object_spawn_construct (0x208 c_scene_object_mineral_rock).
+   2c0ee5 = quad_corner_normalize_height_tail (continuation chunk of E 2c0de0). */
+struct e_tile_translate_rings_s148 {
+  /* each ring (stride 0x18 in tile): buckets@+0x10 cap@+0x18 off@+0x1c count@+0x20 (ring0 +0x10) ... */
+  void** ring_010;            /* +0x10 (cap@+0x18, off@+0x1c, count@+0x20; FIRST-LEG 4x4 shift @+0x88..) */
+  /* +0x28 (cap@+0x30, off@+0x34, count@+0x38) */
+  /* +0x40 (cap@+0x48, off@+0x4c, count@+0x50) */
+  /* +0x58 (cap@+0x60, off@+0x64, count@+0x68) */
+  /* +0xb8 (cap@+0xc0, off@+0xc4, count@+0xc8) */
+  /* +0x70 (cap@+0x78, off@+0x7c, count@+0x80) */
+  /* +0x88 (cap@+0x90, off@+0x94, count@+0x98) */
+  /* +0xd0 (cap@+0xd8, off@+0xdc, count@+0xe0) */
+  /* +0xe8 (cap@+0xf0, off@+0xf4, count@+0xf8) */
+  /* +0x108 (cap@+0x110, off@+0x114, count@+0x118; SECOND-LEG delta-accum @elem+0x250..0x278) */
+  /* +0x120 (cap@+0x128, off@+0x12c, count@+0x130) */
+  /* +0x150 (cap@+0x158, off@+0x15c, count@+0x160) */
+  /* +0x168 (cap@+0x170, off@+0x174, count@+0x178) */
+  /* +0x138 (cap@+0x140, off@+0x144, count@+0x148) */
+  /* +0x180 (cap@+0x188, off@+0x18c, count@+0x190) */
+  /* +0x198 (cap@+0x1a0, off@+0x1a4, count@+0x1a8) */
+  /* +0x1e0 (cap@+0x1e8, off@+0x1ec, count@+0x1f0) */
+  /* +0x1b0 (cap@+0x1b8, off@+0x1bc, count@+0x1c0) */
+  /* +0x1c8 (cap@+0x1d0, off@+0x1d4, count@+0x1d8) */
+  /* +0x1f8 (cap@+0x200, off@+0x204, count@+0x208) */
+  /* +0x210 (cap@+0x218, off@+0x21c, count@+0x220) */
+  /* +0x228 (cap@+0x230, off@+0x234, count@+0x238) */
+  /* +0x240 (cap@+0x248, off@+0x24c, count@+0x250) */
+  uint8_t _pad[0x250];
+};
+struct e_tile_elem_translate_s148 { /* elem seen by 56e890 (ptr from each ring) */
+  void* vfptr;                /* +0x00 (slot+0x128 translate hook called) */
+  /* +0x68/+0x70/+0x78 doubles world pos (delta added before hook) */
+  uint64_t hist_88[4];        /* +0x88..0xa7 (ring0 leg: 4x4 qword shift left @56e91d-958) */
+  double accum_250[6];        /* +0x250..0x277 (ring+0x108 leg: delta accumulated @56ed0b-82) */
+};
+struct e_marker_spawn_ctx_s148 { /* container host of wrappers 568070..568b40 (rbx/rcx) */
+  int32_t global_idx_08;      /* +0x08 (incl per spawn; passed as r8d) */
+  /* ring slots (each {buckets,cap,off,count} 0x18 stride): phys_mesh/stat cont@+0x28 (sighted),
+     phys_dyn@+0x58, logic@+0x108, light@+0x120, audio@+0x168, rotation@+0x138,
+     multi@+0x150, ladder@+0x1b0, perch@+0x1c8, interact@+0xe8, fire@+0x1f8 */
+  /* counters read for name format (r8d at entry): +0x38 phys_static, +0x50 phys_mesh,
+     +0x68 phys_dyn, +0xf8 interact, +0x118 logic, +0x130 light_switch AND audio (SHARED),
+     +0x148 rotation, +0x160 multi_switch, +0x1c0 ladder, +0x1d8 perch, +0x208 fire */
+  uint8_t _pad[0x240];
+};
+struct e_mineral_rock_0x208_s148 { /* object built by 5169e0 (0x208) */
+  void* vfptr;                /* +0x00 = 0x140b87e40 (.?AUc_scene_object_mineral_rock@@) */
+  /* +0x08.. str fields from 2a6c50 base ctor (sighted) */
+  float mat3x3_10[9];         /* +0x10.. (from mat arg doubles cvtpd2ps @516a42-b6) */
+  /* +0x60.. matrix tail copied 4x4 qwords @516bd5-c15 */
+  int32_t f_200;              /* +0x200 = 0 @516b77 / @516c17 */
+};
+struct e_quad_mesh_s148 { /* mesh fields read by 2c0de0 head (s147) + tail 2c0ee5 (s148) */
+  double x0_00;               /* +0x00 (far-edge ref) */
+  double x1_08;               /* +0x08 (near-edge ref) */
+  double z0_10;               /* +0x10 (z far ref) */
+  double x_18;                /* +0x18 (head dx origin) */
+  double z_20;                /* +0x20 (head dz origin; tail span end) */
+  double z_28;                /* +0x28 (head dz origin) */
+  float s_30;                 /* +0x30 (tail scale lane @2c12cf) */
+  float s_34;                 /* +0x34 (tail scale lane @2c12d4) */
+  float a_3c;                 /* +0x3c (tail base vec A @2c1005) */
+  float a_44;                 /* +0x44 (tail base vec B @2c100d) */
+  float h_48;                 /* +0x48 (tail radial gate: 2*h squared @2c121a) */
+  float h_4c;                 /* +0x4c (head divisor: d/h clamp01 @2c0e9f) */
+};
+/* --- 2026-12-09 session 149: tile teardown container + quad byte-grid + spawn ctor objects --- */
+struct e_tile_clear_ctx_s149 { /* tile/container cleared by 56d2a0 (rbp=rcx; r12=rdx, r15=r8, r13=r9 sight) */
+  /* ring headers {buckets@+0, cap@+8, off@+0xc, count@+0x10} stride 0x18, destroyed via 89da60 (B/J/K) in this order:
+     +0x1c8 (first @56d2cf, rcx=lea), +0x58 (manual +0x200-unlink leg then destroy @56d330),
+     +0x70 (@56d339), +0x88 (per-elem 2ad410(r12) @56d368 then destroy @56d377), +0xa0 (@56d383), +0xb8 (@56d38f),
+     +0x1b0 (per-elem 2946c0(r13,[elem+0x200]) @56d3cb then destroy @56d3da), +0x1f8 (per-elem 8eafa0(elem+0x208,0) @56d410 then destroy @56d420),
+     +0x198 (TAIl: refcount leg @56d430 + destroy via jmp 89da60 @56d4d7) */
+  /* subobject clears (sighted, lea subobj): +0x10 via 2a8c20(r12) @56d2db; +0x28 via 2aa790(r15) @56d2e7 */
+  /* ring@+0x58 elem: +0x200 ptr null-checked, unlinked via 1a4ec0(r15,[elem+0x200]) @56d318 then zeroed */
+  /* ring@+0x198 elem: +0x310 ref-block ptr; [blk] -> [blk+0x120]=0 @56d464 (r15), decl [blk+8] @56d477;
+     if zero: sized-delete pair 95c65c([blk],0x128) @56d494 + 95c65c(blk,0x10) @56d4a1; [elem+0x310]=0 @56d4a6 */
+  uint8_t _pad_s149[0x260];
+};
+struct e_quad_byte_grid_s149 { /* grid read by 2c1580 (r8); rcx=host sight */
+  uint16_t grid_n_06;         /* +0x06 (u16 grid dimension, @2c1591) */
+  /* +0x10 buckets ptr (divl cap@+0x18 @2c15a0); elem=[buckets[slot]], base=[elem] */
+  /* byte table at base: 4B stride/cell, channels @+0/+1/+2 movzbl /255.0f (bb4c74) */
+  uint8_t _pad_s149[0x20];
+};
+struct e_perch_obj_0x208_s149 { /* object built by 4f33b0 (0x208) */
+  void* vfptr;                /* +0x00 = 0x140b109a0 (COL 0x140bc7be0 TD .?AUc_scene_object_perch@@) */
+  uint8_t f_200;              /* +0x200 = 0 @4f34a5 */
+  int32_t f_204;              /* +0x204 = 0 @4f34ac */
+};
+struct e_fire_obj_0x210_s149 { /* object built by 4f2db0 (0x210) */
+  void* vfptr;                /* +0x00 = 0x140b82b40 (COL 0x140be52c0 TD .?AUc_scene_object_fire@@) */
+  int32_t f_200;              /* +0x200 = 0 @4f2e93 */
+  float f_204;                /* +0x204 = stack float (2.0f from wrapper) @4f2e9a */
+  uint64_t f_208;             /* +0x208 = 0 @4f2eb3 */
+};
+struct e_interactable_obj_0x280_s149 { /* object built by 315d50 via 314720 (0x280) */
+  void* vfptr;                /* +0x00 = 0x140b18720 (COL 0x140bef030 TD .?AUc_scene_object_interactable@@, stored in 314720 @3147b1) */
+  double f_200;               /* +0x200 = [stackvec] movsd @3147c0 (314720 sighted) */
+  int32_t f_208;              /* +0x208 = stackvec+8 dword @3147cb */
+  /* +0x210..0x238 zeroed qwords @3147d1-f4; +0x240 str16 @3147fb; +0x250/258/268/270 qwords 0; +0x260=3 @31481d */
+};
+/* --- 2026-12-09 session 150: remaining spawn ctor objects (logic/physics/ladder/interactable) + polar-remap grid --- */
+struct e_logic_two_pos_obj_0x2c0_s150 { /* object built by 2b22f0 -> init 2b0a80 (0x2c0) */
+  void* vfptr;                /* +0x00 = 0x140b89f08 (COL 0x140be6d00 TD .?AUc_scene_object_logic_two_pos@@) */
+  /* +0x200/+0x210/+0x220/+0x230 str16 fields reset via 17b550 @2b0b1d/31/45/59 (sighted init) */
+  /* +0x240..0x270 qwords 0 @2b0b5f-90; +0x288 dword 0 @2b0b9e; +0x28c qword 0x3f800000 (1.0f pair) @2b0ba4;
+     +0x294 qword 0 @2b0baf; +0x29c qword 0x3f800000 @2b0bb6; +0x2a4 dword 0 @2b0bc1; +0x2a8 qword 0x64 @2b0bc7;
+     +0x2b0 qword 0 @2b0bd2; +0x2b8 byte 0 @2b0bd9; +0x2bc dword 0 @2b0be0 */
+  uint8_t _pad_s150[0x2c0];
+};
+struct e_logic_audio_obj_0x388_s150 { /* object built by 2b6650 -> init 2b5300 (0x388) */
+  void* vfptr;                /* +0x00 = 0x140b78910 (COL 0x140be84c0 TD .?AUc_scene_object_logic_audio@@) */
+  /* +0x200/208 qwords 0 @2b5398/9f; +0x210 dword 0 @2b53a6; str16 resets @+0x218 @2b53ba, +0x228 @2b53ce,
+     +0x238 @2b53e2, +0x248 @2b53fe, +0x258 @2b5424 (leaf +0x260), +0x268 @2b5444 (leaf +0x270);
+     byte +0x290 = 1 @2b5460; call 291010(obj+0x298) @2b546e -- all init sighted, dump e150_2b5300.txt */
+  uint8_t _pad_s150[0x388];
+};
+struct e_logic_light_obj_0x230_s150 { /* object built by 2b32e0 (0x230) */
+  void* vfptr;                /* +0x00 = 0x140b815b8 (COL 0x140bc71d8 TD .?AUc_scene_object_logic_light@@) */
+  /* +0x200 str16 reset 17b550 @2b33e3 (rcx=obj+0x200 @2b33d5 after zero qwords [+0x200],[+0x208] @2b33dc/df) */
+  uint64_t f_210;             /* +0x210 = 0 @2b33e9 */
+  uint16_t f_218;             /* +0x218 = 1 (word) @2b33f0 */
+  int32_t f_21c;              /* +0x21c = 0 @2b33fa */
+  int32_t f_220;              /* +0x220 = 0x1e (30) @2b3401 */
+  uint64_t f_224;             /* +0x224 = 0x1e (qword) @2b340c */
+  int32_t f_22c;              /* +0x22c = 0 @2b3417 */
+};
+struct e_logic_rotation_obj_0x260_s150 { /* object built by 2b3ee0 (0x260) */
+  void* vfptr;                /* +0x00 = 0x140b01f28 (COL 0x140bdb8e0 TD .?AUc_scene_object_logic_rotation@@) */
+  /* +0x200 str16 reset @2b3fe3 (same shape as e_logic_light) */
+  uint64_t f_210;             /* +0x210 = 0 @2b3fe9 */
+  uint64_t f_218;             /* +0x218 = 0 @2b3ff0 */
+  uint64_t f_220;             /* +0x220 = 0 @2b3ff7 */
+  uint64_t f_228;             /* +0x228 = 0 @2b3ffe */
+  int32_t f_230;              /* +0x230 = 0 @2b4005 */
+  /* +0x234 float mat3x3 identity via 176860 @2b4013 */
+};
+struct e_logic_multi_switch_obj_0x2d8_s150 { /* object built by 2b5100 (0x2d8) */
+  void* vfptr;                /* +0x00 = 0x140b80498 (COL 0x140bcac60 TD .?AUc_scene_object_logic_multi_switch@@) */
+  /* [obj+0x200] array-construct 95c9f8(rcx=obj+0x200, edx=0x10 @2b5211, r8d=8 @2b5216,
+     r9=0x14017b430, stack [rsp+0x20]=0x14017b520) @2b521b -- count/elem semantics undecoded */
+  uint64_t f_280;             /* +0x280 = 0 @2b5236 */
+  uint64_t f_288;             /* +0x288 = 0 @2b523d */
+  uint64_t f_290;             /* +0x290 = 0 @2b5244 */
+  uint64_t f_298;             /* +0x298 = 0 @2b524b */
+  uint64_t f_2a0;             /* +0x2a0 = 0 @2b5252 */
+  uint64_t f_2a8;             /* +0x2a8 = 0 @2b5259 */
+  uint64_t f_2b0;             /* +0x2b0 = 0 @2b5260 */
+  uint64_t f_2b8;             /* +0x2b8 = 0 @2b5267 */
+  uint64_t f_2c0;             /* +0x2c0 = 0 @2b5221 */
+  uint64_t f_2c8;             /* +0x2c8 = 0 @2b5228 */
+  uint8_t f_2d0;              /* +0x2d0 = byte 0 @2b522f */
+};
+struct e_physics_static_obj_0x258_s150 { /* object built by 2aa1f0 (0x258); twin 2aa450 physics_mesh_static */
+  void* vfptr;                /* +0x00 = 0x140b66650 (COL .?AUc_scene_object_physics_static@@) / 0x140b7ff48 (mesh_static vt, 2aa450) */
+  uint64_t f_200;             /* +0x200 = 0 @2aa318 */
+  uint64_t f_208;             /* +0x208 = 0 @2aa31f */
+  /* +0x210 str16 built from T2 (17ca10+9a1120 @2aa341/54; twins @2aa5a2/b5) */
+  uint64_t f_220;             /* +0x220 = 0 @2aa35c */
+  uint64_t f_228;             /* +0x228 = 0 @2aa363 */
+  int32_t f_230;              /* +0x230 = 0 @2aa36a */
+  uint64_t f_238;             /* +0x238 = 0 @2aa371 */
+  uint64_t f_240;             /* +0x240 = 0 @2aa378 */
+  uint64_t f_248;             /* +0x248 = 0 @2aa37f */
+  uint8_t f_250;              /* +0x250 = byte 0 @2aa386 */
+};
+struct e_physics_dynamic_obj_0x218_s150 { /* object built by 2ac260 (0x218) */
+  void* vfptr;                /* +0x00 = 0x140b1ef20 (COL 0x140be8360 TD .?AUc_scene_object_physics_dynamic@@) */
+  uint64_t f_200;             /* +0x200 = 0 @2ac34c; later [obj+0x200]=result of 1a4d30 in 2abc50 sighted @2abcf4 */
+  double f_208;               /* +0x208 = movsd [rbx] (rbx=r9 stackvec arg) @2ac357 */
+  int32_t f_210;              /* +0x210 = dword [rbx+8] @2ac363 */
+  float f_214;                /* +0x214 = xmm6 (=arg xmm2 saved @2ac284) @2ac36a */
+};
+struct e_ladder_obj_0x218_s150 { /* object built by 5134d0 (0x218) */
+  void* vfptr;                /* +0x00 = 0x140b16be0 (COL 0x140bc10f0 TD .?AUc_scene_object_ladder@@) */
+  /* +0x08..0x58 inline double matrix [obj+8] = build from sin/cos args @513670-c0:
+     [obj+8]=sin @51368a, [obj+0x10]=0 @51368e, [obj+0x18]=-cos (bb6350 mask @513695) @51369c,
+     [obj+0x28]=0 @5136a1, [obj+0x30]=1.0 imm 3ff0.. @5136af, [obj+0x38]=0 @5136b3,
+     [obj+0x48]=cos @5136b7, [obj+0x50]=0 @5136bc, [obj+0x58]=sin @5136c0 */
+  void* f_200;                /* +0x200 = companion-node ptr @513922 (was 0 @513659) */
+  uint64_t f_208;             /* +0x208 = 0 @513660 */
+  float f_210;                /* +0x210 = xmm8 (=arg xmm3) @513667 */
+};
+struct e_ladder_node_0x80_s150 { /* companion alloc'd by 5134d0 (0x80) */
+  double p0_00[2];            /* +0x00 endpoint A lo/hi from dot legs @513831-38 (unpcklpd) */
+  double p0_10;               /* +0x10 endpoint A z @51383d */
+  double p1_18[2];            /* +0x18 endpoint B @513843-4a */
+  double p1_28;               /* +0x28 endpoint B z @51384e */
+  /* +0x30 float-mat copy dest (1768c0 @513858, src stack float-mat @[-0x79(rbp)]) */
+  uint64_t f_58;              /* +0x58 = 0 @513861 */
+  float f_60;                 /* +0x60 = dist+1+1 (sqrt len^2 @5138ae + addss 1.0f x2) @5138ca */
+  uint64_t f_68;              /* +0x68 = 0 @5138d0 */
+  uint64_t f_70;              /* +0x70 = 0 @5138d4 */
+  int32_t f_78;               /* +0x78 = 0 @5138d8 */
+};
+struct e_interactable_obj_0x280_s150 { /* object built by 315d50 -> init 314720 (0x280); extends s149 head-only */
+  void* vfptr;                /* +0x00 = 0x140b18720 (COL 0x140bef030 TD .?AUc_scene_object_interactable@@) */
+  double f_200;               /* +0x200 = stackvec[0] movsd @3147c0 */
+  float f_204;                /* +0x204 (2nd float of stackvec+0x0) and f_208 stackvec+8 dword @3147cb */
+  int32_t f_208;              /* +0x208 = dword [vec+8] @3147cb */
+  double f_210;               /* +0x210 = -(f_200*0.5f) neg-mask lane @3148ae */
+  double f_218;               /* +0x218 = -(f_204*0.5f) @3148c3 */
+  double f_220;               /* +0x220 = -(f_208*0.5f) @3148d8 */
+  double f_228;               /* +0x228 = cvtps2pd(f_200*0.5f) @3148e3 */
+  double f_230;               /* +0x230 = cvtps2pd(f_204*0.5f) @3148ee */
+  double f_238;               /* +0x238 = cvtps2pd(f_208*0.5f) @3148f9 */
+  /* +0x240 str16 (reset 17b550 @314809); +0x250/258 qwords 0 @31480f/16;
+     +0x260 qword 3 @31481d then str16 @[+0x258] = "use"@0x140b64198 via 17ca10+9a1120 @314832/4f;
+     +0x268 qword 0 @314855; word +0x270 @31485c; qword +0x274 @314863; dword +0x27c @31486a */
+  uint8_t _pad_s150[0x280];
+};
+struct e_polar_grid_s150 { /* grid ctx read by 2c1790 head-mid/legs (rcx/rbp) */
+  uint16_t grid_n_06;         /* +0x06 (u16 grid dimension, head @2c17bd) */
+  /* +0x10 buckets ptr (cap@+0x18) -- see e_quad_byte_grid_s149 (2c1580) */
+  /* sibling grid at +0x28 (lea [rbp+0x28] legs @2c1a08/2c1bcb) -- same struct shape (sighted) */
+  /* params +0xac/+0xb0/+0xb4 floats read by B caller 2c3af0 (SYMBOLS-B:774, cited only) */
+  uint8_t _pad_s150[0x30];
+};
+
+/* --- session 151 types (delegate inits + physics tails + factory mini-hosts) --- */
+/* c_scene_object_logic_two_pos (0x2c0): base 2a6c50 + vt 0x140b89f08; init 2b0a80. */
+struct e_c_scene_object_logic_two_pos_fields {
+    void* vtable;              /* +0x00 vt 0x140b89f08 */
+    uint8_t _pad0008[0x200];   /* +0x08 base fields (2a6c50) */
+    void* f_200;               /* +0x200 str16 reset */
+    void* f_208;
+    void* f_210;               /* +0x210 str16 reset */
+    void* f_218;
+    void* f_220;               /* +0x220 str16 reset */
+    void* f_228;
+    void* f_230;               /* +0x230 str16 reset */
+    void* f_238;
+    void* f_240;               /* +0x240 qword 0 */
+    void* f_248;               /* +0x248 qword 0 */
+    void* f_250;               /* +0x250 qword 0 */
+    void* f_258;               /* +0x258 qword 0 */
+    void* f_260;               /* +0x260 qword 0 */
+    void* f_268;               /* +0x268 qword 0 */
+    void* f_270;               /* +0x270 qword 0 */
+    void* f_278;               /* +0x278 qword 0 */
+    void* f_280;               /* +0x280 qword 0 */
+    int32_t f_288;             /* +0x288 dword 0 */
+    float f_28c_a;             /* +0x28c 1.0f lo word @2b0ba4 (0x3f800000) */
+    float f_290_a;             /* +0x290 paired dword (0 via +0x294 qword store @2b0baf) */
+    void* f_294;               /* +0x294 qword 0 @2b0baf */
+    float f_29c_b;             /* +0x29c 1.0f lo word @2b0bb6 */
+    float f_2a0_b;
+    int32_t f_2a4;             /* +0x2a4 dword 0 @2b0bc1 */
+    int64_t f_2a8;             /* +0x2a8 qword 0x64=100 @2b0bc7 */
+    void* f_2b0;               /* +0x2b0 qword 0 */
+    uint8_t f_2b8;             /* +0x2b8 byte 0 @2b0bd9 */
+    uint8_t _pad2b9[3];
+    int32_t f_2bc;             /* +0x2bc dword 0 */
+};
+
+/* c_scene_object_logic_audio (0x388): base 2a6c50 + vt 0x140b78910; init 2b5300. */
+struct e_c_scene_object_logic_audio_fields {
+    void* vtable;              /* +0x00 vt 0x140b78910 */
+    uint8_t _pad0008[0x200];
+    void* f_200;               /* +0x200 qword 0 */
+    void* f_208;               /* +0x208 qword 0 */
+    int32_t f_210;             /* +0x210 dword 0 */
+    int32_t _pad214;
+    void* f_218_s0;            /* +0x218 str16 reset #1 */
+    void* f_220_s0;
+    void* f_228_s1;            /* +0x228 str16 reset #2 */
+    void* f_230_s1;
+    void* f_238_s2;            /* +0x238 str16 reset #3 */
+    void* f_240_s2;
+    void* f_248_s3;            /* +0x248 str16 reset #4 */
+    void* f_250_s3;
+    void* f_258;               /* +0x258 qword 0 (paired zero @2b540d) */
+    void* f_260_s4;            /* +0x260 str16 reset #5 */
+    void* f_268_s4;
+    void* f_270;               /* +0x270 (paired @2b5435) */
+    void* f_278_s5;            /* +0x278 str16 reset #6 */
+    void* f_280_s5;
+    void* f_288;               /* +0x288 (paired @2b545d) */
+    uint8_t f_290;             /* +0x290 byte 1 @2b5460 */
+    uint8_t _pad291[7];
+    uint8_t f_298[0x90];       /* +0x298 sub-object init via 291010 @2b546e (sighted head) */
+};
+
+/* physics tails: shared ctx ring + body node shapes (s151). */
+struct e_physics_finalize_ctx_ring {
+    void* buckets;             /* +0x00 / ctx+0x30 in 2a91f0 legs */
+    int32_t capacity;          /* +0x38 (ctx-relative) */
+    int32_t offset;            /* +0x3c */
+    int32_t count;             /* +0x40 */
+};
+struct e_event_create_convex_mesh_node {
+    void* vtable;              /* +0x00 vt 0x140b6b8a8 (over event 0x140b560a8) */
+    void* prev_body;           /* +0x08 [node+8]=[obj+0x208] */
+};
+struct e_c_scene_object_physics_fields {
+    void* vtable;              /* +0x00 */
+    uint8_t _pad0008[0x1f8];
+    void* f_200;               /* +0x200 ctx ptr (mesh/static tails) / joint (dynamic) */
+    void* f_208;               /* +0x208 body ptr */
+    float f_210;               /* +0x210 vec floats (dynamic) */
+    float f_214;               /* +0x214 */
+    int32_t f_220;             /* +0x220 mode (1 -> mode-6 leg) */
+    int32_t f_228;             /* +0x228 tag 9 */
+    uint8_t f_250;             /* +0x250 byte gate for |2 leg (static) */
+};
+
+/* factory desc block read by 892xxx mini-hosts (s151, common subset). */
+struct e_scene_object_factory_desc {
+    uint8_t _pad00[0x08];
+    int32_t idx;               /* +0x08 idx dword */
+    uint8_t _pad0c[4];
+    void* name_buf;            /* +0x10 str16 source */
+    int32_t name_len;          /* +0x18 len */
+    uint8_t _pad1c[0x14];
+    float pos24[3];            /* +0x30 pos24 (12B) */
+    float pos24b;              /* +0x3c (movsd lo) */
+    /* tail fields vary per host: +0x48 vec24/int/mat, +0x50 str16/mat, +0x54, +0x70 floats, +0x74, +0xd0 float (ladder) */
+};
+
+/* --- session 152 types (factory targets + audio blend sub-object + physics helpers + 892xxx below-run) --- */
+/* c_scene_object_tile_marker (0x230): base 2a6c50 + vt 0x140b682a0; spawn_ctor 2b79b0. */
+struct e_c_scene_object_tile_marker_fields {
+    void* vtable;              /* +0x00 vt 0x140b682a0 (COL 0x140bf46a0 TD 0x140cd4458) */
+    uint8_t _pad0008[0x1f8];
+    int32_t f_200;             /* +0x200 stackarg dword @2b7aa5 */
+    float f_204;               /* +0x204 0.75f (0x3f400000) @2b7aaf */
+    int32_t f_208;
+    int32_t f_20c;             /* +0x20c =1 @2b7aba */
+    uint8_t f_210;             /* +0x210 byte 0 @2b7ac5 */
+    uint8_t _pad211[7];
+    void* f_218_s;             /* +0x218 str16 (empty cstr copy @ ae18ee) */
+    void* f_220_s;
+    int32_t f_228;             /* +0x228 =1 @2b7b09 */
+    uint8_t f_22c;             /* +0x22c byte 0 @2b7b14 */
+    uint8_t _pad22d[3];
+};
+
+/* c_scene_object_tile_zone (0x318): base 2a6c50 + vt 0x140b4f278; spawn_ctor 316bb0. */
+struct e_c_scene_object_tile_zone_fields {
+    void* vtable;              /* +0x00 vt 0x140b4f278 (COL 0x140bd6b98 TD 0x140cd6eb8) */
+    uint8_t _pad0008[0x1f8];
+    int32_t f_200;             /* +0x200 stackarg @316ce0 */
+    double f_204;              /* +0x204 movsd xmm8 (r8 vec lo) @316cea */
+    float f_20c;               /* +0x20c ebx (r8 vec hi) @316cf3 */
+    float _pad210;
+    double f_210;              /* +0x210 movsd xmm9 (r9 vec lo) @316cfa */
+    float f_218;               /* +0x218 r14d (r9 vec hi) @316d03 */
+    float _pad21c;
+    double f_21c;              /* +0x21c movsd xmm10 (stack vec lo) @316d0a */
+    float f_224;               /* +0x224 r15d @316d13 */
+    float _pad228;
+    float f_228;               /* +0x228 float [rbp+0x5f] @316d1f */
+    float f_22c;               /* +0x22c float [rbp+0x67] @316d2d */
+    double f_230;              /* +0x230 1.0 f64 (0x3ff0000000000000) @316d40 */
+    void* f_238[24];           /* +0x238 zero qwords ..+0x30f (316470 tail init sighted) */
+    int32_t f_310;             /* +0x310 dword 0 @316e10 */
+};
+
+/* c_scene_object_dynamic_marker (0x208): base 2a6c50 + vt 0x140b76cb0; spawn_ctor 5152c0. */
+struct e_c_scene_object_dynamic_marker_fields {
+    void* vtable;              /* +0x00 vt 0x140b76cb0 (COL 0x140bd8718 TD 0x140ccec40) */
+    uint8_t _pad0008[0x1f8];
+    int32_t f_200;             /* +0x200 esi=r8d @5153a7 */
+    uint8_t _pad204[4];
+};
+
+/* c_math_blend_value<float> sub-object @audio+0x298 (0xe8 span via 291010): vt 0x140b9fbd8. */
+struct e_c_math_blend_value_f_fields {
+    void* f_000;               /* +0x00 qword 0 */
+    void* f_008;               /* +0x08 qword 0 */
+    void* f_010;               /* +0x10 qword 0 */
+    void* f_018;               /* +0x18 qword 0 */
+    void* f_020;               /* +0x20 qword 0 */
+    void* f_028;               /* +0x28 qword 0 */
+    void* f_030_sbuf;          /* +0x30 str16 build (17b550 @29105e) */
+    void* f_038_slen;
+    void* f_040;               /* +0x40 qword 0 (lea +0x10 store @29106d) */
+    void* f_048_sbuf;          /* +0x48 str16 (17b550 @291083) */
+    void* f_050_slen;
+    void* f_058;               /* +0x58 qword 0 */
+    void* f_060_sbuf;          /* +0x60 str16 (17b550 @2910a8) */
+    void* f_068_slen;
+    void* f_070;               /* +0x70 qword 0 */
+    void* f_078;               /* +0x78 qword 0 */
+    void* f_080;               /* +0x80 qword 0 */
+    void* f_088;               /* +0x88 qword 0 */
+    void* vtable;              /* +0xa8 vt 0x140b9fbd8 (COL 0x140bd6f70 TD 0x140ce15f0) */
+    void* f_0b0;               /* +0xb0 qword 0 */
+    void* f_0b8;               /* +0xb8 qword 0 */
+    int32_t f_0bc;
+    float f_0c0;               /* +0xc0 dword 0 @29110a */
+    float f_0c4;               /* +0xc4 10.0f (0x41200000) @2910e8 */
+    int32_t f_0c8;
+    int32_t f_0cc;             /* +0xcc dword 0 @291104 */
+    float f_0d0;               /* +0xd0 1.7f (0x3fd9999a) @2910f3 */
+    uint8_t f_0d4;             /* +0xd4 byte 2 @2910fd */
+    uint8_t _pad0d5[3];
+    int32_t f_0d8;             /* +0xd8 dword 0 @291110 */
+    void* f_0e0;               /* +0xe0 qword 0 @291116 */
+};
+
+/* mm_physics_scene ctx rings touched by helpers 1a57b0/1a7020 (s152). */
+struct e_mm_physics_ctx_rings {
+    uint8_t _pad0000[0x30];
+    void* f_030_buckets;       /* ctx+0x30 ring buckets (event queue) */
+    int32_t f_038_cap;         /* ctx+0x38 capacity */
+    int32_t f_03c_off;         /* ctx+0x3c offset */
+    int32_t f_040_cnt;         /* ctx+0x40 count */
+    uint8_t _pad0044[0xf4];
+    void* f_138_buckets;       /* ctx+0x138 ring buckets (body registry, 1a57b0) */
+    int32_t f_140_cap;
+    int32_t f_144_off;
+    int32_t f_148_cnt;
+};
+struct e_mm_physics_body_header {
+    uint8_t _pad00[0x10];
+    void* buckets;             /* +0x10 child buckets (1a57b0 loop) */
+    int32_t f_18;              /* +0x18 divisor (ring cap for child walk) */
+    int32_t f_1c;              /* +0x1c base slot */
+    int32_t f_20;              /* +0x20 child count */
+};
+struct e_event_set_friction_node {
+    void* vtable;              /* +0x00 vt 0x140b69670 (over event 0x140b560a8) */
+    void* body;                /* +0x08 arg2 */
+    float friction;            /* +0x10 xmm2 arg */
+};
+struct e_event_create_trim_node {
+    void* vtable;              /* +0x00 vt 0x140aeb4c0 (over event 0x140b560a8) */
+    void* child_body;          /* +0x08 child from body buckets */
+};
+
+/* factory desc additions for below-run hosts (s152): +0x48..0x58 scalars, +0xc0 pos. */
+struct e_scene_object_factory_desc_below {
+    uint8_t _pad00[0x08];
+    int32_t idx;               /* +0x08 */
+    uint8_t _pad0c[4];
+    void* name_buf;            /* +0x10 */
+    int32_t name_len;          /* +0x18 */
+    uint8_t _pad1c[0x14];
+    float pos24[3];            /* +0x30 (+0xc0 in 892400) */
+    float extra48;             /* +0x48 (892350 xmm6 / 892510 ebp dword) */
+    float extra4c;             /* +0x4c (892510 xmm7) */
+    float extra50;             /* +0x50 (892510 xmm6) */
+    int32_t extra54;           /* +0x54 (8922a0 xmm6 float / 892510 esi dword -- per-host type) */
+    int32_t extra58;           /* +0x58 (892400 xmm6 float / 892510 edi dword -- per-host type) */
+};
+/* ---- session 153: extract band (vehicle-body tick helpers beside the builders) ---- */
+typedef struct e_vehicle_tick_ring {
+    void *buckets;       /* +0x00 */
+    int32_t cap;         /* +0x08 */
+    int32_t off;         /* +0x0c */
+    int32_t count;       /* +0x10 */
+} e_vehicle_tick_ring; /* ring @body+0xf80 (4a00b0 leg1) and @body+0x408 (leg2) */
+
+typedef struct e_vehicle_source_rec_108 {
+    void *_pad00[0x18/8];
+    float v18;           /* +0x18 leg-1 source lane */
+    float v1c;           /* +0x1c */
+    float v20;           /* +0x20 */
+    float v24;           /* +0x24 lerped */
+    float v74;           /* +0x74 lerped -- offsets per e153 body */
+    float h108;          /* +0x108 prev height store */
+    float h10c;          /* +0x10c cur */
+    int32_t counter110;  /* +0x110 */
+    float prev118;       /* +0x118 */
+    float delta11c;      /* +0x11c */
+} e_vehicle_source_rec_108;
+
+typedef struct e_vehicle_tick_body {
+    void *_pad1350[0x1350/8];
+    /* +0x1350 buckets,+0x1358 cap,+0x135c off,+0x1360 count: averaging ring (4a09a0);
+       +0x408/+0x410/+0x414/+0x418: leg-2 ring (4a00b0 second leg / 4a0c40 keys);
+       +0x2c8 16-dword matrix written @4a0df0-dfe (4a0c40);
+       +0x720/724/728 origin floats (subtracted in leg-2 transform) */
+    void *_tail;
+} e_vehicle_tick_body;
+/* ---- session 154: light omni/spot spawn ctors (factory targets of 8922a0/892350) ---- */
+typedef struct e_light_omni_obj {
+    void *_pad000[0x200/8];
+    float v200;            /* +0x200 pos24 qword copies @2ac9ea-f5 */
+    double v208;           /* +0x208 */
+    float v210;            /* +0x210 (qword @2ac9fc) */
+    float lane218;         /* +0x218 = 1.0f */
+    float lane21c;         /* +0x21c = 1.0f */
+    float lane220;         /* +0x220 = 1.0f */
+    float lane224;         /* +0x224 = stack0 float @2ac9d6 */
+    uint16_t word228;      /* +0x228 = 0x101 @2ac9de */
+    uint8_t _pad22a[0x230-0x22a];
+} e_light_omni_obj; /* alloc 0x230, vt 0x140b58880 COL 0x140bf5c18 ".?AUc_scene_object_light_omni@@" */
+
+typedef struct e_light_spot_obj {
+    void *_pad000[0x200/8];
+    float lane200;         /* +0x200 = 1.0f */
+    float lane204;         /* +0x204 = 1.0f */
+    float lane208;         /* +0x208 = 1.0f */
+    float lane20c;         /* +0x20c = stack0 float @2ad196 */
+    float lane210;         /* +0x210 = 1.0f; copied -> +0x4a0 in ctor @2adfac */
+    uint8_t byte214;       /* +0x214 = 1 @2ad1a8 */
+    uint8_t _pad215[3];
+    void *ies_buf;         /* +0x218 str16 buf ("graphics/ies/ies_default.txtr" 29ch) */
+    int32_t ies_len;       /* +0x220 = 0x1d @2ad1b6 */
+    int32_t ies_cap;       /* +0x224 */
+    uint8_t sub228_obj[0x284]; /* +0x228 mm_camera_perspective sub-object (vt 0x140b03a70, 194310 @2ad1f5) */
+    float lane494;         /* +0x494 = 0.1f imm 0x3dcccccd @2adfb8 */
+    float lane498;         /* +0x498 = [obj+0x20c] @2adfc2 */
+    float lane4a0;         /* +0x4a0 = [obj+0x210] @2adfac */
+    float lane4a8;         /* +0x4a8 = 1.0f qword @2ad20e */
+    void *lane4b0;         /* +0x4b0 = 0 */
+    int32_t lane4b8;       /* +0x4b8 = 0 */
+    float lane4bc;         /* +0x4bc = 1.0f qword @2ad226 */
+    /* +0x4c4..0x508 zeros @2ad231-7c */
+} e_light_spot_obj; /* alloc 0x510, vt 0x140ba4088 COL 0x140bd0838 ".?AUc_scene_object_light_spot@@" */
+
+typedef struct e_light_spawn_stack {
+    void *container;       /* entry rcx (2ace70) / rcx (2adeb0) */
+    void *pos24;           /* entry rdx (2ace70) / r8 (2adeb0) */
+    int32_t idx;           /* entry r8d (2ace70) / r9d (2adeb0) */
+    void *name;            /* entry r9 (2ace70) / [rsp+0xb0] (2adeb0) */
+    float stackfloat;      /* [rsp+0xc0] (2ace70 arg5) / [rsp+0xb8] (2adeb0) */
+} e_light_spawn_stack;
+/* ---- session 155: static_mesh / light_tube / screen spawn ctors (factory targets of 892170/892400/892510) ---- */
+typedef struct e_static_mesh_obj {
+    void *_pad000[0x200/8];
+    void *name_buf;        /* +0x200 str16 buf (copy of T1 @2a8a93-a6) */
+    int32_t name_len;      /* +0x208 ([obj+0x208]=rng copy len @2a8a88-8b; zeroed first @2a8a84) */
+    int32_t _pad20c;
+    uint64_t lane210;      /* +0x210 = 0 qword @2a8ab3 */
+    uint8_t byte218;       /* +0x218 = 0 @2a8aba */
+    uint8_t _pad219[3];
+    float lane21c;         /* +0x21c = 1.0f imm 0x3f800000 @2a8ac2 */
+} e_static_mesh_obj; /* alloc 0x220, vt 0x140af1358 COL 0x140bd9a68 ".?AUc_scene_object_static_mesh@@" pefile s155, slot0 0x1402a88e0 */
+
+typedef struct e_light_tube_obj {
+    void *_pad000[0x200/8];
+    float lane200;         /* +0x200 = 1.0f @2ae530 */
+    float lane204;         /* +0x204 = 1.0f @2ae53b */
+    float lane208;         /* +0x208 = 1.0f @2ae546 */
+    float lane20c;         /* +0x20c = stackfloat0 [rbp+0x50] @2ae556 */
+    float lane210;         /* +0x210 = stackfloat1 [rbp+0x58] @2ae564 */
+    uint8_t byte214;       /* +0x214 = 1 @2ae56d */
+    uint8_t _pad215[3];
+} e_light_tube_obj; /* alloc 0x218, vt 0x140ba7a78 COL 0x140bed2c0 ".?AUc_scene_object_light_tube@@" pefile s155, slot0 0x1402ac220 */
+
+typedef struct e_screen_obj {
+    void *_pad000[0x200/8];
+    uint64_t lane200;      /* +0x200 = 0 qword @2b06c0 */
+    uint64_t lane208;      /* +0x208 = 0 @2b06c7 */
+    uint64_t lane210;      /* +0x210 = 0 @2b06ce */
+    uint64_t lane218;      /* +0x218 = 0 @2b06d5 */
+    float lane220;         /* +0x220 = 1.0f @2b06dc */
+    float lane224;         /* +0x224 = 1.0f @2b06e7 */
+    float lane228;         /* +0x228 = 1.0f @2b06f2 */
+    float lane22c;         /* +0x22c = 1.0f @2b06fd */
+    int32_t lane230;       /* +0x230 = stackarg [rbp+0x68] @2b070b (dispatcher reads -> node+0x54 @88e8d0) */
+    int32_t lane234;       /* +0x234 = [rbp+0x70] @2b0715 (node+0x58 @88e8d9) */
+    float lane238;         /* +0x238 = [rbp+0x58] float @2b0721 (node+0x4c @88e8be) */
+    float lane23c;         /* +0x23c = [rbp+0x60] float @2b072f (node+0x50 @88e8c7) */
+    int32_t lane240;       /* +0x240 = [rbp+0x50] @2b073b (node+0x48 @88e8b5) */
+    uint8_t _pad244[4];
+} e_screen_obj; /* alloc 0x248, vt 0x140b51000 COL 0x140bc21e8 ".?AUc_scene_object_screen@@" pefile s155, slot0 0x1402b05a0 (C row) */
+
+typedef struct e_static_mesh_spawn_stack {
+    void *container;       /* entry rcx (r14) */
+    void *pos;             /* entry rdx (rdi) */
+    void *aux;             /* entry r8 (rsi) -> 20f8a0 rcx arg */
+    void *name;            /* entry r9 (r13) */
+    float stackfloat;      /* entry [rbp+0x77] idx / [rbp+0x6f] pos / [rbp+0x7f] name2 (see SYMBOLS s155) */
+} e_static_mesh_spawn_stack;
+/* --- E session 156 types --- */
+typedef struct e_scene_cached_container {
+    void *_pad000[1];           /* +0x00 (unexamined) */
+    void *sub_ring08;           /* +0x08 sub-object ring header cleared @2a6906 (container+8) */
+    void *_pad010[2];           /* +0x10..0x1f */
+    void *ring1_buckets;        /* +0x20 (divl @2a691b) */
+    int32_t ring1_cap;          /* +0x28 */
+    int32_t ring1_off;          /* +0x2c */
+    int32_t ring1_count;        /* +0x30 */
+    void *ring2_buckets;        /* +0x38 (divl @2a6947) */
+    int32_t ring2_cap;          /* +0x40 */
+    int32_t ring2_off;          /* +0x44 */
+    int32_t ring2_count;        /* +0x48 */
+    void *probe_ctx;            /* +0x50 -> 1d2570 rcx @2a6928/54 */
+} e_scene_cached_container; /* host+0xb4ef0 (893ac0/88ba90/892050) or host+0x4580 subobj (877700) */
+
+typedef struct e_tile_zone_bounds {
+    void *_pad000[0x200/8];
+    int32_t lane200;            /* +0x200 = dword [rbp+0x7f] @316ce0 (spawn) */
+    float vec204;               /* +0x204 = xmm8 lo @316cea (finalize reads) */
+    float vec208;               /* +0x208 = xmm8 hi / 0x20c (finalize) */
+    float vec20c;               /* +0x20c */
+    float scale210;             /* +0x210 (finalize qx) */
+    float scale214;             /* +0x214 */
+    float scale218;             /* +0x218 */
+    float ext21c;               /* +0x21c (finalize extents) */
+    float ext220;               /* +0x220 */
+    float ext224;               /* +0x224 */
+    float f228;                 /* +0x228 = float [rbp+0x5f] @316d1f */
+    float f22c;                 /* +0x22c = float [rbp+0x67] @316d2d */
+    double one230;              /* +0x230 = 1.0 f64 @316d36 */
+    uint8_t _pad238[0x2b0-0x238];
+    double neg2b0;              /* +0x2b0 = -0.5*vec (316501) */
+    double neg2b8;              /* +0x2b8 */
+    double neg2c0;              /* +0x2c0 */
+    double pos2c8;              /* +0x2c8 = +0.5*vec */
+    double pos2d0;              /* +0x2d0 */
+    double pos2d8;              /* +0x2d8 */
+    double ext_lo2e0;           /* +0x2e0 = ext21c - qx */
+    double ext_lo2e8;           /* +0x2e8 */
+    double ext_lo2f0;           /* +0x2f0 */
+    double ext_hi2f8;           /* +0x2f8 = ext21c + qx */
+    double ext_hi300;           /* +0x300 */
+    double ext_hi308;           /* +0x308 */
+    uint32_t lane310;           /* +0x310 = 0 dword @316e10 (spawn tail) */
+} e_tile_zone_bounds; /* alloc 0x318, vt 0x140b4f278 s152; finalize 316470 writes 0x2b0..0x308 doubles, then 178d90 product copied back 16 qwords into obj+0x230..0x2af (4x4 loop @316620-645) */
+
+typedef struct e_logic_audio_obj {
+    void *_pad000[0x200/8];
+    float range_inner;          /* +0x200 = "range_inner" 2b5788 */
+    float range_outer;          /* +0x204 = "range_outer" 2b57a7 */
+    float audio_gain;           /* +0x208 = "audio_gain" 2b57c6 */
+    int32_t play_duration;      /* +0x20c = "play_duration" 2b5802 */
+    int32_t lane210;            /* +0x210 = 0 @2b5510 */
+    uint8_t _pad214[4];
+    void *start_filename;       /* +0x218 str16 "start_filename" 2b5682 */
+    void *loop_filename;        /* +0x228 str16 "loop_filename" 2b56eb */
+    void *end_filename;         /* +0x238 str16 "end_filename" 2b5754 */
+    void *str248;               /* +0x248 str16-reset 2b5569 */
+    void *str260;               /* +0x260 str16-reset 2b5591 */
+    void *str278;               /* +0x278 str16-reset 2b55b9 */
+    uint8_t underwater_affected; /* +0x290 byte "audio_underwater_affected" 2b57e4 (init 2b5300 sets =1 @2b5460) */
+    uint8_t _pad291[7];
+    uint8_t blend298[0x298+0xe8-0x298]; /* +0x298 c_math_blend_value_f 291010 (0xe8 per s152) */
+} e_logic_audio_obj; /* alloc 0x388, vt 0x140b78910 COL 0x140be84c0 s156, slot0 0x1402b6430 */
+
+/* E s157: common scene-object field-exchange layout (2a7160 head of every per-class exchange). */
+typedef struct e_scene_object_common_fields {
+    void *_pad000[0x108/8];
+    int32_t lane108;            /* +0x108 int, mode-1 milli-scale (x1000.0) @2a7321 */
+    int32_t lane10c;            /* +0x10c int, mode-1 milli-scale @2a7348 */
+    void *id_str16;             /* +0x110 str16 "id" @2a71cc */
+    void *parent_id_str16;      /* +0x128 str16 "parent_id" @2a723d */
+    void *purchase_id_str16;    /* +0x1d8 str16 "purchase_interactable_id" @2a72ae */
+    int32_t seasonal_flags;     /* +0x1ec "seasonal_flags" @2a72f0 (def 0) */
+} e_scene_object_common_fields; /* exchange head 2a7160: +0x110/128/1d8 str16, +0x1ec int, +0x108/10c int pair consumed x1000.0 in mode-1 transform leg */
+
+/* E s158: logic-audio dtor fan (2b6470 body + 2b6570 blend head) + edit-grid spawn (2af790 sighted) subobjects. */
+typedef struct e_math_blend_value_f_dtor {
+    void *vt;                   /* +0x00 vt 0x140b9fbd8 @2b6586 COL 0x140bd6f70 CHD ".?AU?$c_math_blend_value@M@@\x00" pefile s158 */
+    void *holder10;             /* +0x10 holder clear 8ec420(&[+0x10],0) @2b6626 */
+    void *holder20;             /* +0x20 holder clear 8ec420(&[+0x20],0) @2b6615 */
+    void *str30;                /* +0x30 str16 fan 8d9470+free @2b65f3/01 (len @+0x38) */
+    void *str48;                /* +0x48 str16 fan @2b65ca/d8 (len @+0x50) */
+    void *str60;                /* +0x60 str16 fan @2b659f/af (len @+0x68) */
+} e_math_blend_value_f_dtor; /* 291010 ctor span 0xe8; dtor head 2b6570 (210B) reverse fan + tail 8ec420(obj,0) @2b663d */
+
+typedef struct e_scene_object_edit_grid_spawn {
+    void *_pad000[0x200/8];
+    void *q200;                 /* +0x200 zero @2af78e (r13d=0) */
+    int32_t lane208;            /* +0x208 zero dword @2af895 */
+    uint16_t lane20c;           /* +0x20c zero word @2af89c */
+    void *str210;               /* +0x210 str16-reset 17b550 @2af8b2 (pair zero first @2af8a4-ab) */
+    int32_t lane220;            /* +0x220 zero @2af8b8 */
+    void *str228;               /* +0x228 zero qword @2af8bf */
+    void *str230;               /* +0x230 str16-reset 17b550 @2af8d4 */
+    int32_t lane240;            /* +0x240 = [rbx]=[r8] dword @2af8da (ebx=[r8] @2af815) */
+    void *q248;                 /* +0x248 zero @2af8e1 */
+    void *q250;                 /* +0x250 zero @2af8e8 */
+    void *q258;                 /* +0x258 zero @2af8ef */
+    void *q260;                 /* +0x260 zero @2af8f6 */
+    void *q268;                 /* +0x268 zero @2af8fd */
+    void *q270;                 /* +0x270 zero @2af904 */
+} e_scene_object_edit_grid_spawn; /* alloc 0x278 @2af7be, vt 0x140b0d2e0 COL 0x140bd2c88 CHD ".?AUc_scene_object_edit_grid@@\x00" pefile s158, slot0 0x1402af6c0, base 2a6c50 @2af87e, tail 2af000 @2af90e; SIGHTED via 891fd0 only, NO E row -- future session frames 2af790 entry if wanted */
+
+/* E s159: edit-grid spawn tail (2af790 ctor tail + 2af000 mode sizes) + strip-copy host ring (891d80). */
+typedef struct e_scene_object_edit_grid_mode {
+    float size200;              /* +0x200 mode triple[0] by 2af000 switch (1:7.5 2:22.5 3:16.5 4:36.5 5:0.75 6:36.5 7:5.0) */
+    float size204;              /* +0x204 triple[1] (1:7.5 2:20.5 3:6.0@2af100 4:10.0 5:0.25 6:20.5 7:6.0@2af100) */
+    float size208;              /* +0x208 triple[2] (1:15.0 2:57.25 3:18.5 4:35.0 5:1.75 6:36.5 7:25.0) */
+    uint16_t pad20c;            /* +0x20c zero word @2af89c */
+    void *str210;               /* +0x210 str16-reset 17b550 @2af8b2 */
+    int32_t lane220;            /* +0x220 zero @2af8b8 */
+    void *str228;               /* +0x228 = child ptr (zero @2af8bf; freed+sized-delete 0x408 in dtor 2af700 C-claimed) */
+    void *str230;               /* +0x230 str16-reset 17b550 @2af8d4 */
+    int32_t mode240;            /* +0x240 = [r8] dword @2af815/da (2af000 switch 1..7) */
+    void *bounds248;            /* +0x248 bounds box written by 1856c0 via 2af000 call @2af133/19f (zeroed @2af8e1..270 span) */
+} e_scene_object_edit_grid_mode; /* alloc 0x278 @2af7be; vt 0x140b0d2e0 COL 0x140bd2c88 TD ".?AUc_scene_object_edit_grid@@" pefile s159; base 2a6c50 F/I; tail 2af000 mode sizes */
+
+typedef struct e_factory_strip_ring {
+    void *buf;                  /* +0xb6e68 host+0xb6e68 0x80B-elem buffer @891e0d */
+    int32_t cap;                /* +0xb6e70 divl divisor @891e03 */
+    int32_t off;                /* +0xb6e74 head offset */
+    int32_t count;              /* +0xb6e78 loop bound @891de6 */
+} e_factory_strip_ring; /* 891d80: copies 4 doubles/elem -> 16B float ring -> 564e40(host,a,b,&ring) @891ec8 */
+/* E s160: edit-grid world AABB (1856c0 output at obj+0x248) + spawn-wrapper name/counter lanes (567a10). */
+typedef struct e_edit_grid_world_aabb {
+    double min_x;               /* +0x00 folded min over 8 transformed corners @185a58-d16 (seed @185a65-75, folds corners 1..7) */
+    double min_y;               /* +0x08 */
+    double min_z;               /* +0x10 */
+    double max_x;               /* +0x18 */
+    double max_y;               /* +0x20 */
+    double max_z;               /* +0x28 */
+} e_edit_grid_world_aabb; /* at edit-grid obj+0x248 (spawn zero qwords +0x248..270 @2af8e1-270 s159); built by 1856c0(out=obj+0x248, pose=obj+8, half-extents=&stack box) @2af19f; input box = 6 doubles {-hx,-hy,-hz,+hx,+hy,+hz} built in 2af000 from mode triple*0.5 @2af161-199 */
+
+typedef struct e_edit_grid_spawn_host {
+    float _pad000[0x8/4];
+    int32_t counter08;          /* +0x08 incl @567aa2 then read as r9d tag @567aa5 (post-inc) */
+    uint8_t _pad00c[0xd0-0xc];
+    void *ring_d0;              /* +0xd0 ring base lea @567ac3 (2af790 rcx arg; ring {buf@+0,+8 cap,+0xc off,+0x10 size}) */
+    uint8_t _pad0e0[0xe0-0xd8];
+    int32_t mode_counter_e0;    /* +0xe0 dword @567a37 -- "edit%u" %u arg (snprintf 923b0 @567a4a, fmt 0x140b931d0) AND r8d source */
+} e_edit_grid_spawn_host; /* 567a10 wrapper: snprintf "edit%u",[host+0xe0] -> temp -> 2af790(host+0xd0, pose, &[rsp+0x30]=1, tag=[host+8]post-inc, &temp) @567aca */
+/* E s161: XML tree-populate holder (91a080) + typed holder (1f6ed0) layouts. */
+
+/* Holder passed as rcx to 91a080 (564e40 [-0x30] / 564fa0 [-0x30]) and 1f6ed0 (rcx).
+   Mode dispatch is on +0x20; byte +0x24 selects find-vs-create in 91a080 mode0
+   and walk-vs-copy in 1f6ed0 mode0. Sub-stream at +0x18 is the doc/ctx object;
+   sub-stream at +0x10 is the byte-stream desc used by mode1 legs. Layout below
+   is the union of fields actually touched by either body (offsets verbatim). */
+typedef struct e_xml_typed_holder {
+    void *val00;                /* +0x00 memcpy src on 1f6ed0 MODE1 @1f7022 / [stream+0] base */
+    uint8_t _pad08[0x10-0x08];
+    void *stream10;             /* +0x10 stream desc {buf0@+0, buf8@+8, len@+0x10, dir_byte@+0x14} read @91a268 / @1f6f36 */
+    void *ctx18;                /* +0x18 doc/ctx (91a080: [ctx+0x30/38] child list head/tail; 1f6ed0: serialise arg r8 @1f6f1c) */
+    int32_t mode20;             /* +0x20 mode: 0=tree, 1=stream (91a09b / 1f6eeb) */
+    uint8_t flag24;             /* +0x24 flag byte: 91a0bd (0=find children, 1=create) / 1f6f15 walk-vs-copy; [holder+0x24]==1 @91a217 gates identity-skip */
+    uint8_t _pad25[0x28-0x25];
+    void *child30;              /* +0x30 first child (head) @91a0d9 [ctx+30]; siblings via +0x58 next @91a166 */
+    void *child38;              /* +0x38 last child (tail) @91a3bd */
+} e_xml_typed_holder; /* 91a080 rcx=rbp holder / 1f6ed0 rcx=r14 holder; mode20 dispatch @91a09b & @1f6eeb */
+
+/* 62B-ish tree node allocated by 91a080 create path via 8ed140 (0x60 request @91a345) and by 1f6ed0/C walk consumers.
+   Field offsets are those written @91a358-3be (create) verbatim; +0x58 is next-sibling per walk @91a166. */
+typedef struct e_xml_tree_node60 {
+    void *name_ptr;             /* +0x00 name char* (strlen-matched @91a10b/183) */
+    void *name_len;             /* +0x08 name len qword @91a38e (also len slot @91a405) */
+    void *text10;               /* +0x10 text ptr (strlen walk @91a372 r15) */
+    void *text18;               /* +0x18 */
+    void *parent20;             /* +0x20 parent ptr @91a3c1 ([node+0x20]=ctx) */
+    int32_t kind28;             /* +0x28 =1 @91a363/410 */
+    void *child30;              /* +0x30 first child @91a3ae / @91a45e */
+    void *child38;              /* +0x38 last child @91a3bd / @91a462 */
+    void *sibling40;            /* +0x40 zeroed @91a36e/41b */
+    void *prev50;               /* +0x50 prev sibling @91a39c/a4 */
+    void *next58;               /* +0x58 next sibling @91a166 walk / @91a3a4 link */
+} e_xml_tree_node60; /* alloc 0x60 via 8ed140 @91a34e/3fd; name "Trees" @0x140b92de8 / "T" @0x140b90f74 children */
+
+/* Float-ring elem appended by 91a080 (16B stride, ring {buf,+8 cap,+0xc off,+0x10 count} @91a1c0).
+   Identity elem {0,0,0,1.0f} = movaps const 0x140bb5d90 pefile s161; stored via 191b30 key @0x140b0f804 verbatim. */
+typedef struct e_xml_float_elem16 {
+    float x;                    /* +0x00 (identity 0.0f) */
+    float y;                    /* +0x04 */
+    float z;                    /* +0x08 */
+    float w;                    /* +0x0c (identity 1.0f imm 0x3f800000 @91a208) */
+} e_xml_float_elem16; /* 91a080 append slots @91a201-210 / @91a621-628; skip test @91a492-c3 */
+/* E s162: cached-host sweep/dispatch legs (893b50/8943f0) over host+0xb6e80. */
+
+/* Cached scene object probed by 893b50 (8 legs) and 8943f0 (19 legs) via vtable slots.
+   Only the slot offsets actually dispatched are recorded (verbatim from dumps); object identity/RTTI is F/B lane. */
+typedef struct e_cached_host_obj {
+    void *vt;                   /* +0x00 vtable; probed slots: 893b50 {0x28,0x10,0x18,0x30,0x50,0x48,0x58}; 8943f0 {0x28,0x130,0x10,0x20,0x18,0x30,0x48,0x50,0x58,0x60,0x80,0x78,0x68,0x70,0x88,0x90,0x98,0xb0,0xc8,0xa8,0xb8,0xc0} */
+    double pose00[12];          /* +0x08..+0x67 pose doubles copied by dispatcher 88ade0 @88ae70-b8 (caller context s162) */
+    void *name200;              /* +0x200 str16 buf @894488 (8943f0 first-leg temp source) */
+    int32_t name208_len;        /* +0x208 str16 len @89446d */
+    void *str210;               /* +0x210 str16 buf @8947e3/@8948a8 (0x48/0x50 legs) */
+    int32_t str218_len;         /* +0x218 str16 len @8947c8/@89488d */
+} e_cached_host_obj; /* at host+0xb6e80; alloc sizes per leg in 893b50 sweep; NULL-checked before every dispatch */
+
+/* Host object shared by s151-s162 factory legs (offsets verbatim): ring at +0xb53d0 appended in 893b50 (8 helper legs) and 8943f0 (2 legs). */
+typedef struct e_cached_host {
+    void *vt;                   /* +0x00 */
+    uint8_t _pad08[0xb4ef0-0x08];
+    void *cache_container_b4ef0; /* +0xb4ef0 clear via 2a68f0 @89438a (s156) */
+    void *b4f40;                /* +0xb4f40 notify target (slot0x18/0x8 tail @8943b8/c5) */
+    uint8_t _padb4f48[0xb53d0-0xb4f48];
+    void *ring_b53d0;           /* +0xb53d0 ptr ring {buf@+0,cap@+8,off@+0xc,count@+0x10} -- 893b50 appends 8 children; 8943f0 legs 0x10/0x20 append too */
+    void *obj_b53f8;            /* +0xb53f8 cached-slot obj ([host+0xb53f8] slot0x8 gate @89437c; rcx for all 567xxx wrappers) */
+    void *ring_b5688;           /* +0xb5688 (rdx for 568750/5688b0 legs @894801/c6) */
+    void *obj_b6e80;            /* +0xb6e80 cached obj probed above (zeroed @89438f after sweep) */
+    void *b7ef0;                /* +0xb7ef0 (r8 for 5675b0 first leg @8944a2) */
+} e_cached_host; /* 893b50 rcx=rdi / 8943f0 rcx=rsi; dispatcher owners 88aa30/88ade0 sighted only */
+
+
+/* E s163: debris-dialog elem (894f00) + pose-apply rings (895530) over same host family. */
+
+/* Dialog element iterated by 894f00 from host ring +0xb54c8 (offsets verbatim from dump e163_894f00.txt). */
+typedef struct e_debris_dialog_elem {
+    void *vt;                    /* +0x00 */
+    uint8_t _pad08[0x210-0x08];
+    void *name210_buf;           /* +0x210 name str16 buf @894f89 (empty-check *buf==0 @894f90) */
+    int32_t name218_len;         /* +0x218 name len @894faa/004 */
+    int32_t name21c_capflag;     /* +0x21c [elem+0x21c] cmp 0 @894fdd (temp-str16 grow guard source) */
+    uint8_t _pad220[0x228-0x220];
+    void *obj228;                /* +0x228 dialog obj (0x408 alloc; freed via 8df050+95c65c; stored @8950a1, cleared @8954a3) */
+    void *tmp230_buf;            /* +0x230 temp str16 buf @894fb6/fd8 (target of 17ca10) */
+    int32_t cached238_len;       /* +0x238 cached name len @894fa3/00b (memcmp-skip compares) */
+} e_debris_dialog_elem; /* sizeof >= 0x23c; name-full at +0x210 len+0x218; verify-before-growth in header */
+
+/* Host ring swept by 895530 (24 legs, offsets verbatim) / 894f00 leg at +0xb54c8.
+   Ring header shape {buf@+0,cap@+8,off@+0xc,count@+0x10} as in TYPES-E s162; legs are contiguous rings
+   from +0xb5408 (buf) stepping +0x18 per ring: buf+12? recorded verbatim per leg in SYMBOLS-E s163. */
+typedef struct e_pose_ring_host {
+    void *vt;                    /* +0x00 */
+    uint8_t _pad08[0xb5408-0x08];
+    void *ring0_b5408_buf;       /* +0xb5408 buf leg0 @89559d; subsequent legs +0x18 each (SYMBOLS-E s163 leg table) */
+    int32_t ring0_b5410_cap;     /* +0xb5410 cap (divisor @895597) */
+    int32_t ring0_b5414_off;     /* +0xb5414 off @89557f */
+    int32_t ring0_b5418_count;   /* +0xb5418 count @89555f */
+    /* ... 22 more rings through +0xb5638 buf / +0xb5648 count; see SYMBOLS-E s163 -- do not compact without re-verifying */
+    void *ring23_b5638_buf;      /* +0xb5638 buf final leg @897157 */
+} e_pose_ring_host; /* 895530 rcx=rsi host; rdx=r15 pose-src; r8=rdi float*16; element+8 = sub-obj for 17a260 */
+
+/* E s164: NO structs claimed -- 893000 (K label contains_file_open_dialog_cwd_pair_893000) and 897290
+   (C/F/I conflict at CONFLICTS.md:901) are sighted/endorsed-inside only (SYMBOLS-E s164 NOTE +
+   PROGRESS-E s164). Layouts recorded in PROGRESS only to avoid colliding with the open conflict:
+   893000 OPENFILENAME stack frame [rbp-0x50] lStructSize 0x98 / title-filter slot [-0x38]="Meshes" /
+   [rbp+0]="rom" / nMaxFile 0x104 / flag dword 1 @[-0x24] (verbatim s164, K owns semantics);
+   897290 transition state {vt@+0x00 seq 0x140afefd8->0x140b00550->0x140b15180, dword@+0x2f0=0,
+   camera subobj@+0x328 (vt 0x140b4f660, floats {-1,+1,-1,+1} @sub+0x278..0x284), UI subobj@+0x5c8}
+   (verbatim s164, C/F/I own). Do not mint TYPES rows for either until owners/arbitrator settle. */
+
+/* E s165: c_application_state_tile_editor (vtable 0x140bb01f0, COL 0x140bc34c0) -- slots 5/9/11
+   claimed this session (889ee0/88aa30/88ade0); slot22 88ba90 A row stands (endorsed-inside).
+   Offsets verbatim from dumps e165_889ee0.txt / e165_88aa30.txt+e165_88ad2a_ctx.txt / e165_88ade0.txt.
+   Vtable pefile-verified s165 (e165_verify_out.txt): start 0x140bb01f0, pre qword COL 0x140bc34c0;
+   slot0 0x140899d40 (scalar-deleting dtor), slot1 0x14086e1d0, slot2 0x140884d40, slot3 0x140889df0,
+   slot4 0x140889e00, slot5(+0x28) 0x140889ee0, slot6(+0x30) 0x14008fce0 (empty stub),
+   slot7(+0x38) 0x14088a4f0, slot8(+0x40) 0x14088aa00, slot9(+0x48) 0x14088aa30,
+   slot10(+0x50) 0x14008fce0, slot11(+0x58) 0x14088ade0, slot12(+0x60) 0x14088b310 (1920B, unclaimed),
+   slot22(+0xb0) 0x14088ba90 (A-conflict, endorsed-inside).
+   Float/string consts pefile-verified s165: 1.0f @0x140bb434c, pi/2=1.5707963 @0x140bb44f8,
+   2.5f @0x140bb4790, 10000.0f @0x140bb4d44, 0.65f @0x140bb41d8, -1500.0f @0x140bb5478,
+   0.08f @0x140bb3f20, -0.0 mask @0x140bb6380, {0,0,0,1.0f} @0x140bb5d90;
+   immediates {-1100.0f(0xc4898000), -pi(0xc0490fdb), 0.6f(0x3f19999a)} @88abd8/ef/f9;
+   ".xml" @0x140b0f11c, "/" @0x140b851a4, "bin" @0x140b8596c, "vehicle" @0x140b858f8,
+   "D"/"E" @0x140b17210/@0x140b172d0; MessageBoxW IAT 0x140a979d8 (USER32, pefile s165). */
+
+typedef struct e_tile_editor_host {
+    void *vt;                   /* +0x00 vtable 0x140bb01f0 (slots 5/9/11 claimed s165; slot22 A) */
+    uint8_t _pad08[0x828-0x08];
+    void *field828;             /* +0x828 deref'd by 88aa30 gate @88aa5e (889e60(ret)+0x828 -> +0x50 vcall) */
+    uint8_t _pad830[0xb4ee0-0x830];
+    void *obj_b4ee0;            /* +0xb4ee0 [obj+0x80] gate @88aaae/ad4a (891180 target base +0x78 after) */
+    void *ring_b4ef8_buf;       /* +0xb4ef8 ring buf (889ee0 walk @889f50); cap@+0xb4f00 off@+0xb4f04 count@+0xb4f08 */
+    int32_t ring_b4f00_cap;     /* +0xb4f00 divisor @889f4a */
+    int32_t ring_b4f04_off;     /* +0xb4f04 */
+    int32_t ring_b4f08_count;   /* +0xb4f08 loop count @889f30 */
+    uint8_t _padb4f0c[0xb5310-0xb4f0c];
+    uint8_t byte_b5310;         /* +0xb5310 ray/pose gate byte @88af02/09 (71dad0/71e140/71f1e0 host) */
+    uint8_t _padb5311[0xb53b8-0xb5311];
+    int32_t mode_b53b8;         /* +0xb53b8 set 0 (0x2c @88ac18) / 1 (0x1a @88ac31) / 2 (0x27-fallthrough @88ad2a) */
+    uint8_t byte_b53c0;         /* +0xb53c0 checked @88ae58 (je skip geo); cleared @88af0b */
+    uint8_t _padb53c1[0xb53d0-0xb53c1];
+    void *ring_b53d0;           /* +0xb53d0 ptr ring (s162 append target; 88aa30 71cc90/71cd00 rcx) */
+    void *slotobj_b53f8;        /* +0xb53f8 56b3a0(rcx=lea) @88ac60 (s162 cached-slot obj) */
+    uint8_t _padb5400[0xb5688-0xb5400];
+    uint8_t pose_ctx_b5688[0x18]; /* +0xb5688 pose ctx (rdx for 71e140/2a6f90/1a4010) */
+    uint8_t _padb56a0[0xb6e80-0xb56a0];
+    void *cached_b6e80;         /* +0xb6e80 cached scene obj (pose doubles +0x08..0x87; +0x68/70/78 floats @88ab90) */
+    uint8_t _padb6e88[0xb7e68-0xb6e88];
+    float pose_b7e68[3];        /* +0xb7e68/6c/70 pose floats (889ee0 writes; 895530-callers pose) */
+    uint8_t byte_b7e74;         /* +0xb7e74 event gate @88aa9a (0x28/2f/2e/0x27 arms) */
+    uint8_t byte_b7e75;         /* +0xb7e75 @88aaeb (0x2f 71cd00-vs-71cc90 select) / @88ac4e (0x27) */
+    uint8_t byte_b7e76;         /* +0xb7e76 @88ac57 (0x27) / @88ae60 (tick geo gate) */
+    uint8_t byte_b7e77;         /* +0xb7e77 @88b0b2 (574/57c integrate gate) */
+    uint8_t byte_b7e78;         /* +0xb7e78 set 1 @88af7d (tick unconditional) */
+    uint8_t byte_b7e7c;         /* +0xb7e7c toggled by 0x34 arm @88adae-b8 (sete) */
+    uint8_t byte_b7e7d;         /* +0xb7e7d @88af84 (vcall+0x8 pose leg gate) */
+    uint8_t byte_b7e7e;         /* +0xb7e7e set 1 when 1a4010 succeeds @88b08d */
+    uint8_t _padb7e7f[0xb7e88-0xb7e7f];
+    double out_b7e88;           /* +0xb7e88 1a4010 out movups copy @88b099 */
+    double out_b7e98;           /* +0xb7e98 */
+    uint8_t _padb7ea0[0xb7ef0-0xb7ea0];
+    void *ring_b7ef0;           /* +0xb7ef0 ring walked+destroyed by 889ee0 @88a020/58 */
+} e_tile_editor_host; /* sizeof >= 0xb7ef8; extends e_cached_host (s162) with dispatcher fields verbatim */
+
+/* Pose/lag state floats on same host (88ade0 tick; offsets verbatim, absolute):
+   target doubles @+0x358/360/368 (cvtpd2ps, delta vs +0x580/584/588);
+   lagged vec A @+0x550/554/558 (*xmm9) -> subtract from +0x58c/590/594 @88b186;
+   lagged vec B @+0x544/548/54c (*xmm8) -> add @88b1f4;
+   angular state @+0x574 (xmm9*2.5 += ) / @+0x57c (xmm8*2.5 += ) @88b0bb-eb -- event 0x21 sets
+   @574=-pi @57c=0.6; cap field @+0x59c (-1100.0f @88abd8; maxss floor -1500.0f @88b2c8).
+   These overlap e_cached_host ring region? NO -- +0x544..+0x5a0 is below +0xb4ee0 (separate subobj). */
+
+/* 4c4010 child register elem (0x20 alloc @4c43be; offsets verbatim): */
+typedef struct e_xml_child_elem20 {
+    void *name_buf;             /* +0x00 str16 buf (17b550 init, 17ca10+9a1120 fill @4c4428/41) */
+    int32_t name_len;           /* +0x08 len (= [-0x58] container len @4c4449) */
+    uint8_t _pad0c[0x10-0x0c];
+    void *sub10;                /* +0x10 swapped with [-0x50] @4c4450 */
+    int32_t sub18;              /* +0x18 swapped with [-0x48] @4c4462 */
+} e_xml_child_elem20; /* 0x20 bytes; [elem+0x338]=1 set on 4714b0 ret (child object flag, not this elem) */
+
+/* 8bd3f0 ring (generic TYPES-E ring shape, stride 0x90): {buf@+0,cap@+8,off@+0xc,count@+0x10};
+   elem stride 0x90 (lea rdx,rdx,8 shl4 @8bd41a-1e); per-elem clear 8def80(rcx=elem) @8bd42a.
+   cap==0 leg zeroes off only @8bd45e (buf/count untouched verbatim). */
+
+/* E s166: vtable 0x140bb01f0 continuation -- slot12 88b310 claimed; slots 3/4/8 gap chunks sighted;
+   callees 88a130 (lag/matrix) + 8904f0 (history prune/respawn) claimed. Extends e_tile_editor_host (s165).
+   Vtable pefile-verified s166 (e166_verify_out.txt): start 0x140bb01f0, pre COL 0x140bc34c0
+   (TD RVA 0xce45b8 ".?AUc_application_state_tile_editor@@" @0x140ce45b8, sig 0x40a97e18);
+   slot0 899d40, slot1 86e1d0, slot2 884d40 (H init), slot3 889df0 (12B gap thunk ->2a68f0),
+   slot4 889e00 (24B rec + fetched 889e18/889e4a ->89da60), slot5 889ee0 (E s165),
+   slot6 08fce0, slot7 88a4f0 (B/I/J render conflict), slot8 88aa00 (33B gap fwd ->[+0x828]+0x48),
+   slot9 88aa30 (E s165), slot10 08fce0, slot11 88ade0 (E s165), slot12(+0x60) 88b310 NEW s166,
+   slots13-21 08fce0, slot22(+0xb0) 88ba90 (A). Floats pefile s166: 0.55@bb416c, 0.4@bb40d4,
+   0.28@bb4064, 32767@bb4d94, 2pi@bb49d8, 1.0@bb434c; identity seeds bb5630 f64{1,0} bb60c0 f64{0,1}
+   (f32 quads masked, do not read as floats); -0.0 masks bb6380 f32 / bb6350 f64-pair. */
+
+typedef struct e_pose_state_subobj {
+    uint8_t byte0;              /* +0x00 mode byte (88b310 sets 0/1 @88b36f/ba) */
+    uint8_t _pad01[0x04-0x01];
+    float f04;                  /* +0x04 pose float (88b3ee) */
+    float f08;                  /* +0x08 */
+    float f0c;                  /* +0x0c */
+    float vec10[3];             /* +0x10/14/18 (71dad0 out -> copied to +0x1c/20/24 when ([+0xa8]&~2)==0 @88b4b7) */
+    float vec1c[3];             /* +0x1c */
+    float mat28[9];             /* +0x28..0x48 (9 floats cvtpd2ps from [cached+8..] @88b3fd-7f) */
+    uint8_t _pad4c[0xa8-0x4c];
+    int32_t dword_a8;           /* +0xa8 flags (testl $~2 @88b4b7) */
+    int32_t dword_ac;           /* +0xac compared vs edi (stack arg50) @88b3b2 */
+    uint8_t byte_b0;            /* +0xb0 mirror of byte0 (@88b372/3bd) */
+} e_pose_state_subobj; /* at self+0xb5310; sizeof >= 0xb1 */
+
+/* 88a130 lag/matrix state on host (absolute offsets verbatim @88a130 dump):
+   prev floats @+0x580/584/588 (lagged toward +0x58c/590/594 by 0.55);
+   target floats @+0x58c/590/594 (88ade0 tick blends into these s165);
+   angular prev @+0x570/578 (lagged toward @+0x574/57c by 0.4); angular @+0x574/57c (88aa30 0x21 resets);
+   cap prev @+0x598 (lagged toward @+0x59c by 0.28); cap @+0x59c;
+   matrix4 @+0x2f8..0x348 (9 movsd stores @88a3ae-fa, 0x310/0x330 skipped; +0x2f0 is the +0x8-vcall obj base);
+   origin doubles @+0x358/360/368 (written @88a476/48e/49b; read as tick targets s165).
+   8904f0 history ring @self+0xb6e68 {buf@+0,cap@+8,off@+0xc,count@+0x10} elem stride 0x80,
+   pose doubles @elem+0x60 (movups) / +0x70 (movsd); mode @+0xb7e80 (0/1/2);
+   radius base double @+0xb7ea0; slack double @+0xb7ed0 (mode0 radius = [b7ea0]+[b7ed0]);
+   out doubles @+0xb7e88/98 (1a4010 out s165); far-int ring @+0xb7eb0 {buf,cap@+8,off@+0xc,count@+0x10}
+   (freed/zeroed @88b707-22 and @89072c); flag @+0xb7ec0 (mode0 respawn gate);
+   arg @+0xb7ea8 passed to 890c00 @890968. byte_b7e7f (88b310 stores r12b @88b398/700) gates 8904f0 entry @890541. byte_b7e77 set by 88b310 tail @88ba6c. */
+
+/* E s167: vtable 0x140bb01f0 slots 0/1 closed; extends e_tile_editor_host (s165-s166).
+   Vtables pefile-verified s167 (e167_verify_out.txt):
+   - TILE 0x140bb01f0 COL 0x140bc34c0 TD 0x140ce45b8 ".?AUc_application_state_tile_editor@@"
+     (sig 1 off 0); slot0 899d40 NEW, slot1 86e1d0 NEW (shared), slot2 884d40 (H),
+     slot3 889df0 gap, slot4 889e00 (E s166), slot5 889ee0 (E s165),
+     slot6 08fce0 stub, slot7 88a4f0 (B/I/J conflict), slot8 88aa00 gap,
+     slot9 88aa30 (E s165), slot10 08fce0, slot11 88ade0 (E s165),
+     slot12 88b310 (E s166), slots13-21 08fce0, slot22 88ba90 (A).
+   - COMPONENT 0x140b9fd30 COL 0x140bc5368 TD 0x140cce988
+     ".?AUc_application_state_component_editor@@"; slot0 89bd10 (endorsed-inside,
+     single-body deleting dtor, plain sized-free 0x9628), slot1 86e1d0 SHARED,
+     slot2 86e2f0 / slot3 86fcb0 / slot4 86fcc0 / slot5 86fd90 / slot7 8701d0 (G) /
+     slot8 8745d0 / slot9 874790 / slot11 874fc0 / slot12 875400 / slot22 875e90
+     (all sighting-only s167 walk; owner lanes decide).
+   - BASE 0x140afefd8 COL 0x140bd0e70 TD 0x140cd5830
+     ".?AU?$mm_application_state@Uc_application_data@@@@" (sig 1 off 0);
+     slot0 898140 (unclaimed, sighted-only), slots1-22 08fce0 stub (c2 0000 ret imm16).
+   - CBIMPL 0x140b10f28 COL 0x140bc1ae8 TD 0x140cdf1d0 ".?AV?$CCallbackImpl@$0BE@@@"
+     (sig 1 off 0); slot3 86e180 (NO row s167, SteamAPI_UnregisterCallback leg). */
+
+/* 86e1d0 timed ring: receiver rdx (rcx ignored); ring at [arg2+0x1a0]
+   {buf@+0,cap@+8,off@+0xc,count@+0x10} elem stride 0x98 (H 1ac7e0/1ac8c0 rows);
+   init count 3; names idx0 "Editor"@b16d68 / idx1 "Logic"@ba7810 /
+   idx2 "Graphics"@b9fe10 (pefile s167). mm_material empty-vt @b86410
+   (COL 0x140bf54e8 TD ".?AUmm_material@@" @0x140cd8730; slot0 1bb170)
+   stamped in dtors at [subobj+0x68] (899da0 @899eea) / [+0x4628] (89bd10 @89bdb0).
+   Dtor flag byte (edx): bit0 = delete (plain 9b6ac0 / sized 95c65c),
+   bit2 (tile only) = aligned leg -> 08fce0(rcx,0xb8080,0x20) NO free verbatim. */

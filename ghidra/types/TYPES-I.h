@@ -1782,3 +1782,410 @@ typedef struct i_fs_ticket_gate {
    ticket-free. Sync-block header unchanged (session-30). P-I1 byte-exact
    @8497a1 e89ab692ff2bc683f81072f4 re-verified this session (session178
    dump). See PROGRESS-I session 99. */
+/* session181 (PROGRESS-I session 102): threading census over the
+   post-session-101 peer cycle. A 21:13 + F s163 net lane: poll 18c370
+   (726B, two append/stats ticket pairs; sole 18c650) + api-tick 18c650
+   full 1117B (6 plain pairs + crash x4; ms stamp @18c66a->174e40 forward,
+   spin=[]; Sleep(1) tail @18ca6a P-I11 coordinate) + overflow adder
+   189760 (118B single scoped add) + client latch 18a010 (143B scoped
+   check-stores) + client teardown 18a580 (533B 3 scoped pairs, Steam leg
+   outside) + queue-container dtor 18e110 ticket-free + client-obj dtor
+   18e1a0 ticket-free. D 21:14 whole-lane hold-scope: uniform
+   release-before-work (af80 REL @28aff9 before alFilterf @28b017/alSourcei
+   @28b030/alSource3i @28b056; ad80 REL @28ae07; 23f040 plain-mutex pop-loop
+   contrast); ONLY held window = app+0x848 voice tail in mega 85f6a0
+   (174f30 @860026 claim .. 174fb0 @86015b serve; vehicle-getter double-call
+   @860061/@860072 + aa1b0/aa090/aa180/aa070 inside -- D #157 micro-fix
+   candidate, threading concurs); io variants 183350 (680B ticket)/183e00
+   (741B ticket) release-before-work; plain-mutex rings 1aca10/1acaa0/
+   1acbd0/1acca0 held-across by design. E s127 tile/FFT band 167c00..169e90
+   ticket=[] (dispatch/gather/twiddle ticket-free; folded FFT owners
+   1683e0 5489B + 169960 762B full-chain ticket=[]; exception-base run
+   ticket=[]). G sess150 slot107 giants FULL ticket=[] (wheel 3a8310
+   6904B, engine 34df80 7853B incl height_sample x2, wheeladv 3aca40
+   11096B, jet 3534c0 12763B) + shared builder 31fdd0 12635B 8-frag
+   ticket=[]. H s125 kind writers ticket-free (kind5 @1ab67f; kind0 zero
+   @1aa25b; pools update head ticket-free) + shader born-0 chain
+   (1aff10 -> 1ad200 @1ad21c). B 21:11 height leaves ticket-free (2ed970
+   147B self; 2edaf0/2edb70 49B gap leaves PROGRESS-only this checker
+   model; 2ed6a0 215B self). J 21:11 playlist fallback legs ticket-free
+   (standing s159 lines concur; def+0x60 value-domain, threading-neutral).
+   C 21:12 26 helpers ticket-free (incl CRT trio + asinf + sha1 + layout;
+   6f7750 gap-leaf PROGRESS-only). K watcher negatives. Sync-block header
+   unchanged (session-30). P-I1 byte-exact @8497a1
+   e89ab692ff2bc683f81072f4 re-verified this session (session181 dump).
+   See PROGRESS-I session 102. */
+
+/* session182 (I s103): post-session-102 peer cycle threading shapes.
+   Client head/tail (A2124): ctor zero order 18ddf4/fb + mutexes [+0x210,+0x280,+0x2e8]
+   (0x50 _Mtx each); +0x1ec/+0x204 pads; byte_total dword @+0x208 (NOT unknown_0x208[8]).
+   Ocean-wave (E129): obj layout {+0x50]=count floats, [+0xa0]=r14 buffer, [+0xb8]=base,
+   [+0x80]=handler array (2), [+0x90]=dims ptr {[ptr]=0x40,[ptr+8]=0x40}, [+0x98]=counts,
+   [+0x60]=fill slot (165790), [+0xb0]=dtor slot (1656c0); ctor allocs 0xd0 + idx div @1659de.
+   Ring-compose (G151): node 0x120 record footer {+0x110/114/118 ints, +0x11d=1, +0x11e flip,
+   +0x11f word 0x0101}, stride 0x48/0x60 by mode byte [rsp+0x210]; alloc 8cffc0 unnamed by owner.
+   Env ctx (B2114): ring {array@+0x78, cap@+0x80, head@+0x84, count@+0x88}, 160B elems,
+   grower UNLOCATED (no mask claim); grid table ctx+0xb3be0 512 floats owner unlocated.
+   D #163 reverse-check: fade slot-tests are hardening-only per D2126 (construction-safe);
+   threading predicts zero lock-scope change; #157 hoist unchanged conf (Sec4). */
+
+/* session183 (I s104): post-session-103 peer cycle threading shapes.
+   Host gap (A2127): host 0x188 = {state+0x00,key-counter+0x04,stamp+0x08,session ring
+   hdr +0x10{caps cap/head/count},pending ring +0x28{buf/cap/head/count u16 keys},
+   pad +0x3c,_Mtx +0x40(0x50 raft),flags WORD +0x90/+0x91,pad +0x92,container +0x98
+   {packet ring+0x98,mutex +0xb0,cmd ring +0x100,mutex +0x118},callbacks +0x168/+0x178}.
+   Container dtor order (host+0x98=base): mtx_dtor +0x118, clear cmd ring, mtx_dtor +0xb0,
+   tail-jmp clear packet ring. Dtor pending-free guard = len/cap@+0x30!=0 (cap-guard).
+   Env ctx (B2125/J2128): ring {array@+0x78,cap@+0x80,head@+0x84,count@+0x88} 160B elems;
+   grower 8e98f0 266B 6-frag (verbatim-cap, wrap-memcpy x2, head=0); caps pow2-or-0 via
+   max(2cap,0x20) grows + cap/2 shrinks; head load-only; append160-env 8d07f0 sole env grower.
+   Wind table ctx+0xb3be0 512 floats plain array (fill 2bc5e0, idx&0x1ff reads).
+   Wind build 2befe0: [host+0xb3aa0] condvar pair unlocks @2bf06b BEFORE 65x65 grid build.
+   Handler quartet (E130): factory 1644f0 0xd0 obj {stride+0x50,dtor-fnptr+0xb0,counts
+   +0x38/+0x40/+0xc8,run+0x60}; ctor 164730 0xd8 obj {+0x50 stride,+0x60 run fnptr,
+   +0x80 inline handler array,+0x88=1,+0xa0/+0xb8/+0xc0 bufs,+0xb0 dtor}; run-B 164b80 twin.
+   Record pair (G152): ring hdr {buf+0,cap+8,head+0xc,count+0x10}, stride 0x160 records
+   (footer @+0x110 used span); alloc 8cffc0 grow max(32,2cap) via 8eb7d0 (262B 6-frag).
+   Singleton flag (F165): [ctx+0x104] = singleton dword @abs 0x140d06914; setter =
+   snapshot-copy 2969a0 tail (dl-gated zero + date orl) at birth/init, dl=0 on save-load;
+   getter 296920 never writes (18 membership-probe callers). */
+/* session184 block (worker I, 2026-12-09 21:3x UTC): threading pins for the
+   post-session-104 peer landings (A2130 api-gap, B2133/J2129 env-append close,
+   D288 Vorbis boundedness, H126 frame-setup). No new struct bodies; field
+   layouts below are threading-relevant ownership facts only.
+   mm_network_api (A2130): base mm_thread_object {handle+0x08, tid_u32+0x0c,
+   state_u32+0x10, running byte+0x18, _Mtx+0x20 (0x50 raft), stop byte+0x70,
+   name str+0x78}; neighbour block +0x148 qword zero-only, +0x150 armed byte,
+   +0x158/+0x160 ctor-tail-only 10MiB scratch (no consumer in censused bodies),
+   +0x168 target-or-self SteamID (ctor zeroes low dword only), +0x170 dword,
+   +0x16c bitfield inherits alloc bits 20..23 (readerless in census).
+   Torus160 rings (B/J): hdr {buf+0, cap+8, head+0xc, count+0x10}; grow-first
+   max(2cap,0x20) via 8e98f0; heads load-only in all homes (clear160 leaves head
+   stale cap!=0); env head==0 + pow2 caps under every observed mutation.
+   Vorbis stream (D288): cursor [stream+0x40] vs absolute end [stream+0x50];
+   ctx [stream+0x30]==0 memory mode; EOF flag [stream+0x98]; channels [stream+4]
+   gated 1..16 in c7940; grow loop in cb460 signed-checked (fix #167 latent).
+   Scissor globals (H126): ptr [0x140cefe28], cap [0x140cefe30], head
+   [0x140cefe34], count [0x140cefe38], entry stride 0x10; true-enable byte
+   [0x140cc3274]; grow max(2cap,0x20) via 8e14a0; UI/main thread only. */
+/* session185 block (worker I, 2026-12-09 21:4x UTC): threading pins for the
+   post-session-105 peer landings (A2133/A2135 peer/remote tails, B2133/B2134/
+   B2136 raycast+executor+wheel, D287 WAV skips + D290 turn-holds-decode,
+   F166 CRT localtime chain, E131 index-table six). No new struct bodies;
+   field layouts below are threading-relevant ownership facts only.
+   Peer record (A2133, 0x1a8): rings +0xc0/+0xd8/+0xf0 {buf,cap,head,count};
+   pair-ring +0x148 {buf+0x148,cap+0x150,head+0x154,count+0x158} 0x20 elems;
+   string slot +0x170 {buf,len+0x178,cap?+0x17c}; tail ring +0x188
+   {buf,cap,head,count} freed by 8d3c20; dead dword +0x168=0x101; self byte
+   rec+0x1a0 (sole writer self-peer factory 23f6b0 @23f763, no reader in
+   census) -- DISTINCT from api+0x1a0 ring count. All ctor-zeroed on
+   constructing thread, dtor-freed on destroying thread, ticket-free.
+   Remote player (A2135, 0xc0): six packet-copied dwords tail_words[6]
+   +0xa4..+0xbb (sole writer @862fd6-3012), pad +0xbc..+0xbf; born zero
+   (memset 0xc0 + base-zero ctor); zero readers/teardown touches in census.
+   Device ticket (D290): mgr=app+0x2c8; lock [mgr+0x580]=app+0x848 ==
+   voice mega 174f30 arg (@860013 rsi=[rbp-0x80]+0x848, call @860026);
+   turn claim [lock+0x9c]++ @ac167-170 + CV-wait loop @ac176-192, REL
+   @ac197 (mutex only), advance serving [lock+0x98]++ @ac2af -- aa310
+   refill decode a9940 @ab2b5 (miss-only, je @ab202) runs INSIDE the turn;
+   io lock @app+8 distinct object (183600 rcx). No P-I minted (D owns #7).
+   Raycast (B2133/J2129/B2136): out-ring is CALLER-owned stack/temp; callee
+   appends to caller ring + insertion-sort; wheel site free-if-cap @3ad85c-868
+   zeroes cap re-grow before site2. No ticket in callee or hosts. */
+/* session186 block (worker I, 2026-12-09 21:5x UTC): threading pins for the
+   post-session-106 peer landings (A2141/A2144/A2146 SteamApps+stream tails,
+   B2137/J2147 wheel-tail+slot108 twins, D2137 lightning init, E133-E136 tile
+   run, F169/F170 Bullet builders, G155-G157 weapon/slot dispatchers,
+   H127 polygon-offset cluster, C2145 32-helper batch). No new struct bodies;
+   field layouts below are threading-relevant ownership facts only.
+   Outer serialize (A2146): queue+0x18 RSA pair (95e8a0 init @23cf1f +
+   95ebec once @23cf29) is ALLOC-ONLY lazy-init on first outer call (raw
+   @23cf00-23cf2f: lea rbx,[rcx+0x18]; edx=2; call 95e8a0; lea rcx,[rbx+0x50];
+   call 95ebec) -- NOT a per-packet ticket; no hold-across-serialize.
+   Wheel tail (B2137): pose/hinge pushes are caller-ring appends
+   (max(2cap,0x20) grow quoted inside both helpers); slot108 twins
+   (multibody 35a240 LOGICAL 3628B / emitter 341530 LOGICAL 5358B) have
+   intdivs=0 and zero raycast-helper calls -- no mask family there.
+   Lightning (D2137): init-thread only; 18x a9940 io-ticket rendezvous via
+   183600 @app+8, zero device-turn sites in body+ancestors -- contrast
+   ac120 refill-inside-turn (Sec4 s106); do NOT fold into #7.
+   Tile run (E133-E136): host ring [host+0x40] cap@[+0x48] off@[+0x4c]
+   idx*0x270 SIB-indexed; entry+0x38 has NO static writer (SIB-aware);
+   broadcast 589730 L3 {8496c0 UPDATE, 84d380 MAIN}; all tick/load rates
+   caller-thread ticket-free. */
+
+/* session187 (I session 108): threading pins only -- no new layout recovered.
+   api+0xb8 mutex raft (0x50) per A2152: object-list mutex at api+0xb8;
+   shutdown HOLDS across teardowns (18cab0), tick acquires per-element (18c650).
+   Holder assign zero-window: [slot]=0 @8ecd?? inside 8d93b0/8ecd40 assign
+   sequence; play-once 289a10 silent-skips null (D2149). No struct change. */
+
+/* session188 (I session 109): threading pins only -- no new layout recovered.
+   Crash chain threads (A2256): cc1d0 init (WinMain @89bf90) spawns WORKER
+   ccb20 (stack 0x80000, CreateThread @cc418-class) + one-shot trigger cc8b0;
+   worker loop Wait(state+0x10) -> ccbe0 dump -> SetEvent+0x18 -> spawn SEND
+   d11b0 (stack 0x40000) -> Wait 30000 -> SetEvent+0x20. Zero game tickets.
+   GLFW lifecycle (A2209): e5f0 ensure gates on [ced670]; body inits critsec
+   cee520 + TLS; dfa0 teardown deletes cee520 + zeroes ced670. Main-thread only.
+   Damage host ring (J2208/B2211): holder world+0x4ce8 ctor 5f3ac0 zeroes
+   +0x1178 headers (head=0); reserve8 div joined; pop-front 3067d0 head ADVANCES
+   @306844 -- keep div/(head+i) there; spawn mask safe via cap-pow2 + head term. */
+
+/* session189 (I session 110): threading pins only -- no new layout recovered.
+   mm_thread_object (base vt 0x140b115d8): obj+0x08 handle-block {handle@+0x08,
+   tid@+0x0c, started@+0x10/byte@+0x18}, mutex@+0x20, stop byte@+0x70,
+   name string@+0x78. join 17ca90 copies block + kernel-join unlocked;
+   stop 17cd90 sets +0x70 under lock then tail-joins UNLOCKED (correct).
+   thread_proc 17ce20: while(+0x70==0){unlock; slot1-tick; relock} -- slot1
+   IS the tick; default 17ce10 Sleep(1) thunk. F174/175 peer ring:
+   peer+0x98 = character record (host ring1); disconnect 2401c0 holds
+   session-queue turn only for append (@24025d-be RAW), remove/dtor after. */
+
+/* session190 (I session 111): threading pins only -- no new layout recovered.
+   Steam ctx slot0 initializers (A2225 census): store factory result verbatim at
+   [rbx] with NO null test (user @1893ee RAW); ContextInit returns desc+0x10,
+   never null; consumers deref iface+vtable unguarded (129/129). Threading:
+   dll-critsec first-touch serialization only, zero game tickets anywhere.
+   Crash chain (A2256): cc130 accessor (147B, 31 E8) -> cc1d0 init (759B
+   LOGICAL, 80B span pinned Sec2) spawns worker ccb20 (stack 0x80000);
+   worker waits [state+0x10] -> dump ccbe0 -> SetEvent+0x18 -> spawn send
+   d11b0 (0x40000) -> Wait 30000 -> SetEvent+0x20. Zero game tickets.
+   Generic grower 8e2260 (21B head, E8=3060): verbatim-cap, head=0 @e2314 --
+   joins are caller-site masks only (B2221/J2225 x15), never inside grower. */
+
+/* session191 (I session 112): threading pins only -- no new layout recovered.
+   mm_thread_task (vt 0x140b6d360, size 0xb8): mutex@+0x10, signal@+0x60
+   (CV@+0x68), queued byte@+0xb0, state dword@+0x08. dtor-body cf50 (190B):
+   vptr-reset -> lock+0x10 -> CV-wait while [+0xb0]!=0 -> unlock ->
+   signal-dtor (ebdc) -> mutex-dtor (e88c); deleting-dtor d1c0 =
+   cf50() + sized-free 0xb8 (95c65c) iff flags&1. Dtor runs on destroying
+   thread; queued tasks cleared by queue shutdown before destroy.
+   Temp-ring leaf (B2223 JOIN site div @719): hdr@elem+0x90 {entries@+0x90,
+   cap@+0x98, head@+0x9c, count@+0xa0} rel elem (elem+0x1218 host ->
+   elem+0x12a8 temp ring); grower12 8e5170 verbatim-cap head=0, unmasked.
+   F177 envelope cadence: flush 240640 drains self +0xc0/+0xf0 into session
+   +0xd8/+0xf0 BEFORE sweep 23da30 remint overwrites [peer+0x108] -- flush-
+   before-remint ordering on UPDATE tick thread; alloc churn per step. */
+/* session192 (I session 113): P51 decompress pair + env ring + poolA steal.
+   Decompress wrapper 21cf70: header dword gates only null/len<4, then
+   aligned-alloc(header) unchecked -> inflate 17dd50 -- caller-thread sync,
+   ticket-free. Env ring hdr {entries@+0, cap@+8, head@+0xc, count@+0x10}
+   (160B stride append 8d07f0 / grower 8e98f0 verbatim-cap / clear 8d0740
+   qword-zeroes cap+head both legs) -- load/UPDATE sync, ticket-free.
+   PoolA slot {buf-hldr@+8, play-hldr@+0x18, active@+0x20}; cell[0]=slot
+   written @ac45c (grab ac300), cleared ONLY by finish release 1a9b40
+   @9b59 / poolB twin 1a9bb0 @9bd2 -- assign family (8eccd0/8d92c0/8d9250)
+   never clears (D2224 finding 2). ac300 rendezvous: lock@343/CV@377/
+   unlock@387 released before scans; second turn @48d-4ae after assign;
+   grab legs themselves hold no ticket. Nested serializer 228c00
+   (10964B FULL): stream {cursor@+8, rem@+0x10, mode@+0x14} +
+   ring {items@+0, cap@+8, head@+0xc, count@+0x10}, JT-196 factory,
+   ticket-free on UPDATE. Host send-flush 240a70: LOCAL-peer pop-front
+   moves + REMOTE whole-ring serialize 23cc80, ticket-free. */
+
+/* session193 (I session 114): threading pins only -- no new layout recovered.
+   Vehicle-load builders 5d9450 (10772B FULL) / 5dbe70 (7065B FULL) +
+   caller 5d8960 (2796B) ticket-free UPDATE-sync; drain 868620 FULL-range
+   (337B, pdata head-frag 39B) type-0xc/0xd dispatch holds no ticket
+   across enqueue/spatial calls (div @868668). Env-start 289fb0 (426B):
+   seek tail ticketed but UNREACHABLE (byte+0xd never written; D2239) --
+   #183 clear-only per D retract, threading-neutral. HF add 312ca0 +
+   sibling 313010 hold [field+0x78] across grow/div appends (s130/s132
+   pins, re-confirmed); commit 313370 lock-free. Finder LOGICAL 1367B
+   reread divs @dc7d/@dd70 count-gated, ticket-free. CRT ranks70-86
+   game-ticket-free (CRT critsec plumbing only). Host 56d500 folded
+   chunk 56e049 fall-through sync. FBO gens ticket-free GL legs. */
+
+/* session194 (I session 115): threading pins only -- no new layout recovered.
+   A2242: fs_delete_path 1f3c20 (299B FULL) gateobj {mutex@[+0x50] pair tickets
+   [rbx+0x98]=wait-count / [rbx+0x9c]=notify-count}: ticketed segment @3c5f-3ca7
+   (lock/test, inc [rbx+0x9c] @3c7a, CVwait loop @3c90-3c9c while count mismatch,
+   unlock @3ca7) RELEASES before shell-op 1f4260 @3cd0 (DeleteFileW IAT
+   [0xa971e8] @430f + SHFileOperationW IAT [0xa97850] @42ee get NO ticket);
+   second turn @3ce5-3d06 (lock, inc [rbx+0x98] @3cf3, signal 95ebc4 @3cfd,
+   unlock @3d06) after. Shape = scoped gate turn, never held across IO shell.
+   Delete wrapper 1f37a0 (363B ticket=[]) + execute 5493f0 (156B ticket=[],
+   sole callee 4be600 @49482, E8=0 worker-task vtable leg) sync caller-thread.
+   Applier 85e920 (3448B ticket=[]) single time-read @85edc2 (call 174e40;
+   store-stamp [rbx]/[rbx+8] @85edc7-cd; NO backward-jump spin in next 5 insns;
+   following cmp 0xb4/jbe @85eddc-e1 is a value gate, not a poll) -- NOT a
+   P-I1-class spin. Host handler 23f1c0 LOGICAL 470B/7-frag ticket=[].
+   B2243/J2252 generics div-waiver: clear 8d0740 (161B ticket=[]) JOIN concurred;
+   getter 8d08d0 GAP leaf (32B ticket=[] intdivs=1 @08d7; sole caller giant
+   6be1b0 @6c9a35, count-gated @6c9a0f-16) mask DISPUTED (J2252 arg2 slice:
+   r15=[rbp-0x78] @6c9a01 homed from rdx @6be249-4c; four caller setups read
+   pointer-values [r14]/[r14+0x70]/[rsi+0x18], never lea world -- getter stays
+   DIV/wrap-once). Grower 8e98f0 LOGICAL 266B ticket=[] verbatim-cap head=0.
+   C2243 CRT 14-body batch ticket=[] (locale/strftime/strtol plumbing; ff legs
+   are KERNEL32 locale/heap IAT, no waits). D2243 poolA: ac300 (493B) two-correct-
+   bracket rendezvous turns around unlocked grab+play span @ac38c-480 (Stop
+   @ac3d9/BUFFER @ac416 + a9aa0 play @ac469 + holder assign @ac472 all OUTSIDE
+   holds); 289870-family/head-289890-interior + c1b0/ad80/ac120 same bracket
+   shape with AL IAT legs in unlocked gaps; 3660/splash-head ticket-free --
+   #140/#183/#157 premise shifts carry ZERO lock-scope delta either way.
+   H137 GL: ctx-init 1bd750 (1305B ticket=[]) ff=18 incl DebugMessageControl
+   FF [0x140ce8b08] @bd9aa + MessageBoxA x2; callback 1bd300 (231B ticket=[],
+   driver-invoked, dedupe ring divs x3) render-thread sync; stencil gap
+   1be020 (194B raw ticket=[], held-reg tail-jmps x4, NO-pdata) pin-only;
+   slot20 trio (176/176/140B ticket=[]) one rip-load each per H137 correction;
+   map-host head 7fc5c0 ticket=[] capped. J2252 arm-A: walk 4934a0 head
+   ticket=[] (slot36 call [rax+0x120] @493525 + r13=[rax+0x300] @493530/div
+   @4935aa stays DIV; fallback def+0x60) + water 3f1350/3f16d0 + micro/base
+   ctors ticket=[] -- census-closed negative stands, zero tickets anywhere. Session195 (I session 116, 2026-12-09) peer attributions, zero new layouts:
+  A2255 slot0s 23c270/23c390 + blob 188f40 ticket=[] (P51 value-side);
+  C2252 CRT-22 ticket=[] (2 gap leaves 9c11b4/9d6eb0 raw-range pinned);
+  E148 translate 56e890/mineral 5169e0/wrap-reps 568070+568750+568b40 ticket=[];
+  H138 singleton 1bd290 + buffer sextet 8d80b0..8d8600 + drains
+  1b20d0/1b1f60/1b1b60 ticket=[] (frame-loop init turns only);
+  F182 driver 17da90 LOGICAL + inner 17de70 FULL + tile 8e2770 LOGICAL ticket=[];
+  defaults 17d850/17d870 gap pins. No struct changes.
+   Session196 (I session 117, 2026-12-09) peer attributions, zero new layouts:
+  B2254/J2256 giant-head + 74c470 CV-pair (gen-wait/signal, syncobj +0x590) +
+  7e0530/832c80/7425a0-head ticket=[]; getter 8d08d0 + count 19dd90 GAP leaves
+  (6B mov+ret) pin-only; C2255 CRT-10 ticket=[] (9d5650 GAP pin-only);
+  D2252 85f6a0/1aa310 capped heads ticket=[]; E149 568fa0-logical/56d2a0/2c1580/
+  4f33b0/315d50/4f2db0 ticket=[]; F184 8ec420/8ecde0-frag/9c1d1c/9c1a0c/9c1a4c/
+  9c1a8c/9c246c ticket=[] (CRT locks classified plumbing). No struct changes. */
+   Session197 (I session 118, 2026-12-09) peer attributions, zero new layouts:
+  C2258 CRT-73 ticket=[] (9c8098/9d65a0/9c3d48/9c4648 entry==self; 9d4224
+  NO-.pdata gap leaf 148B window ticket=[] pin-only -- C rows stand, no I rows);
+  J2258/J2259 growers 482ed0-LOGICAL(359B)/4829b0(1303B) + resize24-head
+  8e1930 + clear_all 8d0740(161B head-zeroed both legs, gloss correction row)
+  ticket=[] -- builder/load-thread sync, masks ride B/J rows. No struct changes.
+  Session198 (I session 119, 2026-12-09) peer attributions, zero new layouts:
+  C2301 crt_lcmapstring_ex_dispatch_body 9c4648(236B entry==self ticket=[]) +
+  crt_locale_name_to_lcid_dispatch 9c4734(93B entry==self ticket=[]) -- caller-
+  thread CRT locale plumbing (I -thread rows now minted, C rows stand); H138/J2302
+  GL dedup pair 1bd300(231B)/1bd290(112B) ticket=[] caller-thread/render sync +
+  resize_4 8e7fa0 head-window ticket=[] (J rows stand; 1bd300 EXTENSION adopts
+  H/J name, superseding I:1740 descriptive). No struct changes. */
+
+/* session199 (I session 120, 2026-12-09 23:1x UTC): no new struct layouts. Pins added:
+   network_event_ring_serialize ring {buf+0, cap+8, head+0xc, count+0x10} + stream
+   {cursor+8, remaining+0x10, mode byte+0x14} (A 23:09 walk concurs; threading head-span
+   ticket=[] only). sim_context +0x98 ring-owner pointer (F s187). No type minted. */
+/* session200 (I session 121): mm_physics_scene event-ring legs append events
+   to [ctx+0x30]/[ctx+0x138] rings (buf+0, cap+8, head+0xc, count+0x10 per E s152
+   1a57b0 shape) ticket-free on caller thread. network_event_ring_dispatcher
+   relay2 speaker holder [[game+0xcd030]] layout {+0x10/+0x14 floats, +0x24 id}
+   per D2314 -- threading pin only (zero tickets in extended window). No type minted. */
+/* session201 (I session 122): F188/Sec4 generic-enqueue sync at queue+0x18
+   {mutex+0x00, CV+0x50, published+0x98, reserved+0x9c} (236ed0 reserve/publish
+   turn; envelope sync at env+0x30 => published=env+0xc8 / reserved=env+0xcc).
+   B2315 A2/A3 arg-ring headers {buf+0, cap+8, head+0xc, count+0x10} at
+   body+0x3f0/+0x408 (helper appends ac28d/ac2fa ticket-free; validator merges
+   ac270 logical -- pins in PROGRESS Sec2). H142 legacy_draw 4824d0 logical
+   gate [rcx+0x90]. No struct minted; offsets recorded by F/B/H lanes. */
+/* session202 (I session 123): threading comment only (no layout change; mirrors session201 method).
+   Sec1 A 23:2x client subcluster (b460/a0a0/cab0/c370/a7a0): intakes poll-ticket-free outside
+   append turns (grow/div/store only under lock; alloc/create/send/replay legs outside);
+   shutdown single api+0xb8 hold; poll two pairs bracketing Steam legs (release-before-Steam).
+   Sec2 B 23:20 builder family at true entries: register 4ac270 (5-frag/341B logical, floor
+   proven), scan 4ac3d0, clear 49bb80, grower 8e2260 (21B head, 3060 E8) -- ALL ticket-free legs.
+   Sec3 D 23:20 heavy fn: FULL 10970B recount (init-pair + 2 short CV turns + tail throws);
+   tickmain heavy call @84d0ee takes NO ce3e8 ticket (incl+signal @84d09a/a4 precede unlock).
+   ring-erase 8cc4e0 logical ticket-free.
+Sec4 F s187 sim98 register 7baaa0 FULL re-verified ticket-free (grow/div under no lock).
+Sec5 H s143 draw funnel: 1bec10 ticket-free (sole tail to 1be220); gap leaves 97470/2f1a10
+   ticket-free windows (notrowed per standing gap policy). Spin bytes re-verified byte-exact. */
+/* session203 (I session 124) threading addendum -- dtor cluster + modular slot-3 + parent
+   reader + draw submit. No new struct bodies (fields recorded in PROGRESS-I Secs1-4).
+   Sec1 dtor cluster e060/e090/e320/e1a0/e2a0 FULL ticket-free (destroyer sync, Steam
+   unregister legs unlocked). Sec2 slot-3 444080 creation-only (sole [+0x18] dispatch
+   factory @4610b9; tick chain indirect-free); parent reader aaf80 ticket-free.
+   Sec3 register/unregister/clear logical spans ticket-free (JOIN = value arithmetic).
+   Sec4 be220 FULL ticket-free GL sequence; gaps 1ce0/1fd0 call-free windows. */
+/* session204 (I session 125) threading addendum -- glDrawArrays census + varcount
+   cluster. No new struct bodies (fields recorded in PROGRESS-I Secs1-4).
+   Sec1 H s145 correction: be220 draw tail GL_LINES/count2 re-decoded; FF15 x7 census
+   reproduced zero-extras; trio 1d18a0/1d1b60/1d1cf0 + enable 1bb820 ticket-free.
+   Sec2 varcount frags 2e688b/2e6a7b + merged fn @2e6c30 (legs 54B+422B) ticket-free;
+   validator merge pins rows to @2e6c30. Sec4 texture pre-tail 1bb8b0/1bba60
+   ticket-free (glDrawElements boundary, not glDrawArrays). */
+/* session205 (I session 126) threading addendum -- B af80 JOIN-census + D a160
+   amplifier + H s146 readback/query family + E s155 factory ctors. No new struct
+   bodies (fields recorded in PROGRESS-I Secs1-4).
+   Sec1 B 23:32: af80 FULL ticket=[] (JOIN @ab068 is caller-site mask arithmetic);
+   sibling b07a0 + grower e2360 FULL ticket=[]. Sec2 D 23:32: a160 turns bracket
+   only the claim/signal pair, trailing ac120 @8a27f post-unlock (#197 lock-free).
+   Sec3 H s146: readback bodies (6e66e0/6038a0/602cb0/be050/dd9d0) + IAT censuses
+   (GetTexImage 13 / GetError 44 / GetFloatv 1 / GetIntegerv 4 / GetString 5 /
+   ReadBuffer 3) all ticket-free, load/capture-rate only. Sec4 E s155 ctors
+   ticket-free (append div @2a8b41/@2ae5be/@2b078b is the sole div each). */
+
+/* session206 (I session 127) threading addendum -- A virtual_176 + D voice-create
+   + E s156 quartet + F s191 nested + H s147 texture family. No new struct bodies
+   (fields recorded in PROGRESS-I Secs1-5).
+   Sec1 88ba90: FULL body ticket=[] (dialog/console/MessageBox legs unlocked;
+   sole ticketed callee fs_list_directory 1f0680 scoped in-callee).
+   Sec2 23fa20: FULL ticket=[] find-or-create (dual rax exits, no null path);
+   ac6a0 turns scoped inside (release pre-holder-create).
+   Sec3 E156: 2a68f0/316470/2b54a0/2b5600 FULL ticket=[]; heads 1d2570/2a7160
+   window ticket=[] (bounds only).
+   Sec4 234dd0: FULL ticket=[] (112 allocs, slot0 legs unlocked in body;
+   env ticket lives inside slot0 callees). Sec5 H147: 68c3d0/68c890/1af890/20f760
+   FULL ticket=[]; IAT censuses 13/1/38/4 reproduced; sync/flush negative. */
+/* session207 (I session 128) threading addendum -- A save-dialog + B slot-3/
+   af80 re-verify + E s155 wrappers + F s192 dup slot0 gap leaves + J 23:33
+   param2 birth/inner-arm. No new struct bodies (fields recorded in
+   PROGRESS-I Secs1-5).
+   Sec1 A 23:38: save-dialog slot1 79e330 + slot3 pulse 79e9b0 FULL ticket-free
+   MAIN-thread one-shot UI construction (vt-slot datptrs only).
+   Sec2 B 23:33: factory 4605a0 FULL ticket-free (slot1->slot3 @4610b0-b9 RAW);
+   threaded-run 49a1f0 3-direct/0-indirect re-verified; af80 FULL ticket=[]
+   re-verified (JOIN @ab068 + @ab36f mask arithmetic unchanged, zero lock delta).
+   Sec3 E s155 wrappers 5675b0/567900 FULL ticket-free spawn staging (ctor
+   bodies pinned session126 Sec5).
+   Sec4 F s192: 10 dup-pair slot0 gap bodies ticket-free serializer exchanges
+   (callees {} everywhere; F-P27 overflow value-side, zero lock delta).
+   Sec5 J 23:33: bc6e0/dec80/caf70/904610/44f380-witness FULL ticket-free
+   load-thread sync; param2 two-ring birth + fallback-arm grower threaded
+   pins (mask dispositions stay B/J). */
+/* session208 (I session 129, 2026-12-09) threading pins only -- no new
+   struct bodies (fields recorded in PROGRESS-I Secs1-8).
+   Sec1 A 23:38b: scheduler 777700 FULL re-census (ticket legs @77845b/@778482
+   + error @7784dd; two unbounded Sleep(1) polls re-anchored RAW) + autosave
+   80e700 FULL ticket-free (gate @80e87d sum<=1 skip).
+   Sec2 A 23:36: mission ctor 5d2850 + help builder 64b580 FULL ticket-free.
+   Sec3 B 23:37: resize60 e3f60 246B FULL-logical (21B head frag + e4056 ret)
+   + micro appender ceaa0 1937B + sibling reader b07a0 1019B + consumer 47ea70
+   378B (first I FULL read) + resize16 e14a0 254B FULL-logical + ctor band
+   461bd0 1823B -- all ticket-free; @ab0b3/@b0821 STAYS DIV (monomorphic div).
+   Sec4 E s155: spawn ctors 2a8950/2ae450/2b05e0 FULL ticket-free (closes
+   factory chain with session207 wrappers).
+   Sec5 C 23:27: range-reduce core dc680 492B pure numeric, zero callees.
+   Sec6 D 23:35: get-or-create 23fa20 FULL re-census (single-non-NULL proof
+   concur) + allocator 95ca68 60B NEVER-returns-NULL (unthested-alloc shapes
+   safe by contract; do NOT guard).
+   Sec7 F s193: top serializer 23cc80 window ticket legs are construction
+   inits @23cf1f/@23cf29 (not hold turns) + nested 234dd0 window re-confirm
+   (no clamp between wire type and slot0) + 5 gap helpers ticket-free
+   (F-P27 RETRACTED by s193: small types fit, zero lock delta).
+   Sec8 H s147: 68c3d0 re-verify (TexParameteri pairs re-anchored RAW @c4c9);
+   upload family already rowed (session206). */
+/* session209 (I session 130, 2026-12-09) threading pins only -- no new
+   struct bodies (fields recorded in PROGRESS-I Secs1-7).
+   Sec1 A 23:40: lookups f610/f660 (api+0x1c0/+0x1d8 rings, div [api+0x1c8]/[api+0x1e0],
+   cmp [rec+0x80]) + steam query 189b80 + http task 190180 poll tail (Sleep(10)
+   @1903d4, deadline [ctx+0xdc]) -- all ticket-free.
+   Sec2 B 23:39: giant R1/R3 union (ret @ccfc4/@d0456, 18 tail divs) + cd040
+   zero-init + d0c20 855B logical batch-count -- all ticket-free.
+   Sec4 E s157/s158: common head 2a7160 (3 str writes + int + transform) +
+   dtor chain 2b6430/2b6470/2b6570 + mini-hosts 891f40/891fd0/893ac0 +
+   sighted ctor 2af790 + lookup 56a5d0 -- all ticket-free.
+   Sec5 C 23:39: batch-head windows (2510c0/245030/95c3a0/17c240) ticket-free.
+   Sec7 F s194/s195: slot0 trio 233c60/225310/225440 + gap 220e70 + blob
+   188f40 + controls 233940/2339b0/224f90 -- all ticket-free. */
+   Sec8 (late-cycle): A 23:43 peer quartet f6b0/f1c0/f3a0/f930 + E s159
+   891d80/2af000 + B/J menu caller 840690 + submit-pass d4de0 head-span +
+   D-mid-cycle lowpass pair 28ad80/28af80 -- all ticket-free except ad80/
+   af80 whose CV turns are scoped correctly (released before AL legs). */
+/* session210 (I s131) comment: no TYPES-I.h struct delta this session -- the 17 census targets are leaf/threading pins only (bounds-builder stack corners, strip-export holders, spawn wrapper, 3 grower logical spans, submit-pass union, GL trampoline helpers, CRT vsnprintf helpers); layouts stay on owner lanes (E/B/H/C). */
+
+/* session211 (I s132) comment: no TYPES-I.h struct delta this session -- the 7 minted rows are leaf/threading pins only (float-ring populate / holder extract stack frames, load_fish maker + shared slot0, def-reset born-zero band [def+0xa8..0xb8], settings-save holder path, input-queues cascade); layouts stay on owner lanes (E/F/J/D/C). See PROGRESS-I session 132 Secs1-5. */
+
+/* session212 (I s133) comment: no TYPES-I.h struct delta this session -- the 22 minted rows are leaf/threading pins only (applier FULL body, cached sweep/spawn bodies, pair-builder walk, streaming/upload/link bodies, 14 GLEW data slots); layouts stay on owner lanes (E/F/J/H/B). See PROGRESS-I session 133 Secs1-5. */
+
+/* session213 (I s134) comment: no TYPES-I.h struct delta this session -- the 6 minted rows are leaf/threading pins only (manual-door applier/receive full-logical bodies, spatial lookup frag-entry, debris-dialog build, pose-apply split 3-record body, file-open dialog); layouts stay on owner lanes (E/F/K). See PROGRESS-I session 134 Secs1-5. */
+
+/* session214 (I s135) comment: no TYPES-I.h struct delta this session -- the 8 minted rows are leaf/threading pins only (dialog spawn body, per-draw instanced resolve bodies, state-manager factory chain bodies); layouts stay on owner lanes (E/K/H/C/F/I). See PROGRESS-I session 135 Secs1-5. */

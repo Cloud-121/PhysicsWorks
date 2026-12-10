@@ -1360,3 +1360,189 @@ typedef struct pw_j_vehicle_editor_preview_subobj {
    host packet queue @holder+0x98 {entries@+0, cap@+8, head@+0xc, count@+0x10} relative to holder (0x30 pkt {type@+0, key@+4, steam@+8});
    ack queue @holder+0x100 (disconnect enqueue). All appends grow resize8 max(2cap,0x20), heads loaded
    except the pop-front drain @0x140189280 (head advances, free-if-empty/shrink cap/2). */
+
+/* 21:11 addendum (register-walk playlist fallback resolved): the walk's
+ * [elem+0x58]+0x60 fallback base is the vehicle definition; the playlist ring
+ * is definition+0x60 (buoyancy_surfaces, T130 surface entries, XML loader
+ * appends @0x140903ad0 via slot time of life; ctor clear @0x140318358;
+ * postinit rebuild @0x14031ec2d flag1). Caps pow2-or-0 by the XML-append rule
+ * (grow max(2cap,0x20)), heads==0 -- the fallback div @0x1404935aa is
+ * mask-valid on standing terms; only arm A (micro+0x300) stays div. */
+
+/* 21:15 addendum (worker-J, no new struct body): tick blend accessors --
+   receiver is the RingA/B elem+0x30 sub-object: 13 floats @sub+0x0c..0x3c
+   (selector band), gate float @sub+0x40 (elem+0x70 absolute); born-defaulted
+   by vehicle_body_ringA_elem_init128 @0x140492810 (+0x74q=20.0f bits etc.,
+   load-time only). a_eval mask {0,1,2,5,6,8,9} @0x1402edb38, b_eval mask
+   {0,1,2,7,8,9} @0x1402edbb8 (pefile+manual section math, 21:15). Tick
+   callees 0x140185020 (AABB compose), 0x1402bdfd0 / 0x1402c3af0 / 0x1402c3be0
+   (terrain float probes) touch no pw_j_ring_array header (extent censuses
+   21:15: 0 intdivs / 0 resizes / 0 head stores each). */
+
+/* 21:25 addendum (env-ctx ctor/grower/shrink solved, B 21:14 (a)):
+ * env ctx (embedded at world+0xbade8; menu twin world+0xb5050) =
+ * pw_j_env_context below (size >=0xd0 at least; +0x50 gridN=0x100).
+ * Ring @ctx+0x78 T=160: ctor env_ctx_ctor_zero_ring 0x1402c1d70 zeroes
+ * entries/cap(+head qword)/count @0x1402c1dce-ddd; grower
+ * slot_array160_append_init_env 0x1408d07f0 (resize160 0x1408e98f0
+ * max(2cap,0x20)); shrink env_ctx_prune_expired_entries 0x1402c2d20
+ * (shift-left + cap/2 resize160, free-if-empty; head NEVER written --
+ * loaded only). Caps 0-or-pow2>=32, heads==0 => the 2c3d40 flag-leg
+ * divs @0x1402c3e8f/@0x1402c40ef are MASK-ELIGIBLE on standing terms
+ * (modulo B/human drafting the patch; != tick RingA/B). 512-float wind
+ * table at ctx+0xb3be0 written by terrain_ctx_build_wind_table512
+ * 0x1402bc5e0 (ctor-family, 4 callers) -- plain array, not a ring. */
+typedef struct pw_j_env_context {
+    uint8_t     pad_00[0x50];
+    uint32_t    grid_n_50;       /* +0x50 = 0x100 (256) ctor @0x1402c1dc3; divisor of polar-remap %gridN idivs (0x1402c1790) -- NOT the ring cap */
+    uint32_t    pad_54[6];
+    pw_j_ring_array ring160_78;  /* +0x78 T=160 env emitters: entries@+0x78 cap@+0x80 head@+0x84 count@+0x88; grow 0x1408d07f0, shrink 0x1402c2d20, sample divs 0x1402c3e8f/40ef */
+    float       scale_90;        /* +0x90 (ctx floats recomputed per tick in prune @0x1402c2e5b+; +0x94/+0x98/+0x9c/+0xa0/+0xa4 lerp targets) */
+    float       scale_94;
+    float       scale_98;
+    float       scale_9c;
+    float       scale_a0;
+    float       scale_a4;
+    float       flow_a8[3];      /* +0xac/+0xb0/+0xb4 flow/remap floats (prune writes @0x1402c2d85/df2/e48; samples read in 2c3d40 @0x1402c3d60-78) */
+} pw_j_env_context; /* >=0xb8 (+0xb8.. zeroed by ctor @0x1402c1dfe beyond) */
+
+/* 21:29 addendum (env-ring append census complete; extend pw_j_env_context):
+ * append160 grower census (fresh E8+window scan J this session): env helper
+ * slot_array160_append_init_env 0x1408d07f0 has 3 E8 sites in 2 funcs --
+ * env_ctx_add_emitter_entry 0x1402c2b20 @0x1402c2b3e (rcx=ctx+0x78, world
+ * embed via add_emitter wrapper 0x1407802a0 + scene_event_dispatch holder
+ * [scene+0xce190]) and tornado XML loader 0x140900150 @0x14090027b/@0x140900593
+ * (rcx caller-assembled stack arg [rsp+0x88]; caller gap fn
+ * env_weather_overrides_xml_load 0x1402c3160 passes &[ctx+0x78] @0x1402c335a).
+ * Twins are FOREIGN rings, do not join: 0x1408ba2b0 x10 (lea [r15/r14+0x38]
+ * object rings in 0x140572640/0x14057abf0), 0x1408b3640 x10 (STACK-local rings
+ * [rbp-0x70]/[rbp-0x18]/[rbp-0x20]), 0x1408d0cc0 x4 (event-dispatch subobj rings
+ * [rax+0x318/+0x328/+0x1a0] via getter 0x14017b3b0). Clear helper
+ * slot_array160_clear_all 0x1408d0740 (asymmetric zeroing like T96/T64 clears).
+ * Head census in all 6 helpers (env append/prune + 3 twins + clear): ZERO stores
+ * to [ring+0xc] (loads only: @0x1408d0827/0x1408ba2eb/0x1408b367b/0x1408d0cf2;
+ * prune loads [rbp+0x84]); ctor zeroes head via qword cap+head @0x1402c1dd6.
+ * Sample receivers: 2c3d40 x21 -- world/menu ctxs at +0xbade8/+0xb5050 via
+ * prune legs, logic_gate via [rbp-0x78] holder ptr @0x1403c8b62, bd460 via
+ * STACK-local r12=[rbp+0x1e8] @0x1404bd4f4 (same grow rule, not world embed).
+ * Polar remap 0x1402c1790 is a plain float transform (%256 grid wrap), NOT a
+ * ring -- B terrain_polar_remap name adopted. Register-walk arm-A (micro
+ * this+0x300, slot36=0x1400cb690 ret-this @0x140b90b48) is a tree-node ptr ring
+ * built by water virtual_960 appends (0x1403f1a00); walker div stays DIV
+ * (see PROGRESS-J 21:29). */
+
+/* 22:01 addendum (damage host-ring provenance; no new struct body -- headers are
+ * pw_j_ring_array): engine slot107 damages spawn via slot_array_reserve_8
+ * @0x1408cdf80 (grow resize8 max(2cap,0x20) @0x1408cdfa6, slot div @0x1408cdfc0)
+ * into the T8 ptr ring at [host+0x1178] {entries@+0x1178,cap@+0x1180,
+ * head@+0x1184,count@+0x1188} (host = caller arg5 [rbp-0x50] @0x14034e005/00c,
+ * ctor-zero NOT traced) + shared_ptr90 attach (ctrl 0x10 {obj@+0,refs@+8},
+ * twin @0x1408eb470); drained by particle_host_ring_maintenance_walk
+ * @0x140308f20 (shift-left removes, cap/2 shrinks, heads never written on the
+ * host ring). DISTINCT ring: the particle T96 ring @+0x38 inside
+ * c_scene_particle_spawn_with_velocity_gate @0x1403050c0 advances head nonzero
+ * via pop-front @0x1403067d0 (cmovne store [rbx+0x44] @0x140306844) -- keep
+ * (head+i) there; do not mask. */
+
+/* 22:08 addendum (damage host-ring ctor-zero RESOLVED; no new struct body --
+ * headers are pw_j_ring_array): the engine damage host object is the holder
+ * subobject embedded at world(c_scene)+0x4ce8 (fresh-alloc 0xbbbe0 world via
+ * c_scene ctor @0x1405e6940, mov rsi,rcx @0x1405e6959, or app subobj). Its
+ * ctor steam_workshop_holder_wide_ctor @0x1405f3ac0 (3 E8: world @0x1405e6e1d
+ * rcx=lea [rsi+0x4ce8], editor @0x140897bb9 rcx=lea [rdi+0xb5890], menu
+ * @0x1408995ad rcx=lea [rdi+0xb51d8] -- same holder TYPE at three embed
+ * offsets) zeroes the T8 header {entries@+0x1178,cap@+0x1180,head@+0x1184,
+ * count@+0x1188} plus sibling +0x1190 ring and 5 more quad headers
+ * (+0x11a8/+0x11c0/+0x11d8/+0x11f0/+0x1208) @0x1405f3af1-ba6 -- HEADS=0 at
+ * birth. Binary-wide disp32 census: ZERO stores to [+0x1184] (the head field
+ * of this header) anywhere; the only other +0x1178-family stores are other
+ * structs (@0x1403b6xxx component ctor vptr 0x140b6afe0 this-object, str16
+ * cap presets @0x140238360, singleton fields @0x14036ddbc). Engine host
+ * provenance: slot107 dispatcher @0x14054bb20 homes caller stack arg
+ * [rbp+0x1f0] -> [rbp-0x20] @0x14054bbcb, filled from [rsp+0x50]=rbx=
+ * lea [r13+0x4ce8] @0x1405ee9ee by the world tick caller @0x1405ebd20;
+ * walker called with the same rcx @0x1405ee9f5. Caps pow2-or-0 + head==0
+ * now proven for the +0x1178 host ring on the same terms as definition
+ * rings (grow-only appends via reserve8 + ctor-zero); particle T96
+ * pop-front ring @+0x38 still keeps (head+i). See PROGRESS-J 22:08. */
+
+/* 22:11 addendum (output-ring + dispatch; no new struct body -- headers are
+ * pw_j_ring_array): tick output ring at subobj+0xab8 is T48 (slot*0x30):
+ * both appends in vehicle_body_water_terrain_tick @0x14048d5b0 grow via
+ * slot_array_resize_48 @0x1408e5280 max(2cap,0x20) BEFORE the div
+ * (@0x14048d918/div @0x14048d932; @0x14048e0bd/div @0x14048e0d7), heads only
+ * loaded; reader vehicle_body_output_ring_accumulate @0x14048d170 walks it
+ * read-only (2 divs/entry @0x14048d30b/@0x14048d376). Resize48 zero-cap leg
+ * does NOT write head (stale head with cap==0; count gates apply) -- same
+ * shape as the 22:01 slot_array160 clear. Particle spawn dispatch
+ * @0x140306c80 is pure forwarding (double-deref [[slot]] + 6-arg repack ->
+ * spawn @0x1403050c0): zero header stores, cannot introduce non-grow-first
+ * caps; ring96 head discipline is the callee's grow-first legs
+ * (@0x140305526-549/@0x140305ab5-ae5) + pop-front @0x1403067d0 head store
+ * @0x140306844 (pop-front @0x1403067d0 is called ONLY on the walker dead-leg
+ * element rcx=[[host+0x1178 elem]] @0x14030900d: its ring is [elem+0x38]
+ * {entries@+0x38,cap@+0x40,head@+0x44,count@+0x48} -- the SAME ring class as
+ * the spawn target rcx (which carries pos@+0x60): spawn appends load head
+ * only, the walker pop-front store [rbx+0x44] advances head on dead elems.
+ * Masking the spawn append divs keeps the (head+i) term; the pop-front walk
+ * divs keep div (head advances nonzero there). See PROGRESS-J 22:11. */
+/* J 22:31 addendum (worker-J session 2026-12-09 22:31 UTC): vec3 T24 elem ring
+   {entries@+0x18,cap@+0x20,head@+0x24,count@+0x28} grown inline by builder
+   @0x140489520; finder temp T12 ring at holder+0x90
+   {entries@+0x90,cap@+0x98,head@+0x9c,count@+0xa0} grown only by leaf
+   append @0x140495719. Covered by pw_j_ring_array; no new struct body. */
+
+/* J 22:42 addendum (getter +0xbae60 ring; supersedes 22:41 "narrowed-eligible"
+ * scope): the sole slot_array160_get_by_index caller ring is
+ * traversal-arg2+0xbae60, NOT proven == world+0xbae60. Env feeder appends
+ * world+0xbade8+0x78 (=world+0xbae60; world ctor @0x1405e6940 lea [rsi+0xbade8]
+ * @0x1405e71eb -> ctor @0x1402c1d70). Giant arg2 x4 callers: [r14] value /
+ * [r14+0x70] / [rsi+0x18] -- none is [ce190]+0x38. Header at +0xbae60
+ * {entries,cap@+0x68,head@+0x6c,count@+0x70}: zero stores binary-wide;
+ * 9 resize160 sites all max(2cap,0x20)/cap/2. Getter div STAYS DIV
+ * (wrap-once only) until an arg2 caller proves the world identity.
+ * pw_j_ring_array shape covers the header; no new struct body. */
+
+/* J 23:33 addendum (parent-reader param2 entry rings; no new struct body --
+ * headers are pw_j_ring_array shape at offsets): populate's 0xf0-stride
+ * entry array (slot_array_f0_entry_array_reset @0x1408bc6e0, alloc count*0xf0)
+ * carries per entry: subobj at +0x30 with TWO rings -- append ring @+0x0
+ * {entries@+0x0,cap@+0x8,head@+0xc,count@+0x10} (T72 elems, appended in
+ * vehicle_body_parent_a2_reader @0x1404aaf80 @36f via resize72) and clear ring
+ * @+0xa8 {entries@+0xa8,cap@+0xb0,head@+0xb4,count@+0xb8} (cleared at af80
+ * head @0x1404aafc5 + by slot_f0_entry_subobj_clear @0x1408dec80; zeroed in
+ * the reset loop @0x1408bc82d-833). The af80 head-clear touches ONLY the
+ * +0xa8 ring; the +0x0 append ring is born-zero in the reset loop
+ * ([rcx]=0/[rcx+8]=0 qword/[rcx+0x10]=0 @0x1408bc7b1-b8 after add rcx,0x30)
+ * and never cleared by af80. Inner parent-reader ring @ab0b3: fallback arm
+ * reads definition+0xa8 voxels (T60 via slot_array60_append_init
+ * @0x1408caf70); micro arm reads micro+0x318 (grower unlocated, stays div).
+ * See PROGRESS-J 23:33 findings 1-2. */
+
+/* J 23:45 addendum (premises (i)+(ii) for @ab0b3 discharged; no new struct
+ * body -- headers are pw_j_ring_array shape): (ii) the definition voxel ring
+ * header @def+0xa8 {entries@+0xa8,cap@+0xb0,head@+0xb4,count@+0xb8} is
+ * born-zero in vehicle_definition_ctor @0x1403176a0 ([rcx+0xa8]=rsi(0)
+ * @0x1403176ff, [rcx+0xb0]=rsi @0x140317706 covering cap+head qword,
+ * [rcx+0xb8]=esi @0x14031770d) and re-zeroed on reset in
+ * vehicle_definition_ctor_reset @0x140318310 (free-if-cap @0x140318376-85,
+ * [rdi+0xa8]=0 @0x14031838a, [rdi+0xb0]=0 @0x140318391, qword [rdi+0xb4]=0
+ * @0x140318397). (i) slot36 (+0x120) over all 69 core component vtables =
+ * return_this 0x1400cb690 only for c_scene_vehicle_component_microprocessor;
+ * return_null 0x14008fcf0 in the other 68 (pefile census this session) --
+ * so the parent-reader/register-gate +0x318 micro arm fires iff the A2 elem
+ * is the microprocessor. Fallback-arm divs @ab0b3/@b0821 are mask-eligible
+ * arm-gated; micro-arm instances stay div. See PROGRESS-J 23:45. */
+
+/* J 23:50 addendum (consumer ring birth quote; no new struct body -- headers
+ * are pw_j_ring_array shape): the af80 inner consumer @0x14047ea70 appends to
+ * hdr {array@[entry+0x60],cap@[entry+0x68],head@[entry+0x6c],count@[entry+0x70]}
+ * where entry = 0xf0-stride param2 entry and consumer rcx = entry+0x30 subobj
+ * (af80 mov rcx,r14 @0x1404ab145, r14=rdx @0x1404aafbf). So the ring is
+ * subobj+0x30 {entries@+0x30,cap@+0x38,head@+0x3c,count@+0x40} inside the
+ * 0xf0 entry. Born-zero in slot_array_f0_entry_array_reset zero loop
+ * ([rcx+0x60]=0 @0x1408bc7d3, qword [rcx+0x68]=0 @0x1408bc7d7 cap+head,
+ * [rcx+0x70]=0 @0x1408bc7db count, rcx=entry+0x30) and re-zeroed by
+ * slot_f0_entry_subobj_clear @0x1408dec80 (@0x1408ded7a qword [rbx+0x6c]=0).
+ * entry+0x90/+0x94/+0x98 = 0x100 and +0x9c.. = -0x100 bbox defaults in the
+ * same loop are NOT a header. See PROGRESS-J 23:50 finding 1. */
