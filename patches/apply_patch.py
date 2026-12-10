@@ -553,6 +553,36 @@ HUNKS = (
             (0x140A52F9A, bytes.fromhex("8400000000004883")),  # pad tail + next fn head (untouched)
         ),
     ),
+    # MP-44 (plan_multiplayer.md): auth-ticket fetch polls a flag that
+    # only Steam callback dispatch sets, but never pumps callbacks --
+    # every client connect burns the full 5 s and sends an empty
+    # ticket (dedicated server64 then rejects reason-9). Pump
+    # RunCallbacks inside the poll loop: trampoline at the Sleep(10)
+    # setup (0x14029ccd7) into a cave that calls RunCallbacks, reloads
+    # ecx=10, and jumps to the Sleep call. Cave reuses the a52bfb gap
+    # (integrate movaps stub is disabled; applying both pattern-refuses).
+    Hunk(
+        name="steam_ticket_pump_tramp",
+        va=0x14029CCD7,
+        old=bytes.fromhex("b90a000000"),
+        new=bytes.fromhex("e91f5f7b00"),
+        description="auth ticket poll: jmp RunCallbacks cave (was mov ecx,10 for Sleep)",
+        context=(
+            (0x14029CCD0, bytes.fromhex("807c2448007514")),  # cmpb $0,0x48(%rsp) / jne exit
+            (0x14029CCDC, bytes.fromhex("ff15deb48a00")),    # call *Sleep IAT (after)
+        ),
+    ),
+    Hunk(
+        name="steam_ticket_pump_cave",
+        va=0x140A52BFB,
+        old=b"\xcc" * 11 + bytes.fromhex("66660f1f84"),
+        new=bytes.fromhex("ff15d75e0f00 b90a000000 e9d1a084ff"),
+        description="ticket pump cave: call SteamAPI_RunCallbacks; mov ecx,10; jmp Sleep call",
+        context=(
+            (0x140A52BF3, bytes.fromhex("24484883c4305fc3")),  # preceding fn epilogue ret
+            (0x140A52C0B, bytes.fromhex("000000000048894c")),  # pad tail + next fn head (untouched)
+        ),
+    ),
     # ATTEMPTED 2026-12-10: hangs world load ("Spawning…" forever, main
     #    thread re-entering ensure continuously) -- the phase-2 caller
     #    loop in 0x1405e92a0 apparently depends on the append side-effect
@@ -592,8 +622,8 @@ HUNKS = (
         disabled=True,
         va=0x140A4F816,
         old=b"\xcc" * 16 + bytes.fromhex("66660f1f8400000000"),
-        new=bytes.fromhex("488b4758 448b5768 4585d2 0f84e2c20300 8b5764 e9da5d0300"),
-        description="dedup scan A: rax=[entry+0x58] entries, r10d=count, test/je notfound, edx=head, jmp B",
+        new=bytes.fromhex("448b5768 4585d2 4489d1 448b4760 0f84dfc20300 e9da5d0300"),
+        description="dedup scan A: r10d=count, test, ecx=count, r8d=cap (both preset for NF tail), je notfound, jmp B",
         context=(
             (0x140A4F80E, bytes.fromhex("0f9fc04883c428c3")),  # preceding fn epilogue ret
             (0x140A4F82F, bytes.fromhex("004983f810723b0f")),  # pad tail 00 + next fn head (untouched)
@@ -603,12 +633,12 @@ HUNKS = (
         name="tile_ensure_dedup_cave_b",
         disabled=True,
         va=0x140A85609,
-        old=b"\xcc" * 13 + bytes.fromhex("66660f1f8400"),
-        new=bytes.fromhex("448b4760 4c3b34d0 0f84e5640000 e97f120000"),
-        description="dedup scan B: r8d=cap; loop cmp [rax+rdx*8],r14 / je found / jmp C",
+        old=b"\xcc" * 13 + bytes.fromhex("66660f1f8400000000"),
+        new=bytes.fromhex("488b4758 8b5764 4c3b34d0 0f84e2640000 e97c120000"),
+        description="dedup scan B: rax=[entry+0x58] entries, edx=head; loop cmp [rax+rdx*8],r14 / je found / jmp C (r8d=cap from A)",
         context=(
             (0x140A85601, bytes.fromhex("784883c450415ec3")),  # preceding fn epilogue ret
-            (0x140A8561C, bytes.fromhex("000000004883ec08")),  # pad tail + next fn head (untouched)
+            (0x140A8561F, bytes.fromhex("004883ec080fae1c")),  # pad tail 00 + next fn head (untouched)
         ),
     ),
     Hunk(
@@ -640,8 +670,8 @@ HUNKS = (
         disabled=True,
         va=0x140A8BAFC,
         old=b"\xcc" * 10 + bytes.fromhex("66660f1f84000000"),
-        new=bytes.fromhex("41c7460401000000 e956d2b4ff e9a1d1b4ff"),
-        description="dedup scan E: found -> [holder+4]=1, jmp epilogue 0x1405d8d5f; notfound -> jmp 0x1405d8caf append tail",
+        new=bytes.fromhex("41c7460401000000 e956d2b4ff e9a8d1b4ff"),
+        description="dedup scan E: found -> [holder+4]=1, jmp epilogue 0x1405d8d5f; notfound -> jmp 0x1405d8cb6 append tail (past trampoline; ecx=count/r8d=cap preset)",
         context=(
             (0x140A8BAF4, bytes.fromhex("4881c488000000c3")),  # preceding fn epilogue ret
             (0x140A8BB0E, bytes.fromhex("0000ffe0")),  # pad tail + jmp *%rax thunk (4B: lookup_len_cave follows at +0x12)

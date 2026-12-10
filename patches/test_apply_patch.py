@@ -188,6 +188,30 @@ class RealHunks(unittest.TestCase):
         # stub: movaps xmm1,xmm6; jmp 0x14013e7d7 (never target e7d4: inside trampoline).
         self.assertEqual(stub.new[:3], bytes.fromhex("0f28ce"))
         self.assertEqual(stub.va + 8 + _st.unpack_from("<i", stub.new, 4)[0], 0x14013E7D7)
+        # tile ensure dedup chain: tramp->A, A je->NF(E+13) jmp->B, B je->FOUND(E) jmp->C,
+        # C je->NF jmp->D, D jb/jmp->B, E jmps->epilogue/append tail.
+        _dt = next(x for x in patch.HUNKS if x.name == "tile_ensure_dedup_tramp")
+        _da = next(x for x in patch.HUNKS if x.name == "tile_ensure_dedup_cave_a")
+        _db = next(x for x in patch.HUNKS if x.name == "tile_ensure_dedup_cave_b")
+        _dc = next(x for x in patch.HUNKS if x.name == "tile_ensure_dedup_cave_c")
+        _dd = next(x for x in patch.HUNKS if x.name == "tile_ensure_dedup_cave_d")
+        _de = next(x for x in patch.HUNKS if x.name == "tile_ensure_dedup_cave_e")
+        self.assertEqual(_dt.va + 5 + _st.unpack_from("<i", _dt.new, 1)[0], _da.va)
+        self.assertEqual(_da.va + 20 + _st.unpack_from("<i", _da.new, 16)[0], _de.va + 13)
+        self.assertEqual(_da.va + 25 + _st.unpack_from("<i", _da.new, 21)[0], _db.va)
+        self.assertEqual(_db.va + 17 + _st.unpack_from("<i", _db.new, 13)[0], _de.va)
+        self.assertEqual(_db.va + 22 + _st.unpack_from("<i", _db.new, 18)[0], _dc.va)
+        self.assertEqual(_dc.va + 9 + _st.unpack_from("<i", _dc.new, 5)[0], _de.va + 13)
+        self.assertEqual(_dc.va + 16 + _st.unpack_from("<i", _dc.new, 12)[0], _dd.va)
+        self.assertEqual(_dd.va + 9 + _st.unpack_from("<i", _dd.new, 5)[0], _db.va)
+        self.assertEqual(_dd.va + 16 + _st.unpack_from("<i", _dd.new, 12)[0], _db.va)
+        self.assertEqual(_de.va + 13 + _st.unpack_from("<i", _de.new, 9)[0], 0x1405D8D5F)
+        self.assertEqual(_de.va + 18 + _st.unpack_from("<i", _de.new, 14)[0], 0x1405D8CB6)
+        # steam ticket pump: tramp -> cave; cave jmp -> Sleep call.
+        _pt = next(x for x in patch.HUNKS if x.name == "steam_ticket_pump_tramp")
+        _pc = next(x for x in patch.HUNKS if x.name == "steam_ticket_pump_cave")
+        self.assertEqual(_pt.va + 5 + _st.unpack_from("<i", _pt.new, 1)[0], _pc.va)
+        self.assertEqual(_pc.va + 16 + _st.unpack_from("<i", _pc.new, 12)[0], 0x14029CCDC)
         # phys scan: early-out jmp -> test r9b; div tramp -> cave; cave jmp -> scan body.
         eo = next(x for x in patch.HUNKS if x.name == "phys_scan_early_out")
         self.assertEqual(eo.va + 8 + _st.unpack_from("<i", eo.new, 4)[0], 0x14064FFC2)
@@ -208,7 +232,7 @@ class RealHunks(unittest.TestCase):
         # Sleep/manifold hunks are disabled by default (broke large-vehicle spawning).
         self.assertEqual(
             {x.name for x in patch.HUNKS if x.disabled},
-            {"integrate_skip_sleeping_tramp", "integrate_skip_sleeping_cave", "integrate_skip_worldx_cave2", "integrate_skip_movaps_stub", "sleep_timer_025",
+            {"integrate_skip_sleeping_tramp", "integrate_skip_sleeping_cave", "integrate_skip_worldx_cave2", "integrate_skip_movaps_stub", "tile_ensure_dedup_tramp", "tile_ensure_dedup_cave_a", "tile_ensure_dedup_cave_b", "tile_ensure_dedup_cave_c", "tile_ensure_dedup_cave_d", "tile_ensure_dedup_cave_e", "sleep_timer_025",
              "manifold_buffer_keep_free", "manifold_buffer_keep_ptr", "manifold_buffer_keep_cap",
              "sync_skip_act3", "disclaimer_redirect_footer", "disclaimer_redirect_warning"})
         # Lookup length trampoline/cave rel32s.
