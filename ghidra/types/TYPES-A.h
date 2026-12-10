@@ -3090,3 +3090,1283 @@ typedef struct swa_app_cleanup_legs_2040 {
  * type-store+word-stamp scan = exactly these 3 sites (own objdump
  * over text_dump); no other writer to packet+0x04 exists. Worker-J
  * SYMBOLS-J:692 concurred independently (21:00). */
+
+/* 2026-12-09 21:08 session (client key-mirror closure, 21:05 next-step (iv)):
+ * the client NEVER mints or stamps a session/peer key. Client object
+ * (swa_network_client_object) identifiers: +0x04 dword = poll param5
+ * (stored by intake @0x14018a0c8, semantics unpinned), +0x10 u64 =
+ * target host steam_id (written ONCE by client tick state0 from
+ * connect-cmd elem+8; read by all 4 control sends). Control wire
+ * format (mm_network_steam_send_control_message 0x140189a70) is
+ * {steam_id u64, mode u8} with a 1-byte payload -- no key field
+ * exists on the client->host control leg. The host-minted u16 key
+ * chain is: host+0x04 counter -> host entry+0x00 -> 0x30 packet+4
+ * -> peer record+0x80 -> type7 msg+0x14 -> client api+0x338 (echoed
+ * in outgoing envelopes, never chosen). P59-key wrap symptom is
+ * therefore host-side only (duplicate peer_id, first-match sender
+ * misattribution in the applier); no client-side mint exists to fix.
+ * Comment only -- no new persisted struct. */
+
+/* Poll-tick timestamp (2026-12-09 21:10 session; closes 21:08
+ * next-step (iv)). One QPC-nanosecond stamp per tick_session_objects
+ * call feeds BOTH intakes: tick 0x14018c650 calls time_ns_qpc
+ * 0x140174d60 once (@0x14018c66a; QPF IAT 0x140a972d8 once, QPC IAT
+ * 0x140a97078, double 1e9 @0x140bb4b70) -> [rbp+0x40], edx=eax ->
+ * poll_steam_messages 0x14018c370 param_2 (R13D @0x14018c399).
+ * Poll forwards it verbatim: client intake 5th stack arg
+ * ([rsp+0x20]=R13D @0x14018c61b) -> client+0x04 dword
+ * ([rsp+0xa0]->eax @0x14018a0c1, store @0x14018a0c8); host intake
+ * 6th stack arg ([rsp+0x28]=R13D @0x14018c549) -> curried
+ * [rbp+0x50] gate / [rbp+0x58] -> create_session_entry param3 ->
+ * entry+0x10/+0x14 (host intake own asm
+ * scratch/pollparam5_211x/f_14018b460_hostintake.asm: gate cmpl
+ * $1,0x50(rbp) @0x14018b4df is the miss-arm test, data byte1 is the
+ * 0x14018b4e9 test). Only the low 32 bits survive both stores
+ * (poll param is undefined4; intake store is dword). client+0x04 is
+ * ALSO overwritten by client tick with the ms clock 0x140174e40
+ * result (esi @0x14018a7bc -> [rdi+0x4] @0x14018a8d3/@0x14018ab9b on
+ * cmd2/state1 transitions): the slot has two writers with different
+ * clocks/units; no read of client+0x04 was found in intake/tick
+ * bodies (own grep). Treat as per-message receipt-stamp scratch,
+ * not identity. The SteamStructuresDescriptor message fields poll
+ * actually reads are +0x00 sender, +0x08 len, +0x10==0x10 gate,
+ * +0x18 steam id -- param5 is NOT among them. */
+typedef struct swa_mm_poll_tick_stamp_2110 {
+    uint32_t tick_time_ns_lo; /* poll param_2 = (uint32_t)time_ns_qpc() @tick 0x14018c66a-677; client+0x04 / host entry+0x10,+0x14 */
+} swa_mm_poll_tick_stamp_2110;
+
+/* Client +0x04 timeout stamps (2026-12-09 21:13 session; CORRECTS the
+ * 21:10 write-only / ns-lo reading). swa_network_client_object +0x04
+ * is param_1[1] in tick pseudocode: a millisecond stamp (same clock as
+ * +0x08/+0x0c), written by three sites and read by three:
+ *  WRITERS (ms, esi=time_ms_since_start 0x140174e40):
+ *   - intake @0x14018a0c8 (every poll message; value = api-tick stamp
+ *     from 0x140174e40 @0x14018c66a, NOT ns -- see below),
+ *   - tick state0 connect-init @0x14018ab9b (with +0x08/+0x0c=now),
+ *   - tick state2 cmd2->state3 @0x14018a8d3.
+ *  READERS (unsigned elapsed = now - [+0x04], now=esi fresh ms):
+ *   - state3 @0x14018a862: >0x3e8 (1000ms) -> teardown(0), return 0
+ *     (closing-state flush deadline),
+ *   - state2 @0x14018a970: >0xea60 (60000ms) -> teardown(5)
+ *     (established inactivity),
+ *   - state1 @0x14018aa83: >0xea60 (60000ms) -> teardown(4)
+ *     (await-ack timeout; sibling +0x08 resend leg @0x14018aa6b/init
+ *     @0x14018ab9e refreshes on each resend).
+ * Same-slot note: intake refreshes +0x04 on EVERY message including
+ * state1-buffered fragments, so the state1 60s leg measures
+ * time-since-last-message (not since connect-init @0x14018ab9b) and
+ * the state2 60s leg likewise -- any inbound Steam message resets
+ * both clocks to tick-now. No reader compares +0x04 in any unit
+ * other than ms; the slot's only other touches in the cluster are
+ * teardown-packet +0x04 (different object, @0x14018a622) and the
+ * host counter (host+0x04, @0x14018af84). Ctor zeroes +0x00/+0x08/
+ * +0x10 explicitly; +0x04 relies on zero-init alloc (no explicit
+ * zero store -- grep x0 in ctor dump). Comment + typedef only. */
+typedef struct swa_network_client_time_stamps_2113 {
+    uint32_t state;              /* +0x00 tick state 0/1/2/3 */
+    uint32_t last_msg_ms;        /* +0x04 receipt/transition stamp (intake @0x14018a0c8; tick @0x14018ab9b/@0x14018a8d3); compared unsigned vs now */
+    uint32_t last_ack_sent_ms;   /* +0x08 state1 resend cadence (sub @0x14018aa6b >1000ms) */
+    uint32_t last_query_ms;      /* +0x0c state2 session-query cadence (sub @0x14018a947 >1000ms) */
+} swa_network_client_time_stamps_2113;
+
+/* 2026-12-09 21:1x session (closes 21:13 next-step (iv); host entry stamp
+ * readers). Host session entry (0x200 stride, swa_network_host_session_entry)
+ * stamp trio, all ms (time_ms_since_start 0x140174e40; host tick r15d
+ * @0x14018bbd7, intake [rbp+0x58] poll stamp):
+ *  +0x10 last_inbound_ms -- WRITTEN by host intake at 3 sites (ch0xf
+ *    byte0 join @0x14018b5d3, ch0xf byte3 @0x14018b662, ch<8 data
+ *    @0x14018b682) + create dual-store @0x14018af91. READ once in host
+ *    tick @0x14018c03b: unsigned now-[+0x10] > 0xea60 (60000ms) ->
+ *    remove_session_entry @0x14018c051 (open entries only).
+ *  +0x14 last_query_ms -- WRITTEN by create @0x14018af94 (same initial
+ *    value) and by host tick query leg @0x14018bf30 (now, BEFORE the
+ *    query call). READ in host tick @0x14018bf21: unsigned
+ *    now-[+0x14] > 0x3e8 (1000ms) gates mm_network_steam_session_query
+ *    @0x14018bf3f; fail -> remove @0x14018bf4f; ok -> [+0x1c]=out_pending
+ *    @0x14018bf5c + type3 self-enqueue. Intake NEVER writes +0x14.
+ *  +0x18 close_ms -- WRITTEN by close_notify @0x14018aff7 (r8d=now).
+ *    READ for closed entries @0x14018be80 vs 0x3e8 (1000ms grace ->
+ *    remove, via shared jbe @0x14018c044) and in host state2 drain
+ *    @0x14018bc15 vs 0x3e8 -> remove @0x14018bc25. Closed entries never
+ *    consult +0x10/+0x14. Comment + typedef only (fields already in
+ *    swa_network_host_session_entry; names corrected there by use). */
+typedef struct swa_network_host_entry_stamps_211x {
+    uint16_t key;            /* +0x00 */
+    uint8_t pad_02[6];
+    uint64_t steam_id;       /* +0x08 */
+    uint32_t last_inbound_ms;/* +0x10 intake-written; 60s liveness read @0x14018c03b */
+    uint32_t last_query_ms;  /* +0x14 tick-written; 1s query cadence read @0x14018bf21 */
+    uint32_t close_ms;       /* +0x18 close_notify-written; 1s grace read @0x14018be80/@0x14018bc15 */
+    uint32_t query_pending;  /* +0x1c session_query out_pending @0x14018bf5c */
+    uint8_t closed;          /* +0x20 */
+} swa_network_host_entry_stamps_211x;
+
+/* 21:1x session (worker-A): host session-entry +0x1c refined -- WRITE-ONLY in this build.
+   Single store [r14+0x1c]=ebx @0x14018bf5c (session_query out_pending, tick query leg);
+   zero entry-base reads in the cluster census (all other cluster +0x1c hits are host-ring head).
+   Twin pkt+0x28 (same ebx @0x14018bf98) is likewise never read: type3 handler @0x14018bc9d
+   reads only pkt+0x04 key. Birth value 0 via create qword zeros @0x14018af0c/af10.
+   Replaces the 21:16 query_pending comment semantics: field is dead state, not a live clock. */
+typedef struct swa_network_host_entry_pending_211x {
+    uint32_t query_pending;  /* +0x1c write-only dead state (store @0x14018bf5c, no readers) */
+} swa_network_host_entry_pending_211x;
+
+/* 2026-12-09 21:2x session (closes 21:18 next-step (iv); host entry gap
+ * +0x24..+0xe7 census). The gap is FULLY the inbound array -- no unmapped
+ * entry field exists in +0x21..+0xe7 except the 7B pad after the closed
+ * byte. Layout proof (create 0x14018ae40):
+ *  +0x20 closed byte (close_notify @0x14018affa), +0x21..+0x27 pad (7B,
+ *    zero entry-base accesses in the cluster census -- owner-attributed
+ *    disp census over the retained 7263-line cluster dump + .pdata map;
+ *    every other gap hit is host/client-base, stack, or packet+0x28).
+ *  +0x28 inbound[8] stride 0x18: lea [rdi+0x28] @0x14018af18, ctor
+ *    0x14018dfa0 (r9), edx=0x18 @0x14018af2f, r8d=8 via lea [rdx-0x10]
+ *    @0x14018af34, construct @0x14018af38. Ends 0x28+8*0x18=0xe8.
+ *    Elem {buf+0,total_len+8,received+0x10,expected_seq+0x14} (feed
+ *    0x1401898f0). Host intake feeds inbound[ch] via rcx=entry+(3*ch+5)*8
+ *    @0x14018b68d-698 (ch<=7 gate @0x14018b675) -> call @0x14018b6a7.
+ *  +0xe8 outbound[8] stride 0x20: lea [rdi+0xe8] @0x14018af3e, ctor
+ *    0x14018dfc0 (r9), r8d=8 @0x14018af5d, rdx=r12=0x20, construct
+ *    @0x14018af69. Ends 0xe8+8*0x20=0x1e8. Elem ring {buf+0,cap+8,
+ *    head+0xc,count+0x10,pad+0x14,sent_offset+0x18,seq+0x1c}.
+ *    Enqueue base entry+0xe8 (host tick type2 lea [rax+0xe8]
+ *    @0x14018bd77 -> 0x140189c50); flush base entry+0xe8 (lea [r14+0xe8]
+ *    @0x14018be8e -> 0x140189d80); close_notify clears via lea
+ *    [rbx+0xe8] @0x14018aff0 + per-queue dword[queue+0x18]=0 (tail-cursor
+ *    [rbx-4] with rbx=queue+0x1c @0x14018b001/01c) + [base+0x110]=0
+ *    @0x14018b02f; entry destroy 0x1408dea40 (scratch free iff
+ *    +0x1f0!=0 && +0x1e8!=0, then eh-iters (0xe8,0x20,8,0x14018e090)
+ *    @0x1408dea9a + (0x28,0x18,8,0x14018e060) @0x1408deab4).
+ *  +0x1e8 send_scratch_buf (entry base+0x100), +0x1f0 send_scratch_cap
+ *    (+0x108), +0x1f4 pad (4B), +0x1f8 outbound_queued_total (+0x110),
+ *    +0x1fc pad (4B) -> 0x200 stride end. Create zeroes scratch/total
+ *    via [rbx+0x100]=0 @0x14018af6f / [rbx+0x108]=0 @0x14018af76 /
+ *    [rbx+0x110]=0 @0x14018af7d (rbx=entry+0xe8).
+ * Comment + typedef only (fields already in swa_network_host_session_entry;
+ * inbound/outbound elem layouts restated for the gap census). */
+typedef struct swa_network_host_entry_gap_212x {
+    uint8_t closed;              /* +0x20 */
+    uint8_t pad_21[7];           /* +0x21..+0x27 unaccessed pad */
+    swa_network_reassembly_buffer inbound[8]; /* +0x28 stride 0x18, ends +0xe8 */
+    swa_network_channel_queue outbound[8];    /* +0xe8 stride 0x20, ends +0x1e8 */
+} swa_network_host_entry_gap_212x;
+
+/* 2026-12-09 21:24 session (worker-A lane; closes 21:2x next-step (iv)
+ * client-object gap mirror). Full 0x358 client layout is now mapped
+ * end-to-end (ctor 0x14018dde0 zero/construction order + dtor
+ * 0x14018e1a0 teardown order + intake/tick/teardown/reassemble field
+ * accesses, all owner-attributed over the retained cluster census +
+ * retained per-function dumps; raw bytes verified at ctor sites):
+ *  +0x00 state dword (0/1/2/3 machine; ctor qword-zero [param_1+0]
+ *    @0x14018ddf4; intake cmp @0x14018a0ea + store2 @0x14018a0f2;
+ *    tick cascade @0x14018a831)
+ *  +0x04 last_msg_ms (intake receipt stamp @0x14018a0c8; tick state-
+ *    transition stamps @0x14018ab9b/@0x14018a8d3; readers @0x14018a862
+ *    1000ms / @0x14018a970+@0x14018aa83 60000ms -- 21:13 findings)
+ *  +0x08 resend_ms (tick-only: store @0x14018ab9e, sub @0x14018aa6b >0x3e8)
+ *  +0x0c query_ms (tick-only: store @0x14018aba1/@0x14018a951, sub
+ *    @0x14018a947 >0x3e8 -> session_query 0x140189b80)
+ *  +0x10 target_steam_id u64 (ctor zero @0x14018ddfb; tick connect
+ *    store @0x14018ab91; flush/control/query loads @0x14018a859/95c;
+ *    callback compare param_1-0x328 @0x14018ac36)
+ *  +0x18 inbound[8] stride 0x18 (ctor eh-iter @0x14018de1d; feed via
+ *    reassemble param_1+((ch+1)*0x18) pseudo ev_e9aad9b8) ends +0xd8
+ *  +0xd8 outbound[8] stride 0x20 (ctor eh-iter @0x14018de4f) ends +0x1d8
+ *  +0x1d8 send_scratch_buf / +0x1e0 send_scratch_len / +0x1e4
+ *    send_scratch_cap (ctor zero via rbx=obj+0xd8: [+0x100] @0x14018de55
+ *    / [+0x108] @0x14018de5c / [+0x110]... NOTE +0x1e8 below is NOT cap:
+ *    ctor stores [rbx+0x110]=0 @0x14018de62 == obj+0x1e8 queued_total)
+ *  +0x1e8 outbound_queued_total (ctor zero; tick read @0x14018a930
+ *    vs 0x10000000; enqueue +=len / flush -=chunk via base+0x110 =
+ *    obj+0x1e8 class -- client enqueue base+0x110 @0x140189c85 analog)
+ *  +0x1ec pad 4B (ZERO client-base accesses cluster-wide; ctor has no
+ *    explicit store @+0x1ec -- zero-init alloc only)
+ *  +0x1f0 preconnect_fragment_ring {buf+0x1f0, cap+0x1f8, head+0x1fc,
+ *    count+0x200, pad+0x204, byte_total+0x208} of 0x18 elems
+ *    {buf+0,len+8,chan byte+0x10} (ctor zeroes buf/cap qwords
+ *    @0x14018de68/6f + head dword @0x14018de76 + byte_total dword
+ *    @0x14018de7c -- count+0x200 and pad+0x204 zero-init only;
+ *    intake replay @0x14018a1d0-211 / free @0x14018a220-265 / buffer
+ *    @0x14018a2d5-3ad; dtor clear 0x1408db2f0 @0x14018e21f)
+ *  +0x210 mutex_main (0x50 _Mtx_init_in_situ @0x14018de82-9c edx=2;
+ *    guards failed/disconnected latch writes: mark_failed
+ *    0x14018a010 lea @0x14018a024, teardown latch @0x14018a707,
+ *    tick latch read lea @0x14018a7cb; dtor FUN_14095e88c @0x14018e212)
+ *  +0x260 disconnect_enqueued byte (word-zeroed @0x14018dea2 with
+ *    +0x261; sole reader process fn @0x14018d270; NO tick/intake write)
+ *  +0x261 disconnected byte (sole writer teardown_notify
+ *    @0x14018a746 movb $1; reader process @0x14018d4f7)
+ *  +0x262 session_failed byte + +0x263 pad (mark_failed first-write
+ *    @0x14018a06b-area pseudo ev_80c8fd2c; tick read @0x14018a80c)
+ *  +0x264 fail_reason dword (mark_failed store @0x14018a07a; tick read
+ *    @0x14018a805 -> teardown reason)
+ *  +0x268 packet_queue {buf+0x268, cap+0x270, head+0x274, count+0x278}
+ *    of 0x20 packets (type0 established intake @0x14018a12d / type1
+ *    reassembled reassemble_deliver / type2 teardown @0x14018a622)
+ *  +0x280 mutex_packet_queue (init param_1+0x50 qword idx @0x14018dee7;
+ *    lock sites reassemble/teardown pseudo)
+ *  +0x2d0 cmd_queue {buf+0x2d0, cap+0x2d8, head+0x2dc, count+0x2e0} of
+ *    0x28 cmds (ctor zero-in-situ block obj+0x2d0 @0x14018deed-f02)
+ *  +0x2e8 mutex_cmd_queue (init param_1+0x5d @0x14018df16)
+ *  +0x338 CCallbackImpl<136> {vptr+0, flag byte+0x340, dword+0x344}
+ *    (ctor vt stores @0x14018df2f-40 + RegisterCallback 0x4e3
+ *    @0x14018df48; dtor unregister @0x14018e1dd-e7) slot1 0x14018ac20
+ *  +0x348 CCallbackImpl<696> {vptr+0, flag byte+0x350, dword+0x354}
+ *    (ctor vt stores @0x14018df65-76 + RegisterCallback 0x4e4
+ *    @0x14018df7e; dtor unregister @0x14018e1ba-c4) slot1 0x14018ac70
+ *  Size check: 0x348+0x10 = 0x358 == alloc. Comment + typedef only;
+ *  persisted struct swa_network_client_object above stands with the
+ *  +0x1ec/+0x204 words now named pad (was unknown_0x1ec/unknown_0x208
+ *  mis-sized -- read this block for the corrected offsets). */
+typedef struct swa_network_client_gap_2124 {
+    uint32_t state;              /* +0x00 */
+    uint32_t last_msg_ms;        /* +0x04 */
+    uint32_t resend_ms;          /* +0x08 */
+    uint32_t query_ms;           /* +0x0c */
+    uint64_t target_steam_id;    /* +0x10 */
+} swa_network_client_gap_2124;
+
+/* Host-object gap census (2026-12-09 21:27 session, closes 21:24
+ * next-step (iv) host-half). swa_network_host_object (alloc 0x188)
+ * persisted struct above stands; this block pins the +0x28..+0x97
+ * region the 21:24 prompt named as "blocks +0x28..+0x97 before cmd
+ * queue +0x98" -- there is no unmapped block there:
+ *   +0x28..+0x3f pending-close RING of u16 keys
+ *     {buf+0x28,cap+0x30,head+0x34,count+0x38} (ticked drain
+ *     @0x14018be0c-48: div-index by cap@+0x30, head@+0x34, count@+0x38;
+ *     push from host intake byte2 @0x14018b64c-ish path; ctor zero
+ *     @0x14018b824/28/2c; dtor frees buf iff len@+0x30!=0 @0x14018e39b,
+ *     no elem-clear -- candidate leak shape recorded in PROGRESS-A
+ *     21:27 finding 3, runtime discriminator pending).
+ *   +0x3c..+0x3f pad (no access found).
+ *   +0x40..+0x8f mutex (0x50 _Mtx_init raft; guards flags +0x90/+0x91
+ *     in process fn; mtx dtor in host dtor @0x14018e385).
+ *   +0x90 WORD flags {stop_enqueued+0x90, stopped+0x91} (ctor WORD
+ *     zero @0x14018b844; process reads @0x14018d270/@0x14018d4f7 --
+ *     prior lines; tick reads state+0x00 only, never +0x91 in cluster
+ *     census -- process-fn owns the flags).
+ *   +0x92..+0x97 pad (6B).
+ * Container at +0x98 (dtor 0x14018c2b0, base=host+0x98):
+ *   rel+0x00..+0x17 packet ring {buf+0x98,cap+0xa0,head+0xa4,
+ *     count+0xa8} of 0x30 ptrs (teardown push @0x14018b930 pseudo;
+ *     clear FUN_1408db5d0 = ring_queue_ptr_elem_clear_b, elem data
+ *     @+0x18/+0x20); rel+0x18 mutex @+0xb0; rel+0x68 cmd ring
+ *     {buf+0x100,cap+0x108,head+0x10c,count+0x110} of 0x20 ptrs
+ *     (clear FUN_1408db510 = ring_queue_ptr_elem_clear_a, elem data
+ *     buf@+8/len@+0x10); rel+0x80 mutex @+0x118.
+ * Dtor tail store `*(u64*)(host+0x34)=0` @0x14018e3b0 zeroes the ring
+ * head+count pair as one qword (called "self-referential" in earlier
+ * notes) -- no reader of host+0x34 outside tick drain found in this
+ * session's cluster census; recorded as shape only.
+ * No new persisted struct fields: the persisted swa_network_host_object
+ * already carries pending_close_keys/mutex_0x40/flags/queue_0x98/
+ * mutex_0xb0/cmd_queue/mutex_0x118 with correct offsets; this block
+ * only corrects the +0x28 field roles (ring head/count vs "string")
+ * and the +0x34 dtor store reading. */
+typedef struct swa_network_host_object_gap_2127 {
+    uint8_t *pending_buf;     /* 0x28 pending-close u16 ring buf */
+    uint32_t pending_cap;     /* 0x30 cap (also dtor free-guard len) */
+    uint32_t pending_head;    /* 0x34 ring head (dtor zero-store target) */
+    uint32_t pending_count;   /* 0x38 ring count (tick drain vs @0x14018be0c) */
+    int32_t pad_0x3c;         /* 0x3c pad, no access found */
+} swa_network_host_object_gap_2127;
+
+/* Api-object gap census (2026-12-09 21:30 session, closes 21:27
+ * next-step (iv) api span +0x148..+0x18f and base span +0x08..+0x77).
+ * Persisted swa_mm_network_api above stands; this block pins the two
+ * spans that were carried as unknown_0x08[0x70] / unknown_0x148[0x20] /
+ * unknown_0x170 / unknown_0x178[0x18]:
+ *   Base mm_thread_object (+0x00..+0x87):
+ *     +0x00 vptr (mm_thread_object vt 0x140b115d8 in base ctor; api
+ *       overwrites with mm_network_api vt 0x140ba2e90 -- slot0 ret,
+ *       slot1 api tick 0x14018c650, slot2 shutdown 0x14018cab0, own
+ *       pefile vtable dump this session; base slot1 = Sleep(1) stub
+ *       0x14017ce10).
+ *     +0x08..+0x17 handle block {handle+0x08, tid_u32+0x0c, state_u32
+ *       +0x10} zeroed as one xmm @api ctor 0x14023e5ce-d1; +0x10 is the
+ *       thread-dtor noreturn guard test (mm_thread_object_dtor
+ *       @0x14017ccab: dword[obj+0x10]!=0 -> FUN_1409b75b8) and the
+ *       start-thread nonzero check (thread proc window
+ *       @0x14017cef9 cmp dword[rcx+8] -- note +8 vs +0x10 halves both
+ *       observed; exact handle/tid/state split MEDIUM confidence).
+ *     +0x18 byte zero @ctor 0x14023e5d4 (running byte per
+ *       start_thread prior lines; here pinned as the single byte
+ *       after the xmm zero).
+ *     +0x20..+0x6f mutex raft (0x50, _Mtx_init edx=2 @ctor
+ *       0x14023e5e6; thread proc lock/unlock @0x14017ce43-92; dtor
+ *       @0x14017cc9c). Interior not field-mapped by design.
+ *     +0x70 stop byte (ctor zero @0x14023e5f1; stop_thread sets 1
+ *       @0x14017cde1; thread proc tests @0x14017ce89).
+ *     +0x71..+0x77 pad (7B after stop byte, no base access found).
+ *     +0x78 name string {buf+0x78,len+0x80,cap+0x84} = "network"
+ *       (ctor @0x14023e5f5-600; dtor free+len-zero @0x14017cc77-87).
+ *   Neighbour block (+0x148..+0x18f):
+ *     +0x138/+0x140 holder slots (already named in persisted struct).
+ *     +0x148 qword ZERO-ONLY (ctor gap: no store -- zero-init alloc;
+ *       writes x3 disconnect_cleanup/begin_as_host/begin_client_connect
+ *       all store 0; readers x0 in censused api bodies -- dead state
+ *       candidate, see PROGRESS-A 21:30 finding 1).
+ *     +0x150 byte ARMED flag (ctor zero @0x14023e69a; set 1 by the
+ *       three begin/cleanup sites; cleared+tested by teardown
+ *       @0x14023ff97/a4 -- the only reader).
+ *     +0x151..+0x157 pad (7B, no access).
+ *     +0x158 scratch buf ptr + len@+0x160 (ctor zero @0x14023e6a1/a8;
+ *       tail alloc 0xa00000B aligned 0x10 @0x14023e967-a7 when
+ *       len!=0xa00000; dtor free iff len!=0&&buf!=0 @0x14023ecaa-cb;
+ *       NO reader/writer outside ctor-tail/dtor in cluster census --
+ *       preallocated packet scratch, contents unobserved here).
+ *     +0x168 target/self SteamID qword (ctor dword-zero low half
+ *       @0x14023e6ae; begin_as_host own-ID store @0x14023ee1f;
+ *       begin_client_connect target store @0x14023ef5f; client-pkt
+ *       type2 uses @0x14023f542).
+ *     +0x16c bitfield dword (ctor AND-masks only @0x14023e6b4/c5 +
+ *       byte@+0x16f zero @0x14023e6be; NO other api-base reader/writer
+ *       in census -- bits 20..27 inherit alloc bytes; residual
+ *       uninit shape, see PROGRESS-A 21:30 finding 4).
+ *     +0x170 dword zero @ctor @0x14023e6cf; NO other api-base access
+ *       in census (peer-record stores @0x14023f847 are record-base).
+ *     +0x174 peer_limit (already named; ctor 10 @0x14023e6d5).
+ *     +0x178 string {buf+0x178,len+0x180,cap+0x184} (ctor zero
+ *       @0x14023e6df-ed; begin_as_host name-copy reads len+buf
+ *       @0x14023eeb2/ed0; client-pkt type2 reads @0x14023f576/594;
+ *       dtor free+len-zero @0x14023ec92-a3, cap left stale).
+ *     +0x188 self_peer ptr (ctor zero @0x14023e6f3; create-self
+ *       store via api+0x188 in f6b0 @0x14023f702; teardown/dtor free
+ *       0x1a8; already named in persisted struct comments).
+ *   No new P-number: dead-state/+0x16c-mask shapes recorded as
+ *   behavior only. Persisted struct left per append-only; read this
+ *   block for the corrected +0x148..+0x18f roles. */
+typedef struct swa_mm_network_api_gap_2130 {
+    uint64_t unknown_0x148;   /* 0x148 zero-only, readers x0 in census */
+    uint8_t armed_0x150;      /* 0x150 teardown gate byte */
+    uint8_t pad_0x151[7];     /* 0x151..0x157 pad */
+    char *scratch_buf;        /* 0x158 0xa00000B aligned scratch */
+    uint32_t scratch_len;     /* 0x160 == 0xa00000 after ctor tail */
+    uint32_t pad_0x164;       /* 0x164..0x167 pad (ctor gap) */
+    uint64_t target_steam_id;/* 0x168 self-or-target per mode */
+    uint32_t flags_0x16c;     /* 0x16c bitfield, AND-masked in ctor */
+    uint32_t field_0x170;     /* 0x170 zero @ctor, no other access */
+    uint32_t peer_limit;      /* 0x174 handshake cap (persisted) */
+    char *peer_name_buf;      /* 0x178 string buf (len@+0x180) */
+} swa_mm_network_api_gap_2130;
+
+/* Peer-record tail +0x148..+0x1a7 (update 2026-12-09 21:33 session;
+ * closes 21:30 next-step (iv); own asm scratch/peertail213x/ +
+ * block dtor 0x1408df350 + tail cleanup 0x1408d3c20):
+ * Ctor 0x14023f780 base-zeroes +0x00..+0xbc (base ctor 0x14023f880),
+ * inline-zeroes rings +0xc0/+0xd8/+0xf0 {buf,cap,head/count dword},
+ * then tail scalars (rbx=record):
+ *   +0x108 qword 0, +0x110 qword 0, +0x118 qword 0*, +0x120 qword 0,
+ *   +0x128 dword 0, +0x130 qword 0, +0x138 dword 0,
+ *   +0x140 qword 0 (steam_id, stamped later by create @0x14023f9b2),
+ *   +0x148 qword 0, +0x150 qword 0, +0x158 dword 0 (pair-ring hdr),
+ *   +0x160 qword 0, +0x168 dword = 0x101 (SOLE nonzero tail dword;
+ *     bytes +0x168=1,+0x169=0,+0x16a=1,+0x16b=0; unknown semantics),
+ *   +0x16c byte 0, +0x170 qword 0, +0x178 qword 0, +0x180 dword 0
+ *     (string-slot-like trio: block dtor frees buf@+0x170 iff
+ *      len@+0x178!=0 @0x1408df373-8e then zeroes +0x170/+0x178 and
+ *      spare @+0x17c -- layout {buf+0x170,len@+0x178,cap@+0x17c?}),
+ *   +0x188 qword 0, +0x190 qword 0, +0x198 dword 0, +0x1a0 byte 0.
+ *   (*+0x118 re-stamped 0 by both factories @0x14023f9f1/@0x14023f756.)
+ * Two live sub-structures in the tail (both dtor-owned, ctor-zeroed):
+ *   (1) pair-ring at +0x148 {buf+0x148,cap u32+0x150,head u32+0x154,
+ *       count u32+0x158} of 0x20 elems {buf_a+0x00,len_a u32+0x08? --
+ *       dtor reads elem+0x10 len / elem+0x08 buf @0x1408df3d2-dc,
+ *       stride shl 5 @0x1408df3c2}: same 0x28-clear shape as
+ *       swa_config_entry_0x28 (ring_queue_0x28_elements_clear),
+ *       freed per-elem (len!=0&&buf!=0) then buf iff cap!=0
+ *       @0x1408df3f7-413. NO push/reader found in census (ctor-zero
+ *       + dtor-free only) -- either populated via a base derivation
+ *       outside the censused bodies or dead-empty in practice.
+ *   (2) tail ring at +0x188 {buf+0x188,cap u32+0x190,head+count qword
+ *       @+0x198..+0x19f} + byte +0x1a0: block dtor hands record+0x188
+ *       to tail cleanup 0x1408d3c20 @0x1408df364 (frees buf iff
+ *       cap dword[arg+8]!=0, zeroes buf/cap/head-count).
+ *       Byte +0x1a0 is 1 ONLY on the self record (factory
+ *       0x14023f6b0 @0x14023f763; ring records stay 0) -- do NOT
+ *       confuse with api+0x1a0 ring count (different object).
+ * Fields +0x160/+0x168/+0x16c/+0x180 beyond ctor/dtor: NO
+ * record-base reader/writer found in censused bodies (ctor, both
+ * factories, remove, set_loaded windows, disconnect, drain, dtor)
+ * -- value-only dead state in this build (same restraint class as
+ * entry+0x1c). Persisted swa_network_peer_player unknown_0x148[0x60]
+ * should split per above on next touch; left per append-only. */
+typedef struct swa_network_peer_tail_2133 {
+    void *pair_ring_buf;      /* 0x148 pair-ring buffer (0x20 elems) */
+    uint32_t pair_ring_cap;   /* 0x150 */
+    uint32_t pair_ring_head;  /* 0x154 */
+    uint32_t pair_ring_count; /* 0x158 */
+    uint8_t unknown_0x15c[0x0c]; /* 0x15c..0x167 gap (ctor qword@+0x160 zero) */
+    uint32_t field_0x168;     /* 0x168 = 0x101 ctor preset, no reader found */
+    uint8_t field_0x16c;      /* 0x16c byte 0, no reader found */
+    uint8_t unknown_0x16d[3];
+    void *str_buf_0x170;      /* 0x170 string-like buf (dtor free iff len@+0x178!=0) */
+    uint32_t str_len_0x178;   /* 0x178 len dword */
+    uint32_t str_cap_0x17c;   /* 0x17c spare zeroed by dtor (cap candidate) */
+    uint32_t unknown_0x180;   /* 0x180 dword 0, no reader found */
+    uint8_t unknown_0x184[4];
+    void *tail_ring_buf;      /* 0x188 tail-ring buffer */
+    uint32_t tail_ring_cap;   /* 0x190 */
+    uint32_t tail_ring_head_count; /* 0x194.. head/count pair (qword @+0x198 low?) -- see block comment */
+    uint32_t unknown_0x198;   /* 0x198 dword 0 */
+    uint8_t self_flag_0x1a0;  /* 0x1a0 byte: 1 only on self record */
+    uint8_t unknown_0x1a1[7]; /* 0x1a1..0x1a7 alloc tail pad */
+} swa_network_peer_tail_2133; /* 0x60 from +0x148 */
+
+/* 21:35 remote-player tail (+0xa4..+0xbf) resolution (closes 21:33
+ * next-step (iv)). swa_network_remote_player alloc 0xc0, ring api+0x1d8.
+ * Birth: memset 0xc0 @0x14023fab1 then base-zero 0x14023f880 qwords
+ * @+0xa4/+0xac/+0xb4 (last byte +0xbc). Single writer leg:
+ * applier block @0x140862fc5 copies packet dwords
+ * [packet+0x18..+0x2c] -> rec+0xa4..+0xb8 (6 dwords, no read-back in any
+ * censused consumer: get-or-create 0x14023fa20, lookup 0x14023f660,
+ * remove 0x14023fe40, ring-clear 0x1408d3a10, 12 lookup call sites).
+ * Teardowns free name buf @+0x88 + holder @+0x78 + sized-free 0xc0 whole;
+ * tail never touched separately. Split suggested for a future
+ * persisted-struct touch (left append-only here):
+ *   uint32_t tail_words[6]; // +0xa4..+0xbb packet-copied, never read
+ *                            // in censused code
+ *   uint8_t  tail_pad[4];   // +0xbc..+0xbf ctor-zeroed only */
+typedef struct swa_network_remote_player_tail_2135 {
+    uint32_t tail_words[6]; /* +0xa4..+0xbb */
+    uint8_t tail_pad[4];    /* +0xbc..+0xbf */
+} swa_network_remote_player_tail_2135;
+
+/* 21:41 SteamApps ownership flags + Utils gamepad-text slot pins
+ * (closes the F-carried "exact slot7 API name not proven" caveat).
+ * Ground truth: steam_api64.dll export thunks walked by displacement
+ * (mov rax,[rcx]; jmp [rax+disp], plus r10-forms mov r10,[rax+disp]).
+ * ISteamApps008 (ctx 0x140cc56e0, init 0x140189570):
+ *   slot 0 (+0x00) BIsSubscribed            (thunk @0x13b401830)
+ *   slot 1 (+0x08) BIsLowViolence
+ *   slot 2 (+0x10) BIsCybercafe
+ *   slot 3 (+0x18) BIsVACBanned             <-- menu virtual_176 case 0xd
+ *   slot 4 (+0x20) GetCurrentGameLanguage
+ *   slot 5 (+0x28) GetAvailableGameLanguages
+ *   slot 6 (+0x30) BIsSubscribedApp
+ *   slot 7 (+0x38) BIsDlcInstalled          <-- collect tail x3
+ *   slot 8..29 as walked (untouched by direct slot load except above).
+ * Ownership byte triple (raw -> effective in collect tail
+ * 0x14027b80b-888; effective then gated by session mask bits
+ * 1/2/4 in menu setter @0x140841032-083, zeroed @0x140840d68):
+ *   0x140cfe3a8 raw  1542360 Search and Destroy (weapons)
+ *   0x140cfe3aa raw  2124750 Industrial Frontier (arid/rail/mining)
+ *   0x140cfe3ac raw  2383250 Space
+ *   0x140cfe3a9/0x140cfe3ab/0x140cfe3ad = effective (raw && mask bit).
+ * Thunk-address collisions (no semantic weight; pin is ctx+slot):
+ *   BIsDlcInstalled thunk shared by 23 exports, BIsSubscribedApp by 25,
+ *   GetEnteredGamepadTextLength by 18, GetEnteredGamepadTextInput by 13.
+ * ISteamUtils010 (ctx 0x140cc5660, init 0x140189470) -- slots used:
+ *   +0x48 GetAppID (WinMain @0x14089c237, UGC x2)
+ *   +0xa0 ShowGamepadTextInput          (editbox show @0x1401e22fd, r10-form)
+ *   +0xa8 GetEnteredGamepadTextLength   (editbox fetch @0x1401e1931)
+ *   +0xb0 GetEnteredGamepadTextInput    (editbox fetch @0x1401e1988-95)
+ *   unused by direct slot load: ShowFloatingGamepadTextInput +0x118,
+ *   DismissFloatingGamepadTextInput +0x128 (bounded negative).
+ * ISteamUser023 GetSteamID thunk @0x13b402990 is a 4-insn wrapper
+ * (call [rax+0x10] into a stack uint64, load it back) -- unique export,
+ * confirms the +0x10 SteamID slot shape used at menu manual-connect
+ * @0x140844332-343. No new persisted struct; layout notes only. */
+typedef struct swa_steam_apps_ownership_2141 {
+    uint8_t owned_search_destroy;  /* 0x140cfe3a8 raw BIsDlcInstalled(1542360) */
+    uint8_t eff_search_destroy;    /* 0x140cfe3a9 raw && mask bit1 */
+    uint8_t owned_industrial;      /* 0x140cfe3aa raw BIsDlcInstalled(2124750) */
+    uint8_t eff_industrial;        /* 0x140cfe3ab raw && mask bit2 */
+    uint8_t owned_space;           /* 0x140cfe3ac raw BIsDlcInstalled(2383250) */
+    uint8_t eff_space;             /* 0x140cfe3ad raw && mask bit4 */
+} swa_steam_apps_ownership_2141;
+
+/* 21:4x peer-record mid-span (+0x82..+0xbf / +0x108..+0x137) census
+ * (closes the last unmapped spans of swa_network_peer_player; tails
+ * were closed 21:33/21:35). Birth: base-zero 0x14023f880 zeroes
+ * +0x00..+0xb4 (word@+0x80, string@+0x88, vehicle@+0x98,
+ * dword@+0xa0, qwords@+0xa4/+0xac/+0xb4); peer ctor 0x14023f780
+ * then zeroes rings +0xc0/+0xd8/+0xf0 and qwords
+ * +0x108/+0x110/+0x118/+0x120, dword +0x128, qword +0x130,
+ * dword +0x138, qword +0x140. Factories stamp only:
+ *   [rec+0x80] peer_id, [rec+0x90] name_len,
+ *   [rec+0x118] stage (0 create / 0x101-adjacent self-peer birth),
+ *   [rec+0x1a0] self byte (self-peer only).
+ * Lifecycle stage +0x118 (u32): 0=created, 1=handshake-accepted
+ * (host drain @0x14085279c), 2=set_loaded (host @0x140852ef9 /
+ * applier self-peer @0x14085e9e6). No reader found in census
+ * (write-only stage marker).
+ * Counters (host packet handler type 2 only):
+ *   [rec+0x11c] += stream dword (cumulative inbound bytes)
+ *   [rec+0x120]  = stream dword (last inbound size)
+ * stream = *(pkt) = swa_network_stream (+0x20 is past the pinned
+ * +0x15 extent -- stream tail unmapped; value semantics
+ * "bytes" is from the += / = pairing, medium confidence).
+ *   [api+0x14c] += same stream dword (api total; +0x14c is inside
+ *   persisted unknown_0x148 -- split candidate).
+ *   [rec+0x138]  = pkt+0x28 (host packet handler type 3).
+ * Name string at +0x88 is {buf+0x88, len+0x90, cap+0x94}:
+ * cap read by set_loaded snapshot @0x1408532b2 (arg to
+ * FUN_14017ca10); never stored by factories (born 0, FUN_14017ca10 /
+ * FUN_1409a1120 maintain it).
+ * Pads with zero census hits (born zero, never stored/read):
+ * +0x82..+0x87 (6B after peer_id word), +0xa4..+0xbf on the PEER
+ * record (unlike remote-player tail, peer +0xa4 has no writer),
+ * +0x110/+0x114/+0x124/+0x12c/+0x130..+0x137 spans except the
+ * fields above (qword birth + dword field writes cover
+ * +0x118..+0x123 and +0x138 only).
+ * Persisted-struct corrections for a future touch:
+ *   unknown_0x82[6] stays pad; unknown_0x94 -> name_cap;
+ *   unknown_0xa4[0x1c] stays pad (peer record);
+ *   unknown_0x110[0x28] -> pad[8] + stage@+0x118 + cum_bytes@+0x11c
+ *     + last_bytes@+0x120 + pad[0x14] (+0x124..+0x137).
+ * No new persisted struct; layout notes only. */
+typedef struct swa_network_peer_mid_214x {
+    uint8_t pad_0x82[6];     /* +0x82..+0x87 after peer_id word */
+    uint32_t name_cap_0x94;  /* +0x94 name string capacity (snapshot-read) */
+    uint8_t pad_a4[0x1c];    /* +0xa4..+0xbf peer pad (no writer) */
+    uint32_t stage_0x118;    /* +0x118 lifecycle 0/1/2, write-only */
+    uint32_t cum_inbound_0x11c; /* +0x11c += stream dword (pkt type2) */
+    uint32_t last_inbound_0x120; /* +0x120 = stream dword (pkt type2) */
+    uint32_t field_0x138_lo; /* +0x138 low half: = pkt+0x28 (type3) */
+} swa_network_peer_mid_214x;
+
+/* 2026-12-09 21:5x session append (stream-tail census, worker-A):
+ * swa_network_stream (lines 13-19) is a 0x18B STACK DESCRIPTOR, not a heap
+ * object: {unknown_0x00 @+0x00 (8B scratch, unused by helpers),
+ *   cursor @+0x08, remaining (u32) @+0x10, mode (u8) @+0x14,
+ *   pad @+0x15..+0x17}. Offset +0x18 is the CALLER packet header, never
+ * part of the stream. Proof chain: host packet handler type-2 leg
+ * (0x14023f1c0 @0x14023f2f7-31a) builds {desc+0x00 unused,
+ * desc+0x08=hdr+0x18, desc+0x10=[hdr+0x20], desc+0x14=0} into a 0x18
+ * stack slot (local_28/local_20/local_18/local_14) and calls
+ * network_message_outer_collection_serialize (0x14023cc80) -- whose own
+ * body reads only +0x08/+0x10/+0x14 of param_2 (own asm
+ * scratch/streamtail215x/f_outer.asm: movzbl 0x14(%rdx) @cca6,
+ * cmp $1 @ccaa -- mode==1 write leg vs mode==0 read leg). Client handler
+ * (0x14023f3a0 type1) and both send flushes (0x140240640/0x140240a70,
+ * mode=1 @0x140240c3c for host) build the identical 0x18 descriptor.
+ * Helpers confirm the extent: net_stream_transfer_matrix80
+ * (0x140188bb0: cursor/remaining/mode only, 0x80 gated), string16
+ * exchange (0x1401889c0) and blob transfer (0x140188f40) touch
+ * +0x08/+0x10/+0x14 only. So the 21:44 note "+0x20 is past the pinned
+ * +0x15 extent" resolves: [hdr+0x20] is the host packet header's
+ * payload-length dword (payload embedded at hdr+0x18, header size
+ * 0x30 incl type@+0x00/peer_id@+0x04/steam@+0x08 per peerid session),
+ * reused as descriptor remaining. Persisted struct needs the +0x15
+ * tail widened to [3] (already [3] = +0x15..+0x17, total 0x18) -- the
+ * filed struct is already 0x18; only the "total size beyond +0x15
+ * unknown" comment + unknown_0x00 name are stale. No persisted-struct
+ * edit (append-only discipline); see restatement below. */
+typedef struct swa_network_stream_215x {
+    uint64_t unused_0x00;    /* +0x00 scratch, never read by helpers */
+    uint8_t *cursor;         /* +0x08 */
+    uint32_t remaining;      /* +0x10 */
+    uint8_t mode;            /* +0x14 0=read !=0=write (serialize tests ==1) */
+    uint8_t pad_0x15[3];     /* +0x15..+0x17; struct size 0x18 */
+} swa_network_stream_215x;
+
+/* 21:49 remote-player / peer-record base block (+0x00..+0x7f)
+ * census (closes 21:46 "remote-player +0x00..+0x7f base block"
+ * tail). Shared birth: network_player_record_ctor_zero
+ * 0x14023f880 zeroes qwords +0x00..+0x37, dword +0x38,
+ * qwords +0x40/+0x48/+0x50, byte +0x58, dword +0x60,
+ * word +0x64, dword +0x66, qword +0x6a, dword +0x72,
+ * word +0x76, holder qword +0x78, word +0x80, str16
+ * +0x88, vehicle +0x98, flags dword +0xa0, tail
+ * qwords +0xa4/+0xac/+0xb4. GAPS: +0x3c..+0x3f (4B)
+ * and +0x59..+0x5f (7B) are never stored by the ctor.
+ * Peer records (alloc 0x1a8, ctor 0x14023f780, no
+ * memset) inherit heap garbage there; remote records
+ * (alloc 0xc0) are memset-zeroed @0x14023fab1 first,
+ * masking both gaps. Live base fields in census:
+ *   +0x78 voice holder (refcounted, holder-assign
+ *       0x1408eca40; written by applier get-or-create
+ *       legs @0x14085f15f-172 / @0x1408601e6-ed,
+ *       read by voice leg @0x14085fdd7-fdf,
+ *       released by remove/ringclear/dtor)
+ *   +0x80 peer_id word (lookup key everywhere)
+ * Everything else in +0x00..+0x77: ctor-zeroed only,
+ * zero record-base reads/writes in get-or-create
+ * 0x14023fa20, lookup 0x14023f660 (raw, no .pdata),
+ * player lookup 0x14023f610 (key-only), remove
+ * 0x14023fe40, ring-clear 0x1408d3a10, peer create
+ * 0x14023f930 / self-peer 0x14023f6b0, set_loaded
+ * snapshot @0x140853280-3fd, peer block dtor
+ * 0x1408df350, and all 12 remote lookup call-site
+ * windows (record accesses: +0x80/+0x88/+0x90/+0x98/
+ * +0xa0/+0xa1/+0xa2/+0xa3/+0xa4-tail only).
+ * Persisted swa_network_remote_player unknown_0x00[0x80]
+ * and swa_network_peer_player unknown_0x08[0x78] (+
+ * vftable@+0x00, never stamped -- no vtable store in
+ * ctor; peer vptr stays 0) should split per above on
+ * next touch; left append-only here. */
+typedef struct swa_network_record_base_2149 {
+    uint8_t unknown_0x00[0x78]; /* +0x00..+0x77 ctor-zeroed (gaps +0x3c/+0x59), never read in census */
+    void *voice_holder;         /* +0x78 refcounted holder ptr (0x10 holder {chan,0}) */
+} swa_network_record_base_2149; /* spans +0x00..+0x7f */
+
+/* 2026-12-09 21:52 session append (api+0xb8 span census, worker-A):
+ * swa_mm_network_api unknown_0xb8[0x50] (+0xb8..+0x107) is EXACTLY one
+ * 0x50 _Mtx_t raft at +0xb8 plus zero tail to the next field -- no
+ * second field hides in the span (closes the last named api unknown
+ * span from the 21:49 next-step list). Ctor: lea rcx,[rdi+0xb8]
+ * @0x14023e63a + _Mtx_init(edx=2) @0x14023e64e; next store is
+ * host_holder_ring buf@+0x108 @0x14023e654, so the raft spans
+ * +0xb8..+0x107 (0x50) with no named tail field. Lock users (all RAII
+ * guards on the same mutex, _Mtx_lock 0x14095e8d0 / unlock
+ * 0x14095e8f4 or guarded-dtor path): create_host raw-append
+ * @0x14018da3c/56, create_client mirror @0x14018dcbe/d8,
+ * remove_host @0x14018cc2f/4c (held across +0x88 shift-remove),
+ * remove_client mirror @0x14018cd8f/ac, tick per-element
+ * acquire/release @0x14018c680 (poll unlock via fn-ptr deref
+ * @0x14018c57b-582), shutdown held-across @0x14018cac7/e3..cbfe.
+ * Dtor: tail_dtor 0x140242090 mutex-dtors +0xb8 FIRST
+ * (add rcx,0xb8 @0x1402420a2 + call 0x14095e88c @0x1402420b3), then
+ * frees +0xa0 ring iff cap!=0, +0x88 ring iff cap!=0, tail-jmps
+ * mm_thread_object_dtor. Owner-attributed census (150 disp hits
+ * 0xb8..0x107 over retained dumps, scratch/apib8_2152/): every
+ * non-mutex hit is a different object (peer-record rings at
+ * rbx+0xc0/+0xd8/+0xf0, client-object fields at rdi+0xd8/+0x100,
+ * config-base zeros at rdi+0xb8..+0xf0 in defaults ctor 0x140241d10,
+ * or rsp frame locals) -- zero api-base accesses to +0xc0..+0x107
+ * interior bytes outside the lock calls themselves. Persisted
+ * unknown_0xb8[0x50] should become mutex_0xb8[0x50] on next touch;
+ * left append-only here. */
+typedef struct swa_mm_network_api_b8_2152 {
+    uint8_t object_list_mutex_0xb8[0x50]; /* +0xb8..+0x107 _Mtx_t raft (ctor _Mtx_init edx=2), interior by design */
+} swa_mm_network_api_b8_2152; /* spans api+0xb8..+0x107 */
+
+/* Checkpoint-lag repair census (2026-12-09 22:15 session). Four A-lane
+ * functions were still FUN_-default in checkpoint-A (REA procedure_info
+ * source:"default") while SYMBOLS-F/G already carried names for them --
+ * same lag class as 21:2x entry-destroy. All four renamed in
+ * checkpoint-A this session with user_defined readback (ev_e5dc7179 /
+ * ev_2687b5d1 / ev_36cff8c2 / ev_8f927087); close saved.
+ *   0x140189400 steam_user_context_accessor: returns *ContextInit(User023
+ *     ctx 0x140cc56c8) -- the ISteamUser iface. (F name said networking;
+ *     mechanism agreed, noun corrected to user.)
+ *   0x1401895d0 steam_ugc_context_initializer: *out =
+ *     FindOrCreateUserInterface(GetHSteamUser(), "STEAMUGC..."017) --
+ *     fills UGC ctx global 0x140cc5690. (G name adopted verbatim.)
+ *   0x14018c310 mm_network_object_host_mutex_dtor_and_queue_clear:
+ *     EH funclet -- mutex-dtor(host+0x18 = +0xb0 packet-container mutex)
+ *     then tail-jmp ring_queue_ptr_elem_clear_a 0x1408db510(host).
+ *     Compensating half of host container dtor 0x14018c2b0 (21:27 block:
+ *     +0x98 packet ring / +0xb0 mutex / +0x100 cmd ring / +0x118 mutex).
+ *     Twin funclet @0x14018c340 -> clear_b 0x1408db5d0 (left FUN_ HTTP-lane).
+ *   0x140189280 mm_network_object_host_packet_queue_pop_or_clear:
+ *     mutex-guarded ({+0x18}) div-index head-pop over a {buf+0,cap+8,
+ *     head+0xc,count+0x10} ring of 0x20 packets {ptr+0,len+0x10};
+ *     empty -> 0. F-vs-J conflict settled to the pop mechanism (this
+ *     line); envelope-vs-packet noun stays owner-relative.
+ * No persisted struct changed: the 0x14018c310 funclet references the
+ * host +0x98 container already typed in the 21:27 gap block; this block
+ * only records the checkpoint cross-check. */
+typedef struct swa_checkpoint_lag_2215 {
+    void *user_iface;      /* 0x140189400 return: *User023 ctx 0x140cc56c8 */
+    void *ugc_iface_out;   /* 0x1401895d0 *out: UGC017 iface -> 0x140cc5690+8 */
+    void *host_mutex;      /* 0x14018c310 arg: host+0x18 (== hostobj+0xb0) */
+    void *queue_head;      /* 0x140189280 queue: {buf,cap@+8,head@+0xc,count@+0x10} */
+} swa_checkpoint_lag_2215;
+
+/* ---- 2026-12-09 22:25 session addendum: Steam ctx descriptor layout + null-iface census ----
+ * Descriptor (0x18 bytes each, .data 0x140cc5660..0x140cc5740, own pefile):
+ *   +0x00 init fn ptr, +0x08 generation sentinel (0 on disk), +0x10 iface ptr (0 on disk).
+ * SteamInternal_ContextInit (steam_api64.dll @0x13b408750, own objdump):
+ *   if ([desc+8] == [g_generation 0x13b4457f0]) return desc+0x10;
+ *   EnterCriticalSection([0x13b4457b0]); recheck; if stale: call init(desc+0x10);
+ *   [desc+8] = [g_generation]; LeaveCriticalSection; return desc+0x10.
+ * [+8] and generation are bumped on SteamAPI_Shutdown/Init cycles
+ * (inc [0x13b4457f0] @0x13b4066fc / @0x13b407455 in DLL init/shutdown paths),
+ * so a stale iface is re-initialised exactly once after a restart.
+ * Initializers (8 FindOrCreate + 1 CreateInterface site image-wide, own census)
+ * store the factory return verbatim: [desc+0x10] = FindOrCreate(...).
+ * FindOrCreateUserInterface (DLL @0x13b408810) returns 0 if version==NULL,
+ * or if client==NULL / version mismatch logs and returns 0. CreateInterface
+ * (DLL @0x13b4087c0) likewise returns 0 on failure (xor eax; ret @0x13b408802).
+ * Consumers (own text_dump census): 129 ContextInit call sites
+ * (UGC 45, User 29, Friends 25, NetMsg 10, MMServers 7, Utils 6, Apps 4,
+ * Controller 1, Client 1, +1 rcx-carried @0x14084b346). Every site does
+ * `mov (%rax),%rcx; mov (%rcx),%rax; call *[rax+slot]` with NO test of the
+ * ContextInit return (always non-null: desc+0x10) and NO test of the iface
+ * (*[desc+0x10]) before the vtable deref. 0 direct [ctx+8]/[ctx+0x10] loads
+ * (all access via lea+ContextInit). The only null-guarded consumers are the
+ * two accessor wrappers (User 0x140189400, Friends 0x140189450 -- the latter
+ * renamed this session): their 4+2 call sites test the returned iface
+ * (e.g. @0x140801430/43e, WinMain @0x14089c277) because the accessor returns
+ * the iface itself, which CAN be null.
+ * Consequence: P64 (new, candidate): if FindOrCreate/CreateInterface returns
+ * NULL for any interface (Steam client absent version, user==0, shutdown
+ * raced), the iface slot stays NULL, ContextInit still returns desc+0x10
+ * non-null, and the very next consumer faults reading the vtable at
+ * address 0 (e.g. UGC submit @0x1401f75ba). No early-out, no assert, no log.
+ * Runtime discriminator: harness-patch FindOrCreate to return 0 for
+ * "STEAMUGC_INTERFACE_VERSION017" (or zero [0x140cc5690+0x10] and bump
+ * [0x13b4457f0] so ContextInit re-runs init returning null), then submit a
+ * workshop query; expect AV @0x1401f75ba pre-fix. Fix shape: null-test
+ * *ContextInitResult before vtable deref at consumer sites (or once in the
+ * initializer wrapper: log+abort with a named message instead of storing 0).
+ */
+typedef struct swa_steam_ctx_desc_2225 {
+    void *init_fn;          /* +0x00: descriptor initializer (exe 0x140189xxx) */
+    uint64_t generation;    /* +0x08: sentinel vs DLL [0x13b4457f0]; 0 on disk */
+    void *iface;            /* +0x10: ISteam* ptr; NULL possible if factory failed */
+} swa_steam_ctx_desc_2225;
+
+/* 2026-12-09 22:56 session: crash-reporter conflict settlement block.
+ * Resolves the triple-name cluster at 0x1401ccbe0 / 0x1401ced70 / 0x1401d0d90
+ * (A file_io_helper_* backfill vs I crash_* vs K write_crash_*) with body-read
+ * evidence; recommends overrides.txt adopt crash_minidump_write,
+ * crash_build_json_payload, crash_report_json_send. No persisted struct
+ * changed; this block only records the call chain + write sites.
+ *   crash_report_trigger (0x1401cc8b0) / crash_reporter_worker_thread
+ *     (0x1401ccb20)  --call(no args, TLS state)-->  crash_minidump_write
+ *     (0x1401ccbe0): module enum + MiniDumpWriteDump(0x1024) +
+ *     crash_build_json_payload (0x1401ced70, sole caller @0x1401cce55)
+ *     + ".log" CreateFileW/WriteFile tail.
+ *   crash_report_send_thread (0x1401d11b0) --tail--> crash_report_json_send
+ *     (0x1401d0d90): summary POST to geometa.co.uk + upload_file_to_crash_api x3.
+ * Evidence: REA infos ev_8b5c0eda/ev_a3586cf4/ev_99cd2e5e; callers
+ * ev_9dd390f8/ev_5ef3005d/ev_8459ddb3; pseudos ev_47c65d53(0x1401ccbe0),
+ * ev_e9547fcd(0x1401ced70), ev_e12e42a9(0x1401d0d90); own objdump
+ * scratch/crashconflict2206/f_1401ccbe0.asm (253 lines) +
+ * f_1401ced70.asm tail (CreateFileW state+0x21cf18).
+ */
+typedef struct swa_crash_dump_call_chain_2256 {
+    void *trigger_or_worker;   /* 0x1401cc8b0 or 0x1401ccb20: caller of dump writer */
+    void *dump_writer;         /* 0x1401ccbe0 crash_minidump_write (907B, 8 blocks) */
+    void *json_builder;        /* 0x1401ced70 crash_build_json_payload, sole-called @0x1401cce55 */
+    void *send_thread;         /* 0x1401d11b0 crash_report_send_thread trampoline */
+    void *json_sender;         /* 0x1401d0d90 crash_report_json_send (POST + upload x3) */
+} swa_crash_dump_call_chain_2256;
+
+/* 2026-12-09 22:09 session: GLFW teardown/init conflict settlement block.
+ * Resolves CONFLICTS.md:10-11 (A platform_glfw_* vs I *_thread) by body reads;
+ * recommends overrides.txt adopt A's names. No persisted struct changed.
+ *   platform_glfw_ensure_initialized (0x14008e5f0, 596B REA / .pdata split
+ *     23B head + 534B body + 39B tail): fast-path [0x140ced670]!=0 -> 1;
+ *     else memset state 0x1f68, class-init 0x140092060, critsec+TlsAlloc x2,
+ *     [ced670]=1, QPC/input init -> 1; any fail leg -> teardown -> 0.
+ *   platform_glfw_teardown (0x14008dfa0, 770B): drains window/monitor lists,
+ *     frees monitor bufs, zeroes [ceda68]/[ceda70]/[ced670], TLS/class fini,
+ *     tail-jmp memset(&ced670,0,0x1f68). Callers exactly x3 (gate-fail,
+ *     window-fail, shutdown) -- no thread create/join in either body.
+ * Evidence: REA infos ev_08e3609a/ev_52c33cc9/ev_fa41880a; REA callers
+ * ev_f6147b71 (x3)/ev_868a822b (x2); own asm scratch/glfwconflict2209/
+ * f_14008dfa0.asm + f_14008e5f0.asm; own pefile .pdata + E8 census x3/x2.
+ */
+typedef struct swa_platform_glfw_lifecycle_2209 {
+    void *ensure_initialized; /* 0x14008e5f0 platform_glfw_ensure_initialized */
+    void *teardown;           /* 0x14008dfa0 platform_glfw_teardown */
+    uint32_t initialized_flag;/* 0x140ced670 gate byte/dword (1 after success) */
+    void *monitor_list_buf;   /* 0x140ceda68 monitor array base */
+    int32_t monitor_list_count;/* 0x140ceda70 monitor count */
+} swa_platform_glfw_lifecycle_2209;
+
+/* 2026-12-09 22:15 session: mm_thread_object CONFLICTS cluster settlement
+ * block (CONFLICTS.md:135-140, A mm_thread_object_* vs I bare forms) +
+ * twin EH funclet closure. Body-verified this session (REA infos
+ * ev_e7ca17a3/ev_1863a916/ev_128c28b5/ev_e1d3a4f4/ev_2ccbe097/ev_34c201ee
+ * user_defined A names; own asm scratch/threadconf2213/
+ * f_thread_cluster_14017ca90.asm + f_14018c340_twin.asm; own E8/jmp
+ * census). Recommend human settle all six rows to A (prefix/family
+ * consistency; I bodies concur on mechanism at every row).
+ *   mm_thread_object_join_thread (0x14017ca90): _Thrd_join-equiv
+ *     0x140963f70 on {handle@+0x0,tid@+0x8}; aborts code1 (tid==0)
+ *     /5 (self) /2 (join fail) via 0x14095efb8; zeroes block.
+ *     E8/jmp x3 (stop tail-jmp, queue shutdown, ocean).
+ *   mm_thread_object_set_thread_description (0x14017cb00): per-call
+ *     resolve GetProcAddress(kernel32,"SetThreadDescription"), ANSI->wide
+ *     convert, GetCurrentThread call; fallback raise-exception twin
+ *     0x14017cc20 (sole caller). E8 x2 (thread proc + task worker).
+ *   mm_thread_object_dtor (0x14017cc60): vptr<-base vt, free name@+0x78,
+ *     mutex dtor @+0x20, noreturn if started dword@+0x10!=0.
+ *     E8/jmp x16 (derived-dtor tail-jmps + piracy/api calls).
+ *   mm_thread_object_start_thread (0x14017ccc0): stop=0, alloc16 ctx
+ *     {obj,&thread_proc}, _beginthreadex wrapper, handle block to obj+8,
+ *     started byte +0x18=1. E8 x3 (api ctor, ocean, update tail-jmp).
+ *   mm_thread_object_stop_thread (0x14017cd90): lock @+0x20, stop=1,
+ *     unlock, tail-jmp join -- no join logic in body. E8 x3.
+ *   mm_thread_object_default_tick (0x14017ce10): 12B Sleep(1) thunk,
+ *     NOT in .pdata, E8 x0 (vtable slot1 only, base + piracy vt).
+ *   mm_network_object_host_mutex_dtor_and_queue_clear_b (0x14018c340):
+ *     twin EH funclet of ..._clear (0x14018c310): mutex-dtor(host+0x18)
+ *     then jmp ring_queue_ptr_elem_clear_b 0x1408db5d0. FUN_ pre-rename;
+ *     now user_defined ev_9a6bf0c7. EH-unwind only (jmp x2, qword x0).
+ */
+typedef struct swa_mm_thread_object_settlement_2215 {
+    void *join_thread;        /* 0x14017ca90 mm_thread_object_join_thread */
+    void *set_description;    /* 0x14017cb00 mm_thread_object_set_thread_description */
+    void *dtor;               /* 0x14017cc60 mm_thread_object_dtor */
+    void *start_thread;       /* 0x14017ccc0 mm_thread_object_start_thread */
+    void *stop_thread;        /* 0x14017cd90 mm_thread_object_stop_thread */
+    void *default_tick;       /* 0x14017ce10 mm_thread_object_default_tick (Sleep(1), no .pdata) */
+    void *host_mutex_clear_b; /* 0x14018c340 twin EH funclet -> 0x1408db5d0 */
+} swa_mm_thread_object_settlement_2215;
+
+/* mm_thread_task destructor-body settlement (update 2026-12-09 22:23
+ * session; REA infos ev_7398cab6 cf50 / ev_fe933ac0 d1c0, pseudos
+ * ev_7a4f5a15 cf50 / ev_d390ba7e d1c0, own asm
+ * scratch/threadcf50_222x/f_14017cf50.asm + f_14017d1c0.asm):
+ * mm_thread_task (vtable 0x140b6d360) base layout attested: vptr +0x00,
+ * done/state int32 +0x08, mutex +0x10, mm_signal +0x60 (vptr reset to
+ * 0x14010258 by cf50), condvar +0x68, queued/running byte +0xb0.
+ * cf50 = destructor_body (non-deleting half): vptr reset, lock, wait
+ * while +0xb0!=0, unlock, signal dtor, mutex dtor. d1c0 = virtual_0
+ * scalar-deleting dtor (cf50 + free 0xb8 if flags&1). CONFLICTS.md:141
+ * (B destructor_body vs I thread_task_wait_not_queued) -- recommend
+ * human settle to B; I name describes only the wait leg. */
+typedef struct swa_mm_thread_task_destructor_body_2223 {
+    void *destructor_body; /* 0x14017cf50 mm_thread_task::destructor_body (189B) */
+    void *scalar_deleting_dtor; /* 0x14017d1c0 mm_thread_task::virtual_0 (52B, free 0xb8) */
+    void *set_state_and_signal; /* 0x14017d010 sibling (push/worker path, unchanged) */
+    void *wait_predicate; /* 0x14017d0a0 sibling timed-predicate wait (16 callers, unchanged) */
+} swa_mm_thread_task_destructor_body_2223;
+
+/* P51 forged-header chain (update 2026-12-09 22:26 session; REA pseudos
+ * ev_aee05bdd decompress / ev_1dd12f0d compress / ev_05d75966 vehicle-load /
+ * ev_c0b40de7 spatial / ev_1466cc8a zero-caller / ev_86c3aab3 inflate core;
+ * own asm scratch/decompcap222x/f_14021ce40_cf70.asm):
+ * wire blob = {u32 orig_len @+0x00, zlib payload @+0x04}; pair layout
+ * {buf+0x00, len u32+0x08}. decompress_data_with_orig_len_header
+ * 0x14021cf70 trusts orig_len verbatim: _aligned_malloc((ulonglong)orig,
+ * 0x10) unchecked (may return NULL), len field set to orig BEFORE inflate,
+ * FUN_14017dd50 core 0x14017dd50 inflates with avail=orig. Compressor
+ * bound (0x14021ce40): comp_cap = max(orig*110/100+0x80,
+ * orig+orig/0x7c00*5+0x85); stored header is orig itself.
+ * Network-fed callers: client accept type-0x10 (0x140846630, msg+0x30
+ * blob), drain type-0xc (0x140549660, queue elem+0x18) + inline twin on
+ * elem+0x28 when singleton byte+0x108 set, drain type-0xd spatial
+ * (0x14077dc80, elem+0x38). Local caller: save_scene param_5+0x90 (+ inline
+ * twin on param_5+0xa0 gated singleton+0x108, ev_32348ffa).
+ * Fix shape recorded in PROGRESS-A P51 (22:26): reject
+ * orig > comp_len*100/110 slack (or absolute 0x2000000 mirror) before
+ * alloc, test alloc result; NULL already frees+zeroes on inflate fail. */
+typedef struct swa_orig_len_blob_2226 {
+    uint32_t orig_len; /* +0x00 attacker-controlled on wire paths */
+    uint8_t payload[]; /* +0x04 */
+} swa_orig_len_blob_2226;
+
+/* Vehicle-load builders (update 2026-12-09 22:30 session; REA infos
+ * ev_b7919ba5/ev_740a3497/ev_8891a03e; own asm
+ * scratch/vehload2239/f_1405d8960_caller.asm +
+ * f_1405d9450_primary.asm + f_1405dbe70_alternate.asm +
+ * f_140868620_drain.asm): write_pending_vehicle_xml_and_build_load_tasks
+ * 0x1405d8960 (2796B) iterates the pending ring at scene+0x320
+ * (state==5 at entry+0x10 @0x1405d8ac0), writes pending XML
+ * (0x1401f1320 main / 0x1401f37a0 alt), then calls primary
+ * 0x1405d9450 and alternate 0x1405dbe70. Both builders: spatial/bbox
+ * pre-filter, name+read disk file (0x1401f16f0), recompress main blob
+ * locally (0x14021ce40), optional singleton+0x108-gated "bin" sidecar
+ * (list 0x1401f0680, read 0x1401f1900, MD5, serialize 0x140911a10,
+ * deflate 0x14017d880), alloc vehicle_load_request_alloc 0x1405499b0,
+ * enqueue network_outgoing_enqueue_vehicle_load_task 0x140549660.
+ * P51 scoping: builder-path blobs are locally recompressed/sidecar-deflated
+ * (trusted-local headers); the network-fed vehicle-load ingress is the
+ * drain type-0xc leg (0x140868620: elem+0x18/+0x28 -> enqueue args 3/4),
+ * NOT these builders. Builder entries come from pending-ring state==5,
+ * not from the wire. Drain type-0xd spatial leg passes elem+0x38. */
+typedef struct swa_vehicle_load_builder_2230 {
+    void *write_pending_xml;   /* 0x1405d8960 write_pending_vehicle_xml_and_build_load_tasks (2796B) */
+    void *primary_builder;     /* 0x1405d9450 build_vehicle_load_task_from_bin_sidecar_primary (10772B) */
+    void *alternate_builder;   /* 0x1405dbe70 build_vehicle_load_task_from_bin_sidecar_alternate (7065B) */
+    void *network_drain_leg;   /* 0x140868620 network_queue_drain type-0xc enqueue leg (network-fed) */
+} swa_vehicle_load_builder_2230;
+
+/* 2026-12-09 22:42 session: pending-vehicle XML write/delete branch +
+ * wire->ce320 queue edge (P51 provenance close; chain record only, no
+ * persisted struct changed). 0x1405d8960 per entry (matched rsi, id=[rsi+4]):
+ *   write leg ([rsi+1]==0 && [rsi+0xd4]==0 @0x1405d8b89/93): path 0x1404c8d00
+ *     (working/vehicles/<id>_state.xml), serialize 0x1404c3b00 -> pair
+ *     [rsp+0x50], write 0x1401f1320 flag=0 @0x1405d8c4a (return IGNORED, nop).
+ *   delete leg (else @0x1405d8c97): path 0x1404c8d00, delete via
+ *     0x1401f37a0 @0x1405d8cb5 (return IGNORED; 0x1401f37a0 itself discards
+ *     its callee result -- and $~1,%edi @0x1401f38cd).
+ * Downstream execute 0x1405493f0 (vtable slot1, 0 E8 callers) -> finalize
+ * 0x1404be600: singleton+0x108 gate @0x1404be63d je skip 0x1404be7f2, blob
+ * pair len test @0x1404be650 jbe skip -- missing/stale XML resolves to
+ * skip, not fault (head read; execute derefs [task+0xc0]+8 unchecked but
+ * task is enqueue-constructed non-null).
+ * Wire edge: host handler 0x14023f1c0 type2 @0x14023f262 find peer by
+ * [pkt+4] vs rec+0x80 -> outer deserialize 0x14023cc80(peer+0xc0, stream)
+ * @0x14023f31e; factory JT @0x14023d2c8 type12->0x14023d0c9 (0x50 obj,
+ * [obj+8]=0xc), type13->0x14023d11d (0x48 obj, [obj+8]=0xd), slot0 fills.
+ * Applier 0x14085e920 (peer+0xc0 ring, JT @0x14085f67c types7..13):
+ * types 0xc/0xd idx5/6 -> 0x14085f5c6 ring_queue_remove_at 0x1408bb260
+ * @0x14085f5cc + inline push into game+0xce320 ring @0x14085f5d4-61a
+ * (dec loop idx @0x14085f61e). Drain 0x140868620 pops ce320: 0xc ->
+ * enqueue elem+0x18(elem main)/+0x28(sidecar)/+0x38(xml)/+0x48/+0x49;
+ * 0xd -> spatial elem+0x38. P51 fix points: wrapper 0x14021cf70 + enqueue
+ * inline twin + spatial leg; builders 0x1405d9450/0x1405dbe70 excluded
+ * (locally recompressed headers). Slot0 bodies for vt 0x140b73c50 /
+ * 0x140b8fd68 NOT read (blob-pair assignment bound recorded open). */
+typedef struct swa_wire_queue_2242 {
+    void *xml_write_head;      /* 0x1405d8b77 write/delete predicate block */
+    void *wire_enqueue_leg;    /* 0x14085f5c6 applier types 0xc/0xd -> ce320 push */
+    void *outer_factory_12;    /* 0x14023d0c9 type-0xc object ctor (0x50) */
+    void *outer_factory_13;    /* 0x14023d11d type-0xd object ctor (0x48) */
+} swa_wire_queue_2242;
+
+/* 2026-12-09 22:5x session (A, slot0_2255): outer type-0xc / type-0xd message objects.
+   VTABLES: type 0xc vtable 0x140b73c50 (slot0 0x14023c270 serialize; following qwords are
+   RTTI-adjacent string bytes, NOT more slots -- single-slot vtable), type 0xd vtable
+   0x140b8fd68 (slot0 0x14023c390; slots 1..5 = data 0x140be0328 + code 0x1403c4b00 /
+   0x140327dd0 / 0x140327f60 / 0x1403c1540). COLs 0x140bd5a98 / 0x140bc2540 (sig=1,
+   mdisp/pdisp/vdisp form; type descriptors hold mangled names at +0x10 -- class names not
+   decoded this session, no name claimed).
+   TYPE 0xc (alloc 0x50, type tag 0xc @obj+8): field map from slot0 0x14023c270 read mode --
+     +0x10 u32 id (wire u32 if remaining>3);
+     +0x18 blob pair {ptr,len} MAIN   -> drain enqueue main arg, wrapper decompress 0x14021cf70
+     +0x28 blob pair {ptr,len} SIDECAR -> drain enqueue sidecar arg, inline-twin decompress
+     +0x38 blob pair {ptr,len} XML    -> drain passes elem+0x38 as [rsp+0x20] third blob
+     +0x48 u8 flag A (wire byte ==1), +0x49 u8 flag B (wire byte ==1)
+       (drain forwards elem+0x48/0x49 bytes verbatim to enqueue at 0x1408686c4-72b).
+   TYPE 0xd (alloc 0x48, tag 0xd @obj+8): field map from slot0 0x14023c390 read mode --
+     +0x10 u16 id (wire u16 if remaining>1);
+     +0x18..+0x2f opaque 0x18-byte spatial block (copied whole iff remaining>=0x18);
+     +0x30 u32 (wire u32 if remaining>3);
+     +0x38 blob pair {ptr,len} -> drain spatial update 0x14077dc80 blob ref.    */
+typedef struct swa_outer_type0xc_2255 {
+    void *vtable;              /* +0x00 0x140b73c50 */
+    uint32_t type_tag;         /* +0x08 = 0xc */
+    uint32_t id;               /* +0x10 wire u32 */
+    void *main_blob_ptr;       /* +0x18 blob pair ptr */
+    uint32_t main_blob_len;    /* +0x20 blob pair len */
+    void *sidecar_blob_ptr;    /* +0x28 blob pair ptr */
+    uint32_t sidecar_blob_len; /* +0x30 blob pair len */
+    void *xml_blob_ptr;        /* +0x38 blob pair ptr */
+    uint32_t xml_blob_len;     /* +0x40 blob pair len */
+    uint8_t flag_a;            /* +0x48 wire byte==1 */
+    uint8_t flag_b;            /* +0x49 wire byte==1 */
+} swa_outer_type0xc_2255;
+typedef struct swa_outer_type0xd_2255 {
+    void *vtable;                  /* +0x00 0x140b8fd68 */
+    uint32_t type_tag;             /* +0x08 = 0xd */
+    uint16_t id;                   /* +0x10 wire u16 */
+    uint8_t spatial_block[0x18];   /* +0x18..+0x2f opaque */
+    uint32_t field_30;             /* +0x30 wire u32 */
+    void *blob_ptr;                /* +0x38 blob pair ptr */
+    uint32_t blob_len;             /* +0x40 blob pair len */
+} swa_outer_type0xd_2255;
+
+/* 2026-12-09 23:02 UTC session (A, slot0cls2302): outer type-0xc/0xd class
+   identities decoded from COL type-descriptors (closes 22:55 next-step (v)).
+   Vtable COL walk (own pefile): vt[-1] = COL sig=1, pTD RVA at COL+12 ->
+   TD name at TD+0x10. type-0xc vt 0x140b73c50 -> COL 0x140bd5a98 ->
+   TD 0x140cd1b20 ".?AUc_network_message_server_to_client_set_vehicle_data@@"
+   (slot0 0x14023c270; slots+1.. are string bytes -- single-slot vtable).
+   type-0xd vt 0x140b8fd68 -> COL 0x140bc2540 -> TD 0x140cd75b0
+   ".?AUc_network_message_server_to_client_use_workbench@@" (slot0 0x14023c390).
+   The swa_outer_type0xc_2255 / swa_outer_type0xd_2255 field maps above stand;
+   only the class names change: 0xc = server_to_client_set_vehicle_data
+   (the host pushes vehicle blobs to joining clients; drain 0x140868620 feeds
+   elem+0x18/+0x28/+0x38 to the vehicle-load enqueue), 0xd =
+   server_to_client_use_workbench (drain forwards elem+0x38 to spatial
+   update 0x14077dc80). Both slot0 fns renamed in checkpoint-A this session. */
+
+/* 2026-12-09 23:0x UTC session (A, outerreg2304): complete outer-message
+   registry types 1..0x11 (closes 23:03 next-step (v) second half).
+   Factory: network_message_outer_collection_serialize 0x14023cc80 READ leg
+   JT @0x14023d2c8 (17 RVA dwords, types 1..17). Each arm: alloc via
+   0x14095ca68, [obj+8]=type, vtable stamp, field zero-init, slot0 call,
+   ring push @0x14023d255. COL walk (own pefile): vt[-1]=COL sig=1 off=0
+   cd=0, pTD_RVA at COL+12, pCD at COL+16, pSelf==COL RVA at COL+20;
+   TD name at TD+0x10.
+   type  name (TD)                                    alloc  vtable       slot0
+   0x01  client_to_server_handshake                  0x58   0x140b5fc78  0x14023c7f0
+   0x02  client_to_server_set_loaded                0x10   0x140b12468  0x14008fce0 (shared ret-0)
+   0x03  client_to_server_request (envelope)        0xd0   0x140b8a558  0x14023ca90
+   0x04  client_to_server_set_controlling_peer      0x10   0x140b091f0  0x14008fce0
+   0x05  client_to_server_disconnect                0x10   0x140b8d430  0x14008fce0
+   0x06  server_to_client_fail_handshake            0x28   0x140b97180  0x14023c870
+   0x07  server_to_client_handshake                 0x40   0x140b797e8  0x14023c8d0
+   0x08  server_to_client_update                    0x30   0x140b0f860  0x14023c1e0
+   0x09  server_to_client_set_network_tick          0x18   0x140b7df70  0x14021fde0 (shared 2xu32)
+   0x0a  server_to_client_connected_players         0x28   0x140b76b40  0x14023cb40
+   0x0b  server_to_client_player_disconnected       0x18   0x140b691b0  0x14021f310 (shared u16+i32)
+   0x0c  server_to_client_set_vehicle_data          0x50   0x140b73c50  0x14023c270 (23:03)
+   0x0d  server_to_client_use_workbench             0x48   0x140b8fd68  0x14023c390 (23:03)
+   0x0e  client_to_server_request_spawn_vehicle     0x118  0x140b608c0  0x14023c5a0 (ctor 0x14023c460)
+   0x0f  client_to_server_request_mod_file_download 0x18   0x140b1cc68  0x140221c20
+   0x10  server_to_client_mod_file_download         0x40   0x140b72ee8  0x14023cc40
+   0x11  server_to_client_downloads_complete        0x10   0x140b0d100  0x14008fce0
+   All 17 classes are single-slot vtables (slot0 only; following qwords are
+   adjacent .rdata). Factory arm targets: 1->0x14023cdea 2->0x14023ce12
+   3->0x14023ced1 4->0x14023d073 5->0x14023d09e 6->0x14023ce3c 7->0x14023ce86
+   8->0x14023cf8b 9->0x14023cfda 10->0x14023d006 11->0x14023d044
+   12->0x14023d0c9 13->0x14023d11d 14->0x14023d16d 15->0x14023d195
+   16->0x14023d1c7 17->0x14023d223. This session renamed checkpoint-A slot0s
+   for types 6,7,8,10,14,15 (were FUN_-default). Types 2,4,5,17 share the
+   empty stub 0x14008fce0 (ret $0, no .pdata; already named shared_void_noop_
+   stub by E/G -- deliberately NOT renamed here, shared body). Type 9
+   0x14021fde0 and type 11 0x14021f310 are shared bodies across classes
+   (A generic name at SYMBOLS-A:230 stands for 9; F correction for 11
+   stands) -- deliberately not renamed here. No persisted struct changed.
+   Field maps for 0xc/0xd remain in swa_outer_type0xc_2255/d_2255. */
+typedef struct swa_outer_registry_2304 {
+    void *outer_factory;       /* 0x14023cc80 network_message_outer_collection_serialize */
+    void *outer_jump_table;    /* 0x14023d2c8 17 RVA entries types 1..0x11 */
+    void *slot0_fail_handshake;    /* type 6  0x14023c870 */
+    void *slot0_handshake;         /* type 7  0x14023c8d0 */
+    void *slot0_update;            /* type 8  0x14023c1e0 */
+    void *slot0_connected_players; /* type 10 0x14023cb40 */
+    void *slot0_spawn_vehicle;     /* type 14 0x14023c5a0 */
+    void *slot0_mod_download_req;  /* type 15 0x140221c20 */
+} swa_outer_registry_2304;
+
+/* 2026-12-09 23:08 session: image-wide shared-slot0 census record
+   (own pefile scan3_out.txt). Two codec bodies are shared across the whole
+   event family -- any silent-short-read fix in them lands everywhere at once.
+   fde0 (15 classes, 9 s2c + 6 c2s): two-i32 obj+0x10/+0x14 exchange.
+   f310 (4 classes, all s2c): u16 obj+0x10 + i32 obj+0x14 exchange.
+   Both silent-skip on short stream. Stub 0x14008fce0: 6386 .rdata qword
+   hits (ret $0, no .pdata); class names per hit are in scan3_out.txt.
+   No persisted struct changed -- this typedef is a census record only. */
+typedef struct swa_shared_slot0_census_2308 {
+    void *codec_two_int32;   /* 0x14021fde0, 15 vtables slot0 */
+    void *codec_u16_int32;   /* 0x14021f310, 4 vtables slot0 */
+    void *noop_stub;         /* 0x14008fce0, 6386 hits .rdata */
+} swa_shared_slot0_census_2308;
+
+/* 2026-12-09 23:09 session: nested s2c event-ring serializer record
+   (0x140228c00, CONFLICTS.md:311). Ring struct is the standard embedded
+   queue; stream is swa_network_stream. Read leg dispatch is the 196-entry
+   IB-relative JT at 0x14022b3c4 (types 1..0xc4); write leg loops the ring
+   writing [elem+8] type + slot0. Sole entry is the tail-jmp from the
+   type-8 update serialize at 0x14023c246. Own rel32 census: E8=0 E9=1.
+   Checkpoint-A now carries network_event_ring_serialize (E/G name).
+   No persisted struct changed -- record only. */
+typedef struct swa_nested_event_ring_2309 {
+    void *ring_serializer;    /* 0x140228c00 network_event_ring_serialize (.pdata 0x140228c00-0x14022b6d4) */
+    void *jump_table_196;     /* 0x14022b3c4 IB-relative RVA entries, types 1..0xc4 */
+    void *sole_caller_tail;   /* 0x14023c246 jmp from c_network_message_server_to_client_update::serialize */
+} swa_nested_event_ring_2309;
+/* 2026-12-09 23:09 session addendum to swa_shared_slot0_census_2308:
+   E8/E9 honesty bound CLOSED -- fde0 E8=0 E9=0, f310 E8=0 E9=0 (own
+   pefile rel32 scan over .text); both bodies are vtable-slot0-only.
+   Ghidra caller rows (fde0 x6, f310 x3) are containing-procedure refs
+   (slot0/stamp sites incl. indirect `call *(%r8)` in factory helpers
+   0x1408f9790/98f0/9a00/9e20), not direct-call evidence. */
+
+/* 2026-12-09 23:13 session: mm_thread_task queue/predicate settlement
+   record (0x14017d0a0 / 0x14017d580 / 0x14017d1c0). Task struct is the
+   0xb8 mm_thread_task (vtable 0x140b6d360, COL 0x140bf6680,
+   TD .?AUmm_thread_task@@): state int32 +8 (ctor 0, set_state
+   0x14017d010, read by predicate 0x14017d0a0), mutex +0x10, signal
+   (CV) +0x60/+0x68, queued byte +0xb0 (set=1 unlocked by push
+   0x14017d580 @0x14017d59a, cleared by worker execute, awaited by
+   destructor_body 0x14017cf50). Queue struct: ring {buf+0x18,
+   cap+0x20, head+0x24, count+0x28}, mutex +0x38, CV +0x90.
+   Census: pred E8=16/E9=0 (12 owners), push E8=13/E9=0 (12 owners),
+   vt0 E8=0/E9=0 (slot0-only), dtor-body E8=13/E9=24.
+   Checkpoint-A now carries mm_thread_task::virtual_0 (d1c0 promoted).
+   No persisted struct changed -- record only. */
+typedef struct swa_mm_thread_task_queue_2313 {
+    void *predicate_done;    /* 0x14017d0a0 thread_task_is_done_locked (118B, .pdata 0x14017d0a0-0x14017d117) */
+    void *queue_push;        /* 0x14017d580 thread_task_queue_push (218B, .pdata 0x14017d580-0x14017d65b) */
+    void *task_virtual_0;    /* 0x14017d1c0 mm_thread_task::virtual_0 slot0, 0xb8 (52B, .pdata 0x14017d1c0-0x14017d1f4) */
+    void *task_vtable;       /* 0x140b6d360 mm_thread_task, COL 0x140bf6680 TD .?AUmm_thread_task@@ */
+} swa_mm_thread_task_queue_2313;
+
+/* 2026-12-09 23:15 session: mm_network_object_host cluster settlement
+   record (CONFLICTS.md:166-170). Five bodies, all checkpoint-A
+   user_defined A names; F/I/J forms concur on mechanism. Host object
+   alloc 0x188 (ctor 0x14018b800 is sole [host+0x04] key-counter reset;
+   teardown/dtor never reset it -- P59-key exposure monotone per object).
+   Session-entry ring at host+0x10 {buf,cap,head,count} stride 0x200;
+   per-entry inbound[8] @+0x28 stride 0x18 + outbound[8] @+0xe8 stride
+   0x20 + scratch triple @+0x1e8..; cmd queue at host+0x98 (mutex +0xb0)
+   carries 0x30 packets {type@+0, key@+4, steam@+8, reason/pending@+0x10/
+   +0x28}. Census: ctor E8=1 (create-host 0x14018d8e0), create E8=1
+   (poll-intake 0x14018b460), remove E8=5 (all tick), teardown E8=2
+   (tick+shutdown), tick E9-twin E8=1 (api-tick 0x14018c650); all E9=0,
+   all true .pdata entries. No persisted struct changed -- record only. */
+typedef struct swa_mm_network_host_cluster_2315 {
+    void *ctor;       /* 0x14018b800, 293B, sole +0x04 reset */
+    void *create;     /* 0x14018ae40, 378B, sole caller poll-intake */
+    void *remove;     /* 0x14018b050, 1037B, x5 tick callers */
+    void *teardown;   /* 0x14018b930, 641B, no +0x04 reset */
+    void *tick;       /* 0x14018bbc0, 1459B, sole caller api-tick */
+} swa_mm_network_host_cluster_2315;
+
+/* 2026-12-09 23:16 session: mm_network_api object-cluster settlement
+   record (CONFLICTS.md:171-173). Api vtable 0x140ba2e90 (COL* 0x140bca910,
+   TD 0x140ce3838 ".?AUmm_network_api@@"): slot0 0x14008fce0 empty, slot1
+   tick 0x14018c650 (vtable-only, E8=E9=0, Sleep(1) tail b901000000
+   @0x14018ca6a; .pdata 0x14018c650-0x14018caad), slot2 shutdown
+   0x14018cab0. Process fn 0x14018d0c0 (E8=1 fixed-step @0x14086a624 +
+   E9=1 drain tail @0x14023f1b2) iterates holder rings +0x108/+0x120 with
+   the inverted null guard (JZ into body @0x14018d115/227 -- P41 stands,
+   re-verified this session). Creators 0x14018d8e0/db60 append holder
+   rings count-first unlocked (count/slot-zero/alloc/ctor/wrap), api+0xb8
+   held ONLY for the raw-list append (+0x88/+0xa0). No persisted struct
+   changed -- record only. */
+typedef struct swa_mm_network_api_cluster_2316 {
+    void *tick;          /* 0x14018c650 slot1, vtable-only */
+    void *process;       /* 0x14018d0c0 holder GC */
+    void *create_host;   /* 0x14018d8e0, sole caller disconnect_cleanup */
+    void *create_client; /* 0x14018db60, sole caller begin_client_connect */
+    void *api_vtable;    /* 0x140ba2e90 [empty, tick, shutdown] */
+} swa_mm_network_api_cluster_2316;
+
+/* 2026-12-09 23:2x session: mm_network client-subcluster close-out
+   record (companion to CONFLICTS.md:171-173 api rows; no CONFLICTS
+   rows at the five addresses -- grep clean). Five bodies, all
+   checkpoint-A user_defined A names; I/J forms concur on mechanism.
+   Shutdown 0x14018cab0 (346B) holds api+0xb8 whole-body (lock
+   @0x14018cae3, tail unlock jmp @0x14018cbfe) over host teardown
+   0x14018b930 + client teardown_notify 0x14018a580 loops. Poll
+   0x14018c370 (724B) sole caller tick; intakes a0a0 (834B) / b460
+   (912B) sole caller poll; client tick a7a0 (1146B) sole caller
+   tick. Census: cab0 E8=0/E9=0 + 1 .rdata qword @0x140ba2ea0
+   (slot2); c370 E8=1 @0x14018c677 owner tick; a7a0 E8=1
+   @0x14018c809 owner tick; b460 E8=1 @0x14018c560 owner poll;
+   a0a0 E8=1 @0x14018c62c owner poll; all E9=0, all true .pdata
+   entries. No persisted struct changed -- record only. */
+typedef struct swa_mm_network_client_cluster_232x {
+    void *shutdown;      /* 0x14018cab0, vtable slot2, no direct callers */
+    void *poll;          /* 0x14018c370, sole caller tick 0x14018c650 */
+    void *client_tick;   /* 0x14018a7a0, sole caller tick */
+    void *host_intake;   /* 0x14018b460, sole caller poll */
+    void *client_intake; /* 0x14018a0a0, sole caller poll */
+} swa_mm_network_client_cluster_232x;
+
+/* 2026-12-09 23:2x session: dtor-subcluster close-out (CONFLICTS.md:174-176
+ * settlement evidence). Three bodies verified end-to-end (own asm +
+ * REA pseudo, insn-concur). No persisted struct changed -- record only.
+ * 0x14018e060 frees one 0x18 reassembly elem iff len!=0 && ptr!=0 (zeroing
+ * inside the free fallthrough); 0x14018e090 is a pure trampoline to
+ * ring_queue_0x10_ptr_len_clear 0x1408db390; 0x14018e320 is the full
+ * 0x188 host-obj dtor (zero [+0x04] stores; pending-ring +0x28..+0x38
+ * freed-once, elem-clear absent -- :646 candidate, runtime pending). */
+typedef struct swa_mm_network_dtor_cluster_232x {
+    void *reassembly_buffer_dtor;  /* 0x14018e060, 46B, eh-elem x8 stride 0x18 */
+    void *channel_queue_dtor;      /* 0x14018e090, 20B trampoline */
+    void *host_dtor;               /* 0x14018e320, 169B, E8 x10 owners */
+} swa_mm_network_dtor_cluster_232x;
+
+/* 2026-12-09 23:23 session: mm_network client-dtor + holder-release pair
+   record (closes 23:2x next-step (v); CONFLICTS.md:984 ed340 row carries
+   A-vs-I settlement evidence; e1a0/e2a0/dfe0/ed2b0 have no CONFLICTS
+   rows -- census-only convergence). Bodies: client object dtor
+   0x14018e1a0 (244B, E8=10 owners + E9=10 funclets; scratch pair at
+   client+0x1d8/+0x1e0 freed inside the len-gated fallthrough), client
+   holder release 0x14018e2a0 (118B, E8=2: api dtor + CRT funclet; PLAIN
+   dec, slot nulled on both paths), host holder release 0x14018dfe0
+   (118B, E8=2 twin; PLAIN dec), host holder copy-addref 0x1408ed340
+   (142B, E8=0/E9=2 tail-jmps only; self-assign early-out; slot-null
+   ONLY on old!=0 path -- create-fill skips it), client holder
+   copy-addref 0x1408ed2b0 (142B, E8=0/E9=2 twin). Refcount ops are
+   PLAIN dec/inc (no lock prefix) in all four holder bodies -- correct
+   iff movers/releasers for a given holder run on one thread (I s158
+   invariant, concurred). Inline-copy release sites exist for the
+   client dtor (3 sites per F s164) but NOT as calls -- E8 censuses
+   above are complete direct-call inventories. No persisted struct
+   changed -- record only. */
+typedef struct swa_mm_network_clientdtor_cluster_2323 {
+    void *client_dtor;          /* 0x14018e1a0, 244B, E8 x10 + E9 x10 */
+    void *client_holder_release;/* 0x14018e2a0, 118B, E8 x2, PLAIN dec */
+    void *host_holder_release;  /* 0x14018dfe0, 118B, E8 x2, PLAIN dec */
+    void *host_holder_copy_addref;  /* 0x1408ed340, 142B, E9 x2 only */
+    void *client_holder_copy_addref;/* 0x1408ed2b0, 142B, E9 x2 only */
+} swa_mm_network_clientdtor_cluster_2323;
+
+/* 2026-12-09 23:26 session: queue-container dtor pair + third ring-clear
+   template record (closes SYMBOLS-A:649 UNVERIFIED db790 note). Three
+   ptr-ring clear templates now pinned: clear_a 0x1408db510 (elem data
+   +8/+0x10), clear_b 0x1408db5d0 (elem data +0x18/+0x20), clear_c
+   0x1408db790 (elem data +0x10/+0x18, sized-free 0x28 -- client cmd
+   packets). Host container dtor 0x14018c2b0 = [mtx@+0x80, clear_a@+0x68,
+   mtx@+0x18, tail clear_b@+0]; client container dtor 0x14018e110 =
+   [mtx@+0x80, clear_c@+0x68, mtx@+0x18, tail clear_a@+0]; EH funclets
+   0x14018c310 (clear_a) / 0x14018e170 (clear_c) are the compensating
+   halves. Record only; no persisted struct changed. */
+typedef struct swa_queue_container_dtor_pair_2326 {
+    void *clear_a;        /* 0x1408db510, elem data +8/+0x10 */
+    void *clear_b;        /* 0x1408db5d0, elem data +0x18/+0x20 */
+    void *clear_c;        /* 0x1408db790, elem data +0x10/+0x18, free 0x28 */
+    void *host_container; /* 0x14018c2b0, E8 x1 (host dtor) */
+    void *client_container;/* 0x14018e110, E8 x1 (client dtor) */
+    void *client_eh_funclet;/* 0x14018e170, E9 x2 funclets only */
+} swa_queue_container_dtor_pair_2326;
+
+/* 2026-12-09 ~23:3x session: tile-editor virtual_176 CONFLICTS.md:900 settlement legs (record only; no new persisted struct -- the 66-case dispatch body @0x14088ba90 owns case 1 dialog pair + case 63 Resave-All console leg; vtable 0x140b4... see SYMBOLS-A addendum; CONOUT$ handle slot [rbp+0x2d8] is a stack FILE* out-param, zero-init only by the freopen head call; case-1 cwd save r13/[rbp+0x70] restored via SetCurrentDirectoryA IAT on both cancel @0x14088c0b5 and OK @0x14088bbf2 paths). */
+typedef struct swa_tile_editor_virtual176_233x {
+    void *tile_editor_rcx_r14;      /* +0x00 rcx arg (this) */
+    void *request_rdx_r12;          /* +0x08 rdx arg */
+    void *container_r8_r13;         /* +0x10 r8 arg = c_application_data container */
+    int32_t event_id_r9d;           /* +0x18 r9d arg; dec + cmp 0x41 vs JT @0x1408903e4 */
+} swa_tile_editor_virtual176_233x;
+
+/* 2026-12-09 23:33 session: save-game dialog slot1 CONFLICTS.md:836 settlement record (record only; no new persisted struct -- vtable 0x140b0a678 slot1 @0x140b0a680 = 0x14079e330 uniquely; COL 0x140be9fc8/TD .?AUc_ui_element_save_game_dialog@@; children [this+0x70] label, [this+0x60], [this+0x78], [this+0x58] editbox (preset "my save", THE text field), [this+0x68], [this+0x80] cross, [this+0x88] tick; buf/len live on editbox child, NOT [this+0xb8/+0xc0] (0 hits); tail-jmp [vt+0xf0]). */
+typedef struct swa_save_game_dialog_slot1_2333 {
+    void *this_rsi;        /* +0x00 rcx arg (this); r14 = ctx rdx arg */
+    void *editbox_child;   /* +0x58 [this+0x58] editbox, text "my save" */
+    void *label_child;     /* +0x70 [this+0x70] label id 0xe */
+    void *cross_button;    /* +0x80 [this+0x80] action_cross id 0x1b1 */
+    void *tick_button;     /* +0x88 [this+0x88] action_tick id 0x1b2 */
+} swa_save_game_dialog_slot1_2333;
+
+/* 2026-12-09 23:4x session: CONFLICTS :739/:777 settlement records (record only; no new persisted struct -- 0x1405d2850 holder 0xc0: id@+0x00=0, str16@+0x08="", embedded c_playlist_lua_script@+0x18 (vt 0x140b1cec0), fields abs+0x58 str/+0x6c=-1/+0x70=1/+0x74=-1/+0x78 byte/+0x80 str/+0x90/+0x94/+0x98/+0xa0, dword@+0xa8=4, str16@+0xb0="data/missions/autosave" len@+0xb8; 0x14064b580 general_tab slot1 (+0x08) of vt 0x140b7aca8, COL 0x140bc9fc8/TD .?AUgeneral_tab@c_ui_playlist_script_editor@@, install @0x140660c0a, tail-jmp @0x14064c592). */
+typedef struct swa_addon_holder_c0_234x {
+    int32_t id_dword;        /* +0x00 = 0 */
+    void *name_str16_buf;    /* +0x08 str16 "" (buf) ; len @+0x10 */
+    void *embedded_script;   /* +0x18 c_playlist_lua_script (vt 0x140b1cec0) */
+    int32_t type_field;      /* +0xa8 = 4 */
+    void *path_str16_buf;    /* +0xb0 str16 "data/missions/autosave"; len @+0xb8 = 0x16 */
+} swa_addon_holder_c0_234x;
+
+/* 2026-12-09 23:37 session: save-scheduler + autosave CONFLICTS :831/:860 settlement records (record only; no new persisted struct -- 0x140777700 scheduler: scene_ctx param_1, previous-task slot param_1[0x95] (asm [r12+0x4a8]), fresh 0x170 c_game_save_thread_task via ctor 0x140794ef0 pushed to scene+0xbb908, singleton+0x52 rogue gate + [scene+0xbbb48] name, throttle [ctx+0x4f8]<300 && [ctx+0x4f4]!=0; 0x14080e700 autosave: param_1+0x13c8 entry ring [entry+0x400] sum gate (>1 writes), paths data/vehicles/tmp/autosave.xml @0x140b10b50 / autosave.png @0x140b10b88 / autosave/ @0x140b10bc8, serializer 0x1407d5ee0 pre-gate dead leg + vehicle_save_serializer + save_write_bin_entries + thumbnail 0x1407dda90 0xff101010, tail-jmp 0x140277eb0). */
+typedef struct swa_save_sched_autosave_2337 {
+    void *previously_scheduled_task; /* param_1[0x95] / [ctx+0x4a8], 0x170 task */
+    void *save_queue;                /* scene+0xbb908 streaming queue */
+    void *entry_ring;                /* param_1+0x13c8, [entry+0x400] counts */
+} swa_save_sched_autosave_2337;
+
+/* 2026-12-09 23:4x session: peer-lookup / session-query / http-task settlement records (record only; no new persisted struct -- lookups: api+0x1c0 player ring {buf+0x1c0,cap+0x1c8,head+0x1cc,count+0x1d0} key WORD rec+0x80 f610 (E8 x2 owner 0x140855e20) vs api+0x1d8 remote ring {buf+0x1d8,cap+0x1e0,head+0x1e4,count+0x1e8} key rec+0x80 f660 (E8 x12 owners 0x140855e20/0x14085f6a0), both first-match linear, no .pdata gap leaves; query 0x140189b80 ctx 0x140cc5728 vtable+0x28 desc {0x10,8,id} out_pending only on result3+count>0 else 0, E8 x2 ticks; http 0x140190180 vt 0x140b02390 slot1 (2 slots, COL 0x140bc2370/TD .?AUmm_http_manager_task@@), wait loop poll+Sleep(10) deadline [ctx+0xdc] timeout string @0x140b86ac8). */
+typedef struct swa_peer_lookup_query_http_234x {
+    void *player_ring_buf;   /* api+0x1c0, cap +0x1c8, head +0x1cc, count +0x1d0 */
+    void *remote_ring_buf;   /* api+0x1d8, cap +0x1e0, head +0x1e4, count +0x1e8 */
+    void *http_task_vtable;  /* 0x140b02390 slot1 = execute @0x140190180 */
+} swa_peer_lookup_query_http_234x;
+
+/* 2026-12-09 23:43 session: peer-handler block settlement records (record only; no new persisted struct -- f6b0 self-peer 0x1a8 {peer_id word@+0x80=0, name str16@+0x88="host" len@+0x90=4, dword@+0x118=0, byte@+0x1a0=1} @[api+0x188], E8 x2 {0x14023edf0,0x14023f3a0}; f1c0 host handler switch types 0/1/2/3 (create-tail 0x14023f930 / disconnect-ring api+0x1f8 / outer-serialize peer+0xc0 + accums +0x11c/+0x120/api+0x14c / stamp +0x138), E8 x1 owner 0x14086a4c0; f3a0 client handler switch types 0/1/2 (self-create+handshake [self+0xd8] state3 / outer-serialize self+0xc0 state2 / fail-string @session+0x420 state4), E8 x1 owner 0x14023f040; f930 create+insert ring api+0x190 stamps {+0x80 peer_id, +0x140 steam, +0x88 "unnamed client" len@+0x90=0xe, +0x118=0} no dedup, E8 x1 @0x14023ee78 + E9 tail @0x14023f391). */
+typedef struct swa_peer_handlers_234x {
+    void *self_peer;          /* api+0x188, 0x1a8 record; byte +0x1a0=1 sole writer f6b0 */
+    void *peer_ring_buf;      /* api+0x190 {buf,cap+0x198,head+0x19c,count+0x1a0} */
+    void *disconnect_ring;    /* api+0x1f8 u32 ring, type1 pushes */
+} swa_peer_handlers_234x;
+
+/* 2026-12-09 23:50 session: peer-removal/construction block settlement records (record only; no new persisted struct -- f880 base-zero 0x00..0xbb shared peer 0x1a8/remote 0xc0 (gaps +0x3c/+0x59), E8 x2 {f780,fa20}; f780 peer ctor base + rings +0xc0/+0xd8/+0xf0 + tail [0x168]=0x101, E8 x2 {f6b0,f930}; f040 drain per-packet lock over [[api+0x140]]+0x268 queue, handler unlocked, tail-jmp process, E8 x3 {ff80,83e420,86cfa0}; fba0 remove peer-ring+player-ring identity first-occurrence + block-dtor free, E8 x1 owner 2401c0; fe40 remote remove ring api+0x1d8 name/holder release + sized-free 0xc0, E8 x1 owner 85f6a0 (REA callers empty caveat); ff80 teardown gate api+0x150, type5 enqueue + flushes + drain + ring/holder clears, E8 x12 owners {83a7b0,840b50,846630,84c850,85e920}). */
+typedef struct swa_peer_construct_remove_2350 {
+    void *peer_ring_buf;     /* api+0x190 {buf,cap+0x198,head+0x19c,count+0x1a0} */
+    void *player_ring_buf;   /* api+0x1c0 {buf,cap+0x1c8,head+0x1cc,count+0x1d0} */
+    void *remote_ring_buf;   /* api+0x1d8 {buf,cap+0x1e0,head+0x1e4,count+0x1e8} */
+    void *client_queue;      /* [[api+0x140]]+0x268 {buf@+0,cap+0x270,head+0x274,count+0x278,mtx+0x280} */
+} swa_peer_construct_remove_2350;
+
+/* 2026-12-10 00:00 session: mount-ring settlement record (record only; no new persisted struct -- global ring at DAT_140cfed30 {buf+0x00,cap+0x08 @0x140cfed38,head+0x0c @0x140cfed3c,count+0x10 @0x140cfed40} of 0x10 entries {buf,len+0x08,cap+0x0c}; dedup len+memcmp @0x140182a72/a81, grow max(2*cap,0x20) via 0x1408e14a0, tail-append copy 0x14017ca10/0x1409a1120; E8 x4 {297840,600c70 x2,846630}). */
+typedef struct swa_mount_ring_global_0000 {
+    void *ring_buf;          /* DAT_140cfed30 {buf,cap+0x08,head+0x0c,count+0x10} */
+    uint32_t cap;            /* DAT_140cfed38 */
+} swa_mount_ring_global_0000;
+
+/* 2026-12-10 00:03 session: chat-command/disconnect/flush settlement record (record only; no new persisted struct -- six ?-command bodies share find-in-api+0x1c0 by [rec+0x80] + per-player broadcast via 0x14022b6e0 (chat) / 0x14022ba90 (admin-flag); kick/ban early-ret on admin-queue api+0x2a0 membership vs steam [rec+0x140]; add_* set [rec+0xa2]/[rec+0xa3]=1 + config-list insert (admin +0x90/api+0x2a0 via 0x14023e090, auth +0x108/api+0x318 via is_listed gate), remove_* clear + shift-remove; bodies carry NO +0xa2 check (chat caller @0x140856xxx gates sender, Lua caller server-trusted); E8 x2 {lua 0x1405b9xxx, applier 0x140855e20} each. Disconnect 0x1402401c0: type-3 pkt short-turn push @0x14024025d + vehicle move api+0x1a8 + type 0xb/event-4 broadcasts + remove 0x14023fba0 @0x1402404ea. Flushes 0x140240640/0x140240a70: dual-ring +0xd8/+0xf0 serialize 0x14023cc80 mode1 + align-copy + send prims 0x14018d7c0/0x14018d680 + clear 0x1408d3f20. Partial-tail 0x140241cd0 (52B): clears 0x1408dafd0(api+0x120)+0x1408db0b0(api+0x108) + tail-jmp 0x140242090. Config dtor 0x140241ed0 (291B): auth+0x108/pair+0xf0/+0xd8/allow+0xc0/ban+0xa8/admin+0x90 queues + 4 strings, sole E8 owner api-dtor @0x14023eb88 (rcx=api+0x210).) */
+typedef struct swa_chatcmd_disconnect_flush_240x {
+    void *api_peer_ring;     /* api+0x1c0 {buf,cap+0x1c8,head+0x1cc,count+0x1d0} by [rec+0x80] */
+    void *admin_queue;       /* api+0x2a0 {buf,cap+0x2a8,head+0x2ac,count+0x2b0} steam ids */
+    void *disconnect_queue;  /* api+0x1f8 u32 peer-id ring, count+0x208 */
+    void *ban_queue;         /* api+0x2b8 {buf,cap+0x2c0,head+0x2c4,count+0x2c8} */
+    void *auth_queue;        /* api+0x318 {buf,cap+0x320,head+0x324,count+0x328} */
+    void *config_queues;     /* config+0x90..+0x11f six queues (see swa_server_config) */
+} swa_chatcmd_disconnect_flush_240x;
+
+/* 2026-12-10 00:07 session: player-object release + GLFW init/teardown adjacency (record only; no persisted struct changed). */
+typedef struct swa_player_release_glfw_0007 {
+    /* 0x140242000 network_player_object_release_holder (60B): +0x78 holder (tail-release 0x1408eca40(&p+0x78,0)), +0x88 name buf (free 0x1409b6ac0 iff non-null), +0x90 name len (zeroed after free). Single-object twin of 0x14023fe40 remote_remove. */
+    uint8_t _pad78[0x78];
+    void   *holder78;        /* +0x78 */
+    uint8_t _pad80[0x8];
+    char   *name_buf88;      /* +0x88 */
+    uint64_t name_len90;     /* +0x90 */
+} swa_player_release_glfw_0007;
+/* 0x14008e5f0/0x14008dfa0 globals: ced670 once-flag (0x1f68 struct @0x140ced670), ceda68 monitor array ptr (@0x140ceda68), ceda70 monitor count (@0x140ceda70), ceda60 window list head, ceda58 monitor list head. */
+typedef struct swa_glfw_globals_0007 {
+    struct { uint8_t _b[0x1f68]; } ced670_struct; /* @0x140ced670, once-init memset 0x1f68 */
+} swa_glfw_globals_0007;

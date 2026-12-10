@@ -1158,3 +1158,36 @@ struct storm_slot_dword_vector_view {
   uint64_t hdr_20;              /* +0x20 */
   uint32_t hdr_28;              /* +0x28 */
 };
+
+/* --- appended 2026-12-09 (sess157): 0x34-stride weapon table at 0x140cc4800 (7 valid entries) ---
+   Read fresh (pefile) this session: 7 dense entries (idx 0..6), then sparse non-table dwords
+   (idx 7+ holds unrelated 0xa47..0xa59-range ints, NOT weapon rows -- the table is exactly 7 rows,
+   matching the mode/submode selects 0..6 used by the readers). Readers (sess156 dumps):
+   sub4 0x140431000 (x4 sites: @0x1404311ae/+0x10 div divisor, @0x1404313e7/+0xc==5 gate,
+   @0x140431766/+0x8 ring-row index, @0x1404320be/+0x8), sub56 0x140432240 (x4 sites: @0x1404324bb/+0x10,
+   @0x140432989/+0x8, @0x14043321b/+0x8, @0x140433509/+0x8), mode2 0x14042ff20 (x1: base 0x140cc4828
+   = idx0+0x28, read [rcx+rax] float @0x1404304a5). All indexing is mode-constant selects, no data loop.
+   Field offsets used by code: +0x08 (int, row index into a 0xa0-stride record list), +0x0c (int, ==5 gate),
+   +0x10 (int, float-div divisor), +0x28 (float, scale). Remaining lanes (+0x00 id, +0x04, +0x14/+0x18
+   id-pair, +0x1c, +0x20/+0x24/+0x2c/+0x30 floats) are NOT read by the three weapon helpers in the
+   dumped windows -- recorded here as raw lanes, semantic names withheld (honest bound).
+   Values (pefile, sess157): idx0 ints(0,6,5,5,2,2,0) f(0.25,800,0.1,0.0125,0.01);
+   idx1 (1,7,5,5,4,4,0) f(0.5,1000,0.2,0.025,0.01); idx2 (2,8,5,5,1,1,30) f(1.0,1000,0.3,0.01,0.02);
+   idx3 (3,9,5,5,16,16,0) f(2.0,900,0.5,0.08,0.01); idx4 (4,12,0,3,75,75,0) f(10,800,2.0,0.02,0.01);
+   idx5 (5,13,1,5,250,250,0) f(15,700,4.0,0.02,0.005); idx6 (6,14,2,5,600,600,0) f(50,600,8.0,0.02,0.005).
+   NOTE the preceding 64B at 0x140cc47c0 also holds dense weapon-like rows (third lane block) -- NOT
+   part of this 7-row table (different base, unread by the weapon helpers); do not merge. */
+struct storm_weapon_table_entry_34 {
+  int32_t id_00;          /* +0x00 = idx (0..6) */
+  int32_t lane_04;        /* +0x04 (6,7,8,9,12,13,14) -- unread by weapon helpers */
+  int32_t ring_row_08;    /* +0x08 row index into 0xa0-stride list (code-read: movsxd [rcx+rsi+0x8]) */
+  int32_t gate_0c;        /* +0x0c ==5 gate (code-read: cmp [rcx+rsi+0xc],5 @0x1404313f0) */
+  int32_t id_pair_10;     /* +0x10 float-div divisor int (code-read: [rcx+rsi+0x10] cvtsi2ss divss) */
+  int32_t id_pair_14;     /* +0x14 (= +0x10 in all 7 rows) -- unread */
+  int32_t lane_1c;        /* +0x1c (0 except idx2=30) -- unread */
+  float scale_20;         /* +0x20 (0.25/0.5/1/2/10/15/50) -- unread by weapon helpers */
+  float lane_24;          /* +0x24 (800/1000/1000/900/800/700/600) -- unread */
+  float scale_28;         /* +0x28 (0.1/0.2/0.3/0.5/2/4/8) -- code-read via base 0x140cc4828 @0x1404304a5 */
+  float lane_2c;          /* +0x2c (0.0125/0.025/0.01/0.08/0.02/0.02/0.02) -- unread */
+  float lane_30;          /* +0x30 (0.01/0.01/0.02/0.01/0.01/0.005/0.005) -- unread */
+};                            /* total 0x34 (52) bytes; 7 entries at 0x140cc4800 */

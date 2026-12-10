@@ -3796,3 +3796,1515 @@ struct pw_f_reassembly_buf161 {
     int32_t  total_08;      /* +0x08 total len (free gate) */
     char     pad_0c[0x0c];
 };                          /* sizeof 0x18 */
+
+/* session162: element ctors + close-notify clear (closes session161
+   finding-4(i) ctor half + finding-4(ii) close-notify half).
+   Ctor 0x14018dfa0 (21B) zero-stores {+0 qword, +8 dword, +0x10 qword}
+   = the 0x18 reassembly element {buf+0,total_len+8}; the +0xc dword
+   high half of the +8 qword lane is NOT written by the ctor.
+   Ctor 0x14018dfc0 (25B) zero-stores {+0,+8 qwords, +0x10 dword,
+   +0x18 qword} = the 0x20 channel ring {buf+0,cap+8,head+0xc,
+   count+0x10}; the +0x14 dword pad lane is NOT written by the ctor.
+   Both are eh-vector elements only (E8/E9 census 0), registered via
+   forward-ctor 0x14095c9f8 at host creator @0x14018af38/af69 and
+   client ctor window @0x14018de1d/de4f.
+   Close-notify 0x14018afc0 (139B, 3 .pdata frags): rcx is UNUSED
+   (never read) -- contract is (entry rdx, tick r8d). Early-out iff
+   byte[entry+0x20]!=0. Else: [entry+0x18]=tick @0x14018aff7,
+   byte[entry+0x20]=1 @0x14018affa, Steam control {2} send via
+   0x140189a70(conn=[entry+8]) @0x14018afeb (result discarded),
+   8x { 0x1408db390(entry+0xe8+i*0x20) @0x14018b013; dword[ring+0x18]=0
+   @0x14018b01c }, then dword[entry+0x1f8]=0 @0x14018b02f
+   (queued_total) -- unlike slot-destroy 0x1408dea40. Scratch
+   (+0x1e8/+0x1f0) and reassembly (+0x28) lanes are untouched.
+   Per-ring +0x18 lane zeroed here is the dword at ring+0x18
+   (absolute slot+0x100+i*0x20); it is NOT the queued_total. */
+struct pw_f_host_channel_ring162 {
+    void*    buf_00;        /* +0x00 ring buffer */
+    int32_t  cap_08;        /* +0x08 */
+    int32_t  head_0c;       /* +0x0c */
+    int32_t  count_10;      /* +0x10 */
+    char     pad_14[0x04];  /* +0x14 pad lane (ctor dword store @0x14018dfce covers +0x10 only) */
+    uint32_t lane_18;       /* +0x18 zeroed by close-notify @0x14018b01c (per-ring lane) */
+    char     pad_1c[0x04];
+};                          /* sizeof 0x20 */
+
+/* session163: overflow-stats callee + client close-mirror (closes
+   session162 finding-5(i)/(ii)/(iv)).
+   Stats adder 0x140189760 (118B): edi=ecx; getter 0x140189630 ->
+   DAT_140d06780 singleton; lock; dword[sg+0x58] += edi @0x1401897b9;
+   unlock tail-jmp. The +0x58 lane is the overflow counter (A:150).
+   Failed-drain time (site d): 0x14018c650 stores time_ms @0x14018c66f
+   to [rbp+0x40], reloads r15d @0x14018c940, r8d=r15d @0x14018ca06 --
+   ONE time value feeds poll (edx @0x14018c672) AND close-notify.
+   Client twin: latch 0x14018a010 (first-writer byte+0x262/reason+0x264,
+   mutex +0x210) + teardown 0x14018a580 (clients--, type2 packet queued
+   @client+0x268, Steam vtable+0x18 close, byte+0x261=1). NO mode2 send,
+   NO ring clear, NO queued reset -- the 8-ring clear is host-slot-only.
+   Client queued_total abs obj+0x1e8 (ctor zero @0x14018de62 via
+   rbx=obj+0xd8+0x110; tick cmp @0x14018a930) -- NOT reset by teardown.
+   Obj dtor 0x14018e1a0 clears packet/cmd queues + fragment ring +0x1f0
+   + scratch +0x1d8 and eh-iterates both embedded rings (0x14095c928). */
+struct pw_f_client_obj163 {
+    int32_t  state_00;          /* +0x00 tick state */
+    int32_t  poll_ts_04;        /* +0x04 (intake param store @0x14018a0c8) */
+    char     pad_08[0x08];
+    uint64_t target_10;         /* +0x10 steam target */
+    char     pad_18[0x1c0];     /* +0x18..+0x1d7 (ctor +0x18 ring hdr 0x18B + +0xd8 chan base) */
+    void*    scratch_ptr_1d8;   /* +0x1d8 (dtor free @0x14018e246) */
+    int32_t  scratch_len_1e0;   /* +0x1e0 */
+    char     pad_1e4[0x04];
+    int32_t  queued_1e8;        /* +0x1e8 queued_total (cmp @0x14018a930) */
+    char     pad_1ec[0x04];
+    char     frag_ring_1f0[0x20]; /* +0x1f0 fragment ring (dtor 0x1408db2f0 @0x14018e21f) */
+    char     mutex_210[0x50];   /* +0x210 client mutex (latch/teardown gate) */
+    char     pad_260[1];
+    uint8_t  torn_261;          /* +0x261 teardown flag (set @0x14018a746) */
+    uint8_t  failed_262;        /* +0x262 failed latch (first-writer @0x14018a073) */
+    char     pad_263[1];
+    int32_t  fail_reason_264;   /* +0x264 reason (store @0x14018a07a) */
+};                              /* sizeof 0x268 (obj is 0x358; tail queues beyond) */
+
+/* session164: client holder-release chain + stats singleton + client+0x04
+   stamp resolution (closes session163 finding-5(i)/(iii); supersedes A 21:10
+   finding-2 tick-half "no read" bound).
+   Holder {ptr+0, refcount+8} 0x10: release 0x14018e2a0 decls refcount,
+   on zero calls dtor 0x14018e1a0(obj) then frees obj (0x358) + holder
+   (0x10), null-stamps holder. Sites: api owner @0x14018d572, session
+   teardown @0x14018dd91, subobj teardown @0x14023efad (holder-shaped
+   inline), factory @0x14023ecd8 (subobj+0x140 holder embedded).
+   Stats getter 0x140189630: mutex@+0x00, 8 int32 counters +0x50..+0x6c,
+   TLS idx 4 = function-local-static slot (edx=4 @0x140189636).
+   client+0x04 = 60s liveness anchor: tick readers compare esi(ms)-
+   [+0x04] > 0xea60 @0x14018a862/a970/aa83 (reasons 0/5/4); intake stores
+   QPC-ns-lo @0x14018a0c8 (pollution window -- runtime reachability unproven).
+   +0x08 = 1s ping gate (@0x14018aa6b), +0x0c = 1s poll gate
+   (@0x14018a947). Tick esi = time_ms_since_start @0x14018a7bc (sole dest).
+   field glosses ONLY -- no offset moved vs pw_f_client_obj163. */
+struct pw_f_ref_holder164 {
+    void*    inner_ptr_00;     /* +0x00 holder block (0x10) */
+    int32_t  refcount_08;      /* +0x08 decl/cmp0 gate (@0x14018e2bf/c5) */
+    char     pad_0c[0x04];
+};                             /* sizeof 0x10 */
+
+struct pw_f_net_stats164 {
+    char     mutex_00[0x50];   /* +0x00 lock (init 0x14095e8a0 edx=2 @0x140189680) */
+    int32_t  queued_50;        /* +0x50 enqueue add @0x140189cdb */
+    int32_t  recv_54;          /* +0x54 reassembly add @0x140189739 */
+    int32_t  overflow_58;      /* +0x58 overflow add @0x1401897b9 */
+    int32_t  sent_5c;          /* +0x5c send add @0x140189839 + mark incl @0x140189b55 */
+    int32_t  polled_60;        /* +0x60 polled add @0x14018c4b4 */
+    int32_t  clients_64;       /* +0x64 gauge incl @0x14018ab86 / decl @0x14018a5e7 */
+    int32_t  hosts_68;         /* +0x68 gauge incl @0x14018c0ff / decl @0x14018b991 */
+    int32_t  peers_6c;         /* +0x6c gauge incl @0x14018aeab / decl @0x14018b10d + @0x14018b9f0 */
+};                             /* sizeof 0x70 */
+
+/* session165: singleton+0x104 seasonal-flags dword (flag-2 setter trace).
+   Absolute singleton object 0x140d06810 (accessor 0x140296940, ctor 0x1402963c0).
+   The +0x104 dword is written ONLY by the snapshot-copy tail in
+   0x1402969a0 (zero @0x140296b35 then orl $1/$2 @0x140296b69/b7a, gated dl!=0)
+   and by the three handshake inline-exchange legs (client applier
+   0x14085eb7c, host producer 0x140852508, save-load entry 0x140846fcc);
+   ctor zeroes it @0x140296419 (abs 0x140d06914) before calling the copy fn
+   with dl=1. Readers test individual bits (testb $1/$2) or the mask word
+   (test %ecx,[rax+0x104] with ecx=[elem+0x1ec]). The getter 0x140296920
+   (singleton+0x104 pointer) has 18 callers; every one passes the pointer
+   to 0x14017b2b0 (bucket membership probe) -- no direct store via it in
+   the walked windows. Field names for bits 0/1 beyond "seasonal window"
+   are NOT proven (date-window body 0x1409b6258 not fully decoded). */
+struct pw_f_global_singleton_d06810_ext165 {
+    uint8_t _pad_00[0x104];
+    int32_t seasonal_flags_104;
+    uint8_t byte_108;
+};
+
+/* session166: MSVC tm layout proven by breakdown stores in 0x1409b5f84 (field names from store order + cumulative tables @0x140ab8458/0x140ab8490, pefile this session); offsets only */
+struct pw_f_crt_tm_166 {
+    int32_t tm_sec_00;
+    int32_t tm_min_04;
+    int32_t tm_hour_08;
+    int32_t tm_mday_0c;
+    int32_t tm_mon_10;
+    int32_t tm_year_14;
+    int32_t tm_wday_18;
+    int32_t tm_yday_1c;
+    int32_t tm_isdst_20;
+    int32_t _pad_24;
+};
+
+/* session167: flag twins + CRT heap wrappers + physics event applies.
+   Flag twins (NO .pdata, gap prev 0x14017b1f0-0x14017b289, next
+   0x14017b330-0x14017b35a, pefile bisect): dword RMW at 0x14017b2d0
+   and qword read at 0x14017b300. Shift masking is x86-cl semantics
+   (5-bit for 32b bts/btr/shl, 6-bit for 64b shl) -- part of the contract.
+   CRT wrappers: heap handle dword-global at 0x140ced640 (qword load
+   in 0x1409c246c/0x1409c1604); TLS index dword at 0x140cbc4f0 in
+   0x1409c1efc. The session166 getter cache lane [block+0x68] holds a
+   HeapAlloc block, never freed by the ecx=0 calls (null-noop). */
+struct pw_f_flag_twins_167 {
+    uint32_t dword_flags_00;    /* 0x14017b2b0 test / 0x14017b2d0 assign */
+    uint32_t _pad_04;
+    uint64_t qword_flags_08;    /* 0x14017b300 test (8-byte load) */
+};
+
+/* session167: event-holder/box/cylinder apply lanes (session151 builders).
+   Holder is 0x10: {ptr+0 (vt), body+8}. Apply slot1 steals body+8
+   (nulls it), pushes body into scene ring (box: scene+0x48, cylinder:
+   scene+0x60), then builds a derived shape object (alloc via fnptr
+   [0x140cc36d8]=0x14015a790, ecx=0x80) and stores it at body+0x148
+   (box path), retiring the old value via slot0 edx=1 first. */
+struct pw_f_event_holder_167 {
+    void *vt_00;
+    void *body_08;
+};
+struct pw_f_phys_body_ext167 {
+    uint8_t _pad_00[0x148];
+    void *derived_148;
+    float floats_150[3];
+    uint8_t byte_15c;           /* box: [body+0x15c/0x15d] -> apply args */
+    uint8_t byte_15d;
+};
+
+/* session168: capsule/sphere physics-event applies + shared applies.
+   Capsule slot1 (0x14019f860, NO .pdata) is a 25B thunk: steal body+8,
+   lea scene+0x90 ring, rdx=[scene+0x20], jmp capsule_push_helper
+   0x1408da060. Sphere slot1 (0x14019f6e0, NO .pdata): same with ring
+   scene+0x78 -> sphere_push_helper 0x1408da0e0. Helpers push body,
+   build derived shape (alloc fnptr [0x140cc36d8], size 0x70+0x10),
+   store at body+0x148 (retiring old via slot0 edx=1), then call shared
+   apply 0x14019af00(body, [scene+0x20], derived, byte159/158 flags).
+   Capsule helper delegates shape build to 0x14019b820 (clamps
+   [body+0x150] to [0.01,256000] f32s, type-switch [body+0x15c] 0..3:
+   ->0x1400f9a50 / 0x1400f9950 / inline btCapsuleShape 0x140ae5c10).
+   Sphere helper builds inline (btSphereShape 0x140ae4ef8 chain).
+   Destroy twins (0x14019f880 capsule / 0x14019f700 sphere) remove from
+   rings scene+0x90/+0xa8(capsule-tree)/+0x78 via 0x1408d9f20, calling
+   bt-remove 0x14019b360. Convex-mesh apply 0x14019f8e0 (ring +0xc0)
+   builds via 0x14019c960 then shared apply + flags [b8+0x1a0]|=0x20. */
+struct pw_f_phys_body_ext168 {
+    uint8_t _pad_00[0x148];
+    void *derived_148;
+    float floats_150[3];
+    int32_t type_15c;
+    uint8_t byte_159;
+    uint8_t byte_158;
+    float radius_08;
+};
+
+/* session169: capsule axis sub-builders + prebuilt-mesh apply.
+   Sub-builders 0x1400f9a50 (Z, [obj+0x70]=2, vt 0x140ae5aa0) and
+   0x1400f9950 (X, [obj+0x70]=0, vt 0x140ae5b58) share the btCapsuleShape
+   prefix (vt 0x140ae5db8->6008->4df8->5c10, type 0xa); halfExtent lanes:
+   Z: radius pair [+0x40], half*0.5 [+0x50]; X: half*0.5 [+0x40],
+   radius pair [+0x48]. Default inline in 0x14019b820 is axis-Y
+   (vt 0x140ae5c10, [obj+0x70]=1). Prebuilt-mesh apply 0x14019fad0
+   (vt 0x140aeb4c0 slot1) steals body, pushes ring scene+0xd8, calls
+   shared apply with derived=[body+0x150] (no builder call), then
+   [rigid+0x1a0]|=0x28. Convex destroy 0x14019f990 is steal-free
+   remove on ring scene+0xc0 (bt-remove 0x14019b360 + slot0 retire).
+   Shared-apply callees: transform-init 0x1401397a0 (out+0x90=derived,
+   radius at +0x00), rigid-init head 0x140139900 ([rigid+0x1f0]=2,
+   clamp [transform+0xc0/c8] -> [+0x4a0]), copy 0x14019ab40
+   (cb690-init dst subs then 0x80B temp copy), defaults 0x1400d8780
+   (btCollisionObject 0x140ae4a80 base init before btRigidBody restamp). */
+struct pw_f_bt_capsule_shape169 {
+    void *vt;
+    int32_t type_08;
+    int64_t pad_10;
+    int32_t neg1_18;
+    int32_t pad_1c;
+    double ident_20;
+    double ident_28;
+    double ident_30;
+    int64_t zero_38;
+    double half_40;
+    double radius_48;
+    double half_50;
+    int64_t zero_58;
+    double radius_60;
+    int32_t pad_68;
+    int32_t pad_6c;
+    int32_t axis_70;
+};
+
+/* Session170: rigid-init tail + temp builder + compound holder.
+   Rigid body 0x140139900 tail walked full: clamp lanes
+   [transform+0xc0]->[rigid+0x4a0], [transform+0xc8]->[rigid+0x4a8]
+   (clamp [0,1]); identity/inertia lanes +0x4b0(byte)/+0x4b8..+0x4d0,
+   +0x4d8/+0x4e0/+0x4e8(ptr); id lane +0x510=8, +0x514=counter
+   [0x140cfd8c8]++; mass leg 0x14013a370, mass-props head 0x14013a490.
+   Temp builder 0x1400d4970 (dref-lane qword copy into 0x60B temp).
+   Compound holder vt 0x140b8f488 slot0 0x1401a8f70 (0x18 free),
+   slot1 0x14019fcb0 (ring scene+0xf0). Base dtor 0x1401a8f40 (0x10). */
+struct pw_f_rigid170 {
+    char _00[0x1f0];
+    int32_t f1f0;
+    char _1f4[0x390-0x1f4];
+    void *z390;
+    void *z398;
+    double f3e0;
+    double f3e8;
+    double f3f0;
+    char _3f8[0x4a0-0x3f8];
+    double clamp4a0;
+    double clamp4a8;
+    uint8_t b4b0;
+    char _4b1[7];
+    void *f4b8;
+    void *f4c0;
+    void *f4c8;
+    void *f4d0;
+    void *f4d8;
+    void *f4e0;
+    void *f4e8;
+    char _4f0[0x510-0x4f0];
+    int32_t f510;
+    int32_t f514;
+    char _518[0x560-0x518];
+    double f560;
+    double f568;
+    double f570;
+    void *z578;
+    char _580[0x5e0-0x580];
+    void *z5e0;
+};
+struct pw_f_xformtemp170 {
+    double t00;
+    double t08;
+    double t10;
+    double t18;
+    double t20;
+    double t28;
+    double t30;
+    double t38;
+    double t40;
+    double t48;
+    double t50;
+    double t58;
+};
+
+/* Worker F session171: NETWORK panel/chart label resolution (closes session164 finding-5(i) open item).
+   Builder 0x1401db830 (.pdata 0x1401db830-0x1401dc220) stores attach-returns at container+0x38 (send),
+   +0x40 (recv), +0x48 (loss). POLARITY (verified session171_builder.txt): the "send"@0x140b91c5c /
+   "recv"@0x140b91c8c / "loss"@0x140b91c70 temps feed 0x88-byte holder objects (0x1401d3120) pushed into
+   parent rings (send->r15+0x28 @0x1401dbf53, recv->r12+0x28 @0x1401dc07b, loss->r13+0x28 @0x1401dc191);
+   the chart init 0x1408d67e0 receives the "KBs"@0x140b91c48 temp as its title arg (rdx) in all three legs
+   (@0x1401dbfb5/0x1401dc0dd/0x1401dc1f3), copied to chart+0x138 (ptr@+0 zeroed @0x1408d6902, len@[+8] from
+   title+8 @0x1408d690d, grow 0x14017ca10 @0x1408d6915, append 0x1409a1120 @0x1408d6927). Do NOT cite
+   chart+0x138 as holding send/recv/loss. Init dword pair (r9) -> chart+0x120/+0x124 @0x1408d6930/3a;
+   builder passes lea [rbp+0x40] in all legs (@0x1401dbfa2/0x1401dc0ca/0x1401dc1e0); send stores
+   {0xff4080ff,0xff40ff40} @0x1401dbe9f/a6 with no intervening store to that slot before recv/loss inits
+   (interval grep session171) -- pair carries over; NOT separately stored per leg.
+   Feed 0x1408d5b20 writes NO title: it formats trunc(max_value*scale) with "%d"@0x140b84bdc via
+   0x1400923b0 @0x1408d5ef2 into a local temp then assigns into chart+0x28 via 0x1401ba790 @0x1408d5f43
+   (assign body NOT walked). Scale chart+0x128 = init xmm2 arg @0x1408d68e2; builder loads f32
+   0x140bb3d74 = 0.0009765625f (1/1024) pefile this session. Title struct lanes proven: ptr+0, len(qword)+8;
+   +0x10 lane NOT read in walked scope -- typed as opaque 0x18 block, NOT pw_msvc_string. */
+struct pw_f_ui_chart171 {
+    uint8_t  _00[0x28];
+    uint8_t  vec28[0x18];     /* +0x28: ctor 0x1401b9fd0 @init (also +0x70); feed assigns max-text temp via 0x1401ba790 -- element layout NOT walked */
+    uint8_t  _40[0xc0-0x40];
+    void*    buf_c0;          /* +0xc0: vertex-buffer holder ([chart+0xc0]+0x30 = vertex array in feed @0x1408d5cf9) */
+    uint8_t  _c8[0x100-0xc8];
+    int32_t* series1;         /* +0x100 */
+    uint32_t count1;          /* +0x108 */
+    uint8_t  _10c[4];
+    int32_t* series2;         /* +0x110 */
+    uint32_t count2;          /* +0x118 */
+    uint8_t  _11c[4];
+    int32_t  flags120;        /* +0x120: init r9 dword0 */
+    int32_t  flags124;        /* +0x124: init r9 dword1 */
+    float    scale128;        /* +0x128: init xmm2 (0.0009765625f) */
+    int32_t  max_value;       /* +0x12c */
+    int32_t  series_count;    /* +0x130 */
+    uint8_t  _134[4];
+    uint8_t  title138[0x18];  /* +0x138: {char* ptr+0, uint64 len+8 (init stores), +0x10 unread in walked scope} */
+};                            /* size >= 0x150; title138 offset 312 */
+
+/* Worker F session172: chart text-vector member layout (closes session171 finding-5(i)/(ii)).
+   Feed 0x1408d5b20 assigns max-text into chart+0x28 via text-rebuild 0x1401ba790
+   (call @0x1408d5f43: rcx=lea chart+0x28 @0x1408d5f37, rdx=r13 arg2 @0x1408d5f40,
+   r8=lea temp-string @0x1408d5f3b; rebuild body .pdata 0x1401ba790-0x1401ba987).
+   Member-init 0x1401b9fd0 (.pdata 0x1401b9fd0-0x1401ba063) inits BOTH chart+0x28
+   (@0x1408d6849) and chart+0x70 (@0x1408d6852) -- same 0x48-byte class:
+     +0x00 qword = 1.0f,1.0f f32 pair (0x3f800000) @0x1401b9fe7
+     +0x08 qword = 0 @0x1401b9ff1
+     +0x10 qword = 0 @0x1401b9ff5
+     +0x18 dword = 0x3f800000 (1.0f) @0x1401b9ffd
+     +0x20 qword = 0 @0x1401ba007
+     +0x28 qword = 0 @0x1401ba00b  <-- GEOMETRY POINTER (rebuild reads [text_obj+0x28]
+                                     @0x1401ba86a, zeroes @0x1401ba882, sets @0x1401ba895)
+     +0x30..+0x43: 4x 5-byte cadettes via 0x1401ba070 (dword=-1, byte+4=0) + tail
+                    re-asserts @0x1401ba027-4e (stride is 5 BYTES, not 0x30 -- the
+                    old "0x30-stride members" gloss in SYMBOLS-C:1706 is wrong;
+                    do not propagate it).
+   Rebuild 0x1401ba790: temp-str16 copy {ptr,len} via 0x14017ca10+0x1409a1120,
+   scan 0x1401ba080, measure 0x1401ba420 (countout [rbp+0x77]), buffer init
+   0x1408d0120 (verts count*4, idx count*6), quad build 0x1401bab30, erase-old
+   0x1408d7ef0(pool+0x180) when geom!=0, create 0x1401b2d10(pool) when count!=0,
+   sorted-insert x2 0x1408bce20(pool+0x1c8), field swaps + frees (0x1409b6ac0).
+   Graph twin 0x1408d6340 does the identical pair: +0x28 @0x1408d65a1 and
+   +0x70 @0x1408d6752 -- do NOT cite chart+0x28 as chart-only; it is the shared
+   text-draw-elem class. vec28 in pw_f_ui_chart171 is this class start:
+   chart+0x28 == elem+0x00, chart+0x50 == elem+0x28 (geom ptr). */
+struct pw_f_ui_text_draw_elem172 {
+    float    scale_pair[2];       /* +0x00: {1.0f,1.0f} pair */
+    uint64_t lane08;              /* +0x08: 0 at init */
+    uint64_t lane10;              /* +0x10: 0 at init */
+    float    scale18;             /* +0x18: 1.0f at init */
+    uint8_t  _1c[4];
+    uint64_t lane20;              /* +0x20: 0 at init */
+    void*    geom28;              /* +0x28: geometry ptr (rebuild-managed) */
+    uint8_t  cadettes[0x14];      /* +0x30..+0x43: 4x {dword -1, byte 0} stride 5 */
+};                                /* size 0x48 */
+
+/* Worker F session173: text layout pipeline (closes session172 finding-5(i) all legs).
+   Rebuild 0x1401ba790 calls: scan 0x1401ba080 @0x1401ba805, measure 0x1401ba420
+   @0x1401ba832, buffer init 0x1408d0120 @0x1401ba84c, quad build 0x1401bab30
+   @0x1401ba865, geometry create 0x1401b2d10 @0x1401ba88d. Second caller of
+   scan/measure/quads is into-existing 0x1401ba990 @0x1401baa05/32/cc (409B,
+   .pdata 0x1401ba990-0x1401bab29) -- same 3-stage pipeline, LIVE inline resize
+   (cmp [rdi+8] @0x1401baaa55 before alloc) vs bufinit dead-check below.
+   Text obj lanes walked (scan/meas/quad agree): +0x00 scale (total-h @0x1401babe2-ed,
+   member-init pair low f32), +0x04 align mode int (table 0x1401bb08c),
+   +0x08 box width f32 (member-init 0), +0x0c box/lineH-A f32 (member-init 0),
+   +0x10 max line width OUT (quad @0x1401babb0, member-init 0), +0x14 total_h OUT
+   (quad @0x1401bac08), +0x18 glyph scale f32 (member-init 1.0f @0x1401b9ffd),
+   +0x20 font ptr (scan gate @0x1401ba0ad), +0x28 geometry ptr (session172).
+   Do NOT retype pw_f_ui_text_draw_elem172 lanes: +0x00 pair splits scale0/align4;
+   +0x08/+0x10 stay qword 0 in member-init (quad writes f32 at +0x10);
+   +0x18 dword 1.0f == glyph scale. No existing TYPES-F offset changed. */
+struct pw_f_glyph_rec173 {
+    void*    fontglyph;    /* +0x00: 0x1401b9630 result, or 0 for newline slot */
+    uint32_t cp;           /* +0x08: decoded codepoint */
+    int16_t  advance;      /* +0x0c: 0x1401b8d90 result (short) */
+    uint8_t  _0e[2];
+    void*    pen;          /* +0x10: text_obj+0x30+5*depth (cadette ptr) */
+    uint32_t word_idx;     /* +0x18 */
+    uint8_t  _1c[4];
+};                         /* size 0x20 (32B) -- setcap allocs count<<5 @0x1408d7a6e */
+
+struct pw_f_line_rec173 {
+    uint32_t start;        /* +0x00: first glyph index */
+    uint32_t end;          /* +0x04: count (lines) */
+    float    width;        /* +0x08: sum advance*scale */
+    uint32_t word_idx;     /* +0x0c: [glyph+0x18]+1 of line start */
+};                         /* size 0x10 -- div-append slot*0x10 @0x1401ba4a2 */
+
+struct pw_f_text_buf173 {
+    void*    vbuf;         /* +0x00 */
+    uint32_t vcap_bytes;   /* +0x08: 24*vcount */
+    uint8_t  _0c[4];
+    void*    ibuf;         /* +0x10 */
+    uint32_t icap_bytes;   /* +0x18: 2*icount */
+    uint8_t  _1c[4];
+    uint32_t vcount;       /* +0x20 */
+    uint32_t icount;       /* +0x24 */
+};                         /* size 0x28 (40B) -- stack temp in rebuild @[rbp+0xf] */
+
+struct pw_f_text_obj173 {
+    float    scale0;       /* +0x00: f32 pair low (member-init 1.0f) */
+    int32_t  align4;       /* +0x04: mode from scale_pair high qword lane08 split */
+    float    boxw8;        /* +0x08 */
+    float    boxA_c;       /* +0x0c */
+    float    max_line_w10; /* +0x10: OUT, quad maxss loop */
+    float    total_h14;    /* +0x14: OUT, quad total-h lane */
+    float    glyph_scale18;/* +0x18: member-init 1.0f */
+    uint8_t  _1c[4];
+    void*    font20;       /* +0x20 */
+    void*    geom28;       /* +0x28 (cf. pw_f_ui_text_draw_elem172.geom28) */
+};                         /* size 0x30 visible prefix of 0x48 elem */
+
+struct pw_f_geom_obj173 {
+    void*    vt;           /* +0x00: 0x140b16ac0 mm_resource_geometry final stamp */
+    int32_t  refcount;     /* +0x08: 1 at create (incl @0x1401b2d8f) */
+    uint8_t  _0c[4];
+    uint64_t lane10;       /* +0x10: 0 at create */
+    uint64_t lane18;       /* +0x18: 0 at create */
+    uint64_t lane20;       /* +0x20: 0 at create */
+    void*    lane28;       /* +0x28: verts-initted by rebuild field swaps (session172) */
+    uint8_t  tail30[0x68-0x30];
+};                         /* size 0x68 alloc @0x1401b2d19 */
+
+/* session174 (F): [peer+0x98] record-pointer provenance (closes session157
+   finding-5(ii) voice-gate semantics). Two distinct peer structs share the
+   +0x98 slot name; do NOT merge:
+   - HOST peer record (alloc 0x1a8, ctor 0x14023f780->0x14023f880): +0x98 is
+     the CHARACTER record pointer (0x5e8 object from spawner 0x1405464e0),
+     stamped ONLY by get_or_create 0x1405f2950 @0x1405f2cee (unconditional
+     [elem+0x98]=rec after ring scan; NO factory/teardown clear -- teardown
+     frees elem whole). Voice case-3 gate [sender+0x98]!=0 @0x14085646e is
+     therefore "sender has a bound character record", NOT an admin gate.
+   - CLIENT remote elem (alloc 0xc0, memset+0x14023f880): +0x98 born 0, never
+     written by factory 0x14023fa20; teardown 0x14023fe40 frees whole.
+   Rec lanes used by gate readers: rec+0x00 state word, +0x08 category,
+   +0x90 holder ptr -> obj, +0x98 id int32 (ring1 key -- DIFFERENT object,
+   do not confuse with peer+0x98), +0x128 reuse key, +0x240 init block,
+   +0x288 obj flag (on [[rec+0x90]]), +0x42c peer_id, +0x430 steamid,
+   +0x4c8 name str16, +0x4d8 self byte, +0x4e8 clear-on-init dword. */
+struct pw_f_peer174_rec_prefix {
+    uint32_t state_00;       /* +0x00: 4 = ring2-created (session89) */
+    uint32_t _pad_04;
+    uint32_t category_08;    /* +0x08 */
+    uint8_t  _pad_0c[0x84];  /* +0x0c..0x8f */
+    void*    holder_90;      /* +0x90: -> obj (obj = [holder]) */
+    uint8_t  _pad_98_120[0x90]; /* +0x98..0x127 (incl int32 id_98 @+0x98) */
+    uint32_t reuse_128;      /* +0x128: 0 = fresh (cleared @0x1405f2cad) */
+    uint8_t  _pad_12c[0x114]; /* +0x12c..0x23f */
+    uint8_t  init_240[0x10]; /* +0x240: transform-init via 0x140266a40 @0x1405f2abc */
+    uint8_t  _pad_250[0x1dc]; /* +0x250..0x42b */
+    uint16_t peer_id_42c;    /* +0x42c */
+    uint16_t _pad_42e;
+    uint64_t steamid_430;    /* +0x430 */
+};                           /* prefix to +0x438 (full rec 0x5e8) */
+
+/* session175: rec+0x240 init block (0x140266a40, NO .pdata owner -- closes
+   session174 finding-5(i)). 54 stores, offsets +0x0c..+0x13c rel block,
+   ZERO calls, sole caller get-or-create @0x1405f2abc (rcx=rec+0x240).
+   Repeating 0x1c unit x11 (base block+0x0c): qword+0x00=0, dword+0x08=0,
+   dword+0x0d=-1, byte+0x18=0. Tail specials: unit2 qword=15 then
+   float[0x140cf6bb0]->+0x48rel, dword[0x140cf6ba8]->+0x4crel; unit3
+   qword=6 then float[0x140cf64a8]->+0x64rel, dword[0x140cf64a0]->+0x68rel
+   (rel = block-relative; abs rec+0x288/+0x28c/+0x2a0/+0x2a4 -- note +0x288
+   abs collides numerically with [[rec+0x90]]+0x288 flag lane, DIFFERENT
+   object, do not merge). On-disk .data bytes are image-initial only;
+   runtime values not claimed. Span 0x140; +0x00..0x0b unwritten here. */
+struct pw_f_rec_init240_175 {
+    uint8_t head_00_0b[0x0c]; /* +0x00..0x0b rel block: unwritten by 0x140266a40 */
+    uint8_t units_0c_13f[0x134]; /* +0x0c..0x13f: 11x 0x1c units (see comment) */
+};
+
+/* session176 (F): [peer+0x108] out-envelope provenance (closes the
+   session157/139 [r13+0x108] ring owner class item). Host peer record
+   (alloc 0x1a8, ctor 0x14023f780) field +0x108 holds a pointer to a
+   0x30-byte c_network_message_server_to_client_update envelope object
+   created lazily by 0x14023da30 (type 8 @+0x08, vt 0x140b0f860 COL
+   0x140bd0278 TD .?AUc_network_message_server_to_client_update@@).
+   Envelope layout proven in 0x14023da30 body: +0x00 vt, +0x08 type=8,
+   +0x10 first dword (ctor-zeroed then a2), +0x14 second dword (a3),
+   +0x18 embedded ring header {items+0x18, cap+0x20, head+0x24,
+   count+0x28} -- the +0x18 ring is the per-peer s2c out-queue every
+   [peer+0x108]+0x18 push targets (voice case-3 legs @0x140856774/
+   67c4/6856, peertr/net_stats legs @0x14086be00/c043, host-producer
+   currency leg @0x1408531d3). Peer ctor zeroes +0x108 @0x14023f7e6;
+   sole writers are the two 0x14023da30 call sites (set_loaded
+   @0x1408531c9, fixed-step sweep @0x14086a885). Do NOT merge with the
+   0xc0 remote-elem +0x98 lane (different alloc/ring) or with
+   [peer+0x98] (character-record pointer, session174). */
+struct pw_f_peer108_envelope176 {
+    void*    vt;           /* +0x00: 0x140b0f860 */
+    uint64_t type_08;      /* +0x08: 8 */
+    uint32_t field_10;     /* +0x10: a2 (ctor: [api+0x33c] / [host+0x33c]) */
+    uint32_t field_14;     /* +0x14: a3 (ctor: 0 / [host+0x33c]) */
+    void*    ring_items;   /* +0x18: embedded ring items */
+    uint32_t ring_cap;     /* +0x20 */
+    uint32_t ring_head;    /* +0x24 */
+    uint32_t ring_count;   /* +0x28 */
+};                         /* size 0x30 */
+
+/* session177 (F): fixed-step sweep drain-before-remint ordering (closes
+   session176 finding-5(i) sweep-overwrite bound). Game ctx -> api (r9/rdi)
+   -> session subobj [api+0x188] (r8). Tick driver 0x14084cc80 gates on
+   DAT_140cef64f @0x14084ce76: clear -> network_session_tick 0x14086cfa0
+   @0x14084cea0; set -> accumulator loop calls fixed-step 0x14086a4c0
+   @0x14084d0ee (backlog cap ce488, interval 1000/ce3e0). Inside fixed-step:
+   flush 0x140240640(api) @0x14086a842 BEFORE sweep; sweep iterates
+   api+0x1c0 ring and mints a fresh 0x30 envelope per peer via 0x14023da30,
+   unconditional [peer+0x108]=rax @0x14086a885; host producer 0x140851de0
+   @0x14086ab2b AFTER sweep pushes into the fresh envelope+0x18.
+   Flush online leg moves self-peer +0xc0/+0xf0 queues into session
+   +0xd8/+0xf0 via pop-front 0x1408d2320 -- it does NOT touch [peer+0x108]
+   or envelope+0x18 (no 0x108 refs in flush body). So the sweep's
+   unconditional store orphans only the previous envelope object (still
+   queued in peer+0xd8, serialized by slot0 0x14023c1e0 -> 0x140228c00);
+   queued events inside it are not lost. Peer+0x108 is a per-step
+   snapshot pointer, not a stable queue owner. Do NOT merge with the
+   set_loaded lazy leg @0x1408531c9 (reuse-if-nonnull) -- the sweep is
+   the unconditional second writer, now ordered after the flush. */
+struct pw_f_fixedstep_sweep177 {
+    uint8_t  _pad_000_187[0x188]; /* +0x000..0x187: api prefix (not walked here) */
+    void*    sess_188;     /* +0x188: [api+0x188] session subobj (r8 in flush) */
+    void*    ring190_items;/* +0x190: api+0x190 ring items (flush self-scan) */
+    uint32_t ring198_cap;  /* +0x198 */
+    uint32_t ring19c_head; /* +0x19c */
+    uint32_t ring1a0_count;/* +0x1a0 */
+    uint8_t  _pad_1a4_1bf[0x1c]; /* +0x1a4..0x1bf */
+    void*    ring1c0_items;/* +0x1c0: api+0x1c0 ring items (sweep source) */
+    uint32_t ring1c8_cap;  /* +0x1c8 */
+    uint32_t ring1cc_head; /* +0x1cc */
+    uint32_t ring1d0_count;/* +0x1d0 */
+    uint8_t  _pad_1d4_33b[0x168]; /* +0x1d4..0x33b (incl tick lanes) */
+    uint32_t tick_33c;     /* +0x33c: envelope a2 stamp source [api+0x33c] */
+};                         /* api prefix to +0x340 (session subobj +0xd8/+0xf0 inside [api+0x188]) */
+
+struct pw_f_ring_hdr177 {
+    void*    items;        /* +0x00 */
+    uint32_t cap;          /* +0x08 */
+    uint32_t head;         /* +0x0c: pop-front start % cap (0x1408d2320) */
+    uint32_t count;        /* +0x10 */
+};                         /* size 0x14 visible header (ring stride 8B/elem) */
+
+/* session178 (F): nested s2c serializer + host wire-send consumer
+   (closes session177 finding-5(i)/(iii) static halves).
+   network_event_ring_serialize @0x140228c00 (.pdata ..0x14022b6d4):
+   stream {cursor+8, remaining+0x10, mode+0x14}; ring {items+0, cap+8,
+   head+0xc, count+0x10} (signatures: rcx=ring, rdx=stream).
+   - mode==1 (write): count u32 written iff remaining>=4 else silent
+     skip (jb @0x140228c36 -> loop still runs); per elem in ring
+     iteration order: subtype dword [elem+8] written iff rem>=4
+     (silent skip @0x140228caa, slot0 still called with stale type),
+     then slot0 call *([elem]+0) with rdx=stream.
+   - mode!=1 (read): count u32 read iff rem>=4 else 0 (silent);
+     test r15d==0 -> exit @0x140228d02; per item: type edx read iff
+     rem>=4 else 0; range (edx-1)<=0xc3 else exit @0x140228d51
+     (remaining items dropped, partial ring kept); JT @0x14022b3c4
+     (196 entries, all inside this fn); factory alloc+subtype+vt+
+     slot0-call+push via 0x1408f4750; tail @0x14022b385:
+     r8d=[stream+0x8]-r12(consumed cursor delta), last-elem accessor
+     0x1408d4190(ring)->[+0xc]=r8d, r15d-- loop. Write-mode overflow
+     note: jae @0x140228d43 consumes 4B unconditionally when rem>=4
+     path taken at 0x14022b3a3 (mov r14d,(r12)).
+   Host wire-send consumer network_session_host_send_flush @0x140240a70
+   (.pdata ..0x140240e80): per api+0x190 peer: local ([peer+0xa0]!=0)
+   pop-front peer+0xd8/+0xf0 -> session [api+0x188]+0xc0/+0xf0;
+   remote: outer-serialize peer+0xd8 (chan0) / temp ring from
+   peer+0xf0 (chan1) via 0x14023cc80 mode1, aligned-copy, stats
+   [peer+0x124]/[api+0x148]/[peer+0x128], enqueuer 0x14018d680,
+   clear source ring 0x1408d3f20. [peer+0xd8] envelopes drain HERE
+   (not via [peer+0x108] slot) -- session177 drain-before-remint
+   ordering stands. */
+struct pw_f_nested_stream178 {
+    void*    _pad_00;      /* +0x00: unobserved here */
+    void*    cursor;       /* +0x08: read/write cursor */
+    uint32_t remaining;    /* +0x10 */
+    uint8_t  mode;         /* +0x14: 1=write, else read */
+};
+struct pw_f_nested_ring178 {
+    void**   items;        /* +0x00 */
+    uint32_t cap;          /* +0x08 */
+    uint32_t head;         /* +0x0c (last-elem consumed-bytes store here) */
+    uint32_t count;        /* +0x10 */
+};                         /* header size 0x14 */
+
+/* session179 (F): outer-collection serializer + offline session tick
+   (closes session177 finding-5(i) outer half + session154 tick-fn half).
+   network_message_outer_collection_serialize @0x14023cc80 (.pdata ..0x14023d30c, 1676B):
+   queue {items+0,cap+8,head+0xc,count+0x10} (rcx->rsi), stream
+   {cursor+8,remaining+0x10,mode+0x14} (rdx->rdi). mode==1 write:
+   count u32 [queue+0x10] written iff remaining>=4 else silent skip
+   (@0x14023ccb2 jb); per elem mode-recheck cmp bpl @0x14023ccea:
+   read-side type edx=(rem>=4? [cursor] : 0) -> [elem+8] @0x14023cd11,
+   write-side edx=[elem+8] written iff rem>=4 else silent @0x14023cd27,
+   then slot0 call* @0x14023cd1a/3e. mode!=1: mode0 read count
+   silent-0 @0x14023cd4b, mode>=2 write-out @0x14023cd67; test count==0
+   exit @0x14023cd7f; per item type read silent-0 (dec/cmp 0x10 ja
+   exit @0x14023cdd1 -- types 1..0x11, abort-no-rollback); JT
+   @0x14023d2c8 (17 entries, all inside owner); 17 factory cases
+   (alloc+subtype+vt+slot0+push; type3 alloc0xd0 INLINE push).
+   Write-mode type overflow jae @0x14023cdc9 -> @0x14023d29e writes 0
+   then epilogue (no dispatch). Real ret @0x14023d2c7; JT data after.
+   network_session_tick @0x14086cfa0 (.pdata ..0x14086d660, 1728B;
+   sole caller tick-driver @0x14084cea0 offline leg): game/rsi,
+   ctx/r15=rdx, arg3/r13=r8, api/rbp=r9. compat bits globals
+   0x140cfe3a8-ad -> drain 0x14023f040(api) @0x14086d01e; self
+   [api+0x188]->r14; ce6b8 event loop -> dispatcher 0x140790850;
+   applier 0x14085e920; r14 null skips to tail. ce384 once: set_loaded
+   0x14023d7a0([r14+0xd8]); envelope 0x14023d950([r14+0xd8],(u16)
+   [api+0x338]); drain 0x140868780; [api+0x408] loop pop
+   0x1408d2320(api+0x3f8)->push [r14+0xf0]; flush 0x140240640(api);
+   budget elapsed clamp 0x64, backlog ((n-4)^2+20)*elapsed/10,
+   interval max([game+0xce3b0],1), clamp01(count/10.0f); loop
+   min(10,backlog/budget): [api+0x33c]=[rbx+0x10], dispatcher
+   0x14085f6a0, serializer 0x1407425a0, singleton 0x140296940+
+   [rax+0x3e] gate, once 0x14058b120, pop 0x14089d4d0; epilogue
+   drain 0x140868620, latency ce3b8 ring trim 100, avg->*[rsp+0xd0],
+   tail vcall slot0x30. */
+struct pw_f_outer_stream179 {
+    void*    _pad_00;      /* +0x00: unobserved here */
+    void*    cursor;       /* +0x08 */
+    uint32_t remaining;    /* +0x10 */
+    uint8_t  mode;         /* +0x14: 1=write, 0=read, >=2=write-out */
+};
+struct pw_f_outer_queue179 {
+    void**   items;        /* +0x00 */
+    uint32_t cap;          /* +0x08 */
+    uint32_t head;         /* +0x0c */
+    uint32_t count;        /* +0x10 */
+};                         /* header size 0x14 */
+
+/* session180 (2026-12-09): set_loaded/envelope/drain helpers from
+   network_session_tick @0x14086cfa0 legs. set_loaded @0x14023d7a0
+   (.pdata ..0x14023d81c, 124B; sole callers fixed_step @0x14086a664 +
+   tick @0x14086d126): alloc 0x10, subtype dword+8=2, vtable
+   0x140b12468 slot0 empty 0x14008fce0 -- payload is the subtype field
+   only, NO sender field (envelope carries sender separately).
+   envelope @0x14023d950 (.pdata ..0x14023da22, 210B; sole callers
+   @0x14086a6f9/@0x14086d147): alloc 0xd0, outer type 3 @+8, vtable
+   0x140b8a558 slot0 0x14023ca90, sender u16 @+0x10, inner ring @+0x18
+   {items+0,cap+8,head+0xc,count+0x10} zeroed, sync @+0x30 mutex /
+   @+0x80 condvar (offsets rel to ring ptr rbx=+0x30: mutex on ring+0,
+   condvar on ring+0x50), [env+0x98]=0. drain @0x140868620 (.pdata
+   head 39B misleading -- body to ret @0x140868771, 338B; sole callers
+   @0x14086ab9a/@0x14086d46c): ce320 ring {items+0xce320,cap+0xce328,
+   head+0xce32c,count+0xce330}, type 0xc->0x140549660, 0xd->0x14077dc80.
+   build_outgoing @0x140868780 (3489B): arg2+0x340 ring drain verbatim
+   pop+enqueue 0x140236ed0, no subtype gate. All layouts verified from
+   true entries this session; header offsets match session179 shapes
+   independently, NOT merged into one struct. */
+struct pw_f_envelope180 {
+    void*    vtable;        /* +0x00 */
+    uint64_t outer_type;    /* +0x08: 3 */
+    uint16_t sender_id;     /* +0x10 */
+    uint16_t _pad12;        /* +0x12: unobserved here */
+    uint32_t _pad14;        /* +0x14: unobserved here */
+    void*    _pad18_ring;   /* +0x18: inner ring header */
+};
+
+/* session181 (2026-12-09): ce320 drain callees from network_queue_drain
+   @0x140868620 type-0xc/0xd legs. load task @0x140549660 (.pdata
+   ..0x1405499a2, 834B; callers @0x1405da3d5/@0x1405dcde6 builders +
+   @0x14086872b drain): alloc 0x128, vts 0x140b6d360 (mm_thread_task)
+   -> 0x140b0e630 (c_vehicle_local_thread_task_load); fields below
+   verified from true entry (blob1/blob2 are VALUE swaps with locals,
+   not ptr swaps). load entry @0x1405499b0 (.pdata ..0x140549c2c,
+   636B; callers @0x1405da326/@0x1405dcd30/@0x140860f78): alloc 0x98,
+   state +0x10 =1 (only state-1 writer walked), entry+4 = id,
+   inner 0x408 obj ctor 0x1404be240. workbench ctx @0x14077dc80
+   (704B): dword[ctx+4]=1, [ctx+0xeec0]=slot30 result,
+   [ctx+0xeec8/+0xeed0]=blob pair (VALUE swap with stack local).
+   decompress wrapper @0x14021cf70 (193B): header-trusting alloc,
+   void ret, failure zeroes silently. All offsets verified from
+   true entries this session (gcc probe session181_types_check). */
+struct pw_f_load_entry181 {
+    uint8_t  _pad00[0x10];
+    uint32_t state;          /* +0x10: 1 ready -> 2 loading */
+};
+struct pw_f_load_task181 {
+    void*    vtable;         /* +0x00 */
+    uint32_t _pad08;         /* +0x08 */
+    void*    _pad0c_sync;    /* +0x10 sync subobj */
+    uint8_t  _pad58[0xa0];   /* +0x18..+0xb7 */
+    void*    arg2_r13;       /* +0xb8 */
+    void*    entry_rbx;      /* +0xc0 */
+    void*    blob1_ptr;      /* +0xc8 */
+    uint32_t blob1_len;      /* +0xd0 */
+    void*    blob2_ptr;      /* +0xd8 */
+    uint32_t blob2_len;      /* +0xe0 */
+    void*    a_e8;           /* +0xe8 */
+    void*    a_f0;           /* +0xf0 */
+    void*    a_f8;           /* +0xf8 */
+    void*    a_100;          /* +0x100 */
+    void*    a_108;          /* +0x108 */
+    void*    a_110;          /* +0x110 */
+    uint32_t a_118;          /* +0x118 */
+    uint32_t _pad11c;        /* +0x11c */
+    uint32_t a_120;          /* +0x120 */
+    uint8_t  flag124;        /* +0x124 */
+    uint8_t  flag125;        /* +0x125 */
+};                           /* size 0x128 */
+struct pw_f_workbench_ctx181_tail {
+    uint8_t  _pad00[0xeec0];
+    void*    slot30_result;  /* +0xeec0 */
+    void*    blob_ptr;       /* +0xeec8 */
+    uint32_t blob_len;       /* +0xeed0 */
+};
+struct pw_f_load_req181 {
+    uint8_t  _pad00[0x10];
+    uint32_t state;          /* +0x10 =1 */
+    uint8_t  _pad14[0x1c];   /* +0x14..+0x2f */
+    uint32_t field30;        /* +0x30 */
+    uint8_t  _pad34[0x24];   /* +0x34..+0x57 */
+    void*    str58;          /* +0x58 */
+    uint32_t len60;          /* +0x60 */
+    void*    str68;          /* +0x68 */
+    uint32_t len70;          /* +0x70 */
+    void*    blob78;         /* +0x78 */
+    void*    blob80;         /* +0x80 */
+    void*    blob88;         /* +0x88 */
+    uint8_t  byte90;         /* +0x90 */
+};
+
+/* session182 (2026-12-09): inflate core chain for the drain-leg blob
+   ingress (vehicle-load type-0xc sidecar + type-0xd spatial blob via
+   wrapper 0x14021cf70 -> core 0x14017dd50). Layouts verified from
+   true entries: dd50 (.pdata ..0x14017de6d) stack desc {src+0@-0x60,
+   len+8@-0x58, dst+0x10@-0x50, *out_len@-0x48, produced@-0x44,
+   stream@-0x20, allocfn@-0x30, freefn@-0x28}; stream obj 0xab10
+   (alloc via d850 tail -> 0x1409b6adc, free via d870 tail ->
+   0x1409b6ac0, both NO-.pdata gap entries); da90 frag bodies
+   head/mid/tail ret codes {1=done,0=progress,-2 null,-3 data,-5
+   buf}; de70 (.pdata ..0x14017f600, ret @0x14017f525, JT 54 @
+   0x14017f528) head derefs rbp=[rsp+0x1a8] @0x14017de99 +
+   rax=[rbp] @0x14017debd with NO null test; tile-inner 0x1408e2770
+   (frags ..0x1408e283b) recursion + depth-1 shortcut. Offsets below
+   are stack-relative descriptors, NOT a persisted struct -- do NOT
+   merge with session181 blob pairs. */
+struct pw_f_inflate_desc182 {
+    void*    src;            /* dd50 stack -0x60 */
+    uint32_t src_len;        /* dd50 stack -0x58 */
+    uint32_t _pad5c;         /* dd50 stack -0x54: zero */
+    void*    dst;            /* dd50 stack -0x50 (da90 [desc+0x10]) */
+    uint32_t out_len;        /* dd50 stack -0x48 (written on success only) */
+    uint32_t produced;       /* dd50 stack -0x44 */
+    void*    stream;         /* dd50 stack -0x38 / da90 rsi */
+    void*    alloc_fn;       /* dd50 stack -0x30 (default 0x14017d850) */
+    void*    free_fn;        /* dd50 stack -0x28 (default 0x14017d870) */
+};
+struct pw_f_inflate_stream_tail182 {
+    uint8_t  _pad00[0x2af8];
+    uint32_t pos;            /* +0x2af8 scratch cursor */
+    uint32_t avail;          /* +0x2afc pending bytes */
+    uint32_t flags;          /* +0x2b00 (1 = wide leg) */
+    uint32_t flags2;         /* +0x2b04 orl 1 in da90 */
+    uint32_t mode;           /* +0x2b08 =0xf at dd50 init */
+    uint8_t  _pad2b0c[0x8000];
+    uint32_t state;          /* +0xab0c: 1 init, -1 on wide error */
+};
+struct pw_f_tile_inner182 {
+    void*    world;          /* rcx=rbp */
+    uint64_t packed;         /* rdx=r15 qword {lo,hi} */
+    void*    child_table;    /* r8: [r8] child base, stride via +rcx add */
+    int32_t  stack70;        /* [rsp+0x70]: 1 = depth-1 shortcut */
+};
+
+/* session183 (2026-12-09): 0x408 vehicle-load object + CRT heap/TLS
+   chain. Layouts verified from true entries: ctor408
+   (.pdata ..0x1404be5fe) plain struct (no vtable stamp, [obj]=0),
+   clearer (.pdata ..0x1408df347) mirror frees. HeapAlloc flags differ:
+   crt_heap_alloc_checked 0x1409c158c uses edx=8, crt_heap_alloc
+   0x1409c246c uses edx=0 -- do NOT merge. TLS lookup uses
+   FlsGetValue/FlsSetValue thunks (NO-.pdata gap entries).
+   Offsets below are obj-relative -- do NOT merge with session181
+   load-req (0x98 entry) layout. */
+struct pw_f_vehload408_183 {
+    uint8_t  _pad00_head[0x68];   /* +0x00 ptr, +0x08 len, +0x10 cap, ... str16s to +0x60 */
+    uint8_t  four_ring68[0x60];   /* +0x68 four ring headers (+0x68/80/98/b0) */
+    void*    str_c8;              /* +0xc8 */
+    uint32_t len_d0;              /* +0xd0 */
+    uint8_t  zero_d4[8];          /* +0xd4 qword zeroed in clearer (8B, unaligned -- byte array, NOT u64) */
+    uint8_t  _pad_dc[4];          /* +0xdc..+0xdf */
+    uint8_t  ring_e0[0x18];       /* +0xe0 ring hdr */
+    uint8_t  ring_f8[0x18];       /* +0xf8 ring hdr */
+    uint8_t  ring_110[0x18];      /* +0x110 ring hdr */
+    uint8_t  ring_128[0x18];      /* +0x128 ring hdr */
+    uint8_t  _pad140[0x1c];       /* +0x140..+0x15b (ctor head leaves untouched) */
+    uint32_t field_15c;           /* +0x15c =0 */
+    uint8_t  ring_160[0x18];      /* +0x160 ring hdr (0x14089e050 clear) */
+    uint8_t  _pad178[0x18];       /* +0x178 id written by allocator (session181), +0x184 */
+    double   matrix190[16];       /* +0x190 4x4 copy from ctor src (+0x190..+0x20f) */
+    double   ident1_210;          /* +0x210 =1.0 */
+    double   _z218[4];            /* +0x218..+0x237 zero */
+    double   ident1_238;          /* +0x238 =1.0 */
+    double   _z240[4];            /* +0x240..+0x25f zero */
+    double   ident1_260;          /* +0x260 =1.0 */
+    double   _z268[4];            /* +0x268..+0x287 zero */
+    double   ident1_288;          /* +0x288 =1.0 */
+    double   _z290;               /* +0x290 zero */
+    uint32_t field_298;           /* +0x298 =0 */
+    uint16_t word_29c;            /* +0x29c from r9 (==0 post-loop) */
+    uint8_t  byte_29e;            /* +0x29e */
+    uint8_t  _pad29f;             /* +0x29f */
+    uint32_t dword_2a0;           /* +0x2a0 =3 */
+    uint8_t  byte_2a4;            /* +0x2a4 */
+    uint8_t  _pad2a5[3];          /* +0x2a5..+0x2a7 */
+    uint32_t field_2a8;           /* +0x2a8 =0 */
+    uint32_t _pad2ac;             /* +0x2ac */
+    uint64_t zero_2b0;            /* +0x2b0 =0 (ctor) */
+    uint64_t zero_2b8;            /* +0x2b8 =0 */
+    uint32_t field_2c0;           /* +0x2c0 =0 */
+    void*    str_2c8;             /* +0x2c8 (name slot, init from rcx string lane) */
+    uint32_t len_2d0;             /* +0x2d0 */
+    uint32_t cap_2d4;             /* +0x2d4 */
+    uint64_t zero_2d8;            /* +0x2d8 =0 */
+    uint64_t zero_2e0;            /* +0x2e0 =0 */
+    uint64_t zero_2e8;            /* +0x2e8 =0 */
+    uint64_t zero_2f0;            /* +0x2f0 =0 */
+    uint32_t field_2f8;           /* +0x2f8 =0 */
+    uint32_t dword_2fc;           /* +0x2fc =2 */
+    void*    str_300;             /* +0x300 */
+    uint64_t len_308;             /* +0x308 =5 */
+    uint8_t  byte_310;            /* +0x310 =0 */
+    uint8_t  _pad311[7];          /* +0x311..+0x317 */
+    uint8_t  str_318_run[0xe8];   /* +0x318..+0x3ff str16 zero runs (each {ptr,len,cap}) */
+    uint32_t field_400;           /* +0x400 =0 */
+};                                /* size 0x408 (allocator ecx=0x408) */
+struct pw_f_crt_tlsblock183 {
+    uint8_t  _pad00[0x28];
+    uint32_t field_28;            /* +0x28 =1 (locale init) */
+    uint8_t  _pad2c[0x5c];        /* ..+0x87 */
+    void*    field_88;            /* +0x88 = lea 0x140cbc990 (locale init) */
+    uint8_t  _pad90[0x2c];        /* ..+0xbb */
+    uint16_t word_bc;             /* +0xbc =0x43 (locale init) */
+    uint8_t  _padbe[0x104];       /* ..+0x1c2 */
+    uint16_t word_1c2;            /* +0x1c2 =0x43 */
+    uint8_t  _pad1c4[0x1dc];      /* ..+0x3a0 */
+    uint64_t field_3a0;           /* +0x3a0 &=0 */
+    uint32_t field_3a8;           /* +0x3a8 =1 */
+    uint8_t  _pad3ac[0x1c];       /* ..+0x3c8 (0x3c8 block size from alloc arg) */
+};
+\n/* session184: holder/CRT helpers (see PROGRESS-F session184) */
+struct pw_f_holder_local184 { void* ptr; int32_t refcount; uint32_t _pad8; };
+struct pw_f_holder_local184b { void* ptr; int32_t refcount; uint32_t _pad8; };
+struct pw_f_holder_local184c { void* subobj; int32_t refcount; uint32_t _pad8; };
+
+
+/* session185 (2026-12-09): particle ring elem + CRT locale buffer.
+   Layouts verified from true entries: particle elem 0x60 (8ce360 push:
+   ring {items+0,cap+8,head+0xc,count+0x10}, slot=(head+count)%cap*0x60,
+   zero run + -1 qword @+0x54 + word @+0x5c; 3060f0 stores doubles
+   [r15+0x00..0x28], floats +0x30/+0x34/+0x38/+0x3c, dword 1.0f +0x44,
+   floats +0x30/+0x34/+0x48/+0x4c/+0x50, colours +0x54/+0x58).
+   CRT locale buf (9c1d1c/9d0b68/9d08dc/9d0968): refcount dword +0x10,
+   6 members @+0x20 stride 0x20 (subfields +0x00 ptr, +0x08 sentinel-compared
+   ptr, +0x10/+0x18 qword-compared), ptrs +0xe0/+0xe8/+0xf0/+0xf8/+0x100/
+   +0x108/+0x110/+0x118, tail ptr +0x120 released via 0x1409d0b40, counter
+   +0x15c (lock xadd in 0x1409d0ae0). Offsets below are full-object --
+   do NOT merge with session171/183 chart/tls structs. */
+struct pw_f_particle_ring_elem185 {
+    double   pos[3];                /* +0x00 */
+    double   pos2[3];               /* +0x18 */
+    float    a30;                   /* +0x30 */
+    float    a34;                   /* +0x34 */
+    float    a38;                   /* +0x38 */
+    float    a3c;                   /* +0x3c */
+    float    a40;                   /* +0x40 */
+    float    a44;                   /* +0x44 =1.0f (3060f0 @0x14030652d) */
+    float    a48;                   /* +0x48 */
+    float    a4c;                   /* +0x4c */
+    float    a50;                   /* +0x50 */
+    uint32_t color54;               /* +0x54 (=0xffffffffffffffff qword low in push @0x1408ce3d2; colour dword @3060f0) */
+    uint32_t color58;               /* +0x58 */
+    uint16_t tail5c;                /* +0x5c (push word @0x1408ce3da) */
+    uint8_t  _pad5e[2];             /* +0x5e */
+};                                  /* size 0x60 */
+struct pw_f_crt_locale_member185 {
+    void*    f0;                    /* +0x00 */
+    void*    f8;                    /* +0x08 sentinel-compared vs [0x140cbc668] ptr in walks */
+    void*    f10;                   /* +0x10 */
+    void*    f18_less;              /* +0x18 (member-ptr lane; qword-compared) */
+};                                  /* size 0x20 */
+struct pw_f_crt_locale_buf185 {
+    uint8_t  _pad00[0x10];          /* +0x00..+0x0f */
+    int32_t  refcount10;            /* +0x10 ([buf+0x10]==0 gate @0x1409c1d59) */
+    uint8_t  _pad14[0xc];           /* +0x14..+0x1f */
+    struct pw_f_crt_locale_member185 member[6]; /* +0x20..+0xdf */
+    void*    field_e0;              /* +0xe0 */
+    void*    field_e8;              /* +0xe8 */
+    void*    field_f0;              /* +0xf0 */
+    void*    field_f8;              /* +0xf8 */
+    void*    field_100;             /* +0x100 */
+    void*    field_108;             /* +0x108 */
+    void*    field_110;             /* +0x110 */
+    void*    field_118;             /* +0x118 */
+    void*    tail_120;              /* +0x120 (release via 0x1409d0b40) */
+    uint8_t  _pad128[0x34];         /* +0x128..+0x15b */
+    int32_t  counter_15c;           /* +0x15c (lock xadd +1 @0x1409d0af6) */
+};
+
+
+/* session186 (2026-12-09): particle integrate owner + embedded ring.
+   Owner offsets from integrate body 0x1403067d0 (session186): call passes
+   rcx=owner base, ring at owner+0x38 {items+0x38 cap+0x40 head+0x44
+   count+0x48}, slot=(head+i)%cap*0x60 (lea*3 shl5). Owner: ptr +0x00
+   (scale lanes [owner] @0x1403069ba-bf read [r8+0x1c/0x38/0x3c/0x40]),
+   AABB doubles +0x08..+0x30 (min/max accum @0x140306aac-b6d), latched
+   ptrs +0x60/+0x68/+0x70 copied to +0x78/+0x80/+0x88 at tail
+   @0x140306bac-bbf. Elem (+0x60 stride): pos doubles +0x00/+8/+0x10,
+   copy +0x18/+0x20/+0x28, vel floats +0x38/+0x3c/+0x40, life +0x44,
+   rate +0x48 (integrate reads; push writes session185 elem185).
+   Standalone ring header (8e5060/8ce360): items+0 cap+8 head+0xc count+0x10.
+   Do NOT merge owner+0x38 embedded lanes with standalone header. */
+struct pw_f_particle_integrate_owner186 {
+    void*   f00;                    /* +0x00 */
+    double  aabb08;                 /* +0x08 */
+    double  aabb10;                 /* +0x10 */
+    double  aabb18;                 /* +0x18 */
+    double  aabb20;                 /* +0x20 */
+    double  aabb28;                 /* +0x28 */
+    double  aabb30;                 /* +0x30 */
+    void*   ring_items;             /* +0x38 */
+    int32_t ring_cap;               /* +0x40 */
+    int32_t ring_head;              /* +0x44 */
+    int32_t ring_count;             /* +0x48 */
+    uint8_t _pad4c[0x14];           /* +0x4c..+0x5f */
+    void*   latch60;                /* +0x60 */
+    void*   latch68;                /* +0x68 */
+    void*   latch70;                /* +0x70 */
+    void*   alias78;                /* +0x78 =latch60 tail */
+    void*   alias80;                /* +0x80 =latch68 tail */
+    void*   alias88;                /* +0x88 =latch70 tail */
+};                                  /* size 0x90 */
+
+/* session187 (2026-12-09): sim-context +0x98 doctrine-register owner.
+   Owner offsets from full body 0x1407baaa0 (session187_sim98.txt):
+   rcx=owner (r14), rdx=arg2 (rbx), r8=arg3 (r13), r9=arg4.
+   [owner+0x98] is a RING OWNER pointer (loads only, never stored in
+   body): ring at [+0x98]+0x30 {items+0x30,cap+0x38,head+0x3c,count+0x40}
+   (push @0x1407bac06, div @0x1407bac23), element backptr +0x20 ->
+   [owner+0x98], register arg lea[[owner+0x98]+0x50] (@0x1407bac31/
+   acf7/ad55/adff/ae82/af11/afe4/b056/b075/b093). New objs:
+   objA 0x140 alloc @0x1407bab27 (vt stamps 0x140b93570/0x140babb70/
+   0x140b92b70/0x140b7e9c8 pefile slot1s 0x14008fce0 x3 + 0x140643b30),
+   [objA+0x120]=arg2 @0x1407babc4, [owner+0xa0]=objA @0x1407bac3f,
+   [[owner+0xa0]+0xe0] ring + [[owner+0xa0]+0x78]/[+0x118] lanes;
+   objB 0x58 alloc @0x1407bac69 ring-push 0x1408f4750;
+   objC 0xa8 alloc @0x1407bad0a ctor 0x140247fa0 (floats
+   [0x140bb3f94]=0.14f + [0x140bb40e8]=0.42f pefile) result via
+   0x1408fade0 -> [owner+0xe8] @0x1407bad64, 0x140248890 init;
+   objD 0x90 alloc @0x1407bad70 -> [owner+0xf0] @0x1407badf1.
+   String legs: "[shift]"@0x140b0f9b0 -> 0x14020e5f0(0x620) ->
+   0x140265db0 -> [owner+0x100] @0x1407bae91; "[ctrl]"@0x140b0f86c ->
+   0x14020e5f0(0x614) -> 0x140265db0 -> [owner+0xf8] @0x1407baf20.
+   Tail: [owner+0x7380/7388]=0, [owner+0x7390/7394]=1.0f,
+   [owner+0x7170]=-1.0 (imm64), lea[owner+0x118] -> 0x140391470/
+   0x14038ffb0/0x14063fb40/0x140390b60([owner+0x74a8]); head
+   [owner+0x74c8]=arg4 + [owner+0x74d0]=1.0f; [owner+0x74b0] ->
+   0x1407bb0d0/0x140691b90/0x1406908c0/0x1401bb650. 10-iter lookup
+   @0x1407baf51-bb00d writes [objE+0x88]=r10 @0x1407baff8.
+   NOT the net peer +0x98 character-record ptr (session174: different
+   object, different owner) -- do NOT merge lanes. */
+struct pw_f_sim98_owner187 {
+    uint8_t  _pad00[0x98];
+    void*    field_98;    /* +0x98 ring-owner ptr (loads only) */
+    void*    field_a0;    /* +0xa0 = 0x140-alloc obj-A (stamped @0x1407bac3f) */
+    uint8_t  _pad_a8[0x40];
+    void*    field_e8;    /* +0xe8 (return of 0x1408fade0 @0x1407bad64) */
+    void*    field_f0;    /* +0xf0 (0x90-alloc obj-D @0x1407badf1) */
+    void*    field_f8;    /* +0xf8 (265db0 "[ctrl]" result @0x1407baf20) */
+    void*    field_100;   /* +0x100 (265db0 "[shift]" result @0x1407bae91) */
+    uint8_t  _pad108[0x10];
+    void*    field_118;   /* +0x118 (lea target passed to 391470/38ffb0) */
+    uint8_t  _pad120[0x7260];
+    uint8_t  _pad7380_pre[0]; /* anchor (see field_7380 below) */
+    void*    field_7380;   /* +0x7380 =0 @0x1407bb013 */
+    void*    field_7388;   /* +0x7388 =0 @0x1407bb01a */
+    float    field_7390;   /* +0x7390 =1.0f @0x1407bb021 */
+    float    field_7394;   /* +0x7394 =1.0f @0x1407bb02c */
+    uint8_t  _pad7398[0x110];
+    void*    field_74a8;   /* +0x74a8 (r8 to 390b60 @0x1407bb097) */
+    void*    field_74b0;   /* +0x74b0 (rdx to 691b90/6908c0/1bb650) */
+    uint8_t  _pad74b8[0x10];
+    void*    field_74c8;   /* +0x74c8 = r9 @0x1407baac5 */
+    float    field_74d0;   /* +0x74d0 =1.0f @0x1407baacc */
+};
+
+/* session188: c2s envelope sync ticket lane + sim98 ring-owner writer.
+   Sync struct (session188 findings 1-2, from 0x140236ed0 full body):
+   mutex at S+0x00 (lock 0x14095e8d0 / unlock 0x14095e8f4, rcx=S),
+   condvar at S+0x50 (wait 0x14095ec38(rcx=S+0x50,rdx=S) /
+   signal 0x14095ebc4(rcx=S+0x50)), published counter S+0x98
+   (incl under lock @0x140236fad; cmp vs reserved in wait loops),
+   reserved counter S+0x9c (++ under lock @0x140236f14-1d).
+   Envelope (alloc 0xd0 @0x14023d950): sync base S = env+0x30, so
+   published = env+0xc8, reserved = env+0xcc. Init: mutex 0x14095e8a0
+   (edx=2) @0x14023d9b7, condvar 0x14095ebec @0x14023d9c1,
+   published=0 @0x14023d9c7 (mov %rbp(0),0x98(%rbx), rbx=env+0x30);
+   reserved init NOT stored in walked body (alloc garbage until first
+   enqueue takes lock -- do NOT cite zero-init for reserved).
+   Users: 0x140236ed0 enqueue (rcx=ring, sync=ring+0x18) is THE
+   generic publisher; envelope slot0 0x14023ca90 never touches sync.
+   Sim98: [owner+0x98] writer = 0x1407ba570 @0x1407ba60a
+   ([r14+0x98]=caller stack arg5, r14=rcx=owner+0x2760 subobj);
+   ses187 pw_f_sim98_owner187.field_98 stands, writer now pinned. */
+struct pw_f_sync_ticket188 {
+    void* mutex;        /* +0x00 */
+    uint8_t _pad08[0x48];
+    void* condvar;      /* +0x50 */
+    uint8_t _pad58[0x40];
+    int32_t published;  /* +0x98 */
+    int32_t reserved;   /* +0x9c */
+};
+struct pw_f_c2s_envelope188 {
+    void* vtable;       /* +0x00 vt 0x140b8a558 */
+    uint64_t subtype;   /* +0x08 =3 */
+    uint16_t sender;    /* +0x10 */
+    uint8_t _pad12[6];
+    struct { void* items; uint64_t cap; uint32_t head; uint32_t count; } ring18; /* +0x18 */
+    struct pw_f_sync_ticket188 sync30; /* +0x30 */
+};
+
+/* session189: envelope destroy + corrected ticket-counter init.
+   Corrects session188 pw_f_sync_ticket188 comment: the zero store
+   @0x14023d9c7 (48 89 ab 98 00 00 00, REX.W mov [rbx+0x98],rbp,
+   rbp=0) is a QWORD zero over sync+0x98..+0x9f, so BOTH published
+   (env+0xc8) and reserved (env+0xcc) are zero-initialized at
+   envelope create -- allocator state irrelevant for these fields.
+   Allocator 0x14095ca68 -> thunk 0x1409b6ab8 -> 0x1409c246c calls
+   HeapAlloc(heap=[0x140ced640], flags=0, size) with NO zero-fill
+   (HEAP_ZERO_MEMORY unset), so unstasted padding bytes in the 0xd0
+   envelope remain heap garbage (shape only).
+   Destroy 0x14023cad0 (entry rcx = env+0x18 ring subobj): order is
+   condvar-destroy 0x14095ebdc(sync+0x50) @0x14023caeb, then
+   mutex-destroy 0x14095e88c(sync) @0x14023caf9, then ring-clear
+   0x1408d3f20(ring) @0x14023cb07; NO ticket lock taken first; tail
+   cap-guarded free @0x14023cb16 unreachable after clear (cap==0 on
+   both clear paths). Envelope object itself not freed here. */
+struct pw_f_c2s_envelope189 {
+    void* vtable;       /* +0x00 vt 0x140b8a558 */
+    uint64_t subtype;   /* +0x08 =3 */
+    uint16_t sender;    /* +0x10 */
+    uint8_t _pad12[6];
+    struct { void* items; uint64_t cap; uint32_t head; uint32_t count; } ring18; /* +0x18 (destroy entry rcx) */
+    struct pw_f_sync_ticket188 sync30; /* +0x30 published+0xc8 reserved+0xcc both zeroed @0x14023d9c7 */
+};
+
+/* session190: envelope-destroy thunk owners + nested c2s wire body.
+   Destroy callers are six NO-.pdata gap thunks (entries listed in
+   PROGRESS-F session190 finding 1); each loads an embedded envelope
+   ptr from its holder ([rdx+off] or lea [rdx+imm]) and tail-jmps
+   0x14023cad0 with rcx = env+0x18 ring. Offsets: [rdx+0x28]+0x18,
+   [rdx+0x60]+0x18, [rdx+0x38]+0x340, [rdx+0x70]+0x340,
+   lea [rdx+0x250] (no +0x18), [rdx+0x70]+0x18. No qword/RVA/reloc
+   refs to thunk entries (own censuses) -- holder classes NOT named.
+   Nested body 0x140234dd0 (entry rcx=env+0x18 queue, rdx=stream):
+   queue {items@+0, cap@+8, head@+0xc, count@+0x10}; stream
+   {buf@+8, rem@+0x10, mode@+0x14}. Mode==1 (write): count dword,
+   then per elem [elem+8] type dword + slot0(elem,stream).
+   Mode!=1 (read): count dword, per elem type dword -> jump table
+   @0x140236d08 (112 entries types 1..0x70, RVA-relative: target =
+   0x140000000 + table[i]), alloc concrete packet, slot0-fill,
+   append via div-push @0x140236cb1. Out-of-range type -> exit
+   @0x140236cf1 (fn epilogue ret @0x140236d04); count==0 -> exit.
+   Type 1 = set_input (alloc 0x60, vt 0x140b58de8), type 0x29 =
+   get_vehicle_state (alloc 0x18, vt 0x140b66be0 slot0 0x14021de90). */
+struct pw_f_nested_wire_queue190 {
+    void** items;     /* +0x00 */
+    uint32_t cap;     /* +0x08 */
+    uint32_t head;    /* +0x0c */
+    uint32_t count;   /* +0x10 */
+};
+struct pw_f_nested_wire_stream190 {
+    uint64_t _pad00[1]; /* +0x00 (unwalked) */
+    void* buf;          /* +0x08 */
+    uint32_t remaining; /* +0x10 */
+    uint8_t mode;       /* +0x14 (1 = write) */
+};
+struct pw_f_c2s_packet_hdr190 {
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 (type 1 / 0x29 walked; dword writes) */
+    uint32_t field_10;  /* +0x10 (id dword for 0x29; slot0 i/o lane) */
+};
+
+/* session191: nested c2s jump-table case census (closes session190
+   finding-3(iii)). 112 types (1..0x70) via RVA table @0x140236d08
+   (target = 0x140000000 + entry). Every case: alloc via
+   0x14095ca68 (size = imm into %ecx, or %r8=0x20 @0x140234edb for
+   10 cases), type stamp [obj+8]=type (qword; ctor-mediated for
+   0x23 via 0x1402323a0 stamping 0x23 + vt 0x140b9e5c8 =
+   debug_spawn_vehicle), vtable stamp, zero-fill fields,
+   slot0(obj,stream) fill, then shared append (grow 0x1408e2260
+   min 0x20 + div-push @0x140236cb1 + byte stamp [last+0xc]).
+   99 distinct vtable/TD classes; 13 classes back 2 types each
+   (same TD, different alloc size -- e.g. collect_loot 0x28@type6
+   and 0x18@type7 -- do NOT merge types). Vtable slot0 values
+   span 50 distinct targets (0x14021de90 x19, 0x14008fce0 x12,
+   0x140220640 x7, 0x14021fde0 x7, ...). Full per-type table
+   (type -> target -> alloc -> vt -> TD) in PROGRESS-F
+   session191 + scratch session191_cases.txt. Packet header
+   shape unchanged (pw_f_c2s_packet_hdr190): vt@+0, type@+8
+   qword (dword writes), field@+0x10. */
+struct pw_f_nested_case191 {
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 (1..0x70; qword stamp, ctor for 0x23) */
+    uint32_t field_10;  /* +0x10 zero-filled */
+};
+
+/* session192: dup-class slot0 payload walks (closes session191
+   finding-4(ii)/(iii) for the 12 true dup pairs + update_tile_state
+   single). Stream = pw_f_net_buffer190 {buf@+8, rem@+0x10, mode@+0x14}
+   (rdx); object = rcx. Mode byte @stream+0x14: 0=read, nonzero=write
+   (behavioral, per field; envelope count/mode lemmas from
+   pw_f_net_buffer190 stand). Every field: remaining<width -> skip
+   (no error flag; object keeps zero-fill/ctor default) -- F-P2 shape
+   reconfirmed per body. Shared slot0 entry points have NO .pdata
+   owner (pefile bisect, own census this session); entries are
+   int3-preceded true bodies. One-slot vtables (slot1 = adjacent
+   string data in .rdata, NOT a slot -- do not cite slot1). */
+struct pw_f_c2s_shared_dword192 {   /* slot0 0x14021de90: collect_loot 6/7, detach 12/13, play_emote 31/45 (+16 more types) */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    uint32_t field_10;  /* +0x10 (4B wire; +0x14 end) -- type31 alloc 0x10: 4B PAST alloc (finding 3) */
+};
+struct pw_f_c2s_empty192 {          /* slot0 0x14008fce0 (ret 0): clear_all_vehicles 32/33 */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+};
+struct pw_f_c2s_anim192 {           /* slot0 0x140232780: set_animation_state 47(0x48)/48(0x18); body ..0x140232986 */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    uint16_t u16_10;    /* +0x10 2B wire */
+    uint16_t u16_12;    /* +0x12 2B wire */
+    uint8_t  bool_14;   /* +0x14 1B wire, ==1-normalized */
+    uint8_t  bool_15;   /* +0x15 */
+    uint8_t  bool_16;   /* +0x16 */
+    uint8_t  bool_17;   /* +0x17 (end +0x18; fits both allocs) */
+};
+struct pw_f_c2s_netstats192 {       /* slot0 0x140232990: set_net_stats 51(0x18)/52(0x28) */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    uint64_t qword_10;  /* +0x10 8B wire -> end +0x18 = alloc51 end exactly */
+    uint32_t dword_18;  /* +0x18 4B -- PAST alloc51 (+0x1c) */
+    uint32_t dword_1c;  /* +0x1c 4B -- +0x20 */
+    uint32_t dword_20;  /* +0x20 4B -- end +0x24: fits alloc52 (0x28) only */
+};
+struct pw_f_c2s_vec192_fields {     /* +0x10 vec3-double (0x18B wire) shared by whirlpool/volcanic/glow/coil bodies */
+    double x;           /* +0x10 */
+    double y;           /* +0x18 */
+    double z;           /* +0x20 (end +0x28) */
+};
+struct pw_f_c2s_whirl192 {          /* slot0 0x140223f90: spawn_whirlpool 59(0x10)/60(0x30) */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    struct pw_f_c2s_vec192_fields vec; /* +0x10..+0x28 (PAST 0x10 alloc of type59) */
+    uint32_t dword_28;  /* +0x28 4B wire (end +0x2c; fits type60 0x30 only) */
+};
+struct pw_f_c2s_volcanic192 {       /* slot0 0x140222db0: spawn_volcanic_eruption 63(0x30)/64(0x28) */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    struct pw_f_c2s_vec192_fields vec; /* +0x10..+0x28 (exact fit type64 alloc 0x28) */
+};
+struct pw_f_c2s_door192 {           /* slot0 0x140234040: set_manual_door 85(0x48)/86(0x28); body ..0x140234223 */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    uint32_t dword_10;  /* +0x10 */
+    uint32_t dword_14;  /* +0x14 */
+    uint32_t dword_18;  /* +0x18 */
+    uint32_t dword_1c;  /* +0x1c */
+    uint32_t dword_20;  /* +0x20 */
+    uint8_t  bool_24;   /* +0x24 1B wire */
+    uint8_t  bool_25;   /* +0x25 (end +0x26; fits both allocs) */
+};
+struct pw_f_c2s_glow192 {           /* slot0 0x140225a10: launch_glowstick 87(0x48)/88(0x38), spawn_coal 95/96(0x38) */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    struct pw_f_c2s_vec192_fields vec; /* +0x10..+0x28 */
+    double dbl_28;      /* +0x28 8B wire (with dword_30 = 0xc group) */
+    uint32_t dword_30;  /* +0x30 4B */
+    uint32_t dword_34;  /* +0x34 4B (end +0x38: exact fit 0x38 allocs) */
+};
+struct pw_f_c2s_hook192 {           /* slot0 0x140226400: hook_fish 109(0x38)/110(0x28) */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    uint32_t dword_10;  /* +0x10 */
+    uint32_t dword_14;  /* +0x14 */
+    uint32_t dword_18;  /* +0x18 */
+    uint32_t dword_1c;  /* +0x1c */
+    uint32_t dword_20;  /* +0x20 (end +0x24; fits both allocs) */
+};
+struct pw_f_c2s_tile192 {           /* slot0 0x14021fde0: update_tile_state type 0x28 only (0x18) */
+    void* vtable;       /* +0x00 */
+    uint64_t type;      /* +0x08 */
+    uint32_t dword_10;  /* +0x10 */
+    uint32_t dword_14;  /* +0x14 (end +0x18: exact fit alloc 0x18) */
+};
+
+/* session193: F-P27 receiver-reachability closed static-half.
+   Nested read arm 0x140234dd0 (mode!=1) + envelope slot0 0x14023ca90
+   (sender u16) + top serializer 0x14023cc80 (17 types, 6 call sites).
+   Read-arm cases for types 31/51/59 stamp DIFFERENT vtables than the
+   session191 dup-class vts (update_time_of_day / set_sleep /
+   cancel_rogue_wave) with fitting/thin slot0s -- NOT shared bodies.
+   Full 112-type alloc-vs-extent census: session193_join.txt.
+   Subcall helpers: 0x14021d3f0 writes 0x19B at rcx (3xI32+bool+3xI32
+   lanes rel rcx+0x0..+0x18); 0x140188bb0 bulk 0x80B move if rem>=0x80
+   else silent skip; 0x1401889c0/9f40 length-prefixed string (u16 len
+   cap 0x1fff + bytes; heap-owned buffer, not object); 0x1408f89d0
+   2xI32 at rdx (8B). */
+struct pw_f_item_sub193 {          /* 0x14021d3f0 target shape (rel rcx); extent end +0x19 */
+    uint32_t d0;   /* +0x00 4B */
+    uint32_t d4;   /* +0x04 4B */
+    uint32_t d8;   /* +0x08 4B */
+    uint8_t  b_c;  /* +0x0c 1B ==1-normalized */
+    uint8_t  d0d[3]; /* +0x0d..+0x10 head of unaligned dword store @0x14021d51a (covers +0x0d..+0x10) */
+    uint32_t d_10; /* +0x10 4B (store @0x14021d54c) */
+    uint8_t  pad_14[4]; /* +0x14..+0x18 (no stores walked) */
+    uint8_t  b_18; /* +0x18 1B ==1-normalized (end +0x19) */
+};
+struct pw_f_c2s_uotd193 {          /* type31 vt 0x140aff408 slot0 0x14008fce0 empty; alloc 0x10 */
+    void* vtable; uint64_t type; /* +0 empty payload */
+};
+struct pw_f_c2s_sleep193 {         /* type51 vt 0x140af5e58 slot0 0x140220640 bool@+0x10; alloc 0x18 extent 0x11 */
+    void* vtable; uint64_t type; uint8_t bool_10; /* +0x10 end +0x11 */
+};
+struct pw_f_c2s_crw193 {           /* type59 vt 0x140afab88 slot0 0x14008fce0 empty; alloc 0x10 */
+    void* vtable; uint64_t type;
+};
+
+/* session194 (2026-12-09): c2s types 23/81/82 slot0 extents (worker-F; plain C).
+   Offsets absolute; extent = highest object byte touched by slot0 (read arm).
+   Type 23 leave_wardrobe: slot0 0x140220e70 tail-jmps blob helper 0x140188f40
+   at obj+0x10 ({ptr+0x00,len+0x08} = 0x10 bytes, end +0x20 == alloc 0x20).
+   Type 81 on_use_inventory_equipment: slot0 0x140233c60: dword +0x10, item-sub
+   0x14021d3f0 (0x19B) at obj+0x14 (end +0x2d), movsd+dword at +0x30/+0x38
+   (end +0x3c <= alloc 0x40).
+   Type 82 play_equipment_sfx: slot0 0x140225310: dword +0x10, dword +0x14,
+   u16-string 0x1401889c0 at obj+0x18 ({ptr,len} end +0x30), bool +0x28,
+   dword +0x2c, dword +0x30 (end +0x34 <= alloc 0x38). */
+typedef struct pw_f_c2s23_leave_wardrobe194 { /* t23, alloc 0x20 */
+    void* vtable;            /* +0x00 */
+    int32_t type23;          /* +0x08 */
+    void* blob_ptr;          /* +0x10 (blob helper subobj) */
+    int32_t blob_len;        /* +0x18 */
+} pw_f_c2s23_leave_wardrobe194;
+typedef struct pw_f_c2s81_item_sub194 {    /* shared 0x19B item-sub (0x14021d3f0); mirrors pw_f_item_sub193 */
+    int32_t f_00;            /* +0x00 */
+    int32_t f_04;            /* +0x04 */
+    int32_t f_08;            /* +0x08 */
+    uint8_t b_0c;            /* +0x0c bool */
+    uint8_t pad_0d[3];       /* +0x0d..+0x10 head of unaligned dword (store @0x14021d51a) */
+    int32_t f_10;            /* +0x10 */
+    uint8_t pad_14[4];       /* +0x14..+0x18 (no stores walked) */
+    uint8_t b_18;            /* +0x18 bool (end +0x19) */
+} pw_f_c2s81_item_sub194;
+typedef struct pw_f_c2s81_equipment194 {   /* t81, alloc 0x40 */
+    void* vtable;            /* +0x00 */
+    int32_t type81;          /* +0x08 */
+    int32_t pad_0c;          /* +0x0c */
+    int32_t f_10;            /* +0x10 */
+    pw_f_c2s81_item_sub194 item; /* +0x14 (ends +0x2d) */
+    double f_28;             /* +0x28 gap to movsd lane (unaligned view) */
+    double f_30;             /* +0x30 movsd lane (end +0x38) */
+    int32_t f_38;            /* +0x38 dword lane (end +0x3c) */
+} pw_f_c2s81_equipment194;
+typedef struct pw_f_c2s82_sfx194 {         /* t82, alloc 0x38 */
+    void* vtable;            /* +0x00 */
+    int32_t type82;          /* +0x08 */
+    int32_t pad_0c;          /* +0x0c */
+    int32_t f_10;            /* +0x10 */
+    int32_t f_14;            /* +0x14 */
+    void* str_ptr;           /* +0x18 (u16-string subobj) */
+    int32_t str_len;         /* +0x20 */
+    uint8_t b_28;            /* +0x28 bool (=1-normalized) */
+    int32_t f_2c;            /* +0x2c */
+    int32_t f_30;            /* +0x30 (end +0x34) */
+} pw_f_c2s82_sfx194;
+
+/* session195 (2026-12-09): s2c use_rope_hook slot0 owner census (worker-F; plain C).
+   Owner vt 0x140b7ec50 COL 0x140bdfbe8 TD .?AUc_server_to_client_event_use_rope_hook@@
+   (sole qword hit for slot0 0x140225440; 1-slot vt). Maker 0x140230250 alloc 0x58,
+   outer wire imm 0x22=34. Slot0 extent end +0x58 == alloc. Vec24@+0x2c (maker
+   writes) aliases item-sub@+0x2c (codec reads) — see session195 finding 2. */
+struct pw_f_s2c_use_rope195 {        /* alloc 0x58; slot0 0x140225440 */
+    void* vtable;       /* +0x00 */
+    int32_t type;       /* +0x08 outer wire imm 0x22 */
+    uint16_t f_10;      /* +0x10 2B wire */
+    uint8_t pad_12[2];  /* +0x12 */
+    int32_t f_14;       /* +0x14 */
+    int32_t f_18;       /* +0x18 */
+    double vec_1c_lo;   /* +0x1c movsd lane */
+    int32_t vec_24;     /* +0x24 dword lane (12B block ends +0x28) */
+    int32_t f_28;       /* +0x28 */
+    /* item-sub 0x19B at +0x2c (end +0x45); maker vec24 spans +0x2c..+0x48 (alias) */
+    uint8_t item_2c[0x19];
+    uint8_t pad_45[3];  /* +0x45..+0x48 */
+    uint8_t bool_48;    /* +0x48 ==1-normalized */
+    double vec_4c_lo;   /* +0x4c movsd lane */
+    int32_t vec_54;     /* +0x54 dword lane (end +0x58 == alloc) */
+};
+
+/* session196 (2026-12-09): +0x2c lane producer/relay chain (worker-F; plain C).
+   Host case 0x53 (0x140855e20) copies req+0x28 (24B) verbatim into maker
+   0x140230250 stack70; maker stores at s2c obj+0x2c; slot0 0x140225440 reads
+   item-sub 0x14021d3f0 there (+0x2c d0 / +0x30 d4 / +0x34 d8 / +0x38 b_c /
+   +0x39 u32 / +0x3c d10 / +0x44 b18; bool@+0x48 follows). Source is a real
+   item-sub: c2s 0x53 req+0x28 (slot0 0x140233d00). Twins 0x1402303a0/0x1402304d0
+   identical store shape (verified s196); c2s 0x54 req+0x28 likewise item-sub;
+   c2s 0x55 slot0 0x140234040 has NO item-sub (6 dwords + 2 bools, s192). */
+struct pw_f_s2c_userope_item196 {        /* rel view at s2c obj+0x2c (0x19B) */
+    int32_t d0;        /* +0x2c abs */
+    int32_t d4;        /* +0x30 abs */
+    int32_t d8;        /* +0x34 abs */
+    uint8_t b_c;       /* +0x38 abs */
+    uint8_t pad_39[3]; /* +0x39..+0x3c head of unaligned dword @+0x39 */
+    int32_t d10;       /* +0x3c abs */
+    uint8_t pad_40[4]; /* +0x40..+0x44 */
+    uint8_t b18;       /* +0x44 abs (end +0x45 abs) */
+};
+
+/* session197 (2026-12-09): c2s load_coal slot0 census closure (worker-F; plain C).
+   Shared slot0 0x140233ea0 serves vt 0x140af8a58 load_coal (type85, alloc 0x48,
+   factory @0x14023655b imm 0x55), vt 0x140b4a9b8 reload_ammo_belt (type84),
+   vt 0x140b5c5d8 load_fish (type112). Wire: i32+0x10, i32+0x14, 12B@+0x18..+0x24,
+   i32+0x24, item-sub@+0x28 (end +0x41), bool+0x44. Extent +0x45 fits 0x48 allocs.
+   Session191 cases rows 85/86 stale (vt 0x140b1ca50 pairing superseded).
+   Host relay: case 0x55 (above) copies req+0x28 item-sub verbatim to s2c
+   load_coal maker 0x1402304d0 (wire 0x24); case 0x56 maker 0x140230600
+   (set_manual_door, wire 0x92) has NO item-sub lane. */
+struct pw_f_c2s_loadcoal197 {        /* shared slot0 0x140233ea0, alloc 0x48 */
+    void* vtable;       /* +0x00 */
+    int32_t type;       /* +0x08 outer wire imm (0x54/0x55/0x70) */
+    int32_t f_10;       /* +0x10 */
+    int32_t f_14;       /* +0x14 */
+    double vec_18_lo;   /* +0x18 movsd lane (12B block @+0x18..+0x24) */
+    int32_t f_24;       /* +0x24 */
+    uint8_t item_28[0x19]; /* +0x28 item-sub (end +0x41) */
+    uint8_t bool_44;    /* +0x44 ==1-normalized (end +0x45) */
+};
+
+/* session198 (2026-12-09): c2s load_fish type 0x70 host relay closure (worker-F; plain C).
+   Host dispatcher 0x140855e20 case 0x70 @0x14085e611 (JT idx 111 @0x14085e75c)
+   relays req+0x28 verbatim (rbx @0x14085e652) via maker 0x1402317f0 to s2c
+   load_fish (vt 0x140b6e838 COL 0x140be1aa0 TD .?AUc_server_to_client_event_load_fish@@,
+   wire imm 0xc2, alloc 0x50, shared slot0 0x140225610). Source is a real
+   item-sub: c2s load_fish vt 0x140b5c5d8 slot0 0x140233ea0 (session197).
+   Maker stack map: caller [rsp+0x20]=pair{[req+0x18],[req+0x20]}, +0x28=[req+0x24],
+   +0x30=req+0x28 ptr, +0x38=byte[req+0x44]; maker reads +0x60/+0x68/+0x70/+0x78. */
+struct pw_f_s2c_loadfish198 {        /* alloc 0x50; slot0 0x140225610 */
+    void* vtable;       /* +0x00 */
+    int32_t type;       /* +0x08 outer wire imm 0xc2 */
+    int32_t pad_0c;     /* +0x0c */
+    uint16_t f_10;      /* +0x10 2B wire */
+    uint8_t pad_12[2];  /* +0x12 */
+    int32_t f_14;       /* +0x14 */
+    int32_t f_18;       /* +0x18 */
+    double vec_1c_lo;   /* +0x1c movsd lane (12B block @+0x1c..+0x28) */
+    int32_t f_24;       /* +0x24 dword lane (in 12B block) */
+    int32_t f_28;       /* +0x28 */
+    uint8_t item_2c[0x19]; /* +0x2c item-sub (end +0x45); maker vec24 spans +0x2c..+0x48 */
+    uint8_t pad_45[3];  /* +0x45..+0x48 */
+    uint8_t bool_48;    /* +0x48 ==1-normalized (end +0x49 <= alloc 0x50) */
+};
+struct pw_f_c2s_loadfish198 {        /* shared slot0 0x140233ea0, alloc 0x48 */
+    void* vtable;       /* +0x00 */
+    int32_t type;       /* +0x08 outer wire imm 0x70 */
+    int32_t pad_0c;     /* +0x0c */
+    int32_t f_10;       /* +0x10 */
+    int32_t f_14;       /* +0x14 */
+    double vec_18_lo;   /* +0x18 movsd lane (12B block @+0x18..+0x24) */
+    int32_t f_24;       /* +0x24 */
+    uint8_t item_28[0x19]; /* +0x28 item-sub (end +0x41) */
+    uint8_t bool_44;    /* +0x44 ==1-normalized (end +0x45) */
+};
+
+/* session199 (2026-12-09): s2c shared apply lane in dispatcher 0x14085f6a0 (worker-F; plain C).
+   JT @0x1408682bc idx33/34/35/193 -> cases 0x140864425/0x1408644cd/0x140864558/0x1408680eb
+   (wire 0x22/0x23/0x24/0xc2). Each case builds stack vec12 from ev+0x1c/+0x24,
+   passes rdx=ev+0x2c (item-sub, no copy), stack u16[ev+0x10], i32[ev+0x14],
+   i32[ev+0x18], i32[ev+0x28], ptr ev+0x2c, byte[ev+0x48] to its applier
+   (0x22->0x140779630, 0x23->0x14077a430, 0x24->0x14077a660, 0xc2->0x14078be60),
+   rcx=[game+0xce190]+0x38, rdx=r15 (arg3), r8/r9 game ce5d0/ce600 queues.
+   0x22 case additionally reads vec12@ev+0x4c/+0x54 -> stack+0x510. */
+struct pw_f_s2c_apply_item199 {        /* s2c apply-view; alloc 0x50 (0x22: 0x58) */
+    void* vtable;       /* +0x00 */
+    int32_t type;       /* +0x08 outer wire imm (0x22/0x23/0x24/0xc2) */
+    int32_t pad_0c;     /* +0x0c */
+    uint16_t f_10;      /* +0x10 2B (stack20/28 in cases) */
+    uint8_t pad_12[2];  /* +0x12 */
+    int32_t f_14;       /* +0x14 */
+    int32_t f_18;       /* +0x18 */
+    double vec_1c_lo;   /* +0x1c movsd lane (12B block @+0x1c..+0x28) */
+    int32_t f_24;       /* +0x24 dword lane (in 12B block) */
+    int32_t f_28;       /* +0x28 */
+    uint8_t item_2c[0x19]; /* +0x2c item-sub ptr passed verbatim (end +0x45) */
+    uint8_t pad_45[3];  /* +0x45..+0x48 */
+    uint8_t bool_48;    /* +0x48 byte passed verbatim (end +0x49) */
+};
+
+/* session200 (2026-12-09): s2c set_manual_door wire 0x92 receive lane (worker-F; plain C).
+   Negative control for the item-sub family (sessions196-199): slot0
+   0x1402257f0 (NO .pdata, vt 0x140b823a0 COL 0x140be0cb0 TD .?AUc_server_to_client_event_set_manual_door@@),
+   alloc 0x30 (maker 0x140230600 + factory 0x1408f9560), payload 24B:
+   u16@+0x10, i32@+0x14, i32@+0x18, 12B@+0x1c..+0x28, byte@+0x28, byte@+0x29.
+   NO item-sub (cf. pw_f_c2s_loadfish198/pw_f_s2c_apply_item199). */
+struct pw_f_s2c_manualdoor200 {        /* alloc 0x30; slot0 0x1402257f0 (1-slot vt) */
+    void* vtable;       /* +0x00 */
+    int32_t type;       /* +0x08 outer wire imm 0x92 */
+    int32_t pad_0c;     /* +0x0c */
+    uint16_t f_10;      /* +0x10 2B wire */
+    uint8_t pad_12[2];  /* +0x12 */
+    int32_t f_14;       /* +0x14 */
+    int32_t f_18;       /* +0x18 */
+    double vec_1c_lo;   /* +0x1c movsd lane (12B block @+0x1c..+0x28) */
+    int32_t f_24;       /* +0x24 dword lane (in 12B block) */
+    uint8_t bool_28;    /* +0x28 byte, ==1-normalized */
+    uint8_t bool_29;    /* +0x29 byte, ==1-normalized (end +0x2a <= alloc 0x30) */
+};
+
+/* session201 (2026-12-09): manual-door applier early-out tail lanes (worker-F; plain C).
+   Applier 0x14077aaf0 door-fetch uses vcall slots 0x180 / 0x188 on the
+   lookup-result holder (this = component ptr *[rax]): slot0x188 leg when
+   byte [rsp+0x88] (stack48 = bool[ev+0x29]) != 0, else slot0x180 leg;
+   store byte stack40 ([ev+0x28]) to [door+0x320] @0x14077abf9 / @0x14077ac32.
+   Binary-wide call *0x188(%rax) x7 sites / call *0x180(%rax) x8 sites
+   (objdump_all census) span unrelated this-classes incl. a singleton-
+   resolved streamer (0x1401c396f/3997): the offsets are generic sampler
+   slots, not a door-specific pair. Sibling byte-readers corroborate the
+   +0x320 shape: cmpb $0,0x320(%rax) @0x14076eb88 (owner 0x14076e210),
+   @0x14078e65b + @0x14078e7a2 (owner 0x14078c7a0), each with cmpb $0,0x1e8
+   predecessor. Door-object class identity NOT claimed (finding 3).
+   Common tail: rdx=[rax+0x170] @0x14077ac47, rcx=lea [rbx+0x64d0] @0x14077ac4e,
+   CALL 0x1401a7810 @0x14077ac55 = blind 0x18B ring enqueue (no deref/lock/
+   validation; E s92 / I s149 bodies adopted in substance). */
+struct pw_f_s2c_manualdoor_tail201 {  /* applier tail arg/queue view (queue is scene+0x30 ring, not applier-owned) */
+    void* door;          /* +0x00 [rax] fetch result stored at [door+0x320] */
+    uint8_t byte_320;    /* +0x320 ==1-normalized bool ([ev+0x28] wire) */
+    uint8_t pad_321[0x170 - 0x321 + 0x170]; /* placeholder to keep offsets honest: see byte_170 below */
+    void* enqueue_obj;   /* +0x170 [rax+0x170] -> rdx of 0x1401a7810 */
+};
+
+/* session201 CORRECTION (same session): the block above mis-ordered fields
+   (+0x170 precedes +0x320). Authoritative layout below; disregard above. */
+struct pw_f_s2c_manualdoor_tail201b { /* door-object view (rax fetch result) */
+    uint8_t pad_000[0x170];   /* +0x000 */
+    void* enqueue_obj;        /* +0x170 [rax+0x170] -> rdx of 0x1401a7810 @0x14077ac47 */
+    uint8_t pad_178[0x320 - 0x178]; /* +0x178 */
+    uint8_t byte_320;         /* +0x320 ==1-normalized bool ([ev+0x28] wire) */
+};
+
+/* session202 (2026-12-10): physics-scene event record family behind the
+   manual-door tail enqueue (worker-F; plain C).
+   0x1401a7810 allocs 0x18B, dead-stores base vt 0x140b560a8 then final vt
+   0x140aef448 slot0 0x1401a9160 (sized-free 0x18) slot1 0x1401a1b30 (apply).
+   COL 0x140bf3a10 TD .?AUevent_set_activate@mm_physics_scene@@ (pefile);
+   base COL 0x140bf6d40 TD .?AUevent@mm_physics_scene@@ slot0 0x1401a8ea0
+   (sized-free 0x8) slot1 0x14008fce0 (c2 00 00 bare ret). Sibling event
+   slot0 0x1401a9160 is shared by 16 event vts (qword census). */
+struct pw_f_phys_event_setactivate202 { /* alloc 0x18 (0x1401a7810) */
+    void* vtable;       /* +0x00 final 0x140aef448 (base 0x140b560a8 dead-store) */
+    void* payload_A;    /* +0x08 rdx arg (door [door+0x170] in 0x92 lane) */
+    void* payload_B;    /* +0x10 [this+0x10] leg B; 0 in 0x92 lane (0x1401a7850) */
+};
+
+/* session203 (2026-12-10): tile-streaming pseudo-tile host chain behind
+   sim+0x64d0 (worker-F; plain C).
+   Host ctx 0x1405891f0 host {items_array@+0x40? by shape, cap@+0x48 dword,
+   head@+0x4c dword, entry stride 0x270}; entry 0x270 layout from
+   0x1405797b0/0x14057abf0 walks: countdown@+0x1a8 (dec-if-nonzero),
+   sync@+0x1c8 (ticket mutex block, published@+0x98/reserved@+0x9c relative),
+   ring@+0x1b0 {items+0,cap+8,head+0xc,count+0x10}, holder ring@+0x70
+   {items+0x70,cap+0x78,head+0x7c,count+0x80}, float@+0x38 (E SYMBOLS-E:173),
+   bounds ints @+0x28/+0x2c/+0x30/+0x34 (0x14057abf0 halves).
+   Holder direct/threaded legs are distinct from the physics-event ring:
+   NO slot1 (call *0x8) dispatch in either walked body (session203).
+   0x1401a2850 zero-init helper stores arg (0 at all sites) to obj+8 and
+   ~15 ring-substruct slots incl. lea obj+0x30. */
+struct pw_f_tile_host203 {
+    uint8_t pad_000[0x40];
+    void* entries;        /* +0x40 stride-0x270 entry array (idx*0x270) */
+    int32_t cap_48;       /* +0x48 modulo divisor */
+    int32_t head_4c;      /* +0x4c */
+};
+struct pw_f_tile_entry203 {
+    uint8_t pad_000[0x28];
+    int32_t bound_28;     /* +0x28 */
+    int32_t bound_2c;     /* +0x2c */
+    int32_t bound_30;     /* +0x30 */
+    int32_t bound_34;     /* +0x34 */
+    double float_38;      /* +0x38 (E cite only) */
+    uint8_t pad_40[0x30]; /* +0x40..+0x70 */
+    void* holders_items;  /* +0x70 holder ring items */
+    int32_t holders_cap;  /* +0x78 */
+    int32_t holders_head; /* +0x7c */
+    int32_t holders_count;/* +0x80 */
+    uint8_t pad_88[0x88 - 0x84];
+    /* ctx subobject at +0x88 forwarded as stack arg (lea entry+0x88) */
+    uint8_t pad_ctx[0x1a8 - 0x88 - 0x08];
+    int32_t countdown_1a8;/* +0x1a8 dec-if-nonzero */
+    uint8_t pad_1ac[4];
+    void* ring1b0_items;  /* +0x1b0 ticket-drain ring items */
+    int32_t ring1b0_cap;  /* +0x1b8 */
+    int32_t ring1b0_head; /* +0x1bc */
+    int32_t ring1b0_count;/* +0x1c0 */
+    uint8_t pad_1c8[0x1c8 - 0x1c4];
+    /* sync block at +0x1c8: mutex+0, condvar+0x50, published+0x98, reserved+0x9c (relative) */
+};

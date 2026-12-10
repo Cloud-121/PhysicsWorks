@@ -2800,3 +2800,817 @@ struct pw_h_mm_resource_target_partial {
      Jump table @0x1401838c0 dwords: {0x1836d5,0x1836d5,0x18376d,0x18376d,
      0x1837e4,0x1836d5} (file offsets -- RVA forms; add 0x140000000).
    No new pw_h_ struct field named beyond this comment block. */
+
+/* s124: vfs kind census closure + application owner subobjects.
+   c_application (COL 0x140bcbd40, TD .?AUc_application@@, vt 0x140b18980;
+     template sibling mm_application<c_application_data> COL 0x140bdf0e0,
+     TD .?AU?$mm_application@Uc_application_data@@@@, vt 0x140b98360):
+     [this+0xdb0] = mm_resource_buffer_type template subobject
+                    (vt 0x140ba7d80, COL 0x140bd4498,
+                     TD .?AU?$mm_resource_buffer_type@$0IIJC@@@;
+                     destroyed by restamping buffer vt 0x140b10b30 then
+                     base mm_resource vt 0x140b5b2c8, free [sub+0x30]);
+     [this+0xdf0] = mm_resource_program-family subobject (dtor body
+                    0x1401b1350 destroys vecs +0x598/+0x580/+0x568/+0x4e8;
+                    the 0x14089c51e call is teardown of c_application's
+                    embedded program, not a buffer -- s123 open note closed).
+     Teardown fn 0x14089c500 (pdata 89c500-89c56f): E9 x5 entries,
+     tail-jmp 0x1401bea60 after restamps.
+   COL idiom verified fresh this session: [COL+0x00]=1 (sig),
+     [COL+0x04]=0 (undName off), [COL+0x0c]=pTypeDescriptor RVA;
+     TypeDescriptor name at [TD+0x10]. (Earlier decode attempts that
+     read pTD at +0x08 return garbage -- recorded to save rework.)
+   vfs kind domain (0x140183600): kinds {0,1,2,3,5} live; kind4 arm
+     (jump table @0x1401838c0 -> 0x1401837e4, return-0) unreachable at
+     every imm/register-forwarded site (13 direct + 26 wrapper callers +
+     texture-slot8 + wav + audio chains + program-key chains, all
+     scanned this session). Residual computed-base legs: object field
+     bytes [rdi+0x3c] (audio, site @0x1401ab2a6 in fn 0x1401aa310) and
+     [rsi+0x28]/[rax+0x28] (shader, sites @0x1401b093c/@0x1401b0e25 in
+     0x1401b0740) -- writers not located; program-key domain {0,1,5}
+     (88 callers) makes the shader leg kind4-free unless a field write
+     bypasses the key copy @0x1401b1713-15. No new pw_h_ struct field
+     named beyond this comment block. */
+
+/* H s125 (2026-12-09 21:12 UTC) vfs-kind field writers -- both s124
+   computed-base caveats closed (scratch/scan_h125.py/.txt,
+   scan_h125b.py/.txt, objdump_{1ab5e0,aa200,aa310win,aa900,1b16c0,
+   1aff10,1ad200,1ac4f0,1ac6a0}_s125.txt; SHA-256 verified):
+     - audio voice chan [chan+0x3c] (kind byte read @0x1401ab2a6 in
+       audio_streaming_pools_update 0x1401aa310; rdi via slot holder
+       [[r15+0x18]] @0x1401aaf6b/74, r15=lea[poolC+8]):
+       writers = audio_voice_channel_create_with_kind5 0x1401ab5e0
+       ([rcx+0x3c]=5 @0x1401ab67f, rcx=[[rsi]] deref; chan alloc 0x58
+       @0x1401ab61e) and audio_voice_channel_alloc_zeroed 0x1401aa200
+       (alloc 0x70 @0x1401aa225; qword zero [chan+0x38] @0x1401aa25b
+       covers +0x3c => born 0). Binary-wide [reg+0x3c] imm stores
+       (89): values {0,1,2,5,15,49,70,255,float-bits} -- NO 4.
+       Audio-cluster register-source [reg+0x3c] stores = only the
+       imm5 site. Domain {0,5}.
+     - shader program [obj+0x28] (kind dword read
+       @0x1401b093c/@0x1401b0e25 in shader_prepend_version_and_compile
+       0x1401b0740): program-proximity fns = {0x1401aff10, 0x1401b16c0,
+       0x1401b2db0} (vt 0x140b14748 stamp / ctor call); direct-form
+       [reg+0x28] stores in them = 0. Alias stores: ctor 0x1401b16c0
+       lea rcx,[obj+0x28] @0x1401b170a + mov[rcx]=[key+0] @0x1401b1715
+       (domain {0,1,5}, s124); embedded ctor 0x1401aff10 via helper
+       0x1401ad200 mov[rcx]=edx with edx=0 @0x1401aff90/0x1401ad21c
+       (=> born 0; sole caller fn 0x1401bc440 @0x1401bc61a,
+       rcx=lea[owner+0xdf0], name "basic_shader_line" @0x140b889c0 --
+       the c_application embedded program, s124).
+       Lone other [reg+0x28]=4 store @0x1401dde97 (fn 0x1401ddbb0)
+       is mm_application_kernel_section_profiler (vt 0x140b05b40,
+       COL 0x140bf4c70) string16 length -- not a kind.
+     - Kind4 verdict (0x140183600): UNREACHABLE at every located
+       site including all field-byte legs. No new pw_h_ struct field
+       named beyond this comment block. */
+
+/* H s126 (2026-12-09 21:28 UTC) frame-setup census + scissor stack +
+   FBO texture generators -- fresh censuses (scratch/scan_h126.py/.txt,
+   scan_h126b.py/.txt SHA-256 d854d698...86e0 verified) + bodies
+   (scratch/objdump_{scissor,scissor2,scissor3,242a30,242b00,8d39a0,
+   8e0610,481242,1ae120,1ae810,1af3f0,1df950}_s126.txt):
+     - scissor ring (globals .data): {ptr @0x140cefe28, cap @0x140cefe30,
+       head @0x140cefe34, count @0x140cefe38}; entry stride 0x10
+       {x @+0x00, y @+0x04, w @+0x08, h @+0x0c} (dwords). True-enable
+       byte [0x140cc3274]. Push 0x140242120 (pixel-convert vs
+       [win+0x8f0/8f4/900], intersect top, divl per push), pop
+       0x140242370 (shrink cap/2 when count<cap/2 && cap>0x20 via
+       0x1408e14a0; free at 0), setter 0x140242450, next-slot
+       0x1408d39a0 (grow max(2cap,0x20)), snapshot 0x140242a30 /
+       restore 0x140242b00 (whole-stack save across UI draws;
+       frame-loop reset fn 0x1408e0610 frees ring + clears byte +
+       draws via 0x1401df950/0x1401dfb20 then restore).
+       glScissor IAT [0x140a976d8] FF x6 all in this UI cluster;
+       GL_SCISSOR_TEST=0xc11 enable/disable FF sites all in same
+       cluster + frame-reset @0x1408e0691. No world-render consumer.
+     - immediate-mode cluster extension: 0x140481242 (479b) and
+       0x14048198b (2849b remaining) are pdata-fragment continuations
+       of one logical body (prev-end==start, zero E8/E9/qword entry
+       refs); do NOT cite as standalone entries (validator would
+       reject 481242 as inside-function). Cluster bodies otherwise
+       unchanged (s1/s23: 9 fns, glBegin/glVertex3d fixed-function).
+     - FBO texture generators (free fns, slot8-only callers):
+       0x1401ae120 (984b, E8 x2 in 0x1401ae530) switch [img+4] 1..10
+       internalformats {0x81a6+0x1902 src0 type0x1405 (x2 arms),
+       0x84fa/0x84f9, 0x88f0, 0x1908/0x1401, 0x1908/0x1406,
+       0x8814/0x881a, 0x1903, 0x8227/0x8229/0x822d/0x822f} ->
+       FramebufferTexture2D GLEW [0x140ce9688] @0x1401ae421 aff
+       0x8ce0; 0x1401ae810 (1004b, E8 x2 in 0x1401aec00) _multiple
+       sibling (format table not re-decoded); 0x1401af3f0 (680b,
+       E8 x1 in 0x1401af6a0) mipmapped sibling + GenerateMipmap
+       GLEW [0x140ce9700] @0x1401af5f1. Renderbuffer gen
+       0x1401af090 (528b, E8 x2 in 0x1401af2a0) unchanged.
+     - frame-setup literals: glEnable imm histogram (86 sites)
+       {0xb71 DEPTH_TEST x45, 0xbe2 BLEND x13, 0xb44 CULL_FACE x10,
+       0x8037 POLYGON_OFFSET_FILL x7, 0xc11 SCISSOR x5, 0xb90 STENCIL_TEST x2,
+       0x864f x1, none x3}; glDisable (81) {0xb71 x42, 0xb44 x9,
+       0xc11 x7, 0x8037 x7, 0xbe2 x5, 0xb90 x3, 0x809d x1, 0x864f x1,
+       none x6}. glClear 18 sites (masks via wrappers 0x1401adee0/
+       0x1401adf90/0x1401be190 + pass sites; no separate mask census).
+       glViewport 44 sites (top tile fn 0x1406e66e0 x6). No new
+       pw_h_ struct field named beyond this comment block. */
+
+/* H s127 (2026-12-09 21:43 UTC) s126 micro-notes closed -- fresh
+   verification (scratch/scan_h127{,b}.py/.txt SHA-256 verified,
+   objdump_{1ae810,1ae120,1be1,1af3f0}_s127.txt):
+     - GL_POLYGON_OFFSET_FILL bare-imm cluster (7 enable + 7 disable
+       sites, all in editor/debug/state fns + tile funnel; NONE in
+       render_submit_pass 0x1406d4de0 / funnel 0x1406de000):
+       enables @0x140483dd5 (fn 0x140483d20), @0x1406e2d63 (fn
+       0x1406e24b0 tile funnel, paired GL_BLEND 0xbe2 @0x1406e2d58),
+       @0x1407e5dd3 (fn 0x1407e57d0 gated [r15+0x1808]!=0),
+       @0x1407ef4c1 (fn 0x1407edfd0), @0x1407f00dd (fn 0x1407f00b0),
+       @0x1408716c9 (fn 0x1408701d0), @0x14088a589 (fn 0x14088a4f0);
+       disables @0x1404841cd, @0x1406e2ee9, @0x1407e67e4,
+       @0x1407eff98, @0x1407f06af, @0x140871ef2, @0x14088a60c.
+       Each enable immediately followed by glPolygonOffset FF with
+       (-1.0f,-1.0f) @[0x140bb50b0] (x5) / (5.5f via xmm11 @0x1406e2d69,
+       [0x140bb4990]=5.5f decoded) / gated xmm6 / reduced-form
+       (-100.0f @0x140bb543c, -1.0f) @0x14088a58f-597 pair.
+       Dispatcher path uses WRAPPERS instead: toggle 0x1401be160
+       (ecx=0x8037, E8 x22) + tail 0x1401be180 (xmm swap, E8 x11);
+       true GL_BLEND toggle sibling 0x1401be110 (ecx=0xBE2, E8 x18).
+       No new pw_h_ struct field named beyond this comment block.
+     - FBO _multiple generator 0x1401ae810 CLOSED: jump table
+       @0x1401aebd4 (10 dwords, switch [img+8]-1); arm format table
+       census-identical to single-target 0x1401ae120 (decoded in
+       s127 scan + fresh objdump_1ae810_s127.txt); only structural
+       diff = attachment-point table select @0x1401aeb04 (indexed by
+       [img+4]) vs fixed 0x8ce0. String "target" @0x140b87b0c is the
+       error-tag, not a format name (both gens @0x1401ae450/@0x1401aeb4d).
+     - Census correction: glEnable 0xB44 CULL_FACE = 11 (not s126's
+       10); glDisable 0xB44 = 10 (not s126's 9) -- s126 undercounted
+       by one each (anchored scan_h127b (d) windows fresh). glEnable
+       None-class = 2 (tail-jmps @0x1401c2506/@0x140242366, ecx
+       inherited -- NOT bare sites); glDisable None = 4 (one is the
+       0x1404819a9 fragment-head call inside continuation fn
+       0x14048198b, no preceding ecx -- unverified arg, do not cite
+       as 0xB44). */
+
+/* H s129 (2026-12-09 22:02 UTC) s128 completion -- first-party
+   re-verification (scratch/scan_h128.py/.txt + objdump_{1adee0,
+   1adf90,1c2040,1c2300,481820,6deaf3,6dd2de}_s128/s129.txt):
+     - target_bind_viewport 0x1401adee0 glClear mask bits:
+       dl!=0 -> 0x4000 (GL_COLOR_BUFFER_BIT), r8b!=0 -> 0x100
+       (GL_DEPTH_BUFFER_BIT), r9b!=0 -> 0x400 (GL_STENCIL_BUFFER_BIT);
+       glClear(ebx) gated ebx!=0; all-zero triple = bind-only
+       (5 sites in dispatcher: @0x1406d580c-class). 21 E8 sites
+       recomputed: 0x4100 x1, 0x4000 x6, 0x4500 x1, 0x400 x4,
+       0x500 x4, 0 x5 (see PROGRESS s129 finding 1).
+     - target_bind_clear_color_argb 0x1401adf90: esi 0x4000 default,
+       r8b!=0 -> 0x4100 (sites r8b=1 x9 / r8b=0 x4 of 13).
+     - render_clear_color_and_depth_mask 0x1401be190: glClear(0x4100)
+       unconditional tail; edx provenances: stack-imm store x13
+       (values 0xff000000/0xff808080/0xff303030/0xff646464/
+       0xffc8ba68/0xffaaaaaa) + [rdx+0x38] x1 @0x1407b0f3d.
+     - Legacy None-class closures: 0x1401c2040 (ecx=0xb44 survives
+       float block -> glDisable(0xb44) @0x1401c21e2); 0x1401c2300
+       (ecx=0xb44 -> tail glEnable @0x1401c2506); 0x140481820 true
+       entry (ecx=0xb71 @0x140481885 -> glDisable @0x1404819a9);
+       dispatcher epilogue @0x1406d4dd6 (ecx=0xb90 stencil tail);
+       0x1407bec58 head-inherited ecx, arg unresolved.
+     - gaussian frag 0x1406deaf3: pdata CONFIRMS continuation
+       (entry 0x1406deae0 -> fallthrough; E8-to-frag x0, E8-to-
+       entry x4: @0x1406d9a2d/a59/dd2aa/dd773); clear1 mask =
+       r12b?0x4100:0x4000 (@0x1406deb22/27/3a -> @0x1406deb6a),
+       clear2 = 0x4000 unconditional (@0x1406decb8 -> @0x1406dece2).
+     No new pw_h_ struct field named beyond this comment block. */
+
+/* H s130 (2026-12-09 22:09 UTC) last None-class glDisable site closed --
+   fresh objdump scratch/objdump_7beb70_s130.txt + pefile pdata/IAT
+   decode (SHA-256 d854d698...86e0 verified):
+     - vehicle_editor_slot7_mode9_pass @0x1407beb70 (pdata frags
+       beb70-bebaa/bebaa-bebdc/bebdc-bebe9/bebe9-bebf1/bebf1-bec19
+       contiguous, then bec19-c0150; E9 x1 sole @0x1407eb43a in
+       render_slot_7 0x1407eb410 (vt 0x140b524f8 slot7 @+0x38,
+       verified this session); E8 x0/qword x0): head glViewport
+       [0x140a97738] @0x1407bebb7 + clear 0x1401be190(0xffc8ba68)
+       @0x1407bebc9; gate [subobj+0x108]==0x13 @0x1407bebce
+       (jne exit-tail @0x1407bebd6); ==0x13 arm mov ecx,0xb71
+       @0x1407bebe4 survives save block to glDisable [0x140a97648]
+       @0x1407bec58 (GL_DEPTH_TEST); xor ecx + glDepthMask(0)
+       @0x1407bec5e/60. Fragment seam at 0x1407bec19 (mid save-block)
+       is why s127/s128/s129 scans read this site as None/caller-
+       inherited; it is in-fn-stamped. Do NOT symbolize 0x1407bec19.
+     - None-class glEnable/glDisable census now fully closed
+       (s127 2+4 -> s129 5/6 resolved -> s130 last site). glDisable
+       0xB71 (GL_DEPTH_TEST) count 42 -> do-cite as 43 (finding 1).
+     No new pw_h_ struct field named beyond this comment block. */
+
+/* H s131 (2026-12-09 22:14 UTC) render depth/downsample/gaussian bodies --
+   fresh dumps scratch/objdump_{92b380,1778a0,1e7ec0,68e030,6ddc20_full,
+   6dee00}_s131.txt (SHA-256 d854d698...86e0 verified, 26,482 pdata ranges):
+     - mesh_draw_ring3a8_single_attrib @0x14092b380 (pdata exact, E8 x1
+       @0x1406d65d5): desc hooks {loc_matrix @[desc+0x28]+8,
+       loc_attrib @[desc+0x10]+8}; geo {count @[geo+0x5c], vbo @[geo+0x60],
+       ibo @[geo+0x64]}; ONE attrib idx3 stride 0x1c; indices ptr = id*2
+       (r9 = rbp+r9 @0x14092b407-413); count fallback to [geo+0x5c].
+     - matrix4x4_identity_init @0x1401778a0 / copy @0x1401778e0: NO pdata
+       entries (gap micro-fns; prev pdata end 0x140177891, next start
+       0x140177930). fx16 identity + 16-dword copy.
+     - matrix_compose_from_elem_mats @0x1401e7ec0: dst/rcx, srcB/rdx,
+       scale xmm2->xmm6, out r9; translation lerp at +0x30/+0x34/+0x38.
+     - gaussian_blur_descriptor_draw_setup @0x14068e030: SETUP-ONLY
+       (UseProgram+enable+Matrix+Uniform1i x2+Uniform1f tail-jmp);
+       zero draws. Uniform1f global [0x140ce6ff8].
+     - render_downsample_pass @0x1406dee00: ColorMask+BindFB+Viewport+
+       Clear(0x4000) head, program [state+0x1e30], Uniform2f aspect
+       GLEW [0x140ce7060], one quad DrawElements, disable+UseProgram(0).
+     - render_ocean_and_ring_draw_pass @0x1406ddc20 head: Disable blend
+       / Enable depth / DepthMask(1) / Enable 0x864f / slot20 / BindFB /
+       Viewport; dil gate to tail @0x1406ddfbd; ocean slot [state+0x320].
+     No new pw_h_ struct field named beyond this comment block. */
+
+/* H s132 (2026-12-09 22:10 UTC) gaussian pass + draw pair + ocean tail --
+   fresh dumps scratch/objdump_{6deae0,68e110,6ddc20}_s132.txt,
+   SHA-256 d854d698...86e0 verified, 26,482 pdata ranges:
+     - render_gaussian_blur_pass @0x1406deae0 (frag chain to
+       0x1406dedf8): 2 sub-passes; boolean byte [rsp+0xa0] selects
+       descriptor pair (A: +0x13e8/+0x1348, B: +0x1438/+0x1398);
+       each sub-pass = clear + setup(0x14068e030) + draw(0x14068e110)
+       + inline attrib-disable loop + UseProgram(0) + ColorMask +
+       DepthMask(1). Clear masks: A = r12b?0x4100:0x4000, B = 0x4000.
+     - gaussian_blur_draw_quad_and_unbind @0x14068e110: unit0 always,
+       unit1 iff byte[desc+0x48]!=0; 2 attribs stride 0x14; one
+       DrawElements per call; unbinds tail.
+     - render_ocean_and_ring_draw_pass @0x1406ddc20 tail (0x1406ddf4d+):
+       inline ocean disable loop, UseProgram(0), Enable 0xb44,
+       Disable 0xb90/0xb71, DepthMask(0); dil!=0 skips ocean+ring to
+       the 0x1406ddfbd restore tail (Disable 0x864f, Enable 0xbe2,
+       CullFace(0x405) tail-jmp).
+     No new pw_h_ struct field named beyond this comment block. */
+
+/* H s133 (2026-12-09 22:27 UTC) instanced uniform-block per-draw resolve --
+   fresh dumps scratch/objdump_92b630_s133.txt + s75 bodies re-read,
+   raw .text E8 censuses this session, rom shader greps this session:
+     - mesh_draw_instanced_uniform_block @0x14092b630 (pdata exact):
+       block-name resolve per draw: GetUniformBlockIndex(prog, "instance_data"
+       @0x140af96b8) [0x140ceb190] @0x14092b6eb + UniformBlockBinding(prog, idx, 0)
+       [0x140ceb1b0] @0x14092b704. Chunk <=1000 via BindBufferRange [0x140ceb128]
+       @0x14092b74d + DrawElementsInstanced [0x140ce7bb0] @0x14092b771.
+     - fish_mesh_draw_with_uniform_block @0x14067f9e0 + tail frag
+       0x14067fbcf (fallthrough, no entry refs): identical resolve
+       @0x14067fba5/bbe + chunk loop @0x14067fc0d/31. rom fish.glslv has
+       NO instance_data block (grep zero) -- resolve is no-op there.
+       Block consumers (only std140 blocks in rom/):
+       foliage_instanced.glslv:31, depth_instanced.glslv:10,
+       depth_instanced_cheap.glslv:6 -- all { mat4 instance_world[1000]; }.
+     - mm_resource_program::create_and_link @0x1401b0250 resolves only
+       uniform/attrib locs at link; block index never cached at load.
+     No new pw_h_ struct field named beyond this comment block. */
+
+/* H s134 (2026-12-09 22:36 UTC) geometry index width + FBO status --
+   fresh dumps scratch/objdump_1afbf0_s134.txt + objdump_{target_gen,multiple_gen,
+   msaa_gen,mipmapped_gen}_s134.txt:
+     - mm_resource_geometry::upload_if_changed @0x1401afbf0: vertex upload =
+       [this+0x4c]*[this+0x48] bytes (stride*count), index upload = 2*[this+0x50]
+       bytes (fixed u16). Usage 0x88e4 = GL_STATIC_DRAW both sides.
+     - All 82 glDrawElements IAT [0x140a97658] sites + both
+       glDrawElementsInstanced sites pass type=0x1403 (GL_UNSIGNED_SHORT) --
+       no 0x1405 (GL_UNSIGNED_INT) draw exists in the binary. Index counts
+       therefore address u16 elements; >65535-vertex meshes need index
+       splitting upstream (not traced this session).
+     - glCheckFramebufferStatus [0x140ce9620]: 4 FF15 sites, all slot8 gens,
+       ecx=0x8d40, result discarded (no cmp/test) -- incomplete FBOs undetected.
+     No new pw_h_ struct field named beyond this comment block. */
+
+/* H s136 (2026-12-09 22:43 UTC) s135 GL-census correction --
+   fresh scans scratch/scan_h136.py/.txt + loader windows
+   scratch/objdump_glewloader_fb_s136.txt (SHA-256 d854d698...86e0
+   verified, 26,482 pdata ranges):
+     - glew_map2.txt (s135 source) omits 3 heavily-called globals
+       present in glew_map.txt: glBindFramebuffer @0x140ce95d8
+       (FF15 x40+FF25 x4), glActiveTexture @0x140ceb7a0 (FF15 x138),
+       glAttachShader @0x140cec520 (FF15 x3); and mis-names
+       glBindVertexArray @0x140ceb1c0 as glDeleteVertexArrays
+       (FF15 x1 @0x1401bda18, init-time gen+bind pair).
+     - Register-load call form (mov reg,[global]; call *reg):
+       glGetUniformLocation @0x140ce6ea0 x1, glGetAttribLocation
+       @0x140ce6e08 x1 (both create_and_link, load-rate);
+       glGetUniformBlockIndex @0x140ceb190 x2 (per-draw, s133).
+     - Corrected called-distinct-GLEW-global count: 51 FF-form
+       globals (union recount, scan_h136_union.txt) + 3 reg-load-only
+       = 54 of 2,608 union distinct; s135 "47 of 2365" superseded
+       (map2 dropped/mis-keyed 4 FF globals; map1 glBindBuffer
+       @0x140cec328 is an off-by-one ghost for @0x140cec338 x380).
+       No new pw_h_ struct field named.
+     - Fresh VAO evidence: fn 0x1401bd750 gen+bind once at
+       [rdi+0xda8] (@0x1401bda0c/18) -- the sole BindVertexArray,
+       confirming no per-draw VAO binds exist.
+   Scratch: scan_h136.py/.txt, objdump_{glewloader_fb,1adf53_bindfb,
+   1af0df_bindrb,1b0250_attach,1b0250_locres,1bd750_vao,
+   92b630_blockidx,67f9e0_blockidx}_s136.txt. */
+
+/* H s137 (2026-12-09 22:46 UTC) register-load completeness --
+   fresh scans scratch/scan_h137b.py/.txt (single-pass rip-load census:
+   every REX 8B/8D mod=00 rm=101 over .text, 20,676 distinct targets;
+   byte-scan step 1), SHA-256 d854d698...86e0 verified, 26,482 pdata ranges:
+     - 8 load-only (rip-load, zero FF15/FF25) union globals: the s136
+       trio (glGetUniformLocation @0x140ce6ea0 x1, glGetAttribLocation
+       @0x140ce6e08 x1, glGetUniformBlockIndex @0x140ceb190 x2) PLUS 5:
+       glStencilOpSeparate @0x140ce6fd8 x1 (wrapper 0x1401be020,
+       jmp *r11), glCreateShader @0x140cec598 x1 (compile helper
+       0x1401b0740), glMapBuffer @0x140cec4d8 x4 (fn 0x1407fc5c0,
+       GL_ARRAY_BUFFER 0x8892 / access 0x88b8), glDebugMessageCallbackARB
+       @0x140ce8af0 x1 (graphics_context_init, callback 0x1401bd300),
+       glGetStringi @0x140ce77b8 x1 (texture_upload_to_gl aniso probe).
+     - Corrected totals: 59 called distinct GLEW globals of 2,608 union
+       (51 FF-any + 8 load-only); s136 "54" superseded. @0x140ceb420
+       (FF15 x1) is a loader-init wglGetExtensionsStringARB slot, NOT
+       glGetStringi -- its s136 name withdrawn (see above).
+     - glBindFramebuffer @0x140ce95d8: FF x44 + rip-load x3 = 47 refs
+       (s98 "44+6=50" double-count corrected: 1 load per slot20 body).
+     - First scan_h137.py (REX len assumed 6) found 0 loads and was
+       discarded; s137b (len 7) reproduces all s136 sites exactly.
+       No new pw_h_ struct field named.
+   Scratch: scan_h137.py (discarded), scan_h137b.py/.txt,
+   objdump_{be020_stencil,6d6180_callers,1b10ee,1bd979,1ad840,1ae74e,
+   7fd082}_s137.txt + inline windows (7fd48f/97e/dd94, 1aef3e, 1af82a). */
+
+/* H s138 (2026-12-09 22:50 UTC) debug-callback ring + drain-cost notes --
+   fresh dumps scratch/objdump_{1bd300,1bd290,1bd750,8e08d0,1af090,8d80b0}_s138.txt,
+   scan_h138.py/.txt, rom shader census this session:
+     - pw_h_id_ring { buckets+0, cap+8, start+0xc, count+0x10 } singleton
+       @0x140d066a8 via gl_debug_dedup_ring_singleton 0x1401bd290;
+       gl_debug_message_dedup_callback 0x1401bd300 dedups GL debug ids
+       (scans twice over the same ring; appends on miss except ids
+       {0x20061, 0x20071, 0x20092} by the accumulating-subtraction
+       arithmetic @0x1401bd34c/357/360 (sub 0x20061; sub 0x10; cmp 0x21)).
+       No logging in body. KHR control @0x1401bd9aa: source=0x1100 (ALL),
+       type=0x9148 (DEBUG_TYPE_ERROR), severity=0, count=0 (broad enable).
+     - Frame-loop drain owners differ per site (s138 correction to s23/s14
+       summaries): head drain 0x1401b20d0 owner=inner+0x9150 @0x1408e0928
+       (unconditional, before mode switch); mode-4 arm drains
+       0x1401b1f60+0x1401b1b60 owner=[inner+0x9a30]+8 @0x1408e09f9/a0d;
+       mode-3 tail drain owner=[inner+0x9a30]+8 @0x1408e0b1b;
+       mode-1 tail drain owner=[inner+0x9a30]+8 @0x1408e0dfb (then
+       bounded pump loop 0x1401b19f0 owner=[inner+0x9a20]+8 @0x1408e0e4b,
+       <=10ms); mode-0 tail drain owner=[inner+0x9a30]+8 @0x1408e0f5b;
+       converge tail (modes 0,1,2,3 fallthrough @0x1408e0f60): modes
+       0/1/2/3 -> 0x1408e0fb8 stats path, mode 4 -> 0x1408e0f84 slot+0x30
+       on [inner+0x9a20] + drain owner=[inner+0x9a20]+8 @0x1408e0fa7,
+       other values -> 0x1408e10a5 direct tail. Present @0x1408e1109 is
+       after ALL of the above (single unconditional tail).
+     - glGetError IAT [0x140a97610] x44 FF15, all load/realloc-branch
+       drain loops; no per-frame sites (scan_h138.txt).
+     - rom/graphics/shaders/: 90 programs (v+f pairs exactly), 0 .glslg
+       files, 5 .glslh helpers; fxaa.glslf embeds own #version comment
+       (define only). Geometry stage is existence-gated in
+       mm_resource_program::create_and_link (byte [this+0x40] @0x1401b0367)
+       and never present in shipped rom/.
+     No new pw_h_ struct field named beyond this comment block. */
+
+/* H s140 (2026-12-09 23:12 UTC) immediate-mode entry verification --
+   fresh scan_h140.py/.txt + objdump_{481820,1bee00,1c0320_head,1c0880_head,
+   483d20_head,496700_head,497c20_head}_s140.txt; binary SHA unchanged:
+     - OPENGL32 IAT immediates this session: glBegin [0x140a97690] all 43
+       sites imm 0x4 (GL_TRIANGLES); glMatrixMode [0x140a976d0] 0x1700 x43 +
+       0x1701 x39 + 4 inherited-in-window (b9-absent sites @0x1401bee22/
+       0x1401c066b/0x1401c0b16/0x140481621, in-fn set earlier -- bodies
+       window-read, do not cite imm for those 4); glVertex3d [0x140a97668]
+       x125 FF15, glEnd [0x140a976e0] FF15 x35 + FF25 x4, glColor4f
+       [0x140a97650] x43. All 207 immediate-mode refs sit in 9 logical
+       bodies: 1bee00(273B,E8x9), 1c0320(1398B,E8x3), 1c0880(1184B,E8x1),
+       1c0d20(3869B,E8x41), 4811d0-logical(E8x2 from inside 48198b frag),
+       481820-logical(E8x1@0x1404afe54), 483d20(12424B,E8x1),
+       496700(5380B,E8x2), 497c20(5220B,E8x1) = 8 symbolized entries
+       (+4811d0 recorded unnamed this session; frag 481242 belongs to
+       4811d0 body, frag 48198b to 481820 body, both zero entry refs).
+     - Colour decode const [0x140bb4c74]=255.0f pefile-verified this
+       session (bytes 00007f43); [0x140bb434c]=1.0f (glLineWidth arg).
+     - No D3D/Vulkan surface: no such imports (imports.txt); the only
+       per-frame path remains the GLEW funnel/dispatcher (s135/s136).
+   No new pw_h_ struct field named beyond this comment block. */
+
+/* H s141 (2026-12-09 23:16 UTC) predecessor immediate-mode body --
+   fresh dumps scratch/objdump_{4811d0,4824ac}_s141.txt + call-site
+   windows @0x140481b59-0x140481bc9 this session; binary SHA unchanged:
+     - legacy_immediate_mode_ring_triangle_draw @0x1404811d0
+       (pdata 4811d0-481242/481242-481809/481809-481817): draws ONE
+       immediate triangle per element of an arg5 ring {ptr@+0, cap@+8,
+       head@+0xc, count@+0x10} (same layout class as the s138 debug
+       ring), issuing GL_TRIANGLES (ecx=4) Begin / 3x Vertex3d / End /
+       1x Color4f per mesh element. Vertices = normalize(1,-5,3) dir
+       remap (0.5f [0x140bb413c]) + 4x4 double matrix at arg1+0x60 over
+       0x1c-stride float verts at elem+0x10 (u16 ids via elem+0x28 /
+       div elem+0x18, slots via ring ptr / div cap). Colour bytes from
+       arg6 packed dwords, scaled by remap, branchless saturate
+       0x1409d97d8, /255.0f. Two call sites only, both inside
+       legacy_immediate_mode_fn_481820 (frag 48198b): site1 passes
+       arg5=[inner+8]=481820's own arg5 + rcx=[rdi+0x8a8]; loop site2
+       passes ring848[rem]+0xc8 as arg2 + arg6=normalize-word. Constants
+       pefile-verified: [0x140bb5398]=-5.0f, [0x140bb4810]=3.0f,
+       [0x140bb413c]=0.5f, [0x140bb434c]=1.0f, [0x140bb4c74]=255.0f.
+       frag 481242/481809 = continuations, zero entry refs (fresh
+       census this session). Sibling fn @0x1404824d0 window-read:
+       own gate [rcx+0x90], fixed 58x (cmp $0x3a) loop, calls
+       0x1401bec10 -- recorded as neighbour only, not bodied.
+   No new pw_h_ struct field named beyond this comment block. */
+
+/* s142 (2026-12-09) legacy fixed-58 spoke emitter + window-create hints.
+   0x1404824d0 legacy_draw_fixed_58_slot_spokes(rcx=gate obj byte+0x90, rdx=base with
+   float array @+0x98 stride 4 + vec3 array @+0x188 stride 0xc, r8=draw-context echo):
+   fixed loop i<58 @0x1404826a8; hit -> 0x1402f1a10 int-vec3 build @rbp-0x70 + normalize,
+   matrix assembly @rbp-0x60..+0x18 (0x18-stride planes of doubles: 10.0 @0x140bb5630,
+   0.6435/0.645996 @0x140bb60c0, -0.9995/-1.0 @0x140bb4640, 0.5f scale @0x140bb413c),
+   draw via 0x14017a260 + 0x1401bec10. Zero GL IAT in body.
+   0x1401bd3f0 platform_window_create: rsi=monitor+0x2c (via 0x140094070); hints
+   0x21002=[rsi+0xc], 0x21003=[rsi+0x10], 0x2100f=[rsi+0x14] via 0x140097470;
+   fields [app+0x13c0/13c4/13c8] = {[rsi],[rsi+4],[rsi+0x14]}; swap-interval byte arg5. */
+
+/* s143 (2026-12-09) legacy draw funnel bodies (s142-deferred heads completed).
+   0x1401bec10 draw_transform_3pt_then_submit (pdata 1bec10-1bedf5, 485b, TRUE
+   entry, 45 E8 callers, editor/debug surface only): double mat-vec
+   (r8 4x4 doubles {0/8/0x10/0x20/0x28/0x30/0x40/0x48/0x50/0x60/0x68/0x70}
+   x r9 triple {0/8/0x10}) -> stack A @rsp+0x48..0x58; arg6=*([rsp+0x130])
+   triple x r8 -> stack B @rsp+0x30..0x40; arg7=[rsp+0x138] echoed to
+   [rsp+0x20]; call 0x1401be220 @0x1401bedad. Zero GL in body.
+   0x1401be220 draw_submit_3pt_with_colour (head-read only s143, NOT
+   symbolized): vertex record on stack (cvtpd2ps r8/r9 triples ->
+   rsp+0x40/0x70/0x78...; colour byte (*arg6) -> rsp+0x30);
+   glUseProgram [0x140ce71d0] @0x1401be30c; loop i<[rcx+0x12d0] calling
+   glEnableVertexAttribArray [0x140ce6da0] @0x1401be32c idx=[rcx+0x1258+i*16];
+   glUniformMatrix4fv [0x140ce71b8] @0x1401be354/3cc (prog from
+   [[rcx+0x13a8]+8] / [[rcx+0x13b0]+8]); colour /255.0f [0x140bb4c74]
+   bytes -> glUniform4f [0x140ce7120] @0x1401be3b0; glBindBuffer
+   [0x140cec338] (0x8892) @0x1401be3dd edx=[rcx+0xddc]. Tail NOT dumped.
+   0x140097470 glfwWindowHint-class setter (PDATA-GAP fn, deliberately NOT
+   symbolized): init guard [0x140ced670]==0 -> error 0x10001 via
+   0x14008e2b0; dispatch cmp 0x21001 / table @0x1400976dc (0x20001..0x2000c)
+   / cmp 0x22001 / table @0x14009770c (0x21002..0x21010) / cmp 0x23001 /
+   table @0x140097748 (0x22002..0x2200c) / error "Invalid window hint
+   0x%08X" @0x140ae1f08 ecx=0x10003. Int-class arms store edx verbatim to
+   hint cells (0x21002->[0x140ced68c], 0x21003->[0x140ced690],
+   0x2100f->[0x140ceda48]); bool-class arms (0x2100c->[0x140ced6b4],
+   0x2100e->[0x140ced6bc]) normalize via test/setne. Sole callers:
+   platform_window_create @0x1401bd4d9/e6/f3. Startup-only.
+   0x1402f1a10 block (PDATA-GAP 0x1402f1a0a..0x1402f2320, deliberately NOT
+   symbolized): THREE fns sharing bound cmp $0x39 (58 directions):
+   (a) @0x1402f1a10 int-vec3 ctor (ret @0x1402f1c34, byte-table @0x1402f1ca0,
+   dword-table @0x1402f1c38, 26 arms writing {-1,0,1} triples to rdx,
+   default (0,1,0)); 12 E8 callers incl. 4824d0 @0x14048257a.
+   (b) @0x1402f1ce0 float-vec3 builder (byte-table @0x1402f1f8c,
+   dword-table @0x1402f1f24, arms with 0x3f3504f3=0.7071068,
+   0x3f13cd3a=0.5773503 floats) -- head census only.
+   (c) @0x1402f1fd0 int-permutation mapper (dword-table @0x1402f2234,
+   arms write single dword 0..0x39) -- head census only. */
+
+
+/* s144 (2026-12-09) 0x1401be220 body completion + direction-triple indexes.
+   Body: scratch/objdump_1be220_s144.txt; census: scratch/scan_h144.txt (SHA-256 verified).
+   pw_h_draw_record_obj (rcx=rdi of 0x1401be220, render-state/program owner):
+     +0xddc buffer id (glBindBuffer __glewBindBuffer @0x140cec338, target 0x8892 GL_ARRAY_BUFFER);
+     +0xe40 program handle (ecx for first glUseProgram @0x1401be30c);
+     +0x1258 attrib location table (16B entries; glEnableVertexAttribArray index at +0x1258+2*i*8);
+     +0x12d0 attrib count (compared against loop counter in BOTH loops);
+     +0x13a0 attrib-descriptor ptr ([[obj+0x13a0]+8] = location for glVertexAttribPointer);
+     +0x13a8 matrix-uniform-A ptr ([[obj+0x13a8]+8] = location; ptr = rdx+0x108);
+     +0x13b0 matrix-uniform-B ptr ([[obj+0x13b0]+8] = location; ptr = stack+0x40);
+     +0x13b8 colour-uniform ptr ([[obj+0x13b8]+8] = location; glUniform4f bytes/255.0f).
+   Vertex record (stack, 0x60-ish stride fields at +0x30..+0x78): RGBA dword bytes at +0x30
+   (from arg5/arg6 triple third word (rax) @0x1401be287); floats at +0x40/+0x54/+0x68/+0x70/+0x74/+0x78
+   (difference of r8/r9 triples, cvtpd2ps); 1.0f at +0x7c. Draw = glDrawArrays(GL_POINTS=0,
+   first=0, count=1) IAT [0x140a97680] @0x1401be416.
+   s143 correction: 0x1401be220 E8 x238 binary-wide (not 1bec10-only); 1bec10 is 1 of 238 sites.
+   Direction triple (pdata-gap 0x1402f1a0a..0x1402f2320, no .pdata entries; DO NOT symbolize):
+   int-vec3 ctor @0x1402f1a10 (26 arms), float-vec3 builder @0x1402f1ce0 (E8 x3:
+   @0x14048ecc1/@0x14048fb45/@0x140490955), index-mapper @0x1402f1fd0 (E8 x6:
+   @0x1404832e2/@0x1404833a5/@0x14048794d/@0x14048bc45/@0x1404937c1/@0x140493858);
+   all indexed by movslq (%rcx), cmp $0x39 (57). B/J name dispute (CONFLICTS.md:448-449)
+   noted, no position taken. */
+
+/* s145 (2026-12-09) CORRECTION to the s144 block above for 0x1401be220:
+   glDrawArrays @0x1401be416 = glDrawArrays(GL_LINES=1, first=0, count=2)
+   (ecx=1 via lea [rdx+1] @0x1401be40f after xor edx,edx @0x1401be40d;
+   r8d=2 via lea [rdx+2] @0x1401be412; IAT [0x140a97680]). The s144
+   "GL_POINTS=0, first=0, count=1" gloss in this file and in SYMBOLS-H
+   is superseded -- see SYMBOLS-H s145 correction line. Vertex record:
+   2 vertices are drawn (the r8-point record and the r9-r8 difference
+   record built on the stack); mode 1 = GL_LINES pairs them as one
+   segment, consistent with the 2-point record shape. glVertexAttribPointer
+   @0x1401be407: index=[[obj+0x13a0]+8], size=3, type=0x1406 GL_FLOAT,
+   stride=[rsp+0x20]=0xc, pointer-offset=[rsp+0x28]=rsi=0 (rsi zeroed
+   @0x1401be312); r9d(=normalized arg4)=0 encoded. */
+
+/* s146 (2026-12-09) GL query/readback family (scan_h146.py/.txt + scan_h146b.py/.txt;
+   SHA-256 verified unchanged): binary-wide FF censuses of the query verbs.
+   glGetTexImage IAT [0x140a97660]: FF15 x11 + FF25 x2 = 13 sites / 9 fns:
+     0x140602cb0 x1 @0x140603007, 0x1406038a0 x1 @0x140603d98,
+     0x1406e66e0 x3 @0x1406e6c80/76e7/8091, 0x1407c4720 x2 @0x1407c5680/5745,
+     0x1407be050 FF25 @0x1407be105, 0x1407dd9d0 FF25 @0x1407dda89,
+     0x1407fdf70 x1 @0x1408019eb, 0x140824490 x1 @0x140825cf1,
+     0x140840b50 x2 @0x140843000/8459b6. Every site: level=0, format=0x1908
+     GL_RGBA, type=0x1401 GL_UNSIGNED_BYTE, pixels on stack ([rsp+0x20]) or
+     a 0x100000-byte buffer; unit 0 via 0x1401adc90(0)+glActiveTexture.
+   glReadPixels: ZERO loader strings in .rdata (full .rdata byte search this
+     session) -- no __glewReadPixels slot, no game readback via glReadPixels.
+   glGetError IAT [0x140a97610]: FF15 x44 / 12 fns, texture/target ctors +
+     6 dropdown-list UI fns (0x1408d80b0..0x1408d8600). Zero draw-funnel sites.
+   glGetFloatv IAT [0x140a97640]: x1 @0x1401ad875 in texture_upload_to_gl,
+     pname 0x84ff GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT (glcorearb.h:2863).
+   glGetIntegerv IAT [0x140a97608]: x4 -- 0x821d GL_NUM_EXTENSIONS @0x1401ad829
+     (aniso probe) + @0x14099c1f1 (GLEW loader), 0x821b GL_MAJOR_VERSION +
+     0x821c GL_MINOR_VERSION @0x1401bd94b/95b in graphics_context_init (glcorearb.h:993-994).
+   glGetString IAT [0x140a97620]: x5 -- 0x1f00 GL_VENDOR/0x1f01 GL_RENDERER/
+     0x1f02 GL_VERSION @0x14027a85a/868/876 in fn 0x14027a810 (sole E8 caller
+     @0x14089736a, app-inner init), 0x1f02 @0x14099bf0c (GLEW init), 0x1f03
+     GL_EXTENSIONS @0x14099c261 (GLEW loader 0x14099c1b8).
+   glReadBuffer IAT [0x140a97698]: x3 @0x1401ae62e/0x1401af30e/0x1401af785 --
+     each xor ecx,ecx = GL_NONE (0x0) when [tgt+0x4c]==0, draw-buffer reset
+     in mm_resource_target ctors; never a readback source select. */
+
+/* s147 (2026-12-09) texture upload/parameter family + sync-flush negative
+   (scan_h147.py/.txt; SHA-256 verified unchanged; fresh bodies
+   objdump_{68c3d0,68c890,20f760,1af890}_s147.txt):
+   Upload verbs (all setup-rate, zero frame-path sites):
+     glTexImage2D IAT [0x140a97670] FF15 x13/5 fns; glTexSubImage2D IAT
+       [0x140a97628] x1 sole (cooldown deferred slot1 0x14020f7d0);
+       glCompressedTexImage2D GLEW [0x140ceb810] x1 sole (fmt3 arm);
+       glGenTextures IAT x4; glDeleteTextures IAT x6/4 fns (1ad650 singleton
+       decrement / 1add20 / 1ae680 x2 / 1aedd0 x2); glPixelStorei IAT x5
+       (0x1401ad6d0 x3 pnames 0xcf5 values 4/4/4, 0x1401af3f0 x2);
+       glTexParameterf IAT x9 (aniso/LOD float sets, load-rate);
+       glGenerateMipmap GLEW [0x140ce9700]: x3 FF15 + x1 FF25 (tail-jmp
+       helper 0x1401af890) -- 3 setup-rate + 1 tile-funnel 0x1406e24b0.
+   Per-draw anomaly (the 8 TexParameteri sites outside setup fns):
+     0x14068c3d0 (stride 0x18): unit0+unit1 binds then 2x TexParameteri
+       each (0x2800/0x2801 = 0x2600 GL_NEAREST) before glDrawElements;
+       0x14068c890 (stride 0x14): 2x TexParameteri against the ACTIVE
+       texture (no prior bind) + unit0 bind + 2x TexParameteri.
+       Both called from render_submit_pass (E8 x1 / x2). No state cache:
+       identical (pnames, GL_NEAREST) re-set every invocation.
+   Sync/flush negative (closes the stall hypothesis on this axis):
+     glFlush/glFinish have NO GLEW global + NO loader string (full .rdata
+     search x0) -- never loaded, never called. Fence family
+     (glFenceSync [0x140ceadc8], glWaitSync [0x140ceae08], glDeleteSync
+     [0x140ceadb8], glIsSync [0x140ceadf8], glGetSynciv [0x140ceade0],
+     glClientWaitSync via shared 0x140ceada0, glMemoryBarrier
+     [0x140cea9d8] + ByRegion [0x140ce8760], glGetBufferSubData
+     [0x140cec440], glFlushMappedNamedBufferRange [0x140ce8dd8]):
+     FF15/FF25 game x0 on every entry (loader stores only). */
+
+/* s148 (2026-12-09) fixed-function state-setter family completion:
+   IAT [0x140a97700]=glEnable, [0x140a97648]=glDisable, [0x140a976f0]=glDepthMask,
+   [0x140a976b0]=glColorMask, [0x140a976b8]=glBlendFunc, [0x140a97630]=glDepthFunc,
+   [0x140a976c0]=glStencilFunc, [0x140a97720]=glStencilMask, [0x140a97600]=glClearStencil,
+   [0x140a97688]=glClearColor, [0x140a97730]=glClear, [0x140a976f8]=glCullFace,
+   [0x140a97728]=glPolygonOffset, [0x140a97718]=glPolygonMode, [0x140a976c8]=glLineWidth,
+   [0x140a97738]=glViewport, [0x140a976d8]=glScissor, [0x140a97618]=glDrawBuffer,
+   [0x140a97698]=glReadBuffer. Census: scratch/scan_h148.txt (SHA-256 verified,
+   pefile IAT names OK x19). Wrapper cluster (pdata-less leaves except bde00/be130/be190):
+   bddb0 cullface {0:0x404,1:0x405} E8x63; bdde0 cull-enable {0xb44} E8x31;
+   bde00 depth+mask {0xb71,1/0} pdata bde00-bde41 E8x48 (44 dispatcher + 4 editor);
+   bde50 depthfunc {0x200..0x207,>7:0} E8x2; bdf00 stencil-enable {0xb90} E8x8;
+   bdf20 stencilfunc {0x200..0x207,0xff,>7:0} E8x7; be020 stencilopsep
+   (register-load [0x140ce6fd8]) E8x4; be0f0 depthclamp {0x864f} E8x4;
+   be110 blend-enable {0xbe2} E8x18; be130 blendfunc-modes pdata be130-be15a E8x16;
+   be160 polyoffsetfill {0x8037} E8x22; be180 polyoffset-tail E8x11;
+   be190 clear-colour+depthmask pdata be190-be214 E8x14+E9x1;
+   be9e0 blend-factor-enum E8x9 (be130x2/tilex3/simx2/menux2).
+   All callers inside render_submit_pass logical fn except bde00's 4 editor
+   sites + be9e0's 7 non-dispatcher sites. Zero last-value caches in any body. */
+
+/* s149 (2026-12-09) program/uniform family completion:
+   (scan_h149.py/.txt + scan_h149b.py/.txt; SHA-256 verified unchanged;
+   windows objdump_{6de0b0,6784f9,6786d0}_s149.txt + @0x1407ddbd0/@0x140685af9 inline)
+   glUseProgram GLEW [0x140ce71d0] FF15 x202+FF25 x4 = 206 / 125 logical fns;
+     binds = mov ecx,[prog+0x50] (program handle field) -- ZERO immediate binds
+     (the 2 raw-B9 candidates are glEnable(0xbe2) stamps in 0x1407ddbd0);
+     unbinds = xor ecx,ecx (x119-120 by 32B classifier; +85 holder-load binds UNKNOWN);
+     FF25 tails: 0x140678ea9 (unbind helper 0x140678e60, verified) + 3 others.
+     Top: 0x1406aa040 x16, 0x1406e24b0 x14, 0x1406de000 x12 -- funnel/tile/subpass.
+   glUniformMatrix4fv [0x140ce71b8] FF15 x247+FF25 x13 = 260 / 139 fns; loc =
+     [[holder]+8] unconditional; 48B sentinel scan (cmp -1/test) x0/260.
+     Window @0x1406de0b0: mov ecx,[rax+8]; lea edx,[r8+1] (count=1); xor r8d (transpose=0).
+   glUniform1i [0x140ce7030] 168/72 (imm histogram 1/2/3/4/5 = 17/13/11/6/4,
+     NONE-mem/reg x114); glUniform1f [0x140ce6ff8] 131/67; glUniform3f
+     [0x140ce70b8] 92/40 (double->float cvtpd2ps per set, ocean/light setup fns);
+     glUniform4f [0x140ce7120] 61/45 (colour/255); glUniform2f [0x140ce7060] 28/22
+     (int/divss aspect pairs); glUniform3fv [0x140ce70e0] x3 (count=6, 0x140685a50
+     cluster -- CORRECTS first-pass addr 0x140ce70d8 x0).
+   NEGATIVES: all glProgramUniform* x0 (1i/1f/3f/Matrix4fv sampled + family);
+     all vec forms x0 except 3fv (1fv/2fv/4fv/4iv/Matrix2fv/3fv/4dv);
+     RIPLOAD (REX + non-REX 8B) x0 on every called uniform global.
+   Every verb family now has a complete owner+arg statement (draw s143-145,
+   query s146, texture s147, setters s148, program/uniform s149, FBO s126/s134,
+   buffers s134). */
+
+/* s150 (2026-12-09) buffer/attrib/VAO family completion:
+   (scan_h150.py/.txt + loader-store decodes + fresh windows
+   objdump_{1bc_vau,1b0250_attrib}_s150.txt)
+   Called globals (GLEW pointer globals; loader store decoded first-party
+   for every name -- map2 is the authority; map1 has 3 adjacent-slot errors):
+     glBindBuffer [0x140cec338] FF15 x307+FF25 x73 = 380 / 100 logical fns
+       (48B imm-stamp: 0x8892 x196 / 0x8893 x174 / 0x8a11 x10 / NONE x0);
+       CORRECTS s01 "381" (loader store was counted; map1 addr 0x140cec328
+       is the off-by-one ghost, true store @0x1409993ad).
+     glBufferData [0x140cec350] x8 / 7 fns (realloc branches only);
+       CORRECTS s01 "9" (loader store).
+     glBufferSubData [0x140cec368] x9 / 8 fns (steady-state path);
+       CORRECTS s01 "10" (loader store).
+     glGenBuffers [0x140cec3d0] x5 / 4 fns; glDeleteBuffers [0x140cec398]
+       x3 / 2 fns (geometry 0x1401afb40/0x1401afb80 + buffer cluster).
+     glBindBufferRange [0x140ceb128] x2 (0x14067f9e0 / 0x14092b630);
+       map2 true global (map1 shared 0x140ceb110 with glBindBufferBase).
+     glMapBuffer [0x140cec4d8] REX-load x4 sole (0x1407fc5c0 stream path) +
+       glUnmapBuffer [0x140cec4f0] FF15 x4 sole (same fn).
+     glVertexAttribPointer [0x140ce7580] FF15 x206 / 91 fns;
+       glEnableVertexAttribArray [0x140ce6da0] x93 / 74 fns;
+       glDisableVertexAttribArray [0x140cec600] x114 / 64 fns.
+       Enable/disable come in 2 shapes: (a) counter loops over
+       [prog+0x468] capped [prog+0x4e0] (funnel/subpass/unbind-helper
+       @0x1406de080: mov ecx,[rdi+rax*8+0x468]; call enable; inc; cmp
+       [rdi+0x4e0]; jb) and (b) bespoke per-mesh loads. Counters written
+       once in create_and_link @0x1401b0584/5b1 (GetAttribLocation walk
+       @0x1401b05a2 register-load; +0x458 uniform counter walk @0x1401b0543
+       GetUniformLocation register-load @0x1401b0561).
+     glGenVertexArrays [0x140ceb1e0] x1 + glBindVertexArray [0x140ceb1c0] x1
+       -- adjacent sites @0x1401bda0c/0x1401bda18 in graphics_context_init
+       (ID to [app+0xda8], bind once); DeleteVertexArrays [0x140ceb1d0] x0.
+     glDrawElementsInstanced [0x140ce7bb0] x2; glDrawArraysInstanced x0.
+   NEGATIVES (FF15/FF25/REX + non-REX rip-load all x0):
+     glCopyBufferSubData, glMapBufferRange, glGetBufferParameteriv,
+     glGetBufferSubData, glBufferStorage, glNamedBufferStorage,
+     glCreateBuffers, glIsBuffer, glVertexAttribBinding, glVertexAttribDivisor,
+     glBindAttribLocation [0x140cec528 corrected addr], glGetActiveAttrib,
+     glVertexAttribIPointer, glEnableVertexArrayAttrib(glDisableVertexArrayAttrib,
+     glDrawArraysInstanced. No DSA, no mutable-storage, no per-instance
+     divisors, no client-side attrib arrays (VertexAttrib* value setters:
+     not censused here; no CC-site observed -- recorded as a bounded gap).
+   glBindBuffer target note: the 196/174 split is balanced ARRAY/ELEMENT
+   pairs per draw fn (bind-both/draw/unbind-both tail shape); the 0x8a11 x10
+   class = uniform-block bind sites (instanced fns + buffer cluster). */
+
+/* s151 (2026-12-09) constant-attrib setter sweep -- closes s150 finding 4:
+   (scan_h151.py/.txt; SHA d854d698...86e0; 26,482 pdata ranges)
+   36 core globals 0x140ce7210..0x140ce7578:
+     1d/1dv/1f/1fv/1s/1sv, 2d/2dv/2f/2fv/2s/2sv, 3d/3dv/3f/3fv/3s/3sv,
+     4Nbv/4Niv/4Nsv/4Nub/4Nubv/4Nuiv/4Nusv,
+     4bv/4d/4dv/4f/4fv/4iv/4s/4sv/4ubv/4uiv/4usv.
+   Every one: FF15 x0, FF25 x0, REX rip-load x0, non-REX rip-load x0,
+   movabs-imm64 x0 (game AND all -- loader stores excluded by range
+   check at 0x140985530..0x14099f955; loader addr verified first-party:
+   lea str + store decode OK for all 36).
+   Controls in the same pass: glVertexAttribPointer [0x140ce7580] FF15
+   x206 / 91 logical fns (matches s150 exactly);
+   IPointer/Getfv/L1d/I4i/1fARB all x0 (ARB form 1fARB closes via
+   dedicated probe @0x140ceb8d0).
+   Consequence: every vertex attrib is buffer-sourced through
+   VertexAttribPointer; no constant/immediate attrib path exists in
+   the binary. The s150 "bounded gap" sentence is discharged. */
+
+/* s152 (2026-12-09) shader/program lifecycle family completion
+   (scan_h152.py/.txt; SHA d854d698...86e0; 26,482 pdata ranges;
+   controls glUseProgram x206 + glVertexAttribPointer x206/91 reproduce
+   s149/s150/s151 exactly).
+   Lifecycle verbs (all load-rate except the two instanced-block calls):
+     glCreateShader [0x140cec598] RLOAD x1 @0x1401b10ee (compiler 0x1401b0740)
+     glShaderSource [0x140ce6f88] FF15 x1 @0x1401b1114; glCompileShader
+       [0x140cec558] FF15 x1 @0x1401b111c; glGetShaderiv [0x140ce6e88] x1
+       @0x1401b1131 (0x8b81 COMPILE_STATUS)
+     glCreateProgram [0x140cec580] FF15 x1 @0x1401b0487 (-> [prog+0x50])
+     glAttachShader [0x140cec520] FF15 x3 @0x1401b04d7/e5/f1 ORDER:
+       gated [rbx+0x44] (vertex, cmpb [rbx+0x40]) then [rbx+0x48]
+       (geometry) then [rbx+0x4c] (fragment); ecx=[prog+0x50] all three
+     glLinkProgram [0x140ce6f70] x1 @0x1401b04fa; glGetProgramiv
+       [0x140ce6e38] x1 @0x1401b0515 (0x8b82 LINK_STATUS); failure leg:
+       glGetProgramInfoLog [0x140ce6e18] @0x1401b0531 + glDeleteProgram
+       [0x140cec5b8] @0x1401b053a
+     glBindFragDataLocation [0x140ce7668] x1 @0x1401b04b9 loop over
+       [prog+0x560]: edx=[rbx+edi*3*8+0x4e8], r8=[rbx+edi*3*8+0x4f0]
+     glGetUniformLocation [0x140ce6ea0] RLOAD x1 @0x1401b0561 (uniform
+       loop, names @+0x58+16*i count [prog+0x458]); glGetAttribLocation
+       [0x140ce6e08] RLOAD x1 @0x1401b05a2 (attrib loop, names
+       @0x460+16*i / locs @0x468+16*i count [prog+0x4e0])
+     glDeleteShader [0x140cec5c0] x4: delete_gl_program @0x1401b071b
+       (gated, gated by [this+0x40])/724/72d(unconditional) + compiler
+       failure @0x1401b115b; glDeleteProgram [0x140cec5b8] x2:
+       @0x1401b053a (link-fail) + @0x1401b070c (delete_gl_program,
+       unconditional, [this+0x50])
+     PER-DRAW (sole lifecycle-class per-draw calls):
+       glGetUniformBlockIndex [0x140ceb190] RLOAD x2 @0x14067fba5
+       (0x14067f9e0) + @0x14092b6eb (0x14092b630) -- resolved per draw,
+       never at link (s75/s133 stand)
+       glUniformBlockBinding [0x140ceb1b0] FF15 x2 @0x14067fbbe +
+       @0x14092b704 (same two fns)
+   OWNER NOTE: delete_gl_program 0x1401b0700 (pdata 1b0700-1b0740, ret
+   @0x1401b073e) and shader_prepend_version_and_compile 0x1401b0740
+   (pdata 1b0740-1b130f) are ADJACENT ranges; the s152 logical-fn chain
+   (contiguous-end chaining) merges them into one 0x1401b0700..0x1401b130f
+   span. Owners above cite the containing range; do not cite the merged
+   span as one function (ret @0x1401b073e intervenes).
+   NEGATIVES (FF15/FF25/RLOAD/NLOAD/IMM64 all x0 game AND all):
+     glDetachShader, glGetActiveUniform, glGetActiveAttrib,
+     glIsShader, glIsProgram, glValidateProgram,
+     glShaderStorageBlockBinding (no SSBO path),
+     plus full vec sweep: glUniform{1,2,3,4}{fv,iv} except 3fv x3
+     (s149 stand), glUniformMatrix{2,3}fv, Matrix{2,3,4}dv,
+     Matrix{2x3,2x4,3x2,3x4,4x2,4x3}fv (2x4 map2 0x140ce75b0 vs map1
+     0x140ce75a8 alias both x0), and the full 51-name core
+     glProgramUniform* family (s149 sampled 4 -> s152 all 51 x0).
+   SYMBOLS-H:653 gloss correction: @0x1401b053a is glDeleteProgram
+   ([0x140cec5b8]), NOT glBindFragDataLocation -- corrected s152. */
+
+/* H s153: universal call-form closure over the full GLEW union + IAT.
+   METHOD (scratch/scan_h153.py -> .txt; SHA-256 verified
+   d854d698...86e0; 26,482 pdata ranges): single-pass byte census over
+   .text keyed on the UNION of glew_map.txt + glew_map2.txt (2,608
+   distinct globals) plus all 52 OPENGL32/GDI32 IAT slots from
+   scratch/imports.txt = 2,660 candidate addresses. Forms per candidate:
+   FF15 (call [rip]), FF25 (jmp [rip]), RLOAD (REX 8B/8D rip-load),
+   NLOAD (non-REX 8B/8D rip-load, REX-alias positions excluded),
+   STORE (REX/bare 89 rip-store), IMM64 (movabs reg,imm64 == candidate).
+   Game = outside loader range 0x140985530..0x14099f955 (standing split).
+   Pattern totals: FF15 9,327 hits -> 5,872 to candidates; FF25 306 ->
+   190; RLOAD 44,235 pattern hits -> 15 to candidates; NLOAD 44,877
+   pattern hits, 44,235 REX-alias excluded, 0 to candidates; IMM64
+   1,728 pattern hits -> 0 to candidates; STORE REX 2,609 to candidates
+   (ALL loader stores; game x0), bare 0.
+   RESULT: 108 distinct candidates with game refs = 58 GLEW (50 FF-form
+   + 8 load-only: GetAttribLocation 0x140ce6e08, GetUniformLocation
+   0x140ce6ea0, StencilOpSeparate 0x140ce6fd8, GetStringi 0x140ce77b8,
+   DebugMessageCallbackARB 0x140ce8af0, GetUniformBlockIndex
+   0x140ceb190, MapBuffer 0x140cec4d8, CreateShader 0x140cec598 -- the
+   s137 set reproduced exactly) + 50 IAT (40 OPENGL32 gl* slots
+   0x140a97600..0x140a97738 + 10 GDI32 slots; the 2 wglGet* IAT slots
+   are loader-FF only). BindFramebuffer 0x140ce95d8 = FF 40+4 + RLOAD
+   x3 = 47 (sole FF+load hybrid, s137 stands). Controls reproduce
+   s149-s152 exactly (UseProgram 202+4, VertexAttribPointer 206,
+   BindBuffer 307+73, UniformMatrix4fv 247+13, ActiveTexture FF15
+   x138). Loader lea/store adjudication: all 52 called GLEW addresses
+   decode match=True (map2 store insn + lea string, first-party).
+   s146 CORRECTION: glGetIntegerv game x3 (not x4) and glGetString
+   game x3 (not x5) -- the extra sites @0x14099c1f1 / @0x14099bf0c /
+   @0x14099c261 are GLEW-loader-range FF15s (bytes verified:
+   ff1511b40f00 -> 0x140a97608; ff150eb70f00, ff15b9b30f00 ->
+   0x140a97620), inside fns 0x14099bf00 glew_init_dispatch /
+   0x14099c1b8; s146's init/loader-rate gloss stands, only the
+   game/binary-wide total is split.
+   NEVER-NAMED FAMILIES (family extracts over union names; game_total
+   in ALL five forms): sampler-objects 18 names x0; query-objects 52
+   x0 (incl. map1 glBeginQuery ghost slot @0x140cec328); conditional-
+   render 6 x0; transform-feedback 36 x0; compute-dispatch 3 x0;
+   hint/IsEnabled/GetBooleanv-named 12 x0 (core glHint/glIsEnabled/
+   glGetBooleanv have NO GLEW rows in either map at all -- only
+   EXT/indexed variants exist as names, all x0); misc client-state/
+   push-pop 9 x0; drawrange/multidraw 28 x0; copyimage/texbuffer 10 x0
+   (glCopyImageSubData DOES have GLEW rows, unlike CopyTex* -- x0 game
+   either way); vertex-array DSA 12 x0; indirect-draw 16 x0.
+   STORE NEGATIVE: no game code ever writes a GLEW fn-pointer global
+   (loader is sole writer); every called GL address is called only in
+   FF15/FF25/REX-load forms. The s137 sentence "58 of 2,608 union; no
+   fourth form" is now proven, not sampled -- cite scan_h153.txt. */
+
+/* H s154: present/swap-control refinement (see PROGRESS-H s154).
+   SOURCE: scratch/scan_h154.txt + objdump_*_s154.txt this session.
+   SHA-256 verified d854d698...86e0; 26,482 pdata ranges.
+
+   GLFW win32 window fields (refines pw_h_glfw_window_fields):
+     +0x40   qword context-current flag:
+               !=0 = real context current -> swap fn goes straight to
+               SwapBuffers tail; interval setter goes straight to the
+               [0x140cef4b0]-gated tail-jmp. ==0 = dummy-ctx path with
+               the 0x140091ef0(6,2)/(6,0) version probes + [cef400]
+               retry/clamp logic (@0x140090746/@0x1400907e4).
+     +0x248  swap_buffers fn ptr (0x140090740, stored @0x14009138c)
+     +0x250  set_swap_interval fn ptr (0x1400907d0, stored @0x14009139a)
+     +0x270  HDC (SwapBuffers arg; GetDC IAT [0x140a979c8] @0x140090fd3)
+     +0x278  HGLRC (created @0x14009127a/@0x140091328)
+     +0x280  int32 swap_interval (SOLE writer: setter @0x1400907e9;
+               SOLE reader: swap retry loop @0x14009078d; anchored
+               census GLFW-region disp0x280==2; init fn x0)
+
+   GLFW-private WGL proc globals (.data, resolved in fn 0x140090910
+   pdata 90910-90abf + continuation stores through 0x140091403):
+     [0x140cef400] getSwapInterval-class: FF15 x3 (@0x14009077c swapfn,
+       @0x140090820 setter, @0x140094830 getter fn 0x140094810);
+       arg=&dword; ret<0 absent; dword!=0 present. Exact proc name
+       NOT individually isolated this session (hedged name).
+     [0x140cef408] retry proc: FF15 x1 sole @0x1400907a1 (loop
+       abs([win+0x280]) times in dummy path). NOT an IAT slot --
+       corrects s100 "via IAT" gloss.
+     [0x140cef488] wglSwapIntervalEXT: FF25 x1 sole @0x140090847
+       (tail-jmp, gated [0x140cef4b0]!=0); resolved lea
+       "wglSwapIntervalEXT" @0x140ae10e0 @0x140090b78 -> store
+       @0x140090b93. LIVE setter (vs dead __glew [0x140ceb7e0]).
+     [0x140cef4b0] uint32 WGL_EXT_swap_control presence: cmp dword
+       @0x140090836 (sole reader) / store @0x140090e78 (sole writer,
+       from 0x14008cc60 query @0x140090e51). File dword is bleed.
+     [0x140cef410]/[0x140cef418]: FF15 in getter fallbacks
+       @0x140094864/@0x140094898/@0x1400948e9 (GetDC/apply class;
+       names hedged, not censused as candidates this session).
+   DEAD GLEW pair: [0x140ceb7c0] wglGetSwapIntervalEXT /
+   [0x140ceb7e0] wglSwapIntervalEXT -- all forms x0 (loader only);
+   do not cite as the vsync mechanism.
+
+   SetDeviceGammaRamp IAT [0x140a97038]: FF15 x2 (CORRECTS s134 x1):
+     @0x140093586 fn glfw_win32_gamma_readback 0x1400934e0 (probe:
+       zero ramp + GetDeviceCaps 4/6 ratios, 25.4f @0x140bb4b6c);
+     @0x140094308 fn glfw_win32_gamma_apply 0x140094170 (256-entry
+       ramp copies @0x1400941e0-2f2 + apply [0x140a97030] @0x140094319).
+   Third +0x248 site @0x14008cbca (fn 0x14008c880, context-creation
+   tail after glClear-color query @0x14008cbb3 + ecx=0x4000 call
+   @0x14008cbc5): creation-time swap, NOT a frame present (s03 stands,
+   now with arg-setup quoted).
+*/
