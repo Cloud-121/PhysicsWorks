@@ -443,17 +443,20 @@ at the user's request. Instead, the Geometa splash texture itself
 (`rom/graphics/studio_title.txtr`, TXTR fmt3 512×512) is replaced by
 `rebrand_studio.py`, so the first screen on startup shows the disclaimer
 in place of the Geometa logo, followed by the intact photosensitivity
-warning. The replacement stays format 3 (full-mip-chain BC3/DXT5, white
-text on black, encoded via ImageMagick): three format-2 variants and a
-single-mip format-3 were traced through the loader
-(`texture_image_file_load` 0x14019ba70, stream advance 0x140954690,
-upload 0x14020bb30) and parse correctly, yet the splash slot never
-displayed them (stage skipped or stock logo shown). The splash sampler
-uses a mipmapped min filter (descriptor `[tex+0x54]=2` →
-GL_LINEAR_MIPMAP_LINEAR), so single-level textures are incomplete and
-sample black; the replacement therefore mirrors the stock compressed
-format including all 10 mip levels. Rebranded texture SHA-256:
-`2dace3e3a6c0a422ab5b22e82c07ba6489778317d57f595b381e947495bbbaa4`
+warning. The replacement stays format 3 (full-mip-chain BC3/DXT5,
+encoded via ImageMagick) and mirrors the stock file layout. Empirically
+the splash (state 1) draws the rainbow cube from a different texture;
+this file backs only the wordmark element below it, which samples just
+the texture's bottom strip (~75px of 512, where the stock "GEOMETA"
+wordmark sits) and displays it flipped vertically relative to file
+space — hence the disclaimer is rendered into that strip, flipped
+top-bottom in file space. (Earlier centred-text variants were outside
+the sampled strip and never appeared; format-2/single-mip variants also
+fail the splash sampler's mipmapped min filter, `[tex+0x54]=2` →
+GL_LINEAR_MIPMAP_LINEAR.) Verified by cold-launch captures: cube →
+disclaimer wordmark → photosensitivity warning → menu, no crash.
+Rebranded texture SHA-256:
+`dc7a8d62f3096df187dc382c172734cbf7a7a88ec511f1af66a93123ab642d2d`
 (original `008dbbf533ef24a44b0ec91c21e835f81adc4c80e2399bd708db739f9bcbab44`;
 `--restore` copies the `.pre-physicsworks.bak` backup back).
 Current exe: `0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.
