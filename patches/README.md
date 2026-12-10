@@ -459,7 +459,15 @@ Rebranded texture SHA-256:
 `b230ecdec4164c62e0a7cf9045aba1b85c0b1c981d8f54e6009cefe5ef4067ec`
 (original `008dbbf533ef24a44b0ec91c21e835f81adc4c80e2399bd708db739f9bcbab44`;
 `--restore` copies the `.pre-physicsworks.bak` backup back).
-Current exe: `0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.
+**Splash wordmark 2x (hunks `splash_wordmark_*`):** the wordmark quad is
+built in `0x140899e40` (called from the splash tick with the studio
+entry): x immediates +-1.0 and y-scale consts +-0.0771484375 (`.rdata`
+0x140c796a8/0x140c7a810, referenced only there, verified by scan).
+Doubling both (x to +-2.0, scale to +-0.154296875) enlarges the wordmark
+2x with UVs unchanged; the cube (separate setters
+0x140898e00/0x140899720) is unaffected. Verified by cold-launch capture
+(wordmark ~340px wide at 1280x720, cube unchanged, warning intact).
+Current exe: `575b6573ecf7b8635ceb8f400c6161f47c3b839e417669a506453e7edd39ffd0`.
 
 **Load-view temp2 borrow (hunks 44–46, `loadview_*_borrow`):** in the
 three duplicated case blocks of load-view body `0x140681430`
