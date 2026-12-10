@@ -41,6 +41,7 @@ KNOWN_PREVIOUS_OUTPUTS = {
     "64f028f04a00cad1e6280c5f0695d123fbb66a32694fe7b6d7b9f346d394d36a",  # fmt2, logo-template header
     "a5ab42aba1ec06238822d0d20cea74beb9717778be229965cd5db0e0e88ae886",  # fmt2, first attempt
     "216b842a38f192c3c36d5a8eff0da7d02b26c0b1313d724788e4a99714c8bfa5",  # fmt3 BC3 single-mip (incomplete under mipmapped min filter)
+    "2dace3e3a6c0a422ab5b22e82c07ba6489778317d57f595b381e947495bbbaa4",  # fmt3 BC3 full chain, no EOF trailer
 }
 DISCLAIMER = ("PhysicsWorks is a heavy reworking of Stormworks, With the end goal of "
               "making Stormworks a more playable and enjoyable game; "
@@ -144,7 +145,10 @@ def pack(data: bytes, visual: Image.Image) -> bytes:
     header = (b"TXTR" + struct.pack("<II", 3, 3) + b"\x00"
               + struct.pack("<HH", width, height)
               + struct.pack("<H", len(levels)))
-    return header + b"".join(struct.pack("<I", len(lvl)) + lvl for lvl in levels)
+    body = b"".join(struct.pack("<I", len(lvl)) + lvl for lvl in levels)
+    # Stock TXTRs uniformly carry a 2-byte trailer after the last level
+    # (57/58 fmt3 files parse to EOF-2); mirror it.
+    return header + body + b"\x00\x00"
 
 
 def sha256_hex(b: bytes) -> str:
