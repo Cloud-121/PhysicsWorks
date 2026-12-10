@@ -203,6 +203,11 @@ class RealHunks(unittest.TestCase):
         self.assertEqual(cave.va + 9 + _st.unpack_from("<i", cave.new, 5)[0], 0x1404D14A9)  # jne next-entry
         self.assertEqual(cave.va + 21 + _st.unpack_from("<i", cave.new, 17)[0], 0x140184CC0)  # call reserve
         self.assertEqual(cave.va + 26 + _st.unpack_from("<i", cave.new, 22)[0], 0x1404D13A3)  # jmp back
+        # Loadview borrow stubs must set r13 (49 89 fd), never r15 (49 89 ff).
+        for name in ("loadview_tmp_borrow", "loadview_backups_borrow"):
+            h = next(x for x in patch.HUNKS if x.name == name)
+            self.assertIn(bytes.fromhex("4989fd"), h.new, name)
+            self.assertNotIn(bytes.fromhex("4989ff"), h.new, name)
         # Registry lookup trampoline/cave rel32s.
         tramp = next(x for x in patch.HUNKS if x.name == "registry_len_tramp")
         cave = next(x for x in patch.HUNKS if x.name == "registry_len_cave")

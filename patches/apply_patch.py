@@ -689,6 +689,47 @@ HUNKS = (
             (0x140C029F3, bytes.fromhex("000000000049726f")),  # pad + "Iro" (after)
         ),
     ),
+    # 38)-40) Load-view temp2 borrow (x3 case blocks in 0x140681430).
+    #    Each block built temp1 as a basename prefix copy of temp2 (the full
+    #    narrow name), then copied it back into temp2 and freed temp1.
+    #    Borrow instead: truncate temp2 in place (len := basename len,
+    #    NUL at [basename]), skip temp1 entirely (its EH flag set/clear pair
+    #    is net-zero and inside the replaced span), jump to the merge.
+    #    Found-dot preserved blocks at each span end re-enter via the
+    #    cmp/cmov head, falling through to the stub - verified single entry.
+    Hunk(
+        name="loadview_tmp_borrow",
+        va=0x140681840,
+        old=bytes.fromhex("4c89ade800000048c785f000000000000000488d8de8000000e8621fb0ff4183cf0444897c2460899df00000008d5301488d8de8000000e84434b0ff8bb5f0000000897540488b8de8000000c6040e00448bc3488bd7488bf9e8e2d83c008b9df40000008bd3488d4c2468e81034b0ff4c8b6c246885db740f448d4601488bd7498bcde8b8d83c00897424704183e7fb44897c24604885ff741c488bcfe8a6323e0033c948898df0000000eb0b".replace(" ", "")),
+        new=bytes.fromhex("895c2470 895d40 c6041f00 4989fd 33c9 e9a3000000") + b"\x90" * 152,
+        description="Workbench load list: borrow temp2 as basename (skip temp1 alloc/copy/free) - tmp case",
+        context=(
+            (0x14068183A, bytes.fromhex("83fbff0f44de")),  # cmp $-1,ebx; cmove ebx,esi (before)
+            (0x1406818ED, bytes.fromhex("2b5c2468")),      # sub ebx,[rsp+0x68] found-dot (preserved, after)
+        ),
+    ),
+    Hunk(
+        name="loadview_backups_borrow",
+        va=0x1406827B0,
+        old=bytes.fromhex("4c8975a848c745b000000000488d4da8e8fb0fb0ff410fbaef0c44897c2460895db08d5301488d4da8e8e224b0ff448b75b044897548488b75a841c6043600448bc3488bd7488bcee883c93c008b5db48bd3488d4c2468e8b424b0ff4c8b6c246885db740f458d4601488bd6498bcde85cc93c004489742470410fbaf70c44897c24604885f67419488bcee848233e0033c948894db0eb0b".replace(" ", "")),
+        new=bytes.fromhex("895c2470 895d48 4189de c6041f00 4989fd 33c9 e98b000000") + b"\x90" * 128,
+        description="Workbench load list: borrow temp2 as basename - backups case",
+        context=(
+            (0x1406827AA, bytes.fromhex("83fbff0f44de")),  # cmp/cmov (before)
+            (0x140682848, bytes.fromhex("2b5c2468")),      # found-dot sub (preserved, after)
+        ),
+    ),
+    Hunk(
+        name="loadview_preset_borrow",
+        va=0x1406830D0,
+        old=bytes.fromhex("4c89758848c7459000000000488d4d88e8db06b0ff410fbaef1544897c2460895d908d5301488d4d88e8c21bb0ff448b7590488b758841c6043600448bc3488bd7488bcee867c03c008b5d948bd3488d4c2468e8981bb0ff85db7411458d4601488bd6488b4c2468e843c03c004489742470410fbaf71544897c24604885f67419488bcee82f1a3e0033c948894d90eb0b".replace(" ", "")),
+        new=bytes.fromhex("895c2470 4189de c6041f00 33c9 e98a000000") + b"\x90" * 127,
+        description="Workbench load list: borrow temp2 as basename - preset case",
+        context=(
+            (0x1406830CA, bytes.fromhex("83fbff0f44de")),  # cmp/cmov (before)
+            (0x140683161, bytes.fromhex("2b5c2468")),      # found-dot sub (preserved, after)
+        ),
+    ),
     Hunk(
         name="hook_limit_component_30s",
         va=0x1403903F8,

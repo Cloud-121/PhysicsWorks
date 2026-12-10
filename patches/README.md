@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (36 active hunks, 7 disabled, reversible)
+# Stormworks performance + multiplayer patch (39 active hunks, 7 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with two small,
 in-place byte changes taken from this repo's findings, **relocated and
@@ -421,6 +421,14 @@ Deliberately untouched: functional/path strings (AppData path,
 keys), `Xmas Stormworks` with 0 pad, and help-sentence occurrences
 (mid-string, would need tail-shift hunks). Current exe:
 `55274c0d0858fe8f1a54b7168bc7e0b07a0f0c0bec9f629514e143e831d131b4`.
+
+**Load-view temp2 borrow (hunks 44–46, `loadview_*_borrow`):** in the
+three duplicated case blocks of load-view body `0x140681430`
+(tmp/backups/preset), temp1 was a basename prefix copy of temp2 that was
+then copied back into temp2 and freed. The borrow stubs truncate temp2
+in place instead (len := basename len, NUL at `[basename]`, `r13` :=
+temp2 ptr) and jump to the merge, eliminating temp1's alloc/copy/free
+per listed file. Current exe: `03f2fb8a4021692dc6da8a5732d6c6af14cb6662532f18dd731681b6e1bdffee`.
 
 **Title logo texture (`rebrand_logo.py`):** the title/loading logo is a
 texture (`rom/graphics/ui/logo_d.txtr`, TXTR v3 format 2: 25-byte header,
