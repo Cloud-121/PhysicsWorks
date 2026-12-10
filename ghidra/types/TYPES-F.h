@@ -14099,3 +14099,1373 @@ typedef struct pw_f_inv_elem24_s391_note_shim {
     uint32_t s_cap;             /* +0x0c */
     uint8_t flag10;             /* +0x10 (sete-normalized codec-side; raw byte callee-side) */
 } pw_f_inv_elem24_s391_note_shim; /* sizeof 0x18 (stride exact) */
+/* session392 (F) -- S2C 0x81 set_vehicle_body_motion_state check-only
+   mirror. DO NOT MERGE as a second codec row for 0x140224ad0: F
+   SYMBOLS-F:539 head row + E SYMBOLS-E:534 maker row own this address.
+   This note exists only to pin the S2C 0x81 struct extents for syntax
+   verification (compiled gcc gnu11-ok session392, sizeof 0x28 ==
+   alloc 0x28 exact; elem sizeof 0x30 == 0x30 stride exact) and the
+   leg/codec payload shapes. Delete this block on merge if it collides.
+   vt 0x140b02468 COL 0x140bd7668 TD VA 0x140cdd290
+   .?AUc_server_to_client_event_set_vehicle_body_motion_state@@ slot0
+   0x140224ad0 TRUE .pdata 0x140224ad0-0x140224c42 (370B, pefile s392;
+   supersedes SYMBOLS-F:539 "NO .pdata owner" note per A s0534 -- concurred
+   by own pefile walk this session). Wire i32@+0x10 + i32@+0x14 +
+   u16count@+0x20 + N*elem48B(type-byte@+0x28, vec3d@+0x10..0x28).
+   Leg idx128 fat inline @0x1408649fe (s392 finding 1). */
+typedef struct pw_f_s2c_case81_payload_s392_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b02468 slot0 0x140224ad0 SINGLE-home */
+    uint64_t subtype;           /* +0x08 = 0x81 */
+    int32_t f10;                /* +0x10 vehicle id (leg lookup key) */
+    int32_t f14;                /* +0x14 (edx to 0x1402de190 in leg LOOP3/LOOP4) */
+    void* vec_buf;              /* +0x18 vec buf (codec lea 0x18(%rsi)) */
+    uint16_t cnt20;             /* +0x20 u16 count (end +0x22 inside alloc 0x28) */
+} pw_f_s2c_case81_payload_s392_note_shim; /* sizeof 0x28 (alloc exact) */
+typedef struct pw_f_bodymotion_elem48_s392_note_shim {
+    uint8_t pad00[0x10];        /* +0x00..0x0f unused head (movups block @+0x00 in codec type1/2) */
+    double v10;                 /* +0x10 vec3d lane (movsd stores) */
+    double v18;                 /* +0x18 */
+    double v20;                 /* +0x20 movsd end +0x28 */
+    uint8_t type28;             /* +0x28 per-elem type byte (0/1/2) */
+    uint8_t pad29[7];           /* +0x29..0x2f stride pad to 0x30 */
+} pw_f_bodymotion_elem48_s392_note_shim; /* sizeof 0x30 (stride exact) */
+/* session393 (F) -- S2C 0x82/0x83 shared-leg check-only mirror.
+   DO NOT MERGE as second codec rows for 0x140224c50/0x140224d40: F
+   SYMBOLS-F:42/:43 (s84 serialize bodies) own those addresses. This
+   note exists only to pin the S2C 0x82/0x83 payload + motion-node
+   extents for syntax verification (compiled gcc gnu11-ok session393;
+   case82 0x40 alloc exact, case83 0x58 alloc exact, node 0xa0 layout
+   end +0xa0) and the shared-leg staging shapes. Delete on merge if
+   it collides.
+   vt 0x140b70810 COL 0x140bc4178 TD VA 0x140cd8ec0
+   .?AUc_server_to_client_event_set_dynamic_motion_state@@ slot0
+   0x140224c50 NO .pdata GAP (qword=2 SHARED with 0x84 wildlife vt
+   0x140ba0488). vt 0x140b87118 COL 0x140bf72e8 TD VA 0x140cdfca0
+   .?AUc_server_to_client_event_set_dynamic_motion_state_grounded_vehicle@@
+   slot0 0x140224d40 NO .pdata GAP (qword=1 SINGLE).
+   Shared receiver leg @0x140864ef0 idx129/130 (s393 finding 1). */
+typedef struct pw_f_s2c_case82_payload_s393_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b70810 slot0 0x140224c50 SHARED qword=2 */
+    uint64_t subtype;           /* +0x08 = 0x82 */
+    int32_t f10;                /* +0x10 peer/entity id (leg lookup key) */
+    int32_t f14;                /* +0x14 node key dword (leg esi) */
+    double xf18;                /* +0x18 24B transform block */
+    double xf20;                /* +0x20 */
+    double xf28;                /* +0x28 end +0x30 */
+    uint8_t blk30[0x10];        /* +0x30 16B block (16B copy via 0x14017af50) end +0x40 */
+} pw_f_s2c_case82_payload_s393_note_shim; /* sizeof 0x40 (alloc exact) */
+typedef struct pw_f_s2c_case83_payload_s393_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b87118 slot0 0x140224d40 SINGLE qword=1 */
+    uint64_t subtype;           /* +0x08 = 0x83 */
+    int32_t f10;                /* +0x10 */
+    int32_t f14;                /* +0x14 */
+    double xf18;                /* +0x18 24B transform block */
+    double xf20;                /* +0x20 */
+    double xf28;                /* +0x28 end +0x30 */
+    uint8_t blk30[0x10];        /* +0x30 16B block end +0x40 */
+    int32_t f40;                /* +0x40 grounded lane (node+0x88) */
+    int32_t f44;                /* +0x44 grounded lane (node+0x8c) */
+    double tail48;              /* +0x48 12B tail double */
+    int32_t tail50;             /* +0x50 dword end +0x54; 16B copy reads +0x48..+0x57 */
+} pw_f_s2c_case83_payload_s393_note_shim; /* sizeof 0x58 (alloc exact) */
+typedef struct pw_f_motion_node_s393_note_shim {
+    int32_t key0;               /* +0x00 = ev+0x14 (esi) */
+    uint32_t pad04;             /* +0x04 */
+    uint8_t blk08[0x10];        /* +0x08 16B ev+0x30 copy (via 0x14017af50) end +0x18 */
+    uint8_t pad18[0x50];        /* +0x18..+0x67 gap (not stored by this leg) */
+    double xf68;                /* +0x68 24B ev+0x18 block via 0x140175e60 */
+    double xf70;                /* +0x70 */
+    double xf78;                /* +0x78 end +0x80 */
+    uint8_t pad80[8];           /* +0x80..+0x87 gap */
+    int32_t f88;                /* +0x88 = ev+0x40 or edi-zero (0x82) */
+    int32_t f8c;                /* +0x8c = ev+0x44 or edi-zero (0x82) */
+    double td90;                /* +0x90 12B tail double (0x83) via 0x140175530 */
+    int32_t td98;               /* +0x98 tail dword end +0x9c */
+    uint8_t pad9c[4];           /* +0x9c..+0x9f (16B copy end touches +0xa0 exactly) */
+} pw_f_motion_node_s393_note_shim; /* sizeof 0xa0 */
+/* session394 (F) -- S2C 0x84 wildlife check-only mirror.
+   DO NOT MERGE as a second codec row for 0x140224c50: F SYMBOLS-F:42
+   (s84) + :1070 (s393 _f addendum for the S2C 0x82 home) own that
+   address. This note exists only to pin the S2C 0x84 payload + node
+   extents for syntax verification. Delete on merge if it collides.
+   vt 0x140ba0488 COL 0x140bccb00 TD VA 0x140cd71d0
+   .?AUc_server_to_client_event_set_wildlife_motion_state@@ slot0
+   0x140224c50 NO .pdata GAP (qword=2 SHARED with 0x82 vt 0x140b70810).
+   Receiver leg @0x1408651c5 idx131 (s394 finding 1). */
+typedef struct pw_f_s2c_case84_payload_s394_note_shim {
+    void* vtable;               /* +0x00 vt 0x140ba0488 slot0 0x140224c50 SHARED qword=2 */
+    uint64_t subtype;           /* +0x08 = 0x84 */
+    int32_t f10;                /* +0x10 wildlife id (leg lookup key) */
+    int32_t f14;                /* +0x14 key dword (leg node+0, cap compare) */
+    double xf18;                /* +0x18 24B transform block */
+    double xf20;                /* +0x20 */
+    double xf28;                /* +0x28 end +0x30 */
+    uint8_t blk30[0x10];        /* +0x30 16B block (16B copy via 0x14017af50) end +0x40 */
+} pw_f_s2c_case84_payload_s394_note_shim; /* sizeof 0x40 (alloc exact) */
+typedef struct pw_f_wildlife_node_s394_note_shim {
+    int32_t key0;               /* +0x00 = ev+0x14 */
+    uint32_t pad04;             /* +0x04 */
+    uint8_t blk08[0x10];        /* +0x08 16B ev+0x30 copy (via 0x14017af50) end +0x18 */
+    uint8_t pad18[0x50];        /* +0x18..+0x67 gap (not stored by this leg) */
+    double xf68;                /* +0x68 24B ev+0x18 block via 0x140175e60 end +0x80 */
+    double xf70;                /* +0x70 */
+    double xf78;                /* +0x78 */
+} pw_f_wildlife_node_s394_note_shim; /* sizeof 0x80 (layout end +0x80) */
+
+/* session395 (F) -- S2C 0x85 door-seal check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021dfe0 without
+   reconciling: this note exists only to pin the S2C 0x85 payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b64690 COL 0x140bcb5e8 TD VA 0x140cd8fa0
+   .?AUc_server_to_client_event_update_door_seal_state@@ slot0
+   0x14021dfe0 NO .pdata GAP (qword=1 single-home @0x140b64690).
+   Receiver leg @0x14085f9c6 idx132 (s395 finding 1). */
+typedef struct pw_f_s2c_case85_payload_s395_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b64690 slot0 0x14021dfe0 */
+    uint64_t subtype;           /* +0x08 = 0x85 */
+    int32_t f10;                /* +0x10 ring index (leg container pick) */
+    int32_t f14;                /* +0x14 vehicle id (leg registry lookup key) */
+    int32_t f18;                /* +0x18 comp key (leg resolve by-pointer) */
+    uint8_t b1c;                /* +0x1c bool (leg -> node+0x7c; apply-branch ctx select) */
+    uint8_t b1d;                /* +0x1d bool (leg -> node+0x7a, crossed) end +0x1e */
+    uint8_t pad1e[2];           /* +0x1e..+0x1f tail slack to alloc 0x20 */
+} pw_f_s2c_case85_payload_s395_note_shim; /* sizeof 0x20 (alloc exact) */
+typedef struct pw_f_doorseal_container_s395_note_shim {
+    uint8_t pad00[0x1320];      /* +0x00..+0x131f gap (not stored by this leg) */
+    void* items;                /* +0x1320 ring items (leg div-slot [[items+slot]] ) */
+    uint32_t cap_div;           /* +0x1328 divisor (leg divl, NO zero test in leg) */
+    uint32_t head;              /* +0x132c head (leg slot = (head+index)%cap) */
+    uint32_t count;             /* +0x1330 count (leg gate4 zero + gate5 jae) end +0x1334 */
+} pw_f_doorseal_container_s395_note_shim; /* sizeof 0x1334 (layout end) */
+
+/* session396 (F) -- S2C 0x86 magall check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021e160 without
+   reconciling: this note exists only to pin the S2C 0x86 payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b7b2d8 COL 0x140be7750 TD VA 0x140cd4b80
+   .?AUc_server_to_client_event_update_magall_state@@ slot0
+   0x14021e160 NO .pdata GAP (qword=1 single-home @0x140b7b2d8).
+   Receiver leg @0x14085fb26 idx133 (s396 finding 1). */
+typedef struct pw_f_s2c_case86_payload_s396_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b7b2d8 slot0 0x14021e160 */
+    uint64_t subtype;           /* +0x08 = 0x86 */
+    double f10;                 /* +0x10 double (leg stages to [rbp+0x370]) */
+    int32_t f18;                /* +0x18 i32 (12B block tail, leg stages to [rbp+0x378]) */
+    int32_t f1c;                /* +0x1c vehicle id (leg registry lookup key) */
+    int32_t f20;                /* +0x20 comp key (leg resolve by-pointer) */
+    int32_t f24;                /* +0x24 i32 (leg cvtsi2ss -> [+0x208]) */
+    uint8_t b28;                /* +0x28 bool (leg -> [+0x390]/[+0x1d0]) end +0x29 */
+    uint8_t pad29[7];           /* +0x29..+0x2f tail slack to alloc 0x30 */
+} pw_f_s2c_case86_payload_s396_note_shim; /* sizeof 0x30 (alloc exact) */
+
+/* session397 (F) -- S2C 0x87 transponder check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021e2c0 without
+   reconciling: this note exists only to pin the S2C 0x87 payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b8a318 COL 0x140bd1038 TD VA 0x140cdf240
+   .?AUc_server_to_client_event_update_transponder_locator@@ slot0
+   0x14021e2c0 NO .pdata GAP (qword raw=1 single-home @0x140b8a318).
+   Receiver leg @0x14085fc67 idx134 (s397 finding 1). */
+typedef struct pw_f_s2c_case87_payload_s397_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b8a318 slot0 0x14021e2c0 */
+    uint64_t subtype;           /* +0x08 = 0x87 */
+    double f10;                 /* +0x10 double (leg stages to [rbp+0x380]) */
+    int32_t f18;                /* +0x18 i32 (12B block tail, leg stages to [rbp+0x388]) */
+    int32_t f1c;                /* +0x1c vehicle id (leg registry lookup key) */
+    int32_t f20;                /* +0x20 comp key (leg resolve by-pointer) end +0x24 */
+    uint8_t pad24[4];           /* +0x24..+0x27 tail slack to alloc 0x28 */
+} pw_f_s2c_case87_payload_s397_note_shim; /* sizeof 0x28 (alloc exact) */
+
+/* session398 (F) -- S2C 0x88 creative-menu check-only mirror.
+   DO NOT MERGE as a second codec row for 0x140223050 without
+   reconciling: this note exists only to pin the S2C 0x88 payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b11278 COL 0x140bd4d28 TD VA 0x140cd5a70
+   .?AUc_server_to_client_event_sync_creative_menu_settings@@ slot0
+   0x140223050 NO .pdata GAP (qword raw=1 single-home @0x140b11278).
+   Receiver leg @0x140863fae idx135 (s398 finding 1). Wire order:
+   +0x10..+0x20, +0x22, +0x21, +0x23..+0x30 (33 bools). */
+typedef struct pw_f_s2c_case88_payload_s398_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b11278 slot0 0x140223050 */
+    uint64_t subtype;           /* +0x08 = 0x88 */
+    uint8_t b10[33];            /* +0x10..+0x30 33 bool lanes, wire order +0x22 before +0x21 */
+    uint8_t pad31[7];           /* +0x31..+0x37 tail slack to alloc 0x38 */
+} pw_f_s2c_case88_payload_s398_note_shim; /* sizeof 0x38 (alloc exact) */
+
+/* session399 (F) -- S2C 0x89 wind-direction check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021de90 without
+   reconciling: this note exists only to pin the S2C 0x89 payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b4e500 COL 0x140beb1e0 TD VA 0x140ccc260
+   .?AUc_server_to_client_event_set_wind_direction@@ slot0
+   0x14021de90 NO .pdata GAP (qword raw=38-home shared single-i32
+   codec; S2C 0x89 home is @0x140b4e500 only).
+   Receiver leg @0x140863748 idx136 (s399 finding 1). f32 bits in
+   the single i32 lane (codec is bit-agnostic). */
+typedef struct pw_f_s2c_case89_payload_s399_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b4e500 slot0 0x14021de90 */
+    uint64_t subtype;           /* +0x08 = 0x89 */
+    int32_t f10;                /* +0x10 i32/f32 bits (leg movss -> apply xmm2) end +0x14 */
+    uint8_t pad14[4];           /* +0x14..+0x17 tail slack to alloc 0x18 */
+} pw_f_s2c_case89_payload_s399_note_shim; /* sizeof 0x18 (alloc exact) */
+/* session400 (F) -- S2C 0x8a wind-direction-stepping check-only mirror.
+   DO NOT MERGE as a second codec row for 0x140220640 without
+   reconciling: this note exists only to pin the S2C 0x8a payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b8cbd8 COL 0x140bde498 TD VA 0x140cd1240
+   .?AUc_server_to_client_event_set_wind_direction_stepping@@ slot0
+   0x140220640 NO .pdata GAP (qword raw=13-home shared ==1-normalized
+   bool codec; S2C 0x8a home is @0x140b8cbd8 only).
+   Receiver leg @0x140863730 idx137 (s400 finding 1). bool byte @+0x10
+   (leg inverts: dl = (byte==0) -> callee [rax+8]). */
+typedef struct pw_f_s2c_case8a_payload_s400_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b8cbd8 slot0 0x140220640 */
+    uint64_t subtype;           /* +0x08 = 0x8a */
+    uint8_t  f10;               /* +0x10 bool byte (==1-normalized), end +0x11 */
+    uint8_t  pad11[7];          /* +0x11..+0x17 tail slack to alloc 0x18 */
+} pw_f_s2c_case8a_payload_s400_note_shim; /* sizeof 0x18 (alloc exact) */
+
+/* session400 (F) -- logic-to-game set_override_wind_direction check-only mirror.
+   DO NOT MERGE without reconciling: callee 0x1406949b0 exit shape only.
+   vt base 0x140b13308 COL 0x140bd96a8 TD VA 0x140ce2df8
+   .?AUc_event_logic_to_game@@ slot0 0x140694200 (vt walk only);
+   derived vt 0x140b76400 COL 0x140bf2eb0 TD VA 0x140cd0ca0
+   .?AUc_event_logic_to_game_set_override_wind_direction@@ slot0
+   0x140695540 (vt walk only). Callee overwrites vt base->derived,
+   stores inverted bool at +0x08, tail-jmps enqueue 0x140236ed0. */
+typedef struct pw_f_logic_entry10_s400_note_shim {
+    void* vtable;               /* +0x00 derived vt 0x140b76400 (after callee overwrite) */
+    uint8_t  f08;               /* +0x08 inverted bool (dl=(wire==0)) */
+    uint8_t  pad09[7];          /* +0x09..+0x0f tail slack to alloc 0x10 */
+} pw_f_logic_entry10_s400_note_shim; /* sizeof 0x10 (alloc exact) */
+/* session401 (F) -- S2C 0x8b ocean-wave-params check-only mirror.
+   DO NOT MERGE as a second codec row for 0x140220200 without
+   reconciling: this note exists only to pin the S2C 0x8b payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b664e0 COL 0x140bc2c20 TD VA 0x140cd64e0
+   .?AUc_server_to_client_event_set_ocean_wave_params@@ slot0
+   0x140220200 NO .pdata GAP (qword raw=4-home shared 3xi32 codec;
+   S2C 0x8b home is @0x140b664e0 only).
+   Receiver leg @0x1408615cc idx138 (s401 finding 1). 3xi32 payload
+   @+0x10/+0x14/+0x18 (leg reads all three as f32, end +0x1c). */
+typedef struct pw_f_s2c_case8b_payload_s401_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b664e0 slot0 0x140220200 */
+    uint64_t subtype;           /* +0x08 = 0x8b */
+    uint32_t f10;               /* +0x10 payload dword #1 (pair low) */
+    uint32_t f14;               /* +0x14 payload dword #2 (pair high) */
+    uint32_t f18;               /* +0x18 payload dword #3 (f32 bits), end +0x1c */
+    uint32_t pad1c;             /* +0x1c..+0x1f tail slack to alloc 0x20 */
+} pw_f_s2c_case8b_payload_s401_note_shim; /* sizeof 0x20 (alloc exact) */
+/* session402 (F) -- S2C 0x8c daylight-hours check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021de90 without
+   reconciling: this note exists only to pin the S2C 0x8c payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b6d2d8 COL 0x140be3980 TD VA 0x140ccbe30
+   .?AUc_server_to_client_event_set_daylight_hours@@ slot0
+   0x14021de90 NO .pdata GAP (qword raw=38-home shared single-i32
+   codec; S2C 0x8c home is @0x140b6d2d8 only).
+   Receiver leg @0x140863761 idx139 (s402 finding 1). sole i32 lane
+   @+0x10 (leg ebx=[msg+0x10] -> singleton [base] verbatim). */
+typedef struct pw_f_s2c_case8c_payload_s402_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b6d2d8 slot0 0x14021de90 */
+    uint64_t subtype;           /* +0x08 = 0x8c */
+    int32_t f10;                /* +0x10 i32 hours (leg singleton store) end +0x14 */
+    uint8_t pad14[4];           /* +0x14..+0x17 tail slack to alloc 0x18 */
+} pw_f_s2c_case8c_payload_s402_note_shim; /* sizeof 0x18 (alloc exact) */
+/* session403 (F) -- S2C 0x8d update_map_addon_zone check-only mirror.
+   DO NOT MERGE as a second codec row for 0x1402241b0 without
+   reconciling: this note exists only to pin the S2C 0x8d payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b77618 COL 0x140bd0e20 TD VA 0x140cd28b0
+   .?AUc_server_to_client_event_update_map_addon_zone@@ slot0
+   0x1402241b0 TRUE .pdata single-home (qword=1).
+   Receiver leg @0x140864897 idx140 (s403 finding 1): thin by-pointer
+   (lea rcx,[r13+0x17fe8] + mov rdx,r12 + call 0x14058b5b0); leg
+   reads ZERO message bytes itself; callee reads all lanes. */
+typedef struct pw_f_s2c_case8d_payload_s403_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b77618 slot0 0x1402241b0 */
+    uint64_t subtype;           /* +0x08 = 0x8d */
+    uint64_t f10[3];            /* +0x10 3xf64 block (callee -> elem+0x60/68/70) end +0x28 */
+    char s28_buf[8];            /* +0x28 string16 object {buf,len@+0x30,cap@+0x34} */
+    int32_t s28_len;            /* +0x30 string len dword */
+    int32_t s28_cap;            /* +0x34 string cap dword end +0x38 */
+    int32_t f38;                /* +0x38 i32 zone key (callee probe vs elem+0xa0) */
+    int32_t f3c;                /* +0x3c i32 trailing (callee -> elem+0xa4) end +0x40 */
+} pw_f_s2c_case8d_payload_s403_note_shim; /* sizeof 0x40 (alloc exact, 0B slack) */
+/* session404 (F) -- S2C 0x8e update_peer_data check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021ded0 without
+   reconciling: this note exists only to pin the S2C 0x8e payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b7b340 COL 0x140be7fd0 TD VA 0x140cd3a50
+   .?AUc_server_to_client_event_update_peer_data@@ slot0
+   0x14021ded0 NO .pdata GAP single-home (qword raw=1).
+   Prior TYPES-F row pw_f_s2c_update_peer_data_event (lines 535-555)
+   stands; this shim mirrors it for session404 verification only.
+   Receiver leg @0x14086523f idx141 (s404 finding 1): gated peer-lookup
+   (movzwl edx,[rax+0x10] + call 0x14023f660 + test/je + bool stores
+   [peer+0xa2]/[peer+0xa3] + self-wing same-id re-store). */
+typedef struct pw_f_s2c_case8e_payload_s404_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b7b340 slot0 0x14021ded0 */
+    uint64_t subtype;           /* +0x08 = 0x8e */
+    uint16_t peer_id;           /* +0x10 u16 peer id (leg lookup key) end +0x12 */
+    uint8_t flag_a2;            /* +0x12 bool byte (leg -> peer+0xa2 verbatim) */
+    uint8_t flag_a3;            /* +0x13 bool byte (leg -> peer+0xa3 verbatim) end +0x14 */
+    uint8_t pad14[4];           /* +0x14..+0x17 tail slack to alloc 0x18 */
+} pw_f_s2c_case8e_payload_s404_note_shim; /* sizeof 0x18 (alloc exact) */
+/* session405 (F) -- S2C 0x8f set_popup check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021dc70 without
+   reconciling: this note exists only to pin the S2C 0x8f payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b5bc50 COL 0x140bc69c0 TD VA 0x140ccce00
+   .?AUc_server_to_client_event_set_popup@@ slot0
+   0x14021dc70 TRUE .pdata 0x14021dc70-0x14021de8d single-home
+   (qword raw=1). Receiver leg @0x14085f8ab idx142 (s405 finding 1):
+   WIDE-PAYLOAD + EVENT-CONVERT (msg string@+0x28 -> leg temp, msg
+   string@+0x10 -> leg temp 2, bools@+0x20/+0x21, floats
+   @+0x38/+0x3c/+0x40/+0x44, dwords @+0x4c/@+0x50 onto
+   logic->game queue via callee 0x1406946a0; msg dword@+0x48
+   serialized but NOT read by the leg). */
+typedef struct pw_f_s2c_case8f_str16_s405_note_shim {
+    void* buf;                  /* +0x00 string16 buffer ptr */
+    uint32_t len_lo;            /* +0x08 len low dword (88 47 08 stores) */
+    uint32_t len_hi;            /* +0x0c len high dword (info [x+0xc]) end +0x10 */
+} pw_f_s2c_case8f_str16_s405_note_shim; /* sizeof 0x10 */
+typedef struct pw_f_s2c_case8f_payload_s405_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b5bc50 slot0 0x14021dc70 */
+    uint64_t subtype;           /* +0x08 = 0x8f */
+    pw_f_s2c_case8f_str16_s405_note_shim str_title; /* +0x10 string16 (leg -> event [obj+0x8]) end +0x20 */
+    uint8_t flag20;             /* +0x20 bool (leg -> event [obj+0x18] via r9d) */
+    uint8_t flag21;             /* +0x21 bool (leg -> event [obj+0x19] via stack byte) end +0x22 */
+    uint8_t pad22[6];           /* +0x22..+0x27 pad to string2 */
+    pw_f_s2c_case8f_str16_s405_note_shim str_body;  /* +0x28 string16 (leg -> event [obj+0x20]) end +0x38 */
+    float f38;                  /* +0x38 float (leg [rsp+0x30] -> event +0x30) */
+    float f3c;                  /* +0x3c float (leg [rsp+0x38] -> event +0x34) */
+    float f40;                  /* +0x40 float (leg [rsp+0x40] -> event +0x38) */
+    float f44;                  /* +0x44 float (leg [rsp+0x48] -> event +0x3c) end +0x48 */
+    int32_t i48;                /* +0x48 int (serialized, NOT read by leg) */
+    int32_t i4c;                /* +0x4c int (leg r12d -> event [obj+0x44]) */
+    int32_t i50;                /* +0x50 int (leg r15d -> event [obj+0x48]) end +0x54 */
+    uint8_t pad54[4];           /* +0x54..+0x57 tail slack to alloc 0x58 */
+} pw_f_s2c_case8f_payload_s405_note_shim; /* sizeof 0x58 (alloc exact) */
+typedef struct pw_f_s2c_case8f_leg_evt_s405_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b909f0 */
+    pw_f_s2c_case8f_str16_s405_note_shim str_title; /* +0x08 (from msg str@+0x10 copy) end +0x18 */
+    uint8_t flag18;             /* +0x18 = r9d bool@+0x20 (callee [obj+0x18]) */
+    uint8_t flag19;             /* +0x19 = stack byte bool@+0x21 (callee [obj+0x19]) end +0x1a */
+    uint8_t pad1a[6];           /* +0x1a..+0x1f */
+    pw_f_s2c_case8f_str16_s405_note_shim str_body;  /* +0x20 (from msg str@+0x28 copy) end +0x30 */
+    float f30;                  /* +0x30 */
+    float f34;                  /* +0x34 */
+    float f38;                  /* +0x38 */
+    float f3c;                  /* +0x3c end +0x40 */
+    int32_t i40;                /* +0x40 = msg int (via leg edx) */
+    int32_t i44;                /* +0x44 = msg @+0x4c */
+    int32_t i48;                /* +0x48 = msg @+0x50 end +0x4c */
+    uint8_t pad4c[4];           /* +0x4c..+0x4f tail slack to alloc 0x50 */
+} pw_f_s2c_case8f_leg_evt_s405_note_shim; /* sizeof 0x50 (callee alloc exact) */
+/* session406 (F) -- S2C 0x90 remove_popup check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021de90 without
+   reconciling: this note exists only to pin the S2C 0x90 payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b72f80 COL 0x140bc38c8 TD VA 0x140cdedf8
+   .?AUc_server_to_client_event_remove_popup@@ slot0
+   0x14021de90 SHARED single-i32 codec (raw-image qword=38
+   aligned=38, incl this vt @0x140b72f80; NO .pdata owner --
+   GAP prev-entry 0x14021dc70-0x14021de8d, next-begin
+   0x14021e380). Receiver leg @0x14085f9a4 idx143 (s406 finding 1):
+   THIN single-dword convert (msg dword@+0x10 only -> logic->game
+   queue via callee 0x140694830; alloc 0x18, end +0x14, 4B slack). */
+typedef struct pw_f_s2c_case90_payload_s406_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b72f80 slot0 0x14021de90 */
+    uint64_t subtype;           /* +0x08 = 0x90 */
+    int32_t i10;                /* +0x10 wire dword (leg edx -> event [obj+0x8]) end +0x14 */
+    uint8_t pad14[4];           /* +0x14..+0x17 tail slack to alloc 0x18 */
+} pw_f_s2c_case90_payload_s406_note_shim; /* sizeof 0x18 (alloc exact) */
+typedef struct pw_f_s2c_case90_leg_evt_s406_note_shim {
+    void* vtable;               /* +0x00 vt 0x140af9f58 */
+    int32_t i08;                /* +0x08 = msg @+0x10 (callee [obj+0x8]) end +0x0c */
+    uint8_t pad0c[4];           /* +0x0c..+0x0f tail slack to alloc 0x10 */
+} pw_f_s2c_case90_leg_evt_s406_note_shim; /* sizeof 0x10 (callee alloc exact) */
+/* session407 (F) -- S2C 0x91 create_popup check-only mirror.
+   DO NOT MERGE as a second codec row for 0x14021de90 without
+   reconciling: this note exists only to pin the S2C 0x91 payload
+   extent for syntax verification. Delete on merge if it collides.
+   vt 0x140b8cc98 COL 0x140be0590 TD VA 0x140cd2d88
+   .?AUc_server_to_client_event_create_popup@@ slot0
+   0x14021de90 SHARED single-i32 codec (raw-image qword=38
+   aligned=38, incl this vt @0x140b8cc98; NO .pdata owner --
+   GAP prev-entry 0x14021dc70-0x14021de8d, next-begin
+   0x14021e380). Receiver leg @0x14085f9b5 idx144 (s407 finding 1):
+   THIN single-dword convert (msg dword@+0x10 only -> logic->game
+   queue via callee 0x140694880; alloc 0x18, end +0x14, 4B slack). */
+typedef struct pw_f_s2c_case91_payload_s407_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b8cc98 slot0 0x14021de90 */
+    uint64_t subtype;           /* +0x08 = 0x91 */
+    int32_t i10;                /* +0x10 wire dword (leg edx -> event [obj+0x8]) end +0x14 */
+    uint8_t pad14[4];           /* +0x14..+0x17 tail slack to alloc 0x18 */
+} pw_f_s2c_case91_payload_s407_note_shim; /* sizeof 0x18 (alloc exact) */
+typedef struct pw_f_s2c_case91_leg_evt_s407_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b1e668 */
+    int32_t i08;                /* +0x08 = msg @+0x10 (callee [obj+0x8]) end +0x0c */
+    uint8_t pad0c[4];           /* +0x0c..+0x0f tail slack to alloc 0x10 */
+} pw_f_s2c_case91_leg_evt_s407_note_shim; /* sizeof 0x10 (callee alloc exact) */
+
+/* session408 (2026-12-10): S2C 0x92 set_manual_door FULL re-walk note shim (worker-F; plain C).
+   Check-only mirror for syntax verification; delete-on-merge. Authoritative rows above stand:
+   pw_f_s2c_manualdoor200 (s200) + pw_f_s2c_manualdoor_tail201b (s201). Wire: u16@+0x10,
+   i32@+0x14, i32@+0x18, vec12@+0x1c..+0x28 (movsd+dword), byte@+0x28, byte@+0x29 (24B,
+   end +0x2a <= alloc 0x30). Codec 0x1402257f0 (slot0 of vt 0x140b823a0 COL 0x140be0cb0
+   TD 0x140cd2c68 .?AUc_server_to_client_event_set_manual_door@@, NO-.pdata GAP, qword=1
+   single-home s408). Applier 0x14077aaf0 body @0x14077aaf0-0x14077ac64 ret (owning .pdata
+   fragment 0x14077aaf0-0x14077abb6 is head-only; do NOT cite .pdata end as body end).
+   Leg->applier stack map (frame shift 0x40: push rbx + sub 0x30 + retaddr):
+   leg caller [rsp+0x28]=i32[ev+0x14] -> applier [rsp+0x68] r11d peer key vs [peer+4];
+   caller [rsp+0x30]=i32[ev+0x18] -> applier [rsp+0x70] edx range idx < [body+0x10];
+   caller [rsp+0x38]=&vec12 -> applier [rsp+0x78] copied to [rsp+0x20] lookup arg;
+   caller [rsp+0x40]=byte[ev+0x28] -> applier [rsp+0x80] stored byte to [door+0x320];
+   caller [rsp+0x48]=byte[ev+0x29] -> applier [rsp+0x88] slot-selector byte;
+   caller word [rsp+0x20]=u16[ev+0x10] -> applier [rsp+0x60] UNREAD this wire (no read sighted).
+   Vec12 modeled as 3 dwords (unaligned movsd lane; a C double would pad). */
+typedef struct pw_f_s2c_case92_payload_s408_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b823a0 slot0 0x1402257f0 */
+    uint64_t subtype;           /* +0x08 = 0x92 */
+    uint16_t u10;               /* +0x10 wire u16 (leg word -> caller [rsp+0x20]; applier-unread) */
+    uint8_t pad12[2];           /* +0x12..+0x13 */
+    int32_t i14;                /* +0x14 -> caller +0x28 -> applier key [rsp+0x68] vs [peer+4] */
+    int32_t i18;                /* +0x18 -> caller +0x30 -> applier [rsp+0x70] range idx */
+    int32_t vec1c_a;            /* +0x1c movsd low (12B vec) */
+    int32_t vec20_b;            /* +0x20 movsd high */
+    int32_t i24;                /* +0x24 dword lane (in 12B vec) */
+    uint8_t b28;                /* +0x28 ==1-normalized -> [door+0x320] */
+    uint8_t b29;                /* +0x29 ==1-normalized selector; end +0x2a */
+    uint8_t pad2a[6];           /* +0x2a..+0x2f tail slack to alloc 0x30 */
+} pw_f_s2c_case92_payload_s408_note_shim; /* sizeof 0x30 (alloc exact) */
+
+/* session409 (2026-12-10): S2C 0x93 launch_flare FULL re-walk note shim (worker-F; plain C).
+   Check-only mirror for syntax verification; delete-on-merge. Authoritative row:
+   pw_f_s2c_launch_flare (TYPES-F.h:2713 s127) stands verbatim (vt 0x140ba36a0,
+   alloc 0x38, maker 0x1402306f0). Wire past header = 24B block @+0x10..+0x28 +
+   12B block @+0x28..+0x34 + raw-i32 @+0x34 (40B, end +0x38 == alloc 0x38 EXACT-FIT,
+   0B slack). Codec 0x140225a10 (slot0 of vt 0x140ba36a0 COL 0x140be6668
+   TD 0x140cceb30 .?AUc_server_to_client_event_launch_flare@@, NO-.pdata GAP,
+   qword=3 SHARED 3-home s409: glowstick 0x58 + coal 0x60 + flare 0x93 -- do NOT
+   merge classes; C2S 0x57 flare is a DIFFERENT codec 0x140234230 alloc 0x48).
+   Applier 0x140780f50 body @0x140780f50-0x140781430 ret (TRUE .pdata
+   0x140780f50-0x140781431 1249B; spawn-shaped configure: rand loop x10 @ebx=10
+   + jittered spawn tail; helper bodies sighted-call-shape only, s409 finding 3).
+   Leg stack map: leg [rbp+0x1b0]=movsd[ev+0x28] + [rbp+0x1b8]=dword[ev+0x30]
+   (12B triple -> r8); leg [rbp+0x970]=movups[ev+0x10] + [rbp+0x980]=movsd[ev+0x20]
+   (24B vec -> rdx); xmm3=movss[ev+0x34]; rcx=[game+0xce190]+0x38.
+   Legs modeled as dwords (unaligned movsd/movups lanes; C doubles would pad the
+   printed offsets differently -- byte offsets in comments are authoritative). */
+typedef struct pw_f_s2c_case93_payload_s409_note_shim {
+    void* vtable;               /* +0x00 vt 0x140ba36a0 slot0 0x140225a10 */
+    uint64_t subtype;           /* +0x08 = 0x93 */
+    int32_t vec10_a;            /* +0x10 movups low (24B block) */
+    int32_t vec14_b;            /* +0x14 movups */
+    int32_t vec18_c;            /* +0x18 movups */
+    int32_t vec1c_d;            /* +0x1c movups high */
+    int32_t vec20_e;            /* +0x20 movsd low (24B tail) */
+    int32_t vec24_f;            /* +0x24 movsd high; vec24 end +0x28 */
+    int32_t trip28_a;           /* +0x28 movsd low (12B block) */
+    int32_t trip2c_b;           /* +0x2c movsd high */
+    int32_t trip30;             /* +0x30 dword lane; trip12 end +0x34 */
+    int32_t raw34;              /* +0x34 raw-i32 (maker f32 bits; codec NO float interp) end +0x38 */
+} pw_f_s2c_case93_payload_s409_note_shim; /* sizeof 0x38 (alloc exact, 0B slack) */
+typedef struct pw_f_s2c_case93_applier_args_s409_note_shim {
+    void* peer_ctx;             /* +0x00 rcx = [game+0xce190]+0x38 (applier r14; [r14]=world ptr) */
+    void* vec24;                /* +0x08 rdx = lea[rbp+0x970] 24B stack vec (applier rsi) */
+    void* trip12;               /* +0x10 r8 = lea[rbp+0x1b0] 12B stack triple (applier rdi) */
+    float f34;                  /* +0x14 xmm3 = movss[ev+0x34] (applier xmm11; clamped 0..1 in tail) */
+} pw_f_s2c_case93_applier_args_s409_note_shim; /* register-arg view; stack-arg tail modeled in findings */
+/* session410 (2026-12-10): S2C 0x94 set_map_vehicle_popup FULL re-walk note shim (worker-F; plain C).
+   Check-only mirror for syntax verification; delete-on-merge. Authoritative row:
+   pw_f_s2c_set_map_vehicle_popup (TYPES-F.h:2738, vt 0x140b6c840, alloc 0x18,
+   dword @+0x10) stands verbatim. Wire past header = i32 @+0x10 only (4B; single
+   rem>=4 guard @0x14021de90; short-stream leaves the factory/maker seed @+0x10
+   untouched -- codec end +0x14 <= alloc 0x18, 4B slack). Codec 0x14021de90 is
+   the SHARED 38-home single-i32 body (raw==aligned==38 pefile this session,
+   NO-.pdata GAP prev 0x14021dc70-0x14021de8d next 0x14021e380-0x14021e503;
+   CONFLICTS.md:531 stands, no settlement taken; vt 0x140b6c840 COL 0x140bf01c8
+   TD 0x140cdc3e0 .?AUc_server_to_client_event_set_map_vehicle_popup@@ slot0
+   0x14021de90; slot1q 'button_i' -- single-entry truncated vt, do NOT walk
+   slot1+). Applier 0x1406af960 body @0x1406af960-0x1406afa6c ret (TRUE .pdata
+   0x1406af960-0x1406afa6d 269B; gate [rbx+0x28c]!=0 -> ret; arg3>=1 signed-branch
+   0x14020e550 effect + flag-clear loop over [rbx2+0x98..0xa8] ring with divl
+   [r9+0xa0] divisor; helper bodies sighted-call-shape only, s410 finding 3;
+   CONFLICTS.md:1502 B-vs-J stands). Leg args: rcx=[game+0xce190]+0x2b18 (map
+   subobj), rdx=rsi (saved dispatcher 2nd arg), r8d=dword[ev+0x10]. */
+typedef struct pw_f_s2c_case94_payload_s410_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b6c840 slot0 0x14021de90 */
+    uint64_t subtype;           /* +0x08 = 0x94 */
+    int32_t dword10;            /* +0x10 sole lane; wire end +0x14 */
+} pw_f_s2c_case94_payload_s410_note_shim; /* sizeof 0x18 (alloc exact) */
+typedef struct pw_f_s2c_case94_applier_args_s410_note_shim {
+    void* map_subobj;           /* +0x00 rcx = [game+0xce190]+0x2b18 (applier rdi; [rdi+0xb20]=map state) */
+    void* disp_arg2;            /* +0x08 rdx = rsi (saved dispatcher arg2; unused on gate-set early ret) */
+    int32_t dword10;            /* +0x10 r8d = [ev+0x10]; signed >=1 branch selector in applier */
+} pw_f_s2c_case94_applier_args_s410_note_shim; /* register-arg view; stack locals modeled in findings */
+/* session411 (2026-12-10): S2C 0x95 activate_radar_detector FULL re-walk note shim (worker-F; plain C).
+   Check-only mirror for syntax verification; delete-on-merge. Authoritative row:
+   pw_f_s2c_activate_radar_detector (TYPES-F.h, vt 0x140b82028, alloc 0x18,
+   dword @+0x10) stands if present, else this shim is the layout record. Wire
+   past header = i32 @+0x10 only (4B; single rem>=4 guard @0x14021de90;
+   short-stream leaves the factory/maker seed @+0x10 untouched -- codec end
+   +0x14 <= alloc 0x18, 4B slack). Codec 0x14021de90 is the SHARED 38-home
+   single-i32 body (raw==aligned==38 pefile this session, NO-.pdata GAP prev
+   0x14021dc70-0x14021de8d next 0x14021e380-0x14021e503; CONFLICTS.md:531
+   stands, no settlement taken; vt 0x140b82028 COL 0x140bc4680 TD 0x140cd1a90
+   .?AUc_server_to_client_event_activate_radar_detector@@ slot0 0x14021de90;
+   slot1q 'modular_' -- single-entry truncated vt, do NOT walk slot1+). Leg
+   @0x140865a19-0x140865ae2 (55 insns own count, 10 call lines own count):
+   REGISTRY-RESOLVE + NESTED-CHILD-WALK (three leg-local null/class gates +
+   per-element null/vt/type gates; sole side effect movb $1,[grandchild+0x6d8]
+   on type-0x38 matches @0x140865abd; exit jmp 0x14085f96c (restoring tail --
+   leg uses callee-saved rbx/rsi/r14 pushed by dispatcher prologue + r15
+   restored via stack slot @0x14086824e on the ring-head-null path); helper
+   bodies FULL walked this session (lookup 0x14054c8a0 63B GAP, class
+   0x1405493d0 GAP, ring-head 0x14017b3b0 GAP, ring-count 0x14019dd90 GAP,
+   child-get 0x1408bac00 GAP -- divl divisors NO zero test sighted in lookup/
+   child-get/kernel paths; vcall *+0x118 body NOT walked). Leg args:
+   rcx=lea[r13+0x16a50] (vehicle registry; holder sub-fields +0x320..+0x330
+   per lookup body), edx=dword[ev+0x10] (radar/vehicle id key). */
+typedef struct pw_f_s2c_case95_payload_s411_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b82028 slot0 0x14021de90 */
+    uint64_t subtype;           /* +0x08 = 0x95 */
+    int32_t dword10;            /* +0x10 sole lane; wire end +0x14 (registry key edx) */
+} pw_f_s2c_case95_payload_s411_note_shim; /* sizeof 0x18 (alloc exact) */
+typedef struct pw_f_s2c_case95_leg_args_s411_note_shim {
+    void* vehicle_registry;     /* +0x00 rcx = lea[r13+0x16a50] (lookup holder; ring @+0x320 buf/+0x328 cap/+0x32c head/+0x330 count) */
+    int32_t radar_id;           /* +0x08 edx = [ev+0x10] (lookup key vs [elem+4]) */
+} pw_f_s2c_case95_leg_args_s411_note_shim; /* register-arg view; stack locals modeled in findings */
+/* session412 (2026-12-10): S2C 0x96 set_vehicle_tooltip FULL re-walk note shim (worker-F; plain C).
+   Check-only mirror for syntax verification; delete-on-merge. Authoritative row:
+   pw_f_s2c_set_vehicle_tooltip (TYPES-F.h, vt 0x140b60cc8, alloc 0x28,
+   i32 @+0x10 + str16 @+0x18) stands if present, else this shim is the layout record.
+   Authoritative-row grep in TYPES-F.h at head this session = 0 rows, so the
+   shim stands as the F layout record. Wire past header = i32 @+0x10 (4B,
+   single rem>=4 guard @0x140225ae6; short-stream skips only the i32 copy and
+   FALLS THROUGH to the str16 tail @0x140225b14 -- jb target is the tail block,
+   NOT a ret) + str16 @+0x18 (u16 count + N chars, helper-interior variable).
+   Codec end +0x28 (str16 hdr end) == alloc 0x28 EXACT-FIT, 0B slack.
+   Codec 0x140225ae0 is SINGLE-home (qword raw==aligned==1 pefile this
+   session, @vt 0x140b60cc8 only; NO-.pdata GAP prev 0x140225610-0x1402257e2
+   next 0x140228c00-0x14022b6d4; CONFLICTS.md grep 0x140225ae0 = 0 rows this
+   session, clean; vt 0x140b60cc8 COL 0x140bc5590 TD 0x140cd2cb0
+   .?AUc_server_to_client_event_set_vehicle_tooltip@@ slot0 0x140225ae0;
+   slot1q 'meshes/f' -- single-entry truncated vt, do NOT walk slot1+).
+   Leg @0x14086538c-0x1408653e2 (19 insns own count, 4 call lines own count):
+   DUAL-REGISTRY TOOLTIP APPLY (online-flag-gated vehicle apply via
+   [game+0x120d0]+lookup 0x1405571b0 -> str-assign slot +0x98, then
+   unconditional object apply via [game+0x16a50]+resolver 0x14054c8a0 ->
+   str-assign slot +0x58; three leg-local gates: flag @0x14086538c,
+   vehicle-null skip @0x1408653a7, resolver-null tail @0x1408653ce; exit
+   jmp 0x14085f978 common counter tail -- leg uses NO callee-saved regs);
+   helper bodies walked FULL/head this session (vehicle lookup
+   0x1405571b0 GAP 18 insns, str-assign 0x14017b870 TRUE 68B 21 insns,
+   str16-tail 0x1401889c0 TRUE 131B head-window 77 insns, elem-init
+   0x14017b550 TRUE 97B 28 insns -- divl/div divisors NO zero test sighted
+   in lookup/inline paths). Leg args:
+   rcx=lea[r13+0x120d0] (vehicle registry; ring @+0x20 buf/+0x28 cap/
+   +0x2c head/+0x30 count per lookup body) then lea[r13+0x16a50] (object
+   registry; ring @+0x320 buf/+0x328 cap/+0x32c head/+0x330 count per
+   resolver body s411), edx=dword[ev+0x10] (shared tooltip id key). */
+typedef struct pw_f_s2c_case96_payload_s412_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b60cc8 slot0 0x140225ae0 */
+    uint64_t subtype;           /* +0x08 = 0x96 */
+    int32_t tooltip_id;         /* +0x10 sole i32 lane; wire end +0x14 (veh+obj key edx) */
+    void* str_buf;              /* +0x18 str16 buf ptr (helper-interior) */
+    uint32_t str_len;           /* +0x20 str16 len dword */
+    uint32_t str_cap;           /* +0x24 str16 cap dword; hdr end +0x28 == alloc */
+} pw_f_s2c_case96_payload_s412_note_shim; /* sizeof 0x28 (alloc exact) */
+typedef struct pw_f_s2c_case96_leg_args_s412_note_shim {
+    void* vehicle_registry;     /* +0x00 rcx = lea[r13+0x120d0] (veh lookup; ring @+0x20/+0x28/+0x2c/+0x30) */
+    void* object_registry;      /* +0x08 rcx = lea[r13+0x16a50] (obj resolver; ring @+0x320/+0x328/+0x32c/+0x330) */
+    int32_t tooltip_id;         /* +0x10 edx = [ev+0x10] (veh+obj lookup key vs [elem+4]) */
+    void* msg_str16;            /* +0x18 rdx = lea[r12+0x18] (str-assign src str16) */
+} pw_f_s2c_case96_leg_args_s412_note_shim; /* register-arg view; stack locals modeled in findings */
+
+/* session413 (S2C 0x97 set_vehicle_data): check-only mirror structs for
+   syntax verification (delete-on-merge noted in-source; authoritative
+   pw_f_s2c_set_vehicle_data row grep in TYPES-F.h at head this session
+   = 0 rows -- shim stands as the F layout record). Codec 0x140225b20
+   SINGLE-home qword=1 NO-.pdata GAP; leg @0x1408653e7 dual-registry
+   mode-switch (object-first, vehicle-second online-gated; all exits
+   -> 0x14085f974 rbx-restore tail). */
+typedef struct pw_f_s2c_case97_payload_s413_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b66830 slot0 0x140225b20 */
+    uint64_t subtype;           /* +0x08 = 0x97 */
+    int32_t id;                 /* +0x10 lookup key (veh+obj) */
+    int32_t mode;               /* +0x14 mode enum {0,1,2} switch key */
+    uint8_t flag;               /* +0x18 bool byte; wire end +0x19, alloc 0x20 (7B slack) */
+    uint8_t pad[7];
+} pw_f_s2c_case97_payload_s413_note_shim; /* sizeof 0x20 (alloc exact) */
+typedef struct pw_f_s2c_case97_leg_args_s413_note_shim {
+    void* object_registry;      /* +0x00 rcx = lea[r13+0x16a50] (obj resolver; ring @+0x320/+0x328/+0x32c/+0x330) */
+    void* vehicle_registry;     /* +0x08 rcx = lea[r13+0x120d0] online / rdi(=0) offline */
+    int32_t id;                 /* +0x10 edx = [ev+0x10] (shared veh+obj key vs [elem+4]) */
+    int32_t mode;               /* +0x14 edx = [ev+0x14] mode switch */
+    uint8_t flag;               /* +0x18 [ev+0x18] bool byte */
+} pw_f_s2c_case97_leg_args_s413_note_shim; /* register-arg view; stack locals modeled in findings */
+/* session414 (S2C 0x98 set_vehicle_team): check-only mirror structs for
+   syntax verification (delete-on-merge noted in-source; authoritative
+   pw_f_s2c_set_vehicle_team row grep in TYPES-F.h at head this session
+   = 0 rows -- shim stands as the F layout record). Codec 0x140225c10
+   SINGLE-home qword=1 NO-.pdata GAP; leg @0x1408654af bounded-gate
+   vehicle-team store (range <0x1e + online + lookup-null all-or-nothing;
+   exit -> 0x14085f978 common counter tail). */
+typedef struct pw_f_s2c_case98_payload_s414_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b9f9b8 slot0 0x140225c10 */
+    uint64_t subtype;           /* +0x08 = 0x98 */
+    int32_t vehicle_id;         /* +0x10 lookup key vs vehicle-registry [elem+4] */
+    int32_t team;               /* +0x14 team dword (leg range-gate <0x1e unsigned); wire end +0x18 == alloc */
+} pw_f_s2c_case98_payload_s414_note_shim; /* sizeof 0x18 (alloc exact) */
+typedef struct pw_f_s2c_case98_leg_args_s414_note_shim {
+    void* vehicle_registry;     /* +0x00 rcx = lea[r13+0x120d0] (veh lookup; ring @+0x20/+0x28/+0x2c/+0x30) */
+    int32_t vehicle_id;         /* +0x08 edx = [ev+0x10] (lookup key) */
+    int32_t team;               /* +0x10 ecx = [ev+0x14] (store src -> [veh+0x160]) */
+} pw_f_s2c_case98_leg_args_s414_note_shim; /* register-arg view; stack locals modeled in findings */
+/* session415 (S2C 0x99 extinguish_vehicle_body_fire): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative pw_f_s2c_extinguish_vehicle_body_fire row @TYPES-F:2344
+   stands verbatim this session -- sizeof 0x18 concurs, NO duplicate
+   authoritative row minted; shim below is the leg-arg view record only).
+   Codec 0x14021fde0 SHARED 15-home qword=15 NO-.pdata GAP; leg
+   @0x1408654ee dual-registry extinguish apply (object-resolve-first,
+   online-gated vehicle chain, unconditional object re-check+apply;
+   exits -> 0x14085f978 common counter tail). */
+typedef struct pw_f_s2c_case99_payload_s415_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b83aa0 slot0 0x14021fde0 (15-home shared) */
+    uint64_t subtype;           /* +0x08 = 0x99 */
+    int32_t vehicle_id;         /* +0x10 lookup key (obj +0x16a50 ring / veh +0x120d0 ring, [elem+4]) */
+    int32_t comp_key;           /* +0x14 comp key by-pointer -> comp-lookup [elem+0x147c]; wire end +0x18 == alloc */
+} pw_f_s2c_case99_payload_s415_note_shim; /* sizeof 0x18 (alloc exact) */
+typedef struct pw_f_s2c_case99_leg_args_s415_note_shim {
+    void* object_registry;      /* +0x00 rcx = lea[r13+0x16a50] (obj resolver; ring @+0x320/+0x328/+0x32c/+0x330) */
+    int32_t vehicle_id_at_entry;/* +0x08 edx = [ev+0x10] via rax (obj resolve) */
+    void* resolved_object;      /* +0x10 rsi = resolve result, held unchecked into online branch */
+    int32_t vehicle_id_online;  /* +0x18 edx = [ev+0x10] via r12 (vehicle resolve, online only) */
+    int32_t* comp_key_ptr;      /* +0x20 rdx = lea[ev+0x14] (comp-lookup key, by-pointer) */
+} pw_f_s2c_case99_leg_args_s415_note_shim; /* register-arg view; stack locals modeled in findings */
+/* session416 (S2C 0x9b detonate_bomb): check-only mirror structs for
+   syntax verification (delete-on-merge noted in-source; authoritative
+   F s121/s356 TYPES rows stand verbatim this session -- this shim is
+   the S2C leg/codec view record only, NO duplicate authoritative row
+   minted). Codec 0x140226120 SINGLE-home qword=1 NO-.pdata GAP;
+   leg @0x14086577e object-resolve + effect-build + spawn-apply
+   (exits -> 0x14085f970 restoring tail; null -> 0x14085fe5d -> 0x978). */
+typedef struct pw_f_s2c_case9b_payload_s416_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b591f8 slot0 0x140226120 (1-home) */
+    uint64_t subtype;           /* +0x08 = 0x9b */
+    int32_t object_id;          /* +0x10 lookup key -> 0x140547050 [elem+0x98]; SOLE leg read */
+    uint16_t unread_u16;        /* +0x14 codec lane2, filled by inline producer, NEVER read by leg */
+} pw_f_s2c_case9b_payload_s416_note_shim; /* sizeof 0x18 (alloc exact; codec end +0x16, 2B slack) */
+typedef struct pw_f_s2c_case9b_leg_args_s416_note_shim {
+    void* object_registry;      /* +0x00 rcx = lea[r13+0x18438] (obj resolver, owner+8 ring) */
+    int32_t object_id_at_entry; /* +0x08 edx = [ev+0x10] via rax */
+    void* resolved_object;      /* +0x10 r14 = lookup result (null-gated -> 0x14085fe5d) */
+    void* effect_registry;      /* +0x18 rcx = lea[r13+0x180b8] (spawn registry @+0x48 ring) */
+} pw_f_s2c_case9b_leg_args_s416_note_shim; /* register-arg view; stack frames modeled in findings */
+/* session417 (S2C 0x9c detonate_grenade): check-only mirror structs for
+   syntax verification (delete-on-merge noted in-source; the authoritative
+   shared-codec TYPES rows for 0x14021de90 stand verbatim this session --
+   this shim is the S2C 0x9c leg/codec view record only, NO duplicate
+   authoritative row minted). Codec 0x14021de90 SHARED 38-home single-i32
+   NO-.pdata GAP qword=38 (do NOT cite as 0x9b single-home); leg
+   @0x1408658d3 resolve-twin + shared-spawn-tail (jmp 0x1408658ad;
+   null -> 0x14085fe5d -> 0x978; success -> 0x14085f970). */
+typedef struct pw_f_s2c_case9c_payload_s417_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b84318 slot0 0x14021de90 (38-home) */
+    uint64_t subtype;           /* +0x08 = 0x9c */
+    int32_t object_id;          /* +0x10 lookup key -> 0x140547050 [elem+0x98]; SOLE leg read */
+} pw_f_s2c_case9c_payload_s417_note_shim; /* sizeof 0x18 (alloc exact; codec end +0x14, 4B slack) */
+typedef struct pw_f_s2c_case9c_leg_args_s417_note_shim {
+    void* object_registry;      /* +0x00 rcx = lea[r13+0x18438] (obj resolver, owner+8 ring) */
+    int32_t object_id_at_entry; /* +0x08 edx = [ev+0x10] via rax */
+    void* resolved_object;      /* +0x10 r14 = lookup result (null-gated -> 0x14085fe5d) */
+    void* effect_registry;      /* +0x18 rcx = lea[r13+0x180b8] (spawn registry @+0x48 ring, via shared tail) */
+} pw_f_s2c_case9c_leg_args_s417_note_shim; /* register-arg view; stack frames modeled in findings */
+/* session418 (S2C 0x9d spawn_projectile): check-only mirror structs for
+   syntax verification (delete-on-merge noted in-source; the authoritative
+   shared-codec TYPES rows for 0x140225c90 stand verbatim this session --
+   this shim is the S2C 0x9d leg/codec view record only, NO duplicate
+   authoritative row minted). Codec 0x140225c90 SHARED 2-home
+   NO-.pdata GAP qword=2 (do NOT cite as single-home); leg
+   @0x1408655aa dual-path spawn (sentinel [+0x4c]==-1 arm B free-spawn
+   vs arm A object-bound; nulls -> 0x14085fe5d -> 0x978; exitA ->
+   0x14085f970, exitB -> 0x14085f978). */
+typedef struct __attribute__((packed)) pw_f_s2c_case9d_payload_s418_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b61d88 slot0 0x140225c90 (2-home) */
+    uint64_t subtype;           /* +0x08 = 0x9d */
+    int32_t field10;            /* +0x10 id (spawn edx) */
+    int32_t field14;            /* +0x14 secondary id (spawn r8d) */
+    double vec00;               /* +0x18 24B block lanes (x3 doubles) */
+    double vec01;               /* +0x20 */
+    double vec02;               /* +0x28 */
+    double pair30_d;            /* +0x30 pair {double,i32} */
+    int32_t pair30_i;           /* +0x38 */
+    double pair3c_d;            /* +0x3c pair {double,i32} (unaligned in object) */
+    int32_t pair3c_i;           /* +0x44 */
+    float float48;              /* +0x48 f32 bits verbatim */
+    int32_t sentinel4c;         /* +0x4c arm selector: -1 => free-spawn arm B */
+} pw_f_s2c_case9d_payload_s418_note_shim; /* sizeof 0x50 (alloc exact; codec end +0x50, 0B slack) */
+typedef struct pw_f_s2c_case9d_leg_args_s418_note_shim {
+    void* spawn_registry;       /* +0x00 rcx = lea[r13+0x180b8] (spawn ring owner) */
+    int32_t id10;               /* +0x08 edx = [msg+0x10] */
+    int32_t id14;               /* +0x0c r8d = [msg+0x14] */
+    void* vec_ptr;              /* +0x10 r9 = arm vec ptr ([rbp+0xe48] arm A / msg+0x18 arm B) */
+} pw_f_s2c_case9d_leg_args_s418_note_shim; /* register-arg view; stack frames modeled in findings */
+/* session419 (S2C 0x9e spawn_impact): check-only mirror structs for
+   syntax verification (delete-on-merge noted in-source; authoritative
+   TYPES-F notes for 0x140225e40 stand verbatim this session -- s357
+   CORRECTION block near TYPES-F:13387 (sibling-body tail attribution)
+   and E:871/A:1122 codec rows stand; this shim is the S2C 0x9e
+   leg/codec view record only, NO duplicate authoritative row minted).
+   Codec 0x140225e40 SINGLE-home NO-.pdata GAP qword raw=aligned=1
+   (vt 0x140b8e370 only -- do NOT cite as shared; CONTRAST s418
+   0x9d SHARED 2-home body 0x140225c90); leg @0x14086569c WIDE
+   STAGED-SPAWN (triple/pair/pair/vec24 stack staging + spawn
+   0x14030d1e0 @0x140865774, NO resolve/gate, exit jmp
+   0x14085f978). Packed layout: header 0x00..0x0f, i32@+0x10, i32@+0x14,
+   24B@+0x18, pair{double@+0x30,i32@+0x38}, pair{double@+0x3c,i32@+0x44},
+   i32@+0x48 (f32 bits), bool@+0x4c (+0x4d pad byte), u16@+0x4e,
+   i32@+0x50, i32@+0x54, pair{double@+0x58,i32@+0x60}; end +0x64,
+   alloc 0x68, 4B slack. */
+typedef struct __attribute__((packed)) pw_f_s2c_case9e_payload_s419_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b8e370 slot0 0x140225e40 (1-home) */
+    uint64_t subtype;           /* +0x08 = 0x9e */
+    int32_t field10;            /* +0x10 id (spawn edx) */
+    int32_t field14;            /* +0x14 secondary id (spawn r8d) */
+    double vec00;               /* +0x18 24B block lanes (x3 doubles) */
+    double vec01;               /* +0x20 */
+    double vec02;               /* +0x28 */
+    double pair30_d;            /* +0x30 pair {double,i32} */
+    int32_t pair30_i;           /* +0x38 */
+    double pair3c_d;            /* +0x3c pair {double,i32} (unaligned in object) */
+    int32_t pair3c_i;           /* +0x44 */
+    int32_t field48;            /* +0x48 raw dword (f32 bits; codec dword lane) */
+    uint8_t bool4c;             /* +0x4c bool 0/1 (codec sete-normalized) */
+    uint8_t pad4d;              /* +0x4d pad (never read by leg) */
+    uint16_t word4e;            /* +0x4e u16 sentinel word (0xffff in maker; NEVER read by leg) */
+    int32_t field50;            /* +0x50 dword */
+    int32_t field54;            /* +0x54 dword */
+    double pair58_d;            /* +0x58 pair {double,i32} (last triple) */
+    int32_t pair58_i;           /* +0x60 */
+} pw_f_s2c_case9e_payload_s419_note_shim; /* sizeof 0x64 packed (codec end +0x64; alloc 0x68, 4B slack) */
+typedef struct pw_f_s2c_case9e_leg_args_s419_note_shim {
+    void* spawn_registry;       /* +0x00 rcx = lea[r13+0x180b8] (spawn ring owner) */
+    int32_t id10;               /* +0x08 edx = [msg+0x10] */
+    int32_t id14;               /* +0x0c r8d = [msg+0x14] */
+    int32_t zero_r9;            /* +0x10 r9d = 0 (leg-constant xor) */
+} pw_f_s2c_case9e_leg_args_s419_note_shim; /* register-arg view; stack frames modeled in findings */
+/* session420 (S2C 0x9f reload_handheld_equipment): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative TYPES-F rows stand verbatim this session: the shared
+   two-i32 codec shape at 0x14021fde0 (SYMBOLS-F:372 s177 currency /
+   :442/:445 s192 C2S-0x28 / :835 s285 / :841 s286 / :985 s354 C2S-0x5b /
+   :999 s361 C2S-0x62 reload / :1009 s366 C2S-0x67 pet / :1112 s415 S2C-0x99
+   -- all 15-home SHARED addenda stand; this shim is the S2C 0x9f
+   leg/applier view record only, NO duplicate authoritative row minted).
+   Codec 0x14021fde0 SHARED-15-home NO-.pdata GAP qword raw=aligned=15
+   (incl. vt 0x140b12160 S2C-reload + vt 0x140b667d0 C2S-0x62-reload --
+   dual-direction two-i32 body; do NOT cite as single-home).
+   Leg @0x1408659de THIN peer-ctx two-dword forward (rcx=[r13+0xce190]
+   +0x38, edx=[rax+0x10], r8d=[rax+0x14], call 0x140775f00 @0x1408659f0,
+   NO resolve/gate, exit jmp 0x14085f978). Packed payload: header
+   0x00..0x0f, i32@+0x10, i32@+0x14; end +0x18 == alloc 0x18 EXACT-FIT
+   (0B slack both directions). Applier 0x140775f00 .pdata entry
+   head-fragment 0x140775f00-0x140775f28 (binary-search ring +0x6380
+   by key [elem+0x98]==edx + float-delta writes +0x46a4/+0x46c8/+0x46cc/
+   +0x46d0/+0x46d8/+0x46dc) -- FULL body walked s420, head .pdata
+   fragment only is the entry row (do NOT cite .pdata end as body end). */
+typedef struct __attribute__((packed)) pw_f_s2c_case9f_payload_s420_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b12160 slot0 0x14021fde0 (15-home shared) */
+    uint64_t subtype;           /* +0x08 = 0x9f */
+    int32_t field10;            /* +0x10 (leg edx; applier binary-search key) */
+    int32_t field14;            /* +0x14 (leg r8d/ebp; applier [obj+0x46a4] store source) */
+} pw_f_s2c_case9f_payload_s420_note_shim; /* sizeof 0x18 packed (codec end +0x18 == alloc 0x18 exact-fit) */
+typedef struct pw_f_s2c_case9f_leg_args_s420_note_shim {
+    void* peer_ctx;             /* +0x00 rcx = [r13+0xce190]+0x38 (peer/world ctx) */
+    int32_t field10;            /* +0x08 edx = [msg+0x10] */
+    int32_t field14;            /* +0x0c r8d = [msg+0x14] */
+} pw_f_s2c_case9f_leg_args_s420_note_shim; /* register-arg view; register homes per finding 1 */
+/* session421 (S2C 0xa0 clear_radiation): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative TYPES-F rows stand verbatim this session: C2S 0x61
+   clear_radiation mirror near TYPES-F:13485 (s360, vt 0x140b04aa0
+   slot0 SAME bare-ret 0x14008fce0) + SYMBOLS-F:996/:997 addenda
+   stand; this shim is the S2C 0xa0 leg/codec view record only, NO
+   duplicate authoritative row minted).
+   Codec 0x14008fce0 INFINITE SHARED bare-ret NO-.pdata GAP qword
+   raw=aligned=6386 (incl. vt 0x140b7d608 S2C-clear_radiation +
+   vt 0x140b04aa0 C2S-0x61-clear_radiation -- dual-direction empty
+   body; do NOT cite as this class's private codec).
+   Leg @0x1408636cf EMPTY-NOTIFICATION dual fixed-field clear
+   (rcx=lea[r13+0xcd0d8] -> 0x14089dbf0 @0x1408636d6,
+   rcx=lea[r13+0xcd0f0] -> 0x1408cc100 thunk @0x1408636e2,
+   NO resolve/gate/message read, exit jmp 0x14085f978).
+   Packed payload: header 0x00..0x0f only (no payload fields);
+   end +0x10 == alloc 0x10 EXACT-FIT (0B slack both directions,
+   wire 0B past subtype header). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea0_payload_s421_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b7d608 slot0 0x14008fce0 (6386-home shared bare-ret) */
+    uint64_t subtype;           /* +0x08 = 0xa0 */
+} pw_f_s2c_casea0_payload_s421_note_shim; /* sizeof 0x10 packed (codec end +0x10 == alloc 0x10 exact-fit) */
+typedef struct pw_f_s2c_casea0_leg_args_s421_note_shim {
+    void* field_cd0d8;          /* +0x00 rcx = lea[r13+0xcd0d8] (fixed game field, -> 0x14089dbf0) */
+    void* field_cd0f0;          /* +0x08 rcx = lea[r13+0xcd0f0] (fixed game field+0x18, -> 0x1408cc100 thunk) */
+} pw_f_s2c_casea0_leg_args_s421_note_shim; /* register-arg view; NO packet register (zero message-field read) */
+/* session422 (S2C 0xa1 set_input_ai): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative TYPES-F rows stand verbatim this session: input-block
+   shape at 0x14021ad20 (SYMBOLS-F:26 s99: 6x6 bool array @+0..0x2f +
+   trailing bool @+0x30 -- this block's 48B body @msg+0x14 + bool
+   @msg+0x44 is that block verbatim at a +0x14 base, stand s99 verbatim);
+   this shim is the S2C 0xa1 leg/codec view record only, NO duplicate
+   authoritative row minted).
+   Codec 0x14021e760 SINGLE-home NO-.pdata GAP qword raw=aligned=1
+   (vt 0x140b82410 slot0 only; tail-jmp 0x14021ad20 blob helper).
+   Leg @0x14086073f OBJECT-RESOLVE + 48-BYTE WRITEBACK
+   (rcx=lea[r13+0x18438], edx=[msg+0x10], r8b=1, CALL 0x140547050
+   @0x14086074c; 4 gates (resolve-null -> 0x978 tail, holder/inner/
+   buffer-null -> 0x974 tail) BEFORE first store; 48-iter loop
+   [r12+0x14+i] -> [[obj+0x2100]+0x15a2+i], trailing [r12+0x44] ->
+   [[obj+0x2100]+0x15a0], exit xor edi,edi + jmp 0x14085f96c).
+   Packed payload: header 0x00..0x0f, i32@+0x10, 48B bool block
+   @+0x14..+0x43, bool@+0x44, pad @+0x45..47; end +0x45, alloc 0x48
+   (3B slack never on wire, both producers zero-fill it). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea1_payload_s422_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b82410 slot0 0x14021e760 (1-home) */
+    uint64_t subtype;           /* +0x08 = 0xa1 */
+    int32_t field10;            /* +0x10 (leg edx; resolver key [elem+0x98]) */
+    uint8_t body14_43[48];      /* +0x14..+0x43 6x6 bool block (ad20 @+0..0x2f) */
+    uint8_t flag44;             /* +0x44 trailing bool (ad20 @+0x30) */
+    uint8_t pad45[3];           /* +0x45..+0x47 never on wire */
+} pw_f_s2c_casea1_payload_s422_note_shim; /* sizeof 0x48 packed (alloc 0x48 exact; wire end +0x45) */
+typedef struct pw_f_s2c_casea1_leg_args_s422_note_shim {
+    void* registry;             /* +0x00 rcx = lea[r13+0x18438] (object registry) */
+    int32_t field10;            /* +0x08 edx = [msg+0x10] */
+    uint8_t flag_r8b;           /* +0x0c r8b = 1 (resolver flag arg) */
+} pw_f_s2c_casea1_leg_args_s422_note_shim; /* register-arg view; writeback targets modeled in findings */
+/* session423 (S2C 0xa2 remove_map_addon_zone): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative TYPES-F rows stand verbatim this session: shared
+   single-i32 codec shape @0x14021de90 (SYMBOLS-F:433 s192
+   c2s_shared_dword_serialize_f + 19 sibling-home _f addenda at this
+   address -- this block's i32 @msg+0x10 is that body verbatim, stand
+   verbatim); this shim is the S2C 0xa2 leg/codec view record only, NO
+   duplicate authoritative row minted).
+   Codec 0x14021de90 SHARED-38 NO-.pdata GAP qword raw=aligned=38
+   (vt 0x140b01598 slot0 for this wire; 37 sibling homes stand).
+   Leg @0x1408648ab MAP-ADDON-REGISTRY REMOVE-BY-KEY
+   (rcx=lea[r13+0x17fe8], edx=[msg+0x10], CALL 0x14058b7e0
+   @0x1408648b5, jmp 0x14085f978 @0x1408648ba; ZERO leg-local gates,
+   switch-head ecx-1<=0xc3 is the only guard; NOT the 0xa1
+   object-resolve writeback shape, NOT the 0x8d by-pointer upsert
+   shape -- own read, do NOT generalize).
+   Packed payload: header 0x00..0x0f, i32@+0x10, pad @+0x14..0x17;
+   end +0x14, alloc 0x18 (4B slack never on wire, both producers
+   zero-fill it). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea2_payload_s423_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b01598 slot0 0x14021de90 (38-home) */
+    uint64_t subtype;           /* +0x08 = 0xa2 */
+    int32_t field10;            /* +0x10 (zone key; leg edx + callee probe key [elem+0xa0]) */
+    uint8_t pad14[4];           /* +0x14..+0x17 never on wire */
+} pw_f_s2c_casea2_payload_s423_note_shim; /* sizeof 0x18 packed (alloc 0x18 exact; wire end +0x14) */
+typedef struct pw_f_s2c_casea2_leg_args_s423_note_shim {
+    void* registry;             /* +0x00 rcx = lea[r13+0x17fe8] (map-addon registry) */
+    int32_t field10;            /* +0x08 edx = [msg+0x10] (remove-by-key probe key) */
+} pw_f_s2c_casea2_leg_args_s423_note_shim; /* register-arg view; callee ring fields modeled in findings */
+/* session424 (S2C 0xa3 play_sfx): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative TYPES-F rows stand verbatim this session: S2C 0xa3
+   codec body @0x140226190 is SINGLE-home (SYMBOLS-F session424
+   _f addendum; E:874 exchange owns the body walk -- this block's
+   i32+3xf64+5xf32 shape is that body verbatim, stand verbatim);
+   this shim is the S2C 0xa3 leg/codec view record only, NO
+   duplicate authoritative row minted).
+   Codec 0x140226190 SINGLE-home NO-.pdata GAP qword raw=aligned=1
+   (vt 0x140b9f360 slot0 only; CONTRAST s423 0xa2 SHARED-38 body
+   0x14021de90 -- do NOT generalize home-count across siblings).
+   Leg @0x140865aff PLAY-SOUND-EFFECT STAGED-SPAWN
+   (5x f32 hoists @+0x40..+0x30, entry-calc 0x140288f30 @0x140865b25
+   (result discarded -- r8=rax post-call recorded verbatim, see
+   SYMBOLS-F session424 leg row), channel-create 0x14028b2e0
+   @0x140865b6b, queue-flush 0x14028c490 @0x140865b77,
+   jmp 0x14085f978 @0x140865b8e; ZERO leg-local gates,
+   switch-head ecx-1<=0xc3 is the only guard; NOT the 0xa2
+   remove-by-key shape, NOT the 0xa1 object-resolve writeback
+   shape -- own read, do NOT generalize).
+   Packed payload: header 0x00..0x0f, i32@+0x10, 3xf64 @+0x18..+0x2f,
+   5xf32 @+0x30..+0x43, pad @+0x44..0x47; end +0x44, alloc 0x48
+   (4B slack never on wire, both producers zero-fill it). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea3_payload_s424_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b9f360 slot0 0x140226190 (1-home) */
+    uint64_t subtype;           /* +0x08 = 0xa3 */
+    int32_t field10;            /* +0x10 (sfx id; leg edx + calc id arg) */
+    double vec18[3];            /* +0x18..+0x2f pos vec (leg r9 by-pointer; codec 24B block) */
+    float lane30;               /* +0x30 f32 */
+    float lane34;               /* +0x34 f32 */
+    float lane38;               /* +0x38 f32 */
+    float lane3c;               /* +0x3c f32 (codec lane6 short->ret) */
+    float lane40;               /* +0x40 f32 (codec lane7 short->ret) */
+    uint8_t pad44[4];           /* +0x44..+0x47 never on wire */
+} pw_f_s2c_casea3_payload_s424_note_shim; /* sizeof 0x48 packed (alloc 0x48 exact; wire end +0x44) */
+typedef struct pw_f_s2c_casea3_leg_args_s424_note_shim {
+    void* sfx_array;            /* +0x00 rcx = lea[r13+0x138a8] (entry-calc base) */
+    int32_t field10;            /* +0x08 edx = [msg+0x10] (sfx id; calc arg) */
+    void* vec24;                /* +0x10 r9 = lea[r12+0x18] (pos vec by-pointer) */
+    /* channel-create frame (leg stack): [rsp+0x50]=1b, [rsp+0x48]=0b,
+       [rsp+0x40..0x20]=5x f32 lanes @+0x40..+0x30 (forward slots);
+       r8=rax post-calc (recorded verbatim, see leg row);
+       rdx=lea[rbp+0x770] (queued-entry scratch). */
+} pw_f_s2c_casea3_leg_args_s424_note_shim; /* register-arg view; callee entry fields modeled in findings */
+/* session425 (S2C 0xa4 pfx_play_once): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative TYPES-F rows stand verbatim this session: S2C 0xa4
+   codec body @0x140226310 is SINGLE-home (SYMBOLS-F session425
+   _f addendum; E:1081 exchange owns the prior body walk -- this
+   block's i32+3xf64+2xf32 shape is that body verbatim, stand
+   verbatim); this shim is the S2C 0xa4 leg/codec view record only, NO
+   duplicate authoritative row minted).
+   Codec 0x140226310 SINGLE-home NO-.pdata GAP qword raw=aligned=1
+   (vt 0x140b71540 slot0 only; CONTRAST s423 0xa2 SHARED-38 body
+   0x14021de90 -- do NOT generalize home-count across siblings).
+   Leg @0x140865b93 PARTICLE-SCALE-COMPOSE + SLOT-PARTICLE APPLY
+   (4x vec3-set unit vecs + laneA*10.0 scale + vec3-scale (1,1,1) +
+   vec3-zero + apply 0x140308d30 @0x140865c81, jmp 0x14085f96c
+   @0x140865c86; ZERO leg-local gates, switch-head ecx-1<=0xc3 is the
+   only guard; NOT the 0xa3 staged-spawn shape s424, NOT the 0xa2
+   remove-by-key shape s423 -- own read, do NOT generalize).
+   Packed payload: header 0x00..0x0f, i32@+0x10, pad @+0x14..+0x17,
+   3xf64 @+0x18..+0x2f, f32@+0x30, f32@+0x34; end +0x38, alloc 0x38
+   (EXACT-FIT 0B slack, both producers zero-fill + fill). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea4_payload_s425_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b71540 slot0 0x140226310 (1-home) */
+    uint64_t subtype;           /* +0x08 = 0xa4 */
+    int32_t field10;            /* +0x10 (pfx id; leg edx + apply id arg) */
+    uint8_t pad14[4];           /* +0x14..+0x17 never on wire (8-align) */
+    double vec18[3];            /* +0x18..+0x2f pos vec (leg r8 by-pointer; codec 24B block) */
+    float lane30;               /* +0x30 f32 lane A (leg *10.0 -> [rbp+0x10]; codec lane3 short->ret) */
+    float lane34;               /* +0x34 f32 lane B (leg rdx/[rsp+0x30] by-pointer; codec lane4 combined-guard short->ret) */
+} pw_f_s2c_casea4_payload_s425_note_shim; /* sizeof 0x38 packed (alloc 0x38 exact; wire end +0x38) */
+typedef struct pw_f_s2c_casea4_leg_args_s425_note_shim {
+    void* ctx;                  /* +0x00 rcx = lea[r13+0x16da8] (apply ctx) */
+    int32_t field10;            /* +0x08 edx = [msg+0x10] (pfx id) */
+    void* vec24;                /* +0x10 r8 = lea[r12+0x18] (pos vec by-pointer) */
+    void* zero12;               /* +0x18 r9 = [rbp+0xbec] zero vec (vec3-zero result) */
+    /* apply stack frame (leg rsp): [rsp+0x50]=1.0f (xmm13 head const),
+       [rsp+0x48]=r15 vec[rbp+0xbb0], [rsp+0x40]=r14 vec[rbp+0xbbc],
+       [rsp+0x38]=rsi vec[rbp+0xbc8], [rsp+0x30]=lea[r12+0x34],
+       [rsp+0x28]=lea[rbp+0x10] (scaled laneA), [rsp+0x20]=rbx scaled vec. */
+} pw_f_s2c_casea4_leg_args_s425_note_shim; /* register-arg view; callee node fields modeled in findings */
+/* session426 (S2C 0xa5 set_wildlife_enabled): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative shared-bool-codec TYPES rows at 0x140220640 stand
+   verbatim this session (F histories s192/s351/s359/s400/s401-class
+   homes + SYMBOLS-F:1084 S2C-0x8a home -- this block's bool-byte
+   shape is that body verbatim, stand verbatim); this shim is the
+   S2C 0xa5 leg/codec view record only, NO duplicate authoritative
+   row minted).
+   Codec 0x140220640 SHARED 13-home NO-.pdata GAP qword=13
+   (vt 0x140ba6b38 slot0 for this wire; CONTRAST s425 0xa4
+   SINGLE-home qword=1 body 0x140226310 -- do NOT generalize
+   home-count across siblings).
+   Leg @0x140865c8b BOOL-CHANGE-GATED ENABLE/DISABLE TILE-HOST
+   shape (movzbl [rax+0x10] + cmp [r13+0x133dc] + je 0x14085f978;
+   nonzero -> enable 0x14058ebc0, zero -> disable 0x14058f310,
+   both exit jmp 0x14085f978; NOT the 0xa4 particle-scale-compose
+   shape s425, NOT the 0xa3 staged-spawn shape s424 -- own read,
+   do NOT generalize).
+   Packed payload: header 0x00..0x0f, bool byte @+0x10; end +0x11,
+   alloc 0x18 (7B slack +0x11..+0x18, both producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea5_payload_s426_note_shim {
+    void* vtable;               /* +0x00 vt 0x140ba6b38 slot0 0x140220640 (13-home) */
+    uint64_t subtype;           /* +0x08 = 0xa5 */
+    uint8_t enabled;            /* +0x10 bool byte (leg movzbl -> eax -> cmp/test; codec ==1-norm) */
+} pw_f_s2c_casea5_payload_s426_note_shim; /* sizeof 0x11 packed (alloc 0x18 both producers; codec end +0x11, 0x11..0x18 slack) */
+typedef struct pw_f_s2c_casea5_leg_args_s426_note_shim {
+    void* ctx12c98;             /* +0x00 rcx = lea[r13+0x12c98] (enable/disable rcx) */
+    void* ctxce5d0;             /* +0x08 rdx = lea[r13+0xce5d0] (enable/disable rdx) */
+    uint8_t enabled;            /* +0x10 al = movzbl [msg+0x10] (byte compared to [r13+0x133dc], then test) */
+} pw_f_s2c_casea5_leg_args_s426_note_shim; /* register-arg view; callee host fields modeled in findings */
+/* session427 (S2C 0xa6 vehicle_weapon_detonate): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   authoritative 5xi32 shared-codec TYPES rows at 0x140226400 stand
+   verbatim this session (F histories s192/s261/s283/s373 homes --
+   this block's 5xi32 shape is that body verbatim, stand verbatim);
+   this shim is the S2C 0xa6 leg/codec view record only, NO duplicate
+   authoritative row minted).
+   Codec 0x140226400 SHARED 3-home NO-.pdata GAP qword=3
+   (vt 0x140b14710 slot0 for this wire; CONTRAST s426 0xa5
+   SHARED-13-home body 0x140220640 -- do NOT generalize home-count).
+   Leg @0x140865cd4 GATED-RESOLVE + INDEXED-ELEMENT + PAIR-RESOLVE +
+   TYPE/FLAG-GATED ARMY-APPLY shape (8 leg-local gates, sole apply
+   0x14042cf60; NOT the 0xa5 bool-change-gate shape s426, NOT the
+   0xa4 particle-scale-compose shape s425 -- own read, do NOT
+   generalize).
+   Packed payload: header 0x00..0x0f, i32 id @+0x10, i32 index
+   @+0x14, pair {dbl,i32} @+0x18..+0x23; end +0x24, alloc 0x28
+   (4B slack +0x24..+0x28, both producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea6_payload_s427_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b14710 slot0 0x140226400 (3-home) */
+    uint64_t subtype;           /* +0x08 = 0xa6 */
+    int32_t vehicle_id;         /* +0x10 leg [rax+0x10] -> lookup 0x14054c8a0 key */
+    int32_t element_index;      /* +0x14 leg [r12+0x14] -> count/elem bounds */
+    double pair_double;         /* +0x18 pair qword lane (rdx=lea[msg+0x18] -> 0x1404acb20) */
+    int32_t pair_i32;           /* +0x20 pair dword lane */
+} pw_f_s2c_casea6_payload_s427_note_shim; /* sizeof 0x24 packed (alloc 0x28 both producers; codec end +0x24, 0x24..0x28 slack) */
+typedef struct pw_f_s2c_casea6_leg_args_s427_note_shim {
+    void* registry16a50;        /* +0x00 rcx = lea[r13+0x16a50] for lookup 0x14054c8a0 */
+    int32_t vehicle_id;         /* +0x08 edx = [msg+0x10] (rax alias) */
+    int32_t element_index;      /* +0x0c esi = [msg+0x14] (r12) */
+    void* pair_ptr;             /* +0x10 rdx = lea[msg+0x18] for pair-resolve 0x1404acb20 */
+} pw_f_s2c_casea6_leg_args_s427_note_shim; /* register-arg view; callee army fields modeled in findings */
+/* session428 (S2C 0xa7 set_input_buttons): check-only mirror
+   structs for syntax verification (delete-on-merge noted in-source;
+   NO authoritative F TYPES row minted at 0x140226770 this session
+   (F grep ^0x140226770 = 0 rows at head; prior E:1085/A:1140
+   + F:1002 host-case references stand verbatim -- this shim is the
+   S2C 0xa7 leg/codec view record only, NO duplicate authoritative
+   row minted).
+   Codec 0x140226770 SINGLE-home NO-.pdata GAP qword=1
+   (vt 0x140b4c9e8 slot0 for this wire; CONTRAST s426 0xa5
+   SHARED-13-home body 0x140220640 and s427 0xa6 SHARED-3-home
+   body 0x140226400 -- do NOT generalize home-count).
+   Leg @0x14086046f PEER-RESOLVE + CHAIN-GETTER + INLINE-16B-STORE
+   shape (4 leg-local gates, sole inline movups store @+0x23b0,
+   NO callee apply body; NOT the 0xa6 eight-gate army-apply shape
+   s427, NOT the 0xa5 bool-change-gate shape s426, NOT the 0xa4
+   particle-scale-compose shape s425 -- own read, do NOT generalize).
+   Packed payload: header 0x00..0x0f, u16 peer_id @+0x10,
+   4B pad @+0x12..+0x17 (unexchanged), qword @+0x18, qword
+   @+0x20; end +0x28, alloc 0x28 (EXACT-FIT 0B slack, both
+   producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea7_payload_s428_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b4c9e8 slot0 0x140226770 (SINGLE-home qword=1) */
+    uint64_t subtype;           /* +0x08 = 0xa7 */
+    uint16_t peer_id;           /* +0x10 leg movzwl [rax+0x10] -> lookup 0x14023f660 key */
+    uint8_t pad12[6];           /* +0x12..+0x17 unexchanged pad (codec skips) */
+    uint64_t payload_q0;        /* +0x18 leg movups [r12+0x18] low qword */
+    uint64_t payload_q1;        /* +0x20 leg movups [r12+0x18]+8 high qword */
+} pw_f_s2c_casea7_payload_s428_note_shim; /* sizeof 0x28 packed (alloc 0x28 both producers; codec end +0x28, 0B slack) */
+typedef struct pw_f_s2c_casea7_leg_args_s428_note_shim {
+    void* ctx_r15;              /* +0x00 rcx = r15 (api) for lookup 0x14023f660 */
+    uint16_t peer_id;           /* +0x08 edx = movzwl [msg+0x10] (rax alias) */
+    uint8_t pad0a[6];           /* +0x0a..+0x0f alignment */
+    void* subobj98;             /* +0x10 rbx = [peer+0x98] then rbx+=0x90, holder chain 0x14017b3b0 x5 */
+} pw_f_s2c_casea7_leg_args_s428_note_shim; /* register-arg view; target/class fields (+0x23b0 store dest) modeled in findings */
+/* session429 F-type note: S2C 0xa8 set_input_axis (JT-series _f close-out).
+   Prior TYPES-F rows for this class stand verbatim -- do NOT duplicate:
+   s99 pw_f_s2c_set_input_axis + s252 pw_f_s2c_set_input_axis (same
+   offsets, lines ~2469/~6989) -- authoritative payload rows.
+   CONFLICTS.md:585 codec row (A ::exchange vs E/F ::serialize at
+   0x140226820) stands without settlement; this shim is the S2C 0xa8
+   leg/codec view record only, NO duplicate authoritative row minted.
+   Codec 0x140226820 SINGLE-home NO-.pdata GAP qword=1
+   (vt 0x140ba83c8 slot0 for this wire; CONTRAST s426 0xa5
+   SHARED-13-home body 0x140220640 and s427 0xa6 SHARED-3-home
+   body 0x140226400 -- do NOT generalize home-count).
+   Leg @0x1408604e7 PEER-RESOLVE + CHAIN-GETTER + BOUNDS-GATE +
+   INDEXED-FLOAT-STORE shape (5 leg-local gates incl. axis byte
+   >=8 drop @0x14086053d, sole indexed movss store @+0x23c0 +
+   byte*4, NO callee apply body; NOT the 0xa7 four-gate 16B
+   inline-store shape s428, NOT the 0xa6 eight-gate army-apply
+   shape s427, NOT the 0xa5 bool-change-gate shape s426 -- own
+   read, do NOT generalize).
+   Packed payload: header 0x00..0x0f, u16 peer_id @+0x10,
+   byte axis_idx @+0x12, 1B gap @+0x13 (unexchanged), i32/f32
+   @+0x14; end +0x18, alloc 0x18 (EXACT-FIT 0B slack, both
+   producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea8_payload_s429_note_shim {
+    void* vtable;               /* +0x00 vt 0x140ba83c8 slot0 0x140226820 (SINGLE-home qword=1) */
+    uint64_t subtype;           /* +0x08 = 0xa8 */
+    uint16_t peer_id;           /* +0x10 leg movzwl [rax+0x10] -> lookup 0x14023f660 key */
+    uint8_t axis_idx;           /* +0x12 leg cmpb $8 gate + indexed-store index (@0x14086053d/@0x140860566) */
+    uint8_t gap13;              /* +0x13 unexchanged gap (built by maker's dword zero, never on wire) */
+    int32_t f32_bits;           /* +0x14 leg movss [r12+0x14] -> target+0x23c0[idx] f32 bits */
+} pw_f_s2c_casea8_payload_s429_note_shim; /* sizeof 0x18 packed (alloc 0x18 both producers; codec end +0x18, 0B slack) */
+typedef struct pw_f_s2c_casea8_leg_args_s429_note_shim {
+    void* ctx_r15;              /* +0x00 rcx = r15 (api) for lookup 0x14023f660 */
+    uint16_t peer_id;           /* +0x08 edx = movzwl [msg+0x10] (rax alias) */
+    uint8_t pad0a[6];           /* +0x0a..+0x0f alignment */
+    void* subobj98;             /* +0x10 rbx = [peer+0x98] then rbx+=0x90, holder chain 0x14017b3b0 x5 */
+    float axis_value;           /* +0x18 xmm6 = movss [msg+0x14] (r12 alias) */
+    uint8_t axis_idx;           /* +0x1c movzbl [r12+0x12] gate/store index */
+} pw_f_s2c_casea8_leg_args_s429_note_shim; /* register-arg view; target table @+0x23c0 (8xf32) modeled in findings */
+/* session430 F-type note: S2C 0xa9 set_input_move (JT-series _f close-out).
+   Prior TYPES-F rows for this class stand verbatim -- do NOT duplicate:
+   s123/s253 pw_f_s2c_set_input_move (~2476/~7009) -- authoritative
+   payload rows. CONFLICTS.md:586 codec row (A ::exchange vs F
+   ::serialize_f at 0x1402268d0) stands without settlement; this shim
+   is the S2C 0xa9 leg/codec view record only, NO duplicate
+   authoritative row minted.
+   Codec 0x1402268d0 SINGLE-home NO-.pdata GAP qword=1
+   (vt 0x140b5fcc0 slot0 for this wire; CONTRAST s426 0xa5
+   SHARED-13-home body 0x140220640 and s427 0xa6 SHARED-3-home
+   body 0x140226400 -- do NOT generalize home-count).
+   Leg @0x14086066f PEER-RESOLVE (gate #1) + SUBOBJ (gate #2) +
+   HOLDER (gate #3) + TARGET (gate #4) + THREE-VEC2-COPIER +
+   SHARED-EXIT shape (gates #3/#4 failures -> 0x140860735 shared
+   exit -> exit-block vec2 copy [r14+0x12c] @0x14086045a, STILL
+   STORES -- NOT all-or-nothing; gate #2 -> far tail 0x14085fe5d
+   (r14 restore + jmp 0x978, NO store -- closes A:1145 unknown);
+   NOT the 0xa8 five-gate bounds-indexed-store shape s429, NOT
+   the 0xa7 four-gate 16B-inline-store shape s428 -- own read,
+   do NOT generalize).
+   Packed payload: header 0x00..0x0f, u16 peer_id @+0x10,
+   qword move_pair0 @+0x14 (f32x2), qword move_pair1 @+0x1c
+   (f32x2); end +0x24, alloc 0x28 (4B slack +0x24..+0x27,
+   both producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_casea9_payload_s430_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b5fcc0 slot0 0x1402268d0 (SINGLE-home qword=1) */
+    uint64_t subtype;           /* +0x08 = 0xa9 */
+    uint16_t peer_id;           /* +0x10 leg movzwl [rax+0x10] -> lookup 0x14023f660 key */
+    uint8_t gap12[2];           /* +0x12..+0x13 unexchanged pad (codec skips) */
+    uint64_t move_pair0;        /* +0x14 leg lea rdx,[r12+0x14] copier #1 (f32 pair) */
+    uint64_t move_pair1;        /* +0x1c leg lea rdx,[r12+0x1c] copiers #2/#3 + exit-block (f32 pair) */
+    uint32_t slack24;           /* +0x24..+0x27 trailing pad unexchanged, alloc slack */
+} pw_f_s2c_casea9_payload_s430_note_shim; /* sizeof 0x28 packed (alloc 0x28 both producers; codec end +0x24, 4B slack) */
+typedef struct pw_f_s2c_casea9_leg_args_s430_note_shim {
+    void* ctx_r15;              /* +0x00 rcx = r15 (api) for lookup 0x14023f660 */
+    uint16_t peer_id;           /* +0x08 edx = movzwl [msg+0x10] (rax alias) */
+    uint8_t pad0a[6];           /* +0x0a..+0x0f alignment */
+    void* subobj98_r14;         /* +0x10 r14 = [peer+0x98] then lea [r14+0x90], holder chain 0x14017b3b0 x9, vec2copy 0x1401751b0 x3 + exit-block (rax) */
+} pw_f_s2c_casea9_leg_args_s430_note_shim; /* register-arg view; target slots (+0x23e0/+0x23e8/+0x2400) modeled in findings */
+
+/* session431 (2026-12-10) S2C 0xaa update_workbench_inventory
+   (check-only mirror; delete-on-merge. Authoritative F TYPES rows
+   for this class do NOT exist -- F grep pw_f_s2c_caseaa at head =
+   0; prior sibling-boundary sightings s354/s361/s366 @0x14021fe50
+   pad pins only, no struct. This shim is the session431 leg/codec
+   view record only, NO authoritative TYPES-F row minted here at
+   0x14021fe50.)
+   Codec 0x14021fe50 SINGLE-home qword=1 NO-.pdata GAP (first F
+   row at this address this session; contrast s430 0xa9 SINGLE-home
+   body 0x1402268d0, s426 0xa5 SHARED-13 body 0x140220640 --
+   do NOT generalize home-count).
+   Leg @0x140861169 IN-PLACE TILE-STATE APPLY (ring-get index-0
+   slot [r13+0x18578] + spatial get-or-insert key@+0x10 over
+   [slot+0x190] ring stride 0x180 + FIVE raw dword stores out-of-
+   offset-order (+0x18->+8, +0x1c->+0x34, +0x28->+0x38,
+   +0x20->+0x150, +0x24->+0x154); NO leg-local null gate at all
+   (both callees FULL-walked this session: ring-get in-buffer by
+   construction, get-or-insert found-or-created by construction;
+   hi-key never stored on miss path -- observed shape only);
+   NOT the 0xa9 four-gate peer-resolve + vec2-copier shape s430,
+   NOT the 0xa8 five-gate bounds-indexed-store shape s429 --
+   own read, do NOT generalize.
+   Packed payload: header 0x00..0x0f, qword key @+0x10 (tile key
+   vec2 lo/hi), dword @+0x18, dword @+0x1c, dword @+0x20 (f32
+   bits), dword @+0x24 (f32 bits), dword @+0x28; end +0x2c,
+   alloc 0x30 (4B slack +0x2c..+0x2f, both producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_caseaa_payload_s431_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b4d390 slot0 0x14021fe50 (SINGLE-home qword=1) */
+    uint64_t subtype;           /* +0x08 = 0xaa */
+    uint64_t key10;             /* +0x10 leg rdx=[r12+0x10] -> getinsert 0x140576ed0 key (lo ebx / hi [rsp+0x4c]) */
+    int32_t f18;                /* +0x18 leg -> tile+0x08 */
+    int32_t f1c;                /* +0x1c leg -> tile+0x34 */
+    float f20;                  /* +0x20 leg f32 bits -> tile+0x150 (maker movss stack lane) */
+    float f24;                  /* +0x24 leg f32 bits -> tile+0x154 (maker movss stack lane) */
+    int32_t f28;                /* +0x28 leg -> tile+0x38 (stored BEFORE f20/f24 -- reversed order, own read) */
+    uint32_t slack2c;           /* +0x2c..+0x2f trailing pad unexchanged, alloc slack */
+} pw_f_s2c_caseaa_payload_s431_note_shim; /* sizeof 0x30 packed (alloc 0x30 both producers; codec end +0x2c, 4B slack) */
+typedef struct pw_f_s2c_caseaa_leg_args_s431_note_shim {
+    void* tile_ring_ctx;        /* +0x00 rcx = lea[r13+0x18578] for ring-get 0x1408b9b10 (edx=0) */
+    uint64_t key10_rdx;         /* +0x08 rdx = [msg+0x10] for getinsert 0x140576ed0 */
+    void* spatial_ring;         /* +0x10 rcx = lea[slot+0x190] for getinsert */
+    void* tile_obj;             /* +0x18 rax = created-or-found tile; leg stores +8/+0x34/+0x38/+0x150/+0x154 */
+} pw_f_s2c_caseaa_leg_args_s431_note_shim; /* register-arg view; NO leg-local gate (callee contracts only) */
+/* session432 (2026-12-10) S2C 0xac play_creature_sfx
+   (check-only mirror; delete-on-merge. Authoritative F TYPES rows
+   for this class do NOT exist -- F grep pw_f_s2c_caseac at head =
+   0. This shim is the session432 leg/codec view record only, NO
+   authoritative TYPES-F row minted here at 0x1402266d0.)
+   Codec 0x1402266d0 SINGLE-home qword=1 NO-.pdata GAP (first F
+   row at this address this session; contrast s431 0xaa SINGLE-home
+   body 0x14021fe50, s426 0xa5 SHARED-13 body 0x140220640 --
+   do NOT generalize home-count).
+   Leg @0x140865e2c CREATURE-SFX THREE-ARM APPLY (lookup-by-id98
+   [r13+0x18438] + double slot+0xf8 getter + clamp01 + lerp +
+   kind-byte @+0x14 dispatch 0/1/2 -> subobj +0x90/+0xa0/+0xb0
+   arms each: count-getter + bounds-gate on index byte @+0x15 +
+   rand-range(0.5,-0.1)*xmm6 + orient-sibling + frame-elem +
+   entry-local + channel-create + holder-attach + flush;
+   kind>2 -> shared bail @0x14086824e; NO authority/finite gate).
+   NOT the 0xaa zero-gate get-or-insert + five-stores shape s431,
+   NOT the 0xa9 four-gate peer-resolve shape s430 -- own read,
+   do NOT generalize.
+   Packed payload: header 0x00..0x0f, i32 id @+0x10, byte kind
+   @+0x14 (0/1/2 leg-dispatched), byte index @+0x15; end +0x16,
+   alloc 0x18 (2B slack +0x16..+0x17 alignment pad, both
+   producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_caseac_payload_s432_note_shim {
+    void* vtable;               /* +0x00 vt 0x140b66310 slot0 0x1402266d0 (SINGLE-home qword=1) */
+    uint64_t subtype;           /* +0x08 = 0xac */
+    int32_t id10;               /* +0x10 leg edx=[rax+0x10] -> lookup 0x140546e20 id_rdx */
+    uint8_t kind14;             /* +0x14 leg eax==0/1/2 arm dispatch (maker r8b, stored verbatim) */
+    uint8_t index15;            /* +0x15 leg bounds-gated index (maker r9b, stored verbatim) */
+    uint16_t slack16;           /* +0x16..+0x17 trailing pad unexchanged, alloc slack */
+} pw_f_s2c_caseac_payload_s432_note_shim; /* sizeof 0x18 packed (alloc 0x18 both producers; codec end +0x16, 2B slack) */
+typedef struct pw_f_s2c_caseac_leg_args_s432_note_shim {
+    int32_t id10_edx;           /* +0x00 edx = [msg+0x10] for lookup 0x140546e20 (rcx=[r13+0x18438]) */
+    void* creature_rbx;         /* +0x08 rbx = lookup result (walker01 getter slot+0xf8 x2, null-gated) */
+    void* subobj_r15;           /* +0x10 r15 = second getter result ([r15+0x204] scale read, [r15+0x208]+arm hop) */
+    uint8_t kind14_eax;         /* +0x18 eax = [msg+0x14] (0/1/2 arms, >2 bail) */
+    uint8_t index15_ecx;        /* +0x19 ecx/edx = [msg+0x15] (bounds-gated vs count) */
+} pw_f_s2c_caseac_leg_args_s432_note_shim; /* register-arg view; NO authority gate */
+/* session433 (2026-12-10) S2C 0xad sync_mineral_deposit
+   (check-only mirror; delete-on-merge. Authoritative F TYPES rows
+   for this class do NOT exist -- F grep pw_f_s2c_casead at head =
+   0. This shim is the session433 leg/codec view record only, NO
+   authoritative TYPES-F row minted here at 0x14021f310.)
+   Codec 0x14021f310 SHARED-4 NO-.pdata GAP (F _f addendum at this
+   address this session; prior F rows SYMBOLS-F:35 s95 +
+   :812 s279 + :901 s313 stand verbatim -- NOT first-F-row;
+   contrast s432 0xac SINGLE-home body 0x1402266d0 qword=1 --
+   do NOT generalize home-count).
+   Leg @0x140860574 INDEXED-MINERAL-DEPOSIT STORE (u16 index
+   @+0x10 + ring-count bound jae @0x14085fe5d + ring-elem
+   0x98-stride + dword store @elem+0x8c; NO authority/finite
+   gate). NOT the 0xac three-arm creature-sfx shape s432, NOT
+   the 0xaa zero-gate get-or-insert + five-stores shape s431 --
+   own read, do NOT generalize.
+   Packed payload: header 0x00..0x0f, u16 index @+0x10, i32
+   amount @+0x14; codec end +0x18 == alloc 0x18 (EXACT FIT,
+   0B slack, both producers). */
+typedef struct __attribute__((packed)) pw_f_s2c_casead_payload_s433_note_shim {
+    void* vtable;               /* +0x00 vt 0x140bab2b8 slot0 0x14021f310 (SHARED-4 qword=4) */
+    uint64_t subtype;           /* +0x08 = 0xad */
+    uint16_t index10;           /* +0x10 leg r14d=[rax+0x10] u16 deposit index (maker edx u16) */
+    uint16_t pad12;             /* +0x12..+0x13 alignment pad (never exchanged) */
+    int32_t amount14;           /* +0x14 leg ebx=[r12+0x14] -> [elem+0x8c] (maker r8d) */
+} pw_f_s2c_casead_payload_s433_note_shim; /* sizeof 0x18 packed (alloc 0x18 both producers; codec end +0x18 EXACT FIT) */
+typedef struct pw_f_s2c_casead_leg_args_s433_note_shim {
+    uint16_t index10_r14d;      /* +0x00 r14d = [msg+0x10] u16 (ring-count bound vs 0x14019dd90) */
+    int32_t amount14_ebx;       /* +0x04 ebx = [msg+0x14] i32 (stored @elem+0x8c) */
+    void* deposit_elem_rax;     /* +0x08 rax = elem-getter 0x1408b0040 result (0x98-stride ring elem) */
+} pw_f_s2c_casead_leg_args_s433_note_shim; /* register-arg view; NO authority gate */
+
+/* session434 (worker-F) S2C wire 0xae sync_tree_velocity note shim -- see worker-F/session434_types_block.h (check-only, delete-on-merge) */
+/* session434 (worker-F) -- S2C wire 0xae sync_tree_velocity note shim.
+   Check-only mirror for syntax verification; delete-on-merge. The authoritative
+   TYPES-F rows for this SHARED-3 codec body (C2S views at s259/s371) stand
+   verbatim; this block stands as the S2C leg/codec view record only --
+   NO duplicate authoritative row minted. */
+__attribute__((packed)) struct pw_f_s2c_caseae_payload_s434_note_shim {
+    void* vt;            /* +0x00 */
+    int64_t subtype;     /* +0x08 = 0xae stamp */
+    int32_t tree_id;     /* +0x10 */
+    /* velocity 12B block @+0x14: movsd @+0x14 + dword @+0x1c */
+    int32_t vel_lo;      /* +0x14 (low half of the movsd qword) */
+    int32_t vel_mid;     /* +0x18 (high half of the movsd qword) */
+    int32_t vel_hi;      /* +0x1c */
+};
+struct pw_f_s2c_caseae_leg_args_s434_note_shim {
+    void* reg_rcx;       /* [r13+0xccd60] tree registry */
+    void* queue_rcx;     /* [r13+0x18590] apply queue */
+    void* elem98_rdx;    /* [elem+0x98] */
+    void* vel_r8;        /* &msg+0x14 */
+};
+
+/* session435 (worker-F) -- S2C wire 0xaf set_audio_mood note shim.
+   Check-only mirror for syntax verification; delete-on-merge. The authoritative
+   TYPES-F rows for this SHARED-38 codec body (prior F walks) stand
+   verbatim; this block stands as the S2C leg/codec view record only --
+   NO duplicate authoritative row minted. */
+__attribute__((packed)) struct pw_f_s2c_caseaf_payload_s435_note_shim {
+    void* vt;            /* +0x00 vt 0x140b66b88 slot0 0x14021de90 (SHARED-38 qword=38) */
+    int64_t subtype;     /* +0x08 = 0xaf */
+    int32_t mood10;      /* +0x10 sole lane; leg clamps in place to [0,4] u32 */
+    int32_t slack14;     /* +0x14..+0x17 trailing pad unexchanged, alloc slack */
+};
+struct pw_f_s2c_caseaf_leg_args_s435_note_shim {
+    void* clamp_rcx;     /* &msg+0x10 */
+    int32_t clamp_edx;   /* 0 (lo) */
+    int32_t clamp_r8d;   /* 4 (hi) */
+    void* mgr_rcx;       /* [r13+0x138a0] music/mood manager ptr */
+    int32_t mood_eax;    /* clamped [msg+0x10] -> [mgr+0xa0] */
+    int32_t edi_timer;   /* edi (0 via dispatcher head) -> [mgr+0x84] */
+};
+/* session436 (worker-F) -- S2C wire 0xb0 update_drill_rod_constraints note shim.
+   Check-only mirror for syntax verification; delete-on-merge. The authoritative
+   TYPES-F rows for this SINGLE-HOME split codec (head 0x140226a10 + tail
+   0x14021b7f0) stand verbatim; this block stands as the S2C leg/codec view
+   record only -- NO duplicate authoritative row minted. */
+__attribute__((packed)) struct pw_f_s2c_caseb0_payload_s436_note_shim {
+    void* vt;            /* +0x00 vt 0x140b10fd0 slot0 0x140226a10 (SINGLE-HOME qword=1) */
+    int64_t subtype;     /* +0x08 = 0xb0 */
+    int32_t id10;        /* +0x10 object id (head lane; leg resolves via [r13+0x18438]) */
+    struct {
+        double d00;      /* subobj +0x00 (tail normalization write) */
+        double d08;      /* subobj +0x08 */
+        double d10;      /* subobj +0x10 */
+        double d18;      /* subobj +0x18 (not written by the 9-store block) */
+        double d20;      /* subobj +0x20 */
+        double d28;      /* subobj +0x28 (bool @+0x2c inside its high dword) */
+        double d30;      /* subobj +0x30 */
+        double d38;      /* subobj +0x38 (not written by the 9-store block) */
+        double d40;      /* subobj +0x40 */
+        double d48;      /* subobj +0x48 */
+        double d50;      /* subobj +0x50 */
+        double d58;      /* subobj +0x58 (16B-lane temp region) */
+        double d60;      /* subobj +0x60 (24B lane) */
+        double d68;      /* subobj +0x68 */
+        double d70;      /* subobj +0x70; subobj 0x80B ends obj+0x98 */
+        double d78;      /* subobj +0x78 */
+    } sub18;             /* +0x18 0x80B tail subobject (leg passes &msg+0x18 32B to apply/notify) */
+};
+struct pw_f_s2c_caseb0_leg_args_s436_note_shim {
+    void* resolver_rcx;  /* [r13+0x18438] object registry */
+    int32_t resolver_edx;/* [msg+0x10] object id */
+    uint8_t resolver_r8b;/* 1 (never read by resolver, s85 body) */
+    void* obj_rsi;       /* resolved object (pred + type-0x49 gates) */
+    void* holder_rax;    /* [obj+0x90]->[+0x18] target subobject */
+    void* apply_rcx;     /* [r13+0x18590] apply queue */
+    void* apply_rdx;     /* [holder+0x268] constraint target */
+    void* apply_r8;      /* &msg+0x18 (32B) */
+    void* notify_rcx;    /* [r13+0xce190]+0x38 peer ctx */
+};
+
+/* --- session437 note shim appended --- */
+/* session437 (worker-F) -- S2C wire 0xb1 component_drill_rod_constraint note shim.
+   Check-only mirror for syntax verification; delete-on-merge. The authoritative
+   TYPES-F rows for this SINGLE-HOME codec (0x140226a50) stand verbatim; this
+   block stands as the S2C leg/codec view record only -- NO duplicate
+   authoritative row minted. */
+__attribute__((packed)) struct pw_f_s2c_caseb1_payload_s437_note_shim {
+    void* vt;            /* +0x00 vt 0x140b8b550 slot0 0x140226a50 (SINGLE-HOME qword=1) */
+    int64_t subtype;     /* +0x08 = 0xb1 */
+    int32_t id10;        /* +0x10 i32#1 = drillrod kind/id (leg -> edx) */
+    int32_t id14;        /* +0x14 i32#2 (leg -> r8d) */
+    int32_t id18;        /* +0x18 i32#3 (leg -> r9d) */
+    int32_t id1c;        /* +0x1c i32#4 (leg -> stack20) */
+    int64_t blk20_q;     /* +0x20 12B block qword (leg -> &msg+0x20 stack28 ptr) */
+    int32_t blk28;       /* +0x28 12B block dword */
+    uint8_t bool2c;      /* +0x2c bool VALUE-NORMALIZED 0/1 by codec both directions (leg -> stack30) */
+    uint8_t pad2d[3];    /* +0x2d..+0x2f pad unexchanged (alloc 0x30, codec end +0x2d) */
+};
+struct pw_f_s2c_caseb1_leg_args_s437_note_shim {
+    void* fwd_rcx;       /* [r13+0xce190]+0x38 peer ctx (callee derefs [rcx]) */
+    int32_t fwd_edx;     /* [msg+0x10] kind/id -> callee esi */
+    int32_t fwd_r8d;     /* [msg+0x14] -> callee r14d */
+    int32_t fwd_r9d;     /* [msg+0x18] -> callee r10d */
+    int32_t fwd_stack20; /* [msg+0x1c] -> callee r12d */
+    void* fwd_stack28;   /* &msg+0x20 -> callee rdi */
+    uint8_t fwd_stack30; /* [msg+0x2c] -> stack30 bool */
+};
+/* session438 (worker-F) -- S2C wire 0xb2 remove_drill_rod_data note shim.
+   Check-only mirror for syntax verification; delete-on-merge. The authoritative
+   TYPES-F rows for this shared single-i32 codec (0x14021de90, qword=38) stand
+   verbatim; this block stands as the S2C leg/codec view record only -- NO
+   duplicate authoritative row minted. */
+__attribute__((packed)) struct pw_f_s2c_caseb2_payload_s438_note_shim {
+    void* vt;            /* +0x00 vt 0x140b9ab50 slot0 0x14021de90 (SHARED-38) */
+    int64_t subtype;     /* +0x08 = 0xb2 */
+    int32_t id10;        /* +0x10 sole i32 = remove target id (leg -> edx) */
+    uint8_t pad14[4];    /* +0x14..+0x17 pad unexchanged (alloc 0x18, codec end +0x14) */
+};
+struct pw_f_s2c_caseb2_leg_args_s438_note_shim {
+    void* fwd_rcx;       /* [r13+0xce190]+0x38 peer ctx (callee derefs [rcx]) */
+    int32_t fwd_edx;     /* [msg+0x10] remove target id -> callee ebp */
+};

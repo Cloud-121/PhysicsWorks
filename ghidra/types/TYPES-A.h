@@ -8639,3 +8639,1749 @@ struct swa_peer_tail_elem_0057 { uint64_t pad_00; void *buf; uint64_t len; uint6
  *   0x14084*/0x14086* readers); see PROGRESS-A 12:37 finding 4.
  *   Scratch: scratch/sibling_1237/. See PROGRESS-A 12:37 findings 1.
  */
+
+/* ADDENDUM139 (2026-12-10 12:51 UTC session; sibling2 remaining producer
+ * bodies walked, comment-only block, no persisted struct changed):
+ * - 0x18 set_is_saving_game producer @0x1407433ec in
+ *   network_outgoing_state_serializer_b 0x1407425a0: alloc 0x10, vt
+ *   0x140ba7978, byte@+8 = bl (bl=1 when [r15+0x4b0]!=0, else
+ *   [r15+0x4a8] null or 0x14017d0a0==0), push to r12 (=game+0xce600).
+ *   Executor idx0x18: [sim+0x3c76]=payload.
+ * - 0x19 set_is_face_mask_visible producer @0x140748dbc: alloc 0x10, vt
+ *   0x140b06c40, byte@+8 = bl (identity-field [[r13+0x258]+0x364]-1
+ *   in {0,2} -> 1 else 0; r13 null -> 0), push via [rbp-0x20].
+ *   Executor idx0x19: [sim+0x3c75]=payload.
+ * - 0x13 set_incapacitated_timer producer @0x140743c10 (death leg,
+ *   just before the 0x2c rogue leg): alloc 0x10, vt 0x140b85040,
+ *   byte@+8 = sil ([rdi+0x41c] or 0), dword@+0xc = [rdi+0x418]/10
+ *   (signed magic 0x88888889). Executor idx0x13 @0x1407b6f84 is a
+ *   colour/timer arm (0xff0000dc vs 0xffe6e6e6 + 0x140699340 with
+ *   [event+0xc]), NOT a 0x3c7x copy. Stub 0x140378770 (6B, no .pdata).
+ * - set_trim_ui slot0 0x140695830 (47B): base restamp 0x140b13308 +
+ *   sized free 0x20 -- closes ADDENDUM138 "head not walked" pin.
+ *   Scratch: scratch/sibling2_1250/. See PROGRESS-A 12:51 findings 1.
+ */
+
+/* ADDENDUM140 (2026-12-10 13:00 UTC session; scene-id gate [scene+0x418]
+ * semantics closed, comment-only block, no persisted struct changed):
+ * - [entity+0x418] at entity=[holder+0x258] (and [game]scene+0xbb9f8
+ *   blob in serializer_b, same +0x418/+0x41c pair) is a signed
+ *   incapacitation/death timer in ticks, range [0,36000]: tick driver
+ *   0x140761cc0 decrements it while float [entity+0x3f4] is at/above
+ *   the health threshold, increments while below, clamps to 36000
+ *   (0x8ca0) on every update, fires an 11-iteration 0x14076a990 burst
+ *   on hitting 0; [entity+0x41c] (byte) = health below threshold.
+ *   The serializer 0x13 leg forwards [entity+0x418]/10 (signed magic
+ *   0x88888889) as the incapacitated-timer seconds dword. It is NOT
+ *   a scene id: the 125+ global +0x418 stores are unrelated classes;
+ *   the scene-typed subset is exactly the [reg+0x258] writers above
+ *   plus the death-edge upper clamp in death_screen_rogue_wipe
+ *   0x14076a370 (min(timer,301) @0x14076a3e2, offline +
+ *   [ctx+0x288]==0 gated) which runs BEFORE the same body's
+ *   rogue_mode+offline-gated saves/<id>/ vfs_delete_path_recursive
+ *   wipe @0x14076a4af -- the actual rogue save deletion in this
+ *   binary (corrects the 12:21/12:27 bounded negative).
+ * - 0x12c==300 is the serializer death-leg fade denominator
+ *   (call 0x14078c3c0 with stackarg=300, xmm2=1.0f, xmm3=cached);
+ *   0x12d==301 is the clamp bound (one past 300 by design as
+ *   written). 0x14078c3c0 = logic_event_set_fade_notify: stores
+ *   fade state [ctx+0xc48..+0xc58], pushes
+ *   c_event_logic_to_game_set_fade (vt 0x140b128d0) with the packed
+ *   fade byte. Three of its four call sites pass 120 instead.
+ *   Scratch: scratch/scene418_1300/. See PROGRESS-A 13:00 findings.
+ */
+
+/* ADDENDUM141 (2026-12-10 13:05 UTC session; 13:00 next-step (b) tick-driver
+ * full walk -- comment block only, no persisted struct changed.
+ * Entity block reached as [ctx+0x258] in tick 0x140761cc0 / creature
+ * 0x140765ca0 (rsi/rdi holder):
+ *   +0x128  dword damage/death-state selector: 0 = singleton+0x4b-gated
+ *           death call; 1,2 = singleton+0x4c-gated (@0x140762dd6-e07);
+ *           in 0x140766f1f also selects the 100.0f addend for +0x418.
+ *   +0x3f0  float per-frame delta-health budget: +/-0.025f @0x140bb3e60
+ *           gated on +0x3ed, clamped [0,1.0] @0x1407631ee-20f (NOT health).
+ *   +0x3f4  float health: READ-only in tick driver; WRITTEN in 0x140765ca0
+ *           (addss/subss/bleed, clamp [0,+0x3f8]).
+ *   +0x3f8  float health max (clamp bound in 0x140766f9e).
+ *   +0x3ed/+0x3ee  bytes gating the +0x3f0 delta + pain/audio path.
+ *   +0x400/+0x404/+0x408  companion floats moved with +0x3f4 in 0x140765ca0
+ *           (bleed counterpart +0x400; +0x404 clamped [0,100.0f]).
+ *   +0x418  dword incapacitation timer ticks [0,36000] (ADDENDUM140 stands).
+ *   +0x41c  byte below-threshold flag: written ONLY in 0x140765ca0
+ *           @0x140766f85 (seta health<snapshot); never in tick driver.
+ *   +0x420  dword flag bits (0x10 set/clear in 0x140766db1-dc8).
+ * Singleton (0x140296940 -> 0x140d06810 head own read): +0x4b gated
+ * damage-state (0x128==0 leg), +0x4c gated damage-state (1,2 leg),
+ * +0x52 rogue_mode (ADDENDUM133 stands; do not merge +0x4b/+0x4c/+0x52).
+ * Scratch: scratch/tickdriver_1305/. See PROGRESS-A 13:05 findings.
+ */
+
+/* ADDENDUM142 (2026-12-10 13:15 UTC session; 13:05 next-step (b) singleton
+ * +0x4b/+0x4c settings keys -- comment block only, no persisted struct
+ * changed. Closes the open ADDENDUM141 singleton split: the two death-gate
+ * bytes in tick driver 0x140761cc0 are named game settings.
+ * Block base = singleton+0x48 (accessor/fast-path +0x48; SYMBOLS-A:368);
+ * absolute offsets below are singleton+off, block-relative in parens:
+ *   +0x48 (block+0x00) third_person, +0x49 (block+0x01) third_person_vehicle,
+ *   +0x4a (block+0x02) vehicle_damage,
+ *   +0x4b (block+0x03) player_damage -- gates [entity+0x128]==0 death call
+ *           @0x140762de4 (jne 0x140762e09 when nonzero).
+ *   +0x4c (block+0x04) npc_damage -- gates [entity+0x128] in {1,2} death
+ *           call @0x140762e03 (je skip when zero).
+ *   +0x4d (block+0x05) sharks, +0x50 teleport_vehicle, +0x51 fast_travel,
+ *   +0x52 (block+0x0a) rogue_mode (ADDENDUM133 stands; do not merge),
+ *   +0x54 (block+0x0c) starting_currency u32.
+ * Anchors (three independent, own asm this session): Lua setter
+ * 0x1405b0960 @0x1405b0b9c/@0x1405b0bbc; Lua getter 0x1405afa60
+ * @0x1405afcc7/@0x1405afd29 (emit key then cmp); serializer 0x1402947f0
+ * @0x1402949c5/@0x140294a50 (block+3/+4 write legs). Defaults from ctor
+ * 0x1402963c0 head dwords @0x140d06858/5c/60: block+3=0, block+4=0
+ * (player_damage/npc_damage start OFF; block+10 rogue_mode=0 stands).
+ * Scratch: scratch/singleton4b4c_1315/. See PROGRESS-A 13:15 findings.
+ */
+
+/* ADDENDUM143 (2026-12-10 13:20 UTC session; 13:15 next-step (b) remaining
+ * singleton-block keys sharks/megalodon/lightning -- comment block only, no
+ * persisted struct changed. Extends ADDENDUM142 key map; do not merge the
+ * three bytes (independent gates, independent defaults):
+ *   +0x4d (block+0x05) sharks      -- Lua setter inline-7 @0x1405b0be8,
+ *     getter emit @0x1405afd48/cmp @0x1405afd8b, serializer block+5 leg
+ *     @0x140294ac4/adb/aed. Consumers (own asm windows): spawn gates
+ *     @0x1405747e0 (0x140573e60) and @0x14075d1be (0x14075ceb0, falls
+ *     through to megalodon test on je), tick-region cmp @0x1407637bc
+ *     (0x1407632d0, twin @0x140763dbe not walked).
+ *   +0x4e (block+0x06) megalodon   -- setter @0x1405b0c8b, getter emit
+ *     @0x1405afed0/cmp @0x1405aff13, serializer block+6 leg @0x140294de2/deb
+ *     (the @0x140294ddf mov %al,0xb(%rdi) store is block+0xb/abs+0x53, NOT
+ *     megalodon). Consumers: @0x140574cdc (0x140573e60), @0x14075d2f2
+ *     (0x14075ceb0, sil/0x20c guards), @0x14075b233 (0x14075ac10).
+ *   +0x4f (block+0x07) lightning   -- setter @0x1405b0cab, getter emit
+ *     @0x1405aff32/cmp @0x1405aff75, serializer block+7 leg @0x140294e13/e17/
+ *     e26 (mode-1 cmp 0x7(%rdi) @0x140294e36). Consumer (own asm): online-
+ *     gated early-out @0x1405e507b (0x1405e4b00): DAT_140cef64f==0 exits
+ *     @0x1405e5069 BEFORE the lightning cmp; lightning==0 exits same target.
+ * Ctor defaults (0x1402963c0 head dwords, own decode this session):
+ *   block+0..3 = 01,01,00,00 (third_person=1, third_person_vehicle=1,
+ *     vehicle_damage=0, player_damage=0); block+4..7 = 00,00,00,01
+ *     (npc_damage=0, sharks=0, megalodon=0, lightning=1); block+8..11 =
+ *     01,01,00,01 (teleport_vehicle=1, fast_travel=1, rogue_mode=0,
+ *     abs+0x53 unnamed=1); dword @block+12 = 0x7530 (starting_currency abs+0x54).
+ *   So sharks/megalodon default OFF, lightning defaults ON at construction
+ *   (settings load may overwrite; not traced this session).
+ * Setter second-phase reads @0x1405b116d-19e (movzbl 0x53/0x4f/0x4e/0x4d/
+ *   0x4b/0x4c) are read-back, not ladder stores.
+ * Scratch: scratch/singleton_keys_1320/. See PROGRESS-A 13:20 findings.
+ */
+
+/* ADDENDUM144 (2026-12-10 13:12 UTC session; 13:20 next-step (b) abs+0x53
+ * unnamed byte -- closes the open ADDENDUM143 name. No persisted struct
+ * changed (comment-only). REA ev_c9ce61ef (pseudo @0x140294d71 -> serializer
+ * 0x1402947f0), ev_4620ab7e (xrefs "auto_refuel"@0x140b18910 = sole site).
+ * Key map extension: abs+0x53 / block+0xb = "auto_refuel" (ctor default 1,
+ * serializer-only: NO Lua setter leg in 0x1405b0960 (34-pair census, zero
+ * 88 58 53 stores) and NO getter emit in 0x1405afa60 (megalodon->lightning
+ * direct). Only getter/setter-block touch is the bulk republish read-back
+ * (movzbl 0x53 -> r13d @0x1405b116d / @0x14079dba8 / @0x1407b3634 /
+ * @0x140855c03 feeding 0x140237370-family stack packing) -- not a consumer.
+ * Discard the two non-alias 38 47 0b byte coincidences {0x1406cd6ce,
+ * 0x1406ce85a} (physics-vector body, rip-relative lea immediates).
+ * Scratch: scratch/singleton53_1325/. See PROGRESS-A 13:12 findings.
+ */
+
+/* ADDENDUM145 (2026-12-10 13:15 UTC session; 13:12 next-step (b) tail keys
+ * abs+0x58..+0x5b -- closes the last unnamed singleton-block bytes. No
+ * persisted struct changed (comment-only). REA xrefs ev_ef87f54c (map_show_
+ * players), ev_861954c2 (map_show_vehicles), ev_353bf1b3 (show_3d_waypoints),
+ * ev_2f171c1b (show_name_plates): each exactly 3 sites {serializer,getter,
+ * setter}. Key map extension (block base singleton+0x48):
+ *   +0x58 (block+0x10) map_show_players   -- setter @0x1405b0ccb, getter
+ *     emit @0x1405aff94/cmp @0x1405affd7, serializer lea @0x140294e9f/key
+ *     @0x140294ea3/store @0x140294f11. Ctor default 0.
+ *   +0x59 (block+0x11) map_show_vehicles  -- setter @0x1405b0ceb, getter
+ *     emit @0x1405afff6/cmp @0x1405b0039, serializer @0x140294f2b/f2f/f9d.
+ *     Ctor default 0.
+ *   +0x5a (block+0x12) show_3d_waypoints  -- setter @0x1405b0d0b, getter
+ *     emit @0x1405b0058/cmp @0x1405b009b, serializer @0x140294fb7/fbb/5029.
+ *     Ctor default 0.
+ *   +0x5b (block+0x13) show_name_plates   -- setter @0x1405b0d2b, getter
+ *     emit @0x1405b00ba/cmp @0x1405b00fd, serializer @0x140295043/047/50b5.
+ *     Ctor default 1.
+ * Ctor defaults from dword 0x1000000 @0x140d06868 (0x1402963c0 head, own
+ * objdump): bytes block+0x10..0x13 = 00,00,00,01. Unlike +0x53 auto_refuel
+ * (serializer-only), all four are Lua-exposed via set/getGameSettings.
+ * Consumer gates (accessor-window census, own text_dump walk; bodies
+ * walked only for the first two): map_show_players: consumer copy
+ * @0x140698160 [obj+0x88]->+0x1c (fn 0x1406980e0), cmp gates @0x1406a4c51/
+ * @0x1406ac6b5/@0x1406adab6/@0x14079d742 (0x1406a4080 / 0x1406aa040 /
+ * 0x14079d730 fns); map_show_vehicles: cmp @0x1406a4256 (0x1406a4080,
+ * je-skip) + @0x1406ac4e5 (0x1406aa040); show_3d_waypoints: cmp gates
+ * @0x1406aefe7/@0x1406af009/@0x1406af1a2/@0x1406af1bf/@0x1407b8bf8;
+ * show_name_plates: cmp @0x140795c02 (fn 0x14079593c). Bulk republish
+ * read-backs (not gates): setter tail @0x1405b10dd..1119, debug-UI block
+ * @0x14079c3c4..423 + @0x14079daee..e3e, @0x1407b35a4..5e0, applier
+ * @0x140855b73..5baf.
+ * Scratch: scratch/singleton58_5b_1325/ + scratch/singleton4b4c_1315/.
+ * See PROGRESS-A 13:15 findings.
+ */
+
+/* ADDENDUM146 (2026-12-10 13:19 UTC session; 13:15 next-step (b) head fields
+ * abs+0x30..+0x3f + +0x08/+0x09/+0x0a -- closes the last unnamed singleton
+ * head bytes. No persisted struct changed (comment-only). REA xrefs this
+ * session (all detail complete): infinite_money ev_c45f61bc (3 sites),
+ * settings_menu ev_d7ec7e48 (2 sites: getter+setter only -- NO serializer
+ * ref), unlock_all_islands ev_55526735 (3), infinite_batteries ev_dac4c13f
+ * (3), infinite_fuel ev_06f98cd3 (3), engine_overheating ev_0e9eec48 (3),
+ * ceasefire ev_cde5f63f (3), infinite_ammo ev_c45f9e97 (3), no_clip
+ * ev_5408fcf3 (3+inline), map_teleport ev_50ef47ce (2: getter+setter only),
+ * cleanup_vehicle ev_13bab917 (3), clear_fow ev_071bcda8 (3+2 extra
+ * @0x140238857/@0x14023aab9), vehicle_spawning ev_499c1be8 (3),
+ * photo_mode ev_63290a8d (3), respawning ev_cfc8d2c0 (3),
+ * settings_menu_lock ev_9bf497c3 (2: getter+setter only),
+ * despawn_on_leave ev_e17650e8 (3), unlock_all_components ev_b7007fef (3),
+ * override_weather ev_7781834d (3), day_length ev_ad23e5f0 (3),
+ * night_length ev_9eb54fe6 (2: serializer+getter only, NO setter).
+ * Setter/getter agreement (Lua surface, offsets absolute singleton):
+ *   +0x08 infinite_money (default 0), +0x09 unlock_all_islands (default 0),
+ *   +0x0a settings_menu (default 0), +0x30 despawn_on_leave (default 0),
+ *   +0x31 unlock_all_components (default 1), +0x32 settings_menu_lock
+ *   (default 1), +0x33 infinite_batteries (0), +0x34 infinite_fuel (1),
+ *   +0x35 engine_overheating (0), +0x36 ceasefire (0),
+ *   +0x37 infinite_ammo (0), +0x38 no_clip (0), +0x39 map_teleport (0),
+ *   +0x3a vehicle_spawning (1), +0x3b photo_mode (1), +0x3c respawning (1),
+ *   +0x3d cleanup_vehicle (0), +0x3e clear_fow (0),
+ *   +0x3f override_weather (0); +0x00 day_length dword (30),
+ *   +0x04 night_length dword (30, getter-only in Lua reads; setter leg
+ *   not found in retained setter census -- bounded negative).
+ * Ctor defaults from 0x140296ba0 (own objdump scratch/singletonHead30_1330/
+ * asm/ctor_140296ba0.asm): [rcx]=0x1e day_length, [rcx+4]=0x1e night_length,
+ * WORD [rcx+8]=0, BYTE [rcx+0xa]=0, DWORD [rdi+0x30]=0x10100,
+ * [rdi+0x34]=0x100, [rdi+0x38]=0x1010000, [rdi+0x3c]=1, WORD [rdi+0x40]=0.
+ * Copied to singleton by 0x1402969a0 from temp (ctor_1402969a0.asm).
+ * CORRECTIONS / DIVERGENCES (do not merge names):
+ *  (1) Serializer body 0x1402947f0 CONTINUES past show_name_plates into
+ *      second entry 0x1402950d0 (ret @0x140295daa) -- prior 697-line
+ *      serializer dumps (singleton4b4c_1315) were TRUNCATED windows.
+ *      Full own dump: scratch/singletonHead30_1330/asm/
+ *      serializer_full_2947f0.asm (0x1402947f0-0x140295e00).
+ *  (2) Serializer name != Lua name on three bytes: +0x0a creative_menu
+ *      @0x14029525a (serializer) vs settings_menu (setter/getter);
+ *      +0x39 dev_goto @0x140295727 vs map_teleport (setter/getter);
+ *      +0x32 host_lock @0x140295a71 vs settings_menu_lock (setter/getter).
+ *      REA proves each Lua name has NO serializer xref and each serializer
+ *      name is serializer-only (evs above + ev_a693fe75 dev_goto sole,
+ *      ev_3d24f332 creative_menu sole, host_lock window own-read).
+ *      Cite as "singleton+0xNN (Lua X / serializer Y)" until a consumer
+ *      adjudicates which semantics the byte actually gates.
+ *  (3) Serializer-only bytes with NO Lua setter/getter leg found:
+ *      +0x40 override_time @0x140295c9a (REA ev_2fdc4180 sole site),
+ *      +0x41 override_wind @0x140295d25 (REA ev_d37dce20 sole site),
+ *      both default 0, both copied by 0x1402969a0 @0x140296acb/ad6.
+ *  (4) Serializer string keys on head object: base_island -> string
+ *      [rdi+0x10] @0x140295319 (default "data/tiles/island12.xml");
+ *      second string [rdi+0x20] default "data/tiles/arid_island_5_14.xml"
+ *      @0x140b5c838 (serializer key for +0x20 string NOT decoded this
+ *      session -- bounded; do not guess).
+ * Setter tail republish read-backs for head bytes @0x1405b1041..1165
+ * (movzbl 0x0a/0x41/0x40/0x3f/0x3c/0x3b/0x3a/0x3e/0x3d/0x39/0x38/0x37/0x36/
+ * 0x35/0x34/0x33/0x30/0x31-via-0x32@0x1405b12cf) feed 0x140237370 packing
+ * -- bulk copies, not gates (bodies not walked).
+ * Scratch: scratch/singletonHead30_1330/. See PROGRESS-A 13:19 findings.
+ */
+
+/* ADDENDUM147 (2026-12-10 13:23 UTC session; closes 13:19 next-step (b)
+ * head+0x20 string key + divergence adjudication by first consumer.
+ * No persisted struct changed; comment-only correction block appended to
+ * ADDENDUM146's singleton head map. Brace-neutral.
+ *
+ * (1) head+0x20 string: NO SAVE KEY EXISTS. Serializer second entry
+ *     0x1402950d0 (REA ev_fde0a8a9, 3291B/254; .pdata own
+ *     0x1402950d0-0x140295dab) processes exactly one string via
+ *     0x1408f7410 @0x140295326 keyed "base_island"@0x140b183b8
+ *     (REA ev_02431810 sole {0x140295319}) into [rdi+0x10]
+ *     @0x14029530b, default temp "data/tiles/island12.xml"@0x140b18330
+ *     @0x1402952f9. Later [rbx+0x20] hits @0x140295243/342 are ctx
+ *     mode dwords, never the [rdi+0x20] string field. REA xrefs:
+ *     island12 ev_f205d2e3 {0x140241dee,0x1402952f9,0x1402964ba,
+ *     0x1402965ab,0x140296bef,0x14057e26d,0x1405f629c,0x140734b4b};
+ *     arid_island_5_14 ev_91c14e12 {0x1402964f2,0x1402965e3,0x140296c1f}
+ *     -- ctor/defaults only, never serializer. So the [rdi+0x20]
+ *     "data/tiles/arid_island_5_14.xml" default (ctor-init 0x140296ba0
+ *     @0x140296c1f, copied by 0x140296cc0) is construction scaffolding,
+ *     NOT a persisted key; do not cite a +0x20 serializer name.
+ *     Singleton ctor 0x1402963c0 builds proto string PAIRS only:
+ *     0x140cefde0/0x140cefdf0 (island12/arid), 0x140cf5f70/0x140cf5f80
+ *     (same pair), 0x140cf41d0/0x140cf41e0 (island_15@0x140b5c818 /
+ *     arid_island_26_14@0x140b5c888), 0x140cefe50/0x140cefe60
+ *     (island_43_multiplayer_base@0x140b5c858 x2) -- own pefile cstrs.
+ *     Wrapper callers (bodies not walked): 0x1402947f0 REA ev_bed610e2
+ *     {0x1408fdfab,0x1408fe06d,0x1408fe109,0x140d30974}; 0x1402950d0
+ *     REA ev_3fd2c838 {0x1408fe1eb,0x1408fe2ad,0x1408fe349,0x140d30980}.
+ * (2) Divergence adjudication by FIRST CONSUMER (Lua names win):
+ *     +0x39 map_teleport (Lua) / dev_goto (serializer): consumer
+ *     0x1406980e0 (REA ev_a67cc5ee, 438B/10) copies byte @0x140698147
+ *     into subobject+0x1c @0x14069814b (paired +0x58 copy @0x140698160),
+ *     ring scan gates per-entry processing on +0x1c @0x1406981b1 --
+ *     map/teleport semantics. Toggle 0x14079d8f0 (REA ev_82971658,
+ *     51B) flips the byte.
+ *     +0x0a settings_menu (Lua) / creative_menu (serializer): gated
+ *     pass 0x1407aec00 (REA ev_57fe7b0a, 2204B/89; CONFLICTS :1612
+ *     stands) skips whole leg on byte==0 @0x1407af155, else double-math
+ *     (0.001 @0x140bb4260 f64, 0.5 @0x140bb4580, 1000.0 @0x140bb4938,
+ *     156000.0f @0x140bb4de0 own pefile) -> 0x14079c4a0 @0x1407af1eb.
+ *     Rogue predicates 0x14086d6d0 (REA ev_62c70c68, 104B; CONFLICTS
+ *     :1704 stands) cmpb @0x14086d6e7 and twin 0x14086d740 (REA
+ *     ev_785fc11d, 172B) cmpb @0x14086d78d (online-gated @0x14086d746)
+ *     both require byte!=0 -- settings-menu semantics, serializer
+ *     alias creative_menu.
+ *     +0x32 settings_menu_lock (Lua) / host_lock (serializer): NOT
+ *     adjudicated (bounded to one divergence per next-step); toggle
+ *     0x14079d2f0 (REA ev_3939d26c, 51B) flips byte @0x14079d302/311;
+ *     debug-UI copy @0x14079bc75 into [rbx+0x100]+0x70 -- no semantic
+ *     adjudication claimed.
+ *     Cite +0x0a as settings_menu (creative_menu save alias) and
+ *     +0x39 as map_teleport (dev_goto save alias) henceforth.
+ *     Toggle family note: 0x14079d2f0 (+0x32), 0x14079d330 (+0x4a),
+ *     0x14079d8f0 (+0x39), 0x14079d930 (+0x51) are identical 51B
+ *     flip-and-jump stubs to 0x14079d9f0 -- debug-UI controls.
+ * Scratch: scratch/head20div_1340/. See PROGRESS-A 13:23 findings.
+ */
+/* ADDENDUM148 (2026-12-10 13:26 UTC session; closes 13:23 next-step (b)
+ * +0x32 divergence by first behaviour gate -- no persisted struct changed,
+ * comment-only):
+ * (1) +0x32 ADJUDICATED: settings_menu_lock (Lua) is the consumer
+ *     semantic; host_lock (serializer) is the save alias. Cite +0x32
+ *     henceforth as settings_menu_lock (host_lock save alias).
+ *     First behaviour gate = host c2s applier 0x140855e20 (REA
+ *     ev_04094b8a user_defined, SYMBOLS-A:65 restated; CONFLICTS :1694
+ *     stands): JT @0x14085e75c wire table (cmp 0x6f @0x140855f90),
+ *     19 legs {0x1e,0x21,0x25,0x2a,0x2b,0x2c,0x31,0x32,0x3a-0x40,
+ *     0x48,0x49,0x4a,0x4b} own-decode to gate blocks opening
+ *     `call 0x140296910` (thunk ev_a6cacbb8 jmp 0x140296940) +
+ *     `cmpb $0,0x32(%rax)` -- @0x140857929 (wire 0x1e), @0x1408579cf
+ *     (0x21), @0x14085a284 (0x48, peer-test-first order variant).
+ *     Followed by [peer+0xa2] admin test (peer = 0x14023f610 lookup
+ *     @0x140855edd -> r12, +0xa2 set by add_admin); locked+non-admin
+ *     -> je tail 0x14085d772 (next-envelope inc-and-continue, SILENT
+ *     DROP, no kick/ban/chat). Wire 0x48 joins at 0x14085a5bd (same
+ *     dict-lookup body, lock byte re-read into edx @0x14085a580 ->
+ *     0x14022f470). Toggling / debug-UI copy / republish copies
+ *     (@0x1405b12cf, @0x14079dd50, @0x1407b37a7, @0x140855d6b) are NOT
+ *     gates -- do not cite as consumers.
+ * (2) Client receive path re-states the byte: bulk setter
+ *     @0x140863fb7 `mov %bl,0x32(%rax)` (from ev+0x10 @0x140863fae,
+ *     via 0x140296910 thunk) inside dispatcher 0x14085f6a0 body --
+ *     the settings-block fan-out legs then rewrite +0x48-block bytes
+ *     via 0x1402968f0 (call 0x140296940 + add $0x48, ev_90594dab).
+ *     REA procedure_info on interiors @0x140857929/@0x14085a284/
+ *     @0x140863fb7 -> invalid_request No procedure exists (recorded,
+ *     expected: leg interiors, NOT function entries).
+ * Scratch: scratch/plus32_1325/. See PROGRESS-A 13:26 findings.
+ */
+/*
+ * ADDENDUM149 (2026-12-10 13:29 UTC session): night_length setter-elsewhere
+ * question CLOSED (13:19 finding 4ii). "night_length"@0x140b182b0 has exactly
+ * 2 rip-relative LEA sites image-wide: serializer @0x140295171 + getter
+ * @0x1405b0181; the setGameSetting ladder (0x1405b0960) has NO night_length
+ * leg -- day_length leg @0x1405b0d33-4b (`mov %esi,(%rax)` +0x00) is followed
+ * directly by infinite_money @0x1405b0d92. So Lua cannot set night_length via
+ * setGameSetting (falls through all compares); the dword changes only via the
+ * serializer mode-1 readback (@0x14029519f [rdi+4]) / ctor default 30.
+ * CORRECTION: the getter (0x1405afa60) day/night pair both read singleton+0x00
+ * (`mov (%rax),%eax` @0x1405b015d + @0x1405b01c2, no +0x48 add in body) --
+ * getGameSettings reports night_length == day_length by construction; the
+ * serializer is the only correct [rdi]/[rdi+4] split. Candidate defect,
+ * runtime-confirm before minting (no P-number minted).
+ * clear_fow extra xrefs @0x140238857/@0x14023aab9 are message-name
+ * registrations inside network_message_registry_register 0x140237a90
+ * (len-9 names between set_weather_parameters/set_weather_stepping) -- NOT
+ * behaviour consumers; the +0x3e consumer question is unchanged.
+ * Scratch: scratch/nightlen_1330/. See PROGRESS-A 13:29 findings.
+ */
+/*
+ * ADDENDUM150 (2026-12-10 13:31 UTC session): clear_fow (singleton+0x3e)
+ * consumer semantics PINNED (closes 13:29 next-step (b)). The byte's FIRST
+ * behaviour consumers are exactly two gates, both immediately after
+ * network_outgoing_state_serializer_b (0x1407425a0): (a) in
+ * game_state_fixed_step @0x14086b04e: `cmpb $0,0x3e(%rax)` (rax from
+ * 0x140296940) je-skip when 0; else if [game+0xce579]==0: call
+ * 0x14058b120(rcx=game+0x17fe8, rdx=r12) + set [game+0xce579]=1. (b) mirror
+ * in network_session_tick @0x14086d408: `cmp %r14b,0x3e(%rax)` (r14b==0)
+ * same gate/swallow, rdx=game+0xce5d0. So clear_fow=1 triggers a ONE-SHOT
+ * 512x512 tile-grid sweep (0x14058b120: offsets -256..255 x -256..255 ->
+ * per-cell 0x1408b9c60, then 0x40000-byte zeroed block republished via
+ * 0x1402102f0) latched per game object by [game+0xce579]; it is NOT a
+ * per-frame fog gate. Writers of +0x3e: Lua setter (0x1405b0960 @0x1405b0f58),
+ * sim event code 0x12 arm (0x1407b3100 @0x1407b34fc: movb $1 unconditionally),
+ * client bulk fan-out (@0x140864114 via 0x140296910 from ev+0x29), serializer
+ * readback (0x140295841, block-relative). Readers otherwise: getter emit
+ * only (@0x1405b065f) + head-snapshot blocks (0x1405b1095, 0x14079da8e,
+ * 0x1407b355c, 0x140855b2b, 0x14085a347 -- republishes, NOT gates). No
+ * persisted struct changed. Scratch: scratch/clearfow_1331/. See PROGRESS-A
+ * 13:31 findings.
+ */
+/*
+ * ADDENDUM151 (2026-12-10 13:35 UTC session): event code 0x12 enrolment
+ * PINNED (closes 13:31 next-step (b)). Stub 0x140378560 (mov eax,0x12; ret,
+ * 6B, no .pdata entry) is shared by exactly two event classes: vt
+ * 0x140b78858 c_event_logic_to_game_set_is_death_screen (COL 0x140bc5da0
+ * TD 0x140cdd9c0, slot0 0x140695540 free-0x10 restamping base 0x140b13308,
+ * 0x10 alloc: vt + byte @+8) and vt 0x140b9c770
+ * c_event_game_to_logic_spawn_tornado (COL 0x140bea490 TD 0x140ce2838,
+ * slot0 0x140695ea0 free-0x8 restamping base 0x140ba3160, 8B vt-only).
+ * Third home vt 0x140b8a7b0 c_microprocessor_component_less_than (slot0 =
+ * stub) is an imposter (slot1 0x1400cee90); 4th qword home 0x140b51b88
+ * fails COL (string coincidence). THREE SEPARATE 0x12 CODE SPACES (do not
+ * merge): executor 0x1407b6060 idx0x12 -> @0x1407b6dff copies
+ * [event+8]->[sim+0x3c73] (payload 0 clears; gated [sim+0x2a08] leg on
+ * payload!=0, body not walked); dispatcher 0x140790850 code0x12 (idx17)
+ * -> @0x140792b25 (game->logic consumer, head only); slot20 0x1407b3100
+ * code0x12 (idx17) -> @0x1407b34f7 is the clear_fow setter arm (ADDENDUM150,
+ * no vt enrolment) while slot20 code0xa (idx9) -> @0x1407b550c is the
+ * spawn_tornado producer (alloc 0x8, sole LEA @0x1407b5524). set_is_death_
+ * screen producers (5 LEA sites, all alloc-0x10 + byte@+8 + push): falling
+ * @0x14076769b (creature_tick 0x140765ca0, byte 0, [holder+0x2408]=0),
+ * rising @0x14076a5d3 (rogue_wipe 0x14076a370, byte 1, latch=1), falling
+ * @0x14076a60e (rogue_wipe, byte 0, latch=0), recover @0x14077e67d (byte 0),
+ * recover_apply @0x14077ebd7 (byte 0). No persisted struct changed.
+ * Scratch: scratch/code12_1335/. See PROGRESS-A 13:35 findings.
+ */
+
+/*
+ * ADDENDUM152 (2026-12-10 13:42 UTC session; 13:35 next-step (b) sibling-
+ * burst enrolment completion, comment-only block, no persisted struct
+ * changed):
+ * - THREE code spaces (do not merge): executor 0x1407b6060 idx=code,
+ *   dispatcher 0x140790850 idx=code-1, slot20 0x1407b3100 idx=code-1.
+ *   Same numeral, different meanings (13:35 finding 3 stands for 0x12;
+ *   now proven for the whole burst set below).
+ * - Logic->game (ADDENDUM138 stamps, restated): 0x11 set_is_in_bed
+ *   vt 0x140b86c78 stub 0x140378370, LEAs 2 {@0x14076a265,@0x14076a2df in
+ *   0x14076a210}; 0x18 set_is_saving_game vt 0x140ba7978 stub 0x14037cff0,
+ *   LEA 1 {@0x140743404 serializer_b}; 0x19 set_is_face_mask_visible
+ *   vt 0x140b06c40 stub 0x14037d500, LEA 1 {@0x140748dd4 serializer_b};
+ *   0x1c set_is_photo_mode vt 0x140b72670 stub 0x14037e970, helper
+ *   0x14078c490; 0x2e set_trim_ui vt 0x140b85878 stub 0x140387bb0,
+ *   helpers 0x140694eb0 + serializer_b @0x14074958e. Executor arms
+ *   ADDENDUM134 ([event+8]->[sim+0x3c74/76/75/70/77]).
+ * - Game->logic twins (stub values): 0x11 spawn_whirlpool
+ *   vt 0x140af7e30; 0x18 clear_keypad_button vt 0x140b6a890; 0x19
+ *   apply_settings vt 0x140b6b670; 0x1c set_audio_volumes
+ *   vt 0x140ba0110; 0x2e debug_ignite_tree vt 0x140b0e5d0. Microprocessor
+ *   slot0 imposters per code excluded (ADDENDUM138).
+ * - Slot20 producers (NEW): code8->whirlpool @0x1407b54ba; code4/5->
+ *   clear_keypad @0x1407b4652/@0x1407b48da (shared tail @0x1407b465c);
+ *   code0x11->unlock_islands vt 0x140bb0a58 @0x1407b3438 (stub 0x1403823e0
+ *   =0x25) + singleton+0x08 gate; code0x18->debug_spawn_animal
+ *   vt 0x140b8a798 stub 0x14038a880 (=0x34) @0x1407b3c63 alloc0x10 tail
+ *   @0x1407b3be1; codes 0x19/0x1c->debug_spawn_creature vt 0x140b895b0
+ *   stub 0x14038ae50 (=0x35) @0x1407b3cdb/@0x1407b3e7a alloc0x20 tail
+ *   @0x1407b3ced; code0x2e = bit9 toggle @[rcx+0x1b04] NO alloc (NOT
+ *   ignite_tree: that is slot20 code0x46 @0x1407b33b4 LEA @0x1407b33cc);
+ *   apply_settings LEA @0x140850999 (owner 0x14084f550, not slot20);
+ *   set_audio_volumes LEA @0x140695e0c (ctor owner 0x140695e00-range,
+ *   not slot20).
+ * - Dispatcher consumers (heads only except 0x18): code0x11 @0x140792918
+ *   whirlpool matrix head; code0x18 @0x14079337e trivial store COMPLETE;
+ *   code0x19 @0x1407933b7 online-gated loop head; code0x1c @0x140793499
+ *   audio-volumes head; code0x2e @0x1407912c0 ignite head.
+ * - Slot0 alloc sizes: 0x140695e70 free-0x10 (spawn_animal et al.),
+ *   0x140695f90 free-0x20 (spawn_creature + set_audio_volumes),
+ *   0x140695ea0 free-0x8 (whirlpool/tornado class). See PROGRESS-A 13:42.
+ * Scratch: scratch/burst_1340/.
+ */
+
+/* ADDENDUM153 (2026-12-10 13:45 UTC session): twin-producer completion --
+ * clear_keypad_button (vt 0x140b6a890, stub 0x14037cff0 = 0x18, slot0
+ * 0x140695ea0 free-0x8) + apply_settings (vt 0x140b6b670, stub
+ * 0x14037d500 = 0x19, slot0 0x140695e70 free-0x10). No persisted struct
+ * changed; producer/consumer legs recorded by address only.
+ * - clear_keypad producers (4): slot20 code4 @0x1407b463a (alloc8,
+ *   push via [rbp+0xc0], local tail [r14+0x3c38]: 0x140250c40 x2 on
+ *   [+0xa8+0x60]/[+0xb0+0x60] + *0x128(r8=0) + [rdi+0xe0]=0), slot20
+ *   code5 @0x1407b46bd (type-0xb 0x30-alloc vt 0x140b12530 pushed
+ *   FIRST, dirty bit2 set/clear @0x1407b4816/@0x1407b48a9, then
+ *   alloc8 @0x1407b48c2 -> jmp shared push @0x1407b465c executing
+ *   code4 tail), executor idx0x11 @0x1407b6c48 (payload byte ->
+ *   [r13+0x3c74]; payload!=0: emit BEFORE local tail, then [r13+0x2a08]
+ *   +0xa0/+0x9c-float leg, 0x1c bytes: 0 on {+0x2a08,+0x29f8,+0x2a00}
+ *   1 on +0x3c00, *0x128 r8=0/1, 0x140698990, [0x140cef64e] copy;
+ *   payload==0: [+0x3c00]+0x1c=0, [+0x29f0]+0x1c=1), executor idx0x12
+ *   @0x1407b6dff (payload byte -> [r13+0x3c73]; payload!=0: [+0x2a08]
+ *   float leg, 0x1c=0 on {+0x2a08,+0x29f8,+0x2a00,+0x29f0},
+ *   0x1406af0e0(lea [r13+0x2b18]), local tail, emit via [rsp+0x60],
+ *   [[r13+0x3bf0]+0x1c]=1 + 0x140699340(r8=0x3c); payload==0:
+ *   [+0x29f0]+0x1c=1, [+0x3bf0]+0x1c=0). All arms end jmp 0x1407b91d6.
+ *   clear_keypad event = 8B vt-only, NO payload store in any producer.
+ * - clear_keypad consumer: dispatcher code0x18 @0x14079337e =
+ *   `[r15+0x518]=r13` + jmp epilogue (ADDENDUM152) -- COMPLETE as
+ *   written (no +8 read exists to consume); trivial arm is correct.
+ * - apply_settings producer (sole): sync_dispatch @0x14085095d:
+ *   byte [r15+0x94] -> ebx @0x140850979, alloc0x10 @0x140850981,
+ *   vt @0x140850999, payload @+8 @0x1408509a3, push queue
+ *   [r14+0xce6b8] @0x1408509b0; then 5 floats [r15+0x64..0x74] x100.0f
+ *   ([0x140bb4c18]) -> 0x14024e940 x5 on [[r14+0xce150]+0x68] fields
+ *   +0xe8..+0x108, then 0x140695dd0(rcx=queue, 5 floats). Entry code
+ *   reaching @0x14085095d NOT walked. Checkpoint-A name for owner
+ *   0x14084f550 = `game_state_request_dispatch` (REA ev_22d644ab);
+ *   SYMBOLS-A filing = `game_state_sync_dispatch` (ADDENDUM134).
+ * Scratch: scratch/clearkeypad_1343/asm/.
+ */
+
+/* ADDENDUM154 (2026-12-10 13:46 UTC session): apply_settings entry-head
+ * closure (game_state_sync_dispatch 0x14084f550). No persisted struct
+ * changed; dispatch-code reach + tail producers recorded by address.
+ * - JT @0x140851710 idx=code-1 (27 entries, RVA, range cmp 0x1a
+ *   @0x14084f593): code0x10 idx15 -> 0x14085095d AND code0x11 idx16 ->
+ *   0x14085095d (shared apply_settings arm). Code8 idx7 -> 0x140850b69
+ *   (set_is_simulation_paused vt 0x140b5ad68 byte0 + set_is_photo_mode
+ *   vt 0x140b879b8 byte1 gated [sim+0x3c70]==0).
+ * - Sole caller @0x140869696 in game_state_tick_update 0x140869530:
+ *   ring drain over [r14+0xce130] array, count [r14+0xce140],
+ *   capacity [r14+0xce138] (divl slot @0x14086967b); r9d = code.
+ * - Tail producer 0x140695dd0 enqueue_set_audio_volumes_event:
+ *   alloc0x20 vt 0x140ba0110, floats @+8/+0xc/+0x10/+0x14/+0x18,
+ *   tail-jmp 0x140236ed0. At apply site raw floats (no x100).
+ * - Pre-enqueue callee 0x1406fe730 video_settings_dispatch_by_mode:
+ *   switch [rcx+0x60] modes 0..3, tail-jmps per mode; bodies not walked.
+ * Scratch: scratch/applysettings_1346/asm/.
+ */
+
+/* ADDENDUM155 (2026-12-10 13:49 UTC session): singleton head+0x20
+ * string bounded negative. No struct field renamed; layout pin only.
+ * - Head layout (defaults-init 0x140296ba0): dword +0x00 day_length,
+ *   dword +0x04 night_length, bytes +0x08..+0x0a, MSVC string +0x10
+ *   (ptr@+0x10, len@+0x18; default data/tiles/island12.xml; serializer
+ *   key base_island), MSVC string +0x20 (ptr@+0x20, len@+0x28; default
+ *   data/tiles/arid_island_5_14.xml), bytes +0x30..+0x41.
+ * - The +0x20 string is constructed/copied/destroyed (0x140296ba0 /
+ *   0x1402969a0 @0x140296a2f-a58 / 0x140296c70) but has NO leg in the
+ *   serializer second entry 0x1402950d0 (ret @0x140295daa) and no Lua
+ *   setter/getter leg in the retained censuses -- a live-but-unpersisted
+ *   member. Do not invent a serializer key name for it.
+ * Scratch: scratch/head20_1349/asm/.
+ */
+
+/* ADDENDUM156 (2026-12-10 13:54 UTC session): ce130 request-code ring
+ * producer/consumer closure (game_state_tick_update 0x140869530 drain).
+ * No persisted struct changed; ring header + producer map recorded.
+ * - Ring header at game+0xce130: buf qword +0x00, cap dword +0x08,
+ *   head dword +0x0c, count dword +0x10 (inline push @0x14084f3c6
+ *   decodes all four: [rbx]=buf, [rbx+8]=cap, [rbx+0xc]=head,
+ *   [rbx+0x10]=count; slot=(head+count-1)%cap).
+ * - Consumer (sole): 0x140869530 drain @0x14086965c-6a4 -> codes
+ *   (r9d) into game_state_sync_dispatch 0x14084f550 @0x140869696;
+ *   frees array + zeroes buf/cap/head, count NOT zeroed.
+ * - Producers of codes: inline imm10 push (slot15 0x14084f230
+ *   @0x14084f3c6-40a, the ONLY direct array store); [game+0xcde80]
+ *   proxy virtuals slot+0x98 (slot8 0x14084e670 tail-jmp), slot+0xa0
+ *   (slot9/virtual_72 0x14084e6f0), slot+0xb8 (slot10 0x14084ea00,
+ *   twice on decline) -- each gets r8/r9=lea ce130 + rdx=lea cdcf0.
+ *   Detach via proxy vt+0x80 @0x1408519ad + null +0xcde80.
+ *   UI-menu generators of the proxied codes are C-lane, by address.
+ * Scratch: scratch/ringprod_1351/asm/.
+ */
+
+/* ADDENDUM157 (2026-12-10 13:57 UTC session): singleton head+0x40/+0x41
+ * serializer-only consumer gates closed. No persisted struct changed.
+ * - +0x40 override_time (NO Lua setter/getter leg; serializer key
+ *   override_time at 0x140b18c20, sole xref @0x140295c9e): default 0.
+ *   Writers: executor idx9 @0x1407b6a3b (event byte@+8 -> singleton+0x40
+ *   + mirror [simctx+0x340] @0x1407b6a4b) and UI/state write
+ *   @0x14079ca36 (checkbox byte -> singleton+0x40, owner 0x14079c4a0).
+ *   Consumers: world-clock tick 0x1402b9070 cmpb @0x1402b909f (delays
+ *   [rbx+8] advance when set; wraps using day_length*3600 @0x1402b90b0);
+ *   sync leg @0x1408534f6 (owner 0x140852eb0) sete -> 0x14022e490
+ *   set_time_of_day_stepping enqueue; UI read @0x14079bb3a and dirty/gate
+ *   legs @0x14079ca95/ca9f @0x14079cb5c/cb66/cb75 @0x14079cc2e.
+ * - +0x41 override_wind (serializer key override_wind at 0x140b18ca8,
+ *   sole xref @0x140295d29): default 0. Writers: executor idx10
+ *   @0x1407b6abb (event byte@+8 -> singleton+0x41 + mirror [simctx+0x34c]
+ *   @0x1407b6acb) and UI/state write @0x14079ca62. Consumers: weather
+ *   step tail @0x1402c3f72 cmp %sil,0x41 (when set, [rbx+0xc] takes
+ *   [rdi+0xa8] instead of the leg's own computed float); serializer_b
+ *   0x1407425a0 gate @0x140748e73 (loads [game+0xbae90] into xmm11 when
+ *   set, paired with +0x3f override_weather gate @0x140748e4a); UI read
+ *   @0x14079bb59 and dirty legs @0x14079cab9/cac3/cbbb/cbc5/cbd4/d0ad.
+ * - Network path: wire 0x59 leg @0x140863718 (cmpb/sete inverted ->
+ *   enqueue 0x140694960 set_override_time vt 0x140b86d80 stub 0x140376180
+ *   imm 9) and wire 0x8a leg @0x140863730 (inverted ->
+ *   enqueue 0x1406949b0 set_override_wind_direction vt 0x140b76400 stub
+ *   0x140376580 imm 10); sibling weather wire 0x5d leg @0x140863700 ->
+ *   enqueue 0x140694910 vt 0x140ba96b8 stub 0x1400f7ab0 imm 8 (for
+ *   contrast; +0x3f is Lua-exposed). Executor idx9/idx10 are the
+ *   logic-side consumers of those two vts; their singleton stores are
+ *   the ONLY direct singleton+0x40/+0x41 writes in the accessor census
+ *   besides the UI/state copies in owner 0x14079c4a0.
+ * Scratch: scratch/override40_1358/asm/.
+ */
+
+/* ADDENDUM158 (2026-12-10 14:01 UTC session): singleton +0x3f override_weather
+   consumer map (closes 13:57 next-step (b); no persisted struct changed).
+   Writers: Lua setter 0x1405b0960 @0x1405b102c (key override_weather@0x140b18c40);
+   executor idx8 @0x1407b69bb (+mirror [sim+0x330] @0x1407b69cb) fed by wire 0x5d
+   @0x140863700 -> enqueue 0x140694910 -> vt 0x140ba96b8 -> stub imm 8; UI write
+   0x14079ca0a (owner 0x14079c4a0); bulk-packet apply @0x14086415a (owner
+   0x14085f6a0, packet+0x2d via 0x140296910 thunk). Readers/gates: env-ctx
+   lerp @0x1402c2e55 (owner 0x1402c2d20, factor 0.01 [0x140bb3dd8], je-skip when 0);
+   weather-step hard overwrite @0x1402c3f86 (fragment 0x1402c3f6d: [rdi+0x90/0x98/0xa0]
+   -> [rbx+8/4/0x10] when !=0); serializer_b substitution @0x140748e4a
+   ([game+0xbae7c/84/8c]->xmm8/9/10) + inverted flag @0x140748edc sete r14b ->
+   [ev+0x28]; sync-out @0x1408534da sete dl -> maker 0x14022e3f0 @0x1408534e5;
+   UI read @0x14079bb1b. Lua getter emit @0x1405b090b (cmpb/setne). Three
+   override bytes +0x3f/+0x40/+0x41 now complete (ADDENDUM157 pair + this). */
+
+/* ADDENDUM159 (2026-12-10 14:05 UTC session): bulk-packet apply block walked as a
+   WHOLE (closes 14:01 next-step (d); no persisted struct changed -- wire-0x88
+   packet layout now pinned round-trip). Owner 0x14085f6a0 (CLIENT-RECEIVE
+   dispatcher, ADDENDUM117), JT @0x1408682bc idx135/type 0x88 -> leg head
+   0x140863fae (own pefile JT decode, 196 entries). Leg 0x140863fae..0x140864275
+   (148 insns; r12 = msg = result of 0x1408af670 @0x14085f7db, rax aliases r12):
+   PHASE A (33-byte unpack, NO leg-local null/gate checks; singleton assumed
+   live): 18x thunk 0x140296910 stores @ singleton+0x32/33/34/35/36/37/38/39/3a/
+   3b/3c/3d/3e/3f/40/41/08/0a and 15x accessor 0x1402968f0 (returns
+   singleton+0x48; own bytes call 0x140296940 + add rax,0x48, 18B ev_90594dab)
+   stores @ (singleton+0x48)+0x02/04/03/05/06/07/0b/10/11/12/00/01/13/09/08.
+   PHASE B: 3x selector-notify 0x1408cf800 (ev_39123b0b 253B; J:503 concurs:
+   walks {entries@+0x60,cap@+0x68,head@+0x6c,count@+0x70} div @0x1408cf845,
+   first byte==dl @0x1408cf847, [rcx+0x94]=index @0x1408cf85d, r8b!=0
+   relayouts +0x78 ring div @0x1408cf8bb; miss = silent no-op) with
+   rcx=[[world+0x3c28]->+0x328/+0x318/+0x320]+0x78, edx=packet+0x2d/2e/2f
+   re-reads, r8b=1 @0x140864179-1e9. PHASE C: 0x1406aefb0 refresh
+   (ev_304ba174 298B/16, sole E8 @0x1408641ff) rcx=[world]+0x2b18 rdx=rsi;
+   [world+0x4f6]=0 @0x14086420b; 0x1405f2e20 current-world getter (ev_d0cf8409
+   40B/6) null-je 0x14085f974 @0x140864224 (ONLY early exit; Phase A/B already
+   applied); gates on [rbx+0x28c]==1 vs (singleton+0x48)+0x01/+0x00 reads
+   @0x140864233/247 + [world+0xc94]/[world+0xc9c] @0x140864258/261, else
+   [rbx+0x2408]=0 (death-screen clear) @0x14086426e; jmp 0x14085f974.
+   WIRE PACKET MAP (packet+0x10..+0x30, confirmed against BOTH makers;
+   18x thunk-910 stores + 15x +0x48-accessor stores; 33 lanes exactly once).
+   Packet -> head (singleton absolute offsets; +48 lanes shown absolute):
+   +0x10->+0x32 (settings_menu_lock, edx reg lane); +0x11->+0x4a; +0x12->+0x4c;
+   +0x13->+0x4b; +0x14->+0x4d; +0x15->+0x4e; +0x16->+0x4f; +0x17->+0x53;
+   +0x18->+0x08; +0x19->+0x33; +0x1a->+0x34; +0x1b->+0x35; +0x1c->+0x36;
+   +0x1d->+0x37; +0x1e->+0x58; +0x1f->+0x59; +0x20->+0x5a; +0x22->+0x48
+   (head+0x00 carrier); +0x21->+0x49; +0x27->+0x5b; +0x23->+0x38;
+   +0x24->+0x39; +0x25->+0x51; +0x26->+0x50 (the SECOND +0x08-named lane:
+   (singleton+0x48)+0x08, a DIFFERENT subobj from head+0x08 -- do NOT merge);
+   +0x28->+0x3d; +0x29->+0x3e; +0x2a->+0x3a; +0x2b->+0x3b; +0x2c->+0x3c;
+   +0x30->+0x0a (settings_menu); +0x2d->+0x3f; +0x2e->+0x40; +0x2f->+0x41.
+   NOTE packet+0x30 -> head+0x0a (settings_menu), NOT head+0x00
+   (day_length/night_length dword +0x00 carrier is packet+0x22 via +0x48-base
+   +0x00 @0x14086409a/a5). WRITERS (own decode this session): host
+   0x14022f470 (wire 0x88, vt 0x140b11278, ev_b1776ae5 555B; E8=3: host loop
+   @0x140855d73 owner 0x140852eb0 + host c2s-0x48 legs @0x14085a588/74e owner
+   0x140855e20; REA ev_367c4338 rows={852eb0}) gathers 30 head reads @
+   0x140855acc-c41 into stack lanes rsps 110..20 descending @0x140855c46-d73
+   (edx=head+0x32); C2S 0x48 maker 0x140237370 (vt 0x140b52280 slot0
+   0x140232bb0 strict codec, ev_bafd0feb 463B; E8=3: lua @0x1405b12d7,
+   UI @0x14079dd72, slot20 @0x1407b37ab) straight order NO swap. All 3
+   client producers + host loop read head bytes in the IDENTICAL order
+   0x0a,0x41,0x40,0x3f,0x3c,0x3b,0x3a,0x3e,0x3d,0x50,0x51,0x39,0x38,0x5b,0x49,
+   0x48,0x5a,0x59,0x58,0x37,0x36,0x35,0x34,0x33,0x08,0x53,0x4f,0x4e,0x4d,0x4b,
+   0x4c,0x4a (own decode; UI block head @0x14079da10 window-desyncs -- starts
+   mid-insn, aligned from 0x14079da29). No defect minted.
+   Scratch: scratch/bulkpacket_1407/asm/. */
+
+/* ADDENDUM160 (2026-12-10 14:10 UTC session; closes 14:05 next-step (d)
+ * head+0x48/+0x49 consumer semantics -- comment block only, no persisted
+ * struct changed. Both bytes were already named in key-space (SYMBOLS-A:368
+ * + ADDENDUM142 standing); this session pins their first behaviour gates.
+ * Block base = singleton+0x48; absolute offsets:
+ *   +0x48 (block+0x00) third_person            -- Lua/SAVE/UI name verified
+ *        (setter lea "third_person"@0x140b185c8 @0x1405b0b24 -> store
+ *         @0x1405b0b3c; getter emit @0x1405afb5e/cmp @0x1405afba1;
+ *         serializer block+0 arm lea @0x140294826 / store (%rdi)
+ *         @0x140294892). Ctor default 1 (ADDENDUM143 block+0..3 dword).
+ *   +0x49 (block+0x01) third_person_vehicle    -- setter lea
+ *        "third_person_vehicle"@0x140b18640 @0x1405b0b44 -> store
+ *         @0x1405b0b5c; getter emit @0x1405afbc0/cmp @0x1405afc03;
+ *         serializer block+1 arm lea 0x1(%rdi) @0x1402948ab/key
+ *         @0x1402948af). Ctor default 1.
+ * FIRST BEHAVIOUR GATES (both the same shape, TWO independent owners):
+ *   (i) bulk-packet Phase C (ADDENDUM159): owner 0x14085f6a0, via
+ *       0x1402968f0: [r12-world+0x28c]==1 -> test block+0x01 (+0x49)
+ *       @0x140864233/238 je clear; else test block+0x00 (+0x48)
+ *       @0x140864247/24c je clear; -> [rbx+0x2408]=0 @0x14086426e.
+ *   (ii) tick producer: owner 0x14078c7a0 (own .pdata
+ *       0x14078c7a0-0x140790843), code-0x60 arm: event stamp 0x12 pushed
+ *       FIRST (@0x140790736-752), then [r15+0x28c]==1 -> test +0x49
+ *       @0x140790761/766; else test +0x48 @0x140790776/77b; pass (+
+ *       [r13+0xc5c/c64]==0) TOGGLES [r15+0x2408] @0x140790795-a0
+ *       (+ mirror [r13+0xbce] when [r13+0x4bd]!=0); fail clears it
+ *       @0x1407907ba. Sole E8 caller of owner @0x1407933ad own census.
+ *   Selection rule (both): vehicle-context ([.+0x28c]==1) uses
+ *   third_person_vehicle (+0x49), otherwise third_person (+0x48).
+ *   Do NOT merge the two +0x2408 stores (bulk-path unconditional clear
+ *   0x14086426e vs tick-path toggle 0x1407907a0) -- same screen-state byte,
+ *   different writers/obligations.
+ *   Writers: Lua setter @0x1405b0b3c/5c; UI toggle stubs 0x14079d7f0
+ *   (+0x48 flip @0x14079d811) / 0x14079d830 (+0x49 flip @0x14079d851),
+ *   both jmp republish 0x14079d9f0, 0 direct E8 callers (widget
+ *   callbacks); bulk apply @0x1408640a5 (block+0) / @0x1408640b2
+ *   (block+1); serializer setne stores. Other singleton-proven
+ *   +0x48/+0x49 touches are bulk-republish copies only (Lua/UI/slot20/
+ *   host packs @0x1405b10e9/f5, @0x14079dafe/b0e, @0x1407b35b0/bc,
+ *   @0x140855b7f/8b) + UI refresh copies @0x14079c3fd/410. Bounded
+ *   negative: no OTHER singleton-proven behaviour gate on either byte
+ *   (49 byteish 0x48(%rax) candidates -> 11 singleton-proven, all
+ *   accounted; 22 total 0x49(%rax) hits, all non-singleton forms are
+ *   unrelated structs e.g. [rdi+0x4a8] camera-state @0x1403545f4).
+ *   Scratch: scratch/thirdperson_1408/. See PROGRESS-A 14:10 findings.
+ */
+
+/* ADDENDUM161 (2026-12-10 14:12 UTC session): vehicle_damage lone
+ * consumer gate. Owner 0x14040f3a0 (20,973B; steam-component slot-107
+ * tick, B:714 identity; REA ev_9484f0cb). Gate @0x140410641-0x1404106a4:
+ *   r14==this (mov %rcx,%r14 @0x14040f418); sil==0 (xor esi,esi
+ *   @0x14040f486, sole pre-gate write).
+ *   1. [this+0x7b1]!=0 -> skip (fire-once latch).
+ *   2. singleton+0x35 engine_overheating==0 -> skip.
+ *   3. block+0x02 vehicle_damage==0 -> skip (abs+0x4a).
+ *   4. [this+8]<2 -> skip (0x140141270 [rcx+8] leaf).
+ *   Pass: count=[ [this+0x58]+0xa8 ]+0x10 (0x14019dd90 leaf) ->
+ *   xmm0=count/24.0f ([0x140bb4b64]); xmm1=0.6f ([0x140bb419c]);
+ *   call thunk 0x140174000->0x1409bdfc0 (body not walked);
+ *   [this+0x7b1]=1. Converges @0x1404106a4 into the 0x1402ee6b0
+ *   ([.+0x20]!=0) checks on +0x1c8/+0x200. The [this+8]*0.1 clamp
+ *   (@0x1404105f9-63c via 0x1408f26a0) is BEFORE/outside the gate
+ *   (unconditional every tick). Defaults: engine_overheating=0
+ *   (ctor dword 0x100 @+0x34 lane), vehicle_damage per block ctor.
+ *   Scratch: scratch/vehdamage_1412/. See PROGRESS-A 14:12.
+ */
+
+/* ADDENDUM162 (2026-12-10 14:15 UTC session): singleton+0x35
+ * engine_overheating behaviour-gate census. Accessors: 0x140296940
+ * (singleton base; REA ev_6522f6d6 user_defined) / thunk 0x140296910
+ * (jmp 0x140296940). Key: setter key `engine_overheating@0x140b18448`
+ * (own-pefile cstr) -> store @0x1405b0e84; getter cmp @0x1405b0413;
+ * serializer second entry +0x35 leg agrees; ctor default 0
+ * (dword 0x100 @+0x34 lane, 0x140296c37). UI toggle stub 0x14079d5b0
+ * (51B, flip via sete @0x14079d5c6, store @0x14079d5d1, jmp republish
+ * 0x14079d9f0; 0 E8 callers, no qword home).
+ * Behaviour gates (7 total img-wide, ALL conjunctive +0x35!=0 &&
+ * +0x4a vehicle_damage!=0, fail-closed; abs+0x4a==block+0x02):
+ *   - 0x14041064f steam tick (ADDENDUM161): latch [this+0x7b1].
+ *   - 0x14034f526 engine slot107 (a) threshold 115.0f ([0x140bb4c2c])
+ *     vs [this+0x410] -> vt+0x20 randomise + LCG [this+0x448];
+ *     (b) @0x14034f594 latch [this+0x5ca] -> count/24.0f/0.6f ->
+ *     0x1409bdfc0 (body not walked).
+ *   - 0x140354fe2 jet (a) latch [this+0x4d9] -> transform/alloc;
+ *     (b) @0x140355ab1 sum [this+0x3f8] + [this+0x1bc]>200.0f
+ *     ([0x140bb4c60]) + [this+0x4d9]==0 -> same latch (r15b==0
+ *     proven: xor @0x14035355a, =1 @0x1403535ab, &=~1 @0x140355347).
+ *   - 0x140420948 threshold 1500.0f ([0x140bb4cec]) vs [this+0x428]
+ *     lerp 0.001f ([0x140bb3d78]) -> vt+0x20 + LCG [this+0x454];
+ *     latch [this+0x451] (r12b==0: xor r12d @0x140420478 sole write).
+ *   - 0x14044c67e mirror of engine (a) threshold 115.0f vs
+ *     [[this+0x638]+0xec], LCG [this+0x6d0]; (b) @0x14044c6e3 latch
+ *     [this+0x6a5] (sil==0: xor esi @0x14044c142 sole write).
+ *   Latch-leg effect (b)-class: count=[[this+0x58]+0xb8] (0x14040f3a0
+ *   variant uses 0x14019dd90 [rcx+0x10] leaf) -> xmm0=count/24.0f
+ *   ([0x140bb4b64]) , xmm1=0.6f ([0x140bb419c]) -> call 0x1409bdfc0
+ *   -> latch=1. [this+8]>=2 required in every latch leg.
+ *   Non-gate proven touches: getter cmp @0x1405b0413, setter store
+ *   @0x1405b0e84, republish/UI reads @0x1405b113d/@0x14079c327/
+ *   @0x14079db6e/@0x1407b3604/@0x140855bd3/@0x14085a3ee, bulk store
+ *   @0x140864051, toggle pair @0x14079d5c2/d1. Census: 174
+ *   0x35(%reg) hits; 19 singleton-rax proven (7 gates + 12
+ *   setter/getter/republish/UI/bulk/toggle); %rdi serializer/copy/
+ *   ctor legs pinned ADDENDUM146; all %rbp forms frame locals.
+ *   Scratch: scratch/overheating35_1415/. See PROGRESS-A 14:15.
+ */
+
+/* ADDENDUM163 (2026-12-10 14:18 UTC session): singleton+0x0a
+ * settings_menu full behaviour census (completes the 14:15
+ * next-step (d) recommendation). Accessors: 0x140296940 (singleton
+ * base; REA ev_6522f6d6 user_defined) / thunk 0x140296910 (jmp
+ * 0x140296940). Keys: Lua `settings_menu@0x140b18360` (own-pefile
+ * cstr) -> setter store @0x1405b0dca, getter cmp @0x1405b028b;
+ * serializer key `creative_menu` @0x14029525a is the save alias
+ * (ADDENDUM146/147 adjudication stands: consumer semantics =
+ * SETTINGS MENU); ctor default 0 (BYTE [rcx+0xa]=0 @0x140296bef);
+ * server64 XML `settings_menu` -> +0x4f (types line 175) distinct
+ * config object, do NOT merge with singleton+0x0a.
+ * Behaviour gates (3 total img-wide, ALL fail-closed to a shared
+ * convergence; each requires +0x0a!=0 as a NECESSARY term):
+ *   - @0x1407af155 settings-menu-gated pass (owner 0x1407aec00,
+ *     ADDENDUM147): skips a double-math + 0x14079c4a0 positioned
+ *     pass when +0x0a==0.
+ *   - @0x14086d6e7 offline rogue pred_b (owner 0x14086d6d0,
+ *     ADDENDUM147) + @0x14086d78d online twin pred_c (owner
+ *     0x14086d740): +0x0a is one conjunct of the rogue-active
+ *     predicate (with [game+0x358]==0, [sim+0x3c70/3c72/3c73],
+ *     [sim+0x2b08]+0x84/85; the online twin adds the
+ *     [0x140cef64f] online gate + admin-ish [rax+0xa2/a3] leg).
+ * Writers: Lua setter @0x1405b0dca; slot20 flip pair
+ * @0x1407b31d5/e1 (owner 0x1407b3100; r15b==0 proven: sole write
+ * xor r15d @0x1407b316d); bulk-apply store @0x14086414c
+ * (packet+0x30 -> +0x0a, ADDENDUM159); host-start clear
+ * mov %dil,0xa @0x14088f9d2 (owner 0x14088ba90 tile-editor
+ * virtual_176; dil==0 there per ADDENDUM147 record -- host
+ * starts clear the byte). Non-gate touches: getter cmp
+ * @0x1405b028b, bulk republish reads @0x1405b1041/@0x14079da1e/
+ * @0x1407b3505/@0x140855ad1/@0x14085a2f3, field-copy legs
+ * @0x1402969fc/a00 (owner 0x1402969a0; rax=defaults temp, not a
+ * fresh accessor call) + serializer second-entry rdi legs
+ * (ADDENDUM146). Negative: NO 51B UI toggle stub for +0x0a
+ * exists (0 hits in 0x14079d* range) -- settings_menu is NOT
+ * UI-togglable via the debug-stub family; it is set via Lua
+ * setGameSetting / slot20 / network bulk / host-start clear.
+ * Census: 57 plain 0xa(%rax) (64 incl. indexed); 14 singleton-
+ * proven (3 gates + setter + getter + flip pair + 5 republish
+ * reads + bulk store + host-start clear); all other hits
+ * unrelated structs. Scratch: scratch/settingsmenu0a_1416/.
+ * See PROGRESS-A 14:18.
+ */
+
+/* ADDENDUM164 (2026-12-10 14:27 UTC session): singleton+0x39
+ * map_teleport full census (completes the 14:18 next-step (d)
+ * recommendation; +0x32 NOT censused here -- closed ADDENDUM148).
+ * Accessors: 0x140296940 (singleton base; REA ev_6522f6d6
+ * user_defined) / thunk 0x140296910 (jmp 0x140296940). Keys:
+ * Lua `map_teleport@0x140b184c8` (own-pefile cstr) -> setter
+ * store @0x1405b0f18, getter cmp @0x1405b059b; serializer key
+ * `dev_goto@0x140b5bc10` (lea @0x14029572b, helper 0x140192ce0
+ * @0x140295739) is the save alias (ADDENDUM147 adjudication
+ * stands: consumer semantics = MAP TELEPORT); ctor default 0
+ * (DWORD 0x1010000 @+0x38 @0x140296c3e: bytes +0x38=0 no_clip,
+ * +0x39=0 map_teleport, +0x3a=1 vehicle_spawning, +0x3b=1
+ * photo_mode). server64 XML `map_teleport` -> config+0x67
+ * distinct config object, do NOT merge with singleton+0x39.
+ * Behaviour consumer (1 total img-wide, copy-form NOT
+ * branch-form): @0x140698147 (owner 0x1406980e0, ADDENDUM147):
+ * unconditional movzbl copy -> [subobj=[rcx+0x90]]+0x1c enable
+ * byte (paired 0x58 copy @0x140698160 -> [rdi+0x88]+0x1c), then
+ * stepped ring scan @0x140698190-1cb skips entries whose +0x1c
+ * byte is 0. No fail-closed cmpb branch gate exists on +0x39
+ * (contrast +0x0a ADDENDUM163 / +0x35 ADDENDUM162).
+ * Writers: Lua setter @0x1405b0f18; UI toggle pair @0x14079d902/
+ * 911 (owner stub 0x14079d8f0, 51B, flip via sete @0x14079d906,
+ * store @0x14079d911, jmp republish 0x14079d9f0; SYMBOLS-I:2491
+ * concurs, A adopts in substance); bulk-apply store @0x1408640dc
+ * (packet+0x24 -> +0x39, ADDENDUM159 Phase A, via thunk
+ * 0x140296910, packet byte read @0x1408640d1). Non-gate proven
+ * touches: getter cmp @0x1405b059b (cmp %sil form, sil==0
+ * sentinel), bulk gather reads @0x1405b10c5/@0x14079dace/
+ * @0x1407b358c/@0x140855b5b/@0x14085a377 (5 producer gathers,
+ * head order pinned ADDENDUM159), UI-mirror read @0x14079c449
+ * (owner REA 0x14079bc20 ev_164d7c88 body to 0x14079c495;
+ * ->[rbx+0x1b0]+0x70 checked-state byte, non-gate). Copy-form
+ * legs in head-object spelling (%rdi/%rbx, MUST NOT merge
+ * into the %rax census): serializer @0x140295727 (dev_goto),
+ * forward copy @0x140296a9a/a9e (owner 0x1402969a0), reverse
+ * copy @0x140296d90/94 (owner 0x140296cc0; CONFLICTS :815
+ * stands). Unproven %rax hits are unrelated structs: cmpb
+ * @0x1406dc9c6 (rax=0x1408af200 result +0x39 field, paired
+ * +0x1c test), lea -0x39 @0x1400b4041, dword @0x14027345f,
+ * lea @0x1405d19f4, 9 indexed CRT forms. Census: 25 hits
+ * 0x39(%rax) (16 plain, 9 indexed); 12 singleton-proven (1
+ * copy consumer + setter + getter + 5 gathers + UI mirror +
+ * toggle pair + bulk store). Scratch:
+ * scratch/mapteleport39_1427/. See PROGRESS-A 14:27.
+ */
+/* ADDENDUM165 (2026-12-10 14:29 UTC session): singleton+0x32
+ * settings_menu_lock full census in ADDENDUM162/163/164 shape --
+ * completes the 14:27 next-step (d) trio; EXTENDS (does not redo)
+ * ADDENDUM148's gate adjudication, which already census-counted
+ * 0x32(%rax)=31 and named the 19 host legs. Accessors: 0x140296940
+ * (singleton base `&DAT_140d06810`; REA ev_6522f6d6 user_defined
+ * 95B/4) / thunk 0x140296910 (jmp 0x140296940; REA ev_a6cacbb8
+ * 5B/1, NO .pdata own pefile) -- the 19 gates call the THUNK, not
+ * 940 direct, so a naive call-940 window census misses them.
+ * Keys (own-pefile cstrs): Lua `settings_menu_lock@0x140b18388`
+ * (setter lea @0x1405b0fbd, owner 0x1405b0960 REA ev_dae13cfb
+ * 2500B; CONFLICTS :1374 stands) vs serializer `host_lock@0x140b5bc38`
+ * (lea @0x140295a71, helper 0x140192ce0; second entry 0x1402950d0
+ * REA ev_fde0a8a9 3291B). ADDENDUM148 adjudication stands:
+ * consumer semantics = SETTINGS MENU LOCK; host_lock is the save
+ * alias. Ctor default 1 (DWORD 0x10100 @+0x30 @0x140296c30 in
+ * ctor 0x140296ba0 REA ev_852c2a69: bytes +0x30=0 despawn_on_leave,
+ * +0x31=1 unlock_all_components, +0x32=1 settings_menu_lock,
+ * +0x33=0 infinite_batteries). Behaviour gates (19 total, ALL in
+ * host applier 0x140855e20, .pdata own 0x140855e20-0x14085e91c
+ * 35580B; REA ev_04094b8a user_defined 540B/8 Ghidra frag;
+ * CONFLICTS :1694 stands): each leg `call 0x140296910` +
+ * `cmpb $0,0x32(%rax)` (canon @0x140857929 wire 0x1e, own window
+ * scratch/lock32_1429/asm/win_140857929.asm; wire-0x48 variant
+ * @0x14085a284 peer-test-first, join @0x14085a5bd) then
+ * `[r12+0xa2]` admin test (r12 = 0x14023f610 sender lookup);
+ * locked+non-admin -> `je 0x14085d772` silent drop (next-envelope
+ * continue). Wires {0x1e,0x21,0x25,0x2a,0x2b,0x2c,0x31,0x32,
+ * 0x3a-0x40,0x48,0x49,0x4a,0x4b} (ADDENDUM148 JT proof stands;
+ * this session re-confirmed the two cmp spellings by window).
+ * Contrast +0x39 (ZERO branch gates, copy-only consumer
+ * ADDENDUM164) and +0x0a (3 branch gates ADDENDUM163): +0x32 is
+ * the ONLY head byte gated at the NETWORK ingress with a silent
+ * drop (no kick/ban/chat). Writers: Lua setter store
+ * @0x1405b0fd5 (owner 0x1405b0960; preceded by respawning +0x3c
+ * leg @0x1405b0fb8, followed by despawn_on_leave +0x30 @0x1405b0ff2);
+ * UI toggle pair @0x14079d302/311 (owner stub 0x14079d2f0, 51B,
+ * flip sete @0x14079d306, store @0x14079d311, tail jmp republish
+ * 0x14079d9f0; SYMBOLS-I:2489 concurs, A adopts in substance --
+ * NO checkpoint rename, CONFLICTS no row by grep); client bulk
+ * store @0x140863fb7 (packet ev+0x10 -> +0x32 via thunk, owner
+ * 0x14085f6a0 dispatcher, ADDENDUM148 finding 3 stands).
+ * Non-gate proven touches: getter emit `cmp %sil,0x32(%rax)`
+ * @0x1405b07e7 (owner 0x1405afa60 REA ev_cb4edbbd 3839B;
+ * setne-emit read-back, NOT a gate); 5 bulk-gather reads
+ * @0x1405b12cf/@0x14079dd50/@0x1407b37a7/@0x140855d6b/@0x14085a580
+ * (edx register lane -> makers 0x140237370/0x14022f470; gather
+ * window starts ~52-60 lines above each hit at the 0x140296940
+ * call -- 6-line window marks them UNPROVEN, long-window
+ * provenance proves singleton; do NOT merge register-lane
+ * reads with head-byte gate reads); debug-UI mirror copy
+ * @0x14079bc75 (owner 0x14079bc20 REA ev_15aeb41b 2166B/46 ->
+ * [rbx+0x100]+0x70 checked-state byte, non-gate). Copy-form
+ * legs in head-object spelling (%rdi/%rbx, MUST NOT merge into
+ * the %rax census): serializer @0x140295a62 (cmpb $1 suppress-
+ * default test) + @0x140295a6d (lea key) + @0x140295a8f
+ * (cmp %al readback) + @0x140295ade (mov %al store, owner
+ * 0x1402950d0); forward copy @0x140296a69/6d (owner 0x1402969a0
+ * REA ev_d42082d3 505B; CONFLICTS :813 stands); reverse copy
+ * @0x140296d5f/63 (owner 0x140296cc0 REA ev_0fd5f183 285B;
+ * CONFLICTS :815 stands). Census: 31 hits 0x32(%rax) image-wide
+ * (0 indexed forms); 25 singleton-proven by 6-line accessor
+ * window (19 gates + setter + getter + toggle pair + debug
+ * copy + bulk store), +5 long-window gathers, 1 FP
+ * @0x1403252a4 (imul $0,0x32(%rax),%edx -- unrelated struct,
+ * owner .pdata 0x140324fe0). Bounded negatives: NO slot20 flip
+ * for +0x32 (slot20 0x1407b3100 REA ev_edff0408 contains ONLY
+ * the gather read @0x1407b37a7 -- contrast the +0x0a flip pair
+ * @0x1407b31d5/e1 ADDENDUM163); NO host-start clear/store of
+ * +0x32 exists (0 hits in 0x140846300 span and 0 in the
+ * 0x14088f* tile-editor tail -- contrast the +0x0a clear
+ * @0x14088f9d2 ADDENDUM163). The byte therefore survives across
+ * host starts unless Lua-set / toggled / bulk-synced. Broad
+ * 0x32(%r*) unrelated hits (e.g. colour-permute @0x1400d2b10
+ * owner, sentinel call @0x1408fb720 owner) are NOT the
+ * singleton -- offset numeral alone is not identity.
+ * Scratch: scratch/lock32_1429/. See PROGRESS-A 14:2x.
+ */
+
+/* ADDENDUM166 (2026-12-10 14:29 UTC session): ce130 request ring.
+ * Layout at [game+0xce130] (game frame) / [menu+0xbdb90] (menu frame,
+ * identity vs game ring UNPROVEN -- bases differ by 0x12a0, recorded
+ * not claimed): {u32* buf +0x00, u32 cap +0x08, u32 head +0x0c,
+ * u32 count +0x10}. Elements are u32 dispatch codes consumed by
+ * game_state_sync_dispatch 0x14084f550 (drain in 0x140869530).
+ * Grow helper: 0x1408e7fa0 (count==cap -> realloc x2, min 0x20).
+ * Inline producers: slot15 0x14084f230 code 0xa @0x14084f40a;
+ * menu virtual_120 0x1408409d0 code 0x1e @0x140840b31 (SECOND direct
+ * store -- corrects ADDENDUM156 sole-store claim; numeral censuses
+ * miss it, base is [rbp+0xbdb90]).
+ * Forwards (ring addr by lea to [game+0xcde80] vslots): +0x98 tail-jmp
+ * @0x14084e69e; +0xa0 call @0x14084e765; +0x80 call @0x14084e7dc;
+ * +0xb8 calls @0x14084ea3d/@0x14084eaa4; detach +0x80 @0x1408519ad
+ * (0x140851860: byte[obj+0x1e]=0, [game+0xcde80]=NULL).
+ * Codes 0x10/0x11 (apply_settings) have NO inline producer --
+ * vtable-forward callee appends only.
+ * Drain tail zeroes buf/cap/head but NOT count (asymmetry, stands).
+ * Scratch: scratch/ringprod_1426/. See PROGRESS-A 14:29.
+ */
+
+/* ADDENDUM167 (2026-12-10 14:31 UTC session): menu/game state objects
+ * and the ce130 rings -- TWO RINGS adjudicated (closes ADDENDUM166
+ * open sub-question). Factory create_state_by_id 0x1408978c0 (REA
+ * ev_42d11245; CONFLICTS :1731 stands): id2 alloc 0xccbe0 @0x1408979ae
+ * + menu ctor 0x140898450 @0x1408979d8; id3 alloc 0xce7c0 @0x140897973
+ * + game ctor 0x140899650 @0x14089799d. Separate allocations (delta
+ * 0x1be0, menu smaller) => embed impossible.
+ * Correction: parallel-offset delta is 0x105a0 (NOT ADDENDUM166's
+ * 0x12a0 -- transposed digits; sites stand).
+ * Shared parallel cluster rel. UI-element base ctor 0x1406a63d0
+ * (REA ev_c7163547; C:1616 ui_element_base_ctor; CONFLICTS :1499):
+ *   base itself: menu +0xbd700 / game +0xcdca0 (ctx for 0x1401e4f40)
+ *   +0x050 arg2 subobject (menu +0xbd750 / game +0xcdcf0)
+ *   +0x1e0 holder ptr     (menu +0xbd8e0 / game +0xcde80)
+ *   +0x1e9 gate byte      (menu +0xbd8e9 / game +0xcde89)
+ *   +0x1f0 gate qword     (menu +0xbd8f0 / game +0xcde90)
+ *   +0x490 ring           (menu +0xbdb90 / game +0xce130)
+ *        {u32* buf+0, u32 cap+8, u32 head+0xc, u32 count+0x10}
+ *   +0x4b0 cursor ptr     (menu +0xbdbb0 / game +0xce150)
+ * Ring/holder/gate/cursor fields are DIRECT state-class fields at
+ * parallel offsets, NOT members of the 457B UI base (which ends
+ * ~+0x1a8). Menu forwards slots 8/9/10 (0x140840880/0x140840800/
+ * 0x140840850) mirror game slots 8/9/10 via holder vslots
+ * +0x98/+0xa0/+0xb8 (CONFLICTS :1670-1672 stand).
+ * Scratch: scratch/ringframe_1431/. See PROGRESS-A 14:31.
+ */
+
+/* ADDENDUM168 (2026-12-10 14:37 UTC): menu-ring drain identity.
+ * The menu input ring (menu+0xbdb90, UI-base-rel +0x490) IS drained:
+ * sole menu-frame caller @0x14083ecd7 (inside menu request switch
+ * 0x14083e420, menu+0xbdb90 passed as r9) -> drain body 0x1408d2080
+ * {loop slot div, code=[buf+slot*4], call [receiver.vt+0xb0], free+zero}.
+ * Menu slot6 (menu vt +0x30, 0x14083e3c0) drains a DIFFERENT ring
+ * (menu+0xbdcf8 deferred-owner ptr ring, elem*8, vcall +8) -- NOT
+ * the input ring. Direct-word census for the menu ring: 0 hits for
+ * 0xbdb98/0xbdb9c/0xbdba0; 0xbdb90(%reg) = exactly 5 lea sites.
+ * No persisted struct changed.
+ * Scratch: scratch/menudrain_1437/. See PROGRESS-A 14:37.
+ */
+
+/* ADDENDUM169 (2026-12-10 14:39 UTC): non-menu drain callers.
+ * Drain body 0x1408d2080 has exactly 3 E8 callers (own full-.text
+ * census; 0 jmp):
+ *   @0x14083ecd7 menu request switch r9=[menu+0xbdb90] (ADDENDUM168)
+ *   @0x14086fe13 component-editor slot5 0x14086fd90
+ *                 r9=[self+0x1740], r8=arg3, rcx=self
+ *   @0x140889f27 tile-editor slot5 0x140889ee0
+ *                 r9=[self+0xac8], r8=arg3, rcx=self
+ * The latter two rings are per-state input code-rings of OTHER
+ * state classes (vt 0x140b9fd30 component-editor COL 0x140bc5368;
+ * vt 0x140bb01f0 tile-editor COL 0x140bc34c0; both slot5 +0x28,
+ * both slot22 +0xb0). NEITHER passes the menu +0xbdb90 ring nor
+ * the game +0xce130 ring. No persisted struct changed.
+ * Scratch: scratch/nonmenudrain_1439/. See PROGRESS-A 14:39.
+ */
+
+
+/* ADDENDUM170 (2026-12-10 14:43 UTC): pause-menu confirm elements.
+ * Builder c_ui_pause_menu_interface slot1 0x1407a1230
+ * (vt 0x140b08ca0 slot1, COL 0x140bd4728; CONFLICTS :1608 stands)
+ * constructs, from loc ids via lookup 0x14020e550:
+ *   [this+0x80] delete-confirm   body 0x4b5 title 0x4b4 (ctor 0x140264410)
+ *   [this+0x90] quit-confirm     body 0x4b7 title 0x4b6 (ctor 0x14025b1c0)
+ *   [this+0x98] unsaved-confirm  body 0x4b9+"\n\n"+0x4ba title 0x4b8
+ *                                (ctor 0x14025b1c0; buttons save/0x4bb via
+ *                                 0x14025be80, mainmenu/0x4bc via 0x14025c090)
+ *   [this+0xa0] addon-editor     body 0x4be title 0x4bd (ctor 0x14025b1c0)
+ * Apply 0x1407a1ea0 mode-6 leg relabels [modeobj+0x90]:
+ *   offline (DAT_140cef64f==0) -> 0x4bf disconnect-confirm, modeword=1
+ *   online  (DAT_140cef64f!=0) -> 0x4c0 (text not decoded), modeword=2
+ * Loc ids 0x4b4..0x4bf: registration in 0x1401f7ce0 + exactly ONE
+ * consumer each (above). CONSTRUCTION/LABEL ONLY -- no save, delete,
+ * or disconnect execution in either body. No persisted struct changed.
+ * Scratch: scratch/quitprompt_1445/. See PROGRESS-A 14:43.
+ */
+
+/* ADDENDUM171 (2026-12-10 14:47 UTC): pause-button command/label slots.
+ * Create_a 0x14025be80 / create_b 0x14025c090 (526B twins):
+ *   0xa8 container via 0x140247fa0 + [vt+8](container,ctx)
+ *   0xc8 label via 0x140246ab0; param block: +0x30 = label (r8) [&temp],
+ *   +0x68 = command (r9) [&temp]; wired into [owner+0xd0] (a) / [owner+0xd8] (b)
+ *   via 0x140248890/0x140248900/0x14024a6b0; label applied via
+ *   0x14024ae40 (set_text on [owner+0x68], frees source).
+ * Pause legs: `save`@0x140b9b8a0 + loc 0x4bb -> create_a (rcx=[this+0x98]);
+ *             `mainmenu`@0x140ba2158 + loc 0x4bc -> create_b.
+ * Full string census: `save` 13 leas, `mainmenu` 4 leas -- all generic
+ * widget builders (0x140263730 x46 / 0x140263820 x142 / 0x140245450 x23)
+ * except the lua name-table entry `save` -> 0x1405b99b0 lua_server_save
+ * (checkpoint-A user_defined, name-table 0x14059c630 pairs).
+ * NO save/teardown execution in either creator body.
+ * No persisted struct changed.
+ * Scratch: scratch/pausebtn_1447/. See PROGRESS-A 14:47.
+ */
+
+/* ADDENDUM172 (2026-12-10 14:49 UTC): pause-button dispatch resolution.
+ * CORRECTS ADDENDUM171's "+0x68 command slot": create_a 0x14025be80 /
+ * create_b 0x14025c090 param block is a CTOR stack block, not object
+ * fields. Label string r8 -> 0xc8 child ctor 0x140246ab0 (c_ui_element_text,
+ * vt 0x140bad840) -> elem+0x58/+0x60 (len @+0x60). Command string r9 ->
+ * temp [rsp+0x78] -> 0x14024ae40(owner child [owner+0x68], ctx, &temp):
+ *   - container's spotted child text (label) is set via container path;
+ *   - command lands in [child+0x68] TEXTURE slot via 0x140244e40 (display
+ *     string + atlas resolve), i.e. drawn as an ICON NAME, not dispatched.
+ * No code compares any element string to "save"/"mainmenu" and routes
+ * to save/teardown: text slots 1/2/4 (0x140246c90/0x140246c10/0x140246da0)
+ * only advance/draw/remove; setter 0x140246f00 only cache-copies;
+ * colour-apply 0x140246fd0 / text-apply 0x140247140 only draw.
+ * Click/hover forwarders (0x1401e51ec/0x1401e52e0/0x1408d20cd) forward
+ * input to hovered element, never read string content.
+ * Pause confirm labels reach text via 0x14025bda0 ([confirm+0x98] child).
+ * No persisted struct changed.
+ * Scratch: scratch/pausedispatch_1449/. See PROGRESS-A 14:49.
+ */
+
+/* ADDENDUM173 (2026-12-10 14:56 UTC): pause confirm ptr-compare census.
+ * Question (14:53 next-step (c)): does any pause-interface slot compare
+ * the confirm-element pointers [this+0x80]/[+0x90]/[+0x98]/[+0xa0] against
+ * the clicked/hovered element and branch to save/delete/disconnect?
+ * Answer: NO identity compare exists. Builder stores (0x1407a16b9
+ * [r12+0x80], 0x1407a18ec [r12+0x90], 0x1407a1a6a [r12+0x98],
+ * 0x1407a1d1a [r12+0xa0]); apply 0x1407a1ea0 LOADS them only as receivers
+ * ([[rdi+0x80].vt+0x128] @0x1407a20f7 mode==4, [[rdi+0x90].vt+0x128]
+ * @0x1407a213f mode==6, [[rdi+0x98].vt+0x128] @0x1407a2159 mode==7,
+ * 0x140264af0(rcx=[rdi+0x80]) @0x1407a2124 mode==4) -- never compared.
+ * Pause-cluster +0x80/0x90/0x98/0xa0 cmp census: only mode-word cmpl
+ * (0x1407a28bc/0x1407a2914 on a DIFFERENT object rsi, +0x90 dword vs
+ * 2/0) and hover-clear cmp %rcx,[rbx+0x190/0x188] x16 @0x1407a2267-
+ * 0x1407a2437 (rbx=ctx; children at [rdi+0x68]+0xc0/a8/b0/b8/c8/e0/d0/
+ * d8 -- the +0x68 panel's fields, incl. the pause save/mainmenu BUTTON
+ * containers at +0xd0/+0xd8, cleared from hover -- never dispatched).
+ * Hover dispatch 0x1401e5190 forwards [host+0x1e0] via [vt+0xb0]/
+ * [vt+0x80] -- host is the frame/UI-space object, not the pause
+ * interface; no pause field is compared there either.
+ * Pause vt 0x140b08ca0 (own pefile): slot0 0x1407a2480 (57B deleting
+ * dtor, [this+0x68] teardown via 0x1401e0530), slot1 0x1407a1230,
+ * slot3 0x1407a1da0, slot22 shared stub 0x1400cee90, slot30 0x1406055a0
+ * (14B forwarder mov rcx,[rcx+0x68]; jmp [vt+0xf0] -- CONFLICTS stands).
+ * No persisted struct changed.
+ * Scratch: scratch/pauseptr_1456/. See PROGRESS-A 14:56.
+ */
+
+/* ADDENDUM174 (2026-12-10 15:03 UTC): pause-button container slot22.
+ * Question (14:56 next-step (c)): container child (0xa8 via ctor
+ * 0x140247fa0) slot22 (+0xb0) -- does it dispatch save/delete/disconnect?
+ * Answer: NO -- slot22 = shared stub 0x1400cee90 (xor al,al; ret, 3B,
+ * ev_71b04f84; 0 E8/E9 callers own census; 4577 aligned qword homes).
+ * Container class c_ui_element_capsule_tooltip (TD own pefile, COL
+ * 0x140bc8b60 <- vt 0x140b7e0d0 stamped @0x140248050 in ctor 0x140247fa0;
+ * SYMBOLS-C:2341 concurs). Slots of interest: slot0 0x140248ff0 (57B
+ * dtor) + slot1 0x1402480c0 + slot30 0x140248860 (46B visibility setter,
+ * tail 0x140248f10; SYMBOLS-C:428 concurs mechanism). Ancestors
+ * mm_ui_element 0x140b93570 / mm_ui_element_composite 0x140babb70 /
+ * c_ui_element_composite_ext 0x140b92b70 all share slot22 stub.
+ * Pause buttons are therefore inert on the press path in every walked
+ * body (pause vt slot22 stub + container vt slot22 stub + text-child
+ * slot22 dtor-stub). No persisted struct changed.
+ * Scratch: scratch/pausecontainer_1501/. See PROGRESS-A 15:03.
+ */
+
+/* ADDENDUM175 (2026-12-10 15:10 UTC): pause state-byte poller census.
+ * Question (15:03 next-step (c)): do any readers of [elem+0x1e] (press
+ * byte) / [container+0x70]+[container+0x8c] (pulse/alpha bytes) route
+ * to save/delete/disconnect execution?
+ * Answer: NO (bounded). [elem+0x1e] byte semantics: ctor 0 (text ctor
+ * @0x140246afe, container ctor r8b==0 @0x140247fe8, pause-cluster
+ * ctors @0x1407a13a4/1532/176e/2516); writers set 1 on press
+ * (mouse step @0x1401e54b2) / clear 0 on release (mouse step
+ * @0x1401e55a5, capture dispatch @0x1401e5239). Readers are all
+ * suppression/press-guard/drag/layout guards: 0x14024aba0/0x14024ac20
+ * press-mark pair ([+0xa4]=1/0 + colour 0x14024aff0), tick walk
+ * 0x140869530 ([rbp+0x50] layout select via 0x14024ea40), menu walk
+ * @0x14083e629-67e, colour/drag guards @0x1401e2226/2260/243f,
+ * @0x140246980, @0x140259b43/a1f9, @0x14025cd9b, @0x14063d78b/956.
+ * None calls save/delete/disconnect in any walked window.
+ * [container+0x70] byte (pulse): ctor-flagged, pulse tick 0x1402483f0
+ * increments [this+0x84] vs [this+0x80] and clears byte @0x1402485b5;
+ * slot30 0x140248860 zero-leg writes it; toggle @0x14025ce80 flips it;
+ * draw guards @0x1402588b6/@0x14025cd35 read it. [container+0x8c]:
+ * slot30 alpha byte; tail 0x140248f10 reads it via movzbl @0x140248f38
+ * for colour scaling (255.0f [0x140bb4c74]) and derives [this+0x1c]
+ * @0x140248fc9-d8. Pause-cluster (0x1407a1000-3000) has ZERO +0x1e
+ * cmp/test readers (4 ctor stores only) and ZERO save/delete legs.
+ * CORRECTION (own pefile this session): text vt 0x140bad840 slot22 is
+ * the SHARED STUB 0x1400cee90 (prior ADDENDUM172/174 prose called it
+ * 0x1402430d0, a size-0x58 deleting dtor whose sole home is
+ * composite_ext vt 0x140b92b70 -- pause press legs unchanged, still
+ * inert). No persisted struct changed.
+ * Scratch: scratch/pausepoll_1508/. See PROGRESS-A 15:10.
+ */
+/* ADDENDUM176 (2026-12-10 15:13 UTC session; fresh-lead round 9 gate strings).
+ * Loc 0x728 'Vehicle editing is disabled by server settings.' (DAT_140afe0e8,
+ * registered @0x140203005) and loc 0x729 'You must be authorised to use
+ * workbench.' (DAT_140afe180, @0x14020301e) are consumed ONLY inside
+ * build_interaction_result_text 0x140751d70 (own mov $0x728/%edx census:
+ * {reg @0x14020300c, consumer @0x140757024, twin @0x1407587ec} + add-form
+ * noise; 0x729: {reg, @0x140757067, @0x140758865}). Gate shape (both sites):
+ *   edx = [singleton+0x3a] (0x140296910 thunk @0x140756fea/@0x14075879d)
+ *   al  = ([player+0xa3]!=0 || [player+0xa2]!=0) (@0x140757001-017)
+ *   if (edx==0) emit 0x728; else if (!al) emit 0x729; else pass leg
+ *     (@0x14075709f -> 0x1404c8710 check -> loc 0x3c4 @0x1407570ba or
+ *      0x28c==2 leg loc 0x3c5 @0x14075710a, else settings-string leg).
+ * [singleton+0x3a] here is DISTINCT from the applier [singleton+0x32]
+ * admin gate (22:56) -- do not merge. No persisted struct changed.
+ * ' [SERVER OUT OF DATE]' (DAT_140b06d58) sole xref @0x140701edc inside
+ * network_server_browser_detail_out_of_date_label 0x1407015d0 type-2 leg
+ * (cmp $2,%r10d @0x140701e82); callers = mm_server_browser_refresh_and_
+ * connect_dispatch x2. Loc 0x9d8 'missing a component definition' consumer
+ * @0x14062fd41 (FUN_14062f480) is a text-build site; @0x14038bdb9 is a
+ * sized-delete size immediate (0x14095c65c), NOT a loc consumer.
+ * Scratch: scratch/freshlead9_1516/. See PROGRESS-A 15:13.
+ */
+
+/* ADDENDUM177 (2026-12-10 15:16 UTC session; [singleton+0x3a] writer hunt).
+ * Question (15:13 next-step (c)): who sets [singleton+0x3a], the byte
+ * gating loc 0x728 (edit-disabled) vs 0x729 (auth-required) in
+ * build_interaction_result_text 0x140751d70 read as "settings-present"?
+ * Answer: [singleton+0x3a] is vehicle_spawning (ctor default 1, DWORD
+ * 0x1010000 @+0x38 lane @0x140296c3e in ctor 0x140296ba0 ev_852c2a69:
+ * bytes +0x38=0,+0x39=0,+0x3a=1,+0x3b=1), NOT a settings-present flag.
+ * The 15:13 reading is therefore CORRECTED in mechanism, not in gate
+ * polarity: disabling vehicle_spawning makes the workbench/edit gate
+ * emit loc 0x728; enabling it (default) falls through to the
+ * admin/auth test for loc 0x729. Setter/getter/serializer AGREE on
+ * this byte (Lua key vehicle_spawning@0x140b5bab8, setter store
+ * @0x1405b0f78, getter cmp @0x1405b06c1, serializer lea @0x1402958cd)
+ * -- unlike +0x0a/+0x39/+0x32 which carry divergent aliases. Writers:
+ * Lua setter (above), UI toggle 0x14079d670 (51B, ev_06dc0403, tail
+ * republish 0x14079d9f0, 0 direct E8 callers), bulk-apply store
+ * @0x140864122 (packet+0x2a, serializer_a 0x14085f6a0). Readers beyond
+ * 0x140751d70 gates: dispatcher cmp gates @0x14078c83a/@0x14078f799 in
+ * 0x14078c7a0 (same +0xa2/+0xa3 pair), UI-mirror copy @0x14079c38b ->
+ * [[rbx+0x298]+0x70], bulk gathers @0x1405b1089/@0x14079da7e/
+ * @0x1407b3550/@0x140855b1f/@0x14085a33b. Copy legs (head-object
+ * spelling): serializer @0x1402958be/8c9/8eb/93a, forward
+ * @0x140296aa1/a5, reverse @0x140296d97/9b. Census: 19 hits
+ * 0x3a(%rax), 15 singleton-proven, 4 data-desync FPs
+ * @0x1403a512c/144/150/@0x1403a68e4. No persisted struct changed.
+ * Scratch: scratch/singleton3a_1520/. See PROGRESS-A 15:16.
+ */
+
+/* ADDENDUM178 (2026-12-10 15:18 UTC session): [singleton+0x31] unlock_all_components
+ * full census in ADDENDUM162-165/177 shape -- SIXTH head byte (proves the
+ * 15:16 next-step (c) condition: consumer set was open per ADDENDUM146 head
+ * map; 13 behaviour gates + 26/27 proven).
+ * Accessors: 0x140296940 (singleton base v_140d06810; REA ev_6522f6d6
+ * user_defined 95B/4) / thunk 0x140296910 (jmp 0x140296940; REA ev_a6cacbb8
+ * 5B/1, NO .pdata own pefile).
+ * Keys (own-pefile cstrs, ADDENDUM146 ev_b7007fef): Lua
+ * `unlock_all_components@0x140b5bc20` (setter lea @0x1405b0ff7 -> store
+ * @0x1405b100f owner 0x1405b0960 ev_dae13cfb; getter cmp @0x1405b08ab owner
+ * 0x1405afa60 ev_cb4edbbd) AGREES serializer second-entry lea
+ * @0x140295b88 owner 0x1402950d0 ev_fde0a8a9 -- unlike +0x0a/+0x39/+0x32
+ * aliases. Ctor default 1 (DWORD 0x10100 @+0x30 @0x140296c30 in ctor
+ * 0x140296ba0 ev_852c2a69: bytes +0x30=0 despawn_on_leave, +0x31=1
+ * unlock_all_components, +0x32=1 settings_menu_lock, +0x33=0
+ * infinite_batteries). Behaviour consumer families (all fail-closed or
+ * copy-form; NO silent-drop applier gate, NO network-batch gate):
+ *   - Chooser filter predicate 0x140609830 mode-0 arm (C:1767): gates on
+ *     {[entry+0x14]==0, [obj+0x338]==0, [obj+0x270]==0, +0x31==0} -> al=1
+ *     filtered (@0x14060985f, window win_14060985f.asm). byte==1 -> al=0
+ *     leg @0x14060989f (entry NOT filtered via this arm).
+ *   - Map display (B:484/H s304 own): builder 0x14069d0e0 head
+ *     @0x14069d1d1: [subobj+0x1c] = (singleton+0x08==0 ? 1 : 0) @0x14069d1c2,
+ *     then +0x31!=0 -> [rcx+0x1c]=0 x2 (@0x14069d1d7/e2), +0x31==0 ->
+ *     [rcx+0x1c]=1 x2 (@0x14069d1e8/f3) -- copy-inverted enable pair.
+ *     Legend reset 0x14069d390 @0x14069d3a1: +0x31!=0 -> legend-select
+ *     @0x14069d5dc; +0x31==0 && [disp+0x28c]==8 -> mode-8 clear path.
+ *   - Object/component gates (10x, paired [obj+0x270] + [obj+0x2ac] /
+ *     [obj+0x2b8] bit tests): @0x1407d2169/@0x1407d246b (mode-triple
+ *     dispatch leaves 0/1), @0x1407d4258/@0x1408082c5/@0x14080d77c
+ *     (0x2b8 bit0x80 pretest -> al/counter convergence), @0x1407e5c8b/
+ *     @0x1407e9c1e/@0x1407f83e7/@0x1407f85f6/@0x1407f8a01/@0x1407f8d7c/
+ *     @0x1407f9354/@0x1408083ea (+0x270 jne-skip, +0x2ac==0x25 je-skip ->
+ *     al/dil/dl/cl=0 pass leg).
+ *   - Save-path provenance read @0x140784ea4 (owner save_scene_with_network_sync
+ *     0x140784e30 REA ev_48470666): cmp %r12b(0),0x31(%rax) jne 0x140784f51
+ *     skip -- body beyond head NOT walked.
+ * Readers: UI-mirror copy @0x14079c305 -> [[rbx+0x148]+0x70] (owner
+ * 0x14079bc20 ev_15aeb41b). Bulk gathers: census has NO
+ * 0x1405b1xxx/0x140855xxx/0x14085axxx/0x1407b3xxx gather hits
+ * (contrast +0x3a/+0x39/+0x32 heads) -- the byte is NOT in the
+ * Lua-tail/UI-republish/slot20/host-loop/c2s-0x48 makers (register-lane
+ * reads @0x1405bd32b Lua-exec + @0x1406b00f7 map-prompt are NOT gathers).
+ * Writers: Lua setter @0x1405b100f; UI toggle pair @0x14079d542/551 (owner
+ * stub 0x14079d530, 51B, flip sete @0x14079d546, store @0x14079d551, tail
+ * jmp republish 0x14079d9f0 ev_305e0ab5; 0 E8 callers own census);
+ * host-start clear `mov %dil,0x31(%rax) @0x14088f9c9` (owner 0x14088ba90
+ * tile-editor virtual_176 amid +0x09/+0x0a/+0x08 clears @0x14088f9c0-fdb;
+ * dil==0 per ADDENDUM147 record -- host starts CLEAR the byte, ctor
+ * default 1 does NOT survive a host start); bulk-apply store packet+0x1c
+ * -> +0x31 (owner serializer_a 0x14085f6a0 ev_3b65c747, ADDENDUM159);
+ * +0x31=1 one-shot @0x140791593 (owner 0x140790850 dispatcher head region;
+ * adjacent +0x09=1 @0x140791555 + 0x10 event:8=0x1a alloc+queue pair).
+ * Copy legs (head-object spelling, MUST NOT merge into %rax census):
+ * serializer @0x140295b79 (cmpb $1), @0x140295b84 (lea key), @0x140295ba6
+ * (cmp %al), @0x140295bf5 (mov %al) owner second-entry 0x1402950d0;
+ * forward copy @0x140296a62/66 (owner 0x1402969a0 ev_d42082d3); reverse
+ * copy @0x140296d58/5c (owner 0x140296cc0 ev_0fd5f183).
+ * Census: 27 hits 0x31(%rax); 26 singleton-proven (setter + getter + 13
+ * behaviour gates + mirror + toggle pair + 2 register-lane + host clear);
+ * 1 FP @0x1409aa583 (CRT loader tail owner 0x1409aa564, no accessor
+ * window -- rax is a frame temp, `movb $0,0x31(%rax)` is padding-adjacent
+ * init, NOT the singleton). Broad 0x31(%r*) unrelated hits are other
+ * structs -- offset numeral alone is not identity.
+ * Scratch: scratch/unlock31_1518/. See PROGRESS-A 15:18.
+ */
+
+/* ADDENDUM179 (2026-12-10 15:24 UTC session): [singleton+0x36] ceasefire
+ * full census in ADDENDUM162-165/177/178 shape -- SEVENTH head byte (proves
+ * the 15:18 next-step (c) condition: consumer set was open per ADDENDUM146
+ * head map; 12 behaviour gates, all weapon-fire legs; 24/25 proven).
+ * Accessors: 0x140296940 (singleton base v_140d06810; REA ev_6522f6d6
+ * user_defined 95B/4) / thunk 0x140296910 (jmp 0x140296940; REA ev_a6cacbb8
+ * 5B/1, NO .pdata own pefile).
+ * Keys (own-pefile cstrs, ADDENDUM146): Lua
+ * `ceasefire@0x140b18438` (setter lea @0x1405b0e8c -> store
+ * @0x1405b0ea4 owner 0x1405b0960 ev_dae13cfb; getter emit lea
+ * @0x1405b0432 -> cmp @0x1405b0475 owner 0x1405afa60 ev_cb4edbbd) AGREES
+ * serializer second-entry lea @0x14029558a owner 0x1402950d0 ev_fde0a8a9 --
+ * unlike +0x0a/+0x39/+0x32 aliases. Ctor default 0 (DWORD 0x100 @+0x34
+ * @0x140296c37 in ctor 0x140296ba0 ev_852c2a69: bytes +0x34=1
+ * infinite_fuel, +0x35=0 engine_overheating, +0x36=0 ceasefire,
+ * +0x37=0 infinite_ammo). NO host-start clear/store for +0x36 exists in
+ * the census (contrast +0x31 host-clear ADDENDUM178) -- the byte survives
+ * a host start at its ctor/Lua/bulk value.
+ * Behaviour consumer families (all fail-closed `byte!=0 -> skip`; NO
+ * ungated apply leg, NO applier silent-drop gate):
+ *   - Weapon-fire gate cluster in owner 0x140429b60 (ev_a308a983,
+ *     12454B): three identical legs @0x140429da8/@0x14042afc3/
+ *     @0x14042c253: `cmpb $0,0x36(%rax) jne skip` + globals
+ *     0x140cfe3a8/0x140cfe3a9 must both be !=0 (je skip on either),
+ *     then fire-leg bodies. ceasefire==1 suppresses fire here.
+ *   - Owner 0x14073b8b0 (ev_96627af0, 1992B) @0x14073b94b: same
+ *     byte!=0 + both-globals conjunct -> skip to 0x14073c013.
+ *   - Owner 0x14073c080 (ev_5eae8a6c, 22548B) @0x140741046:
+ *     `cmp %dil,0x36(%rax) jne skip` (dil==0) + both globals ==dil
+ *     (je skip) -> skip to 0x140741832. Register-lane form, same gates.
+ *   - Owner 0x14076add0 (ev_8f076a9a): six legs @0x14076bd2a/
+ *     c20b/c27a/c3b3/c57a/c61a: `cmp %r15b,0x36(%rax) jne skip`
+ *     (r15b==0) + both globals ==r15b (je skip) + [r12b/bl] paired
+ *     tests -> skip. All six are the same conjunctive shape.
+ *   - Owner 0x140770bf0 (ev_40b39263) @0x1407738ff/@0x140773d04:
+ *     `cmpb $0,0x36(%rax) jne skip` + call 0x1402666e0 al!=0 +
+ *     [r14+0xc]!=0 + [r14+8]>0 + [r13+0x46a0]==0 conjuncts -> skip.
+ * Readers: UI-mirror copy @0x14079c365 -> [[rbx+0x160]+0x70] (owner
+ * 0x14079bc20 ev_15aeb41b). Bulk gathers (5): Lua-tail @0x1405b1131,
+ * UI-republish @0x14079db5e (owner 0x14079d9f0 ev_305e0ab5), slot20
+ * @0x1407b35f8 (owner 0x1407b3100 ev_edff0408), host-loop @0x140855bc7
+ * (owner 0x140852eb0 ev_55ba4105 network_host_set_loaded_handler),
+ * c2s-0x48 @0x14085a3e2 (owner 0x140855e20 ev_04094b8a
+ * network_client_request_applier). The byte rides the wire via
+ * periodic re-gathers AND the bulk store lane.
+ * Writers: Lua setter @0x1405b0ea4; UI toggle pair @0x14079d602/611
+ * (owner stub 0x14079d5f0, 51B, flip sete @0x14079d606, store
+ * @0x14079d611, tail jmp republish 0x14079d9f0 ev_305e0ab5; 0 E8
+ * callers own census, lea-taken @0x14079931a); bulk-apply store
+ * packet+0x1c -> +0x36 @0x14086405f (owner serializer_a
+ * 0x14085f6a0 ev_3b65c747; packet lane index carried from
+ * ADDENDUM159 whole-block map). NO dispatcher one-shot store, NO
+ * host-start clear for +0x36 in this census.
+ * Copy legs (head-object spelling, MUST NOT merge into %rax census):
+ * serializer readback `cmp %al,0x36(%rdi) @0x14029557c` + key lea
+ * @0x140295586 + load-path `cmp %al,0x36(%rdi) @0x1402955a8` + store
+ * `mov %al,0x36(%rdi) @0x1402955f7` (owner 0x1402950d0);
+ * forward copy `movzbl 0x36(%rdi),%eax @0x140296a85` +
+ * `mov %al,0x36(%rbx) @0x140296a89` (owner 0x1402969a0 ev_d42082d3);
+ * reverse copy `movzbl 0x36(%rbx),%eax @0x140296d7b` +
+ * `mov %al,0x36(%rdi) @0x140296d7f` (owner 0x140296cc0 ev_0fd5f183).
+ * Census: 25 hits 0x36(%rax); 24 singleton-proven (setter + getter +
+ * Lua-tail gather + 12 behaviour gates + mirror + toggle pair +
+ * UI-republish/slot20/host-loop/c2s gathers + bulk store); 1 FP
+ * @0x140397765 (`lea -0x36(%rax),%edx` string-build arithmetic, no
+ * accessor window -- NOT the singleton byte). Broad 0x36(%r*)
+ * unrelated hits are other structs -- offset numeral alone is not
+ * identity.
+ * Contrast: +0x36 ceasefire -- Lua/serializer AGREE, ctor 0, NO host
+ * clear, 12 weapon-fire cmp gates (all byte!=0->skip + globals
+ * 0x140cfe3a8/a9), 5 bulk gathers, NO slot20 flip-store. Vs +0x31
+ * unlock_all_components (ctor 1, host CLEAR, 13 gates incl.
+ * chooser/map/object/save-path, NO gathers ADDENDUM178); +0x35
+ * engine_overheating (ctor 0, 7 conjunctive gates ADDENDUM162);
+ * +0x37 infinite_ammo (twin neighbour byte, adjacent ctor lane --
+ * census NOT taken; do not merge). Scratch:
+ * scratch/ceasefire36_1522/. See PROGRESS-A 15:24.
+ */
+
+/* ADDENDUM180 (2026-12-10 15:27 UTC session): [singleton+0x37] infinite_ammo
+ * full census in ADDENDUM162-179 shape -- EIGHTH head byte (proves the
+ * 15:24 next-step (c) condition: consumer set open per ADDENDUM146 head
+ * map; 18/20 proven; all 5 behaviour sites weapon/ammo legs).
+ * Accessors: 0x140296940 (singleton base v_140d06810; REA ev_6522f6d6
+ * user_defined 95B/4) / thunk 0x140296910 (jmp 0x140296940; REA ev_a6cacbb8
+ * thunk 5B/1 -> 0x140296940).
+ * Keys (own-pefile cstr, ADDENDUM146): Lua
+ * `infinite_ammo@0x140b18498` (setter lea @0x1405b0eac -> store
+ * @0x1405b0ec4 owner 0x1405b0960 ev_dae13cfb FUN_-default 2500B/108;
+ * getter emit lea @0x1405b0494 -> cmp @0x1405b04d7 owner 0x1405afa60
+ * ev_cb4edbbd FUN_-default 3839B) AGREES serializer second-entry lea
+ * @0x140295615 + cmp @0x140295607 + load cmp @0x140295633 + store
+ * @0x140295682 owner 0x1402950d0 ev_fde0a8a9 -- unlike +0x0a/+0x39/+0x32
+ * aliases. Ctor default 0 (DWORD 0x100 @+0x34 @0x140296c37 in ctor
+ * 0x140296ba0 ev_852c2a69: bytes +0x34=1 infinite_fuel, +0x35=0
+ * engine_overheating, +0x36=0 ceasefire, +0x37=0 infinite_ammo). NO
+ * host-start clear/store for +0x37 in census (contrast +0x31 host-clear
+ * ADDENDUM178) -- byte survives host start at ctor/Lua/bulk value.
+ * Behaviour consumer families (all fail-closed in the finite direction:
+ * byte==0 takes the consuming leg, byte!=0 takes the infinite leg; NO
+ * silent-drop applier gate of the +0x32 class):
+ *   - Weapon-fire owner 0x140429b60 (ev_a308a983, 12454B): leg @0x140429dd1
+ *     `cmpb $0,0x37(%rax) je 0x140429de8` else clamp [rsi+0x3f8] :=
+ *     min([rsi+0x3f8], ebx) @0x140429dd7-de2 (under +0x36 ceasefire skip
+ *     @0x140429da8 + globals 0x140cfe3a8/a9 both-nonzero @0x140429db2/dbf);
+ *     leg @0x14042a804 `cmpb $0,0x37(%rax) jne 0x14042c46b` else
+ *     `decl [rsi+0x3f8]` @0x14042a80e -- finite consumes one round,
+ *     infinite skips decrement.
+ *   - Setter owner 0x14042db90 (ev_daf06cc3, 132B) @0x14042dbd3:
+ *     `cmp %dil,0x37(%rax) je skip` (dil==0 proven @0x14042dbc1) else
+ *     `[rbx+0x3f8]=1` @0x14042dbd9 -- infinite forces loaded flag 1.
+ *   - Transfer owner 0x14042e2e0 (ev_cc56bbde, 811B): @0x14042e4cf
+ *     `cmp %bpl,0x37(%rax) jne skip` (bpl==0 proven xor @0x14042e2fb;
+ *     the set-1 to bpl @0x14042e3fe/423/4e6 are disjoint legs) else
+ *     `decl [rdi+0x4fc+4*rbx]` @0x14042e4d5; @0x14042e576 `cmp %bl,0x37(%rax)
+ *     jne skip` (bl==0 proven xor @0x14042e565) under [r10+0x2938]==2
+ *     else `[rdi+0x3f8]=0` @0x14042e57b -- ==0 clears, ==1 preserves.
+ *   - Ammo-application reads (NOT skip gates): owner 0x1407425a0
+ *     (serializer_b ev_c5618e29 user_defined) @0x1407453d3/@0x140745408
+ *     `movzbl 0x37(%rax),%edx; mov %dl,0x20(%rsp)` passes the byte as
+ *     stack arg5 to call 0x14026ba50 / tail @0x14074546b under
+ *     [rdi+0x2448]!=0 @0x1407453be + [rdi+0x46a4]>=[rdi+0x46d4]+6
+ *     conjuncts; else-branch @0x140745440 passes literal 1.
+ * Readers: UI-mirror copy @0x14079c378 -> [[rbx+0x168]+0x70] (owner
+ * 0x14079bc20 ev_15aeb41b; gated by globals 0x140cfe3a8/a9 +
+ * [rbx+0x160]!=0 + [rbx+0x168]!=0 @0x14079c33a-35e). Bulk gathers (5):
+ * Lua-tail @0x1405b1125, UI-republish @0x14079db4e (owner 0x14079d9f0
+ * ev_305e0ab5), slot20 @0x1407b35ec (owner 0x1407b3100 ev_edff0408),
+ * host-loop @0x140855bbb (owner 0x140852eb0 ev_55ba4105
+ * network_host_set_loaded_handler), c2s-0x48 @0x14085a3d6 (owner
+ * 0x140855e20 ev_04094b8a network_client_request_applier). Byte rides
+ * the wire via periodic re-gathers AND the bulk store lane.
+ * Writers: Lua setter @0x1405b0ec4; UI toggle pair @0x14079d642/651
+ * (owner stub 0x14079d630, 51B, flip sete @0x14079d646, store
+ * @0x14079d651, tail jmp republish 0x14079d9f0 ev_305e0ab5; 0 E8
+ * callers own census, 1 abs32 ref @fileoff 0xd08f58); bulk-apply store
+ * packet+0x1d -> +0x37 @0x14086406d (owner serializer_a 0x14085f6a0
+ * ev_3b65c747; prev packet+0x1a/+0x1b/+0x1c -> +0x34/+0x35/+0x36 @0x140864043/
+ * 051/05f own window). NO dispatcher one-shot store, NO host-start
+ * clear for +0x37 in this census.
+ * Copy legs (head-object spelling, MUST NOT merge into %rax census):
+ * serializer @0x140295607 (cmp) / @0x140295633 (load cmp) / @0x140295682
+ * (store) / lea @0x140295611 (owner 0x1402950d0); forward copy
+ * `movzbl 0x37(%rdi),%eax @0x140296a8c` + `mov %al,0x37(%rbx) @0x140296a90`
+ * (owner 0x1402969a0 ev_d42082d3); reverse copy
+ * `movzbl 0x37(%rbx),%eax @0x140296d82` + `mov %al,0x37(%rdi) @0x140296d86`
+ * (owner 0x140296cc0 ev_0fd5f183).
+ * Census: 20 hits 0x37(%rax); 18 singleton-proven (setter + getter +
+ * Lua-tail gather + 5 behaviour sites + 2 ammo-app reads + mirror +
+ * toggle pair + UI-republish/slot20/host-loop/c2s gathers + bulk store);
+ * 2 FP @0x1409d57b5/@0x1409d58dd (`lea -0x37(%rax),%rbp` prologue
+ * stack-frame setup, no accessor window -- NOT the singleton byte).
+ * Broad 0x37(%r*) unrelated hits are other structs -- offset numeral
+ * alone is not identity.
+ * Contrast: +0x37 infinite_ammo -- Lua/serializer AGREE, ctor 0, NO host
+ * clear, 5 fail-closed consuming gates (byte==0 decrements/clears,
+ * byte!=0 clamps/forces/preserves/skips; NO silent-drop class) + 2
+ * ammo-app byte-passes, 5 bulk gathers, NO slot20 flip-store. Vs +0x36
+ * ceasefire (ctor 0, NO host clear, 12 weapon-fire skip gates
+ * byte!=0->skip + globals ADDENDUM179; MUST NOT merge: +0x36 gates the
+ * fire leg itself, +0x37 gates the ammo accounting inside it); +0x31
+ * unlock_all_components (ctor 1, host CLEAR ADDENDUM178); +0x35
+ * engine_overheating (AGREE, ctor 0 ADDENDUM162). Scratch:
+ * scratch/infinite37_1528/. See PROGRESS-A 15:27.
+ */
+
+/*
+ * ADDENDUM181 (2026-12-10 15:32 UTC session): [singleton+0x3d] == cleanup_vehicle.
+ * Lua setter key cleanup_vehicle@0x140b185f0 (own-pefile cstr, lea @0x1405b0f20
+ * in lua_server_server_set_game_setting 0x1405b0960 ev_dae13cfb 2500B) ->
+ * store `mov %bl,0x3d(%rax) @0x1405b0f38` (prev map_teleport +0x39 store
+ * @0x1405b0f18, next clear_fow +0x3e @0x1405b0f58); getter emit lea
+ * cleanup_vehicle@0x140b185f0 @0x1405b05ba + cmp %sil,0x3d(%rax)
+ * @0x1405b05fd (owner 0x1405afa60 ev_cb4edbbd 3839B; prev emit
+ * map_teleport@0x140b184c8 @0x1405b0558/cmp @0x1405b059b); serializer
+ * second-entry key lea cleanup_vehicle@0x140b185f0 @0x1402957b6 +
+ * suppress cmp @0x1402957a8 + load cmp @0x1402957d4 + store
+ * `mov %al,0x3d(%rdi) @0x140295823` (owner 0x1402950d0 ev_fde0a8a9 3291B;
+ * next entry clear_fow@0x140b13d28 @0x140295841). Setter/getter/serializer
+ * AGREE on this byte (no alias divergence, contrast +0x0a/+0x39/+0x32).
+ * Ctor default 0 (DWORD 1 @+0x3c @0x140296c45 in ctor 0x140296ba0
+ * ev_852c2a69 195B: +0x3c=1 respawning, +0x3d=0 cleanup_vehicle, +0x3e=0
+ * clear_fow, +0x3f=0 override_weather). NO host-start clear/store for
+ * +0x3d in census (byte survives host start; contrast +0x31 host-clear
+ * ADDENDUM178; tile-editor virtual_176 clear block @0x14088f9c0 writes
+ * +0x09/+0x31/+0x0a/+0x08 only).
+ * Writers: Lua setter @0x1405b0f38; UI toggle pair @0x14079d9c2/d1
+ * (owner stub 0x14079d9b0, 51B, flip sete @0x14079d9c6, store
+ * @0x14079d9d1, tail jmp republish 0x14079d9f0 ev_305e0ab5; 0 E8 callers
+ * own census, sole lea-taken @0x14079a7f6-fd into [elem+0xb8]); bulk-apply
+ * store packet+0x28 -> +0x3d @0x140864106 (owner serializer_a 0x14085f6a0
+ * ev_3b65c747; prev packet+0x23/+0x24 -> +0x38/+0x39 @0x1408640ce/dc).
+ * NO dispatcher one-shot store, NO slot20 flip-store (slot20 holds only
+ * gather @0x1407b3568).
+ * Behaviour gates (2, both map-display mode-4 presentation selects, owner
+ * virtual_8 0x14069b980 ev_25f85bc7 6156B): leg A mode [rbx+0x28c]==4 +
+ * cleanup_vehicle!=0 -> [rbx+0x250] slot30 call *0xf0 r8b=0xff
+ * @0x14069d91c, else 0x0; leg B same conjunct -> r8b=1 @0x14069d978 ->
+ * [elem.vt+0x128] @0x14069d986, else 0. NO save-path gate, NO vehicle
+ * cleanup execution leg, NO applier silent-drop in census. UI-mirror
+ * copy @0x14079c482 -> [[rbx+0x1a0]+0x70] (owner 0x14079bc20 ev_15aeb41b;
+ * tail leg after +0x50 @0x14079c46f). Bulk gathers (5): Lua-tail
+ * @0x1405b10a1, UI-republish @0x14079da9e (owner 0x14079d9f0 ev_305e0ab5),
+ * slot20 @0x1407b3568 (owner 0x1407b3100 ev_edff0408), host-loop
+ * @0x140855b37 (owner 0x140852eb0 ev_55ba4105
+ * network_host_set_loaded_handler), c2s-0x48 @0x14085a353 (owner
+ * 0x140855e20 ev_04094b8a network_client_request_applier). Byte rides
+ * the wire via periodic re-gathers AND the bulk store lane (packet+0x28).
+ * Copy legs (head-object spelling, MUST NOT merge into %rax census):
+ * serializer @0x1402957a8 (cmp) / @0x1402957d4 (load cmp) / @0x140295823
+ * (store) / lea @0x1402957b6 (owner 0x1402950d0); forward copy
+ * `movzbl 0x3d(%rdi),%eax @0x140296ab6` + `mov %al,0x3d(%rbx) @0x140296aba`
+ * (owner 0x1402969a0 ev_d42082d3); reverse copy
+ * `movzbl 0x3d(%rbx),%eax @0x140296dac` + `mov %al,0x3d(%rdi) @0x140296db0`
+ * (owner 0x140296cc0 ev_0fd5f183).
+ * Census: 19 hits 0x3d(%rax); 13 singleton-proven (setter + getter +
+ * Lua-tail gather + 2 map gates + mirror + toggle pair +
+ * UI-republish/slot20/host-loop/c2s gathers + bulk store); 6 unproven FP
+ * @0x1402703dd/@0x1402734c1/@0x140273506/@0x140273580/@0x1402735f5
+ * (array-frame dword stores, owners 0x14026f980/0x140271910) +
+ * @0x14030d786 (unrelated-struct cmpb, owner 0x14030d3c0) -- no accessor
+ * window, NOT the singleton byte. Broad 0x3d(%r*) unrelated hits are
+ * other structs -- offset numeral alone is not identity.
+ * Contrast: +0x3d cleanup_vehicle -- Lua/serializer AGREE, ctor 0, NO host
+ * clear, 2 map-display presentation gates only (mode-4 colour/visibility
+ * select), NO save execution leg found, 5 bulk gathers, NO slot20 flip.
+ * Vs +0x31 unlock_all_components (ctor 1, host CLEAR ADDENDUM178); +0x36
+ * ceasefire (ctor 0, 12 weapon-fire skip gates ADDENDUM179); +0x37
+ * infinite_ammo (ctor 0, 5 ammo gates ADDENDUM180); +0x35
+ * engine_overheating (AGREE, ctor 0 ADDENDUM162). Scratch:
+ * scratch/cleanup3d_1534/. See PROGRESS-A 15:32.
+ */
+
+/* ADDENDUM182 (2026-12-10 15:36 UTC session; tenth head-byte census
+ * [singleton+0x3b] == photo_mode. Comment-only; no persisted struct
+ * changed. Census: 12 hits 0x3b(%rax), 12 proven within 6-line accessor
+ * window (call 0x140296940/0x140296910), 0 FPs. Scratch:
+ * worker-A/scratch/photo3b_1536/. See PROGRESS-A 15:36 findings.
+ * Identity (Lua/serializer AGREE, no divergence): Lua setter key
+ * photo_mode@0x140b185a0 -> store @0x1405b0f98; getter emit
+ * @0x1405b06e0 + cmp @0x1405b0723; serializer lea @0x140295959 +
+ * suppress cmpb $1 @0x14029594a + load cmp @0x140295977 + store
+ * @0x1402959c6 (owner 0x1402950d0). Prev entry vehicle_spawning +0x3a,
+ * next respawning +0x3c (serializer key @0x140b18578).
+ * Ctor default 1 (DWORD 0x1010000 @+0x38 @0x140296c3e in ctor
+ * 0x140296ba0: +0x38=0 no_clip, +0x39=0 map_teleport, +0x3a=1
+ * vehicle_spawning, +0x3b=1 photo_mode; next DWORD 1 @+0x3c
+ * @0x140296c45: +0x3c=1 respawning, +0x3d=0 cleanup_vehicle).
+ * Host-start: NO host-start clear/store for +0x3b (tile-editor
+ * virtual_176 0x14088ba90 clear block writes +0x09/+0x31/+0x0a/+0x08
+ * only @0x14088f9c0-c9-d2-db). Byte survives host start.
+ * Writers (3 %rax stores): Lua setter @0x1405b0f98, UI toggle
+ * 0x14079d6b0 (cmp @0x14079d6c2 + store @0x14079d6d1, lea-taken
+ * @0x14079a4be), network bulk packet+0x2b @0x140864130 (owner
+ * 0x14085f6a0). Head-object copy legs: serializer store @0x1402959c6,
+ * forward copy [rdi+0x3b]->[rbx+0x3b] @0x140296aa8/ac (owner
+ * 0x1402969a0), reverse copy [rbx+0x3b]->[rdi+0x3b] @0x140296d9e/da2
+ * (owner 0x140296cc0). NO slot20 flip, NO dispatcher one-shot.
+ * Behaviour gates: exactly ONE cmp gate -- rogue_run_active_pred_a
+ * 0x14086d660 @0x14086d6ad (byte!=0 -> al=1 last conjunct; callers
+ * 0x14084c02d/0x140851b2e/0x14092dc96/0x14092e086/0x14092e487, precall
+ * @0x14084c02d -> *vt+0x128 @0x14084c040 caller-lane, not walked).
+ * UI-mirror copy @0x14079c39e -> [[rbx+0x2a8]+0x70] (owner
+ * 0x14079bc20). Bulk gathers (5): Lua-tail @0x1405b107d->[rbp-0x7f],
+ * UI-republish @0x14079da6e->[rsp+0x111], slot20 @0x1407b3544->
+ * [rbp-0x54], host-loop @0x140855b13->[rbp-0x27], c2s-0x48
+ * @0x14085a32f->[rbp-0x3a]. Narrowest consumer set in censused set.
+ * Contrast: +0x3d cleanup_vehicle (presentation-only, 2 gates);
+ * +0x37/+0x36 (weapon/accounting); +0x31 (host-clear, 13 gates);
+ * +0x0a/+0x32/+0x39 (DIVERGE names). Do not merge predicates:
+ * pred-A 0x14086d660 (+0x3b gate) vs pred-B 0x14086d6d0 (+0x0a gate).
+ */
+
+/*
+ * ADDENDUM183 (2026-12-10 15:40 UTC session): [singleton+0x3c] == respawning.
+ * Lua setter key respawning@0x140b18578 (own-pefile cstr, lea @0x1405b0fa0
+ * in lua_server_server_set_game_setting 0x1405b0960 ev_dae13cfb 2500B) ->
+ * store `mov %bl,0x3c(%rax) @0x1405b0fb8` (prev photo_mode +0x3b store
+ * @0x1405b0f98, next settings_menu_lock +0x32 store @0x1405b0fd5); getter emit
+ * lea respawning@0x140b18578 @0x1405b0742 + cmp %sil,0x3c(%rax)
+ * @0x1405b0785 (owner 0x1405afa60 ev_cb4edbbd 3839B; next emit
+ * settings_menu_lock@0x140b18388 @0x1405b07a4); serializer second-entry
+ * suppress cmp `cmpb $1,0x3c(%rdi) @0x1402959d6` + key lea
+ * respawning@0x140b18578 @0x1402959e5 + load cmp @0x140295a03 + store
+ * `mov %al,0x3c(%rdi) @0x140295a52` (owner 0x1402950d0 ev_fde0a8a9 3291B;
+ * prev entry photo_mode +0x3b store @0x1402959c6, next host_lock +0x32
+ * lea @0x140295a6d). Setter/getter/serializer AGREE on this byte (no
+ * alias divergence, contrast +0x0a/+0x39/+0x32).
+ * Ctor default 1 (DWORD 1 @+0x3c @0x140296c45 in ctor 0x140296ba0
+ * ev_852c2a69 195B: +0x3c=1 respawning, +0x3d=0 cleanup_vehicle, +0x3e=0
+ * clear_fow, +0x3f=0 override_weather). NO host-start clear/store for
+ * +0x3c in census (byte survives host start; contrast +0x31 host-clear
+ * ADDENDUM178; tile-editor virtual_176 0x14088ba90 clear block
+ * @0x14088f9c0 writes +0x09/+0x31/+0x0a/+0x08 only).
+ * Writers: Lua setter @0x1405b0fb8; UI toggle pair @0x14079d702/711
+ * (owner stub 0x14079d6f0, 51B, flip sete @0x14079d706, store
+ * @0x14079d711, tail jmp republish 0x14079d9f0 ev_305e0ab5; 0 E8 callers
+ * own census, sole lea-taken @0x14079a65a into [elem+0xb8] ctx rsi);
+ * bulk-apply store packet+0x2c -> +0x3c @0x14086413e (owner
+ * serializer_a 0x14085f6a0 ev_3b65c747; prev packet+0x2b -> +0x3b
+ * @0x140864130, next packet+0x30 -> +0x0a @0x14086414c).
+ * NO dispatcher one-shot store, NO slot20 flip-store (slot20 0x1407b3100
+ * holds only gather @0x1407b3538 -> [rbp-0x55]).
+ * Behaviour gates (3 cmp gates + 2 register reads):
+ * (1) map-display owner 0x140698d50 ev_246391f7 929B/10
+ * (SYMBOLS-C:923 c_ui_element_incapacitated_menu::virtual_8 adopted):
+ * leg A cmpb @0x140698f86 (byte==0 -> 0x778/edi=2 else 0x777);
+ * leg B register read @0x1406990b1/@0x14069917c -> [vt+0x128] arg +
+ * cmp %r12b @0x14069918e (r12==0 proven alloc-return @0x140698f34;
+ * byte==0 -> 0x778/esi=2 else 0x777/esi=1) -- presentation selects only.
+ * (2) respawn-apply owner 0x14078a0d0 ev_6cd034e3 1028B/36
+ * (`respawn_player_apply_thread` SYMBOLS-I:626 / SYMBOLS-A:990 adopted):
+ * cmpb @0x14078a387 ==0 -> epilogue ret @0x14078a49f, else tile-ring
+ * scan + xmm triple write + s2c 0x63 broadcast maker @0x14078a41e --
+ * the only non-presentation behaviour gate for +0x3c.
+ * UI-mirror copy @0x14079c3b1 -> [[rbx+0x2b8]+0x70] (owner 0x14079bc20
+ * ev_15aeb41b). Bulk gathers (5): Lua-tail @0x1405b1071 -> [rbp-0x80],
+ * UI-republish @0x14079da5e -> [rsp+0x110] (owner 0x14079d9f0
+ * ev_305e0ab5), slot20 @0x1407b3538 -> [rbp-0x55] (owner 0x1407b3100
+ * ev_edff0408), host-loop @0x140855b07 -> [rbp-0x28] (owner 0x140852eb0
+ * ev_55ba4105 network_host_set_loaded_handler), c2s-0x48 @0x14085a323
+ * -> [rbp-0x3b] (owner 0x140855e20 ev_04094b8a
+ * network_client_request_applier). Byte rides the wire via periodic
+ * re-gathers AND the bulk store lane (packet+0x2c).
+ * Copy legs (head-object spelling, MUST NOT merge into %rax census):
+ * serializer @0x1402959d6 (suppress cmp) / @0x140295a03 (load cmp) /
+ * @0x140295a52 (store) / lea @0x1402959e5 (owner 0x1402950d0); forward
+ * copy `movzbl 0x3c(%rdi),%eax @0x140296aaf` + `mov %al,0x3c(%rbx)
+ * @0x140296ab3` (owner 0x1402969a0 ev_d42082d3); reverse copy
+ * `movzbl 0x3c(%rbx),%eax @0x140296da5` + `mov %al,0x3c(%rdi)
+ * @0x140296da9` (owner 0x140296cc0 ev_0fd5f183).
+ * Census: 144 hits 0x3c(%rax); 16 singleton-proven (setter + getter +
+ * Lua-tail gather + 3 gates + 2 register reads + mirror + toggle pair +
+ * UI-republish/slot20/host-loop/c2s gathers + bulk store); 128 unproven
+ * FP (float-field 0x3c(%rax) xmm accesses + struct/dword stores, no
+ * accessor window -- offset numeral alone is not identity). Contrast:
+ * +0x3c respawning -- Lua/serializer AGREE, ctor 1, NO host clear, 1
+ * non-presentation gate (respawn-apply 0x14078a0d0) + 2 presentation
+ * gates, 5 bulk gathers, NO slot20 flip. Vs +0x3b photo_mode (ctor 1,
+ * NO host clear, 1 predicate gate ADDENDUM182); +0x3d cleanup_vehicle
+ * (ctor 0, NO host clear, 2 presentation gates ADDENDUM181); +0x31
+ * unlock_all_components (ctor 1, host CLEAR ADDENDUM178); +0x36
+ * ceasefire (ctor 0, 12 weapon-fire skip gates ADDENDUM179). Scratch:
+ * scratch/respawn3c_1537/. See PROGRESS-A 15:40.
+ */
+
+
+/*
+ * ADDENDUM184 (2026-12-10 15:47 UTC session): [singleton+0x33] ==
+ * infinite_batteries. Twelfth head-byte census (ADDENDUM146 condition:
+ * consumer set proven open -- +0x33 named in head map, never census-walked;
+ * triage 15:24 115/115 reused as the lane decision: census here, gate heads
+ * only, vehicle/power bodies recorded by address per FOCUS lane rule).
+ * Lua setter key infinite_batteries@0x140b18408 (own-pefile cstr, lea
+ * @0x1405b0e2c in lua_server_server_set_game_setting 0x1405b0960
+ * ev_dae13cfb 2500B) -> store `mov %bl,0x33(%rax) @0x1405b0e44`
+ * (prev leg +0x09 @0x1405b0e27 region, next infinite_fuel +0x34
+ * @0x1405b0e64); getter emit lea infinite_batteries@0x140b18408
+ * @0x1405b030c + cmp %sil,0x33(%rax) @0x1405b034f + setne %cl
+ * (owner 0x1405afa60 ev_cb4edbbd 3839B); serializer second-entry key
+ * lea infinite_batteries@0x140b18408 @0x1402953e8 (owner 0x1402950d0
+ * ev_fde0a8a9 3291B): cmp %al,0x33(%rdi) @0x1402953da (suppress if equal),
+ * load cmp @0x140295406, store @0x140295455, lea 0x33(%rdi) @0x1402953e4.
+ * Setter/getter/serializer AGREE on this byte (no divergence, contrast
+ * +0x0a/+0x39/+0x32).
+ * Ctor default 0 (DWORD 0x10100 @+0x30 @0x140296c30 in ctor 0x140296ba0
+ * ev_852c2a69 195B: +0x30=0 despawn_on_leave, +0x31=1
+ * unlock_all_components, +0x32=1 settings_menu_lock, +0x33=0
+ * infinite_batteries). NO host-start clear/store for +0x33 (tile-editor
+ * virtual_176 0x14088ba90 ev_f20417c0 clear block @0x14088f9c0 writes
+ * +0x09/+0x31/+0x0a/+0x08 only -- own window hostclear_14088f9c0.asm;
+ * contrast +0x31 host-clear ADDENDUM178). Byte survives host start.
+ * Writers: Lua setter @0x1405b0e44; UI toggle pair @0x14079d502/511
+ * (owner stub 0x14079d4f0 ev_0810ca6d 51B, flip sete @0x14079d506,
+ * store @0x14079d511, tail jmp republish 0x14079d9f0 ev_305e0ab5;
+ * 0 E8 callers own census, sole lea ref image-wide); bulk-apply store
+ * packet+0x19 -> +0x33 @0x140864035 (owner serializer_a 0x14085f6a0
+ * ev_3b65c747; prev packet+0x18 -> +0x08 @0x140864027, next
+ * packet+0x1a -> +0x34 @0x140864043). NO dispatcher one-shot store,
+ * NO slot20 flip-store (slot20 0x1407b3100 ev_edff0408 holds only
+ * gather @0x1407b361c -> [rbp-0x42]).
+ * Behaviour gates: 104 cmp gates in 59 owners, ALL uniform fail-closed --
+ * byte!=0 -> jne je-to-jne full-value arm (`movaps` full rate / 1.0f
+ * early-ret in owner 0x1402f11b0 ev_4cbfb5cd FUN_-default 179B);
+ * byte==0 fall-through charge-rate block
+ *   scaled = max(0,(300.0f-charge)/300.0f)*rate_scale
+ * (300.0f @0x140bb4c80 own-pefile bits 0x43960000; 83/104 load the
+ * 300.0f inline within 15 lines, 21 hoist it into xmm12/xmm7/xmm8 --
+ * same block, verified by direct reads at @0x14035a488/@0x1403a5a6e/
+ * @0x1403e98a7/@0x1403ff822/@0x140365f37). Register lanes: %bpl==0
+ * (xor @0x14039d02f), %esi==0 (xor @0x1403bc681), %r14b==0 (xor
+ * @0x1403bf313/@0x1403c1f23/@0x1403d6e2f), %r13b==0 (xor @0x1404367e5),
+ * %r12b==0 (xor @0x14044f3df); %r15b/%sil remaining legs are
+ * value-selects (jne to full arm) under test/jne fail-closed guards
+ * (@0x1403a29ca, @0x1403ea5a1, @0x14036856d) -- polarity uniform
+ * (byte!=0 always the infinite arm). Largest owner 0x1403e9359
+ * (10256B, 12 gates, REA owner 0x1403e92a0 ev_d4f87070 FUN_-default);
+ * 0x1403a588d x8 (REA owner 0x1403a5560 ev_17b2a73d). No applier
+ * silent-drop (contrast +0x32 ADDENDUM165), no save/cleanup leg.
+ * UI-mirror copy @0x14079c2df -> [[rbx+0x140]+0x70] (owner 0x14079bc20
+ * ev_15aeb41b; prev +0x08 leg @0x14079c2cc -> [[rbx+0x138]+0x70],
+ * next +0x34 @0x14079c2f2 -> [[rbx+0x150]+0x70]). Bulk gathers (5):
+ * Lua-tail @0x1405b1155 -> [rbp-0x6d], UI-republish @0x14079db8e ->
+ * [rsp+0x123], slot20 @0x1407b361c -> [rbp-0x42], host-loop
+ * @0x140855beb -> [rbp-0x2c] (owner 0x140852eb0 ev_55ba4105),
+ * c2s-0x48 @0x14085a406 -> [rbp-0x3f] (owner 0x140855e20 ev_04094b8a).
+ * Byte rides the wire via periodic re-gathers AND the bulk store lane
+ * (packet+0x19).
+ * Copy legs (head-object spelling, MUST NOT merge into %rax census):
+ * serializer @0x1402953da/@0x1402953e4/@0x140295406/@0x140295455
+ * (owner 0x1402950d0); forward copy `movzbl 0x33(%rdi),%eax
+ * @0x140296a70` + `mov %al,0x33(%rbx) @0x140296a74` (owner 0x1402969a0
+ * ev_d42082d3); reverse copy `movzbl 0x33(%rbx),%eax @0x140296d66` +
+ * `mov %al,0x33(%rdi) @0x140296d6a` (owner 0x140296cc0 ev_0fd5f183).
+ * Census: 115 hits 0x33(%rax); 115 singleton-proven (setter + getter +
+ * Lua-tail gather + 104 behaviour gates + mirror + toggle pair +
+ * UI-republish/slot20/host-loop/c2s gathers + bulk store); 0 unproven
+ * -- cleanest provenance in the censused set (contrast +0x3c 128 FPs
+ * ADDENDUM183, +0x3b 12/12 ADDENDUM182). Contrast: +0x33
+ * infinite_batteries -- AGREE, ctor 0, NO host clear, 104 charge-rate
+ * gates, 5 bulk gathers, NO slot20 flip. Vs +0x34 infinite_fuel (ctor 1,
+ * uncensused, sparse 231/29 -- twin neighbour byte in the same ctor
+ * DWORD lane @+0x30; do NOT merge the two bytes); +0x31
+ * unlock_all_components (ctor 1, host CLEAR ADDENDUM178); +0x37
+ * infinite_ammo (ctor 0, 5 ammo gates ADDENDUM180 -- same weapon/power
+ * owner neighbourhood 0x14042xxxx is DISTINCT from the 0x14035xxxx-
+ * 0x14045xxxx charge owners here). Scratch: scratch/batt33_1542/.
+ * See PROGRESS-A 15:47.
+ */
+
+/* ADDENDUM185 (2026-12-10 15:52 UTC session; thirteenth head-byte census --
+ * completes the 15:47 candidate-(c) condition; comment-only, no persisted
+ * struct changed):
+ * [singleton+0x34] == infinite_fuel (Lua/serializer AGREE, ctor default 1).
+ *    Keys (own-pefile cstrs, ADDENDUM146 ev_b7007fef lineage): Lua
+ *    setter infinite_fuel@0x140b183e0 -> store @0x1405b0e64 (owner
+ *    0x1405b0960 ev_dae13cfb); getter emit infinite_fuel@0x140b183e0
+ *    @0x1405b036e + cmp @0x1405b03b1 (owner 0x1405afa60 ev_cb4edbbd);
+ *    serializer second-entry suppress cmp %al @0x140295465 + key lea
+ *    @0x140295473 + load cmp @0x140295491 + sete @0x140295494 + store
+ *    @0x1402954e0 (owner 0x1402950d0 ev_fde0a8a9) -- setter/getter/
+ *    serializer AGREE (no divergence on this byte).
+ *    Ctor default 1 (DWORD 0x100 @+0x34 @0x140296c37 in ctor 0x140296ba0
+ *    ev_852c2a69: bytes +0x34=1 infinite_fuel, +0x35=0 engine_overheating,
+ *    +0x36=0 ceasefire, +0x37=0 infinite_ammo). NO host-start clear/store
+ *    for +0x34 in census (tile-editor clear block @0x14088f9c0/c9/d2/db
+ *    writes +0x09/+0x31/+0x0a/+0x08 only). So infinite_fuel persists
+ *    across host starts unless Lua-set / toggled / bulk-synced.
+ *    Writers (complete): Lua setter @0x1405b0e64; UI toggle stub
+ *    0x14079d570 (ev_683020e3, 51B; cmpb @0x14079d582/sete/store
+ *    @0x14079d591, jmp republish 0x14079d9f0; sole lea @0x1407990c2);
+ *    bulk-apply packet+0x1a -> +0x34 @0x140864043 (owner serializer_a
+ *    0x14085f6a0 ev_3b65c747; ADDENDUM159 map; prev packet+0x19 -> +0x33
+ *    @0x140864035, next packet+0x1b -> +0x35 @0x140864051). NO slot20
+ *    flip, NO dispatcher one-shot (slot20 0x1407b3100 holds exactly ONE
+ *    0x34(%rax) hit -- the gather read @0x1407b3610).
+ *    Behaviour gates (18 cmp sites in 7 owners; 16 branch gates byte!=0
+ *    -> infinite arm + 2 phone flag-selects; NO save/cleanup leg, NO
+ *    applier silent-drop): steam owner 0x14040f3a0 (ev_9484f0cb; 8 sites
+ *    @0x14041084c/879/8c1/973/eb0/f38/fd6/1414413 -- byte!=0 skips drains,
+ *    forces 1.0f [this+0x710]); vehicle owners 0x1403534c0 (ev_bda2f621,
+ *    @0x140355969), 0x14034df80 (ev_badd5f51, @0x14034e38c), 0x1403f1fa0
+ *    (ev_44d00b7f, @0x1403f3ce9/d3a), 0x140439df0 (ev_5ebad99f,
+ *    @0x14043a853/961), 0x14044bef0 (ev_e226c995, @0x14044c211/40a);
+ *    phone owner 0x140575340 (ev_60f8bb7a; movzbl @0x1405754f3 neg/sbb +
+ *    cmp sete @0x1405755b6 -- flag selects, NOT branch gates). Proven-zero
+ *    lanes: %bl (xor @0x1403f3bd5/@0x1404107a4/@0x140410dee), %r15b (xor
+ *    @0x14035355a), %sil (xor @0x14043a840/@0x14044c142/@0x1405755b4);
+ *    @0x140414413 sil inherited-in-owner (value-select). Polarity uniform.
+ *    UI-mirror copy @0x14079c2f2 -> [[rbx+0x150]+0x70] (owner 0x14079bc20
+ *    ev_15aeb41b; prev +0x33 leg @0x14079c2df -> [[rbx+0x140]+0x70],
+ *    next +0x31 @0x14079c305 -> [[rbx+0x148]+0x70] -- do NOT merge).
+ *    Bulk gathers (5): Lua-tail @0x1405b1149 -> [rbp-0x6e], UI-republish
+ *    @0x14079db7e -> [rsp+0x122], slot20 @0x1407b3610 -> [rbp-0x43],
+ *    host-loop @0x140855bdf -> [rbp-0x2d] (owner 0x140852eb0 ev_55ba4105),
+ *    c2s-0x48 @0x14085a3fa -> [rbp-0x40] (owner 0x140855e20 ev_04094b8a).
+ *    Byte rides the wire via periodic re-gathers AND the bulk store lane
+ *    (packet+0x1a).
+ *    Copy legs (head-object spelling, MUST NOT merge into %rax census):
+ *    serializer @0x140295465/@0x140295473/@0x140295491/@0x1402954e0
+ *    (owner 0x1402950d0); forward copy `movzbl 0x34(%rdi),%eax
+ *    @0x140296a77` + `mov %al,0x34(%rbx) @0x140296a7b` (owner 0x1402969a0
+ *    ev_d42082d3); reverse copy `movzbl 0x34(%rbx),%eax @0x140296d6d` +
+ *    `mov %al,0x34(%rdi) @0x140296d71` (owner 0x140296cc0 ev_0fd5f183).
+ *    Census: 231 hits 0x34(%rax); 29 singleton-proven (setter + getter +
+ *    Lua-tail gather + 18 behaviour cmp sites + mirror + toggle pair +
+ *    UI-republish/slot20/host-loop/c2s gathers + bulk store); 202
+ *    unproven float-field FPs (129 float-arith + 63 mov/movq + 10 misc;
+ *    6 unproven cmp-shaped dword compares recorded NOT gates). Contrast:
+ *    +0x34 infinite_fuel -- AGREE, ctor 1, NO host clear, 16 branch gates
+ *    + 2 phone selects, 5 bulk gathers, NO slot20 flip. Vs +0x33
+ *    infinite_batteries (ctor 0, uncensused-then-censused ADDENDUM184,
+ *    104 charge gates -- twin neighbour byte in the same ctor DWORD lane
+ *    @+0x30; do NOT merge the two bytes); +0x31 unlock_all_components
+ *    (ctor 1, host CLEAR ADDENDUM178); +0x37 infinite_ammo (ctor 0,
+ *    5 ammo gates ADDENDUM180). Scratch: scratch/fuel34_1552/.
+ *    See PROGRESS-A 15:52.
+ */
+

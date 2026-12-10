@@ -7191,3 +7191,1043 @@ typedef struct pw_h_mm_thread_object_partial {
    then cmp-vs-needed @0x1408d015b/8c always-realloc when nonzero (dead check);
    vbytes=24*vcount (edi=(3*edx)<<3) @0x1408d0155-158, ibytes=2*icount
    @0x1408d0189; alloc/free 0x1409b6adc/0x1409b6ac0 (align 0x10) x2. E8 x28. */
+
+/* death_screen_state_transition_notify @0x14076a210 (350B/77 insns,
+   ret @0x14076a36d): holder=rcx, queue=stack [rsp+0x60]. Edge latch byte
+   holder+0x4bd vs r9b @0x14076a233/240; clear leg holder+0xbce=0 @0x14076a2bf
+   (r9b==0 arm only); allocs 0x14095ca68 (0x10 x4 + 0x18 x1), queue pushes
+   0x140236ed0 x4 + tail-jmp. E8 x2 (@0x140743876, @0x14076a5bd). */
+/* s286 block: CONFLICTS-refresh first-H adjudications (7 rows).
+   Fresh bodies scratch/scan_h286.txt this session (SHA d854d698...86e0).
+   Prior s285 lines 1617-1624 carry their own TYPES-H s285 block (8 rows,
+   12:50 CONFLICTS regen) -- not duplicated here. */
+
+/* audio_create_stream_source @0x1401ac4f0 (430B/106 insns, ret @0x1401ac68d):
+   mgr=rcx(rbp), out=rdx(r14), arg3=r8(r15), filename=str16* stack [rsp+0xd0](rsi),
+   resume=[rsp+0xd8], fade=[rsp+0xe0], gain=[rsp+0xe8], loop=[rsp+0xf0].
+   Ticket gate=mgr+0x580 (lock 0x14095e8d0 @0x1401ac534, claim [gate+0x9c]++,
+   wait cv 0x14095ec38, unlock 0x14095e8f4 @0x1401ac577 BEFORE create);
+   [out]=0; temp=str16 copy of filename @[rsp+0x60]; create
+   0x1401ab5e0(rcx=mgr+0x420, rdx=arg3, r9=&temp,
+   stack {out, loop byte, gain, fade, resume}) @0x1401ac61d UNLOCKED;
+   finish turn serve++ [gate+0x98] + notify 0x14095ebc4; free src; ret out.
+   E8 x1 sole @0x14028975f. 0 divs. */
+
+/* fs_write_bin_and_delete_original @0x1401f0f90 (909B/248 insns,
+   ret @0x1401f130c): gate=rcx(rsi), path=rdx([rbp-0x59]), data=r8(rdi),
+   out=r9(unused beyond entry). Encode: copy data -> encoder 0x14017d880
+   (mul/shr size est, allocs) -> header 0x140184de0 + blob {hdr16, origlen,
+   payload}; name=path+".bin" @0x140b93020; write 0x1401f1320(gate, &name,
+   &blob, flag0) @0x1401f1184; second ticket turn on gate (acquire
+   @0x1401f11be, NOT held across build): delete-path=user-base 0x1401f43e0 +
+   concat 0x1408f6d10; DeleteFileW IAT 0x140a971e8 (KERNEL32) @0x1401f124f
+   on ORIGINAL (no .bin); finish serve++; ret write-result r13b (delete
+   unconditional fresh). E8 x5. 0 divs. */
+
+/* c_event_logic_to_game::slot0_dtor @0x140695540 (47B/14 insns,
+   ret @0x14069556e): evt=rcx(rbx), flags=dl. [evt]=base vt 0x140b13308
+   (RTTI .?AUc_event_logic_to_game@@) @0x14069554d; if flags&1 sized-free
+   0x10 via 0x14095c65c @0x140695561; ret this. E8/E9 x0, qword x27 vt
+   homes (incl derived set_voice_chat vt 0x140ba3ef0 slot0). Sibling
+   0x140695830 (0x20 free) distinct -- do NOT merge. */
+
+/* network_state_applier @0x14085e920 (3448B/848 insns, ret @0x14085f67b):
+   game=rcx(r12), arg2=rdx, api=r8(rsi). self=[api+0x188]; if null or
+   [self+0xd0]==0 -> tail; inqueue=self+0xc0 {arr,cap,head,count};
+   loop idx<count: elem=arr[(head+idx)%cap] div @0x14085e9a9;
+   switch [elem+8] JT @0x14085f67c cases 7..13 (7->0x14085e9d3 compat,
+   8->0x14085ecbd pop-to-ce2f0, 9->0x14085ec95 tick-adopt gated
+   [0x140cef64f]==0, 10->0x14085f0ac players, 11->0x14085f19a vehicles,
+   12/13->0x14085f5c6 pop-to-ce320); tail clear 0x1408d3f20(self+0xc0)
+   @0x14085f65b. E8 x2 (@0x14086ab1d, @0x14086d0f3). 15 divs STAY DIV. */
+
+/* ptr_ring_get_by_index @0x1408af670 (NO-.pdata gap leaf 24B,
+   ret @0x1408af687): hdr_ptr=rcx, idx=[rcx+8]. hdr=[rcx];
+   return hdr.arr[((hdr.head + idx) % hdr.cap)] (div [hdr+8] @0x1408af67c);
+   pure get, no store. Next sibling destroyer @0x1408af690 distinct.
+   E8 x38. 1 div STAY DIV. */
+
+/* ring_queue_remove_at @0x1408bb260 (179B/64 insns,
+   rets @0x1408bb2ef/@0x1408bb312): ring=rcx(rbx) {arr,cap,head,count},
+   idx=edx(r11d); removed=arr[(head+idx)%cap] div @0x1408bb27a RETURNED;
+   shift successors down (2 divs/step @0x1408bb2a1/2ab); count--;
+   count==0 -> free arr + zero arr/cap (head kept); else shrink cap/2 via
+   0x1408e2260 iff count<cap/2 && cap>0x20. E8 x24. 3 divs STAY DIV. */
+
+/* ptr_ring_clear @0x1408d3f20 (CHAIN entry leg 128B, rets
+   @0x1408d3f8b/@0x1408d3f9f): ring=rcx(rbx) {arr@+0,cap@+8,head@+0xc,
+   count@+0x10}; for i<count: free0x10(arr[(head+i)%cap] div @0x1408d3f4a)
+   via direct 0x14095c65c; if cap!=0 free arr + zero arr/cap/count
+   (head kept); cap==0 -> head=0 only. E8 x20. 1 div STAY DIV (entry leg).
+   Frag2 pop-front @0x1408d3fa0 distinct body -- do NOT merge. */
+/* s287 block: first-party RE-VERIFICATION of the s285 eight rows (SYMBOLS-H
+   :1617-:1624, whose PROGRESS entry was never written). Fresh bodies
+   scratch/scan_h287b.txt + scratch/objdump_*_s287.txt this session
+   (SHA d854d698...86e0, 26482 ranges). Prior s285 TYPES block stands
+   verbatim (7135-7201); this block records only verified deltas. */
+
+/* vec3_normalize_in_place @0x140175690 (171B/44, ret @0x14017573a):
+   verified float-divss x3 @0x1401756f8/fc/700, int divs ZERO (s285
+   "0 int divs" concurred; first census pass misread divss as div).
+   sqrt fallback call 0x1409db3e4 @0x1401756eb on ja leg; (1,0,0)
+   fallback @0x140175707 (xmm8=1.0f [0x140bb434c]). E8 x192. */
+
+/* ui_draw_batch_execute_b_render @0x1401bb820 (140B/35, NO ret,
+   tail-jmp glUniform1i [0x140ce7030] @0x1401bb8a5): enable-loop
+   stride 16B fresh (mov eax,ebx; add rax,rax; mov [prog+0x468+rax*8]
+   @0x1401bb851-856) -- J 8B reading refuted fresh. E8 x44. */
+
+/* c_application_state_menu::ctor @0x140898450 (430B/94, ret
+   @0x1408985fd): dual vt stamps 0x140afefd8 @0x140898466 ->
+   0x140b4da60 @0x14089847a (raw COL 0x140bf4338 fresh; slot2
+   0x14083a7b0, slot7 0x140840690). E8 x1 @0x1408979d8. */
+
+/* c_math_blend_value_float::slot1_is_moving @0x1408d2880 (gap leaf
+   23B/5 insns, ret @0x1408d2896): fabsf([this+0x24])>0.001f via
+   andps [0x140bb6310]=0x7fffffff @0x1408d2885 + comiss
+   [0x140bb3d78]=0.001f @0x1408d288c. Blend vt 0x140b9fbd8 slot1
+   sole qword @0x140b9fbe0 fresh. E8/E9 x0. NO-.pdata gap. */
+
+/* settings_int_get_set_defaulted @0x1408f36c0 (CHAIN 598B/159,
+   ret @0x1408f3915): mode gate byte[doc+0x498]==0 @0x1408f36db;
+   read: find 0x1408da990 @0x1408f36f7 -> atoi 0x1409b7964
+   @0x1408f3713 -> [field]=eax @0x1408f3718; write: equal-skip
+   cmp @0x1408f37cd, "%lld" 0x1400923b0 @0x1408f384f, insert
+   0x1408da900 @0x1408f38ab. E8 x258. 0 divs. */
+
+/* steam_callresult_job_on_complete @0x1401f7320 (566B/154, ret
+   @0x1401f7555): 1 int div @0x1401f73a6 STAY DIV (ring slot);
+   token cmp 0x32 @0x1401f741a -> incl [job+0x40] @0x1401f7423 +
+   build 0x1401f7160/deliver 0x1401f7560; cancel vcall+0x98 +
+   [job+0x38]=-1 @0x1401f74ee; tail callback *[job] @0x1401f7501.
+   E8/E9/qword x0 (vt-only). */
+
+/* text_geometry_buffer_init @0x1408d0120 (181B/55, ret
+   @0x1408d01d4): dead-cap-check re-verified (zero caps @
+   0x1408d0141-4b then cmp/je @0x1408d015b/18c taken only at 0).
+   24*vcount / 2*icount allocs. E8 x28. */
+
+/* death_screen_state_transition_notify @0x14076a210 (350B/77,
+   ret @0x14076a36d): queue gate [rsp+0x60]!=0 @0x14076a227;
+   edge latch [holder+0x4bd] vs r9b @0x14076a233/240; clear leg
+   [holder+0xbce]=0 @0x14076a2bf (r9b==0 arm only). E8 x2.
+   0 divs. */
+
+/* s288 block: resolver named-cache census (scan_h288b.txt)
+   render_state resolver block (render_state+0x2c10..): ring hdr
+   {buckets@+0x2c10, cap@+0x2c18, head@+0x2c1c, count@+0x2c20};
+   20 cached ptrs +0x2c28..0x2cc0 step8 (rain..omni volumes per
+   s54/s288 name map); float pair +0x2cc8/+0x2ccc (ctor-seeded,
+   render_state_update-refreshed); matrix src +0x2cd8 (16 dwords).
+   Entry (0x20, push @0x14066c5e0): {kind dword@+0 (0),
+   str16@+8 (ptr,len@+0x10), payload qword@+0x18 (0, never written)}.
+   No field reader on render_state base binary-wide (s288 census);
+   sole consumers: 1/120 discarded walk + simcore count-cmp @0x1407b0464
+   + header-address event enqueue lea @0x1407b04f6. */
+/* s289 block: sim-core profiler lazy-init + resolver-ring consumer trace
+   (scratch/objdump_simcore_enqueue_s289_win.txt, objdump_66cbb0_s289.txt,
+   objdump_66d120_s289.txt, objdump_66c540_s289.txt, scan_h289.py/.txt;
+   SHA d854d698...86e0, 26482 ranges). Refines s288 block (7135+); prior
+   s288 entries stand verbatim, this block records deltas only. */
+
+/* c_ui_debug_graphics_profiler (0x78 alloc @0x1407b047b; final vt
+   0x140afdd50, COL 0x140be7698 TD .?AUc_ui_debug_graphics_profiler@@;
+   transient stamps mm_ui_element 0x140b93570 -> composite 0x140babb70
+   -> final during simcore init @0x1407b048b/@0x1407b04c7/@0x1407b04ec):
+   +0x00 vt ptr (final 0x140afdd50)
+   +0x1c byte open/visible flag (slot3 gate @0x14066d156; word=1 transient
+        @0x1407b04b2 then byte=0 @0x1407b056a -> starts closed; F11 toggle
+        site not traced s289)
+   +0x20 owner backptr = sim+0x1b20 @0x1407b055f
+   +0x30 composite subobject ring hdr {arr@+0x30,cap@+0x38,head@+0x3c,
+        count@+0x40} zeroed @0x1407b04d9-e0 (own bar elems appended here
+        by slot1 via r14=lea [this+0x30])
+   +0x48 word (=0 at init @0x1407b04e3), +0x4a dword (=0 @0x1407b04e7)
+   +0x50 EXTERNAL ring-hdr pointer = &render_state+0x2c10
+        (lea @0x1407b04f6, store @0x1407b04fd) -- RESOLVER ring, not owned
+   +0x58 OWN ring hdr {arr@+0x58,cap@+0x60,head@+0x64,count@+0x68}
+        (slot1 appends via r15=lea [this+0x58] @0x14066cdd0; slot3 loops
+        i<count @0x14066d1c9; slot0 dtor frees arr [this+0x58] @0x14066d4f4)
+   +0x70 footer/total text elem ptr ([this+0x70]=footer @0x14066d07a)
+   Slots: +0x00 dtor 0x14066d4d0, +0x08 build(bars) 0x14066cbb0,
+   +0x10 base 0x1401df7a0, +0x18 pulse(text) 0x14066d120,
+   +0x20/+0x28/+0x30/+0x38/+0x40 base UI slots (fresh qword dump s289).
+   Sole located ctor-call: simcore vcall+8 @0x1407b055c (synchronous). */
+
+/* resolver ring (render_state+0x2c10) as consumed by profiler:
+   hdr {arr@+0x2c10, cap@+0x2c18, head@+0x2c1c, count@+0x2c20};
+   push base rdi=lea [render_state+0x2c10] @0x1406d30ff (resolver
+   0x1406d30e0), push fn 0x14066c5e0 (entry 0x20 {kind@+0=0,
+   strptr@+8, strlen@+0x10, payload@+0x18=0 store @0x14066c645}).
+   slot1 (0x14066cbb0) reads hdr count/head/cap/arr + entry str only;
+   slot3 (0x14066d120) additionally sums/reads entry+0x18 i64
+   (@0x14066d18b/@0x14066d1e7) -> ms via /1e6 [0x140bb4ae0].
+   s289 census (scan_h289.txt): no located writer of resolver
+   entry+0x18 besides push-zero; timed [r8+rcx*8+0x18] stamps
+   (@0x1407b0291-class, 4 sites in simcore) target 0x98-stride timed
+   entries of the disjoint owner+0x1a0 ring. Cached ptrs
+   +0x2c28..0x2cc0 still field-unread (s288 census stands). */
+
+/* sim object profiler fields (simulation_render_submit_core
+   0x1407b01a0; r14=sim, r13=render_state/r8, rsi=arg2/rdx):
+   +0x2318 cached profiler elem ptr (gate cmp @0x1407b0457, store
+        @0x1407b0563) -- lazy singleton, once per sim state
+   +0x1b20 UI owner object; ring hdr at owner+0x30 =
+        {arr@+0x1b50, cap@+0x1b58, head@+0x1b5c, count@+0x1b60}
+        (grow rcx=lea [rsi+0x30] @0x1407b0526; B +0x1b50 concurred)
+   owner+0x50 (sim+0x1b70) passed as rdx to slot1 vcall @0x1407b0552. */
+
+/* s290 block: profiler visible-byte genericity + nav dispatch tail
+   (scratch/scan_h290.py/.txt, objdump_ui_base_slots_s290.txt,
+   objdump_1e4100_s290.txt, objdump_simcore_full_s290.txt +
+   objdump_simcore_tail_s290.txt, objdump_66cbb0_s290.txt;
+   SHA d854d698...86e0, 26482 ranges). Refines s289 block (TYPES-H
+   s289 profiler entry stands: vt 0x140afdd50, +0x1c byte, +0x50
+   external ring). This block records deltas only. */
+
+/* mm_ui_element (base of profiler/composite hierarchy):
+   TD .?AUmm_ui_element@@ (raw COL decode fresh s290:
+   final profiler COL 0x140be7698 hierarchy bases
+   [self mdisp=2, composite mdisp=1, mm_ui_element mdisp=0];
+   composite COL 0x140bd6ac8 TD .?AUmm_ui_element_composite@@;
+   mm_ui COL 0x140bde1f0 TD .?AUmm_ui_element@@):
+   +0x00 vt ptr
+   +0x08/+0x0c/+0x10/+0x14 pos floats (ctor chain 0x1401df700
+        stores xmm1/xmm2/xmm3/stack40 there)
+   +0x18 dword arg (stack48)
+   +0x1c WORD visible/pad pair: byte+0x1c = VISIBLE flag
+        (birth word=1 in every ctor chain: 0x1401df700
+        @0x1401df734, twins 0x1401e0590/0x1401e0740/
+        0x1401e0be0/0x1401e29c0, slot1 child @0x14066ce57,
+        simcore profiler @0x1407b04b2); byte+0x1d = pad/focus
+        neighbour (focus byte lives at +0x1d on OTHER objects
+        per nav-focus 0x1401e4100 @0x1401e4247/426b/428e --
+        do not conflate); byte+0x1e = 0 at birth.
+        Readers (byte-cmp, fresh census): generic composite
+        walks 0x1401df890 @0x1401df8d2, 0x1401df950
+        @0x1401dfa82, 0x1401dfb20-class @0x1401dfb82,
+        0x1401dfd90 @0x1401dfdd2, 0x1401dfe60 @0x1401dfea2,
+        0x1401dff30 @0x1401dffc3, 0x1401e0200 @0x1401e0262 +
+        profiler override 0x14066d120 @0x14066d156.
+   +0x20 parent/backptr (0 at birth)
+   +0x28 float =1.0f at birth
+   Composite adds ring hdr at +0x30 {arr@+0x30, cap@+0x38,
+        head@+0x3c, count@+0x40}; +0x48/+0x49 parent-pos
+        inherit bytes; +0x4a dword arg.
+   Profiler instance: simcore clears byte+0x1c=0 after lazy
+   build (@0x1407b056a) so slot3 never fires on located paths;
+   singleton cached at [sim+0x2318] (sole sim-base pair
+   @0x1407b0457/@0x1407b0563; disp-0x2318 census x10 fresh).
+   Generic dispatch that WOULD reach it: owner+0x30 ring walk
+   via slot+0x18 (0x1401df890) on visible children; nav tail
+   0x1401e4100 @0x1401e4316-320 gated (t-[navctx+0x4a8])>0x10.
+   No profiler-specific setter located (UI-cluster byte
+   stores: simcore 7b01a0 x14 other-objects, F2 7b2110 x4
+   [*[sim+0x2ae0/2ae8]], 7b3100 x9, 7b6060 x31 -- none via
+   [sim+0x2318]). */
+
+/* navctx (0x1401e4100 ui_navigation_maintain_focus rcx=rbx):
+   +0x50 generic-update r8 arg anchor (lea [navctx+0x50])
+   +0x1d8 focused elem ptr; +0x1e8 gate byte (collect arm);
+   +0x1f0/+0x1f8 focus scratch (zeroed @0x1401e430f);
+   +0x4a8 last-generic-update stamp (16ms throttle).
+   Focus byte at [focused+0x1d] (enter=1 @0x1401e426b,
+   leave=0 @0x1401e4247/428e) -- distinct from visible +0x1c. */
+/* s291 block: app graphics-init tail + render subctx +0x5e8 block + pool list + timed pair.
+   Offsets from fresh bodies scratch/objdump_{1bd750,6e8bc0,1b2d10,1ac9b0,1ac940}_s291.txt
+   + gap windows scratch/objdump_{6e9350_gap,1ad130_gap}_s291.txt (this session). */
+
+/* app object (graphics_context_init 0x1401bd750 field pins) */
+typedef struct h291_app_graphics_fields {
+    /* +0x2c8 audio manager (audio_device_init callee, result discarded) @0x1401bd789 */
+    /* +0x8    subobject A (slot+8 vcall arg rdx=lea[app+8]) @0x1401bdacb */
+    /* +0xda8  default VAO id (GenVertexArrays/BindVertexArray once) @0x1401bda00-18 */
+    /* +0xdb0  subobject B (slot+8 vcall rcx) @0x1401bdaf8 */
+    /* +0xde0  ptr to {flag@+0, float@+0xc/+0x10/+0x14 = 1.0f x3} @0x1401bdad5-ef */
+    /* +0xdf0  embedded program obj: uniform-name slots [r8+0x460] owner ring,
+               [r8+0x58] slots, name-table ptrs @+0x5b0/+0x5b8/+0x5c0/+0x5c8
+               (vertexPosition_in/mat_view_proj/mat_world/color) */
+} h291_app_graphics_fields;
+
+/* render subcontext 0x988 (ctor 0x1406e8bc0); +0x5e8 block 0x120 (init 0x1406e9350) */
+typedef struct h291_render_subctx_block5e8 {
+    double d0_00;    /* +0x00 = 1.0  @0x1406e935c */
+    double d0_28;    /* +0x28 = 1.0  @0x1406e935f */
+    double d0_50;    /* +0x50 = 1.0  @0x1406e9383 */
+    double d0_78;    /* +0x78 = 1.0  @0x1406e9387 */
+    double d0_80;    /* +0x80 = 1.0  @0x1406e938b */
+    double d0_a8;    /* +0xa8 = 1.0  @0x1406e9392 */
+    double d0_d0;    /* +0xd0 = 1.0  @0x1406e93e1 */
+    double d0_f8;    /* +0xf8 = 1.0  @0x1406e93e8 */
+    /* all other qwords +0x08..+0x118 zero; dword +0x11c = 1.0f @0x1406e9422 (0x120 total) */
+} h291_render_subctx_block5e8;
+/* subctx defaults band (ctor tail @0x1406e90cc-9334): +0x73c/+0x758/+0x75c = 1.0f,
+   +0x770 = 0x3a03126f, +0x774 = 0x3e19999a, +0x78c = 0xf0, +0x7b4 = -1,
+   nested rings @+0x7d4/+0x7f8 (0x140176860), +0x81c = 0x42960000,
+   +0x874 = 1.0f, +0x878 = 3.0f, +0x880 = 0.1f, +0x888 = 0.8f, +0x88c = 1.0f,
+   +0x890 = -1, +0x894/+0x898/+0x89c = 1.0f, +0x8a0 byte 0, +0x8a4 = 1.0f,
+   AABB zero +0x8a8..+0x8d0, +0x8e0 = 0x45fa0000, +0x8e4/+0x8ec/+0x908 = 1.0f */
+
+/* intrusive pool list (append-with-unlink 0x1401ad130) */
+typedef struct h291_intrusive_list {
+    void *head;      /* +0x00 */
+    void *tail;      /* +0x08 */
+    uint32_t count;  /* +0x10 (inc on append @0x1401ad16d/@0x1401ad18f) */
+} h291_intrusive_list;
+typedef struct h291_intrusive_elem {
+    /* +0x00 vtable (geometry vt 0x140b16ac0 for factory elems) */
+    /* +0x08 refcount dword (factory inc @0x1401b2d8f) */
+    void *prev;      /* +0x10 */
+    void *next;      /* +0x18 */
+    void *owner;     /* +0x20 = list ptr @0x1401ad169/@0x1401ad18b */
+} h291_intrusive_elem;
+
+/* timed-section pair (push 0x1401ac940 / pop 0x1401ac9b0) */
+typedef struct h291_timed_entry {
+    /* samples: open n @+16n+0x00 (push @0x1401ac99c), close n @+16n+0x18 (pop @0x1401ac9dd);
+       8 pairs max (+0x00..+0x88), count dword @+0x90, stride 0x98 */
+} h291_timed_entry;
+typedef struct h291_timed_ring {
+    void **arr;      /* +0x00 (0x98-stride entries) */
+    uint32_t cap;    /* +0x08 (push div @0x1401ac96a) */
+    uint32_t head;   /* +0x0c */
+    /* +0x78 ptr-array (depth stack of entry ptrs); depth dword @+0xf8
+       (push inc @0x1401ac954, pop dec @0x1401ac9f6) */
+} h291_timed_ring;
+
+/* --- s292 additions (worker-H, 2026-12-10) ---
+   Offsets from fresh bodies scratch/objdump_1ad1a0_gap_s292.txt
+   + scratch/objdump_7418a0_s292.txt + scratch/objdump_7418a0_mid_s292.txt
+   + scratch/objdump_7418a0_site_s292.txt (this session). */
+
+/* remove-and-delete twin of intrusive append (0x1401ad1a0; list layout as h291_intrusive_list) */
+typedef struct h292_intrusive_remove_node {
+    /* +0x00 vtable (slot0 scalar-deleting dtor target, tail-jmp @0x1401ad1fb with edx=1) */
+    /* +0x10 prev, +0x18 next, +0x20 owner -- all zeroed on remove @0x1401ad1e6-ee
+       (before the deleting-dtor jump, so the dtor never sees list links) */
+} h292_intrusive_remove_node;
+
+/* simulation render holder (ctor 0x1407418a0, sim+0x38 subobject) -- s292 site pin */
+typedef struct h292_sim_render_holder_s292 {
+    /* +0x00 owner/world ptr ([rdi]=rdx @0x1407418af) */
+    /* +0x08 script-operators vtable 0x140b1d128 @0x1407418bd */
+    /* +0x7e0 ortho camera embed (ctor 0x140194310 @0x140741baf, vt 0x140b95578
+       @0x140741bbb, matrix floats -1/1/-1/1 @cam+0x278..0x284) */
+    /* +0xa68 word = 1 (async flag) @0x140741be6 */
+    /* +0xa88 ring (0x140176860 @0x140741c04-0b) */
+    /* +0xac0 block5e8-planar subobject 0x120 (init 0x1406e9350 @0x140741c17-1e:
+       SAME 0x120 double-defaults block as subctx+0x5e8, second field home) */
+    /* +0xbe0 byte (sil) @0x140741c23; +0xbe4 ring (0x140176860 @0x140741c2a) */
+    /* +0xc88/+0xc90/+0xc98 ring hdr zero; +0xca0 = 180.0f; +0xca4 = 1800 (s283 pins) */
+} h292_sim_render_holder_s292;
+/* s293 block: render ring headers (batch ctx), batch-dispatch loop, gadget setup/draw, program kind field.
+   Evidence: scratch/objdump_{672270,6745e0,6d0460_full,685010,685110,1ad200}_s293.txt (fresh this session). */
+struct pw_h_render_ring_e8_hdr_1b0 {   /* at ctx+0x1b0; push 0x140672270, grow 0x1408e4d00 (max(2cap,0x20)) */
+    void *entries;      /* +0x00 */
+    int32_t cap;        /* +0x08 (r10d; pow2-or-min-0x20 by grow-first induction) */
+    int32_t head;       /* +0x0c (only loaded in push; dec-in-register) */
+    int32_t count;      /* +0x10 */
+}; /* 0x14 */
+struct pw_h_render_ring_e8_hdr_258 {  /* at ctx+0x258; push 0x1406745e0 (typed) -- identical header shape */
+    void *entries;      /* +0x00 */
+    int32_t cap;        /* +0x08 */
+    int32_t head;       /* +0x0c */
+    int32_t count;      /* +0x10 */
+}; /* 0x14 */
+struct pw_h_render_ring_e8_entry {    /* stride 0xe8, ctor 0x1408b0700; fields touched by 672270/6745e0 */
+    void *elem;         /* +0x00 */
+    int32_t a8;         /* +0x08 */
+    int32_t a_c;        /* +0x0c */
+    /* +0x10..+0x8f: two 4x4-matrix compose outputs (0x140179da0 x2) via 0x80B stack buf */
+    double pos_x;       /* +0x90 (6745e0: camera-relative mid at +0x90..+0xb8) */
+    double pos_y;       /* +0x98 */
+    double pos_z;       /* +0xa0 */
+    double pos_w;       /* +0xa8 */
+    /* +0xb0/+0xb8 further pos lanes */
+    float f_c4;         /* +0xc4 */
+    int32_t d_c8;       /* +0xc8 */
+    int32_t d_cc;       /* +0xcc (672270) */
+    int32_t d_d0;       /* +0xd0 (672270 only) */
+    uint16_t w_d4;      /* +0xd4 (672270 zero; 6745e0 byte @+0xd5) */
+    float dist2;        /* +0xd8 (6745e0 typed only: cvtpd2ps of squared camera distance) */
+    uint8_t b_dc;       /* +0xdc */
+    uint8_t b_dd;       /* +0xdd (672270 zero) */
+    float f_e0;         /* +0xe0 (6745e0 only) */
+}; /* 0xe8 */
+struct pw_h_batch_mesh_hdr {          /* *param_1 of 0x1406d0460: ptr ring, stride 0x48 (rdi=r12*9) */
+    void *entries;      /* +0x00 ([rax] -> r8 base @6d048e, entries @+0x18 via compose arg) */
+    /* count at [r8+0x10] (gate @6d04a3); per-elem type word at elem+0x40 (movzx @6d0530) */
+}; /* header size not pinned */
+struct pw_h_gadget_subobj {           /* rcx of 685010/685110 (editor gadget descriptor) */
+    void *prog_holder_8;    /* +0x08 -> rdi: prog @+0x50, attrib table @+0x468 count @+0x4e0 */
+    void *loc_10;           /* +0x10 -> [loc+8] attrib0 location (685110) */
+    void *loc_18;           /* +0x18 -> [loc+8] attrib1 location */
+    void *loc_20;           /* +0x20 -> [loc+8] matrix uniform (685010) */
+    void *loc_28;           /* +0x28 -> [loc+8] matrix uniform (685110) */
+    void *loc_30;           /* +0x30 -> [loc+8] color uniform */
+    void *loc_38;           /* +0x38 -> [loc+8] vec3 uniform */
+    void *loc_40;           /* +0x40 -> [loc+8] scalar uniform (685010 xmm6) */
+    void *loc_48;           /* +0x48 -> [loc+8] scalar uniform (685010 tail) */
+    void *loc_50;           /* +0x50 -> [loc+8] bool uniform (flag^1) */
+}; /* 0x58 */
+struct pw_h_program_kind_field {      /* field at program+0x28; init 0x1401ad200 */
+    int32_t kind;       /* +0x00 (embedded ctor passes 0) */
+    /* str16 name @+0x08: ptr @+0x08, len @+0x10 */
+}; /* 0x18 */
+/* s294: render submit-context ring cluster (+0x78..+0x418) — push family + cull-prepass pairing.
+   All headers share shape {arr@+0, cap@+8, head@+0xc, count@+0x10} (0x18). Stride/grower per ring:
+   +0x78 : stride 0x80, slot append via 0x1408b0ac0 (no grow/div in push fn), elem {ptr@0,0@8,count@0xc,mat16@0x10..0x50}
+   +0x168: stride 0xe8, grow resize232 0x1408e4d00, imul 0xe8
+   +0x1b0: stride 0xe8, grow resize232 (s293 672270)
+   +0x228: stride 0xe8, grow resize232 (s294 674370)
+   +0x258: stride 0xe8, grow resize232, typed dist2 @+0xd8 (s293 6745e0)
+   +0x270: stride 0xe8, grow resize232 via r9d variant, typed leg (s294 674870)
+   +0x2d8: stride 0xe8 (B:958 early note; corrected header +0x228 per B:962 -- do not use 0x2d8)
+   +0x318: stride 0xc8, grow resize200 0x1408e45a0, entry flag word @+0xc0, c1@+0xc1, c2@+0xc2 (s294 673080)
+   +0x348: stride 0xe0, grow resize224 0x1408e4490 (J:366)
+   +0x360: stride 0xc8, grow resize200 (673920, H-lined s13-era)
+   +0x378: stride 0xe0 x2 div sites in funnel, _indexed submit arms (J:358)
+   +0x390: stride 0xc8 (J:358 correction vs B 0x200)
+   +0x3a8: stride 0xc8, grow resize200 (s294 673b30)
+   +0x3c0: stride 0xc8, grow resize200 (s294 673d40)
+   +0x3d8: stride 0xc8, grow resize200 (s294 673f50)
+   +0x3f0: stride 144 (lea9+shl4), grow resize144 0x1408e4380, identity 1.0f qword @+0x10, AABB @+0x50
+           (s294 674160); prepass flag byte @+0x80 (vs +0xc0 for c8/e8 families)
+   Cull-prepass (0x1406d3860 sim_camera_cull_prepass): per ring walks slot div + stride, plane loop
+   j=0..5 call 0x140186ab0(AABB@entry+0x90 (or +0x50 for +0x3f0), plane_j), verdict byte -> [entry+0xc0]
+   (+0x80 for +0x3f0), counters [ctx+0x8d8] total / [ctx+0x8dc] visible. Funnel 6de000 re-tests
+   planes 0..5 per element then reads [entry+0xc1] vs arg byte for glCullFace mode (s294 fresh:
+   je skip @6de12c -> test al,al / je 6de1db @6de13d-3f; cmp [rsi+0xc1],r14b / je @6de145-4c). */
+/* s295: sim_camera_cull_prepass 0x1406d3860 full walk table (4775b pdata 6d3860-6d4b07). Planes @rsp+0x50
+   (6 x 0x18 {double d; float n[3]}), counters [ctx+0x8d8] total / [ctx+0x8dc] visible (never reset in fn).
+   Call walks (186ab0, AABB@+0x90 unless noted): hdr buckets -> stride/flag:
+   168/e8/c0, 180/f0/c0, 198/f8/c0, 1e0/118/c0, 1b0/e8/c0, 498/70/AABB+38/flag+68,
+   4b0/b8/AABB+58/flag+88, 4c8/d8/c0, 4e0/d8/c0, 4f8/e8/c0, 510/288(lea9<<5)/AABB+80/flag+118,
+   450/128/AABB STACK@rsp+20 (entry+48/58/68 + ctx trans)/flag+7c,
+   3f0/144/AABB+50/flag+80, 228/e8/c0, 240/118/c0, 258/e8/c0, 270/e8/c0,
+   138/256/c0, 150/256/c0, 3a8/c8/c0, 3d8/c8/c0, 3c0/c8/c0, 570/3b8/AABB+340/flag+370.
+   Inline walks (point/box float dot6, no call): 480/36/flag@+20(ea), 558/3c/flag@+1c,
+   588/70/flag@+58 (+0x5c extent scaled by const [0x140bb413c]).
+   Tail: union AABB [ctx+0x930..958] reset to +-DBL_MAX, byte [ctx+0x960]=0;
+   point ring 5a0 stride20 flag@+c expands union; ring270 re-walk (2nd div cap+278)
+   flag-gated (+c0!=0) expands union w/o counters. NOT walked: funnel 318/330/348/378/390,
+   1c8/210/288/2a0/360, +0x78 ring80 (no flag slot; push 6763c0 traversal-only). */
+
+/* s296: batch_dispatch type0 double-push + batch_count sibling + submit inline walks + holder packet/tile + map pass + debug overlay + descriptor twin + tile ctx + tiny helpers */
+typedef struct h296_batch_child_elem_48 { /* 0x48 stride, type word at +0x40 */
+  void *ptr;          /* +0x00 elem ptr [rsi+rdi*8] */
+  uint16_t type;      /* +0x40 type word (0/1/2/3) */
+} h296_batch_child_elem_48;
+typedef struct h296_batch_ring_hdr { /* child ring via [rcx] / [rcx+0x68] */
+  void *array;        /* +0x68 (batch_count) / via [rcx] (batch_dispatch) */
+  int32_t cap;        /* +0x70 count gate in 6d0c20 [rcx+0x70] */
+  int32_t head;       /* +0x74-class */
+  int32_t count;      /* +0x70-class gate [r8+0x10] in 6d0460 */
+} h296_batch_ring_hdr;
+/* 6d0460 type0: 671b40 (hdr+0x168 e8) OR 672270 (hdr+0x1b0 e8) by flag, THEN 673080 (hdr+0x318 c8);
+   types1/2 second pass + type0-only 673080 leg. 6d0c20: 672c50(+0x1f8)/672990(+0x240)/672700(+0x1e0)
+   then 6734e0(+0x378 e0) for type0/type1. Disjoint rings, intentional dual-fill. */
+/* holder rings (6a5ae0): {array@+0x5f68,cap@+0x5f70,head@+0x5f74,count@+0x5f78} stride ptr;
+   second {array@+0x64b8,cap@+0x64c0,head@+0x64c4} stride 0x270 imul. elem key u32@+0x18 | u32@+0x1c<<32. */
+/* map pending ring (6a7a50): {array@map+0xfe0,cap@+0xfe8,head@+0xfec,count@+0xff0} dword codes. */
+/* slot_array1504 hdr: {array@+0,cap@+8,head@+0xc,count@+0x10} stride 0x5e0 grow max(2cap,0x20) via 0x1408efb30. */
+/* glyph rec (1b9630): 0x20 stride {cp@+0} in array@[font+8] cap@[font+0x10] off@[font+0x14]. */
+/* contour elem (1b9f20): 0x18 {ptr@+0, qword@+8, dword@+0x10, dword@+0xc empty-leg zero}. */
+
+/* s297: font atlas cursors + holder carrier rings + tile-ctx slot table.
+   Evidence: scratch/objdump_{1b96a0,6a4080,6df570}_s297.txt + scratch/scan_h297.txt (fresh this session). */
+/* font atlas (1b96a0): two atlas bitmaps 0x1000000 (16MiB @0x1401b98d7) + 0x4000000 (64MiB @0x1401b9cd8),
+   grid 0x1000x0x1000; cursor pair [rbp+0x1d8]=x / [rbp+0x1e0]=y (+4 advance, clamped 0x1000 @9af4-b23);
+   glyph ring r13 {arr@[r13]=r10d words, cap@[r13+8], head@[r13+0xc], count@[r13+0x10]} (divs @99b9/@9bd8);
+   append ring r14 {arr@[r14], cap@[r14+8], head@[r14+0xc], count@[r14+0x10]} stride 0x20 (div @9bac, grow 8e13a0 max(2cap,0x20));
+   scale xmm7=96.0f [0x140bb4c14], uv xmm9=1/4096 [0x140bb3d34]. */
+/* holder carriers (6a4080, rbx=holder): 8 ptr rings {arr,cap,head,count} at
+   +0x5f98/+0x5fa0/+0x5fa4/+0x5fa8 (R1 @4287), +0x5fe0/+0x5fe8/+0x5fec/+0x5ff0 (R2 @46e8),
+   +0x5fb0/+0x5fb8/+0x5fbc/+0x5fc0 (R3 @495c), +0x30/+0x38/+0x3c/+0x40 (R5 @4a72),
+   +0x4cb0/+0x4cb8/+0x4cbc/+0x4cc0 (R6 @4ac7), +0x6380/+0x6388/+0x638c/+0x6390 (R7 @4d99),
+   +0x5f68/+0x5f70/+0x5f74/+0x5f78 (R8 @5019, shared header with tile leg 6a5ae0);
+   + R4 register-cap walk arr [rbx+0x6380] (div r13d @49d6, cdq/sar mid @49c7-cc);
+   + R9-R12 ring r13 {arr@[r13+0x68], cap@[r13+0x70], head@[r13+0x74]} stride 0x28 (lea*5),
+     divs @5104/@525d/@564a/@57fd. All (head+idx)%cap STAY DIV. */
+/* tile ctx (6df570, r14=ctx): program slots +0x718 ptr / +0x720,+0x728,+0x730,+0x738 loc ptrs
+   (tile_mapping_height_pass); +0x748 ptr / +0x750,+0x758,+0x760,+0x768 (tile_mapping_land_pass);
+   target slots +0x7b0,+0x7b8,+0x7c0,+0x7c8,+0x7d0,+0x7d8 (mm_resource_target ptrs);
+   +0x7e0..+0x7ef = (2,2,2,2) int32 vec from [0x140bb5a30]; +0x7f8/+0x800 identity-buffer ptrs;
+   mesh registry slots from +0xac0 (72 meshes/* via 20f8a0). Funnel consumer: lea +0x7d8 -> 66e2f0. */
+
+/* s298: mode-2 compact-loop entry + key-bindings copy + controls refresh + mipmapped factory + subview bind arms.
+   Evidence: scratch/objdump_{6fe940,6fee10,6f5460,1b27c0,66e2f0}_s298.txt + scratch/scan_h298.txt (fresh this session). */
+/* key-binding entry (mode-2 compact @6fe x135 stride 0x58; copy 6fee10 same stride):
+   str16 name @-0x20 (live) / len @-0x18; str16 second @-8 / len @+0;
+   live fields +0x28..+0x53 (dwords -0x10,-0xc,+0,+8,+0xc,+0x10,+0x14,+0x18,+0x1c,+0x20,+0x24,+0x28,+0x2c + bytes +0x30..+0x33);
+   DEFAULT-mirror slots read by compact loop: +4,+0xc,+0x14,+0x24,+0x1c, byte +0x29 -> live +0,+8,+0x10,+0x20,+0x18, byte +0x28.
+   Entry base per copy: rbx=src+0x20 (entry0). */
+typedef struct h298_keybind_entry_58 {
+  pw_j_str16 name;      /* +0x00 live name (copy src[-0x20]) */
+  uint32_t   len2;      /* +0x18 live len */
+  uint16_t   pad;       /* +0x1c */
+  void      *ptr2;      /* +0x20 second string ptr (copy src[-8]) */
+  uint32_t   len2b;     /* +0x28 second len */
+  uint32_t   pad2;      /* +0x2c */
+  uint8_t    bytes4[4]; /* +0x30..+0x33 */
+} h298_keybind_entry_58;
+/* settings object (6fe940/6f5460 consumer): live block +0x50 flags (bit0/bit1), +0x56 word, +0x58 dword,
+   +0x7c float (*100 slider0), +0x80 float (slider1 raw), +0x78 byte (controls byte), +0x90 dword,
+   +0x94 byte, +0x120 int (segmented), +0x1b0/+0x1b8 str16; tab object carries +0x70/+0x78/+0x80/+0x88/+0x90/+0x98/+0xa0 children, cache +0xa8/+0xac. */
+/* mm_resource_target_mipmapped (1b27c0): alloc 0x58, vt 0x140b079a0 (COL 0x140be9ff0 TD .?AUmm_resource_target_mipmapped@@),
+   [+0x48]=0, [+0x4c]=8 (mip count), [+0x50]=caller flag stack5, refcount [+0x8]. Siblings: 1b2630 single vt 0x140b0b6e8 [+0x4c]=ms/[+0x54]=flag; 1b2940 multiple vt 0x140b5d438 alloc 0x70 [+0x68]=samples. */
+/* subview bind (66e2f0): target {fbo@+0x28, w@+0x2c, h@+0x30}; arg0: r8d==0 clear-arm (unit4 unbind + 1adf90), !=0 full bind+viewport; common tail viewport = ((sub&1)*w/2, (sub>>1)*w/2, w/2, w/2) -- h w-derived as shipped. */
+/* s299 block: 6fe730 twin full body + 6eec20 rows ring + mipmapped slot chain + 8e1290 grower.
+   Evidence: scratch/objdump_{6fe730,6fe730_mode2,6eec20,1af7d0,1af6a0,1af800,8e1290}_s299.txt
+   + scratch/scan_h299.py/.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060 reproduce s291-s298). */
+
+/* video-settings twin dispatch owner (6fe730 @0x1406fe730, switch [owner+0x60]):
+   tab object = [owner+0xd0] (mode2 rbx @0x1406fe7b9; mode2 tail rcx=[rsi+0xd0] @8e5);
+   alt 6fe940 same slot (s298). Settings fields written mode2: +0x50 flag bits,
+   +0x7c/+0x80 floats, +0x78 byte, +0x120 int (as s298 block). Mode2 ring reads:
+   [[tab+0x70]+0x78] bit0 ring, [[tab+0x78]+0x78] bit1 ring, [[tab+0x80]+0x90] slider0,
+   [[tab+0x88]+0x90] slider1, [[tab+0x90]+0x78] byte ring, [[tab+0x98]+0x78] int ring
+   (div caps [ring+0x68] / [ring+0xa8]). */
+
+typedef struct h299_axis_rows_ring {
+    void **rows;      /* +0x78 ring array (row ptrs) */
+    int32_t cap;      /* +0x80 (divisor @0x1406eec50) */
+    int32_t head;     /* +0x84 ((head+idx)%cap) */
+    int32_t count;    /* +0x88 (loop bound @0x1406eec34) */
+} h299_axis_rows_ring;
+/* row: vcall slot +0x140 (rax=[row] @0x1406eec61, call [rax+0x140] @0x1406eec64) with ctx rdx. */
+
+/* mm_resource_target_mipmapped vt 0x140b079a0 (COL 0x140be9ff0 TD .?AUmm_resource_target_mipmapped@@ name@TD+16 fresh):
+   slot+0x00 0x1401ae7b0 shared target dtor;
+   slot+0x08 0x1401af6a0 slot8_create_and_generate (GenFramebuffers+Bind, callee 1af3f0, JT bytes by [this+0x4c] 4..10, mip loop by [+0x50]);
+   slot+0x10 0x1401af7d0 slot10_bind_and_detach (DeleteFramebuffers [this+0x28], gated counter dec);
+   slot+0x18 0x14008fce0 ret0 stub (bytes c20000, no pdata);
+   slot+0x20 0x1401af800 slot20_bind_and_blit (READ/DRAW blit mask 0x2600).
+   Fields: [+0x28] FBO id, [+0x2c] w, [+0x30] h, [+0x48] tex-desc ptr (1af3f0 rcx), [+0x4c] format/mip-count (factory 8; slot-modes gate), [+0x50] mip count, [+0xc] byte counter. */
+
+typedef struct h299_mipmapped_target_fields {
+    void *vt;         /* +0x00 = 0x140b079a0 */
+    uint32_t reserved_8; /* +0x08 refcount (factory inc @0x1401b28e4) */
+    uint32_t byte_counter; /* +0x0c (slot8 adds bytes; slot10 decs counter block) */
+    /* +0x28 FBO, +0x2c w, +0x30 h, +0x48 tex desc qword, +0x4c format, +0x50 mip count */
+} h299_mipmapped_target_fields;
+
+/* ring40 grower 0x1408e1290 (hdr {arr@+0, cap@+8, head@+0xc, count@+0x10}, stride 0x28=40):
+   no-op cap-equal, free-zero cap0, else alloc newcap*40 + 1/2-seg wrap copy, head=0.
+   R9 per-elem ring {arr@[elem+0x68], cap@[elem+0x70], head@[elem+0x74], stride 0x28} in 6a4080
+   (r13=elem via [rbx+0x5f68] slot; [rbp+0x100] packet slot reloads) -- grower 8e1290 invoked
+   from elem-creation paths (zero 6a* owners in census), caps pow2-or-0 by grow induction. */
+/* s300 block: shared slot0 dtor body + single-target vt chain + 1b2630 re-discharge.
+   Evidence: scratch/objdump_{1ae7b0,1af390,1ae530,1ae680,1ae700,1b2630}_s300.txt
+   + scratch/scan_h300_run2.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s299). */
+
+/* mm_resource_target vt 0x140b0b6e8 (COL 0x140bed020 TD .?AUmm_resource_target@@ name@TD+16 fresh):
+   slot+0x00 0x1401ae7b0 slot0_scalar_deleting_destructor (free [+0x38], stamp base vt 0x140b5b2c8, sized-free 0x58);
+   slot+0x08 0x1401ae530 slot8_gen_framebuffer (Gen+Bind, attach legs [+0x4c]/[+0x54], byte JT @0x1401ae658);
+   slot+0x10 0x1401ae680 slot10_release_framebuffer (DeleteFramebuffer + gated DeleteTextures + counter sub);
+   slot+0x18 0x14008fce0 ret0 stub;
+   slot+0x20 0x1401ae700 slot20_bind_and_blit (SHARED with multisample vt; fresh qword census x2).
+   Mipmapped vt 0x140b079a0 (COL 0x140be9ff0): slot0 SHARES 1ae7b0; slot+8/+0x10/+0x20 are the s299 bodies.
+   Multiple vt 0x140b5d438 (COL 0x140bd8eb8 TD .?AUmm_resource_target_multiple@@): slot0 OWN 1af010 (0x70 shape);
+   slot+8 1aec00 / slot+0x10 1aedd0 / slot+0x20 1aeef0 (B/J lane) -- task graph complete.
+   Multisample vt 0x140b0dd98: slot0 own 1af390 (twin of 1ae7b0, sized-free 0x60); slot+0x20 SHARES 1ae700.
+   Dtor base stamp 0x140b5b2c8 (COL 0x140becff8 TD .?AUmm_resource@@; slots [1ad0b0, stub x3]). */
+
+typedef struct h300_target_vt_slot {
+    void *slot0;   /* +0x00 scalar deleting dtor */
+    void *slot8;   /* +0x08 create/gen */
+    void *slot10;  /* +0x10 release/detach */
+    void *slot18;  /* +0x18 0x14008fce0 ret0 stub */
+    void *slot20;  /* +0x20 bind/blit */
+} h300_target_vt_slot;
+/* dtor frees [this+0x38] (name buf) via 0x1409b6ac0 gated nonnull, zeroes [+0x40] inside gate,
+   stamps base vt 0x140b5b2c8, sized-free (edx bit0): 0x58 base+mipmapped / 0x60 multisample.
+   Fields shared by slot8/slot10: [+0x28] FBO, [+0x2c] w, [+0x30] h, [+0x48]/[+0x50] tex descs,
+   [+0x4c] ms/format, [+0x54] second-slot flag, [+0xc] byte counter. */
+
+/* single-target factory 0x1401b2630 re-discharged (CONFLICTS:400): census E8 x43 fresh
+   {20f4e0 x1, 66e210 x1, 66e3a0 x15, 66ec40 x16, 6df570 x4, 6e1700 x3, 7bb0d0 x2, 884d40 x1};
+   body 3-copy name / alloc 0x58 / init / vt stamp / fields / register / frees -- H/J stand. */
+
+/* s301 block: multiple + multisample vt chains completed (s300 (b) opens closed).
+   Evidence: scratch/objdump_{1af010,1aec00,1aedd0,1aeef0,1af2a0,1af340}_s301.txt
+   + scratch/scan_h301.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s300).
+   All six censuses: E8/E9 x0, qword x1 sole at the vt slot (vt-only dispatch). */
+
+/* mm_resource_target_multiple vt 0x140b5d438 (COL 0x140bd8eb8 TD
+   .?AUmm_resource_target_multiple@@ tdRVA 0xccd5c0; factory stamp 1b2940 @0x1401b2a3f):
+   slot+0x00 0x1401af010 slot0_scalar_deleting_destructor (ring-buckets free [+0x48]/[+0x50]
+     gated + [+0x54]=0 unconditional + name free [+0x38]/[+0x40] gated + base stamp
+     0x140b5b2c8 + sized-free 0x70);
+   slot+0x08 0x1401aec00 slot8_gen_framebuffer (Gen+Bind, per-entry attach ring walk
+     count [+0x58] / cap [+0x50] / start [+0x54] / buckets [+0x48] entry 12B, 1 div per
+     entry, JT @0x1401aedac fmt4..10 -> w*h x{4,8,1,1,2,2,4}, glDrawBuffers count table
+     @0x140adf7f8, [+0x68] depth leg, status discarded, unbind tail-jmp);
+   slot+0x10 0x1401aedd0 slot10_release_framebuffer (DeleteFramebuffer + per-entry
+     DeleteTextures IAT + [+0x68] leg + counter sub);
+   slot+0x18 0x14008fce0 ret0 stub;
+   slot+0x20 0x1401aeef0 slot20_bind_and_blit (r8b<<0xe + bit8 if r9b + bit10 if [this+0x68]==3
+     + forced bit10 cleared when [rsp+0x80]==0; READ/DRAW blit mask 0x2600).
+   +0x28 = 0x140bc6060 (.rdata pointer, vt end). */
+
+/* mm_resource_target_multisample vt 0x140b0dd98 (COL 0x140bf0cf8 TD
+   .?AUmm_resource_target_multisample@@ tdRVA 0xce0b80; factory stamp @0x1401b2bcf):
+   slot+0x00 0x1401af390 slot0_scalar_deleting_destructor (s300; sized-free 0x60);
+   slot+0x08 0x1401af2a0 slot8_gen_framebuffer (s301 CORRECTION of H:305's
+     `multiple::slot8_gen_framebuffer_msaa` -- this vt slot is multisample's; Gen+Bind +
+     up to 2x renderbuffer_upload 0x1401af090 legs gated [+0x4c]/[+0x54] samples [+0x58]
+     + draw/read reset + status + unbind);
+   slot+0x10 0x1401af340 slot10_release_framebuffer (DeleteFramebuffer + up to 2x
+     DeleteRenderbuffers GLEW [0x140ce9650]; NO counter-block legs -- shape delta);
+   slot+0x18 0x14008fce0 ret0 stub;
+   slot+0x20 0x1401ae700 slot20_bind_and_blit SHARED with base (s300 qword x2).
+   +0x28 string bytes (vt end). */
+
+/* Object-size pins (sized operator delete edx in slot0, flag bit0):
+   base+mipmapped 0x58 (1ae7b0) / multisample 0x60 (1af390) / multiple 0x70 (1af010).
+   Shared fields: [+0x28] FBO, [+0x2c] w, [+0x30] h, [+0x38] name buf, [+0x40] name len,
+   [+0x48]/[+0x50] attachment descs (multiple: ring hdr at +0x48 buckets/+0x50 cap/+0x54
+   start/+0x58 count entry 12B {ptr,fmtdword@+8}), [+0x4c] ms gate, [+0x54] second gate
+   (base/multisample) / ring start (multiple), [+0x58] samples (multisample) / ring count
+   (multiple), [+0x60] depth desc (multiple), [+0x68] depth fmt (multiple), [+0xc] bytes. */
+/* s302 block: texture-attach trio (slot8 callees) + ring118 push trio (batch-fn legs).
+   Evidence: scratch/objdump_{1ae120,1ae810,1af090,672700,672990,672c50}_s302.txt
+   + scratch/scan_h302.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s301).
+   Censuses fresh: 1ae120 E8x2 (owner 1ae530), 1ae810 E8x2 (owner 1aec00),
+   1af090 E8x2 (owner 1af2a0), 672700 E8x1 + 672990 E8x1 + 672c50 E8x2 (owner 6d0c20 frags);
+   E9/qword x0 on all six. */
+
+/* target texture descriptor (img arg of 1ae120/1ae810; single: [this+0x48]/[this+0x50]
+   in slot8 1ae530; multiple: ring-entry 12B {id@+0, fmt@+8} + depth lea[this+0x60]):
+   +0x00 uint32 texture id (GenTextures target, BindTexture source)
+   +0x04 int32 format tag 1..10 (1ae120 switch; default ja -> @0x1401ae427 arm)
+   +0x08 int32 format tag 1..10 (1ae810 switch; multiple shape -- the tag lives at +8
+         where single reads +4; both twins share the descendent item... recorded as shipped)
+   JT @0x1401ae4d0 (1ae120, 10 dwords RVA-from-IB) / @0x1401aebd4 (1ae810);
+   per-arm: TexImage2D (internalformat/type pairs 0x81a6/0x1902+0x1405 x2,
+     0x84fa/0x84f9->0x88f0, 0x1908/0x1401, 0x1908/0x1406, 0x8814/0x881a,
+     0x1903->0x8227/0x8229/0x822d/0x822f) + TexParameteri mirror (0x2800/0x2801
+     = 0x2600 GL_CLAMP) + FramebufferTexture2D GLEW [0x140ce9688] + "target"
+     name-string build [0x140b87b0c] + glGetError drain IAT [0x140a97610]. */
+
+/* renderbuffer descriptor (rb arg of 1af090; multisample slot8 lea[this+0x48]/[this+0x50]):
+   +0x00 uint32 renderbuffer id (GenRenderbuffers/BindRenderbuffer 0x8d41 target)
+   +0x04 int32 format tag (switch chain @0x1401af0fa-117: 1->@af23c, 4->@af1df,
+     5->@af17f, 6->@af11d RenderbufferStorageMultisample 0x8814 @af131, else @af280
+     status tail-jmp) + FramebufferRenderbuffer GLEW [0x140ce9658]. */
+
+/* ring118 entry (stride 0x118 via reserve 0x1408b0660; pushes 672700/672990/672c50):
+   +0x00 void *elem (pushed arg stored at reserve return @672768/9f4/cb4)
+   +0x08 qword 0 (zero store @67276d/a00/cb9)
+   +0x10..+0x40 matrix A 4x4 float (pack 0x140179da0 of ctx-translated 0x80B copy)
+   +0x50..+0x80 matrix B 4x4 float (second pack)
+   +0x90..+0xb8 double AABB 6x (672700/672990 only; 672c50 SHORT form has NO block)
+   +0xc4 float, +0xc8 dword, +0xd4/+0xd5 bytes (672700/672c50),
+   +0xd8 float dist2-squared (672990 only, computed @672b59-ba9), +0xdc byte,
+   +0xe0 float (672c50), +0xe8/+0xf8 sub-array hdrs (setcap 0x1408d1620 x2),
+   +0x108 dword, +0x10c dword, +0x110 float (tail fields all three).
+   Reserve 0x1408b0660: grow-if-full (max(2cap,0x20) via 0x1408e47c0) + inc-count/
+   dec-head/add/div cap @0x1408b06a0 (STAY DIV, delegated) + imul 0x118 + ctor
+   0x1408b0700 (flag word=1 @+0xc0) + zero-init [+0xe8..0x110] (@0x10c=-1).
+   Ring headers: 1e0 (672700, E8x1), 240 (672990, E8x1), 1f8 (672c50, E8x2)
+   inside batch fn 0x1406d0c20 (frags 0x1406d0c4d/0x1406d0f80). */
+/* s303 block: subpass draw/place family + marker entry fields + R9 ring.
+   Evidence: scratch/objdump_{692300,693520,6ae440,6b0740,6b0b10,69ef90,
+   8cb640,8b9100,8b8fa0,1bba60}_s303.txt + scratch/scan_h303.txt (fresh this
+   session; SHA d854d698...86e0, 26482 ranges; controls funnel E8x3 /
+   vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s302).
+   Censuses fresh: 692300 E8x1 (owner 6aa040), 693520 E8x1 (owner 6d16c0),
+   6ae440 E8x3 + 6b0740 E8x4 + 6b0b10 E8x5 (subpass family), 69ef90 E8x2
+   (map-pass 6a7a50 + sim-core 7b01a0); E9/qword x0 on all six. */
+
+/* stars descriptor (frag2 builder 692490-69265c chained after draw 692300;
+   consumer stars_draw_setup 0x140692730, H-owned): [slot+8] program res
+   ("graphics/shaders/stars" @0x140afe0d0), [slot+0x10] vertex_position_in holder,
+   [slot+0x18] vertex_color_in holder, [slot+0x20] mat_world, [slot+0x28]
+   mat_view_proj, [slot+0x40] camera_position, [slot+0x48] additive_factor,
+   [slot+0x50] animation_tick, [slot+0x58] height_fade_factor. */
+struct pw_h_stars_descriptor_slot {
+    void *field_00;
+    void *program_res;   /* +0x08 "graphics/shaders/stars" */
+    void *holders[32];   /* +0x10.. positions above */
+};
+
+/* volcanic_ash descriptor (693520, sole caller init 6d16c0): [slot+8] program
+   res ("graphics/shaders/volcanic_ash" @0x140afea30), [slot+0x10/+0x18/+0x20]
+   attribs vertex_position_in/vertex_color_in/vertex_normal_in,
+   [slot+0x28] texture_heightmap, [+0x30] texture_noise, [+0x38] mat_view_proj,
+   [+0x40] mat_world, [+0x48] anim, [+0x50] heightmap_min, [+0x58] heightmap_max,
+   [+0x60] volcano_height, [+0x68] eruption_radius; out-elem ring @+0x4e8
+   (entry kind dwords: 1 @+0x4e8-ish, name "gnormal_light_factor_out" @0x140af8030
+   then "gcolor_out" @0x140af8000). */
+struct pw_h_volcanic_ash_descriptor_slot {
+    void *field_00;
+    void *program_res;   /* +0x08 */
+    void *holders[32];
+};
+
+/* marker entry (69ef90 args: entry_rcx, app_rdx, camera_r8, t_xmm3):
+   +0x88/+0x90/+0x98 src doubles, +0xa0/+0xa8/+0xb0 prev doubles,
+   +0x08/+0x0c scaled out floats (app scale [app+0x900]);
+   camera matrix r8+0x1e0..0x220, facing triple +0x248/0x24c/0x250. */
+struct pw_h_marker_entry_partial {
+    uint8_t pad_00[0x08];
+    float   out_x;       /* +0x08 */
+    float   out_y;       /* +0x0c */
+    uint8_t pad_10[0x78];
+    double  src_88;      /* +0x88 */
+    double  src_90;      /* +0x90 */
+    double  src_98;      /* +0x98 */
+    double  prev_a0;     /* +0xa0 */
+    double  prev_a8;     /* +0xa8 */
+    double  prev_b0;     /* +0xb0 */
+};
+
+/* R9 per-element ring (inside holder elem, walked by 6a4080 R9-R12):
+   header at elem+0x68 {buckets@+0x68, cap@+0x70, head@+0x74, count@+0x78},
+   stride 0x28, elem point doubles @+0/+8/+0x10, mode byte @+0x1c,
+   type dword @+0x18. Grower = slot_array_resize_40 0x8e1290 (69 sites,
+   elem-creation paths only; zero 6a* owners). NO appender in the 0x28
+   family writes this header (s303 bounded negative: all 41 8cb640 sites
+   write owner-board+0x378 or stack-local rings; 720 lea/add+0x68
+   candidates binary-wide, zero followed within 14 insns by appender E8).
+   Caps pow2-or-0 by grow induction; membership UNPROVEN (B-coordinated). */
+struct pw_h_r9_per_elem_ring {
+    void    *buckets;    /* +0x68 */
+    uint32_t cap;        /* +0x70 */
+    uint32_t head;       /* +0x74 */
+    uint32_t count;      /* +0x78 */
+};
+struct pw_h_r9_elem_28 {
+    double  px;          /* +0x00 */
+    double  py;          /* +0x08 */
+    double  pz;          /* +0x10 */
+    int32_t type_18;     /* +0x18 (R11 switch) */
+    uint8_t mode_1c;     /* +0x1c (R10 je gate) */
+};
+
+/* s304: map show-ring + display setters + refresh event + rect query.
+   Layouts read fresh from scratch/objdump_{697790,6980e0,69d390,69d850,
+   6a65a0,6950a0,8e6090}_s304.txt bodies this session. */
+struct pw_h_show_ring_t8 {          /* [owner+0x88] ring, header @owner+0x98 */
+    void    *entries;   /* +0x98 */
+    uint32_t cap;       /* +0xa0 */
+    uint32_t head;      /* +0xa4 (loaded only, dec-in-reg; zero head stores) */
+    uint32_t count;     /* +0xa8 */
+};
+struct pw_h_map_display {           /* rcx=rbx in 69d390/69d850 */
+    uint32_t legend_50;    /* +0x50 */
+    void    *subobj_58;    /* +0x58 (+0x1c enable, +0x6c flag, +0x64/+0x68) */
+    uint32_t step_d8;      /* +0xd8 (6980e0 stepped scan decrement) */
+    /* 7 blend channels stride 0x30 @+0xe0..+0x200 {cur,prev,snap,target,err} */
+    int32_t  mode_28c;     /* +0x28c */
+    void    *sel_240;      /* +0x240 (mode==2 vcall+0x128) */
+    void    *sel_248;      /* +0x248 (mode==4) */
+    void    *sel_250;      /* +0x250 */
+    void    *sel_258;      /* +0x258 */
+    void    *sel_260;      /* +0x260 (mode==3) */
+    void    *sel_268;      /* +0x268 (mode==9) */
+    void    *sel_270;      /* +0x270 (mode==8) */
+};
+struct pw_h_refresh_event_28 {      /* alloc 0x28 in 6950a0 */
+    void    *vt;          /* +0x00 (0x140b75fa8 second-wins) */
+    uint8_t  flag;        /* +0x08 (dl copy) */
+    uint16_t str16_len;   /* +0x18 (second str len) */
+    uint32_t tag;         /* +0x20 (r9d; 0xff0000dc dead store first) */
+};
+struct pw_h_rect_pair {             /* {lo,hi} dwords passed to 8e6090 */
+    int32_t lo;           /* +0x00 */
+    int32_t hi;           /* +0x04 */
+};
+
+/* ===== s305 block: ui base ctor + minimised map + settings child + R9 exclusions ===== */
+struct pw_h_ui_base_elem {            /* 6a63d0 ui_element_base_ctor blueprint (fresh) */
+    void    *vt;          /* +0x00 chain 0x140b93570->0x140babb70->0x140b8afc8 mm_ui final */
+    uint8_t  unk_08[0x10];
+    uint32_t field_18;    /* +0x18 = 4 */
+    uint16_t field_1c;    /* +0x1c = 1 */
+    uint8_t  field_1e;    /* +0x1e = 0 */
+    void    *field_20;    /* +0x20 = 0 */
+    float    field_28;    /* +0x28 = 1.0f */
+    /* T8 ring at +0x30 {arr @+0x30, cap @+0x38, head @+0x3c, count @+0x40} all 0 */
+    uint16_t field_48;    /* +0x48 = 0 */
+    uint32_t field_4a;    /* +0x4a = [rsp+0x58] (caller scratch) */
+    /* four sub-vtable stamps at rcx+0x50 base: +0x60/+0xa0/+0xf0/+0x128-ish (see s305 finding 1) */
+    /* zero band +0x128..+0x1a8; camera subobj at +0x200 (194310, vt 0x140b95578) */
+    uint16_t field_488;   /* r8+0x488 = 0x100 */
+    void    *field_490;   /* r8+0x490 = 0 */
+    void    *field_498;   /* r8+0x498 = 0 */
+};
+struct pw_h_map_holder_minimised {    /* holder rcx in 6aeed0/6af0e0 */
+    uint8_t  minimised_4f8; /* +0x4f8 toggle/set byte (GT26 producer) */
+    void    *subobj_b20;    /* +0x90/+0xb20/+0xb38 siblings (+0x1c enable bytes) */
+    float    camx_37c;      /* +0x37c clamped [100,100000] in 6aeed0 ==0 arm */
+    uint32_t mode_38c;      /* +0x38c = 1.0f */
+    int32_t  sel_508;       /* +0x508 != -1 gate for +0x52a */
+    uint8_t  flag_52a;      /* +0x52a out flag */
+    uint8_t  flag_5d4;      /* +0x5d4 singleton gate */
+    uint8_t  pending_b18;   /* +0xb18 copy-arm gate */
+    uint8_t  modeflag_1001; /* +0x1001 singleton-derived (6aeed0) */
+};
+struct pw_h_settings_child_elem {     /* 6eb7c0 settings_child_element_ctor */
+    uint32_t field_18;    /* +0x18 = 4 */
+    uint16_t field_1c;    /* +0x1c = 1 */
+    float    field_28;    /* +0x28 = 1.0f */
+    /* T8 ring at +0x30 zeroed; second T8 at +0xc0 zeroed */
+    float    field_60;    /* +0x60 = 1.0f */
+    uint16_t field_74;    /* +0x74 = 0xff00 */
+    uint32_t field_130;   /* +0x130 = 2 */
+    uint32_t field_134;   /* +0x134 = 0x1e (30) */
+    uint8_t  flag_138;    /* +0x138 = dl (ctor arg) */
+    /* lang strings (20e550 ids 0x1c8/0x1c9/0x1ca) at +0x140/+0x150/+0x160 */
+};
+/* R9 s305: per-elem header {buckets@+0x68, cap@+0x70, head@+0x74, count@+0x78}
+   STILL has no identified writer: lane census 916 stores, zero header-tuple
+   stores to holder-elem bases; base ctor 6a63d0 spells no +0x68..+0x78 stores.
+   Membership UNPROVEN (B-coordinated, unchanged). */
+
+/* R9 s306 (whole-binary leg): 16,470 mov-family stores at disp
+   {0x68,0x70,0x74,0x78,0x5f68,0x5f70,0x5f74,0x5f78} across all 26,482 pdata
+   ranges; ZERO carry a holder-header disp32; ZERO have a base flowing from a
+   [reg+0x5f68] load within 12 or 48 insns (control: the same walk finds 6
+   per-elem header LOADS in 0x1406a4080 itself). Only 4 ranges contain any
+   0x5f68-family mem op (mega-range 0x140001da0 all-stack stores; 6a4080;
+   6a5ae0 frags). Per-elem header formation remains unspelled: bulk-zero via
+   computed base or unquoted elem ctor. Membership UNPROVEN (B-coordinated). */
+
+/* ===== s307 block: batch-begin re-verify + R9 computed-base formation leg =====
+   Evidence: scratch/objdump_1bb320_s307.txt + scratch/scan_h307.txt +
+   scan_h307_run.txt (fresh this session; SHA d854d698...86e0, 26,482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060 reproduce s291-s306). */
+
+/* ui_draw_batch_begin_a @0x1401bb320 (125B pdata-exact, rets=0 tail-jmp):
+   rdi=[rcx+8] program; UseProgram [0x140ce71d0] ([rdi+0x50]) @bb341;
+   enable loop i<[rdi+0x4e0] over [rdi+16*i+0x468] -> EnableVertexAttribArray
+   [0x140ce6da0] @bb35d; tail UniformMatrix4fv [0x140ce71b8]
+   (loc=[[rsi+0x20]+8], ptr=[rbp+0x108]) @bb396. Enable-side pair-start;
+   no texture/disable surface (CONFLICTS:413 B unbind refuted fresh). */
+
+/* R9 s307 (computed-base leg): all 69 grower 0x1408e1290 E8 sites pass a plain
+   header pointer in rcx (mov rcx,rbx-class); ZERO form rcx via lea+0x68 and
+   ZERO via [reg+0x5f68]-deref in 24-insn pre-call windows. Appenders sampled:
+   8cb640 rcx=owner+0x378 (lea/add), 8b9100 rcx=mov, 8b8fa0 rcx=stack locals.
+   Per-elem header formation has NO located writer in spelled OR computed
+   lea/deref forms; residual = bulk-zero with no header displacements, or an
+   unquoted elem ctor. Membership UNPROVEN (B-coordinated, unchanged). */
+
+/* ===== s308 block: four stale DIV rows re-verified on fresh bodies =====
+   Evidence: scratch/objdump_{1b2940,1b2db0,1be9e0,6bccd0}_s308.txt +
+   scratch/scan_h308.txt + scan_h308_run.txt (fresh this session; SHA
+   d854d698...86e0, 26,482 ranges; controls funnel E8x3 / vec3norm E8x192 /
+   resize8 E8x3060 reproduce s291-s307). */
+
+/* mm_resource_target_multiple_factory @0x1401b2940 (387B pdata-exact):
+   esi=r9d samples -> [+0x68]; ebx=r8d h, edi=edx w; alloc 0x70; init
+   1ade30(obj,w,h,&namecopy); vt 0x140b5d438; ring zeros [+0x48..+0x60];
+   register mgr+0xc0. Sibling of 1b2630 (0x58 single) / 1b27c0 (mipmapped). */
+
+/* mm_resource_program_get_or_create @0x1401b2db0 (217B pdata-exact):
+   key {type ebx=[rbp-0x20], str16 tempB=[rbp-0x18]}; forward
+   1b16c0(mgr+0x1e0, &key) @0x1401b2e50; frees tempA/tempB/caller name.
+   No cache probe here (get-or-create lives in 1b16c0). 88 init-shape sites. */
+
+/* blend_factor_from_mode @0x1401be9e0 GAP LEAF (no .pdata; next 0x1401bea60):
+   cmp edx,9 / JT @0x1401bea34 10x int32 RVA-from-IMAGE_BASE;
+   0->0, 1->1, 2->0x300, 3->0x306, 4->0x301, 5->0x307, 6->0x302,
+   7->0x304, 8->0x303, 9->0x305 (GL enum consts); >9->0. Pure O(1) leaf.
+   SYMBOLS-H:280 idx7/8 pair was swapped -- corrected s308. */
+
+/* move_owned_ptr_fields_to_list @0x1406bccd0 (1715B pdata-exact):
+   rcx=src (rdi), rdx=deferred owner (rbx). Leg1: 11 singleton wraps
+   (alloc 0x10, vt 0x140b83b98 wins, push 8f4750, zero pair). Leg2:
+   46 direct 2104f0(owner, &field) + loops x155/x105/x67. Produce-only;
+   zero destroy execution. Callers: menu 0x14083e390 / game 0x14084caaa. */
+
+/* ===== s309 block: six stale DIV rows re-verified on fresh bodies =====
+   Evidence: scratch/objdump_{1ba990,1be220,68a590,691080,6de000,6e24b0}_s309.txt +
+   scratch/scan_h309.txt + scan_h309_run.txt (fresh this session; SHA
+   d854d698...86e0, 26,482 ranges; controls funnel E8x3 / vec3norm E8x192 /
+   resize8 E8x3060+E9x5 reproduce s291-s308). */
+
+/* text_rebuild_into_existing_geometry @0x1401ba990 (409B pdata-exact):
+   rdi=r8 caller geom; str16 copy (len=[rdx+8]) -> scan 1ba080 -> lines
+   1ba420 -> inline caller-geom resize (count*0x18/[rdi+8], count*12/
+   [rdi+0x18]) -> quads 1bab30. Zero factory/pool leg. */
+
+/* draw_submit_3pt_with_colour @0x1401be220 (605B pdata-exact):
+   ONE 2-vertex GL_LINES segment: records from r9-r8 doubles + colour
+   dword/stack bytes/255; UseProgram [obj+0xe40] + enable loop
+   [obj+0x1258+16*i]/[obj+0x12d0] + 2x Matrix4fv + Uniform4f +
+   BindBuffer/VAP + DrawArrays(1,0,2) + disable loop + UseProgram(0).
+   Not a quad. 238 call sites, debug/editor clusters. */
+
+/* light_spot_volume_draw_setup @0x14068a590 (525B pdata-exact):
+   SETUP ONLY (no draws): UseProgram+enable loop [prog+0x468]/[0x4e0] +
+   Matrix4fv x2 + Uniform1i x4 + ActiveTexture(0/3)+BindTexture x2 +
+   Uniform3f x3 + Uniform1f/Uniform1i + accumulator RMW [0x140cfe3c4]
+   += 1/60f. Sole caller @0x1406dd018 (AMD-gated). */
+
+/* render_pass_bind_named_textures_and_draw @0x140691080 (520B):
+   6 texture-unit binds (units 1/2/4 via divl table walks on
+   [rbp+0x50] cap) + Uniform3f + holder-sourced binds ([[geo+8]+0x2c]/
+   [[geo+0x10]+0x2c]) + 2x VAP stride 0x14 + 1x DrawElements. Tail-jmp
+   unbind. 2 pass sites, both descriptor slot +0x1ea0. */
+
+/* render_submit_draw_with_program_state @0x1406de000 (2782B, 627 ins):
+   6 blocks (rings 318/330/348/378x2/390): disable-loop + UseProgram(0)
+   + UseProgram(next) + enable-loop + Matrix4fv per boundary, live
+   plane re-test 0x140186ab0 x5 per entry. B4/B5 instruction-identical
+   walks of ring378 (div [rbx+0x380] @de5ea/@de77a) -- duplicate stands.
+   12 UseProgram sites fresh. E8 x3 sole dispatcher. */
+
+/* tile_editor_render_pass_inline @0x1406e24b0 (7535B, 1467 ins):
+   14 inlined UseProgram sites fresh-grepped (6e2da3..6e41af);
+   0 calls to funnel 6de000 / unbind 678e60 / submit 6d4de0 in body.
+   First block = 4-iteration prove-once teardown/rebuild loop.
+   Sole caller c_world_editor_render_pass @0x14088a602. */
+
+/* ---- s310 block: fresh-body re-verifications (68c3d0/68c890/6901b0/1bea60/6d0c20/6d3860) ---- */
+/* mesh_draw_additive_hud_two_texture_params @0x14068c3d0: desc rcx->rbx
+   [[desc+0x30]+8] matrix loc, [[desc+0x48]+8]/[[desc+0x50]+8] float locs,
+   [[desc+0x58]+8] colour loc; tex0 r8->rsi [tex+0x48] unit0 handle,
+   tex1 r9->rdi unit1 handle; geo rdx->rbp: [geo+8]+0x2c ARRAY holder,
+   [geo+0x10]+0x2c ELEMENT holder, [[geo+0x10]+0x38] index count.
+   Vertex stride 0x18, 3 attribs. Builder "graphics/shaders/additive_hud" @0x140afccb0 @0x14068c620. */
+/* mesh_draw_additive_lava_two_texture_params @0x14068c890: desc rcx->rdi
+   [[desc+0x38]+8] float loc, [[desc+0x40]+8] colour loc; tex r8->rbx
+   [tex+0x48]; geo rdx->rsi same holder shape; stride 0x14, 2 attribs.
+   Builder "graphics/shaders/additive_lava" @0x140afcd00 @0x14068ca46. */
+/* render_pass_setup_alternating_jitter @0x1406901b0: desc rcx->rsi
+   [[desc+8]+0x50] program, [[desc+8]+0x468] attrib array / +0x4e0 count loop head,
+   [[desc+0x20/28/30/38/48]+8] uniform locs, [desc+0x50] jitter float;
+   globals toggle byte [0x140cc56a8], counter [0x140cfe3a0], 32767.0f [0x140bb4d94]. */
+/* app_teardown_member_legs @0x1401bea60: app rcx->rdi; legs on
+   app+0x908 (string-fields), app+0x2c8 (device mgr), [app+0x1a0]+0x28 lock,
+   app+0x1a0+0x18 ring, app+0xa8 task, [app+8]+0x50 condvar, app+8 mutex. No vtable/self-free. */
+/* render_entry_child_batch_dispatch2 @0x1406d0c20: owner rcx {array@[rcx+0x68], count@[rcx+0x70]},
+   elem stride 0x48, type word [elem+0x40]; pushes to 672700/672990/672c50/6734e0. */
+/* sim_camera_cull_prepass @0x1406d3860: ctx r8->rbx {+0x8a0 scale gate byte, +0x8a4 alt scale,
+   +0x8d8/+0x8dc counters, +0x930.. union AABB}; cam src r9->rdi {[cam+8] 0x80 matrix copy,
+   [cam+0x278] dist, [cam+0x24c] quarter-scale}; app rdx {[app+0x900] scale0}.
+   28 ring walks (see s295 table); ret @0x1406d4b06. */
+/* ---- s311 block: fresh-body re-verifications (6dd2de/6d4de0/6d16c0/6a63d0/1bb320/1be9e0) ---- */
+/* render_submit_pass @0x1406d4de0: canonical dispatcher head; pdata chain
+   6d4de0-6d695c | 6d695c-6dd2de | 6dd2de-6ddaa6 | 6ddaa6-6ddb97 (36255B union).
+   Interior label @0x1406dd2de = signed-frame-index chunk (branch [state+0x2e60],
+   dirty-flag [state+0x2bf0] clear in chain tail). Do NOT symbolize fragments. */
+/* render_state_init_and_mark_dirty @0x1406d16c0: state r13=rcx; pack subobjs
+   +0x2628 (app w/h [app+0x8f0]/[app+0x8f4]) + +0x2718 (0x480x0x280);
+   dirty-tail flags [state+0x2bf0]=sil, [state+0x2bf4]=edi, [state+0x2bf8]=time64. */
+/* ui_element_base_ctor @0x1406a63d0: elem rcx; vt chain mm_ui_element
+   (0x140b93570) -> mm_ui_element_composite (0x140babb70) -> mm_ui (0x140b8afc8);
+   T8 ring @+0x30; sub-vts @+0x50/+0xa0/+0xd8; camera @+0x200 (0x140194310);
+   top floats @+0x278..284 = -1/1/-1/1. Ret @0x1406a6598. */
+/* ui_draw_batch_begin_a @0x1401bb320: desc rcx->rsi, ctx rdx->rbp;
+   program [[desc+8]+0x50] UseProgram, attrib array [prog+0x468] count [prog+0x4e0]
+   enable loop, tail_jmp UniformMatrix4fv loc [[desc+0x20]+8] ptr [ctx+0x108]. */
+/* blend_factor_from_mode @0x1401be9e0: gap-leaf JT dispatcher edx 0..9 -> GL const
+   {0,1,0x300,0x306,0x301,0x307,0x302,0x304,0x303,0x305}; JT @0x1401bea34. */
+/* ---- s312 block: fresh-body re-verifications (1bd750/1b2d10/1ba790/6755a0/6e8bc0/6af760) ---- */
+/* graphics_context_init @0x1401bd750: app rcx->rdi,w edx->r15d,h r8d->esi,flags r9d->r14d;
+   audio-leg [app+0x2c8], default VAO [app+0xda8], embedded program [app+0xdf0],
+   uniform slots +0x5b0/+0x5b8/+0x5c0/+0x5c8. Ret @0x1401bdc68, al=1 on every fail leg. */
+/* mm_resource_geometry_factory_get_or_create @0x1401b2d10: pool rcx->rbx; geometry obj
+   0x68 (vt chain 0x140b5b2c8 -> 0x140b16ac0, refcount [obj+8]=inc); pool ring @pool+0x180
+   insert via 0x1401ad130. Unconditional alloc -- no cache lookup in body. */
+/* text_rebuild_geometry_from_str16 @0x1401ba790: text rcx->r14 {+0x28 geometry slot},
+   pool rdx->rdi (ring @pool+0x180), str16 r8->rbx; scan 1ba080, measure 1ba420,
+   bufinit 8d0120, quads 1bab30, erase 8d7ef0, factory 1b2d10, insert x2 8bce20. */
+/* render_quad85_push_element @0x1406755a0: ctx rcx {ring @ctx+0x450 {array@+0,cap@+8,
+   head@+0xc,count@+0x10}, elem stride 0x80}; grow 8e58d0 max(2cap,0x20), div cap @5fb,
+   identity packs +0x8..., pos6 @entry+0x48..0x70, byte @+0x7d, float @+0x78. */
+/* render_subcontext_init @0x1406e8bc0: ctx rcx->rbx 0x988B; zero band ..+0x5e0, sub-init
+   6e9350 @+0x5e8, defaults +0x73c=1.0f/+0x758/+0x770/+0x78c=0xf0/+0x7b4=-1/+0x81c,
+   nested rings 176860 @+0x7d4/+0x7f8, band +0x874..+0x8e4, ret rax=ctx @933b. */
+/* map_input_mode_branch_apply @0x1406af760: map rcx->rbx {+0x18 mode, +0x20/28/30 vec3,
+   +0x60/61 gate bytes, +0x88 show ring, +0xb0 flag, +0xb8/c0/c8 vec3 dest, +0xfe0 pending
+   ring}; singleton 296940 x2, mode_set 69d850 x2, divs @826/@8a8/@943. */
+
+/* ---- s313 block: fresh-body re-verifications (6e19e0/832c80/483d20/6e66e0/92b1f0/6038a0) ---- */
+/* tile_build_context_frustum_gated @0x1406e19e0 (2757B, 615 ins):
+   ctx copy-in 128B @[rbp+0x250]->[r13+0x5e8]; per-elem gates byte[elem+0x228],
+   dword[elem+0x1ec], singleton 296940 flag [rax+0x104]; vcall [rax+0x130];
+   builds 675a50(rcx=lea[elem+0x218]), 675f00, 6e8220; 9 divs (rings
+   [r14+0x78]/[r14+0xa8]/[r14+0x18]/[r10+8]). Sole caller 88a4f0 (tile editor). */
+/* c_game_state_character_editor::slot7_render_overlay_frag @0x140832c80 (609B):
+   viewport [app+0x8f0]/[app+0x8f4], colour 0xff646464, Enable 0xb71,
+   DepthMask 1; slot0 vcall @[owner+0x20]; stack 988B subctx 6e8bc0 @[rbp+0xd0],
+   flags [rbp+0x7d8], matrix copy [owner+0x28] 0x80 -> [rbp-0x50];
+   spawn 6be1b0 + dispatcher 6d4de0 (stack [frame+0x2628]); tail 1e4360 @[owner+0x2f0];
+   teardown 6e9430. Vtable-only (qword @0x140b1ebd8), E8 x0. */
+/* editor_polygon_pass_immediate_body @0x140483d20 (12424B, 2735 ins):
+   colours [rsp+0x44..0x50]; head Enable 0x8037/PolygonOffset/Disable 0xb71/
+   DepthMask 0; ring count [rcx+0x944]; helpers 2f2970 x48, 483b20 x39;
+   submits 1bec10 x5 + 1be220 x6; mid legacy block MatrixMode/LoadMatrixf/
+   LineWidth/Begin/Color4f/Vertex3d/End IATs @484755-7eb. 33 divs
+   ([r14+0x740]/[r14+0x638]/r14d-class). Sole caller 7e57d0. */
+/* tile_render_then_triple_readback_capture @0x1406e66e0 (6962B, 1632 ins):
+   3 cycles of Viewport 1024x1024 + program [[ctx+0x718]+0x50]/[[ctx+0x748]+0x50-class]
+   + attrib loop [prog+0x4e0]/[prog+0x468] + ring walk stride 0xe8 div [rbp+0x460]
+   + geo BindBuffer [geo+0x60]/[geo+0x64] + single VAP stride 0x1c + DrawElements
+   + GetTexImage (0xde1,0,0x1908,0x1401) into [img+8]; name probes moon/arid/
+   test_tile/arid_island_28_6/ice_shelf/arctic/island_*_*/volcano; palette legs
+   6e4220/6e4510/6e4a90/6e6330. 27 divs. Sole caller 891180. */
+/* mesh_draw_geo_single_attrib_fallback @0x14092b1f0 (207B tail-jmp):
+   desc {matrix loc [[desc+0x20]+8], attrib loc [[desc+0x10]+8]};
+   geo {bufA [geo+0x60], bufE [geo+0x64], count-fallback [geo+0x5c]};
+   UniformMatrix4fv(stackarg5) + 2 binds + 1 VAP (idx3,0x1406,stride0x1c)
+   + DrawElements(4,count,0x1403,2*id) + unbinds (tail-jmp last). */
+/* build_template_thumbnail_desc_blend @0x1406038a0 (1740B):
+   src ring {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 0x10, div cap @38fd;
+   'Environment Mod' match @ba3d48; desc r12 512x512 (factory 1b2530 +
+   1ad4a0(type2,0x200), w@[r12+0x60],h@[r12+0x64], handle@[r12+0x28]);
+   pxbuf align16 @9b6adc, const 0xff20160f fill via 1932c0; readback
+   GetTexImage into pxbuf; CPU blend 512x512 via 193150 getpx / 1932c0 setpx,
+   alpha gate byte[+0x82], /255.0f [0x140bb4c74]. */
+
+/* ---- s314 block: fresh-body re-verifications (179da0/17a260/1e7ec0/1751b0/176060/1784d0) ---- */
+/* mat4_double_to_float16 @0x140179da0 (370B): out rcx (float16 @+0x00..0x3c,
+   rax=out), in rdx (double16 @+0x00..0x78); 16x movsd->cvtpd2ps->movss pack,
+   xmm6-15 spill. Pure leaf, zero calls. */
+/* matrix4_mul_compose @0x14017a260 (379B): out rcx (double16, I pre-init,
+   rax=out), a rdx (read +0x20 rows onward = transposed source), b r8;
+   4-row loop 16 mulsd+12 addsd/row. Pure leaf, zero calls/divs. */
+/* matrix_compose_from_elem_mats @0x1401e7ec0 (401B): dst rcx->rbx,
+   srcB rdx->rsi, scale xmm2->xmm6, out r9->rdi; stage callees
+   1779c0/178570 x2/8f2b90/17b0c0/17ae10/95c3a0; const rows
+   [0x140bb5d90]=(0,0,0,1), [0x140bb54d0/5520/5830]=(1,0,0,0)/(0,1,0,0)/(0,0,1,0);
+   translation lerp @+0x30/+0x34/+0x38. Zero lua/GL/strings. */
+/* float_vec2_copy @0x1401751b0 (gap leaf, 14B): out rcx, src rdx (2 floats),
+   rax=out. Ret @0x1401751bd; sibling len leaf @0x1401751c0 distinct. */
+/* double_vec3_distance @0x140176060 (gap leaf): a rcx, b rdx (3 doubles ea);
+   subsd/mulsd/addsd -> sqrtpd inline (sum>=0) else tail-jmp 1409db318.
+   Squared-distance sibling @0x1401760b0 distinct (no sqrt). */
+/* float_mat3x4_transform_point @0x1401784d0 (152B): out rcx (3 floats,
+   rax=out), mat rdx sparse-3x4 (rows @+0/+0x10/+0x20, trans @+0x30/+0x34/+0x38;
+   +0x0c/+0x1c/+0x2c never read), point r8 (3 floats). */
+
+/* ---- s315 block: fresh-body re-verifications (174fb0/17b2d0/17b300/17ca90/183350/183bc0) ---- */
+/* ticket_gate_advance_and_release @0x140174fb0 (70B, pdata self): gate rcx->rbx;
+   lock 14095e8d0, trap 14095ef7c on failure, inc dword [gate+0x98] (advance),
+   lea [gate+0x50] -> signal 14095ebc4, tail-jmp unlock 14095e8f4. Sole caller @0x14086015b. */
+/* flag_bit_assign @0x14017b2d0 (gap leaf, 41B): flags rcx (int32*), bit edx,
+   value r8b; set leg bts+store ret @2e2; clear leg mask test, no-store ret @2f8
+   when already clear else btr+store. *flags = value ? (*flags|bit) : (*flags&~bit). */
+/* qword_flag_bit_test @0x14017b300 (gap leaf, 20B): qflags rcx (uint64*), bit edx;
+   rax=1ull<<(bit&63); return ([qflags]&rax)!=0 via seta. 64-bit twin of 17b2b0. */
+/* mm_thread_object_join_thread @0x14017ca90 (97B, pdata self): HANDLE join;
+   [obj+8]==0 -> trap(1), self -> trap(5), 16B handle copy -> wait 140963f70,
+   fail -> trap(2); zero [obj..0x10] + byte [obj+0x10]=0 on success. */
+/* audio_file_exists_lock_check @0x140183350 (680B, pdata self): lock rcx->rbx,
+   mode dl->r15, name r8->rdi; ticket claim/wait/unlock; JT @0x1401835e0
+   {[0,1,5]=@33ee,[2,3]=@349b,[4]=clear @3529,>5=clear}; resolve 140182dd0 +
+   fopen "rb" @0x140ae21a8 probe (0=exists/1=missing), NEVER reads bytes;
+   input string destroyed on every exit. */
+/* fs_read_file_via_lock_cache_copyout @0x140183bc0 (293B, pdata self):
+   wrapper: temp str16 path copy -> 140183600(rcx verbatim, dl type, &temp,
+   &tempout); success copyout with NUL terminator into out r9, failure frees
+   tempout; src destroyed both paths. rcx passed verbatim (no +8 adjust). */
