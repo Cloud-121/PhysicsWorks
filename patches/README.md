@@ -444,7 +444,7 @@ at the user's request. Instead, the Geometa splash texture itself
 `rebrand_studio.py` with a fmt2 texture carrying the disclaimer, so the
 first screen on startup shows the disclaimer in place of the Geometa
 logo, followed by the intact photosensitivity warning. Rebranded
-texture SHA-256: `a5ab42aba1ec06238822d0d20cea74beb9717778be229965cd5db0e0e88ae886`
+texture SHA-256: `64f028f04a00cad1e6280c5f0695d123fbb66a32694fe7b6d7b9f346d394d36a`
 (original `008dbbf533ef24a44b0ec91c21e835f81adc4c80e2399bd708db739f9bcbab44`;
 `--restore` copies the `.pre-physicsworks.bak` backup back).
 Current exe: `0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.

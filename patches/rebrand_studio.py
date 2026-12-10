@@ -87,6 +87,7 @@ def pack(data: bytes, visual: Image.Image) -> bytes:
     header = bytearray(data[:HEADER_LEN])
     struct.pack_into("<I", header, 8, 2)   # format 2 = uncompressed RGBA
     struct.pack_into("<H", header, 17, 1)  # single mip level (as in logo_d.txtr)
+    header[19:25] = bytes([0, 0, 0, 1, 0, 0])  # fmt2 header tail (logo_d.txtr template; fmt3 originals differ here)
     stored = visual.transpose(Image.FLIP_TOP_BOTTOM)
     return bytes(header) + stored.tobytes()
 
