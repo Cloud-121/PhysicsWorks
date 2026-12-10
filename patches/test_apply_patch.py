@@ -225,6 +225,13 @@ class RealHunks(unittest.TestCase):
             self.assertIn(b"Stormworks", h.old, name)
             self.assertIn(b"Physicsworks", h.new, name)
             self.assertNotIn(b"Stormworks", h.new, name)
+        # Disclaimer: redirect disp32 lands on storage; storage is text+NUL.
+        redir = next(x for x in patch.HUNKS if x.name == "disclaimer_redirect")
+        store = next(x for x in patch.HUNKS if x.name == "disclaimer_storage")
+        self.assertEqual(redir.va + 7 + _st.unpack_from("<i", redir.new, 3)[0], store.va)
+        self.assertTrue(store.new.startswith(b"PhysicsWorks is a heavy reworking of Stormworks"))
+        self.assertEqual(store.new[-1:], b"\x00")
+        self.assertEqual(set(store.old), {0})
         # Hook limits: cmp imm32 1000 -> 30000.
         for name in ("hook_limit_component_30s", "hook_limit_playlist_30s"):
             h = next(x for x in patch.HUNKS if x.name == name)

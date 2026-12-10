@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (39 active hunks, 7 disabled, reversible)
+# Stormworks performance + multiplayer patch (41 active hunks, 7 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with two small,
 in-place byte changes taken from this repo's findings, **relocated and
@@ -421,6 +421,18 @@ Deliberately untouched: functional/path strings (AppData path,
 keys), `Xmas Stormworks` with 0 pad, and help-sentence occurrences
 (mid-string, would need tail-shift hunks). Current exe:
 `55274c0d0858fe8f1a54b7168bc7e0b07a0f0c0bec9f629514e143e831d131b4`.
+
+**Loading disclaimer (hunks 44–45, `disclaimer_*`):** localized string
+id 114 — registered at `0x1402578f6`, formerly "Welcome to Stormworks" —
+now reads "PhysicsWorks is a heavy reworking of Stormworks, With the end
+goal of making Stormworks a more playable and enjoyable game; By the
+people for the people". The text lives in trailing `.rdata` raw padding
+(`0x140d88c91`, 375 zero bytes to the raw section end; the preceding
+import-name terminator is preserved) and the registration `lea` is
+redirected to it (disp32 only). Note the older `brand_welcome` hunk
+patching the original string bytes is now superseded by this redirect
+for id 114's displays. Current exe:
+`4c3b2cb259c56d25d0ad727a131a159bb992cead01b4178be6558b579ea7ec1a`.
 
 **Load-view temp2 borrow (hunks 44–46, `loadview_*_borrow`):** in the
 three duplicated case blocks of load-view body `0x140681430`

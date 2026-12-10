@@ -730,6 +730,35 @@ HUNKS = (
             (0x140683161, bytes.fromhex("2b5c2468")),      # found-dot sub (preserved, after)
         ),
     ),
+    # 44)+45) Loading-screen disclaimer: localized string id 114
+    #    ("Welcome to Stormworks", registered at 0x1402578f6) is redirected
+    #    to a disclaimer stored in trailing .rdata raw padding
+    #    (0x140d88c91, 375 zero bytes to the raw section end, after the
+    #    last import name whose NUL terminator is preserved). Wherever
+    #    id 114's text is displayed (welcome/loading/objective), the
+    #    disclaimer now reads instead.
+    Hunk(
+        name="disclaimer_storage",
+        va=0x140D88C91,
+        old=b"\x00" * 153,
+        new=b"PhysicsWorks is a heavy reworking of Stormworks, With the end goal of making Stormworks a more playable and enjoyable game; By the people for the people\x00",
+        description="Disclaimer storage in trailing .rdata padding (153 bytes)",
+        context=(
+            (0x140D88C81, bytes.fromhex("63416464726573730000000000000000")),  # "cAddress\0" + pad (before)
+            (0x140D88D2A, b"\x00" * 16),  # zeros after span (after)
+        ),
+    ),
+    Hunk(
+        name="disclaimer_redirect",
+        va=0x1402578F6,
+        old=bytes.fromhex("4c8d05cb6ea100"),
+        new=bytes.fromhex("4c8d059413b300"),
+        description="Register disclaimer as localized string id 114 (was 'Welcome to Stormworks')",
+        context=(
+            (0x1402578F1, bytes.fromhex("e8faf1ffff")),  # call register-next (before)
+            (0x1402578FD, bytes.fromhex("ba72000000")),  # mov edx,0x72 (id still 114, after)
+        ),
+    ),
     Hunk(
         name="hook_limit_component_30s",
         va=0x1403903F8,
