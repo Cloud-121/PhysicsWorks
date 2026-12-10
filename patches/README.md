@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (44 active hunks, 7 disabled, reversible)
+# Stormworks performance + multiplayer patch (43 active hunks, 8 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with two small,
 in-place byte changes taken from this repo's findings, **relocated and
@@ -436,16 +436,18 @@ for id 114's displays. Current exe:
 Hunk 46 (`disclaimer_redirect_loading`) additionally redirects localized
 string id 0x273 ("Loading...", single display site in loading-UI
 construction at `0x14068ce24`) to the same storage, so the disclaimer
-reads on the loading screen itself. The photosensitivity warning body
-(id 0xaa1) was briefly redirected too, then restored to stock at the
-user's request for a separate placement: hunk `disclaimer_redirect_footer`
-instead redirects id 0xaa2 (the warning screen's third text element,
-formerly "IMMEDIATELY stop playing…", registered at `0x14026778d`) to the
-same storage — so on the screen right after the Geometa splash, the
-title and warning paragraph stay intact and the disclaimer reads as the
-third paragraph. (A truly separate splash page would need a new
-app-state stage plus a ~150 B cave for a fourth element; not attempted.)
-Current exe: `8ac43f01ea7d2b87da4294a1c74244d3824a1bf0572675b6bbbeb381240f55da`.
+reads on the loading screen itself. The photosensitivity warning
+(title id 0xaa0, body id 0xaa1, footer id 0xaa2) is fully stock again —
+both the aa1 body redirect and the aa2 footer redirect were reverted
+at the user's request. Instead, the Geometa splash texture itself
+(`rom/graphics/studio_title.txtr`, TXTR fmt3 512×512) is replaced by
+`rebrand_studio.py` with a fmt2 texture carrying the disclaimer, so the
+first screen on startup shows the disclaimer in place of the Geometa
+logo, followed by the intact photosensitivity warning. Rebranded
+texture SHA-256: `a5ab42aba1ec06238822d0d20cea74beb9717778be229965cd5db0e0e88ae886`
+(original `008dbbf533ef24a44b0ec91c21e835f81adc4c80e2399bd708db739f9bcbab44`;
+`--restore` copies the `.pre-physicsworks.bak` backup back).
+Current exe: `0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.
 
 **Load-view temp2 borrow (hunks 44–46, `loadview_*_borrow`):** in the
 three duplicated case blocks of load-view body `0x140681430`

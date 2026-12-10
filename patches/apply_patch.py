@@ -801,6 +801,7 @@ HUNKS = (
     #    not attempted; this is the closest safe placement.
     Hunk(
         name="disclaimer_redirect_footer",
+        disabled=True,
         va=0x14026778D,
         old=bytes.fromhex("4c8d054c469a00"),
         new=bytes.fromhex("4c8d05fd14b200"),
