@@ -782,6 +782,7 @@ HUNKS = (
     #    the Geometa splash now reads the disclaimer as its body text.
     Hunk(
         name="disclaimer_redirect_warning",
+        disabled=True,
         va=0x140267774,
         old=bytes.fromhex("4c8d05f5449a00"),
         new=bytes.fromhex("4c8d051615b200"),
@@ -831,6 +832,79 @@ HUNKS = (
         context=(
             (0x1405FEDD1, bytes.fromhex("412b8680000000")),  # sub eax,[r14+0x80] (elapsed, before)
             (0x1405FEDDD, bytes.fromhex("0f86d8010000")),  # jbe epilogue (after)
+        ),
+    ),
+    # Splash wordmark enlargement x2 (fn 0x140899e40, wordmark quad builder;
+    # called from splash tick 0x14089a786 with rcx=&this+0x90 studio entry).
+    # Quad vertices: x = imm -1.0/+1.0, y = 2*(arg*scale) - 1.6 with scale
+    # consts at 0x140c796a8 (+0.0771484375) / 0x140c7a810 (-0.0771484375) —
+    # rip-relative refs to both consts exist ONLY in this function (verified
+    # by .text scan), so doubling the .rdata values + the x immediates
+    # scales the quad uniformly 2x. UVs unchanged (same bottom strip).
+    Hunk(
+        name="splash_wordmark_x_neg_1",
+        va=0x140899ECA,
+        old=bytes.fromhex("000080bf"),
+        new=bytes.fromhex("000000c0"),
+        description="Splash wordmark quad x -1.0 -> -2.0 (vertex 0)",
+        context=(
+            (0x140899EC2, bytes.fromhex("0d79fe3d0041c706")),  # subss [1.6] + movl imm (before)
+            (0x140899ECE, bytes.fromhex("f3410f114e044589")),  # movss [r14+4] (after)
+        ),
+    ),
+    Hunk(
+        name="splash_wordmark_x_neg_2",
+        va=0x140899EF0,
+        old=bytes.fromhex("000080bf"),
+        new=bytes.fromhex("000000c0"),
+        description="Splash wordmark quad x -1.0 -> -2.0 (vertex 1)",
+        context=(
+            (0x140899EE8, bytes.fromhex("54fe3d0041c74618")),  # subss [1.6] + movl imm,[r14+0x18] (before)
+            (0x140899EF4, bytes.fromhex("f3410f11761c4589")),  # movss [r14+0x1c] (after)
+        ),
+    ),
+    Hunk(
+        name="splash_wordmark_x_pos_1",
+        va=0x140899F02,
+        old=bytes.fromhex("0000803f"),
+        new=bytes.fromhex("00000040"),
+        description="Splash wordmark quad x +1.0 -> +2.0 (vertex 2)",
+        context=(
+            (0x140899EFA, bytes.fromhex("45896e2041c74630")),  # mov [r14+0x20],0 + movl imm (before)
+            (0x140899F06, bytes.fromhex("f3410f1176344589")),  # movss [r14+0x34] (after)
+        ),
+    ),
+    Hunk(
+        name="splash_wordmark_x_pos_2",
+        va=0x140899F14,
+        old=bytes.fromhex("0000803f"),
+        new=bytes.fromhex("00000040"),
+        description="Splash wordmark quad x +1.0 -> +2.0 (vertex 3)",
+        context=(
+            (0x140899F0C, bytes.fromhex("45896e3841c74648")),  # mov [r14+0x38],0 + movl imm (before)
+            (0x140899F18, bytes.fromhex("f3410f114e4c4589")),  # movss [r14+0x4c] (after)
+        ),
+    ),
+    Hunk(
+        name="splash_wordmark_scale_pos",
+        va=0x140C796A8,
+        old=bytes.fromhex("00009e3d"),
+        new=bytes.fromhex("00009e3e"),
+        description="Splash wordmark quad y-scale const +0.0771484375 -> +0.154296875",
+        context=(
+            (0x140C796A0, bytes.fromhex("2d439c3d2db29d3d")),  # preceding floats (before)
+            (0x140C796AC, bytes.fromhex("a1a0a03dc139a33d")),  # following floats (after)
+        ),
+    ),
+    Hunk(
+        name="splash_wordmark_scale_neg",
+        va=0x140C7A810,
+        old=bytes.fromhex("00009ebd"),
+        new=bytes.fromhex("00009ebe"),
+        description="Splash wordmark quad y-scale const -0.0771484375 -> -0.154296875",
+        context=(
+            (0x140C7A808, bytes.fromhex("9a9999bd9c9999bd")),  # preceding floats (before)
+            (0x140C7A814, bytes.fromhex("0ad7a3bd7b14aebd")),  # following floats (after)
         ),
     ),
 )

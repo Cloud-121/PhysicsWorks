@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (43 active hunks, 8 disabled, reversible)
+# Stormworks performance + multiplayer patch (48 active hunks, 9 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with two small,
 in-place byte changes taken from this repo's findings, **relocated and

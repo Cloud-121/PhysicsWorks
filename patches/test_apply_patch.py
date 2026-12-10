@@ -194,7 +194,7 @@ class RealHunks(unittest.TestCase):
             {x.name for x in patch.HUNKS if x.disabled},
             {"integrate_skip_sleeping_tramp", "integrate_skip_sleeping_cave", "sleep_timer_025",
              "manifold_buffer_keep_free", "manifold_buffer_keep_ptr", "manifold_buffer_keep_cap",
-             "sync_skip_act3", "disclaimer_redirect_footer"})
+             "sync_skip_act3", "disclaimer_redirect_footer", "disclaimer_redirect_warning"})
         # Lookup length trampoline/cave rel32s.
         tramp = next(x for x in patch.HUNKS if x.name == "lookup_len_tramp")
         cave = next(x for x in patch.HUNKS if x.name == "lookup_len_cave")
