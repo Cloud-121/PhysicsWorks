@@ -616,6 +616,79 @@ HUNKS = (
             (0x140A8BB50, bytes.fromhex("4883ec48")),      # next fn head sub rsp,0x48 (untouched)
         ),
     ),
+    # 38)-43) Rebrand display strings Stormworks -> Physicsworks (user
+    #    request). Only short display strings with >=2 pad bytes after their
+    #    NUL are patched (span consumes exactly 2 pad bytes); functional
+    #    path/name strings (AppData path, /Stormworks/ folder, Stormworks
+    #    Logo asset name, standalone Stormworks at 0x140c61ee8, Xmas
+    #    Stormworks with 0 pad) are deliberately untouched. The title logo
+    #    itself is a texture (rom/graphics/ui/logo_d.txtr), not text.
+    Hunk(
+        name="brand_welcome",
+        va=0x140C6E7D3,
+        old=bytes.fromhex("53746f726d776f726b73 00 0000"),
+        new=bytes.fromhex("50687973696373776f726b73 00"),
+        description="Rebrand: 'Welcome to Physicsworks' loading text",
+        context=(
+            (0x140C6E7CB, bytes.fromhex("636f6d6520746f20")),  # "come to " (before)
+            (0x140C6E7E0, bytes.fromhex("646174612f74696c")),  # "data/til" next string (after)
+        ),
+    ),
+    Hunk(
+        name="brand_shirt",
+        va=0x140C0163E,
+        old=bytes.fromhex("53746f726d776f726b73 00 0000"),
+        new=bytes.fromhex("50687973696373776f726b73 00"),
+        description="Rebrand: 'Shirt Physicsworks' merch name",
+        context=(
+            (0x140C01636, bytes.fromhex("0000536869727420")),  # "\0Shirt " (before)
+            (0x140C0164B, bytes.fromhex("00000000003877cb")),  # pad+pointer bytes (after)
+        ),
+    ),
+    Hunk(
+        name="brand_hoodie",
+        va=0x140C01AC7,
+        old=bytes.fromhex("53746f726d776f726b73 00 0000"),
+        new=bytes.fromhex("50687973696373776f726b73 00"),
+        description="Rebrand: 'Hoodie Physicsworks' merch name",
+        context=(
+            (0x140C01ABF, bytes.fromhex("00486f6f64696520")),  # "\0Hoodie " (before)
+            (0x140C01AD4, bytes.fromhex("000000006d657368")),  # pad + "mesh" (after)
+        ),
+    ),
+    Hunk(
+        name="brand_xmas2",
+        va=0x140BFE1A5,
+        old=bytes.fromhex("53746f726d776f726b732032 00 0000"),
+        new=bytes.fromhex("50687973696373776f726b732032 00"),
+        description="Rebrand: 'Xmas Physicsworks 2' event name",
+        context=(
+            (0x140BFE19D, bytes.fromhex("000000586d617320")),  # "\0\0\0Xmas " (before)
+            (0x140BFE1B4, bytes.fromhex("00000000f8a1cb40")),  # pad+pointer bytes (after)
+        ),
+    ),
+    Hunk(
+        name="brand_early_access",
+        va=0x140C02988,
+        old=bytes.fromhex("53746f726d776f726b73204561726c7920416363657373204c61756e6368696e673a 00 0000"),
+        new=bytes.fromhex("50687973696373776f726b73204561726c7920416363657373204c61756e6368696e673a 00"),
+        description="Rebrand: 'Physicsworks Early Access Launching:' ore name",
+        context=(
+            (0x140C02980, bytes.fromhex("4f72650000000000")),  # "Ore\0..." (before)
+            (0x140C029AD, bytes.fromhex("000000476f6c6420")),  # pad + "Gold " (after)
+        ),
+    ),
+    Hunk(
+        name="brand_now_released",
+        va=0x140C029D8,
+        old=bytes.fromhex("53746f726d776f726b73204e6f772052656c656173656421 00 0000"),
+        new=bytes.fromhex("50687973696373776f726b73204e6f772052656c656173656421 00"),
+        description="Rebrand: 'Physicsworks Now Released!' ingot name",
+        context=(
+            (0x140C029D0, bytes.fromhex("676f740000000000")),  # "got\0..." (before)
+            (0x140C029F3, bytes.fromhex("000000000049726f")),  # pad + "Iro" (after)
+        ),
+    ),
     Hunk(
         name="hook_limit_component_30s",
         va=0x1403903F8,

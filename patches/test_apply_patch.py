@@ -214,6 +214,12 @@ class RealHunks(unittest.TestCase):
         # Sync skip: cmp eax,5 -> cmp eax,3 (imm byte only).
         h = next(x for x in patch.HUNKS if x.name == "sync_skip_act3")
         self.assertEqual((h.old, h.new), (b"\x05", b"\x03"))
+        # Brand strings: Stormworks -> Physicsworks, equal length, pad-verified spans.
+        for name in ("brand_welcome", "brand_shirt", "brand_hoodie", "brand_xmas2", "brand_early_access", "brand_now_released"):
+            h = next(x for x in patch.HUNKS if x.name == name)
+            self.assertIn(b"Stormworks", h.old, name)
+            self.assertIn(b"Physicsworks", h.new, name)
+            self.assertNotIn(b"Stormworks", h.new, name)
         # Hook limits: cmp imm32 1000 -> 30000.
         for name in ("hook_limit_component_30s", "hook_limit_playlist_30s"):
             h = next(x for x in patch.HUNKS if x.name == name)

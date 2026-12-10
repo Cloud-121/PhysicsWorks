@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (30 active hunks, 7 disabled, reversible)
+# Stormworks performance + multiplayer patch (36 active hunks, 7 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with two small,
 in-place byte changes taken from this repo's findings, **relocated and
@@ -410,6 +410,19 @@ preceded by `jmp *mem`); mismatch jumps to the loop's miss tail (nothing
 allocated yet that iteration), match runs the displaced len-store/inc
 and resumes at the reserve. Current exe:
 `571f9cc2ab674c93ed90ad770e5e84ed22c4135b702d1953f1cc47c0a855dcf5`.
+
+**Rebrand display strings (hunks 38–43, `brand_*`):** six short display
+strings rebranded Stormworks → Physicsworks where ≥2 pad bytes after the
+NUL made the +2 length safe: "Welcome to …" (loading text), "Shirt/Hoodie
+…", "Xmas … 2", "… Early Access Launching:", "… Now Released!".
+Deliberately untouched: functional/path strings (AppData path,
+`/Stormworks/` folder, wide user-folder component), the standalone
+`Stormworks` at `0x140c61ee8` and `Stormworks Logo` (likely asset-name
+keys), `Xmas Stormworks` with 0 pad, help-sentence occurrences (mid-string,
+would need tail-shift hunks), and the title logo itself — that is a
+texture (`rom/graphics/ui/logo_d.txtr`, 17 MB), not text; rebranding it
+needs image regeneration/repacking, not a byte patch. Current exe:
+`55274c0d0858fe8f1a54b7168bc7e0b07a0f0c0bec9f629514e143e831d131b4`.
 
 **Hook threshold raised to 30 s (hunks 31–32, `hook_limit_*_30s`):** after
 hunks 5–6 first shipped, the stock 1000 ms limit proved too tight on this
