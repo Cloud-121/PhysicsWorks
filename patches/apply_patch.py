@@ -553,6 +553,100 @@ HUNKS = (
             (0x140A52F9A, bytes.fromhex("8400000000004883")),  # pad tail + next fn head (untouched)
         ),
     ),
+    # ATTEMPTED 2026-12-10: hangs world load ("Spawning…" forever, main
+    #    thread re-entering ensure continuously) -- the phase-2 caller
+    #    loop in 0x1405e92a0 apparently depends on the append side-effect
+    #    (likely a ring-count loop condition), so skipping append+notify
+    #    on found never lets the burst terminate. Do NOT enable until
+    #    that loop's termination condition is read; a caller-side skip
+    #    using the presence scan the caller already computes is the
+    #    safer shape. Hunks kept (disabled) as the verified encoding.
+    # Arctic-airport MP lag fix F1 (plan_attic_fix.md §3.1/§6): the
+    # ensure-holder helper (0x1405d8bb0) appends the holder to the
+    # entry+0x58 active ring and notifies every peer on EVERY call,
+    # hit or miss. Phase-2 bursts (25 cells, re-fired every >550 m
+    # move) multiply duplicate ring entries + add_tile events without
+    # bound while a player loiters in range. Dedup: scan the ring for
+    # the holder pointer first; append+notify only if absent (subtype
+    # [holder+4]=1 is still set on the found path; phase-1 unload
+    # erases from the ring, so re-ensure after unload re-appends).
+    # Trampoline at the common tail (0x1405d8caf) into a 5-chunk chained
+    # cave scan (no single padding gap fits the ~62 B scan). Chunks A/B
+    # deliberately reuse the integrate-skip cave gaps (0xa4f816 /
+    # 0xa85609): those hunks are disabled, and applying both sets would
+    # pattern-refuse on the shared bytes -- do not enable both.
+    Hunk(
+        name="tile_ensure_dedup_tramp",
+        disabled=True,
+        va=0x1405D8CAF,
+        old=bytes.fromhex("8b4f68 448b4760"),
+        new=bytes.fromhex("e9626b4700 9090"),
+        description="tile ensure: jmp dedup scan cave (was reload count/cap for unconditional append)",
+        context=(
+            (0x1405D8CA7, bytes.fromhex("85c0 0f84b5000000")),  # test rax,rax / je exit (before)
+            (0x1405D8CB6, bytes.fromhex("4c897c2430 413bc8")),  # mov [rsp+0x30],r15 / cmp r8d,ecx (after)
+        ),
+    ),
+    Hunk(
+        name="tile_ensure_dedup_cave_a",
+        disabled=True,
+        va=0x140A4F816,
+        old=b"\xcc" * 16 + bytes.fromhex("66660f1f8400000000"),
+        new=bytes.fromhex("488b4758 448b5768 4585d2 0f84e2c20300 8b5764 e9da5d0300"),
+        description="dedup scan A: rax=[entry+0x58] entries, r10d=count, test/je notfound, edx=head, jmp B",
+        context=(
+            (0x140A4F80E, bytes.fromhex("0f9fc04883c428c3")),  # preceding fn epilogue ret
+            (0x140A4F82F, bytes.fromhex("004983f810723b0f")),  # pad tail 00 + next fn head (untouched)
+        ),
+    ),
+    Hunk(
+        name="tile_ensure_dedup_cave_b",
+        disabled=True,
+        va=0x140A85609,
+        old=b"\xcc" * 13 + bytes.fromhex("66660f1f8400"),
+        new=bytes.fromhex("448b4760 4c3b34d0 0f84e5640000 e97f120000"),
+        description="dedup scan B: r8d=cap; loop cmp [rax+rdx*8],r14 / je found / jmp C",
+        context=(
+            (0x140A85601, bytes.fromhex("784883c450415ec3")),  # preceding fn epilogue ret
+            (0x140A8561C, bytes.fromhex("000000004883ec08")),  # pad tail + next fn head (untouched)
+        ),
+    ),
+    Hunk(
+        name="tile_ensure_dedup_cave_c",
+        disabled=True,
+        va=0x140A8689B,
+        old=b"\xcc" * 11 + bytes.fromhex("66660f1f84"),
+        new=bytes.fromhex("45ffca 0f8465520000 ffc2 e990530000"),
+        description="dedup scan C: dec remaining / je notfound / inc idx / jmp D",
+        context=(
+            (0x140A86893, bytes.fromhex("484883c420415ec3")),  # preceding fn epilogue ret
+            (0x140A868AB, bytes.fromhex("00000000004883ec")),  # pad tail + next fn head (untouched)
+        ),
+    ),
+    Hunk(
+        name="tile_ensure_dedup_cave_d",
+        disabled=True,
+        va=0x140A8BC3B,
+        old=b"\xcc" * 11 + bytes.fromhex("66660f1f84"),
+        new=bytes.fromhex("4439c2 0f82c599ffff 33d2 e9be99ffff"),
+        description="dedup scan D: cmp idx,cap / jb loop B / xor idx / jmp B",
+        context=(
+            (0x140A8BC33, bytes.fromhex("09e860abffffebc3")),  # preceding fn tail ret
+            (0x140A8BC4B, bytes.fromhex("0000000000488911")),  # pad tail + next fn head (untouched)
+        ),
+    ),
+    Hunk(
+        name="tile_ensure_dedup_cave_e",
+        disabled=True,
+        va=0x140A8BAFC,
+        old=b"\xcc" * 10 + bytes.fromhex("66660f1f84000000"),
+        new=bytes.fromhex("41c7460401000000 e956d2b4ff e9a1d1b4ff"),
+        description="dedup scan E: found -> [holder+4]=1, jmp epilogue 0x1405d8d5f; notfound -> jmp 0x1405d8caf append tail",
+        context=(
+            (0x140A8BAF4, bytes.fromhex("4881c488000000c3")),  # preceding fn epilogue ret
+            (0x140A8BB0E, bytes.fromhex("0000ffe0")),  # pad tail + jmp *%rax thunk (4B: lookup_len_cave follows at +0x12)
+        ),
+    ),
     # 27) Deactivation timer 2.0s -> 0.25s (accepted trade-off; feeds #25
     #    more sleeping bodies sooner). The load at 0x14013cb9c is redirected
     #    to an existing 0.25 double constant (0x140b72f10); the shared 2.0

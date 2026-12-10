@@ -336,6 +336,21 @@ Fully patched exe SHA-256 with hunks 1–24 (at cap 5):
 `674ce81dc8b82feab87510f3b094d129d79b9505e5c2bc3eec398d70d55de5af`
 (verified on a copy: exactly 1 byte differs from the 23-hunk exe.)
 
+### Not shipped: tile-ensure dedup (`tile_ensure_dedup_*`, disabled)
+
+Attempted fix for the arctic-airport MP lag (`plan_attic_fix.md` F1):
+dedup-scan before the unconditional `entry+0x58` append in
+`tile_entry_ensure_holder_subtype1_and_notify` (`0x1405d8bb0` tail at
+`0x1405d8caf`), skipping append+notify when the holder is already in
+the ring. Encoding is a 5-chunk chained cave (no padding gap fits the
+scan; chunks reuse the disabled integrate-skip cave gaps). **It hangs
+world load**: the main thread re-enters ensure continuously
+(gdb-sampled PCs in the cave), i.e. the phase-2 caller loop in
+`0x1405e92a0` depends on the append side-effect (likely a ring-count
+loop condition) to terminate its burst. Hunks kept disabled; revisit
+via a caller-side skip using the presence flag the caller already
+computes, after reading that loop's termination condition.
+
 ### 25–30 (disabled). Sleeping-body integration skip, faster sleep, retained CCD buffer
 
 From a third subagent's step-path audit (all sites re-verified in this build):
