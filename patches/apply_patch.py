@@ -791,6 +791,25 @@ HUNKS = (
             (0x14026777B, bytes.fromhex("baa10a0000")),  # mov edx,0xaa1 (after)
         ),
     ),
+    # 48) Disclaimer as the photosensitivity screen's third text element:
+    #    id 0xaa2 ("IMMEDIATELY stop playing...") registration redirected
+    #    to the disclaimer storage. Title + main warning paragraph (id
+    #    0xaa1, restored to stock) stay intact; the disclaimer reads on
+    #    that screen every startup, right after the warning. A truly
+    #    separate splash page would need a new app-state stage (splash
+    #    tick visibility logic) plus a ~150B cave for a fourth element -
+    #    not attempted; this is the closest safe placement.
+    Hunk(
+        name="disclaimer_redirect_footer",
+        va=0x14026778D,
+        old=bytes.fromhex("4c8d054c469a00"),
+        new=bytes.fromhex("4c8d05fd14b200"),
+        description="Register disclaimer as localized string id 0xaa2 (photosensitivity screen footer element)",
+        context=(
+            (0x140267788, bytes.fromhex("e863f3feff")),  # call register-next (before)
+            (0x140267794, bytes.fromhex("baa20a0000")),  # mov edx,0xaa2 (after)
+        ),
+    ),
     Hunk(
         name="hook_limit_component_30s",
         va=0x1403903F8,
