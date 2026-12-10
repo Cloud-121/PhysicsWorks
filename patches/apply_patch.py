@@ -392,41 +392,43 @@ HUNKS = (
             (0x1407A67CB, bytes.fromhex("f3410f108424")),  # movss xmm0,[r12+0xca0] reload (after)
         ),
     ),
-    # 23) Solver iteration cap 10 -> 5 (accepted slightly-worse-physics
-    #    trade-off; the main lever for a saturated physics step).
+    # 23) Solver iteration cap 10 -> 7 (accepted slightly-worse-physics
+    #    trade-off; raised from 5 on 2026-12-09 after save2 measurements
+    #    showed 5->7 (and even 10) cost ~nothing in the parked-plane
+    #    scene once the phys_scan_* hunks landed).
     #    btSequentialImpulseConstraintSolver::solveGroupCacheFriendlyIterations
     #    (0x140136630, solver vtable 0x140ba69d8 slot11) computed its loop
     #    limit as max([this+0x128] per-manifold override max,
     #    solverInfo.m_numIterations=[rbp+0x28], ctor default 10 at
     #    world+0xd0 via solverInfo ctor 0x14013ab70). The replacement loads
-    #    m_numIterations, clamps it to at most 5, and skips the clamp mov
-    #    when already <=5 - so configured lower values are respected, while
-    #    the default 10 (and any override max) is capped at 5. The existing
+    #    m_numIterations, clamps it to at most 7, and skips the clamp mov
+    #    when already <=7 - so configured lower values are respected, while
+    #    the default 10 (and any override max) is capped at 7. The existing
     #    per-iteration tolerance early-out is untouched.
     Hunk(
-        name="solver_iterations_cap5",
+        name="solver_iterations_cap7",
         va=0x1401366B4,
         old=bytes.fromhex("8bbe28010000 3b7d28 0f4e7d28"),
-        new=bytes.fromhex("8b7d28 83ff05 7e05 bf05000000"),
-        description="Physics solver iterations capped at 5 (was max(override,10)) - cheaper step, slightly softer joints",
+        new=bytes.fromhex("8b7d28 83ff07 7e05 bf07000000"),
+        description="Physics solver iterations capped at 7 (was max(override,10)) - cheaper step, slightly softer joints",
         context=(
             (0x1401366B1, bytes.fromhex("ff5038")),        # call *0x38(%rax) (setup call just before)
             (0x1401366C1, bytes.fromhex("33db85ff")),      # xor ebx,ebx; test edi,edi (loop entry after)
             (0x140136732, bytes.fromhex("3bdf7c9a")),      # loop back-edge: cmp ebx,edi; jl head
         ),
     ),
-    # 24) solverInfo default iterations 10 -> 5 (covers the second,
+    # 24) solverInfo default iterations 10 -> 7 (covers the second,
     #    non-cache-friendly iteration loop at ~0x140136580 which reads
     #    solverInfo+0x28 directly, and the setup fallback). solverInfo ctor
     #    0x14013ab70 stores $10 at +0x28; called once with world+0xa8, so
     #    the field lives at world+0xd0 and nothing in the creation chain
     #    overwrites it afterwards (verified by subagent census).
     Hunk(
-        name="solver_iterations_default5",
+        name="solver_iterations_default7",
         va=0x14013AB76,
         old=bytes.fromhex("0a"),
-        new=bytes.fromhex("05"),
-        description="SolverInfo default iterations 10 -> 5 (covers non-cache-friendly loop reading solverInfo directly)",
+        new=bytes.fromhex("07"),
+        description="SolverInfo default iterations 10 -> 7 (covers non-cache-friendly loop reading solverInfo directly)",
         context=(
             (0x14013AB70, bytes.fromhex("4533c0")),        # xor r8d,r8d (before)
             (0x14013AB7A, bytes.fromhex("48b83333")),      # movabs (after)
@@ -441,29 +443,114 @@ HUNKS = (
     #    trampoline replaces its jne+movaps with a jmp to a cave that first
     #    consumes the live flags (jne -> skip), then cmp act==2/je -> skip,
     #    else jmp back to the movaps. Cave is the dead int3/nopw pad at
-    #    0x140a8bb12 (preceded by jmp *%rax, never fallen through).
+    #    0x140a4f816 (16B int3 + 10B nopw gap after a ret, next fn at
+    #    0x140a4f830; relocated 2026-12-09 from 0x140a8bb12, which
+    #    lookup_len_cave now owns -- the shared address made the two
+    #    caves mutually exclusive/corrupting when both were applied).
     Hunk(
         name="integrate_skip_sleeping_tramp",
         disabled=True,
         va=0x14013E7D2,
         old=bytes.fromhex("7531 0f28ce"),
-        new=bytes.fromhex("e93bd39400"),
+        new=bytes.fromhex("e93f109100"),
         description="integrateTransforms: sleeping-body skip trampoline (flags check preserved at original site)",
         context=(
             (0x14013E7CB, bytes.fromhex("f683a001000003")),  # testb $3,[rbx+0x1a0] (kept, flags feed cave jne)
-            (0x14013E7D7, bytes.fromhex("488bcb")),          # mov rcx,rbx (resume target after cave)
+            (0x14013E7D4, bytes.fromhex("0f28ce488bcb")),    # movaps xmm1,xmm6 + mov rcx,rbx (resume target after cave; movaps must re-run: integrate callee clobbers xmm1)
         ),
     ),
     Hunk(
         name="integrate_skip_sleeping_cave",
         disabled=True,
-        va=0x140A8BB12,
-        old=b"\xcc" * 20 + bytes.fromhex("66660f1f"),
-        new=bytes.fromhex("0f85ed2c6bff 80bbb001000002 0f84e02c6bff e9ad2c6bff"),
-        description="integrateTransforms cave: flags-jne skip / act==2 je skip / jmp back to integrate path",
+        va=0x140A4F816,
+        old=b"\xcc" * 16 + bytes.fromhex("66660f1f84000000"),
+        new=bytes.fromhex("0f85e9ef6eff 80bbb001000002 0f84e05d0300 e9cd330000"),
+        description="integrateTransforms cave: flags-jne skip / act==2 je cave2 (world-transform check) / jmp back to integrate path",
         context=(
-            (0x140A8BB10, bytes.fromhex("ffe0")),          # jmp *%rax (preceding fragment, never falls through)
-            (0x140A8BB30, bytes.fromhex("ff25facf0b00")),  # next fn thunk after pad (untouched)
+            (0x140A4F80E, bytes.fromhex("0f9fc04883c428c3")),  # setbe al; epilogue ret (preceding fn end)
+            (0x140A4F82E, bytes.fromhex("00004983f810723b")),  # pad tail 00 00 + next fn head (untouched)
+        ),
+    ),
+    # Cave2 (2026-12-09): the plain act==2 skip despawned editor-spawned
+    # vehicles -- bodies are added to the world already act==2, and their
+    # world transform (origin doubles at body+0xf0, written by the
+    # integrate call at 0x14013e800 from body+0x70) is still zero until
+    # the first integration; skipping that first integration syncs the
+    # vehicle at the origin and cleanup despawns it. Cave2 runs the
+    # integration whenever the world-origin x qword is still exactly
+    # 0.0, and skips only bodies a previous integration has placed.
+    Hunk(
+        name="integrate_skip_worldx_cave2",
+        disabled=True,
+        va=0x140A85609,
+        old=b"\xcc" * 13 + bytes.fromhex("66660f1f8400"),
+        new=bytes.fromhex("4883bbf000000000 0f84e4d5fcff e9e9916bff"),
+        description="integrateTransforms cave2: cmp world-origin x ([rbx+0xf0]),0; je integrate (never integrated yet) / jmp skip",
+        context=(
+            (0x140A85601, bytes.fromhex("784883c450415ec3")),  # preceding fn epilogue ret
+            (0x140A8561C, bytes.fromhex("000000004883ec08")),  # pad tail + next fn head (untouched)
+        ),
+    ),
+    # movaps stub (2026-12-09): the trampoline overwrites the stock
+    # `movaps xmm1,xmm6` at 0x14013e7d4, and both cave fallbacks must
+    # re-execute it (the integrate callees clobber xmm1; without the
+    # reload active bodies integrate with garbage dt). Cave1's jmp-back
+    # and cave2's je-integrate land here; jmp back to 0x14013e7d7.
+    # (An earlier revision jumped straight to 0xe7d4 -- mid-trampoline --
+    # and hung the physics thread; do not "simplify" this.)
+    Hunk(
+        name="integrate_skip_movaps_stub",
+        disabled=True,
+        va=0x140A52BFB,
+        old=b"\xcc" * 8,
+        new=bytes.fromhex("0f28ce e9d4bb6eff"),
+        description="integrateTransforms movaps stub: movaps xmm1,xmm6 / jmp 0x14013e7d7 (shared cave fallback)",
+        context=(
+            (0x140A52BF3, bytes.fromhex("24484883c4305fc3")),  # preceding fn epilogue ret
+            (0x140A52C03, bytes.fromhex("cccccc66660f1f84")),  # pad remainder (untouched)
+        ),
+    ),
+    # Physics-thread hot scan (fn 0x14064fe10, sampled ~50% of physics
+    # thread PCs): per outer object it scans a ptr ring (entries
+    # [rbx+0x118], cap [rbx+0x120], head [rbx+0x124], count [rbx+0x128])
+    # testing entry+8/+0x10 against a target owner; found -> skip object,
+    # not found -> process pair. The loop has no side effects besides the
+    # found flag, so exiting on first match is semantics-identical.
+    Hunk(
+        name="phys_scan_early_out",
+        va=0x14064FFB7,
+        old=bytes.fromhex("41b101 ffc1 4983e801"),
+        new=bytes.fromhex("41b101 e903000000 90"),
+        description="hot ring scan: exit on first match (mov r9b,1; jmp test-found) instead of scanning full ring",
+        context=(
+            (0x14064FFAF, bytes.fromhex("74064c396a107503")),  # je found / cmp [rdx+0x10],r13 / jne next
+            (0x14064FFC0, bytes.fromhex("75de4584c9")),          # jne loop / test r9b (untouched)
+        ),
+    ),
+    # Same loop's div: idx=(head+iter)%cap via div r10d. Mask form via
+    # trampoline cave (in-place mask encoding needs 8B, only 7B free).
+    # Identical iff cap is a power of two (ring8 grower doubles from 32;
+    # falls back to wrong slots but in-bounds if not -- validate in-game).
+    Hunk(
+        name="phys_scan_div_tramp",
+        va=0x14064FFA0,
+        old=bytes.fromhex("33d2 8bc1 41f7f2"),
+        new=bytes.fromhex("e9e82f4000 9090"),
+        description="hot ring scan: div r10d -> jmp mask cave (mov eax,ecx; lea edx,[r10-1]; and edx,eax)",
+        context=(
+            (0x14064FF98, bytes.fromhex("448bc00f1f440000")),  # mov r8d,eax / nop5 (loop head pad)
+            (0x14064FFA7, bytes.fromhex("498b14d34c396a08")),  # mov rdx,[r11+rdx*8] / cmp [rdx+8],r13
+        ),
+    ),
+    Hunk(
+        name="phys_scan_div_cave",
+        va=0x140A52F8D,
+        old=b"\xcc" * 9 + bytes.fromhex("66660f1f"),
+        new=bytes.fromhex("8bc1 418d52ff 21c2 e90dd0bfff"),
+        description="hot ring scan mask cave: idx=(head+iter)&(cap-1), jmp back to 0x14064ffa7",
+        context=(
+            (0x140A52F85, bytes.fromhex("24384883c4205fc3")),  # preceding fn epilogue ret
+            (0x140A52F9A, bytes.fromhex("8400000000004883")),  # pad tail + next fn head (untouched)
         ),
     ),
     # 27) Deactivation timer 2.0s -> 0.25s (accepted trade-off; feeds #25
@@ -560,7 +647,8 @@ HUNKS = (
     #    restores count/rsi/r8 from stack homes - no temps were allocated
     #    yet on this iteration, so nothing to free). Equal-length entries
     #    run the displaced inc/lea/reserve verbatim in the cave and rejoin.
-    #    Cave reuses the dead pad at 0x140a8bb12 (integrate cave reverted).
+    #    Cave owns the dead pad at 0x140a8bb12 (integrate cave relocated
+    #    to 0x140a4f816 so both can coexist; they formerly shared it).
     Hunk(
         name="lookup_len_tramp",
         va=0x1404D1397,

@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (48 active hunks, 9 disabled, reversible)
+# Stormworks performance + multiplayer patch (51 active hunks, 11 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with two small,
 in-place byte changes taken from this repo's findings, **relocated and
@@ -306,7 +306,7 @@ fixed dt) is unaffected. Fully patched exe SHA-256 with hunks 1–22:
 (verified on a copy: 5 bytes differ from the 19-hunk exe; all three state
 writes decode as `$0x42700000`; `--revert` restores pristine.)
 
-### 23. `solver_iterations_cap5` — constraint solver iterations capped at 5
+### 23. `solver_iterations_cap7` — constraint solver iterations capped at 7 (was 5)
 
 Found via subagent hunt (verified independently): the sequential-impulse
 solver's cache-friendly iteration loop (`0x140136630`, solver vtable
@@ -315,11 +315,14 @@ solver's cache-friendly iteration loop (`0x140136630`, solver vtable
 where solverInfo is at world+0xa8 and `+0x28` defaults to 10 (ctor
 `0x14013ab70`: `movl $10,0x28(%rcx)`). The 13-byte limit computation at
 `0x1401366b4` is replaced by a clamp: load `m_numIterations`, and if it
-exceeds 5 use 5 (values ≤5 are respected). The per-iteration tolerance
+exceeds 7 use 7 (values ≤7 are respected). The per-iteration tolerance
 early-out is untouched. Accepted trade-off: joints/contacts are solved
-with at most 5 iterations instead of 10 — slightly softer/stretchier
+with at most 7 iterations instead of 10 — slightly softer/stretchier
 under load, roughly half the solver's per-step work when iterations
-dominate. Fully patched exe SHA-256 with hunks 1–23:
+dominate. (Raised from 5 on 2026-12-09: in the save2 parked-plane scene
+5→7 and even 5→10 measured within noise once the `phys_scan_*` hunks
+below landed, so 7 buys back quality headroom for contact-heavy scenes.)
+Fully patched exe SHA-256 with hunks 1–23 (at cap 5):
 `8215d05c6a41f653149fd8ca66a537db5d64027dc53a9a0801a9814dd4f9716d`
 (verified on a copy: 11 bytes differ from the 22-hunk exe; patched loop
 head decodes as designed; `--revert` restores pristine.)
@@ -328,12 +331,12 @@ A second, non-cache-friendly iteration loop (~`0x140136580`) reads
 `solverInfo+0x28` directly with no override-max, so hunk 24 also patches
 the solverInfo ctor default: `movl $10,0x28(%rcx)` at `0x14013ab73`
 (solverInfo at world+0xa8, field at world+0xd0; sole default store in
-the creation chain, nothing overwrites it afterwards) becomes `$5`.
-Fully patched exe SHA-256 with hunks 1–24:
+the creation chain, nothing overwrites it afterwards) becomes `$7`.
+Fully patched exe SHA-256 with hunks 1–24 (at cap 5):
 `674ce81dc8b82feab87510f3b094d129d79b9505e5c2bc3eec398d70d55de5af`
 (verified on a copy: exactly 1 byte differs from the 23-hunk exe.)
 
-### 25–30. Sleeping-body integration skip, faster sleep, retained CCD buffer
+### 25–30 (disabled). Sleeping-body integration skip, faster sleep, retained CCD buffer
 
 From a third subagent's step-path audit (all sites re-verified in this build):
 
@@ -343,9 +346,41 @@ From a third subagent's step-path audit (all sites re-verified in this build):
   integrating them was the identity transform at full cost (2 transcendentals
   + position integration) per body per substep. The original flags test is
   preserved verbatim; a trampoline at `0x14013e7d2` jumps to a cave in dead
-  padding (`0x140a8bb12`, preceded by `jmp *%rax`) which consumes the live
-  flags (`jne` skip), adds `cmp act,2 / je` skip, else jumps back to the
-  integrate path at `0x14013e7d7`.
+  padding which consumes the live flags (`jne` skip), adds `cmp act,2 / je`
+  to cave2 (world-transform check), else falls back through a `movaps` stub
+  to the integrate path at `0x14013e7d7`.
+
+  **2026-12-09 correction (why these stay disabled):** the original cave
+  jumped straight back to `0x14013e7d7`, skipping the stock
+  `movaps xmm1,xmm6` reload at `0x14013e7d4` that the trampoline overwrites.
+  Active bodies therefore integrated with a clobbered dt (the integrate
+  callees trash xmm1), which froze/glitched bodies and made editor-spawned
+  vehicles despawn — the apparent ~62 FPS "win" in save2 was the physics
+  effectively freezing, not a real optimisation. The cave has also been
+  relocated from `0x140a8bb12` (shared with `lookup_len_cave` — the two
+  corrupted each other when both applied) to `0x140a4f816`, a `movaps` stub
+  added at `0x140a52bfb`, and a world-origin gate cave2 at `0x140a85609`.
+  With the movaps behaviour restored the skip measures **no gain** in the
+  save2 parked scene (few bodies are `act==2` there), so the hunks remain
+  disabled pending a scene where sleeping bodies dominate.
+
+### 51–53. `phys_scan_*` — hot physics-thread ring scan: early-out + div→mask
+
+Found by gdb PC-sampling the physics thread in save2 (fn `0x14064fe10`
+held ~50% of samples): per outer object it scans a pointer ring
+(entries `[rbx+0x118]`, cap `[+0x120]`, head `[+0x124]`, count `[+0x128]`)
+testing each entry's `+8`/`+0x10` fields against a target owner — a
+containment/dedup check. The loop's only side effect is the found flag,
+so `phys_scan_early_out` exits on first match (semantics-identical).
+`phys_scan_div_tramp`/`_cave` replace the loop's `div r10d` index math
+with `&(cap-1)` via a trampoline cave (identical iff cap is a power of
+two, as with the sibling ring8-family growers; indexing stays in-bounds
+even if not). Measured in save2 (parked plane, median of 5 samples):
+baseline PHYSICS ~47 FPS / GENERAL ~15.3 ms → early-out alone ~50 FPS /
+~14.4 ms → +div-mask ~50 FPS / ~14.1 ms. Solver 5→7 on top: still
+~50 FPS / ~13.7 ms. Current exe: `9049fe4a4bb99e7ee243d3c07c932e561368f7046513fd2db8ff623a9cd22914`
+(verified: full apply from pristine reproduces it; `--revert` restores
+pristine `ef7b6b1e…`).
 - **27 `sleep_timer_025`** — deactivation timer load (`0x14013cb9c`) redirected
   from the shared 2.0 double to an existing 0.25 double
   (`0x140b72f10`, verified): bodies below their velocity thresholds for
@@ -467,7 +502,7 @@ Doubling both (x to +-2.0, scale to +-0.154296875) enlarges the wordmark
 2x with UVs unchanged; the cube (separate setters
 0x140898e00/0x140899720) is unaffected. Verified by cold-launch capture
 (wordmark ~340px wide at 1280x720, cube unchanged, warning intact).
-Current exe: `575b6573ecf7b8635ceb8f400c6161f47c3b839e417669a506453e7edd39ffd0`.
+Current exe: `9049fe4a4bb99e7ee243d3c07c932e561368f7046513fd2db8ff623a9cd22914`.
 
 **Load-view temp2 borrow (hunks 44–46, `loadview_*_borrow`):** in the
 three duplicated case blocks of load-view body `0x140681430`

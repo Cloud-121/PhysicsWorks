@@ -162,13 +162,13 @@ class RealHunks(unittest.TestCase):
             self.assertEqual(_st.unpack("<f", h.old)[0], old_f, name)
             self.assertEqual(_st.unpack("<f", h.new)[0], 60.0, name)
         # Solver iteration cap: mov edi,[rbp+0x28]; cmp edi,5; jle +5 -> xor at +13; mov edi,5.
-        h = next(x for x in patch.HUNKS if x.name == "solver_iterations_cap5")
+        h = next(x for x in patch.HUNKS if x.name == "solver_iterations_cap7")
         self.assertEqual(h.old, bytes.fromhex("8bbe28010000 3b7d28 0f4e7d28"))
-        self.assertEqual(h.new, bytes.fromhex("8b7d28 83ff05 7e05 bf05000000"))
+        self.assertEqual(h.new, bytes.fromhex("8b7d28 83ff07 7e05 bf07000000"))
         self.assertEqual(h.new[6], 0x7E)  # jle
         self.assertEqual(h.va + 8 + h.new[7], h.va + 13)  # lands exactly on xor ebx,ebx after the hunk
-        h = next(x for x in patch.HUNKS if x.name == "solver_iterations_default5")
-        self.assertEqual((h.old, h.new), (b"\x0a", b"\x05"))
+        h = next(x for x in patch.HUNKS if x.name == "solver_iterations_default7")
+        self.assertEqual((h.old, h.new), (b"\x0a", b"\x07"))
         # integrate-skip trampoline/cave rel32s.
         tramp = next(x for x in patch.HUNKS if x.name == "integrate_skip_sleeping_tramp")
         cave = next(x for x in patch.HUNKS if x.name == "integrate_skip_sleeping_cave")
@@ -177,8 +177,24 @@ class RealHunks(unittest.TestCase):
         self.assertEqual(cave.va + 6 + _st.unpack_from("<i", cave.new, 2)[0], 0x14013E805)
         self.assertEqual(cave.new[6:13], bytes.fromhex("80bbb001000002"))
         self.assertEqual(cave.new[13:15], bytes.fromhex("0f84"))
-        self.assertEqual(cave.va + 19 + _st.unpack_from("<i", cave.new, 15)[0], 0x14013E805)
-        self.assertEqual(cave.va + 24 + _st.unpack_from("<i", cave.new, 20)[0], 0x14013E7D7)
+        cave2 = next(x for x in patch.HUNKS if x.name == "integrate_skip_worldx_cave2")
+        stub = next(x for x in patch.HUNKS if x.name == "integrate_skip_movaps_stub")
+        self.assertEqual(cave.va + 19 + _st.unpack_from("<i", cave.new, 15)[0], cave2.va)
+        self.assertEqual(cave.va + 24 + _st.unpack_from("<i", cave.new, 20)[0], stub.va)
+        # cave2: cmp qword [rbx+0xf0],0; je -> movaps stub; jmp -> skip.
+        self.assertEqual(cave2.new[:8], bytes.fromhex("4883bbf000000000"))
+        self.assertEqual(cave2.va + 14 + _st.unpack_from("<i", cave2.new, 10)[0], stub.va)
+        self.assertEqual(cave2.va + 19 + _st.unpack_from("<i", cave2.new, 15)[0], 0x14013E805)
+        # stub: movaps xmm1,xmm6; jmp 0x14013e7d7 (never target e7d4: inside trampoline).
+        self.assertEqual(stub.new[:3], bytes.fromhex("0f28ce"))
+        self.assertEqual(stub.va + 8 + _st.unpack_from("<i", stub.new, 4)[0], 0x14013E7D7)
+        # phys scan: early-out jmp -> test r9b; div tramp -> cave; cave jmp -> scan body.
+        eo = next(x for x in patch.HUNKS if x.name == "phys_scan_early_out")
+        self.assertEqual(eo.va + 8 + _st.unpack_from("<i", eo.new, 4)[0], 0x14064FFC2)
+        tr = next(x for x in patch.HUNKS if x.name == "phys_scan_div_tramp")
+        cv = next(x for x in patch.HUNKS if x.name == "phys_scan_div_cave")
+        self.assertEqual(tr.va + 5 + _st.unpack_from("<i", tr.new, 1)[0], cv.va)
+        self.assertEqual(cv.va + 13 + _st.unpack_from("<i", cv.new, 9)[0], 0x14064FFA7)
         # sleep timer: rip-relative targets old 2.0 const -> new 0.25 const.
         h = next(x for x in patch.HUNKS if x.name == "sleep_timer_025")
         self.assertEqual(h.va + 8 + _st.unpack_from("<i", h.old, 4)[0], 0x140C79EE0)
@@ -192,7 +208,7 @@ class RealHunks(unittest.TestCase):
         # Sleep/manifold hunks are disabled by default (broke large-vehicle spawning).
         self.assertEqual(
             {x.name for x in patch.HUNKS if x.disabled},
-            {"integrate_skip_sleeping_tramp", "integrate_skip_sleeping_cave", "sleep_timer_025",
+            {"integrate_skip_sleeping_tramp", "integrate_skip_sleeping_cave", "integrate_skip_worldx_cave2", "integrate_skip_movaps_stub", "sleep_timer_025",
              "manifold_buffer_keep_free", "manifold_buffer_keep_ptr", "manifold_buffer_keep_cap",
              "sync_skip_act3", "disclaimer_redirect_footer", "disclaimer_redirect_warning"})
         # Lookup length trampoline/cave rel32s.
