@@ -456,7 +456,7 @@ fail the splash sampler's mipmapped min filter, `[tex+0x54]=2` →
 GL_LINEAR_MIPMAP_LINEAR.) Verified by cold-launch captures: cube →
 disclaimer wordmark → photosensitivity warning → menu, no crash.
 Rebranded texture SHA-256:
-`dc7a8d62f3096df187dc382c172734cbf7a7a88ec511f1af66a93123ab642d2d`
+`b230ecdec4164c62e0a7cf9045aba1b85c0b1c981d8f54e6009cefe5ef4067ec`
 (original `008dbbf533ef24a44b0ec91c21e835f81adc4c80e2399bd708db739f9bcbab44`;
 `--restore` copies the `.pre-physicsworks.bak` backup back).
 Current exe: `0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.

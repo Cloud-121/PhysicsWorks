@@ -101,16 +101,16 @@ def render_disclaimer(width: int, height: int) -> Image.Image:
     strip; on screen it reads correctly under the cube logo.
     """
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    band_h = max(16, int(height * 0.146))  # ~75px of 512, matching stock wordmark strip
+    band_h = max(16, height * 75 // 512)  # stock wordmark strip: y437-512 of 512
     strip = Image.new("RGBA", (width, band_h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(strip)
     font = lines = None
     line_h = 0
-    for size in range(max(10, width // 20), 7, -1):
+    for size in range(max(12, width // 16), 7, -1):
         font = ImageFont.truetype(find_font(), size)
-        lines = _wrap(draw, DISCLAIMER, font, int(width * 0.98))
-        line_h = int(size * 1.45)
-        if line_h * len(lines) <= band_h - 4:
+        lines = _wrap(draw, DISCLAIMER, font, int(width * 0.985))
+        line_h = int(size * 1.12)
+        if len(lines) <= 3 and line_h * len(lines) <= band_h - 2:
             break
     y = (band_h - line_h * len(lines)) // 2
     for line in lines:
