@@ -2,12 +2,15 @@
 """Replace the Geometa studio splash texture with the PhysicsWorks disclaimer.
 
 rom/graphics/studio_title.txtr is the first screen shown at startup
-(TXTR v3, format 3 compressed, 512x512). This script replaces it with a
-format-2 (uncompressed RGBA, single mip — the same variant the engine
-already loads for ui/logo_d.txtr) texture of the same dimensions showing
-the disclaimer text centred on transparency. Header: original 25 bytes
-with format:=2 and mip count:=1 (u16 @17); engine clear colour shows
-through the transparency.
+(TXTR v3, format 3 compressed BC3/DXT5, 512x512). This script replaces
+it with a format-3 single-mip BC3 texture of the same dimensions showing
+the disclaimer text centred on black. (Format-2 variants are rejected by
+the splash texture slot in practice even though the TXTR loader parses
+them — loader/upload traced in the binary; the splash only ever shows
+the stock compressed texture or nothing. Header layout follows the
+loader's stream: magic+version (8B), format/flag/w/h block (9B), u16
+level count, then per-level u32 size + data. BC3 encoding is done with
+ImageMagick's DXT5 DDS writer.)
 
 Usage:
     python3 patches/rebrand_studio.py [studio_title.txtr] --preview out.png
@@ -17,8 +20,11 @@ Usage:
 import argparse
 import hashlib
 import os
+import shutil
 import struct
+import subprocess
 import sys
+import tempfile
 import textwrap
 from pathlib import Path
 
@@ -26,6 +32,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 DEFAULT_PATH = "/home/cloud/.local/share/Steam/steamapps/common/Stormworks/rom/graphics/studio_title.txtr"
 HEADER_LEN = 25
+# SHA-256 of earlier format-2 attempts written by this script. A live file
+# matching one of these (with the pristine backup still present) may be
+# overwritten in place; the backup is always kept.
+KNOWN_PREVIOUS_OUTPUTS = {
+    "cb6fb3e3af2db94d994d6a3c17959f2d92e23726a48a742e2d28548bca3516e4",  # fmt2, datasize-fixed
+    "64f028f04a00cad1e6280c5f0695d123fbb66a32694fe7b6d7b9f346d394d36a",  # fmt2, logo-template header
+    "a5ab42aba1ec06238822d0d20cea74beb9717778be229965cd5db0e0e88ae886",  # fmt2, first attempt
+}
 DISCLAIMER = ("PhysicsWorks is a heavy reworking of Stormworks, With the end goal of "
               "making Stormworks a more playable and enjoyable game; "
               "By the people for the people")
@@ -82,15 +96,39 @@ def render_disclaimer(width: int, height: int) -> Image.Image:
     return img
 
 
+def composite_over_black(visual: Image.Image) -> Image.Image:
+    canvas = Image.new("RGBA", visual.size, (0, 0, 0, 255))
+    canvas.alpha_composite(visual.convert("RGBA"))
+    return canvas
+
+
+def encode_bc3(opaque: Image.Image, width: int, height: int) -> bytes:
+    """Encode an opaque RGBA image to a single BC3 (DXT5) mip level via ImageMagick."""
+    magick = shutil.which("magick") or shutil.which("convert")
+    if magick is None:
+        raise RuntimeError("ImageMagick (`magick`) not found on PATH; needed for BC3 encoding")
+    with tempfile.TemporaryDirectory() as td:
+        png = os.path.join(td, "src.png")
+        dds = os.path.join(td, "src.dds")
+        opaque.save(png)
+        subprocess.run([magick, png, "-compress", "DXT5", dds], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        data = Path(dds).read_bytes()
+    if len(data) < 128 or data[84:88] != b"DXT5":
+        raise RuntimeError(f"unexpected DDS output (fourcc {data[84:88]!r})")
+    level0_len = max(1, (width + 3) // 4) * max(1, (height + 3) // 4) * 16
+    return data[128:128 + level0_len]
+
+
 def pack(data: bytes, visual: Image.Image) -> bytes:
-    fmt, width, height = parse_header(data)
-    header = bytearray(data[:HEADER_LEN])
-    struct.pack_into("<I", header, 8, 2)   # format 2 = uncompressed RGBA
-    struct.pack_into("<H", header, 17, 1)  # single mip level (as in logo_d.txtr)
-    struct.pack_into("<I", header, 19, width * height * 4)  # data-size field (loader validates it; fmt3 originals differ)
-    header[23:25] = b"\x00\x00"
-    stored = visual.transpose(Image.FLIP_TOP_BOTTOM)
-    return bytes(header) + stored.tobytes()
+    _fmt, width, height = parse_header(data)
+    level0 = encode_bc3(composite_over_black(visual), width, height)
+    # TXTR stream layout the loader reads: magic+version (8B), format/flag/
+    # w/h block (9B), u16 level count, per-level u32 size + data.
+    header = (b"TXTR" + struct.pack("<II", 3, 3) + b"\x00"
+              + struct.pack("<HH", width, height)
+              + struct.pack("<H", 1) + struct.pack("<I", len(level0)))
+    return header + level0
 
 
 def sha256_hex(b: bytes) -> str:
@@ -134,13 +172,15 @@ def main(argv=None) -> int:
     print(f"before sha256: {sha256_hex(data)}")
 
     if args.preview:
-        visual.save(args.preview)
+        composite_over_black(visual).save(args.preview)
         print(f"preview written: {args.preview}")
         return 0
 
     if backup.exists():
         if backup.read_bytes() == data:
             print(f"note: current file equals backup (not yet applied or restored); keeping {backup}")
+        elif data == result or sha256_hex(data) in KNOWN_PREVIOUS_OUTPUTS:
+            print(f"note: current file is a previous output of this script; keeping {backup}")
         else:
             print(f"error: backup exists and differs from current file; refusing to overwrite it.\n"
                   f"If the game was updated, delete/rename {backup} yourself, then re-run.", file=sys.stderr)

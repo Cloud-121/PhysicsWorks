@@ -441,10 +441,15 @@ reads on the loading screen itself. The photosensitivity warning
 both the aa1 body redirect and the aa2 footer redirect were reverted
 at the user's request. Instead, the Geometa splash texture itself
 (`rom/graphics/studio_title.txtr`, TXTR fmt3 512×512) is replaced by
-`rebrand_studio.py` with a fmt2 texture carrying the disclaimer, so the
-first screen on startup shows the disclaimer in place of the Geometa
-logo, followed by the intact photosensitivity warning. Rebranded
-texture SHA-256: `cb6fb3e3af2db94d994d6a3c17959f2d92e23726a48a742e2d28548bca3516e4`
+`rebrand_studio.py`, so the first screen on startup shows the disclaimer
+in place of the Geometa logo, followed by the intact photosensitivity
+warning. The replacement stays format 3 (single-mip BC3/DXT5, white text
+on black, encoded via ImageMagick): three format-2 variants were traced
+through the loader (`texture_image_file_load` 0x14019ba70, stream advance
+0x140954690, upload 0x14020bb30) and parse correctly, yet the splash
+slot never displayed them (stage skipped or stock logo shown), so the
+compressed stock format is used. Rebranded texture SHA-256:
+`216b842a38f192c3c36d5a8eff0da7d02b26c0b1313d724788e4a99714c8bfa5`
 (original `008dbbf533ef24a44b0ec91c21e835f81adc4c80e2399bd708db739f9bcbab44`;
 `--restore` copies the `.pre-physicsworks.bak` backup back).
 Current exe: `0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.
