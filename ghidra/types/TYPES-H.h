@@ -8231,3 +8231,668 @@ struct pw_h_settings_child_elem {     /* 6eb7c0 settings_child_element_ctor */
    wrapper: temp str16 path copy -> 140183600(rcx verbatim, dl type, &temp,
    &tempout); success copyout with NUL terminator into out r9, failure frees
    tempout; src destroyed both paths. rcx passed verbatim (no +8 adjust). */
+
+/* s316 (2026-12-10): mm_resource_target* slot bodies re-verified fresh (scratch/objdump_*_s316.txt, scan_h316.txt).
+   Vt slots fresh COL/TD decodes: mm_resource_target vt 0x140b0b6e8: slot0 0x1401ae7b0, slot8 0x1401ae530 (gen+bind+2 helper attaches 0x1401ae120 + JT size buckets @0x1401ae658), slot10 0x1401ae680 (FBO+tex deletes), slot18 stub 0x14008fce0, slot20 0x1401ae700 (shared w/ multisample).
+   mm_resource_target_multiple vt 0x140b5d438: slot0 0x1401af010 (free [this+0x48] ring, size 0x70), slot8 0x1401aec00 (gen+ring helper 0x1401ae810 + glDrawBuffers [0x140ce6d80] + JT @0x1401aedac), slot10 0x1401aedd0, slot20 0x1401aeef0 (mask r8b<<14 + r9b-gated 0x100 + [this+0x68]==3-gated 0x400 + stack-arg5 cmove; frag2 @0x1401aefa0 sibling variant mask 0x400).
+   mm_resource_target_multisample vt 0x140b0dd98: slot0 0x1401af390 (size 0x60), slot8 0x1401af2a0 (helper 0x1401af090 rb attaches, no counter calls), slot10 0x1401af340 (FBO+RB deletes [0x140ce9650]), slot20 = 0x1401ae700 SAME as single.
+   mm_resource_target_mipmapped vt 0x140b079a0: slot0 0x1401ae7b0 (shared), slot8 0x1401af6a0, slot10 0x1401af7d0, slot20 0x1401af800 (mask esi=r8b<<14, no r9b/depth legs -- mipmapped-only variant).
+   Layout pins fresh: +0x28 FBO id, +0x2c w, +0x30 h, +0x38 subobj ptr, +0x40/+0x48/+0x50 attachment slots, +0x4c/+0x54 format enums, +0x58 multisample count/+0x68 depth format; counters +0xc byte-size, +0x24 global. IAT fresh resolves: [0x140a97618]=OPENGL32!glDrawBuffer, [0x140a97698]=glReadBuffer, [0x140a976a0]=glDeleteTextures. */
+
+/* s317 block — nine formal-pending fresh-body re-verifications (CONFLICTS 15:51 snapshot).
+   Shapes pinned fresh this session from scratch/objdump_*_s317.txt + scratch/scan_h317.txt.
+   No new struct minted: each block records the verified field layout behind the adjudicated names. */
+
+/* ---- 0x14078c7a0 dispatcher state (s113/s317 pins) ---- */
+/* holder (rcx -> r13): [holder+0x4bd] gate byte; [holder+0xbce] toggle mirror byte;
+   [holder+0xc5c]/[holder+0xc64] tail-gate bytes; [holder+0x520] subobj ptr.
+   state (r15 = [[holder+0xbb9f8]+0x90]): [state+0x28c] mode dword (2/7 skip, 1 tail-arm);
+     [state+0x2100] null-gate qword; [state+0x2408] toggle byte (inverted each allowed tail pass).
+   player (r14+0x1f0 deref): [player+0xa2] admin byte; [player+0xa3] auth byte (either -> al/cl=1).
+   singleton (0x140296940 result): [+0x3a] gate byte; [+0x48]/[+0x49] tail-gate bytes.
+   Dispatcher is 16547B; toggle leg is ONE tail arm (0x140790795-0x1407907b1), not the whole body. */
+
+/* ---- 0x14025bda0 text-element colour slots (s317 pins) ---- */
+/* elem (rcx -> rsi): [+0x88] copied text buffer; [+0x90] copy length dword; [+0x98] inner text child.
+   inner (child): [+0x68..0x6b] ARGB bytes (bl at +0x68, al at +0x69, dl at +0x6a, r8b at +0x6b — low-to-high).
+   Copy source (r8 -> rdi): [+0] buffer ptr; [+8] length; [+0xc] capacity (reserve arg). */
+
+/* ---- 0x140248890 container attach slots (s317 pins) ---- */
+/* container (rcx -> rsi): [+0x30] child ring header base (lea rcx+0x30 -> ring-push 0x1408f4750);
+     [+0x68] last-attached child ptr (NOT a string field — A correction concurred).
+   child (r8 -> rbx): [+0x20] parent backptr (qword store of container);
+     vt+0x08 init slot (child, ctx); vt+0xe8 parent-slot (child, container). */
+
+/* ---- 0x1406e9350 0x120 defaults block (s317 gap-leaf pins) ---- */
+/* block (rcx): doubles +0x00=+0x28=+0x50=+0x78=+0x80=+0xa8=+0xd0=+0xf8 = 1.0 (0x3ff0000000000000);
+     all other qwords +0x08..+0x118 = 0; [+0x118] dword 0; [+0x11c] float 1.0f (0x3f800000);
+     returns rcx. Two field homes: subctx+0x5e8 (owner 0x1406e8bc0 @0x1406e9097)
+     and sim-holder+0xac0 (owner 0x1407418a0 @0x140741c1e) — same block type, distinct homes. */
+
+/* ---- 0x14066cbb0 profiler vt (s317 COL/TD fresh) ---- */
+/* vt 0x140afdd50 slots: [+0x00] 0x14066d4d0 (dtor); [+0x08] 0x14066cbb0 THIS slot1_build_bars;
+     [+0x10] 0x1401df7a0; [+0x18] 0x14066d120 (slot3 text rebuild); [+0x20] 0x1401df950; [+0x28] 0x1401dfb20.
+   COL [vt-8] = 0x140be7698 (COL32 sig1/off0/cdOff0); TD .?AUc_ui_debug_graphics_profiler@@.
+   this (rcx -> rsi): [+0x30] own ring hdr A; [+0x50] resolver-ring hdr ptr (arr/cap@+8/head@+0xc/count@+0x10);
+     [+0x58] own ring hdr B. Entry (0x20 resolver elems): kind@+0, str16@+8, payload@+0x18 (never read here). */
+/* s318 block — two NO-H address gaps filled with first-adjudication lines (CONFLICTS 15:51 snapshot).
+   Shapes pinned fresh this session from scratch/objdump_{1bbc00,1bbf60}_s318.txt + scratch/scan_h318.txt.
+   No new struct minted: each block records the verified field layout behind the adjudicated names. */
+
+/* ---- 0x1401bbc00 app-tick guarded-clear fields (s318 pins) ----
+   outer-app (rcx -> rbx), seven guarded buffer clears (ptr , len-dword, tail-zero qword):
+     [+0xc68,+0xc70,+0xc74], [+0xc80,+0xc88,+0xc8c], [+0xc98,+0xca0,+0xca4],
+     [+0xd10,+0xd18,+0xd1c], [+0xcf8,+0xd00,+0xd04], [+0xcc8,+0xcd0,+0xcd4],
+     [+0xce0,+0xce8,+0xcec]; plus unconditional [+0xd94]=0 (qword) + [+0xd9c]=0 (dword).
+   Gated leg shape: len!=0 -> free(ptr) 0x1409b6ac0, ptr=0, len=0; tail-zero always stores 0.
+   Callers: frame loop 0x1408e08d0 modes1/0 (@0x1408e0d92/@0x1408e0e9a) + owner 0x1407ac920 (@0x1407ac947). */
+
+/* ---- 0x1401bbf60 audio-mgr teardown field homes (s318 pins; cf. ctor bbd0 s278) ----
+   mgr (rcx -> rdi): lock @+0x580 (destroy 0x14095e88c), cond/lock @+0x5d0 (destroy 0x14095ebdc);
+     poolC-teardown home mgr+0x420 (0x1401bc190); poolB ring home mgr+0x3d8+0x30 (0x1408d8fc0);
+     poolB slot-array mgr+0x3e0 (0x14095c928, dtor 0x1401bc360, stride 0x28, count 1);
+     poolA slot-array mgr+0x18 (0x14095c928, dtor 0x1401bc330, stride 0x28, count 0x18=24).
+   Sole code caller 0x1401bea60 @0x1401bea82 (rcx=app+0x2c8); E9 thunks @0x1409e6f18/@0x1409e7104 (owner None). */
+
+/* s319: R9 holder-elem creation -- holder ring formation excluded in all spelled forms.
+   Evidence: scratch/scan_h319{,b,c,d,e,f,g,h,i,j,k}.py+run.txt (fresh this session;
+   SHA d854d698...86e0, 26482 ranges; controls funnel E8x3 / vec3norm E8x192 /
+   resize8 E8x3060+E9x5 reproduce s291-s318) + scratch/objdump_{holderctor,subringctor,
+   74dd3bwin,5e6e_win}_s319.txt. */
+/* e2e0 ctx ring (74c470, rsi=ctx): hdr at ctx+0xe80 {buckets@+0xe80,cap@+0xe88,head@+0xe8c,count@+0xe90};
+   append block @0x14074dd0f: lea rbx,[rsi+0xe80] + grow-if-full resize8 0x1408e2260 @0x14074dd3b
+   (max(2cap,0x20), r13d=0x20 @0x14074dd02) + ring store [arr+slot*8]=rdi @0x14074dd5b where
+   rdi = pop-front of ctx ring r15 via 8d2320 @0x14074dd19 (drain loop [r15+0x10]!=0);
+   the ONLY resize8 site with holder-field proximity binary-wide (1/3060) -- CONTEXT ring, not holder ring. */
+/* holder ring (6a4080/6a5ae0 consumers): {buckets@+0x5f68,cap@+0x5f70,head@+0x5f74,count@+0x5f78}
+   on the HOLDER object (rbx holder). Raw .text disp32 census (fresh s319): 0x5f68 = 2 hits
+   (consumer loads @0x1406a5022/@0x1406a5b99, ZERO stores); 0x5f70 = 3 (2 consumer divs +
+   @0x140008b89 [rsp+0x5f70] stack FP); 0x5f74 = 2 (consumer loads); 0x5f78 = 4 (3 consumer +
+   @0x1401a0b04 cmovb-shaped FP inside 1a0ae0 append body). 0x5f28 = 14 (10 lea formations:
+   5e6940 inline zero-band, 5ebd20, 6a2380, 6a4080 x2, 6a5b28 x2, 74c470, 790850 add-form,
+   89b730; + 2 rdata float-coincidence bytes); 0x5f30 = 6 (4 lea + 2 mega-range stack FPs).
+   Per-elem sub-ring {buckets@elem+0x68,cap@elem+0x70,head@elem+0x74,count@elem+0x78}:
+   reads-only in R9-R12; ZERO tuple stores on 5f68-derived bases whole-binary. */
+/* c_scene +0x5f28 member block (ctor 0x1405e6940 @0x1405e6e23): inline zero-band at
+   lea rcx,[rsi+0x5f28]: dword[rcx]=0 + movups xmm0 x2 (+0x8/+0x18) + qword/dword zero run
+   +0x28..+0x68 + four inline 0x18-ring headers rel +0x70/+0x88/+0xa0/+0xb8 (each
+   {qword=0,qword=0,dword=0}). Member at scene+0x5ff8 (= +0x5f28+0xd0) via 0x1405e7640:
+   463B straight-line defaults block (zero band + sentinel +0x68=-1/+0x78=0xffffffff +
+   12x 1.0-double-bits stores + byte +0x200=1), sole caller scene ctor @0x1405e6ec0. */
+/* holder ctor 7418a0 zero band ends +0xca4 (max store disp fresh); sub-ring ctor 794810
+   sole site holder+0x28 @0x1407418cf. NEITHER forms the +0x5f68 holder ring. */
+
+/* s320 block — five render-lane entry adjudications (CONFLICTS 15:51 snapshot).
+   Shapes pinned fresh this session from scratch/objdump_*_s320.txt + scratch/scan_h320.txt.
+   No new struct minted: each block records the verified field layout behind the adjudicated names. */
+
+/* ---- 0x140794b90 ee0 render context (s320 pins) ----
+   ctx (rcx -> rbx, 0xee0 bytes, fresh alloc at both callers):
+     +0x000..+0x987 embedded 0x988 subcontext (via 0x1406e8bc0);
+     +0x988..+0xeb8 tail block (via 0x14074efd0, lea rcx,[rbx+0x988] @0x140794ba3);
+     +0xe60 qword 0; +0xe68 ring hdr {arr@+0xe68,cap@+0xe70,head+cnt dword@+0xe78};
+     +0xe80 ctx ptr-ring {arr@+0xe80,cap@+0xe88,head@+0xe8c,count@+0xe90,
+       pad@+0xe98}; +0xeb0 word 0 @0x140794bf5; +0xeb2 byte 0 @0x140794bfc;
+     +0xeb8 qword 0 @0x140794c02; +0xec0 qword 0x3f800000 @0x140794c09;
+     +0xec8 dword 0; +0xed0/+0xed8 qwords 0. Returns ctx (rax=rbx). */
+
+/* ---- 0x1405e7810 wide world-ctx subobject (s320 pins) ----
+   obj (rcx -> rdx, span ~0x398): zero band +0x00..+0x138 (0x18 groups);
+     twin block A at +0x140 (add rcx,0x140 @0x1405e7906): +0x78 ring hdr zero,
+       byte [+0x90]=1 @0x1405e794e, zero pair [+0x98] @0x1405e797b,
+       dword [+0xa0]=0, dword [+0xa4]=0x44800000 (1024.0f), dword [+0xa8]=0x40800000 (4.0f);
+     zero [+0x1f0..+0x200] @0x1405e79a0; twin block B at +0x208 (lea @0x1405e79b5,
+       identical shape incl [+0xa4]/[+0xa8] floats); tail zero run
+       +0x2b8..+0x390 (0x18 groups) @0x1405e7a4b. Homes: scene ctor @0x1405e7240,
+       tile-editor ctor @0x140897bcb, menu-wrapper ctor @0x1408995bf. */
+
+/* ---- 0x1401a2850 scene subobject ring ladder (s320 pins) ----
+   obj (rcx): qwords +0x00..+0x28 = 0 (edx=0 by construction @0x1401a2862, arg never read);
+     ring hdrs {arr@+0,cap@+8,head+cnt dword@+0x10} at rel
+     +0x30,+0x48,+0x60,+0x78,+0x90,+0xa8,+0xc0,+0xd8,+0xf0,+0x108,+0x120,
+     +0x138,+0x150,+0x168,+0x180,+0x198,+0x1b0,+0x1c8 (0x18-stride ladder);
+     tail qword +0x1e0=0, word +0x1e8=0. Scene home: world+0x64d0 (sole scene-leg
+     site @0x1405e712b); the +0x90/+0xa8 rel rings land world+0x6560/+0x6578. */
+
+/* ---- 0x1408e13a0 T32 ring resize (s320 pins) ----
+   ring (rcx -> rdi): {buf@+0,cap@+8,head@+0xc,count@+0x10}; elem stride 32
+   (shl 5 at alloc/copy sites @0x1408e13c9/@0x1408e1402/@0x1408e1437/@0x1408e144a).
+   Equal-cap early-out @0x1408e13ac; zero-cap clear leg @0x1408e1483 (free, buf=0, cap=0);
+   grow/shrink copy preserves modulo order (head-segment + wrapped-tail memcpy legs,
+   head reset dword [rdi+0xc]=0 @0x1408e1456 before free). */
+
+/* ---- 0x1407b1fc0 sim render slot7 state (s320 pins) ----
+   vt 0x140b1b778 (TD .?AUc_game_state_simulation@@): slot7 @0x140b1b7b0 = THIS.
+   self (rcx -> rdi): [+0x5c0] ctx ptr (test @0x1407b203e; null -> Sleep leg);
+     ctx byte [+0xeb1] tapped BEFORE sim-core call @0x1407b205b (nonzero -> Sleep(10) tail).
+   ctx (rdx -> rsi, rbx=rdx+0x1a0): timed-stamp ring hdr at ctx+0x1a0
+     {slot count dword @ctx+0x298 ([rbx+0xf8])}; stamp entries via [rbx+rax*8+0x78].
+   Callees: 0x1401ac940(ch4 stamp) @0x1407b1fec, 0x1407b1e50(ring pop) @0x1407b1ff4,
+     0x140174d60(timestamp) @0x1407b1ff9, sim-core 0x1407b01a0 @0x1407b2070 (rdx=rsi forwarded).
+
+/* s323: R9 holder-elem bulk-formation closure (s319 residual, final narrowing).
+   Bulk helpers binary-wide (E8 census, scan_h323): memset 0x1409a0e90 x266,
+   memcpy 0x1409a1120 x14495, rep stosb/stosd x11/x31, rep movsb x15350.
+   Lane (7 pdata ranges touching disp 0x5f68/0x5f28/0x5f30):
+   {0x1405e6940, 0x1405ebd20, 0x1406a2380, 0x1406a4080, 0x1406a5b28,
+    0x14074c470, 0x14089b730}: memset x0, rep stos/movs x0; memcpy x50
+   (6a4080 x42 packet field copies / 6a2380 x5 / 74c470 x2 @0x14074d532/54b
+   matrix copies r8=0x80 / 5e6940 x1) -- none writes an elem header.
+   Lane direct callees calling memset (whole-binary one-level): exactly
+   {0x140313370 (memset @0x1403133ec, rcx=[rbx+rcx*8], r8=0x40000, ring-swap
+   leg -- rcx is a [rbx]-buffer slot, rbx != holder), 0x140576ed0 (below),
+   0x140593030 (memset @0x1405936fb, rcx=[rsp+0x38]+idx*0x2c*[r13+0x50]<<3 --
+   r13 never written in body, stack-derived base)}.
+   grid_cell_find_or_append ring (distinct from holder ring):
+     hdr {buckets@+0x00, cap@+0x08, head@+0x0c, count@+0x10}; elem stride 0x180
+     (slot*3<<7); append: memset(elem+8,0,0x144) + [elem]=key(rcx=rsi base),
+     [elem+8]=0x64, [elem+0x150]=0x43fa0000, [elem+0x154]=0x43480000,
+     zeros @+0x34/+0x14c/+0x158/+0x160/+0x168/+0x170/+0x178.
+     rcx sites: [r8+0x40]/[r8+0x64b8]+idx*0x270+0x190 (idx=(head+count)%cap
+     via [r8+0x48]/[r8+0x64c0] divs), lea[arg+0x190] -- NEVER holder+0x5f68.
+   Holder ring (s319 stands): hdr {buckets@holder+0x5f68, cap@+0x5f70,
+     head@+0x5f74, count@+0x5f78}; elem sub-hdr {+0x68,+0x70,+0x74,+0x78}:
+     precise elem-store census = 0 (lane-wide, dest-reg tracked,
+     buckets-only tracking identical), elem loads = 13 (firing control).
+   Alloc-return tuple census (fresh s323): allocs 0x1409b6adc/0x14095ca68
+     E8x6220; owners with >=3-of-{0x68,0x70,0x74,0x78} tuple stores on
+     alloc-return-derived regs = 67, ALL lane=False (top 0x140251a40,
+     0x14030ff70, 0x140619040, 0x14062d8d0, 0x140643b30, 0x14066a050,
+     0x1406fbd80, 0x140704db0 + 59 more off-lane) -- none is a holder factory.
+   Residual: bulk/memset through a computed base with NO disp32 and no
+   5f68-derived register (fully register-computed address) is not excluded
+   by any disp-based census; no such pattern observed in any lane fn
+   windowed (s323 finding 1). Stated, not hidden. */
+/* s324: mm_thread_object / mm_thread_task family + flag-bit leaves (fresh bodies
+   scratch/objdump_{17b2d0,17b300,17ca90,17cc60,17ccc0,17cd90,17ce20,17d0a0,
+   17d1c0,17d580}_s324.txt; census scratch/scan_h324.txt; SHA d854d698...86e0,
+   26482 pdata ranges; controls funnel 6de000 E8x3 / vec3norm 175690 E8x192 /
+   resize8 8e2260 E8x3060+E9x5 (reproduce s291-s323)).
+   Flag-bit leaves live in the pdata GAP before 0x14017b330 (prev range
+   0x14017b1f0-0x14017b289 -- fresh PDATA line prints prev=(5370262000,
+   5370262153) = 0x14017b1f0-0x14017b289 (0x14017b289 = 5370262153)):
+     flag_bit_assign @0x14017b2d0: 41B/15 insns, rets @0x14017b2e2/@0x14017b2f8.
+       set leg: bts r9d,edx + [rcx]=r9d (always stores).
+       clear leg: shl-mask test, jbe skip (NO store when bit clear), else
+       btr + [r10]=r9d store via r10 (ecx clobbered by shift).
+     qword_flag_bit_test @0x14017b300: 20B/7 insns, sole ret @0x14017b313.
+       shl rax,cl (64-bit, count masked 63) + test [r8],rax + seta al.
+     Sibling pair-init leaf @0x14017b320 (in dump windows, NOT adjudicated):
+       mov [rcx],rdx; rax=rcx; mov [rcx+8],r8; ret @0x14017b32a.
+   mm_thread_object (thread wrapper) layout/offsets used by the family:
+     +0x00 vptr (dtor stores base vt 0x140b115d8 @0x14017cc74;
+          COL 0x140bc8d18 TD .?AUmm_thread_object@@ fresh decode)
+     +0x08 handle block {+0x00 handle, +0x08 tid, +0x10 started dword}
+          -- join rcx IS lea[obj+8] @0x14017cded (stop tail-jmp @0x14017cdfb);
+          stop-thread tail-calls join with that block pointer.
+     +0x10 started (dtor guard jne -> join-required noreturn @0x14017ccab)
+     +0x18 byte started (set by start @0x14017cd54)
+     +0x20 mutex (lock 0x14095e8d0 / unlock 0x14095e8f4 / dtor 0x14095e88c)
+     +0x70 stop byte (start clears @0x14017ccd8; stop sets=1 under lock
+          @0x14017cde1; trampoline polls @0x14017ce89)
+     +0x78 name ptr (dtor frees @0x14017cc80; trampoline descends via
+          0x14017cb00 @0x14017ce36)
+     +0x80 name len qword (dtor zeroes @0x14017cc87)
+   start @0x14017ccc0 (195B/52 insns ret @0x14017cd67): alloc 0x10 ctx
+     {obj@+0x00, proc 0x14017ce20@+0x08} (lea rip->0x14017ce20 @0x14017cce7),
+     beginthreadex wrapper 0x1409b771c @0x14017cd1c (proc 0x140956750),
+     16B handle-block store [rbx+8] @0x14017cd4a, started byte @0x14017cd54.
+   trampoline @0x14017ce20 (203B/54 insns, tail-jmp qword [rax+0x10]
+     @0x14017cedf): name descend 0x14017cb00([obj+0x78]) @0x14017ce36,
+     slot0 call qword [rax] @0x14017ce41 (init), loop {lock; test stop;
+     unlock; slot1 call qword [rax+8] @0x14017ce9d (tick); relock @0x14017ceb7},
+     exit: unlock + tail-jmp slot2 qword [rax+0x10] @0x14017cedf (shutdown).
+     ZERO Sleep/wait/CV in 203B fresh (lock-poll only; pacing in slot1 bodies).
+     Base vt 0x140b115d8 slots fresh: [0]=0x14008fce0 [1]=0x14017ce10
+     [2]=0x14008fce0 (derived thunks override; proc dispatches on [rbx] vt).
+   stop @0x14017cd90 (120B/29 insns, no ret): lock -> [obj+0x70]=1 ->
+     unlock -> tail-jmp join(lea[obj+8]). ZERO CV signal fresh.
+   join @0x14017ca90 (97B/30 insns ret @0x14017cacf): guards trap(1)/(5)/(2)
+     via 0x14095efb8 (tid==0 / self / wait-fail), INFINITE wait (edx=0
+     @0x14017caac via 0x140963f70 on stack-copied block), success zeroes
+     16B block + started byte.
+   dtor @0x14017cc60 (93B/26 insns ret @0x14017ccb6): vt reset + name free
+     iff [obj+0x78]!=0 + len zero + mutex dtor + started guard
+     jne -> 0x1409b75b8 noreturn @0x14017ccb7.
+   mm_thread_task:
+     slot0/vt 0x140b6d360 (COL 0x140bf6680 TD .?AUmm_thread_task@@ fresh;
+     slot1 0x14008fce0 stub): virtual_0 @0x14017d1c0 (52B/16 insns)
+       = flags&1 gate -> sized-free(this,0xb8) 0x14095c65c @0x14017d1e1,
+       calls dtor-body 0x14017cf50 @0x14017d1cf first.
+     +0x08 state dword (read under lock by is_done @0x14017d0f1)
+     +0x10 mutex (lock 0x14095e8d0 / unlock 0x14095e8f4)
+     +0xb0 queued byte (push stores 1 BEFORE lock @0x14017d59a)
+     is_done @0x14017d0a0 (119B/31 insns): lock spans exactly [task+8]
+       test; setne bl; unlock; movzx eax,bl.
+   thread_task_queue (push @0x14017d580, 219B/61 insns, tail-jmp unlock):
+     +0x18 buckets / +0x20 cap / +0x24 head / +0x28 count / +0x38 mutex /
+     +0x90 CV (broadcast 0x14095ebc4 @0x14017d631).
+     grow max(2cap,0x20) via resize8 0x1408e2260 @0x14017d5fb on
+     rcx=lea[queue+0x18]; count inc+store @0x14017d609 BEFORE slot div
+     @0x14017d615; head +0x24 LOAD-ONLY (eax=[rsi+0x24] @0x14017d60c, zero
+     stores fresh -- J:858 correction concurred).
+     set-state 0x14017d010(task,0) @0x14017d625 after append store @0x14017d61c. */
+
+/* s325: math-leaf helpers re-verified (0x14017xxxx cluster; CONFLICTS
+   :141/:142/:152/:169/:177/:180 discharged afresh on fresh bodies).
+   0x1401751b0 (float_vec2_copy) and 0x140176060 (double_vec3_distance) are
+   GAP LEAVES (no .pdata self; s213-s216 precedent): their objdump windows
+   (scratch/objdump_{1751b0,176060}_s325.txt) also contain int3-padded
+   sibling leaves -- findings rest only on insns to their own rets.
+   sibling @0x1401751c0 = vec2 length (sqrtss guarded), @0x1401751f0 =
+   vec2 squared-length. sibling @0x1401760b0 = double vec3 squared-
+   distance (no sqrt) -- distinct from 176060. */
+/* ticket_gate_advance_and_release @0x140174fb0 (70B/20 insns, rets=0,
+   jmp tail): gate { +0x50 condvar (signal 0x14095ebc4), +0x98 dword
+   serving counter (inc under lock) } mutex at gate base (lock
+   0x14095e8d0 / unlock tail-jmp 0x14095e8f4); job block [rsp+0x20]=rcx,
+   flag byte [rsp+0x28] 0->1 stack-only; error leg -> 0x14095ef7c trap. */
+/* float_vec2_copy @0x1401751b0 gap leaf (6 insns + ret @1401751bd):
+   [rcx]=[rdx], [rcx+4]=[rdx+4] (dword copies), rax=rcx. */
+/* double_vec3_distance @0x140176060 gap leaf: dx/dy/dz subsd, 3x mulsd,
+   2x addsd, ucomisd 0,sum ja -> tail jmp sqrt helper 0x1409db318,
+   else sqrtpd ret @14017609d. Returns distance in xmm0. */
+/* float_mat3x4_transform_point @0x1401784d0 (152B/36 insns): out(rcx),
+   mat(rdx) 3 rows stride 0x10 (only offsets +0x0c/+0x1c/+0x2c skipped),
+   point(r8). out0 uses mat+0x00/+0x10/+0x20 + trans +0x30; out1 uses
+   +0x04/+0x14/+0x24 + trans +0x34; out2 uses +0x08/+0x18/+0x28 + trans
+   +0x38. 12 mulss, 3 trans adds. rax=rcx. */
+/* mat4_double_to_float16 @0x140179da0 (370B/74 insns): in(rdx) 16
+   doubles +0x00..0x78 -> out(rcx) 16 floats +0x00..0x3c via cvtpd2ps;
+   rax=rcx. Pure pack leaf, zero calls. */
+/* matrix4_mul_compose @0x14017a260 (379B/83 insns): out(rcx) identity-
+   pre-init, a(rdx advanced +0x20), b(r8); 4-iter loop, 16 mulsd+12
+   addsd per iter; out = A^T * B row-major (B/J operand glosses = same
+   arithmetic, opposite naming). rax=rcx. Zero calls/divs. */
+
+/* s326: VFS filesystem helpers re-verified (0x140182900-0x140183e00 cluster;
+   CONFLICTS :226/:228/:229/:230/:231/:233/:235/:236 discharged afresh on fresh
+   bodies). All cost terms sit inside the standing file-IO/VFS families
+   (ticket-gated lock-cache loader 0x140183600 + wrappers); mount-ring layout
+   and ticket-gate fields recorded below. */
+ /* vfs_mount_ring_get @0x140182900 (112B/27 insns, entry leg; frag @0x140182970
+   is the insert twin, NOT part of this fn): MSVC TLS-guarded static getter,
+   guard dword [0x140d00714], static header @0x140cfed30
+   {buckets(+0x00), cap(+0x08), head(+0x0c), count(+0x10)} -- 16B entries,
+   zeroed @0x140182937-45; atexit callback lea @0x140a95940. Returns
+   lea 0x140cfed30. Resolve mode5 probe: slot (head+count+idx)%cap via
+   div [ring+0x08] @0x140182f40, entry string at [ring+idx*0x10]. */
+ /* get_user_stormworks_folder @0x140182b90 (383B/89 insns): SHGetFolderPathA
+   IAT [0x140a97878] CSIDL 0x801a; appends "/Stormworks/" (len 0xc) via
+   join 0x14017b9a0; fail leg "" empty (0x140ae18ee). */
+ /* vfs_read_file_bytes_rb @0x140182d10 (181B logical, 3-frag pdata): whole-file
+   "rb" read into str-payload pair {buf(+0x00), len(+0x08)}; fopen-null -> al=1;
+   success al=0 after fclose. */
+ /* vfs_resolve_path_by_mode @0x140182dd0 (1403B/375 insns, 1 intdiv):
+   modes 0="system/"+name, 1="rom/"+name, 2/3=name verbatim, 5="rom/"+name +
+   mount-probe loop (last-hit-wins, count==0 early-out), default tail at
+   0x1401832d1 (backslash->'/' normalize 0x14017bcd0). Double-check: modes
+   offered to 0x1401838e0 write gate are 0/1 -> write, 2/3 -> write,
+   5 -> return-0 no-write, 4/other -> return-1 (fresh this session). */
+ /* audio_file_exists_lock_check @0x140183350 (680B/189 insns): ticket gate
+   {+0x50 CV (signal 0x14095ebc4), +0x98 serving, +0x9c ticket next} mutex at
+   base; JT @0x1401835e0 [0,1,5]->armA [2,3]->armB [4]->clear; fopen-probe
+   only (zero read calls). esi 0=exists / 1=missing. */
+ /* fs_write_file_via_lock_cache_checked @0x140183cf0 ENTRY leg (272B to ret
+   @0x140183dff): temp data copy (align16) + temp path copy + inner
+   0x1401838e0 @0x140183dad + sete invert. frag2 @0x140183e00 is the SEPARATE
+   ensure-parent fn below -- do NOT merge. */
+ /* write_file_via_resolved_path_unchecked @0x1401838e0 (736B/205 insns):
+   ticket gate (same {+0x50 CV, +0x98, +0x9c}); mode gate verbatim: 0/1 and
+   2/3 -> resolve+fopen-"wb"+fwrite-whole+close; 5 -> xor al,al no-write;
+   4/other -> mov al,1 no-write. NO mkdir leg (parent creation is 183e00). */
+ /* vfs_ensure_parent_directory @0x140183e00 (741B/210 insns): ticket gate;
+   resolve; last-'/' scan (0x1409a5050); parent build 0x14017bc40; modes
+   0/1/2/3 -> mkdir 0x1401840f0; mode5 -> NOOP (parent freed, no mkdir);
+   mode4/other -> free-only. src string destroyed every exit. */
+
+/* s327: stream-exchange + mount-insert + host-pop + steam-context/stats
+   helpers re-verified (0x140182970 + 0x1401889c0-0x140189760 cluster;
+   CONFLICTS :227/:253/:256/:257/:260/:267/:269/:271 discharged afresh on
+   fresh bodies). All cost terms sit inside the standing serialize /
+   network-tick / VFS families; layouts recorded below. */
+ /* vfs_mount_ring_insert_unique @0x140182970 (532B/123 insns, 2 intdivs):
+   global mount ring header @0x140cfed30 (BSS)
+   {buckets(+0x00), cap(+0x08), head(+0x0c), count(+0x10)} -- 16B entries,
+   MSVC TLS guard dword [0x140d00714] (BSS), atexit lea @0x140a95940.
+   Dedup scan slot (head+idx)%cap div [ring+0x08] @0x140182a5c; append
+   slot ((head-1)+count_new)%cap div @0x140182b1b; grow max(2cap,0x20)
+   via resize16 0x1408e14a0. ZERO head stores in body (loads only). */
+ /* net_stream_exchange_string16 @0x1401889c0 (396B/118 insns, 3-frag):
+   stream {cursor(+0x08), remaining(+0x10), mode(+0x14)},
+   str16 {buf(+0x00), len(+0x08), cap(+0x0c)}. Read: u16 len guarded
+   remaining>=2, cap (len-1)<=0x1fff, per-byte loop with grow
+   0x14017ca10(len+1). Write entry: u16 len + memcpy bulk x2. */
+ /* net_buffer_transfer_blob_ptr_len @0x140188f40 (219B/69 insns):
+   same stream, blob {ptr(+0x00), len(+0x08)}. Read: u32 len (0 if
+   remaining<4), free-old + aligned-alloc 0x10 BEFORE remaining check
+   (no null test on result), copy iff len<=remaining. Write: u32 +
+   memcpy. */
+ /* mm_network_object_host_packet_queue_pop_or_clear @0x140189280
+   (293B/87 insns, 1 intdiv): queue {arr(+0x00), cap(+0x08), head(+0x0c),
+   count(+0x10)}, mutex @+0x18. Pop slot head%cap div @0x1401892f6;
+   LIVE head advance store @+0x0c; count==0 frees arr + zeroes arr/cap
+   (head preserved); shrink via resize8 0x1408e2260; stale-out payload
+   {ptr@+0x18, len@+0x20} freed before *out=elem; popped slot ptr NOT
+   zeroed (count-gated). */
+ /* steam_user_context_accessor @0x140189400 (25B/6 insns): ContextInit
+   IAT [0x140a97be8] on desc 0x140cc56c8 {q0 init 0x1401893d0, q1@+8};
+   returns *result.  */
+ /* steam_ugc_context_initializer @0x1401895d0 (39B/11 insns):
+   GetHSteamUser IAT [0x140a97bd0] + FindOrCreate IAT [0x140a97bb0]
+   with "STEAMUGC_INTERFACE_VERSION017" @0x140b853f8; store [ctx], no
+   null test. Descriptor 0x140cc5690 {q0=self, q1@+8}. */
+ /* mm_network_global_stats_accessor @0x140189630 (163B/37 insns):
+   TLS-guarded singleton @0x140d06780 (BSS) {mutex@+0x00,
+   counters +0x50 queued/+0x54 received/+0x58 overflow/+0x5c sent/
+   +0x60 polled/+0x64 clients/+0x68 hosts/+0x6c host-sessions};
+   guard dword [0x140d1cda8] (BSS); init zeroes +0x50..+0x6c qword pairs
+   @0x140d067d0/d8/e0/e8; atexit lea @0x140a95970. */
+ /* mm_network_stats_add_overflow_bytes @0x140189760 (118B/29 insns,
+   tail-jmp unlock): edi=ecx; getter x2; lock 0x14095e8d0;
+   add [stats+0x58],edi @0x1401897b9; tail-jmp unlock 0x14095e8f4. */
+
+/* s328: network host/client session helpers re-verified (0x140189b80 +
+   0x14018a010-0x14018c310 cluster; CONFLICTS :273/:274/:277/:280/:281/:282/
+   :286/:288 discharged afresh on fresh bodies). All cost terms sit inside
+   the standing network-tick / serialize / VFS families; layouts recorded
+   below. */
+ /* mm_network_steam_session_query @0x140189b80 (206B/46 insns):
+   [out]=0 first; desc {0x10,8,steam_id} on stack; ContextInit
+   [0x140a97be8] on ctx desc 0x140cc5728 (NetworkingMessages, q0=
+   0x140189600 fresh); vcall [rax+0x28] query; result 4/5 -> 0;
+   result==3 && outbuf+4>0 -> *out=outbufword (only store);
+   else 1 with *out still 0. Callers: client/host tick 1s polls. */
+ /* mm_network_object_client_mark_session_failed @0x14018a010 (143B/33):
+   lock client+0x210; if byte[+0x262]==0 { byte=1; dword[+0x264]=reason
+   }; tail-jmp unlock. NO Steam send / ring clear. */
+ /* mm_network_object_client_teardown_notify @0x14018a580 (533B/141, 1 div):
+   (1) stats clients-- [stats+0x64] under stats mutex (getter x2);
+   (2) alloc 0x20 type2 {type@+0=2, reason@+4}; (3) enqueue packet queue
+   client+0x268 {arr+0, cap+8, head+0xc, count+0x10, mutex+0x18} under
+   queue mutex (grow 0x1408e2260, slot div @0x14018a6a1) -- game-thread
+   drain; (4) Steam close vcall slot+0x18 ctx 0x140cc5728 desc
+   {0x10,8,[client+0x10]}, result discarded; (5) byte[client+0x261]=1
+   under client+0x210 mutex (sole +0x261 writer); (6) unique_ptr release
+   0x1408db690. */
+ /* mm_network_object_host_create_session_entry @0x14018ae40 (379B/100,
+   1 div): stats sessions++ [stats+0x6c] BEFORE append; host ring
+   {buf@+0x10, cap@+0x18, head@+0x1c, count@+0x20} stride 0x200; grow
+   max(2cap,0x20) via 0x1408ed4d0; count-first append slot div
+   @0x14018aeef; zero head word[+0]/qwords[+8/+0x10/+0x18]/byte[+0x20];
+   inbound[8] @+0x28 stride 0x18 ctor 0x14018dfa0 dtor 0x14018e060 via
+   eh-vector 0x14095c9f8; outbound[8] @+0xe8 stride 0x20 ctor
+   0x14018dfc0 dtor 0x14018e090; totals scratch[entry+0x1e8]/
+   sent[+0x1f0]/counted[+0x1f8] zeroed; key (u16)++[host+4] @0x14018af84
+   NO collision scan; conn@+8, tick@+0x10/+0x14. Entry:
+   {key+0, conn+8, last_inbound_ms+0x10, last_query_ms+0x14,
+   close_stamp_ms+0x18, poll_pending+0x1c, marked+0x20}. */
+ /* mm_network_object_host_session_entry_close_notify @0x14018afc0
+   (139B/36, 3-frag): rcx NEVER read; if byte[entry+0x20]!=0 ret;
+   else send ctl {2} 0x140189a70([entry+8],2) result discarded;
+   dword[+0x18]=now; byte[+0x20]=1; 8x outbound clear 0x1408db390
+   (entry+0xe8+i*0x20) + qword zero ring+0x18; dword[entry+0x1f8]=0.
+   Touches NEITHER +0x10/+0x14/+0x1c. No lock (TOCTOU noted A:902). */
+ /* mm_network_object_host_remove_session_entry @0x14018b050 (1039B/271,
+   7 divs): find by (u16)key div scan @0x14018b0a5 cmp [elem]==key;
+   miss silent ret (no side effects); stats sessions-- [stats+0x6c];
+   Steam close vcall slot+0x18 desc {0x10,8,conn}; swap-remove 3x 0x200
+   copies (hit->temp, last->hit, temp->last); destroy last 0x1408dea40;
+   count--; empty-free inline / shrink grow cap>>1 via 0x1408ed4d0 iff
+   new<cap/2 && cap>0x20; tail type1 packet {1,key@+4} -> holder+0x98
+   ring under host+0xb0 mutex (grow 0x1408e2260). */
+ /* mm_network_object_host_tick @0x14018bbc0 (1461B/414, 9 divs):
+   state dword[host+0]; cmd queue @host+0x98 {arr+0,cap+8,head+0xc,
+   count+0x10,mutex+0x18} pop 0x140189150; pkt {type+0,key+4,
+   payload+8,len+0x10,chan+0x18 (+0x20,+0x28)}; state0: type0->
+   stats hosts++ [stats+0x68]+state=1+repop, type1->free+ret0,
+   unknown->repop LEAK; state1: type1->state=2+mark-all+stamp[host+8],
+   type2->deliver flush 0x140189c50 gate closed==0, type3->close;
+   pending-close ring @host+0x28 {buf,cap+0x30,head+0x34,count+0x38}
+   driver removed+freed unconditional (producer external);
+   per-entry: flush 0x140189d80, overflow [entry+0x1f8]>0x10000000 ->
+   add 0x140189760+close, query 1s cadence [entry+0x14] -> 0x140189b80
+   ([entry+0x1c]=out WRITE-ONLY, type3 self-enqueue pending@+0x28
+   never read), liveness 60s [entry+0x10]>0xea60 -> remove; state2:
+   expiry [entry+0x18]>1s -> remove, [host+8]>1s -> 0x14018b930+ret0;
+   other->1. */
+ /* mm_network_object_host_mutex_dtor_and_queue_clear @0x14018c310
+   (46B/13, NO ret): EH funclet; rcx+0x18 (packet-container mutex @
+   host+0xb0 rel) -> unwind record [rsp+0x38/0x40] BEFORE mutex-dtor
+   0x14095e88c; tail-jmp ring clear 0x1408db510(host+0x98). Twin
+   @0x14018c340 -> clear_b 0x1408db5d0. Unwind-only (E9x4 CRT). */
+
+/* s329: network api-tick + ctor/dtor tail re-verified (0x14018c650 +
+   0x14018dfa0-0x14018e2a0 cluster; CONFLICTS :291/:299/:300/:301/:302/
+   :303/:304/:305 discharged afresh on fresh bodies). All cost terms sit
+   inside the standing network-tick / serialize / VFS families; layouts
+   recorded below. */
+ /* mm_network_api::tick_process_peer_rings @0x14018c650 (1117B/324,
+   NO ret tail-jmp Sleep, 10 divs): vt 0x140ba2e90 slot1 (COL
+   0x140bca910 TD .?AUmm_network_api@@); time_ms 0x140174e40 -> poll
+   0x14018c370; HOST ring @api+0x88 {buf+0,cap+8,head+0xc,count+0x10}
+   (bound [api+0x98]) per-elem lock api+0xb8 + div-fetch + host-tick
+   0x14018bbc0, al0 shift-down(2div)+count--+free/shrink(0x1408e2260
+   iff new<cap/2&&cap>0x20), unlock/relock per-elem (never held across
+   tick bodies); CLIENT ring @api+0xa0 (bound [api+0xb0]) mirror
+   client-tick 0x14018a7a0; FAILED leg under api+0xb8 + failed-ring
+   mutex (getter 0x140189860+0x18): holder match (2 divs) + per-host
+   session scan (div, [entry+8]==steam) -> close_notify 0x14018afc0
+   (entry,now); clear failed ring (free iff cap, head=0); tail-jmp
+   KERNEL32!Sleep(1) [0x140a971b8]. */
+ /* mm_network_reassembly_buffer_ctor @0x14018dfa0 (21B/7):
+   0x18 elem {buf@+0 qword=0, total_len@+8 dword=0 (+0xc untouched),
+   recv+seq@+0x10 qword=0}; ret rcx. eh-vector inbound x8. */
+ /* mm_network_channel_queue_ctor @0x14018dfc0 (25B/8):
+   0x20 ring {buf@+0,cap@+8,head@+0xc,count@+0x10 dword=0 (+0x14
+   untouched),+0x18} zeroed; ret rcx. eh-vector outbound x8. */
+ /* mm_network_reassembly_buffer_dtor @0x14018e060 (46B/16):
+   if dword[+8]!=0 && [buf]!=0 { free(buf); [0]=0; [+8]=0 INSIDE
+   fallthrough } (ptr==0 leaves fields). eh-iterator elem dtor. */
+ /* mm_network_channel_queue_dtor @0x14018e090 (20B/6):
+   pure trampoline -> ring_queue_0x10_ptr_len_clear 0x1408db390(rcx). */
+ /* mm_network_client_queue_container_dtor @0x14018e110 (91B/26,
+   NO ret): block=client+0x268; mutex-dtor(block+0x80) -> clear_c
+   0x1408db790(block+0x68 cmd ring) -> mutex-dtor(block+0x18) ->
+   tail-jmp clear_a 0x1408db510(block packet ring). EH unwind stores
+   on [rsp+0x20..0x78]. Sole caller client-dtor @0x14018e1fb. */
+ /* mm_network_object_client_dtor @0x14018e1a0 (244B/59):
+   0x358 obj; unregister callbacks @+0x348 (vt 0x140b9f918, flag+0x350)
+   then @+0x338 (vt 0x140b9fc78, flag+0x340) via IAT [0x140a97bc0]
+   SteamAPI_UnregisterCallback gated testb$1; container dtor
+   0x14018e110(+0x268); mutex-dtor(+0x210); frag-clear(+0x1f0);
+   scratch free iff len@+0x1e0!=0&&ptr@+0x1d8!=0 (zero inside
+   fallthrough); eh-iters (+0xd8,0x20,8,e090)+( +0x18,0x18,8,e060).
+   Client twin of host dtor 0x14018e320 modulo fields. */
+ /* mm_network_client_holder_release @0x14018e2a0 (118B/33):
+   holder {ptr@+0,refcount@+8} 0x10 in slot; if holder==0 bare ret;
+   PLAIN dec [holder+8] (no atomic); if zero: obj!=0 -> client-dtor
+   0x14018e1a0 + sized-free(obj,0x358); holder-free(0x10);
+   slot=[rbx]=0 on both refcount paths (nonnull holder). */
+
+/* s330: bool-field + WAV leaves + subobj ctor re-verified (0x140192ce0 +
+   0x140193d50/0x140193f20 pdata-less leaves + 0x1401a2850; CONFLICTS
+   :310/:314/:315/:330 discharged afresh on fresh bodies). All cost terms
+   sit inside the standing load/save-field / WAV-load / subobj-create
+   families; layouts recorded below. */
+ /* apply_named_bool_field @0x140192ce0 (679B/209, 3-frag chain):
+   ctx {mode@+0x498 byte (0=read,!=0=write), allocpage@+0x60};
+   node tree head {first@+0x30, tail@+0x48, [+0x40]};
+   leaf 0x38 {key@+0 (buf ptr), val@+8 (lit ptr), klen@+0x10,
+   vlen@+0x18, owner@+0x20, next@+0x28, prev@+0x30};
+   read: find(node,key) else chain-walk else default[rsp+0x60];
+   write skipped iff *out==default. callees find 8da990 x1,
+   alloc 8ed140 x3. zero divs. */
+ /* audio_wav_read_header12 @0x140193d50 (pdata-less leaf, 464B window
+   to pad, rets f01/f14): stream {cursor@+8, remaining@+0x10,
+   dir@+0x14 (0=read)}; out 12B {tag0..3@+0, size u32@+4,
+   fourcc0..3@+8}; per-leg guard remaining<width jb-skip;
+   advance cursor/remaining only on success; last-leg dec/inc
+   swap shipped. sole caller 193960 @193a1a. */
+ /* audio_wav_read_fmt16 @0x140193f20 (pdata-less leaf, 321B code,
+   rets 404a/4060): same stream shape; out fmt16 {format u16@+0,
+   channels u16@+2, rate u32@+4, byte_rate u32@+8, block u16@+0xc,
+   bits u16@+0xe}; word/dword guards 2/4; shortfall -> shared
+   ret (no error); caller value-gates fail closed. sole caller
+   193960 @193b99. twin of header12 -- distinct widths. */
+ /* c_scene_subobj_plus64d0_ctor @0x1401a2850 (494B/121): obj_rcx;
+   edx internally zeroed @2862 (arg overwritten, never read);
+   qwords +0x00..+0x28=0; 0x18-stride ring ladder {buf@+0,
+   cap@+8, head@+0xc/count@+0x10 via qword+dword} at rel
+   +0x30/+0x48/+0x60/+0x78/+0x90/+0xa8/+0xc0/+0xd8/+0xf0/+0x108/
+   +0x120/+0x138/+0x150/+0x168/+0x180/+0x198/+0x1b0/+0x1c8;
+   tail [+0x1e0] qword + [+0x1e8] word zero; ret rax=rcx.
+   scene home world+0x64d0 @5e712b. zero callees/divs. */
+
+/* s331: cone-twist create + hinge-frames push + audio fill/load re-verified
+   (0x1401a64c0 + 0x1401a8d80 (2-frag chain, frag2 excluded) +
+   0x1401a9890 + 0x1401a9940; CONFLICTS :338/:347/:353/:354 discharged
+   afresh on fresh bodies). All cost terms sit inside the standing
+   constraint-create / hinge-event / raw-upload / load-wrapper families;
+   layouts recorded below. */
+ /* mm_physics_scene_create_constraint_cone_twist @0x1401a64c0
+   (312B/82, sole ret @65f7): payload 0x120 {body@+0, shape@+8,
+   byte1@+0x10, zero@+0x18, frameA 32q@+0x20, frameB 32q@+0xa0..0x19f
+   (overruns alloc by 0x80, shipped)}; wrapper 0x10 {vptr
+   event_create_constraint_cone_twist@+0 (after transient base stamp),
+   payload@+8}; ring @ctx+0x30 {buf@0, cap@+0x38, head@+0x3c,
+   count@+0x40}; grow max(2cap,0x20) 8e2260, div-append @65d7 STAY DIV;
+   returns payload (not wrapper). */
+ /* physics_hinge_frames_push @0x1401a8d80 (frag1 288B/86 incl frag2,
+   ret @8e9f; frag2 1a8ea0-1a8ecb SEPARATE deleting-dtor tail, excluded):
+   node 0x110 {vptr event_set_constraint_hinge_set_frames@+0 (after
+   transient base stamp), joint@+8, frameA 32q@+0x10, frameB 32q@+0x90};
+   ring @rcx+0x30 {buf@0, cap@+8, start@+0xc, count@+0x10};
+   grow max(2cap,0x20) 8e2260, div-append @8e82 STAY DIV. */
+ /* audio_buffer_fill_raw_pcm @0x1401a9890 (161B/40, sole ret @9930):
+   buffer_obj {al_id@+0, frames@+4, freq@+8, size@+0xc, valid@+0x10};
+   mono frames=size>>1, AL format 0x1101 hardcoded; error leg:
+   alGetError USED @98f8, delete@990a/valid=0@9916; 3 discarded
+   alGetError (@98b1/@98c5/@9910). zero divs. */
+ /* audio_buffer_load_from_string_with_flag @0x1401a9940 (199B/56, sole
+   ret @9a06): holder_slot -> [[slot]] obj double-deref; wrapper 0x14
+   {id@+0,frames@+8,size+valid tail} zeroed; holder-assign 8d93b0
+   unconditional (no cache test); name temp copy then decode 1a9550
+   (flag r8b forwarded); caller name buffer freed at tail. */
+
+/* s332: audio shutdown + profiler pop + string-fields clear re-verified
+   (0x1401abf80 + 0x1401ac9b0 + 0x1401bc010; CONFLICTS :367/:375/:458
+   discharged afresh on fresh bodies). All cost terms sit inside the
+   standing app-exit / timed-section-close / app-teardown families;
+   layouts recorded below. */
+ /* audio_device_shutdown @0x1401abf80 (408B/95, sole ret @ac107):
+   mgr {device@+0x00, ctx@+0x08, pools @+0x18/+0x3e0/+0x428/+0x480
+   (stride 0x28, ids), ticket_blk@+0x580 {serving@+0x98-rel,
+   claimed@+0x9c-rel, cv@+0x50-rel}}; ticket claim/release around
+   31x alDeleteSources + alcMake/Destroy/Close; handles never nulled
+   (dangle stale). */
+ /* profiler_ring_stamp_and_pop @0x1401ac9b0 (82B/21, sole ret @aca01):
+   ring_owner {stack@+0x78 (ptr array), depth@+0xf8}; entry 0x98
+   {samples@+0x00 (push closes @+0x00+16n) / @+0x18 (pop closes
+   @+0x18+16n), sample_count@+0x90 (+0x94..+0x97 pad unclaimed)};
+   pop: count=[owner+0xf8], entry=stack[count-1], conditional
+   end-stamp if count8<8, inc entry count unconditionally,
+   dec owner depth. push twin @0x1401ac940 (div @ac96a STAY DIV). */
+ /* audio_device_string_fields_clear @0x1401bc010 (376B/71, rets
+   bc175/bc187): mgr+0x908 base; 8 str16 slots stride 0x18 at
+   +0x408/+0x3f0/+0x3d8/+0x3c0/+0x3a8/+0x390/+0x378/+0x360
+   {buf@+0, len@+8, pad_qword@+0xc..+0x13 zeroed per-slot high lane};
+   head qword @+0x414 zeroed unconditionally; frees via 0x1409b6ac0 x8
+   inside len!=0 falls. */
+
+/* s333: geometry factory + text-layout cluster + graphics init re-verified
+   (0x1401b2d10 + 0x1401ba080/0x1401ba420/0x1401ba790/0x1401bab30 +
+   0x1401bd750; CONFLICTS :436/:443/:444/:445/:447/:467 discharged afresh
+   on fresh bodies). All cost terms sit inside the standing
+   geometry-create / text-rebuild / startup-once families; layouts
+   recorded below. */
+ /* mm_resource_geometry @0x1401b2d10 (151B/40, sole ret @2da6):
+   obj 0x68 {vptr@+0x00 (base 0x140b5b2c8 -> geometry 0x140b16ac0),
+   refcount@+0x08 (inc after stamps), pool links @+0x10/+0x18/+0x20
+   + fields +0x28..+0x60 zeroed}; pool owner ring at +0x180. */
+ /* text glyph record @0x1401ba080 (919B/272, sole ret @ba416):
+   0x20B {font@+0x00, cp@+0x08, advance@+0x0c = 0x1401b8d90(),
+   pen@+0x10 = text+0x30+r13d*4+idx*4 (+0x30 base), wordIdx@+0x18};
+   glyph ring {entries,count}; str16 {buf@+0x00,len@+0x08};
+   font obj [text+0x20] gated null at head. */
+ /* text line record @0x1401ba420 (875B/247, rets @ba76b/@ba78a; 3 divs
+   @ba496/6d1/73d): 0x10B {start@+0x00,end@+0x04,width f@+0x08,
+   pad@+0x0c = wordIdx+1}; line ring {entries@+0,cap@+8,head@+0xc,
+   count@+0x10}; grow 0x1408e14a0 resize16 max(2cap,0x20) x3 sites. */
+ /* text rebuild @0x1401ba790 (503B/140, sole ret @ba986): text obj
+   {geometry@+0x28}; pool owner+0x180 ring; geometry staging fills
+   {+0x38,+0x40,+0x48=0x18,+0x4c,+0x50}; sorted-insert 0x1408bce20 x2
+   via pool+0x180+0x48; bufinit 0x1408d0120 (4*lines, 6*lines). */
+ /* glyph quad build @0x1401bab30 (1371B/313, sole ret @bb08a; 2 divs
+   @bab9b/ac9c): text obj {hscale@+0x00, halign int@+0x04, boxW f@+0x08,
+   valign int@+0x0c, maxLineW f@+0x10, totalH f@+0x14,
+   lineH f@+0x18, font@+0x20}; glyph-ring 0x20B as above; line-ring
+   0x10B as above; vert stride 0x18 {x@+0,y@+4,z@+8=0,scalar@+0xc,
+   uv@+0x10/+0x14}; italic when byte [pen+4]!=0 (0.3f shear
+   [0x140bb4074]); horiz table @0x1401bb08c (9 entries, cmp 8/ja),
+   vert table @0x1401bb0b0 (9 entries, cmp 8/ja). */
+ /* graphics_context_init @0x1401bd750 (1305B/322, sole ret @bdc68):
+   app {audio@+0x2c8 (0x1401abbd0 result discarded @bd790),
+   defaultVAO@+0xda8 (ONE GenVertexArrays @bda0c + Bind @bda18),
+   subobjA@+0xdf0 {emb slots +0x5b0 "vertexPosition_in",
+   +0x5b8 "mat_view_proj", +0x5c0 "mat_world", +0x5c8 "color"},
+   subobjB@+0xdb0, vec@+0xde0 {[0]=0,[8]=0,[0xc..14]=1.0f x3}};
+   gate 0x14008e5f0 @bd795 tested (al=1 on fail-success-skip);
+   window-create 0x1401bd3f0 x2 tested; GLEW 0x14099ef20;
+   version gate 0x821b/0x821c >=3.2; GL11 default state @bd9b0-9fa. */
+
+/* s334: UGC CCallResult job cluster 0x1401c36c0..0x1401c37b0 (CONFLICTS:478-:481 re-verified s334). */
+struct pw_h_ugc_create_job_48 { /* 0x48 bytes; ctor 0x1401c36c0; vptr 0x140b718c8 -> COL 0x140be8a00 TD .?AV?$CCallResult@Uworkshop_create_item_request@mm_api_steam@@UCreateItemResult_t@@@@ */
+    void *vptr;            /* +0x00 */
+    uint8_t state_byte;    /* +0x08 zeroed by ctor */
+    /* +0x09..+0x0b pad */
+    uint32_t type_tag;     /* +0x0c = 0xd4b (CreateItemResult_t class tag) */
+    uint64_t old_call_handle; /* +0x10 prior async handle (guarded UnregisterCallResult) */
+    void *self_ptr;        /* +0x18 = obj (self-store in register tails) */
+    void *completion_fn;   /* +0x20 = 0x1401c36f0 (create, 0x18 copy) or 0x1401c3710 (submit, 0x10 copy); 0 at ctor */
+    uint16_t done_word;    /* +0x28 = 0 at ctor; completion: byte+0x28=1(done), byte+0x29=failed */
+    /* +0x2a..+0x2f pad */
+    uint8_t result18[24];  /* +0x30..+0x47 completion copy (0x18 create / 0x10 submit) */
+    /* submit twin also stores start-update handle at +0x40 (0x1401c3a44) */
+};
+
+/* s335: crash-reporter state block + cursor-ctx (CONFLICTS:485-:490 re-verified s335; accessor 0x1401cc130, init 0x1401cc1d0, writer 0x1401ccbe0, payload 0x1401ced70, send 0x1401d0d90). */
+struct pw_h_crash_state { /* 0x21dcc0 bytes; VirtualAlloc'd by init @0x1401cc20e; static zero block @0x140d1c8d0 is the accessor's 0x70-byte head only — body via [state] ptr */
+    void *alloc_base;        /* +0x00 = VirtualAlloc result [state] @0x1401cc214 */
+    void *worker_thread;     /* +0x08 CreateThread(worker 0x1401ccb20, stack 0x80000) @0x1401cc4ee */
+    void *event_crash;       /* +0x10 CreateEventW #1 @0x1401cc483 (Waited by worker loop @0x1401ccb37/b7) */
+    void *event_dump_done;   /* +0x18 CreateEventW #2 @0x1401cc497 (SetEvent by worker @0x1401ccb5a) */
+    void *event_send_done;   /* +0x20 CreateEventW #3 @0x1401cc4ab (SetEvent by worker @0x1401ccba8) */
+    /* +0x28 critical section (InitializeCriticalSection @0x1401cc234; size per CRT) */
+    /* ... */
+    void *prev_filter;       /* +0x50 SetUnhandledExceptionFilter prev @0x1401cc51b */
+    void *prev_vectored;     /* +0x58 AddVectoredExceptionHandler prev @0x1401cc52c */
+    uint64_t start_tick_ms;  /* +0x60 GetTickCount64 @0x1401cc23a stored @0x1401cc240 */
+    uint8_t init_guard;      /* +0x70 =1 @0x1401cc572 (0-check jne done @0x1401cc1f3) */
+    wchar_t user_path[260];  /* +0x72 SHGetFolderPathW->state+0x72 cap 0x104 @0x1401cc270; prefix for "Stormworks" + "\crashes" joins */
+    wchar_t module_path[260];/* +0x27a GetModuleFileNameW->state+0x27a cap 0x104 @0x1401cc430/46c */
+    /* steam_id string at +0x37e (payload application.steam_id; send summary steam_id leg @0x1401d0f88) */
+    int32_t module_count;    /* +0xffa04 Toolhelp enum count cap 0x100 @0x1401ccc90-97; count store @0x1401cccaa */
+    /* module records (0x110 stride) at +0xeca00: {qword base?, dword size?, wchar name[0x104] @+0xc} @0x1401cccb8-cccd5 */
+    /* summary string at +0x10ba10 (zeroed @0x1401ccc26; count dword +0x10ba0c gates .log append @0x1401cce6c) */
+    /* location string at +0x10bb90 (zeroed @0x1401ccc2d) */
+    /* json buffer +0x10bd10 (payload cap 0x100000 @0x1401cedb8; send small-summary reuses SAME base+0x10bd10? NO — send uses state+0x21bd10 cap 0x1000 @0x1401d0dd5/de1; distinct buffers, do not merge) */
+    wchar_t log_path[260];   /* +0x21cd10 wide path base for .log join @0x1401cce79 */
+    wchar_t dump_path[260];  /* +0x21d120 CreateFileW target @0x1401ccd5c */
+    uint8_t ctx_buf[0x21d740 - 0x21d120]; /* +0x21d120..+0x21d740 gap (CONTEXT record @+0x21d740) */
+    /* CONTEXT @+0x21d740 passed as MiniDump Context ptr @0x1401ccd96-9d */
+    int32_t exc_record;      /* +0x21dc10 EXCEPTION_RECORD* (gated by valid byte +0x21dca8) @0x1401ccda2 */
+    uint8_t has_exception;   /* +0x21dca8 gate byte (cmove NULL @0x1401ccdd4) */
+    uint8_t dump_valid;      /* +0x21dca9 = bool(MiniDumpWriteDump ret) @0x1401cce0e; zeroed @0x1401ccc1f */
+    /* reason string ~+0x21dcb0 (payload crash.reason); crashing thread id dword +0x21dcb8 (MiniDump ThreadId @0x1401ccdae) */
+    wchar_t json_path[260];  /* +0x21cf18 CreateFileW target for payload file @0x1401cf90f */
+    /* NOTE offsets +0x21bd10 (send scratch) vs +0x10bd10 (payload) are DISTINCT state-relative buffers */
+};
+struct pw_h_cursor_json_ctx { /* stack ctx built by payload @0x1401ced70 + send @0x1401d0d90 */
+    char *ptr;               /* +0x00 buffer base */
+    uint64_t cap;            /* +0x08 = 0x100000 (payload) / 0x1000 (send) */
+    uint32_t len;            /* +0x0c cursor */
+    uint32_t depth;          /* +0x10 indent depth (cap 0x10 guard in appenders) */
+    uint32_t flags;          /* +0x14 first-char flag */
+    /* +0x15..+0x24 depth-flag bytes */
+};

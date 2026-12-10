@@ -12796,3 +12796,1258 @@ struct e_volcano_halo_fields {
    NOT minted), 2a8e7d (26B epilogue tail of 2a8cc7), 2a8fb0 (129B dtor, qword x3 -- scene lane).
    Flag-word census UNCHANGED s373: 41 mechanical words, 0 NEW (logger/volcanic/ring/ocean bodies
    walk data fields +0x08..+0x220/+0xc0xx, not flag funclets). (chunk-mint guard s367-s372 holds.) */
+/* E s374: transform-quicksort routine + ring-filter chunk + logger copy twin (comment-only, no struct minted).
+   Transform routine (ONE logical fn, entry-headed @2a7fd0; fragments 2a8001/2a816f NOT minted):
+   0x1402a7fd0 scene_ring_quicksort_by_transform_dist (49B i5808 unw 0x140c2acd4 + 2a8001 366B i5809 unw 0x140c2ace8
+   + 2a816f 21B i5810 unw 0x140c2ad04): guard cmp hi,lo jae->2a816f @2a7ff8-ffb; pivot idx=((off+(lo+hi)/2)%cap)
+   (divl [ring+0x08] @2a8021) -> dist via 2a7ec0 @2a8033;xmm6; Hoare partition (comiss @2a805e/@2a80a6, inc esi/dec edi
+   loops @2a8063-86/@2a80b0-d7); 16B swap movups @2a8100-21; recurse 2a7fd0 @2a814e (stack-hi=edi @2a8141), tail jmp
+   2a8010 @2a815b; epilogue ret @2a8183. Host: 88b310 @88b7ea (rcx=lea -0x40(rbp) local ring, rdx=lea 0x2f0(rsi),
+   r8=lea 0x30(rbp) query, r9d=0, stack-hi=r9-1 -- ctx SHA 756e75c5). E8x2 total.
+   0x1402a7ec0 scene_object_transform_dist_sq_eval (261B i5807 unw 0x140c2acc0) -- HELPER, minted s374 as own head
+   (E8x5 all inside 2a8001): *0x130([rcx],&stack20) @2a7ee5 -> double3 {x,y,z}; 3x3 xf from [rbx+0x1c8..0x240]
+   rows @2a7f11-77 (m1c8/m1e8/m208/m228; m1d0/m1f0/m210/m230; m1e0/m200/m220/m240), divsd w @2a7f8c-90, cvtpd2ps,
+   minus query float2 [rdi]/[rdi+4], sq-sum @2a7fb3-bb -> xmm0. Transform block offsets +0x1c8..+0x240 recorded.
+   Ring-filter chunk (ONE logical fn, entry-headed @2a8c90; fragments 2a8cc7/2a8e7d NOT minted):
+   0x1402a8c90 scene_ring_collect_overlap_filtered (55B i5824 unw 0x140c2af28 + 2a8cc7 438B i5825 unw 0x140c2af44
+   + 2a8e7d 26B i5826 unw 0x140c2af64): prologue cookie @2a8ca5-cb3; guard src-count==0 -> 2a8e7d @2a8cbe-c1; per elem
+   idx=(off+i)%cap (divl [rsi+8] @2a8cf7), guard [elem+0x210] chain @2a8d01-17; ref dbl3 = floats [r15+0x18/1c/20]
+   *10000.0 [0x140bb49d0 f64 pefile s374] + [r15] @2a8d3d-87; elem mat [rax+0x18..0x40] -> [rbp] @2a8d8d-c4 +
+   9a1120 0x80 @2a8dc9; 1873a0 @2a8dfb; append {elem,float@+8} (grow 8e14a0 @2a8e1e, div @2a8e3e) @2a8e4a-4f.
+   Sole host 56d500 @56d512 (rcx=tile+0x10 ring -- ctx SHA 8d50bcdc; the factored prelude leg of E s147 collect_all).
+   Logger copy twin: 0x1402a8230 c_scene_logger_copy_ctor_from_src (189B i5812 unw 0x140c2ad40): [obj]=0x140b63be8
+   @2a824f-56 (base vt KEPT, no overwrite); +0x08=[src+0x120] @2a8259-5f; str16 +0x10 from [src+0x110] (17ca10
+   @2a827b + 9a1120 @2a8292); empty str16 +0x20 (17ca10 @2a82a7 + 9a1120 "" @2a82be); *0x130([src]) @2a82ce ->
+   +0x30..+0x47. E8x2 {88b310 @88b509 alloc0x48, 88ba90 @88e8a5 alloc0x70 after spawn 2b05e0 -- ctx SHAs 9a54027c/2faffbe3}.
+   Volcanic deserialize 2a8590 (535B i5817 unw 0x140c2adf0, qword @0x140af14a8 slot in table af1480..af14c8: 2a70f0/
+   2a7130/2a7150/8fce0/8fce0/2a8590/2a83b0/2a77a0/2a87f0/2a87b0 -- pefile s374): E8x0/lea x0, keys file_name/is_volcanic/
+   additive via 8f7410/192ce0/8f3de0 (+0x200/+0x218/+0x21c) -- RECORD-ONLY s374 (vtable-slot member; scene lane decides;
+   pair of minted serialize 2a8420, same keys, bitfield-gated reads).
+   Flag-word census UNCHANGED s374: 41 mechanical words, 0 NEW (transform/ring/logger bodies walk data fields
+   +0x1c8..+0x248/+0x08..+0x40, not flag funclets; (chunk-mint guard s367-s373 holds). */
+/* E s375: volcanic slot-table ownership resolved (comment-only, no struct minted).
+   Table 0x140af1480 is slot37 of vt 0x140af1358 c_scene_object_static_mesh (COL @0x140af1350,
+   TD .?AUc_scene_object_static_mesh@@ @0x140cd1b70, CD 0x140bf23e8 -- pefile s375 sec B;
+   agrees E s155 vt pin). af1480 region slots37-46: 37=2a70f0 copy-if-valid (62B i5793, qword x18
+   slot37 base), 38=2a7130 getter-base (32B NOENTRY gap, qword x30 slot38 base), 39=2a7150 setter-base
+   (16B NOENTRY gap, qword x23 slot39 base), 40/41=8fce0 stubs, 42=2a8590 volcanic-deserialize
+   (535B i5817, qword x1 static_mesh-only), 43=2a83b0 volcanic-publish (69B i5815, qword x1),
+   44=2a77a0 slot44 base (NOENTRY, qword x24; .pdata END artefact of 2a7760 row -- record-only),
+   45=2a87f0 volcanic-UI (234B i5819, qword x1), 46=2a87b0 codec-pair (53B i5818, qword x1),
+   47+=8fce0 stubs (slot47+ in this vt = stubs per sec B s375 dump to 0x140af17f8 beyond next COL).
+   Base-family slot37/38/39 impls shared across 18/30/23 scene-object vtables (sec B s375 lists);
+   character vt 0x140b77470 slots38-45 = 2a7130/2a7400/2a7670/2a77a0/2a7bf0 (D s60/s375 agree).
+   Volcanic field offsets (static_mesh obj, this+): +0x200 str16 file_name (len +0x208),
+   +0x218 is_volcanic_additive bool, +0x21c additive_factor float -- matches e_static_mesh_obj
+   lanes s155 (name_buf/name_len/byte218/lane21c); deserialize gated-read arms use stream ctx
+   [rbx+0x20]/[rbx+0x24] bitfield + [rbx+0x10]/[rbx+0x18] stream ptrs (2a8590 walk s375).
+   Flag-word census UNCHANGED s375: 41 mechanical words, 0 NEW (no flag funclets walked). */
+/* E s376: physics-static family band 2a8fb0..2aa1f0 (comment-only, no struct minted).
+   Construction-info dtor 2a8fb0 (129B i5828): slot0 of vt 0x140b73b60 (.?AUc_scene_object_construction_info_static_mesh@@ COL 0x140bd9d80),
+   vt 0x140b73cf0 (physics_static_mesh), vt 0x140b7e220 (physics_static) -- frees {+0x48->+0x50, base-vt-ptr, +0x20->+0x28, +0x10->+0x18}, 0x58 delete.
+   Physics classes: c_scene_object_physics_static vt 0x140b66650 (COL 0x140bd6cb8, TD .?AUc_scene_object_physics_static@@ 0x140cdda00);
+   c_scene_object_physics_mesh_static vt 0x140b7ff48 (COL 0x140be50b8, TD .?AUc_scene_object_physics_mesh_static@@ 0x140cdbdb8).
+   Shared heads (one .pdata head in both vts): slot0 dtor 2a9930 (free str16@+0x210/+0x218, base 2a6ef0, 0x258 delete);
+   slot46 codec 2a98b0 (codec@+8, codec@+0x140, if [stream+0x14]==0 call *0x128 slot37). Other slots single-home per class:
+   slot37 2a9830 (static, single-push) vs 2aa120-entry+4-chunks (mesh, per-child loop) -- do NOT merge;
+   slot42 serialize 2a9590/2a9e80 + deserialize 2a9680/2a9f70 -- key pair file_name + dword@+0x220 + bool@+0x250
+   ('is_kinematic' 0x140b5dc90 vs 'is_volcanic' 0x140b5dca8);
+   slot45 UI 2a9420 (Is Kinematic + Physics Material enum default/lava) vs 2a9d10 (Is Volcanic + same enum).
+   NOENTRY helpers in gap 2a93e5..2a9420 (record-only, NOT minted): 2a93f0 bool setter [rcx+0x250]=dl,
+   2a9400 dword setter [rcx+0x220]=edx, 2a9410 dword getter [rdx]=[rcx+0x220] -- registered by slot45 heads.
+   Enqueue helper 2a9340: alloc 0x10 node, event vt 0x140b17af0 event_destroy_convex_mesh, [node+8]=[obj+0x208], [body+0xc0]=0, ring push @ctx+0x30.
+   Flag-word census UNCHANGED s376: 41 mechanical words, 0 NEW (no flag funclets walked; +0x220/+0x250 are class fields, not flag words). */
+
+/* E s377 types note (comment-only, no new struct definitions).
+   Covers band 2aa6c0..2ac260 walked s377 (physics_dynamic vt family +
+   dual-ring scene helpers + editor overlay draw chain).
+   Layouts referenced by s377 mints (offsets are as walked, not new claims):
+   - c_scene_object_physics_dynamic (vt 0x140b1ef20, COL 0x140be8360,
+     TD .?AUc_scene_object_physics_dynamic@@): slot37 @+0x128 = 2ac150,
+     slot40 @+0x140 = 2abd70, slot42 @+0x150 = 2abfe0,
+     slot44 @+0x160 = 2ac1c0, slot45 @+0x168 = 2abe10,
+     slot46 @+0x170 = 2abd10, slot0 @+0x00 = 2ac220 (shared).
+     Fields walked: [this+0x68..0x78] pos24 (slot37 target),
+     [this+0x138] lazy-init guard dword (slot44), [this+0x200] physics
+     body ptr, [this+0x208/+0x20c/+0x210] size vec3 f32 (slot42/slot45),
+     [this+0x214] mass f32 (slot42/slot45). Size class 0x218 (see 2ac220
+     free-this edx=0x218).
+   - dual-ring scene container (rcx heads 2aa6c0/2aa790/2aa980):
+     ring1 header {+0x00 buckets, +0x08 cap, +0x0c start, +0x10 count},
+     ring2 nested at +0x18 {+0x00 buckets@+0x18, +0x08 cap@+0x20,
+     +0x0c start@+0x24, +0x10 count@+0x28}. Element body ptr at
+     [elem+0x208] (2aa790/2aa980) vs [elem+0x200] for physics_dynamic
+     objects -- ring elems are the larger scene objects, dynamic objects
+     carry body at +0x200; do not conflate.
+   - editor overlay draw chain (2aad10/2aae94/2ab35c/2ab9b9): 16-entry
+     ARGB color table at [rbp+0x60..0x9c] (4B each), built by 2aad10
+     via 1d7b60 init x16 + immediates; consumers index table[(i+off)&0xf]
+     (2aae94 @2ab05e-65, 2ab35c @2ab4f5-503). GL constants 14.0/-1.0/-3.0/
+     -2.0 f32 @0x140bb4b10/0x140bb50b0/0x140bb5310/0x140bb5298 (pefile s377).
+   - construction-info copy ctors 2aba30/2abb40: src legs
+     [src+0x110/0x118/0x11c] str16#1, [src+0x120] dword, *0x130 triple,
+     [src+0x210/0x218/0x21c] (2aba30) vs [src+0x200/0x208/0x20c] (2abb40)
+     str16#2; dst [obj+0x08] dword, [+0x10/+0x18] str16#1,
+     [+0x30/+0x38/+0x40] triple, [+0x48/+0x50] str16#2. */
+/* E s378 types note (comment-only, no struct definitions).
+   Covers band 2ac560..2ace50 walked s378 (ring3 collect + physics_dynamic
+   construction-info + light_omni slot family).
+   Layouts referenced by s378 mints (offsets are as walked, not new claims):
+   - ring3 container (56d500 host [rdi+0x58]): single ring {+0x00 buckets,
+     +0x08 cap, +0x0c start, +0x10 count}; elem body ptr trio at
+     [elem+0x208/0x20c/0x210] f32 (centre/size of ring-elem object -- cf.
+     dual-ring [elem+0x208] body ptr s377: DIFFERENT field (float trio here
+     vs body pointer there) -- do not conflate). Query box 0x80 = centre f64[3]
+     + extents f64[3] (10000.0 scale) @[r15].
+   - c_scene_object_construction_info_physics_dynamic (vt 0x140afd990,
+     COL 0x140bd4228): obj size 0x58; fields [obj+0x08] dword,
+     [+0x10] str16 buf, [+0x18] len, [+0x30/38/40] *0x130 triple,
+     [+0x48] size-x ([src+0x214] in copy-ctor = mass slot in source),
+     [+0x4c] size-y ([src+0x208]), [+0x50] size-z ([src+0x20c]),
+     [+0x54] dword ([src+0x210]). Dtor resets vt to base
+     c_scene_object_construction_info@@ (0x140b63be8) and frees +0x20/+0x10.
+   - c_scene_object_light_omni (vt 0x140b58880, COL 0x140bf5c18):
+     size class 0x230; fields [this+0x200/208/210] pose triple (3 qwords
+     from pose24), [+0x218/21c/220] color f32 trio (init 1.0f),
+     [+0x224] radius f32, [+0x228] word 0x0101 (two bools),
+     [+0x229] is_render_halo byte (low byte of +0x228 word).
+     NOENTRY registration helpers in gap 2aca26..2aca70 (record-only):
+     2aca30 vec3 setter [rcx+0x218/21c/220]=xmm1/2/3,
+     2aca50 scalar setter [rcx+0x224]=xmm1,
+     2aca60 byte setter [rcx+0x229]=dl -- registered by volcano_halo_exchange
+     2aca70 (E s353). slot42 (2acba0) is deserialize-only single home
+     @0x140b589d0 (slot_offset=42).
+   Flag-word census UNCHANGED s378: 41 mechanical words, 0 NEW (no flag
+   funclets walked). */
+/* E s379 types note (comment-only, no struct definitions).
+   Covers band 2acf90..2ade50 walked s379 (light_omni construction-info +
+   light_spot slot family).
+   Layouts referenced by s379 mints (offsets are as walked, not new claims):
+   - c_scene_object_construction_info_light_omni (vt 0x140b1ca20,
+     COL 0x140be7180): obj size 0x60; fields [obj+0x08] dword,
+     [+0x10] str16 buf, [+0x18] len, [+0x30/38/40] *0x130 triple,
+     [+0x48] color-x ([src+0x218] in copy-ctor), [+0x4c] color-y
+     ([src+0x21c]), [+0x50] color-z ([src+0x220]), [+0x54] radius
+     ([src+0x224]), [+0x58] byte is_render_halo ([src+0x229]).
+     Dtor (2ad070) resets vt to base c_scene_object_construction_info@@
+     (0x140b63be8) and frees +0x20/+0x10 pair only (no +0x48 str16#2);
+     free size 0x60.
+   - c_scene_object_light_spot (vt 0x140ba4088, COL 0x140bd0838):
+     size class 0x510; fields [this+0x200/204/208] color f32 trio
+     (init 1.0f), [+0x20c] range f32 (slot45 key 'radius', slot42/load
+     key 'range'), [+0x210] fov f32 (init 1.0f rad; slot45 setter
+     2ad500 clamps to [0.1, pi/2] after deg->rad *0.0174532923),
+     [+0x214] byte 1 (bool init; slot46 deserialize tail 2ad2c0),
+     [+0x218] str16 buf ptr (IES map path, default
+     'graphics/ies/ies_default.txtr'), [+0x220] str16 len (init 0x1d=29),
+     [+0x228] subobject ptr (via 194310 ctor, [+0x278]=1.0f),
+     [+0x498] dword (= [+0x20c] copy, slot43), [+0x4a0] float
+     (= 2* [+0x210] AND = clamp-setter mirror -- two writers, walked),
+     [+0x4a8/4ac] product/range*fov, [+0x4e8/4f0] aux list A pair,
+     [+0x4f8/500] aux list B pair (slot46 name-setter flushes A only;
+     2ad410 flushes both).
+     NOENTRY registration helpers in gap 2ad4ce..2ad530 (record-only):
+     2ad4d0 vec3 setter [rcx+0x200/204/208]=xmm1/2/3,
+     2ad4f0 scalar setter [rcx+0x20c]=xmm1,
+     2ad500 clamp setter xmm1*=pi/180 clamp [0.1,1.57079637] ->
+     [rcx+0x210]+[rcx+0x4a0] -- registered by slot45 2ad620.
+     NOENTRY gap tail 2ad2a2..2ad330 (record-only): 2ad2b0 ctor-reinit
+     micro (zero [+0]/[+8]), 2ad2c0 slot46 bool stream tail on
+     [rcx+0x214] (vt +0x170 slot46 per sec B dump s379) -- registered?
+     not walked as a pair this session; record-only.
+   Flag-word census UNCHANGED s379: 41 mechanical words, 0 NEW (no flag
+   funclets walked). */
+/* s380 band 2ae000..2ae9f0 (8 mints; adjacent to s379 band 2acf90..2ade50):
+   - c_scene_object_construction_info_light_spot (vt 0x140b7fa90, COL 0x140bf4b18
+     TD .?AUc_scene_object_construction_info_light_spot@@ sig=1):
+     copy_from 2ae000 (178B) copies [src+0x120]->[+0x08], str16 [+0x10] from
+     [src+0x110/118/11c] -> [+0x18], virtual-triple -> [+0x30/38/40],
+     [src+0x20c]->[+0x48]. Dtor slot0 is SHARED body 2ae0c0 (111B) -- also slot0
+     of fire/tile_marker/dynamic_marker construction-info vts (4 homes, sec B
+     s380); free 0x50.
+   - c_scene_object_light_tube (vt 0x140ba7a78, COL 0x140bed2c0
+     TD .?AUc_scene_object_light_tube@@ sig=1): slot0 = shared-base 2ac220 (57B,
+     E s377-class; slot0 home NOT in this band), slot42 = 2ae270 (475B
+     deserialize: [+0x200] vec3 color, [+0x20c] length, [+0x210] radius),
+     slot43 = 2a7670 (shared base), slot44 = 2a77a0 (NOENTRY), slot45 = 2ae140
+     (303B register: 'color' 2a6080 r8=&[+0x200] r9=2ad4d0, 'length' 2a5870
+     r8=&[+0x20c] r9=2ad4f0, 'radius' 2a5870 r8=&[+0x20c] r9=2ae130 -- same
+     offset twice, walked verbatim), slot46 = 2ad2c0 (NOENTRY, walked s379
+     finding 6; vt home here too -- role still unproven, record-only).
+     load_fields 2ae9f0 (345B): 'size'->[+0x200] 1911f0, 'is_static'->[+0x240]
+     93eed0, 'length'->[+0x20c] 192ce0, 190a90 str16 -> [+0x210] (r8=
+     'default_vehicle'), 'spawned_static_vehicle_id'->[+0x220] 8f36c0,
+     'is_invisible_vehicle'->[+0x20d] 192ce0, E9 -> 2af000.
+     draw 2ae600 (507B): ring walk [rcx+0x10] elems, gate [+0x1ec]/296940,
+     color [+0x200/204/208] normalize-or-255, 17a260 + 1c2040 per elem.
+   - c_scene_object_construction_info_light_tube (vt 0x140b131f0,
+     COL 0x140be4678 TD .?AUc_scene_object_construction_info_light_tube@@
+     sig=1): copy_from 2ae800 (369B) = base ctor + [+0x48]/[+0x50] zero +
+     [+0x60..] 4x4 matrix 1.0-init (0x3ff0000000000000 at [+0x60/+0x88/+0xb0]),
+     [src+0x120]->[+0x08], str16 [+0x10] -> [+0x18], vtriple -> [+0x30/38/40],
+     5-dword tail [+0x48/4c/50/54/58] from [src+0x200/204/208/20c/210],
+     4x4 qword tail copy loop; dtor slot0 2ae980 (111B, free 0xe0; 9-byte
+     twin of shared 2ae0c0).
+   NOENTRY gap helper in band (record-only): 2ae130 scalar setter
+   [rcx+0x210]=xmm1 ret @2ae138 (registered by ae140 third leg r9=@2ae24a;
+   containing()==NONE verified s380 verify sec 1 -- do not mint).
+   Flag-word census UNCHANGED s380: 41 mechanical words, 0 NEW (no flag
+   funclets walked). */
+/* E s381 types note (comment-only, no struct definitions).
+   Covers band 2af210/2af9b0/2afb00/2afb90 walked s381 (edit_grid str16 setter +
+   construction-info edit_grid copy/dtor + screen slot44 body).
+   Layouts referenced by s381 mints (offsets are as walked, not new claims):
+   - c_scene_object_edit_grid (vt 0x140b0d2e0, COL 0x140bd2c88 TD
+     .?AUc_scene_object_edit_grid@@ sig=1 -- scan3b s381): slot42 home
+     @0x140b0d430 = 2aeb50 (C-owned), slot45 home @0x140b0d448 = 2af290
+     (C-owned). Fields walked in band bodies: [+0x200] vec3 'size' (slot45
+     key @2af2d9 -> registrar 2a6080 r8=&[+0x200] r9=&2af1d0 NOENTRY),
+     [+0x20c] byte (setter 2af1f0), [+0x20d] byte (setter 2af200),
+     [+0x210] str16 'default vehicle' ([+0x210] buf / [+0x218] len --
+     setter here is the .pdata begin 2af210, lea x1 {2af290 @2af647}),
+     [+0x240] dword 'size' enum (getter 2af270 / setter 2af280->2af000
+     tail; registrar 2a64e0 @2af35c r8=&2af270 r9=&2af280).
+     NOENTRY gap helpers in 2af1cc..2af290 (record-only, containing()==NONE
+     verified s381 scan2 rerun): 2af1d0 size-tail (mov rax,[rcx];
+     [rcx+0x240]=0; jmp *[rax+0x140] -- lea {2af290 @2af2f6}),
+     2af1f0 byte-setter [rcx+0x20c]=dl ret @2af1f6 (lea {2af290 @2af5ef}),
+     2af200 byte-setter [rcx+0x20d]=dl ret @2af206 (lea {2af290 @2af69f}),
+     2af270 getter eax=[rcx+0x240]; [rdx]=eax; ret @2af278 (lea x2
+     {2af290 @2af34e + 2afda0 @2afe08}), 2af280 setter [rcx+0x240]=edx;
+     jmp 2af000 @2af286 (lea {2af290 @2af347}). All registered by slot45
+     head 2af290 (C-owned) -- stay record-only per s373-s380 discipline.
+   - c_scene_object_construction_info_edit_grid (vt 0x140b97790,
+     COL 0x140bde9f0 TD .?AUc_scene_object_construction_info_edit_grid@@
+     sig=1; string data immediately follows slot0 home in .rdata, no further
+     vt slots): obj size 0x78 (alloc 0x78 @88d2ec/@88e1ab/@88e30d/@893eff host
+     ctx s381); copy_from 2af9b0 (323B): base 2a8190, [+0x08] dword from
+     [src+0x120], str16 [+0x10] from [src+0x110/118/11c] -> [+0x18],
+     vtriple -> [+0x30/38/40], [+0x48/4c/50/54] from [src+0x200/204/208/240],
+     str16 [+0x60] from [src+0x210/218/21c] -> [+0x68], byte [+0x58] from
+     [src+0x20d], byte [+0x70] from [src+0x20c]. Dtor slot0 SHARED body
+     2afb00 (129B) -- also slot0 of construction_info_interactable vt
+     0x140b7b428 (COL 0x140bdd198, 2 homes); frees [+0x60] first then
+     [+0x20]/[+0x10] pair, base-vt reset 0x140b63be8, free 0x78.
+   - c_scene_object_screen (vt 0x140b51000, COL 0x140bc21e8 TD
+     .?AUc_scene_object_screen@@ sig=1 -- scan3b s381): slot42 home
+     @0x140b51150 = 2b0260 (C-owned), slot43 home @0x140b51158 = 2afd50
+     (C-owned 42B wrapper @2afd50: call 2a7670 then E9 -> 2afb90 body),
+     slot44 home @0x140b51160 = 2a77a0 (NOENTRY shared-base -- walked in
+     slot dump s381 as non-begin; distinct from afb90 body). Screen slot44
+     BODY 2afb90 publishes [+0x200] vec3 src ([rsp+0x28]=&[this+0x200]),
+     [+0x210] aux box, [+0x230]/[+0x234] dims via 20fff0/20ff20, builds fixed
+     quad buffer (8d09c0 edx=4 r8d=6, header 0x30003/0x10002, -1.0/1.0 vert
+     floats, graph-index fill loop over [rsp+0x38] count) then 8fffc0.
+   Flag-word census UNCHANGED s381: 41 mechanical words, 0 NEW (no flag
+   funclets walked). */
+/* E s382 types note (comment-only, no struct definitions).
+   Covers band 2b0150/2b07d0/2b0c10/2b0d80/2b1040/2b1630..2b1930/2b1a90/2b1e70/2b1f30
+   walked s382 (screen load/collect + logic_two_pos ctor/load/deserialize/setters/
+   register/ticks).
+   Layouts referenced by s382 mints (offsets are as walked, not new claims):
+   - c_scene_object_screen (vt 0x140b51000, COL 0x140bc21e8 TD
+     .?AUc_scene_object_screen@@ sig=1 -- e382_scan sec B2): slot0 home
+     @0x140b51000 = 2b05a0 (C-owned), slot42 @0x140b51150 = 2b0260 (C-owned),
+     slot43 @0x140b51158 = 2afd50 (C-owned wrapper), slot44 home
+     @0x140b51160 = 2a77a0 (NOENTRY shared-base), slot45 @0x140b51168 = 2afda0
+     (C-owned). Slot38/39 homes @0x140b51130/138 = 2a7130/2a7150 (NOENTRY
+     s375 mints, validator watch open -- NOT screen-owned here, same addresses
+     as logic_two_pos slot38/39 below; shared-base NOENTRY bodies, do not
+     re-mint). Fields walked in band bodies: [+0x200] vec3 slot44 src,
+     [+0x210] aux box, [+0x220] vec4 'width' (191b30 leg 2b0150 @2b0239,
+     default (0,0,0,1) [0x140bb5d90 pefile s382]), [+0x230]/[+0x234] dims via
+     20fff0/20ff20 (2afb90 body E s381), [+0x238] 'height' float,
+     [+0x23c] 'resolution_x', [+0x234] 'resolution_y' (2b0150 legs -- NOTE
+     [+0x238] is both height AND a slot44 quad dim here; do not merge by
+     offset alone), [+0x240] 'width' via 93f120 (2b0150 first leg).
+     Collect head 2b07d0 (573B): rings [+0]/[+8] cap/[+0xc] base/[+0x10] count;
+     frame r8 quads [+0/8/10/18/1c/20]; elem screens [+0x238/23c] dims;
+     scale 10000.0 [0x140bb49d0 f64 pefile s382], rot -0.1/+0.1
+     [0x140bb5188/0x140bb4490 f64 pefile s382], -0.0 [0x140bb6380 pefile s382].
+   - c_scene_object_logic_two_pos (vt 0x140b89f08, COL 0x140be6d00 TD
+     .?AUc_scene_object_logic_two_pos@@ sig=1 -- e382_scan2 sec B): slot0 home
+     @0x140b89f08 = 2b2240 (owners=[] strict s382, downstream band -- not
+     minted s382), slot33 @0x140b8a010 = 2b1e70 (E s382), slot36 home
+     @0x140b8a028 = 2b2070 (NOENTRY anim-done predicate, record-only),
+     slot37 @0x140b8a030 = 2a70f0 (E/I-owned copy_if_valid_pos24),
+     slot38/39 @0x140b8a038/040 = 2a7130/2a7150 (NOENTRY s375 mints),
+     slot42 @0x140b8a058 = 2b1040 (E s382), slot43 @0x140b8a060 = 2a7670
+     (shared-base begin), slot44 @0x140b8a068 = 2b1f30 (E s382), slot45
+     @0x140b8a070 = 2b1a90 (E s382), slot46 home @0x140b8a078 = 2b14f0
+     (NOENTRY gated-replay body, record-only). Tail string data follows
+     slot46 home (meshes/equipment_rifle.mesh / equipment_rifle_ammo.mesh
+     pefile s382 .rdata, no further vt slots).
+     Fields walked: str16 [+0x200] 'target_a'/'target id a',
+     [+0x210] 'target_b'/'target id b', [+0x220] 'target_movable' (data key;
+     Editor key 'target movable'), [+0x230] 'target_triggered' (data key;
+     Editor key 'trigger target when active'); [+0x240]+[+0x248] zero qword
+     pairs (ctor 2b0c10 @2b0cd1-d8 -- likely pos/neg pointers, unproven);
+     [+0x288] dword 0, [+0x28c] 1.0f-low qword, [+0x294] 0, [+0x29c] 1.0f-low,
+     [+0x2a0] 'pos_index' dword (parity-toggled in slot33/44),
+     [+0x2a4] 'pos_factor' float (anim factor, clamp [0,1] in slot44),
+     [+0x2a8] 'anim_duration' dword/int (ctor 0x64=100 @2b0d39; slot44 step
+     divisor 1.0f/[+0x2a8] -- zero-divide if node sets 0, unproven),
+     [+0x2ac] 'anim_delay' dword, [+0x2b0] 'anim_delay_back' dword,
+     [+0x2b4] behavior enum (load keyless 93f380 leg; get/set NOENTRY pair
+     2b1a60/2b1a70; 'play once'/'play oscillate' subkeys via 2a4550),
+     [+0x2b8] 'is_on' byte ('On by default' Editor key; slot33 toggle),
+     [+0x2bc] current-position/delay dword (slot33 write-back; slot44
+     decrement). Obj alloc 0x2c0 (host 91d7c0 @91d908 ctx s382: 95ca68(0x2c0)
+     rcx=rax).
+     Ctor 2b0c10 (367B): base 2a6a00, vt lea 0x140b89f08, str16 x4 zero+init
+     17b550, zeroes [+0x240..0x280], 1.0f defaults [+0x28c/+0x29c], 100 at
+     [+0x2a8], then 2b0d80 load. Load 2b0d80 (695B): 2a7160 + 4x ''-temp
+     (0x140ae18ee pefile s382 EMPTY) + 190a90 legs + 8f36c0/8f3de0/192ce0/
+     93f380 scalars. Deserialize 2b1040 (1190B): 2a7400 + 4x 8f7410 legs +
+     gated [+0x2a0/2a4/2a8/2ac/2b0/2b8/2b4] legs.
+     NOENTRY gap helpers in 2b14e6..2b1630 + 2b1a2d..2b1a90 + 2b206f..2b20b0
+     (record-only, containing()==NONE verified s382 verify sec1): 2b14f0
+     slot46 replay (gated [+0x2a4]/[+0x2bc]/[+0x2b8]/[+0x2a0] then jmp
+     2b20b0 @2b1622), 2b1a30/40/50 dword setters [+0x2a8/2ac/2b0]=edx,
+     2b1a60 getter [+0x2b4]->[rdx], 2b1a70 setter [+0x2b4]=edx, 2b1a80 byte
+     setter [+0x2b8]=dl (all lea-registered by slot45 2b1a90), 2b2070
+     slot36 predicate ([+0x2a0]==1 ? [+0x2a4]!=1.0f : [+0x2a4]!=0.0f;
+     1.0f [0x140bb434c pefile s382]).
+   Flag-word census UNCHANGED s382: 41 mechanical words, 0 NEW (no flag
+   funclets walked). */
+/* E s383 addendum (comment-only, no struct definitions):
+   logic_two_pos downstream (after s382 block):
+     2b20b0/2b2105/2b2210 (85B/267B/33B, i5940-i5942, unw
+     0x140c2c0c0/d8/ec): ONE logical anim-apply body split across
+     three consecutive .pdata entries (fall-through). Header
+     2b20b0: cookie [0x140cb9010]; if [this+0x240]==0 -> shared
+     epilogue 2b2210; else default vec4 [0x140bb5d90 (0,0,0,1)
+     pefile s383] -> [rsp+0x20], rdx=&[+0x290], r9=&default.
+     Mid 2b2105: 17b0c0 init; identity blocks [0x140bb5630]/
+     [0x140bb60c0]/[0x140bb4640=1.0]; factor cvtps2pd([+0x2a4]);
+     lerp [+0x250/258/260]<->[+0x268/270/278] as doubles -> stack;
+     2a6f90 apply (rcx=[+0x240]). Epilogue 2b2210: cookie verify
+     95c3a0 + ret. Callers: slot44 2b1f30 @2b1fc6, 56b960 @56bab8,
+     slot46-gap tail-jmp @2b1622.
+     2b2240 (169B i5943 unw 0x140c2c0fc) slot0 dtor: str16 frees
+     [+0x230/220/210/200] reverse + base 2a6ef0 + free 0x2c0
+     (vt 0x140b89f08 COL 0x140be6d00 sig=1 slot0 s383).
+     2b2400/2b245a/2b27b5 (90B/859B/34B, i5945-i5947, unw
+     0x140c2c180/1a0/c0): ONE logical ring-anim body (same split
+     shape). Header: cookie; empty-ring guard [rcx+0x10]<=0 -> epilogue.
+     Mid: per-elem divmod walk ([base+0xc]+idx)/[base+8]; color
+     0xff378c2d / self 0xff14fa0a; 1c0d20 leg; target resolve via
+     [r13] *0x0 -> [+0x220/200/210] + *0x130 -> [+0x250..278] +
+     8f2da0 normalize; draw legs 1bfdb0 colors 0xff0000ff/
+     0xffff0000. Epilogue 2b27b5 cookie+ret. Host 5691bb @569318.
+     2b27e0 (111B i5948 unw 0x140c2b650) construction-info shared
+     slot0 dtor: base vt reset [0x140b63be8 COL 0x140bd0b78] +
+     guarded frees [+0x20]/[+0x10] + free 0x48; SEVEN slot0 homes
+     (logic_audio/train_track/logic_multi_switch/logic/
+     logic_rotation/logic_light/perch COLs s383) -- single shared
+     body, claim body address only.
+   logic_light (vt 0x140b815b8 COL 0x140bc71d8 TD
+   .?AUc_scene_object_logic_light@@ sig=1 s383):
+     Fields (from load 2b2850 + slot42 2b29a0 + slot45 2b2e30 +
+     slot44 legs): [+0x200] str16 'target' (slot45 key 'target id a'
+     via 2b1630 lowercase setter); [+0x208] len; [+0x210] target ptr
+     (slot44 triple-hop root); [+0x218] byte 'is_on' (slot45 'On by
+     default' via NOENTRY 2a8400); [+0x219] byte 'is_flashing'
+     (slot45 'flashing' via NOENTRY 2b2e20); [+0x21c] dword
+     'flicker_duration' (slot45 'flicker on duration' via NOENTRY
+     2b2e00); [+0x220] dword 'flash_on_duration' (slot45 'flash on
+     duration' via NOENTRY 2a9400); [+0x224] dword
+     'flash_off_duration' (slot45 'flash off duration' via NOENTRY
+     2b2e10); [+0x228] timer counter (slot44 dec/reset; slot46 replay);
+     [+0x22c] counter (slot44 dec; slot46 replay). Obj alloc 0x230
+     (slot0 2b3280 free 0x230 s383 -- next band, NOT minted s383).
+     Load 2b2850 (323B i5949 unw 0x140c2c1d0): 2a7160 + 'target'
+     190a90 leg + 192ce0 bytes x2 + 8f36c0 ints x3. Hosts 91db60
+     (exchange_light_logic_nodes) @91dd4e/@91df72.
+     Slot42 2b29a0 (771B i5950 unw 0x140c2b13c, home @0x140b81708
+     slot42): 2a7400 + 8f7410 str16 + five gated legs (mode
+     [stream+0x20], [stream+0x24] guards) -- SINGLE home, no
+     serialize twin in this vt.
+     Slot45 2b2e30 (566B i5951 unw 0x140c2c1ec, home @0x140b81720
+     slot45): 2a7bf0 + six registrations (keys above; setters
+     2b1630 + NOENTRY 2a8400/2b2e00/2b2e20/2a9400/2b2e10).
+     Slot44 chain i5952-i5955 (2b30c0/310e/317e/31e0, home
+     @0x140b81718 slot44 on header only): FOUR entries, one logical
+     body. Header 2b30c0: [this+0x138]==0 -> 2a77b0; [+0x210]==0 ->
+     epilogue; [+0x22c] counter dec/branch. Flicker leg 2b310e:
+     ratio=([+0x21c]-ctr)/[+0x21c] divss @2b3122 (flicker_duration
+     divisor, NO zero guard in entry -- observation only, cf.
+     s382 finding 8 separate field), phase=(ratio-1.0)*10.0
+     [0x140bb434c/4ad4 pefile s383], 9bdfc0 -> xmm6, 9b379c rand,
+     /32767.0 [0x140bb4d94], comiss/setae dl, tail-jmp 2b31e0.
+     Timer leg 2b317e: [+0x219]==0 -> ret; [+0x228] dec vs
+     flash_off [+0x224] / reset += flash_on [+0x220]; dl=is_on flips.
+     Apply 2b31e0: [+0x210] triple-hop *0x10/*0x18/*0x20 -> store
+     dil to [+0x228] or [+0x214] (walked verbatim).
+     NOENTRY gap bodies (record-only, containing()==NONE verified
+     s383): 397B gap 2b2ca3..2b2e30 -- 2b2cb0 slot46 replay (home
+     @0x140b81728 slot46; gated [+0x218]/[+0x219]/[+0x228]/[+0x22c]
+     legs on stream r8 + ret @2b2ddc/df4) + setters 2b2e00
+     [+0x21c]=edx, 2b2e10 [+0x224]=edx, 2b2e20 [+0x219]=dl (each lea x1
+     from slot45 2b2e30); 90B gap 2b3066..2b30c0 -- 2b3070 slot33
+     (home @0x140b816c0 slot33; toggle [+0x218], load [+0x21c]->[+0x22c]
+     when was-0 semantics, jmp 2b31e0 @2b3092) + 2b30a0 slot35 (home
+     @0x140b816d0 slot35; if dl!=[+0x218] jmp *0x108 else ret).
+   Flag-word census UNCHANGED s383: 41 mechanical words, 0 NEW
+   (no flag funclets walked). */
+/* E s384 addendum (comment-only, no struct definitions):
+   logic_light slot0 (vt 0x140b815b8 COL 0x140bc71d8 sig=1 s384):
+     2b3280 (87B i5956 unw 0x140c2c278) scalar_deleting_dtor:
+     guarded str16 free [+0x200] -> 9b6ac0 + zero [+0x208]; base
+     teardown 2a6ef0; flags&1 free-this 0x230. NO base-vt reset
+     (unlike construction_info shared 2b27e0). Obj alloc 0x230.
+   logic_rotation (vt 0x140b01f28 COL 0x140bdb8e0 TD
+   .?AUc_scene_object_logic_rotation@@ sig=1 off=0, s384 scan2):
+     Fields (from load 2b34b0 + C heads 2b35d0/2b3a20/2b3bd0 +
+     slot46 gap 2b3850 walk s384): [+0x200] str16 'target' (load
+     key 'target'; slot45 key 'target id' via C 2b3a20); [+0x208]
+     len/capacity pair; [+0x210] target ptr (slot44 root, header
+     2b3bd0 guard [+0x210]==0 -> epilogue); [+0x218] float pose x
+     (slot44 accum/wrap, slot46 12B-block leg 1); [+0x21c] float
+     pose y (slot44, slot46 leg 1 second); [+0x220] float pose z
+     (slot44, slot46 leg 1 third dword @+8 of 12B block);
+     [+0x224] float delta_rotation.x (load key 'delta_rotation'
+     via 1911f0; slot44 mul/add source; slot46 leg 2 x as 8B);
+     [+0x228] float delta.y (slot44); [+0x22c] float delta.z
+     (slot44; slot46 leg 2 third dword); [+0x230] float scalar
+     (slot44 mul-leg factor @3c38 -- wind-speed factor? walked
+     verbatim, name unproven); [+0x234] float/int block start
+     (slot44 compose rdx=&[+0x234] @3d2e into 1769a0); [+0x258]
+     byte 'is_on' (load 192ce0; slot33 gap toggle 2b3bb0 C;
+     slot44 header guard; slot46 byte leg); [+0x259] byte
+     'is_use_wind_speed' (load 192ce0; slot44 mul/add select;
+     slot46 byte leg). Obj extent >=0x25a (slot0 2b3e80 free
+     0x260 C-owned, LEFT ALONE s384).
+     Load 2b34b0 (285B i5958 unw 0x140c2b110): 2a7160 + 'target'
+     190a90 leg + 'delta_rotation' 1911f0 -> [+0x224] + 192ce0
+     bytes 'is_on'->[+0x258] / 'is_use_wind_speed'->[+0x259]
+     (defaults 0). Hosts 91dfa0 (exchange_rotation_logic_nodes,
+     E-owned SYMBOLS-E:43) @91e18f/@91e3b2 (try + ring-iter legs).
+     Slot44 chain: C-owned header 2b3bd0 (86B i5961, home
+     @0x140b02088 slot44, LEFT ALONE) + E 2b3c26 (475B i5962
+     unw 0x140c2c328) + E 2b3e01 (119B i5963 unw 0x140c2c340) --
+     ONE logical body, three entries (cf. logic_light slot44
+     E s383 finding 8). Header: cookie [0x140cb9010]->[rbp+0x37];
+     [+0x210]==0 je epilogue; [+0x138]==0 -> 2a77b0; [+0x258]==0
+     je epilogue; cmpb [+0x259] @3c1f (flags into 2b3c26).
+     Mid 2b3c26: [+0x259]!=0 mul-leg (pose+=delta*scalar) else
+     add-leg (pose+=delta); zero 3 vec3s via 175500 loop x3;
+     1.0f translation row [-0x79/-0x69/-0x59]; 176f20 euler ->
+     mat; 1769a0 compose(rdx=&[+0x234]); 9a1120 temp 0x80;
+     cvtps2pd 3x3 staging -> pose doubles; 2a6f90 apply
+     (rcx=[+0x210] target). Wrap/epilogue 2b3e01: per-axis
+     single conditional +/-2pi [0x140bb49d8=6.2831855 pefile
+     s384] on [+0x218/21c/220] (no loop -- walked verbatim);
+     cookie verify 95c3a0 + ret (header je's also land @3e60).
+     NOENTRY gap bodies (record-only s384, containing()==NONE
+     verified s384 verify sec 1; C-owned virtual_* rows LEFT
+     ALONE, do not re-mint): 476B gap 2b3844..2b3a20 -- 2b3850
+     slot46 (home @0x140b02098 slot46; two gated 12B float-triple
+     legs [+0x218/21c/220] + [+0x224/228/22c] on stream r8
+     ([r8+0x14] mode, [r8+0x10]>=12 bounds, [r8+8] cursor +=12)
+     + two gated byte legs [+0x258]/[+0x259] (sete-normalised
+     0/1, ret @39a7/39da) + micro-heads 2b39e0 (3-float store
+     [+0x224/228/22c] from xmm1/2/3, ret @39f8, NO callers --
+     record-only) + 2b3a00 slot35-style setter [+0x258]=dl
+     (C virtual_280 row) + 2b3a10 twin [+0x259]=dl ret @3a16
+     (NO callers/qword -- record-only); 43B gap 2b3ba5..2b3bd0
+     -- 2b3bb0 slot33 toggle (home @0x140b02030 slot33; C
+     virtual_264 row; [+0x258]=(was==0) via sete @3bb0-c0).
+   Flag-word census UNCHANGED s384: 41 mechanical words, 0 NEW
+   (no flag funclets walked). */
+/* E s385 addendum (comment-only, no struct definitions):
+   logic_multi_switch fields (vt 0x140b80498 COL 0x140bcac60 TD
+   .?AUc_scene_object_logic_multi_switch@@ sig=1 off=0, s385 scan2):
+     Extent 0x2d8 (slot0 2b50a0 free 0x2d8; timers to [+0x2d0]+1).
+     [+0x200..0x270] 8x str16 step 0x10 ('target_id_0..7' load
+     2b40a0 loop x8 via 190a90; 'target id 1..8' slot45 keys
+     2b4b30; each len word at +8: [+0x208/218/228/238/248/258/
+     268/278]). [+0x280..0x2b8] ptr ring x8 (host zero-init
+     91e5c5-f6 ctx s385 @91e5af-f6; slot34 vt+0x110 broadcast,
+     slot35 vt+0x118 byte-setter, slot36 vt+0x120 any-query,
+     slot44 vt+0x108 fire -- elem vcall semantics unproven
+     read-only, do not name callees). [+0x2c0] int trigger
+     remaining (load key 'trigger_on_delay' 2b40a0 tail via
+     8f36c0; slot42 stream dword; slot44 dec @4fc8-d2; int
+     setter gap-body 2b4b10 mov [this+0x2c4]=edx -- NO, see
+     next: [+0x2c0] is dec-counter, [+0x2c4] is init).
+     [+0x2c4] int trigger_on_delay init (8f36c0 load/slot42;
+     slot45 key 'trigger on delay' -> gap setter 2b4b10
+     [this+0x2c4]=edx; slot33 gap 2b4ed0 copies [+0x2c4]->[+0x2c0]
+     when both counters <=0). [+0x2c8] int cooldown remaining
+     (dec-counter slot44 @4fe0-f7; slot45 key 'cooldown time'
+     -> gap setter 2b4b20 [this+0x2cc]=edx copies to [+0x2c8] on
+     fire @5001-07). [+0x2cc] int cooldown_time init (load key
+     'cooldown_time' via 8f36c0; slot42 stream dword).
+     [+0x2d0] byte repeat/colour flag (slot42 stream byte
+     sete-normalised 0/1 via gap 2b4630 tail; slot44 @4ff8 gate
+     [+0x2d0]==0 skip-fire else reload+fire then zero @5017).
+     Gap bytes [+0x138] children-apply gate ptr (slot44 head
+     cmpq [+0x138]==0 -> 2a77b0 @4fb6-c3, mirror of
+     logic_light 2b30c0/logic_rotation 2b3bd0 headers).
+   Load 2b40a0 (625B i5966 unw 0x140c2c3bc): 2a7160 +
+   target_id_ loop x8 (step 0x10, '%d' 0923b0 + concat via
+   17ca10/9a1120) -> [+0x200..0x270] via 190a90 + timers
+   'trigger_on_delay'->[+0x2c4] / 'cooldown_time'->[+0x2cc]
+   via 8f36c0. Hosts 91e3e0 (exchange_hangar_door_logic_nodes,
+   E-owned SYMBOLS-E:44) @91e606/@91e81b.
+   Slot42 2b4320 (780B i5967 unw 0x140c2c418, home @0x140b805e8
+   slot42): 2a7400 + same target_id_ loop via 8f7410 (gated
+   stream) + timer pair mode0 8f36c0 / mode1 dword stream
+   ([rbx+0x20] mode, [rdx+0x10]>=4 bounds, cursor [rdx+8]+=4).
+   Slot45 2b4b30 (920B i5972 unw 0x140c2c474, home @0x140b80600
+   slot45): 2a7bf0 + 10 pairs -- 'trigger on delay'->[+0x2c4]
+   (gap setter 2b4b10, 2a5990), 'cooldown time'->[+0x2cc]
+   (gap setter 2b4b20, 2a5990), 'target id 1..4' -> [+0x200/
+   210/220/230] via two_pos setters 2b1630/1730/1830/1930
+   (E s382, shared -- do not re-mint), 'target id 5..8' ->
+   [+0x240/250/260/270] via NEW setters 2b4710/4810/4910/4a10
+   (2a5750 registrar). Spaced keys here vs underscored load
+   keys -- distinct literals walked verbatim.
+   Setter quartet 2b4710/4810/4910/4a10 (253B ea unw
+   0x140c2ac14): temp copy + A-Z->a-z lowercase loop
+   (lea -0x41/cmp 0x19/add 0x20) + dst [+0x240/250/260/270];
+   hosts 2b4b30 @2b4d9d/@2b4df4/@2b4e4b/@2b4ea2 + 314e60
+   @314f2b (2b4710 only, interactable_inspector_exchange
+   E-owned SYMBOLS-E:4182 -- head ctx only s385).
+   Slot34 chain (vt home @0x140b805a8 slot34 on 2b4f00 ONLY):
+   2b4f00 gate ([+0x2c0]>0 jg epilogue; [+0x2c8]>0 jg
+   epilogue; else fall) + 2b4f16 broadcast x8 vt+0x110
+   (null-skip) + 2b4f55 epilogue (add 0x28/ret).
+   Slot35 2b4f60 (home @0x140b805b0): byte broadcast x8
+   vt+0x118 (dl arg). Slot36 2b5050 (home @0x140b805b8):
+   any-true query x8 vt+0x120 (al bool, nulls skipped).
+   Slot44 chain (home @0x140b805f8 slot44 on 2b4fb0 ONLY):
+   2b4fb0 head ([+0x138]==0 -> 2a77b0; dec [+0x2c0] ret;
+   dec [+0x2c8] ret; [+0x2d0]==0 je epilogue; else
+   [+0x2c8]=[+0x2cc] fall) + 2b500d fire x8 vt+0x108
+   ([+0x2d0]=0 first) + 2b5045 epilogue (add 0x20/pop/ret).
+   Slot0 2b50a0 (home @0x140b80498): 95c928 array-destroy
+   8x str16 [+0x200..] stride 0x10 elem-dtor 17b520 + 2a6ef0
+   + free 0x2d8 if flags&1. NO base-vt reset (walked).
+   NOENTRY gap bodies (record-only s385, containing()==NONE
+   verified s385 verify sec 1; DO NOT MINT per s373-s384
+   staged decision, walk-on-claim only): 228B gap
+   2b462c..2b4710 -- 2b4630 slot46 (home @0x140b80608 slot46;
+   two gated dword legs [+0x2c0]/[+0x2c8] on stream r8
+   ([r8+0x14] mode, [r8+0x10]>=4 bounds, cursor +=4) + byte
+   leg [+0x2d0] (sete-normalised, ret @4701-0e); NOENTRY,
+   owners=[] s385 scan3); 35B gap 2b4b0d..2b4b30 --
+   2b4b10 int setter [+0x2c4]=edx ret @4b16 + 2b4b20 twin
+   [+0x2cc]=edx ret @4b26 (lea-registered in 2b4b30
+   @4b93/@4bea; NOENTRY, owners=[] s385 scan3 -- registration
+   pair, mint ONLY if lane claims); 56B gap 2b4ec8..2b4f00 --
+   2b4ed0 slot33 (home @0x140b805a0 slot33; reload-if-idle:
+   [+0x2c0]<=0 && [+0x2c8]<=0 -> [+0x2c0]=[+0x2c4],
+   [+0x2d0]=1, ret @4ef5; NOENTRY, owners=[] s385 scan3).
+   Flag-word census UNCHANGED s385: 41 mechanical words, 0 NEW
+   (no flag funclets walked). */
+
+/* E s386: c_scene_object_logic_audio str16 plain setter trio (96B twins,
+   shared unw 0x140c2bb98; NO lowercase loop -- contrast 253B lower quartet
+   s385). Heads (all .pdata self, containing()==self verified s386):
+   2b5f10 dst [+0x218] -- hosts slot45 2b6080 'start file' 0x140b5f998
+   (lea @2b60e0/registrar 2a6610) + tile-marker host 2b6c20 'string data'
+   0x140b5ff00 (lea @2b767c/registrar 2a5750, SAME slot, different class --
+   reuse, do not merge hosts); 2b5f70 dst [+0x228] -- host 2b6080
+   'loop file' 0x140b5f988 (lea @2b6137); 2b5fd0 dst [+0x238] -- host
+   2b6080 'end file' 0x140b5fb80 (lea @2b618e). Normalised diff s386:
+   1 dst lea line differs per adjacent pair, other 27 lines identical.
+   Body per head: grow 17ca10 dst (edx=[src+0xc]) + gated copy 9a1120
+   (r8d=[src+8]+1) + len [dst+8]=[src+8] + gated free 9b6ac0 src buf.
+   NOENTRY gap 2b6030..2b6080 (80B, 41 non-int3 bytes s386; containing()==NONE)
+   -- five micro-setters ALREADY E-labeled s353/s355 (SYMBOLS-E:4150/4151/
+   4162/4163/4164 label rows stand, NOT re-minted s386): 2b6030 float
+   [+0x200] (lea x3 {2b6080 @2b61e5 'range inner', 4f2b67, 55ffb0 -- shared
+   leaf, distinct host types; label named for volcano role s353, audio role
+   coexists -- do not merge hosts}), 2b6040 float [+0x204] (lea x3
+   {2b623c 'range outer', 4f2bc6, 560007}), 2b6050 float [+0x208] (lea x1
+   {2b6293 'audio gain'}), 2b6060 int32 [+0x20c] (lea x2 {2b6341
+   'play duration', 2b6fc6 tile Icon getter/setter pair}), 2b6070 byte
+   [+0x290] (lea x1 {2b62ea 'underwater affected'}). Slot45 host 2b6080
+   key-map (spaced display keys, walked s386): 'start file'->[+0x218]/
+   2b5f10, 'loop file'->[+0x228]/2b5f70, 'end file'->[+0x238]/2b5fd0,
+   'range inner'->[+0x200]/2b6030, 'range outer'->[+0x204]/2b6040,
+   'audio gain'->[+0x208]/2b6050, 'underwater affected'->[+0x290]/2b6070,
+   'play duration'->[+0x20c]/2b6060. Flag-word census UNCHANGED s386:
+   41 mechanical words, 0 NEW (no flag funclets walked). */
+/* s387 comment-only (no struct definitions): tile-marker ring-draw split
+   entries 2b7c30 (1062B i6003 unw 0x140c2ccc8) + 2b8056 (102B i6004 unw
+   0x140c2ccfc) are fall-through chunks of tile_marker_ring_draw_pulsed
+   2b7ba0 (E s363 SYMBOLS-E:4208) -- correcting rows appended s387, cite
+   head+loop+epilogue together. Jump table @0x1402b8084 inside the
+   epilogue entry tail (14x u32 imagebase-relative colour targets,
+   types 1..14, type11->default). Ring layout walked s387:
+   {buf@+0, cap@+8, head@+0xc, count@+0x10}; elem marker_type@[elem+0x200],
+   float@[elem+0x204]. Constants pefile s387: 0.75f [0x140bb4230],
+   pi/2 f64 [0x140bb4678], 1.6f [0x140bb4510]. NOENTRY gap
+   2b6b8c..2b6c20 (148B, 71 non-int3 s387) micro getters/setters ALL
+   already E-labeled s353/s355/s361/s362 (SYMBOLS-E:4154/4165/4166/4191/
+   4192/4193/4194/4206/4207) -- sighted-only s387, NOT re-minted.
+   Flag-word census UNCHANGED s387: 41 mechanical words, 0 NEW. */
+/* s388 comment-only (no struct definitions): ocean-wave band i6027..i6040
+   (2bcef0 spectrum-eval chain + 2bd6d0 octave builder + 2bd900 vec3-rotate
+   5-entry chain). Two logical bodies split across .pdata entries:
+   (1) 2bcef0 eval_step_first (E s372) = 2bcef0 head + 2bcefe mid + 2bcf7e
+   main + 2bd095 epilogue-scale + 2bd0c1 epilogue -- correcting rows
+   appended s388, cite all five together.
+   (2) 2bd900 vec3_rotate_mode_dispatch NEW s388 = 2bd900 head + 2bdad2
+   mode1-sinf + 2bdc2a shared epilogue + 2bdc71 mode1-exit + 2bdc9b
+   copy-exit -- minted per-entry s388, cite all five together.
+   Plus NEW 2bd6d0 octave_table_build6 (E s388, 6-octave u16 index builder).
+   Wave wrapper fields walked s388: eval pair floats [wave+0xc010/+0xc014],
+   scale [wave+0xc000], amp [wave+0xc004]; rotate double3 in/out triples,
+   radius [wave+0xb3bc4], center [+0xb3bbc/+0xb3bc0], timebase [+0xb3bd8],
+   mode [+0xb3bdc]; octave sub-tables at [wave+0x7f8b8] stride 0x10.
+   Constants pefile s388: 1e-7 [0x140bb3ce0], -1.0 [0x140bb50b0],
+   0.001/0.01/0.5/1.0/60.0/0.2/50.0/500.0/0.33/0.1 [0x140bb3d78/3dd8/
+   413c/434c/4be8/3ff0/4bc8/4cb8/4088/3f50], +/-3.04159 [0x140bb5314/
+   4814], +/-pi [0x140bb5328/4830], 100.0 f64 [0x140bb4870].
+   Host 2bd6d0 re-sampled s388: owners=[] strict -- now CLAIMED s388
+   (was record-only s387, full re-grep still due ~s392 for 2b6c20/
+   3d1180/2be295). Gap 2bca30 weather_magnitude_range_check already
+   I/symbols-owned -- sighted-only s388, NOT re-minted.
+   Flag-word census UNCHANGED s388: 41 mechanical words, 0 NEW. */
+/* E s389 comment-only (no struct definitions): band 2bdcb0..2bf5d0 walked.
+   Split bodies: vec3-transform 2bdcb0 (head NEW) + 2bdda0 + 2bdeb4
+   (correcting chunks; fields wave[+0xb3bc4 radius gate, +0xb3bbc/+0xb3bc0
+   center, +0xb3bdc mode]; double3 in/out); subtable-scale 2bea20
+   (head NEW) + 2bea41 + 2bebd8 (correcting; gate [rcx+0x7f8a8] ptr,
+   scale [rcx+0x7f8b0]); B-owned 2bdfd0 logical body spans
+   2bdfd0+2be057+2be1c9+2be295+2be91c+2be922+2be95b -- chunks
+   record-only s389, NOT minted (lane B decides).
+   Independent heads NEW s389: 2bebf0 wrap (calls 2bdfd0),
+   2bf4e0 gated-free (lea x7), 2bf5d0 tornado field exchange
+   (dst [+0x18/+0x30/+0x34/+0x38/+0x3c/+0x40/+0x44] named keys).
+   NOENTRY gaps sighted-only s389 (validator watch open):
+   2bec30 (*60.0 setter), 2bf520 (zero-fill 0x68B).
+   Flag-word census UNCHANGED s389: 41 mechanical words, 0 NEW
+   (no flag funclets walked). */
+/* E s390 comment-only (no struct definitions): band 2c0ed8..2c3ab0 walked.
+   Split bodies with correcting chunks minted s390:
+   quad_corner_normalize_height 2c0de0 (E head SYMBOLS-E:1629) =
+   2c0de0 + 2c0ed8 mid0 + 2c0ee5 tail (SYMBOLS-E:1645) + 2c14e2 len-epilogue
+   + 2c153e epilogue -- cite all five together;
+   terrain_polar_remap 2c1790 (B head stand) = 2c1790 + 2c17ca head-tail
+   + 2c17f7 head-mid (E:1668) + 2c1924 leg_a (E:1666) + 2c1af7 leg_b
+   (E:1667) + 2c1c7d tail (E:1665) -- correcting chunk 2c17ca minted s390,
+   other chunks already E-minted. Fields walked: quad mesh doubles
+   [+0x0/+0x8/+0x10/+0x18/+0x20/+0x28], clamp bound 1.0f [0x140bb434c],
+   scale 3.0 [0x140bb4810]; polar head scales *1000.0f/*100.0f
+   [0x140bb4ce4/4c18].
+   Independent heads NEW s390: 2c1e20 weather noise texture dual load
+   (keys 'graphics/noise/weather_1.txtr'/'weather_2.txtr',
+   holders [+0x0/+0x28]); 2c1ef0 wind direction frame build (3x3 frame
+   [rsp+0x30..0x50], outs rdx/r8); 2c2200 polar frame build (TLS idx4
+   lazy-init x3, globals [0x140d06938/48, 0x140cfed18, 0x140d1cc98/c9c],
+   altitude gates 128000/227535/186100/80000); 2c2750 three-point frame
+   sample (calls 2c1ef0 sibling); 2c3390 vec3 clamp (bound 2.2f
+   [0x140bb4714], 9bdfc0 x3); 2c35f0 patch-quad bilinear clamp (patch
+   [+0xb8] stride 0xe8, count [+0xc8], head [+0xc4], divisor [+0xc0]);
+   2c3ab0 flow sample b div wrapper (->2c3be0, neg+clamp/5.0f).
+   Record-only chunks (NOT minted s390; heads owned by other lanes):
+   weather applies 2c3910 (F) chunks 2c394b/2c39da and 2c39f0 (I) chunk
+   2c3a15 -- cite heads symbols.txt:3099/3100 + SYMBOLS-F:885/I:2480;
+   NOENTRY gap 2c1d50 zero-store qword x4 ([rcx+0..0x18]=0, ret) --
+   sighted-only s390, owners=[] strict, callers 3c72c0 x2.
+   Flag-word census UNCHANGED s390: 41 mechanical words, 0 NEW
+   (no flag funclets walked). */
+/* E s391 comment-only (no struct definitions): band 2c3d9e..2c6620 walked.
+   Split bodies with correcting chunks minted s391:
+   terrain_point_environment_sample 2c3d40 (B head stand, symbols.txt:3103
+   +GHIDRA-B:93+SYMBOLS-B:778/788+SYMBOLS-I/J stand; 1098B afl-exact
+   2c3d40..2c418a per SYMBOLS-J:753) = 2c3d40 head + 2c3d9e mid0
+   + 2c3db8 mid1 (polar call 2c1790) + 2c3e33 ring-leg-A gate
+   + 2c3e5a ring-loop-A (divl [rdi+0x80] @2c3e8f) + 2c3f65 ring-tail
+   + 2c3f6d A-fragment (A-owned, singleton gates inside logical body)
+   + 2c3ffd direction-tail (pow 9bdfc0, alt gate 40000.0)
+   + 2c40da tail (ring-leg-B + quad call 2c0de0 @2c4106) -- cite all
+   nine entries together; extent closes 2c418a ret. Fields walked:
+   ctx floats [rcx+0xac/b0/b4], ring [rdi+0x78 entries/+0x80 cap/
+   +0x84 head/+0x88 count], out floats [rbx+0..0x1c], div 10000.0f
+   [0x140bb4d44], weight 0.2f [0x140bb3ff0], scale 0.3999f
+   [0x140bb40cc] + 1e-4f [0x140bb3d18], alt 40000.0 f64 [0x140bb4a08],
+   pow coeff 2.24e-05f [0x140bb3d00] + 5.36f [0x140bb4984].
+   Independent head NEW s391: 2c4190 tile patch dual container reset
+   (containers at [rcx+0x38]/[rcx+0x10], ring clear 8da7d0 x2 + free
+   9b6ac0 x2; tail-jmp host 5f40a0 + 2 NOENTRY thunks).
+   Debug-draw body (head NEW s391: tile_debug_draw_color_table_
+   triangles 2c5a70) = 2c5a70 head (16-entry ARGB table @[rbp-0x40..-0x4]
+   + 17th 0xffaaccff in mid; slot-init loop 1d7b60 x16 descending)
+   + 2c5ba5 mid (per-tri 1bec10 x3) + 2c5ec2 legb (cross/normal,
+   shading consts (-1,-3,-2), 1bee00 x1, sil flag skip) + 2c6463
+   epilogue (cookie 95c3a0) -- correcting chunks minted s391, cite
+   all four together; extent 2c5a70..2c64a8. Host 57a150 flag bit
+   0x100 -> r9b (B:446/J:462 stand).
+   Patch ctor/dtor pair NEW s391: 2c64b0 tile_patch_identity_matrix_ctor
+   (0x168 elem, zero + 1.0-f64 seeds at [+0x68/90/b8/e0/e8/110/138/160],
+   lea x3) + 2c65d0 tile_patch_subobject_container_dtor (free [obj+0x10]
+   if [obj+0x18]!=0 + 8d0640 ring clear, lea x10); host 570800
+   construct_array 95c9f8(elem 0x168,count 4,ctor=[rsp+0x20]=2c65d0,
+   dtor r9=2c64b0) walked verbatim -- slot roles per call shape, 95c9f8
+   signature not relitigated. Unowned callee 8d0640 (220B, 8d0630 call,
+   stride-72 elems) named positionally in 2c65d0 row only.
+   Independent head NEW s391: 2c6620 tile_patch_randomized_param_init
+   (color bytes [rcx+0x44..46] pow 9bdfc0 x4, rand 9b379c x9 affine
+   maps, mat compose 178570 x2, dst qwords [+0x180..190]->[+0x60..70],
+   host 6ba0). Record-only A-fragment 2c3f6d stands (not re-minted).
+   Flag-word census UNCHANGED s391: 41 mechanical words, 0 NEW
+   (no flag funclets walked). */
+/* E s392 comment-only (no struct definitions): band 2c6d39..2cc690 walked.
+   Correcting chunks minted s392 (split-entry discipline as s389-s391):
+   clock_scale_environment_entry_update 2c6ba0 (G head stand,
+   symbols.txt:3110+G:155) = 2c6ba0 head (rand 2c6620 call @2c6c6a +
+   wind sample 2bdfd0 @2c6cd1 + vcall [rax+0x128] @2c6d23) + 2c6d39 tail
+   (ring legs stride 0x1d0, divl [rdi+8] @2c6dbd, decay 0.98f, jitter
+   rand x3 + pow 9bdfc0, memcpy 9a1120) + 2c7314 epilogue (cookie
+   95c3a0) -- cite all three together; extent 2c6ba0..2c7346.
+   audio_lightning_flash_fade_update 2c88f0 (D head stand,
+   symbols.txt:3114+D:600/1174) = 2c88f0 head (push/sub, jae skip
+   @2c88fe) + 2c8904 tail (rand affine, stores [+0x2f8..304]) +
+   2c898b mid (rand%3 ->[+0x28], sin/cos angle ->[+0x2c..4c]) +
+   2c8a25 tick ([+0x310]=0.5f) + 2c8a3e epilogue (defaults 90000.0f/
+   10000.0f, [rbx]++, *0.85f clamp) -- cite all five together;
+   extent 2c88f0..2c8aa5.
+   wind_float_ring_catchup_tick_Bcost 2c9700 (B head stand,
+   symbols.txt:3116+B:1156) = 2c9700 head (stores [r9+0/8/0x10]->
+   [rcx+0x40/48/50], loop call 8d02b0+2c90d0) + 2c9796 tail
+   (stride-0x1d0 ring legs, divss @2c98c3, sqrt/angle/mat legs,
+   ring-remove/free/shrink) + 2ca39c epilogue (cookie 95c3a0) --
+   cite all three together; extent 2c9700..2ca3ba.
+   cloud_patch_param_fill_positions 2ca6a0 (E head NEW s392) =
+   2ca6a0 head (3 alloc blocks 0xfa0/0x3e80/0x3e80) + 2cac3a jitter
+   (6 rand legs) + 2cae00 epilogue -- correcting chunks minted
+   s392, cite all three together; extent 2ca6a0..2cae31.
+   Independent heads NEW s392: 2c7940 tile_texture_gen_cloud_mesh
+   (10000-quad/0x2710 LCG cloud mesh, allocs 40000/60000, texture
+   bucket 9007a0 @2c7fbd; hosts 7350 + 790850); 2c8ce0
+   cloud_mesh_load_and_scatter (7 cloud_02..08 mesh legs via
+   8cb740/17ca10/20f8a0, scatter loop calls 2c90d0 + unowned
+   8d02b0; hosts 5e7b20/5f5c40); 2c90d0 cloud_patch_scatter_one
+   (inline LCG x3 on [+0x5c], idiv [obj+0x30] word, poly 9bc920
+   x2, mat compose 178570 x2; hosts 8ce0 + 9700); 2ca3c0
+   tile_patch_water_shader_param_init (0x140 obj, mat3 176860
+   @[+0x118], 75.0f @[+0x13c]; hosts 5e6940/899440); 2ca540
+   cloud_patch_param_ctor (pi/2 sin/cos, calls 2ca6a0 + 4x
+   (20ff20+index-build); hosts 5e7b20/5f5c40); 2cae40/
+   2cb040/2cb1a0/2cb300 cloud_patch_index_buffer_build[_b/c/d]
+   (cb040/cb1a0 byte-twins differing only [+0x50] vs [+0x78];
+   cb300 extra 2cc2d0 vertex-transform tail @2cb451; sole caller
+   2ca540); 2cc690 cloud_patch_offset_accumulate (3 stride-5
+   accumulate blocks, spawn counter [+0xc8]>=60, ring-pop legs;
+   hosts 5ebd20/5f6910). RECORD-ONLY (no mint): 2cce50 gap body
+   (1301B to 2cd355 ret, containing()==None, sole caller
+   2cc690 @2cc89a -- clamp loop step [obj+0x13c]*0.5f) + 8d02b0
+   head (sighted via 8ce0/9700) + 8d04b0 (sighted via 7940) --
+   walk/mint only if a lane claims them (validator rejects gap
+   heads per s375 watch discipline). Flag-word census UNCHANGED
+   s392: 41 mechanical words, 0 NEW (no flag funclets walked). */
+/* E s393 comment-only (no struct definitions): band 2cdf43..2cfc50 walked.
+   Correcting chunks minted s393 (split-entry discipline as s389-s392):
+   definition_mesh_append_one_pair_to_extract_variant 2cdf10 (E head stand,
+   SYMBOLS-E:710 + symbols.txt:3127+I:277) = 2cdf10 head (51B, jbe-epilogue
+   @2cdf3d) + 2cdf43 loop (569B: alloc 8cffc0 @2cdf79, 4x4 copies,
+   divl slot rec56 stride 0x38 x3, aabb 185020 @2ce0c6, kind
+   [rec+0x10c] 0/1/2 by r15-vs-[r13+{40,58,70}]) + 2ce17c epilogue
+   (12B) -- cite all three together; extent 2cdf10..2ce188 = 632B.
+   definition_mesh_group_record_append_loop 2ce2d0 (head stand,
+   symbols.txt:3129+G:2207) = 2ce2d0 head (38B, jbe-epilogue @2ce2f0) +
+   2ce2f6 body (352B: alloc 8cffc0 @2ce335, [rec]=lea[rcx+0x30], 4x4
+   copies x2 re-reading r14, divl-by-[rbp+0x48] x2) + 2ce456 epi-
+   logue (12B) -- cite all three together; extent 2ce2d0..2ce462 = 402B.
+   definition_mesh_append_one_pair_to_extract 2cea60 (E head stand,
+   SYMBOLS-E:315/709 + symbols.txt:3130) = 2cea60 head (84B staging,
+   jbe-epilogue @2ceaae) + 2ceab4 loop (993B: slot_array_resize_28
+   8e96e0 @2ceb58, vert mulss legs, tag-byte select vs (ff/9b/37,7d,3),
+   idx resize_2 8ed3d0 x2 @2ceda4/cee08) + 2cee95 epilogue (7B) --
+   cite all three together; extent 2cea60..2cee9c = 1084B.
+   Independent heads NEW s393: 2ce470 definition_mesh_triangle_box_
+   segment_test (1513B, 13 sites / 5 host fns stand, box_segment_param_
+   solve 188610 @2ce9c4, zero-block helper @184fd0 x3-loop RECORD-ONLY
+   below); 2cfc50 tile_patch_param_block_zero_init (85B, 0x74 block,
+   1.0-bits @+0x30/44/58/6c; sole lea host editor ctor @899cef into
+   95c9f8).
+   RECORD-ONLY (no mint): 2cce50 gap body (1301B to 2cd355 ret,
+   containing()==None, 2 callers s393: 2cc690 @2cc89a + 7425a0
+   @746798 -- second caller found s393, clamp loop step
+   [obj+0x13c]*0.5f) + 2cd4c0 gap micro (11B: [rcx]=-1, rax=rcx, ret;
+   sole caller 2cd4d0 @2cd546 x3-loop) + 184fd0 gap micro (48B zero
+   helper, ret @184fec; sole caller 2ce470 @2ce553 x3-loop) -- walk/
+   mint only if a lane claims them (validator rejects gap heads per
+   s375 watch discipline). Flag-word census UNCHANGED s393: 41
+   mechanical words, 0 NEW (no flag funclets walked). */
+/* E s394 comment-only (no struct definitions): band 2cfd8e..2dd477 walked.
+   Correcting chunks minted s394 (split-entry discipline as s389-s393):
+   surface130_subobj40_build_geometry 2cfcb0 (E head stand,
+   SYMBOLS-E:715 + symbols.txt:3135+J:141, s66 21536B claim) = head
+   2cfcb0 (222B, free x2 @2cfd3a/5e, imul-shape @2cfd8a) + cfd8e
+   template/variant (1200B: movups shape-row x7, eax==0/==3 dispatch,
+   resize_2 x9, jmp 2d4e1c @2d0230) + d023e alt-rot (2697B: xmm10=0,
+   resize_28 x7/resize_2 x9) + d0cc7 color (2612B: ebx->color chain
+   ff00a3ff/ff808000/ffff6000/ff000000/ffffffff, sin x3+x3) + d16fb
+   main-emit (14113B: resize_2 x72/resize_28 x33, shared tail @2d4df0)
+   + d4e1c tail-dispatch (47B: cmpb [rbp+0x120] je epilogue @2d5080)
+   + d4e4b post-emit (645B: epilogue cookie+ret @2d5080-ac) -- cite
+   all seven together; walked extent 2cfcb0..2d50ac(ret) = 21500B.
+   surface130_subobj_b8_build_geometry 2d50d0 (E head stand,
+   SYMBOLS-E:716 + symbols.txt:3136+J:142, s66 34000B claim) = head
+   2d50d0 (205B, free x2 @2d5165/82, imul @2d5199) + d519d template/
+   variant (4584B: resize_2 x51, jmp 2dd448 @2d636d) + d6385 alt-rot
+   (114B: xmm12=0, ja 2dd436 @2d63ee, jmp-table [0x1402dd580]) +
+   d63f7 main-emit (8751B: resize_2 x51/resize_28 x21) + d8626 color
+   (2751B: color chain, sin x3+x3) + d90e5 second-emit (17233B:
+   resize_2 x54/resize_28 x19, shared tail @2dd42d) + dd436 xmm-
+   restore (18B) + dd448 tail-dispatch (47B: cmp r15b,[rbp+0x5f0]
+   je epilogue @2dd555) + dd477 post-emit (297B: epilogue ret
+   @2dd57e) -- cite all nine together; walked extent
+   2d50d0..2dd57e(ret) = 34030B.
+   RECORD-ONLY (no mint): 2dd5a0 (1049B, i6188, next unowned --
+   s395 band head). Flag-word census UNCHANGED s394: 41 mechanical
+   words, 0 NEW (no flag funclets walked). */
+/* s395 E additions: surface130 tail band 2dd5a0..2de2ee.
+   - 2dd5a0 INDEPENDENT (fresh prologue, ret @2dd57e precedes):
+     ring header +0x08 divA, +0x0c baseIdx, +0x10 triCount(limit>2),
+     +0x18 elemBase, +0x20 divB, +0x24 addTerm, +0x00 wordPtr
+     (word(e)=*(u16*)(wordPtr+2*((e+addTerm)%divB)) -- computed
+     inline @2dd651/66c/68a; elem stride 0x1c via imul @2dd668).
+     Stack tri [rsp+0x60..]: v0[0..2] qword x3, v1/v2 at
+     [rbp-0x70..-0x30] (walked s395).
+   - 2ddc90 dst layout: +0x00 edx,+0x04 r8d,+0x08 r9d,+0x0c stack50,
+     +0x10/+0x18 zero-then-strlen, +0x20 qword,+0x28 dword,
+     +0x2c/+0x30/+0x34 floats, +0x38/+0x3c dwords, +0x40 qword,
+     +0x48/+0x49 bytes, +0x50 zero, +0x58.. zero-block (0xa8 span).
+   - 2dde00 clear: pairs (+0x68 ptr,+0x70 count) free-if-count,
+     (+0x38,+0x40), +0x44 dword zero, subparts +0x28/+0x18/+0x08
+     via 8d1070/8d1170/8d1290 edx=0; wrapper 2dde90 operates on
+     this+0x58 subobj + [+0x10]/[+0x18] slot.
+   - 2de260 group (142B walked): this+0x80 arr, +0x88 divisor,
+     +0x8c startIdx, +0x90 count; key u16 in dx; hit -> 8cfa90
+     (rcx+0x80, edx=r8d index).
+   - 2de2f0 dst vec2: +0x00 x, +0x04 y(angle-remapped/normalized);
+     src polar rdx: +0x00/+0x08 doubles, +0x10 double gate.
+   RECORD-ONLY (no mint): 2dded0 NOENTRY gap id-mapper (707B gap
+   @2ddecd..2de190; switch ((i32)*(u32*)rcx - 0x52) cmp 0x42 ja
+   ret0, jmp-table [0x1402de084] RVA table 67 entries -> 67 mov-
+   imm-ret legs @2ddef3..2de07e + ret0 @2de07f; E8 callers x7
+   {6be1b0 scene_render_traversal x2 @6c152c/19c3, 727b00 @727d16,
+   751d70 build_interaction_result_text @756346, 78ab50 x2
+   @78ae30/b046, 78bfa7 @78c148} -- lane decides), 2de190 (206B,
+   E8x3 {54a300 vehicle_sync_physics_apply_blob, 85f6a0 x2}), 2de5e0
+   (234B settings lane, C/D/G), 2def20/2df210/2df6d0 (UI ctor-shape
+   begins interleaved with C-owned UI vtables -- C lane, RECORD-ONLY
+   s395). Flag census UNCHANGED s395: 41 mechanical, 0 NEW. */
+
+/* s396 E additions: NONE minted. Band 2e5d10..2e724c audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (G text_glyph_quad_layout 2e5d10 chain to ret
+   @2e5e89; B/G/H/I/J GL-upload chains 2e6850/2e6a40/2e6c30 to epilogues
+   @2e6a36/2e6c26/2e6e66; G/I Lua close-wait 2e71c0 to ret @2e723e).
+   NOENTRY gap bodies in 2df860..2e5d10 (E-lane C/G UI run): 2e34b0
+   ((u8)[[rcx+0x68]->+0x70] setter), 2e3f50 (++*[rdx+0xe0] toggle),
+   2e4350 (rcx=[rcx+0x18]; jmp 0x14024c460 trampoline), 2e5070 (131B+
+   zero-fill, E8 caller 3c72c0 -- handed to lane).
+   Flag census UNCHANGED s396: 41 mechanical, 0 NEW. */
+/* s397 E additions: NONE minted. Band 2e7250..2f00cf audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (G lua_micro_map_* 2eb420/2eb730 chains to rets
+   @2eb72a/@2eba36; G slot listen rings 2ecb60/2ecf20/2ed2c0 to rets
+   @2ecbbe/@2ecf7e/@2ed312; G slot_floats integrate 2ed860 to ret
+   @2ed96b; G/B physics_pos_sample_project 2eec20 chain to ret @2ef895;
+   B/G vehicle_body_float_blend_masked 2ef8a0 chain to ret @2efdde;
+   G/I terrain_slot_pair_blend 2efde0 chain to ret @2f0aee -- see
+   PROGRESS-E s397 findings 1-2 for leg lists and endorsed-inside notes).
+   NOENTRY gap bodies in band (handed to lanes, none minted):
+   2ebfb0/2ebfc0 (12B zero-word + 828B struct copy, G-named ebfc0),
+   2ec5c0/2ec5d0 (byte setter/clearer @+0x18), 2ec780/2ec790 (float
+   setter/clearer @+0x18), 2ecbc0 (82B zero-fill @+0x18..+0x98),
+   2ecd80 (73B vec-field copy src->dst+0x18), 2ecf80/2ed200/2ed4b0
+   (+0x18 jmp trampolines to 2ec300/2ebfc0/2ec510), 2ed500 (48-caller
+   zero-init + [obj+0x44]=20.0f), 2ed620 (13-leg [obj+0x0c+i*4]*60*10
+   selector), 2ed780 (223B float integrator, ret @2ed85e), 2eda60
+   (13-leg 0/1 mask), 2edaf0/2edb70 (13-leg blend selectors, B/G-owned),
+   2ee040 (655B pair lerp, ret @2ee2ce), 2ee6b0 ([obj+0x20]!=0
+   predicate, 43 callers), 2ee720 (13-leg weighted sum ->[rcx+0x34]).
+   Flag census UNCHANGED s397: 41 mechanical, 0 NEW. */
+
+/* s398 E additions: NONE minted. Band 2f0af0..2f8d40 audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (B/G/H water_plane_height_sample_2f75a0 chain to ret
+   @2f7704; B/G/I water_surface_plane_query chain to ret @2f7912;
+   G/I microhelper_vehicle_body_octree_insert chain to ret @2f892e -- see
+   PROGRESS-E s398 findings 1-2 for leg lists and endorsed-inside notes).
+   NOENTRY gap bodies in band (handed to lanes, none minted):
+   2f0c30 (24B [rcx+0x20]-gated xyz setter), 2f1190 (32B [rcx+0x20]
+   null-gated z-lerp), 2f1760 (49B settings-by-index selector,
+   edx<=8 -> f32 const table), 2f1a10 (2326B settings/triple
+   producer, edx 0..0x39 jmp-table @2f1ca0), 2f5450 (602B
+   bitfield-pair producer, edx 0..0x1d jmp-table @2f5680),
+   2f7930 (28B rax-chain setter tail of the 2f7913 gap),
+   2f8cc0 (120B surface130_from_xml downstream selector).
+   Flag census UNCHANGED s398: 41 mechanical, 0 NEW. */
+/* s399 E additions: NONE minted. Band 2f8d40..3013c0 audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (G ptr_ring_remove_by_value 2fbc90 chain to ret
+   @2fbd7f; B vehicle_body_particle_system_b_tick 2fbe90 chain to ret
+   @2fc87c; B/G particle_tail_tick_pop_front 2fc880 chain to ret
+   @2fcc7c; B vehicle_body_particle_system_a_tick 2fd4e0 chain to ret
+   @2fdbb6; B particle_cfg_tick_update_spawn 2fdbc0 chain to ret
+   @2fe203; B/G micro_particle_ring_spawn_cursor 2fe790 chain to ret
+   @2fea46; G microhelper_particle_ring_spawn_cursor 2fea50 chain to
+   ret @2fedf3; G microhelper_random_box_points_fill 300e60 chain to
+   ret @3013b2 -- see PROGRESS-E s399 findings 1-4 for leg lists and
+   endorsed-inside notes). NOENTRY gap bodies in band (handed to lanes,
+   none minted): 2f9320 (816B slot_direction vec3 triple producer,
+   [rcx+0x38] 0..0x42 jmp-table @2f95c8/@2f95f4 + [rcx+0xc] 0..5
+   sub-table @2f9638; E8 x5, caller fns 7d6740 x2 / 4a3890 / 7dccd0 /
+   7dd4cb), 2f9f20 (70B ternary code mapper, (rcx)/(+4)/(+8) 1/-1 ->
+   0..5; E8 x1 from 7d6740 @7d7801).
+   Flag census UNCHANGED s399: 41 mechanical, 0 NEW. */
+
+/* s400 E additions: NONE minted. Band 3013c0..302620 audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (E/B/I/J 301900 chain to ret @301a31 (legs
+   30191c/3019b3); G microhelper_particle_cloud_fill_b 301a40 chain to ret
+   @301dec (legs 301aff/301dd4); G microhelper_particle_velocity_update_b
+   301df0 chain to ret @302047 (legs 301e66/301ef0); D
+   audio_object_spawn_particles 302050 chain to ret @302386 (legs
+   3020cc/30237a); G microhelper_particle_velocity_update_c 302390 chain
+   to ret @302615 (legs 302421/3024b0) -- see PROGRESS-E s400 findings
+   1-5). Neighbour anchor 3013c0 microhelper_deferred_geometry_spawn_i
+   (G-owned, untouched s400). Hosts re-sampled s400 (~s400 due, full
+   dumps): 2b6c20 (3375B, owners=[] strict, qword 0x140b68408), 3d1180
+   (1747B, owners=[] strict, qword 0x140b75438), 2be295 (1671B,
+   owners=[] strict, no qword) -- all stay record-only until their lanes
+   call. Flag census UNCHANGED s400: 41 mechanical, 0 NEW. */
+/* s401 E additions: NONE minted. Band 302620..304840 audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (B/D particle_emitter_spawn_104 / audio_particle_named_spawn_b
+   302620 chain to ret @302b9c (legs 302808/302b77); B/I/J particle_emitter_remove_104
+   302ba0 chain to ret @303082 (legs 302bce/302db3/302dbb/30303f); G/J
+   slot_particle_node_init_or_append / particle_ring72_append_from_src 303090 chain
+   to ret @3033f8 (legs 303270/3033e3); G microhelper_particle_velocity_update
+   304520 chain to ret @304762 (legs 30457c/30474a); G
+   microhelper_particle_state_scan 304770 chain to ret @30483b
+   (legs 3047ac/3047f3) -- see PROGRESS-E s401 findings 1-5 for leg lists
+   and endorsed-inside notes). Neighbour anchor 304840
+   microhelper_triple_ring_lazy_holder (G-owned, untouched s401).
+   Hosts carried RECORD-ONLY s401 (next full re-grep ~s410): 2b6c20
+   (3375B, owners=[] strict, qword 0x140b68408), 3d1180 (1747B,
+   owners=[] strict, qword 0x140b75438), 2be295 (1671B, owners=[]
+   strict, no qword) -- all stay record-only until their lanes call.
+   Flag census UNCHANGED s401: 41 mechanical, 0 NEW. */
+/* s402 E additions: NONE minted. Band 304840..307190 audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (F/G/I particle_color8_blend_clamp_f /
+   micro_color8_blend_clamp 306660 chain to ret @3067c9 (legs 306682/30672f);
+   B/F/G/I ring96_erase_compaction_67d0_Bcost /
+   particle_ring_integrate96_lambda_* / microhelper_particle_ring_integrate96
+   3067d0 chain to ret @306bce (legs 306801/306897/306b97); B/G/I/J
+   particle_ring_integrate72_Bcost / microhelper_particle_ring_integrate72
+   306d00 chain to ret @306f9a (legs 306d21/306f88); G/J
+   slot_tri_ring_append_blend / particle_ring72_append_zeroed 306fa0 chain
+   to ret @307183 (legs 306fd5/307173) -- see PROGRESS-E s402 findings 1-4
+   for leg lists and endorsed-inside notes). Neighbour anchors 304840
+   microhelper_triple_ring_lazy_holder (G-owned, census-only s402) and
+   307190 microhelper_str16_temps_clear (G-owned, untouched s402).
+   NOENTRY gap body 306bd0 (27B int3-bounded-site predicate, 13 E8 callers,
+   first E-lane sighting s402 -- record only, owner lane decides, do not mint).
+   Hosts carried RECORD-ONLY s402 (next full re-grep ~s410): 2b6c20
+   (3375B, owners=[] strict, qword 0x140b68408), 3d1180 (1747B,
+   owners=[] strict, qword 0x140b75438), 2be295 (1671B, owners=[]
+   strict, no qword) -- all stay record-only until their lanes call.
+   Flag census UNCHANGED s402: 41 mechanical, 0 NEW. */
+/* s403 E additions: NONE minted. Band 307190..309160 audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (G microhelper_fixed_step_append 308780 chain
+   to ret @30885c (legs 3087a6/30884d) -- see PROGRESS-E s403 finding 1
+   for leg list and endorsed-inside note). Neighbour anchors 307190
+   microhelper_str16_temps_clear (G-owned, census-only s403) and
+   309160 microhelper_deferred_geometry_spawn_j (G-owned, untouched
+   s403; i6577 7876B mega-body). Prefab-table head 307a00 name split
+   G microhelper_particle_prefab_table_init vs I/J
+   steam_workshop_holder_tile_populate* -- CONFLICTS stands, no E
+   settlement (s403 finding 3). NOENTRY gap bodies in band: NONE
+   (all 10 gaps pure int3, zero non-int3 bytes -- s403 finding 2,
+   negative census). Hosts carried RECORD-ONLY s403 (next full
+   re-grep ~s410): 2b6c20 (3375B, owners=[] strict, qword
+   0x140b68408), 3d1180 (1747B, owners=[] strict, qword 0x140b75438),
+   2be295 (1671B, owners=[] strict, no qword) -- all stay
+   record-only until their lanes call.
+   Flag census UNCHANGED s403: 41 mechanical, 0 NEW. */
+/* s404 E additions: NONE minted. Band 309160..30e4e0 audited RECORD-ONLY:
+   every unowned .pdata begin is a fall-through/CORRECTING leg of an
+   already-owned head (G microhelper_deferred_geometry_spawn_l 30bb00
+   chain to ret @30c133 (legs 30bb49/30bb72/30c111/30c11a); G
+   microhelper_particle_ring_remove_first 30def0 chain to ret @30e0ce
+   (legs 30dfd0/30e0c1); G microhelper_obstacle_fade_factor 30e260
+   chain to ret @30e434/@30e4d8 (legs 30e296/30e2b1/30e3bd/30e3e5/
+   30e435) -- see PROGRESS-E s404 findings 1-3 for leg lists and
+   endorsed-inside notes). Neighbour anchors 309160
+   microhelper_deferred_geometry_spawn_j (G-owned, census-only s404;
+   i6577 7876B mega-body -- legs not walked) and 30e4e0
+   microhelper_pose_apply_dispatch (G-owned, untouched s404).
+   NOENTRY gap bodies in band: 30e190 (85B setter, E8x2) / 30e1f0
+   (76B setter, E8x1) / 30e240 (21B setter, E8x1) -- all sole-caller
+   85f6a0, no .pdata entry, RECORD-ONLY (s404 finding 4). Hosts
+   carried RECORD-ONLY s404 (next full re-grep ~s410): 2b6c20
+   (3375B, owners=[] strict, qword 0x140b68408), 3d1180 (1747B,
+   owners=[] strict, qword 0x140b75438), 2be295 (1671B,
+   owners=[] strict, no qword) -- all stay record-only until their
+   lanes call.
+   Flag census UNCHANGED s404: 41 mechanical, 0 NEW. */
+/* s405 E additions: NONE minted. Band 30e4e0..314720 audited RECORD-ONLY:
+   unowned leg-chains of already-owned heads (G
+   microhelper_ring_capacity_ensure32 30f1a0 chain to ret @30f2d9
+   (legs 30f20f/30f2af); E/I/symbols oil_node_table_build_from_ring
+   311960 chain to ret @311c8c (legs 3119c5/311c7d); E/I/symbols
+   heightfield_layer_buffers_stream_copy 3129f0 chain to ret
+   @312a8c (legs 312a0f/312a59); B/E terrain_point_surface_sample
+   314470 chain to ret @314713 (legs 3144c9/3146fb) -- see PROGRESS-E
+   s405 findings 1-4 for leg lists and endorsed-inside notes).
+   Independent unowned begins in band (NOT legs; RECORD-ONLY, no mint
+   pending lane call + validator watch pass): thunk pair
+   3113d0 (E9->8cd3d0, E8x2+E9x9) / 3113f0 (E9->8cd270, E8x2+E9x9);
+   sized-release pair 311410 (0x30/0x10, E8x5+E9x15) /
+   311470 (E9->8eafa0 edx=0, E8x1+E9x8); dec-refcount+free quintet
+   311490 (0x128) / 3114f0 (0x140) / 311550 (0x28) / 3115b0 (0xd0)
+   / 311610 (0x20) -- all 87B shape, dec [blk+8] + sized frees via
+   95c65c + zero [rcx], owners=[] strict s405 (finding 5);
+   vt-seed dtor 311670 (54B, E9x6, lea qword 0x140b59048 ->
+   [rcx], call 2fbc90, zero [rcx+8]). Neighbour anchors 30e4e0
+   microhelper_pose_apply_dispatch (G-owned, census-only s405;
+   491B NOENTRY gap below it) and 314720
+   c_scene_object_interactable::init_construct (E-owned, untouched
+   s405). NOENTRY gap bodies in band: 491B-gap setters
+   30e600/30e640/30e660/30e680/30e6b0/30e6f0/30e760/30e7a0/
+   30e7c0 (E8x1 each, E8x2 for 30e7a0; sole callers 40f3a0 /
+   3c72c0; finding 6) / 313e80 indexed getter (43B, E8x1 from
+   6be1b0; finding 7) -- all no .pdata entry, RECORD-ONLY s405.
+   Hosts carried RECORD-ONLY s405 (next full re-grep ~s410): 2b6c20
+   (3375B, owners=[] strict, qword 0x140b68408), 3d1180 (1747B,
+   owners=[] strict, qword 0x140b75438), 2be295 (1671B,
+   owners=[] strict, no qword) -- all stay record-only until their
+   lanes call.
+   Flag census UNCHANGED s405: 41 mechanical, 0 NEW. */
+/* s406 E additions: NONE minted. Band 314720..317310 audited RECORD-ONLY:
+   owned interactable/tile_zone cluster 314720..316470 + 316bb0
+   (census-only s406 -- E/I/symbols interactable_* heads 314930/
+   314b20/314be0/314cd0/314db0/314e60/315360/315520/315a60/315b10/
+   315cd0, E c_scene_object_interactable::init_construct 314720 +
+   spawn_construct 315d50, D/I/symbols tile_zone load 315eb0 +
+   save 315fe0, E/I/symbols finalize_bounds_matrix 316470, E
+   tile_zone spawn_construct 316bb0 -- see PROGRESS-E s406).
+   Unowned chain 316ed0 (55B head) + 316f07 (383B main leg) +
+   317086 (26B epilogue leg) = one logical 464B body to ret
+   @31709f (ring-divisor + matrix-transform append; RECORD-ONLY,
+   no mint -- internal legs, E8x1 on head 316ed0 only from 56d500,
+   zero refs on legs; finding 1).
+   Independent unowned begins in band (NOT legs; RECORD-ONLY, no mint
+   pending lane call + validator watch pass): tail-jmp pair
+   316400 (77B, E9->316470, qword 0x140b4f3a0) / 316450 (31B,
+   E9->316470, qword 0x140b4f3b0); float registrar 3166f0 (931B,
+   qword 0x140b4f3e0, stores xmm1/2/3 -> tile_zone +0x204..22c via
+   gap setters, names size/outer_scale/outer_offset/...);
+   vslot wrapper 316aa0 (91B, call *vt+0 then *vt+0x60, byte
+   [r+0x270] -> +0x1e8, qword 0x140b4f3d0); refcount dtor 316b00
+   (135B, dec [blk+8] + sized frees 0x128/0x10/0x318 via 95c65c,
+   qword 0x140b4f278); tiny wrapper 316b90 (23B, E8x1 from 40f3a0,
+   call 8eaef0, ret this); vt-seed dtor 3170a0 (111B, lea
+   0x140b63be8 -> [rcx], free +0x20/+0x10, sized free 0x78 if flag,
+   qword 0x140b73c20); flag-name registrar 317110 (278B, E8x1 from
+   9036df, strings description/short_description); ret-this
+   wrapper 317230 (223B, E8x4, calls hash 317310) -- all owners=[]
+   strict s406 (finding 2).
+   NOENTRY gap bodies in band: jmp [rax+0x140] tail 314da0
+   (lea-rip targets 314ecc/316755); byte/dword accessor quintet
+   314e10 (get +0x268) / 314e20 (set +0x268) / 314e30 (get +0x26c) /
+   314e40 (set +0x26c) / 314e50 (set byte +0x271) (lea-rip from
+   314e60 cluster); flag-bit pair exchange 315990 (cmp +0x270/+0x1e8,
+   qword 0x140b18890); vt+0x108/+0x110 forwarders 315c90/315cb0
+   (qwords 0x140b18828/1830); vec3 get/set pair 3163c0 (dword get
+   +0x204/208/20c, qword 0x140b4f3c0) / 3163e0 (float set +0x204/
+   208/20c + jmp finalize, qword 0x140b4f3b8); float-set mortise
+   316690 (+0x210/214/218 -> jmp finalize) / 3166b0 (+0x21c/220/224
+   -> jmp) / 3166d0 (+0x228 ret) / 3166e0 (+0x22c ret) (lea-rip from
+   3166f0) -- all no .pdata entry, RECORD-ONLY s406 (findings 3-4).
+   Hosts carried RECORD-ONLY s406 (next full re-grep ~s410): 2b6c20
+   (3375B, owners=[] strict, qword 0x140b68408), 3d1180 (1747B,
+   owners=[] strict, qword 0x140b75438), 2be295 (1671B,
+   owners=[] strict, no qword) -- all stay record-only until their
+   lanes call.
+   Flag census UNCHANGED s406: 41 mechanical, 0 NEW. */
+/* s406 CORRECTION (body sizes only): quintet getters 314e10/
+   314e30 are 9B, setters 314e20/314e40/314e50 are 7B; mortises
+   3163e0/316690/3166b0 are 29B each, 3166d0/3166e0 are 9B each
+   (see PROGRESS-E s406 addendum). Shapes unchanged. */
+/* s407 E additions: NONE minted. Band 317310..31fa10 audited RECORD-ONLY:
+   owned vehicle-definition load/postinit cluster 317310..31e330 +
+   31edc0/31f210/31f900 (census-only s407 -- G md5_hash_object_buffer_fields
+   317310, J vehicle_definition_populate_blob_ring48 3174e0,
+   B/D/I/J tick_state_ctor_cluster_176a0/c_vehicle_definition::ctor
+   3176a0 (CONFLICTS row stands), J vehicle_definition_load_file
+   317f30, J/I vehicle_definition_init_with_flags(_thread) 318220
+   (CONFLICTS row stands), B/J vehicle_definition_ctor_reset
+   318310 (+A vehicle_editor_unrelated_qword_init alias),
+   B/D/E/I/J vehicle_definition_xml_load 318e30 (CONFLICTS row
+   stands), D/I/J vehicle_definition_audio_name_resolve 31a860,
+   D/I audio_register_library_entry 31a980 (+J subobj alias at
+   same head via 31a860), D/I vehicle_definition_type_extras
+   31ab90, E/J vehicle_definition_load_microprocessor_meshes
+   31b0e0, J vehicle_definition_postinit_ensure3 31b360,
+   D/I/J vehicle_definition_postinit 31e330,
+   D/I audio_sound_library_insert_or_get 31edc0,
+   G scene_lua_build_fallback_sender_name 31f210,
+   J component_slot64_clone_filtered 31f900,
+   J vehicle_definition_voxels_render 31fa10 (band anchor,
+   census-only s407) -- see PROGRESS-E s407).
+   Independent unowned begins in band (NOT chains/legs -- all seven
+   joint-walked clean with ret-inside-own-span + int3 pads, zero
+   interior-branch hits (e407_scan2 interior s407 = 0); RECORD-ONLY,
+   no mint pending lane call + validator watch pass):
+   postinit-ensure mesh register fns called once each from
+   vehicle_definition_postinit 31e330 (type-gated sub-register
+   pattern shared with owned siblings 31a860/31b0e0/31b360):
+   31b420 (2552B, E8x1 @31e7e7 fn 31e330, instrument-display mesh
+   ladder: panel/dial/dial_dynamic/dial_backlight/gauge/.../
+   seven_segment(+seg_1..6)/flip_button/radial/bar -- 27x
+   (reserve 17ca10 + register 2cdd40 + memcpy 9a1120) triples +
+   3x ensure 31a860); 31be20 (655B, E8x1 @31e813 fn 31e330,
+   shell/cart/muzzle overrides: component_shell_l/xl/xxl_override
+   + component_cart_l_spent + fx_muzzle_flash -- 5 triples + 4x
+   ensure); 31c0b0 (5174B, E8x1 @31e7be fn 31e330, inventory
+   outfit/equipment ladder: bomb_disposal/chest_rig/black_hawk/
+   plate_vest/arctic/.../flaregun_ammo/flashlight/hose/night_
+   vision/oxygen_mask/radio/.../whistle/space_suit/firefighter
+   -- 53x (reserve + 20f8a0 + memcpy + free 9b6ac0) quads + 3x
+   ensure); 31d4f0 (3054B, E8x1 @31e7fd fn 31e330, tank-track/
+   coaster-wheel sub-register: tank_track_wide/medium/large/small
+   + coaster_wheel_2/... -- 22x ensure 31a860 + 20x free 9b6ac0);
+   31e0e0 (591B, E8x1 @31e95e fn 31e330, type-ring name resolve:
+   5x ensure 31a860 ([def+0x768/778/788/798/7a8] gated) + ring-
+   slot append loop divl [r14+8] @31e215/@31e283 + fallback
+   183bc0 @31e30c when [def+0x2d08]==0, gated [def+0x2cf8]!=0,
+   mode byte [rcx+0x40]==0 entry gate);
+   name-resolver fns (scene/component def_ key lane): 31f460
+   (817B, E8x1 @61232d fn 611c00, builds def_+<name@rcx+0x288>+
+   _s_desc / def_+..._desc keys via 17ca10/17b9a0/20eca0 +
+   2425b0 lookup; returns rdx arg); 31f7a0 (342B, E8x2
+   @605a09 fn 6055b0 + @60b756 fn 60b610, single def_...+_s_desc
+   key via 17b9a0/20eca0 + 2425b0; returns rdx arg) -- all owners=[]
+   strict s407 (findings 1-2).
+   NOENTRY gap body in band: flag-word predicate 31f9f0 (25B,
+   rax=[rcx+0x2b8] @31f9f0; test $0x40,al ja @31f9f9 -> ret-1
+   @31fa06; test $0x80,rax ja @31fa01 -> ret-1; else xor al,al
+   ret @31fa05; sole E8 caller @80b1f3 fn 80ae40 (1825B),
+   qword x0; pad @31f9e5-ef before, @31fa09-0f after) -- no
+   .pdata entry, RECORD-ONLY s407 (finding 3).
+   Hosts carried RECORD-ONLY s407 (next full re-grep ~s410): 2b6c20
+   (3375B, owners=[] strict s407), 3d1180 (1747B, owners=[] strict
+   s407), 2be295 (1671B, owners=[] strict s407) -- all stay
+   record-only until their lanes call (census-only re-check s407).
+   Flag census UNCHANGED s407: 41 mechanical, 0 NEW. */
+
+/* s408 E additions: NONE minted. Band 31fa10..324850 audited RECORD-ONLY:
+   owned heads (census-only s408 -- J vehicle_definition_voxels_render
+   31fa10 (69B head of chain A, E8x1 @870438 fn 8701d0), G/I
+   scene_comp_definition_mesh_build_paired 31fdd0 (364B head of chain B,
+   E8x18), G/I scene_comp_definition_mesh_ring_compose 322f30 (102B head
+   of chain C, E8x12), E definition_append_component_mesh 323270 (239B,
+   E8x2 @33a2f1/@3a3208, s13/s15 corrected fwd), G scene_comp_definition_
+   mesh_dual_matrix_append_4e0 323360 (793B, subobj +0x4e0, E8x45),
+   G scene_comp_definition_mesh_dual_matrix_append_580 323680 (793B,
+   subobj +0x580, E8x14), G/I scene_comp_definition_mesh_chained_
+   append_580 323ff0 (814B, subobj +0x580, E8x9), G definition_mesh_list_
+   record_append_loop 324610 (57B head of chain D, E8x1 @3996ba fn
+   399230) -- see PROGRESS-E s408).
+   Fragmented chains (all gap_from_prev==0, zero int3 pads inside chains;
+   CORRECTING-style legs, NOT independent heads; RECORD-ONLY, no mint):
+   chain A 31fa10(69B)->31fa55(20B)->31fa69(791B)->31fd80(8B)->
+   31fd88(72B) logical 930B ret @31fdb1 + jt @31fdb4 (6 arms, ring-cap
+   divl [rsi+0xb0] @31faef/@31fc3e, stride 0x3c (imul @31fafe/@31fc4d),
+   mesh ctor 1bfdb0 @31fc22 / mesh-append 1be220 @31fd0b x6 loop,
+   tail-call 327060 @31fd91); chain B 31fdd0(364B)->31ff3c(471B)->
+   320113(67B)->320156(142B)->3201e4(760B)->3204dc(808B)->320804(9864B)->
+   322e8c(159B) logical 2612B ret @320803, jt @320182 (index byte
+   @322ef0, table @322e9c inside 322e8c chunk len159; 322e8c tail-jmp
+   3201e4 @322e97; paired 17a260 x4 + 2ce190 x2 in 31ff3c, 2cdf10 x9 +
+   322f30 x1 in 3204dc, 17a260 x48 + 2cdf10 x19 + 2ce190 x5 in 320804);
+   chain C 322f30(102B)->322f96(701B)->323253(29B) logical 832B ret
+   @32326f (subobj +0xb8/+0x40 select, offsets 0x430/0x860 in
+   322f96, ring-cap divl [r15+8] @322fe3/@323020, 17a260 x1 +
+   178570 x1 + 8cffc0 x1); chain D 324610(57B)->324649(15B)->
+   324658(474B)->324832(8B)->32483a(12B) logical 566B ret @324845
+   (guard [[rsi]+0]!=0 chains @324635/641, 8cffc0 x1 @324673,
+   185020 x1 @3247b1, record-loop jmp @324817 jb 324670).
+   Independent unowned single-chunk begins (ret-inside-own-span + int3
+   pads; RECORD-ONLY, no mint pending lane call + validator pass):
+   3239a0 (785B, E8x2 @33c4ff fn 33c467 + @34a1a9 fn 34a088, subobj
+   [defrcx]+0x620 @3239f3, 17a260 x2 + 2ce190 x1); 323cc0 (814B, E8x13,
+   subobj +0x4e0 @323d21, 17a260 x2 + 2cdf10 x1, twin of owned 323ff0
+   +0x580 shape -- distinct body, do not merge); 324320 (751B, E8x3
+   @7e4369 fn 7e0530 x2 + @8714a0 fn 8701d0, subobj +0x6c0 @3245ac,
+   17a260 x4 + 2ce190 x1, type word [rcx+0x2ac] head-load @324356)
+   -- all owners=[] strict s408 (findings 1-4).
+   Hosts carried RECORD-ONLY s408 (next full re-grep ~s410): 2b6c20
+   (3375B, owners=[] strict s408), 3d1180 (1747B, owners=[] strict
+   s408), 2be295 (1671B, owners=[] strict s408) -- all stay
+   record-only until their lanes call (census-only re-check s408).
+   Flag census UNCHANGED s408: 41 mechanical, 0 NEW. */
+
+/* s409 E additions: NONE minted. Band 324850..325850 audited RECORD-ONLY:
+   owned rows (census-only s409 -- J slot_array60_bounds_accumulate
+   324850 (467B, E8x7, divl [r9+0xb0] @3248db), B/J component_slot_
+   find_default 324a30 (27B, E8x1 ->324a70), B/J component_slot_find_
+   by_type 324a50 (29B, E8x4 ->324a70), B/I/J component_table_find_
+   slot 324a70 (524B, E8x372 hot finder, no real outgoing), B/J
+   component_table_find_by_name_pair 324c80 (230B, E8x10 ->9a1850 x2),
+   B/J component_slot_matrix_build_from_entry 324d70 (492B, E8x10,
+   identity-init head + jt cmp $5 @324de2), C chooser_entry_category_
+   name 324fe0 (764B, E8x3 ->17ca10 x17), F/I/J spawn_slot_lookup_by_
+   id_and_prefix8_f 3252e0 (179B, E8x4 ->9a1850 x1) -- PROGRESS-E s409
+   finding 3(a)).
+   Sole unowned begin 3253a0 (3716B, E8x2 fn 60b610 @60b71f + fn
+   611c00 @6122ec; type word [rbx+0x2ac]-0x10 cmp $0x2c guard @325410,
+   jt @325431 tab @326150 idx @326170, 17ca10-family string-builder
+   x136: 17b550 x14 + 17ca10 x36 + 20e550 x7 + 9a1120 x50 + 9b6ac0 x29;
+   ret @32614d + jt data @326150..@326223; containing(326224)==None)
+   -- RECORD-ONLY, no mint (finding 1).
+   NOENTRY gap bodies 324f60 (56B, sign-triple: edx bits 0/1/2 ->
+   [rcx]/[rcx+4]/[rcx+8] via lea -1+2*x + cmova rs9d, ret @324f97) and
+   324fa0 (60B, same core on [rcx+0x40] byte -> [rdx] triple, ret
+   @324fdc) in the 132B gap after 324d70 -- RECORD-ONLY (finding 2).
+   Frontier owned 326230 (2000B, E8x3 fn 31e330; sign-triple build
+   @32626f..a3 helpers lea -1+2*x) with called legs 326a00 (902B,
+   E8x1 @3262ae; bounds +/-0x100 init [rcx+0xc0..0xec], ring divl
+   [r10+0xb0] @326ad8, 0x3c stride, flag-bit fixups [r9+0x38],
+   ret @326d85) and 326d90 (720B, E8x1 @326650; ptr-array grow x2
+   [rbx+0x48/60] via 8e2260, per-elem scale jt cmp $5 guard @326ee6,
+   calls 327630 @326f96 + 327430 @326fa6, ret @327046) --
+   RECORD-ONLY (finding 3(b)).
+   NOENTRY gap body 327430 (328B incl jt @327570: [rcx]-9 cmp $0x39
+   guard @327438 ja 32756d, 26 arms movl imm (9..0x3e) + incl/addl $3
+   (rdx), default addl $2; jt data @327570..) in 514B gap after
+   327060 -- RECORD-ONLY (finding 3(c)); owned 327060 (974B, E8x1
+   @31fd91 chain-A tail, divl [r14+0x50] @327135) and 327630
+   (begin @327630, called @326f96) census-only s409.
+   Independent destructor 327c90 (70B, E8x0 E9x7 sites @a0fce7..
+   @a26024 lea rax=@0x140b11798 -> [rcx] @327ca4, free [rcx+0x70]
+   via 9b6ac0 @327cb6 when [rcx+0x78]!=0, ret @327cd5) --
+   RECORD-ONLY (finding 3(e)); owned 327c00 (144B, E8x4+E9x3) /
+   327ce0 (233B, E8x9) / 327f60 (197B, qword x68 table home) /
+   328750 (9925B, E8x2) census-only s409.
+   327f60-clique unowned begins (RECORD-ONLY, no mint):
+   328050 (149B, key-match scan over [rcx+0x58] ring, div edi
+   @328095, 0x40 stride, ret elem-or-0); 3280f0 (31B shim ->
+   324a70 @328105); 328110 (65B, E8x4 fn 7fdf70, free [rcx+0x88]
+   via 1dfc30 @32812f, zero +0x88/90/98); 328160 (1516B,
+   affine-divsd @328244/248, sqrt-guard @328288, normalize gate
+   @32829f, vtbl *0x258 @328321, tail stores [rcx+0x70..80]);
+   NOENTRY gap getter/setter pair 328030 (13B clamp $0x32/[rcx+8])
+   / 328040 (14B getter [rcx+0x3b0]) in the 43B pad after 327f60
+   -- all RECORD-ONLY (finding 4).
+   Hosts carried RECORD-ONLY s409 (next full re-grep ~s410 STILL
+   OWED): 2b6c20 (3375B, owners=[] strict s409), 3d1180 (1747B,
+   owners=[] strict s409), 2be295 (1671B, owners=[] strict s409)
+   -- all stay record-only until their lanes call (census-only
+   re-check s409).
+   Flag census UNCHANGED s409: 41 mechanical, 0 NEW. */

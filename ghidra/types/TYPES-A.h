@@ -10385,3 +10385,329 @@ struct swa_peer_tail_elem_0057 { uint64_t pad_00; void *buf; uint64_t len; uint6
  *    See PROGRESS-A 15:52.
  */
 
+
+/* ADDENDUM186 (2026-12-10 15:58 UTC session): [singleton+0x38] == no_clip.
+   Keys: Lua setter no_clip@0x140b18478 -> store @0x1405b0ef8 (owner 0x1405b0960 ev_dae13cfb);
+   getter emit @0x1405b04f6 + cmp @0x1405b0539 (owner 0x1405afa60 ev_cb4edbbd);
+   serializer key lea @0x1402956a0 + suppress cmp @0x140295692 + load cmp @0x1402956be
+   (owner 0x1402950d0 ev_fde0a8a9) -- setter/getter/serializer AGREE.
+   Ctor DWORD 0x1010000 @+0x38 @0x140296c3e (owner 0x140296ba0 ev_852c2a69):
+   bytes +0x38=0 no_clip, +0x39=0 map_teleport, +0x3a=1 vehicle_spawning, +0x3b=0 photo_mode.
+   Writers: Lua setter, UI toggle stub 0x14079d8b0 ev_b07f0b12 cmp/sete/store + tail-jmp
+   republish 0x14079d9f0, network bulk packet+0x23 -> +0x38 @0x1408640ce (owner 0x14085f6a0 ev_3b65c747).
+   Gathers: Lua-tail @0x1405b10d1, UI-republish @0x14079dade, slot20 @0x1407b3598,
+   host-loop @0x140855b67, c2s-0x48 @0x14085a383. UI-mirror @0x14079c436 -> [[rbx+0x1a8]+0x70].
+   NO host-start clear (tile-editor 0x14088ba90 block writes +0x09/+0x31/+0x0a/+0x08 only),
+   NO slot20 flip-store, NO dispatcher one-shot, ZERO behaviour cmp gates in proven set
+   (1835-hit census, 14 proven; consumer lives in a physics/camera body -- do NOT merge
+   +0x38 defaults into neighbouring bytes). No struct layout changed; comment-only. */
+
+/* ADDENDUM187 (2026-12-10 15:58 UTC session; fifteenth head-byte census
+ * [singleton+0x08] == infinite_money -- comment-only, no persisted struct
+ * changed. Brace-neutral.
+ *
+ * Identity (setter/getter/serializer AGREE -- no alias divergence, unlike
+ * +0x0a/+0x39/+0x32): Lua setter key infinite_money@0x140b18288 (own-pefile
+ * cstr) -> store @0x1405b0daa in 0x1405b0960; getter emit @0x1405b01e6 +
+ * cmp @0x1405b0229 in 0x1405afa60; serializer second-entry key lea
+ * @0x1402951d3 + suppress cmp @0x1402951c5 + load cmp @0x1402951f1 + sete
+ * @0x1402951f4 in 0x1402950d0; load store mov %al,0x8(%rdi) @0x140295240.
+ * Ctor default 0: WORD [rcx+8]=0 @0x140296bc4 in 0x140296ba0 covers
+ * +0x08 infinite_money=0 AND +0x09 unlock_all_islands=0 (WORD lane -- the
+ * +0x08 census needed the WORD-aware rule: byte-form hits only).
+ * HOST-START CLEARS: tile-editor virtual_176 clear block @0x14088f9db
+ * mov %dil,0x8(%rax) in the +0x09/+0x31/+0x0a/+0x08 dil==0 run -- the ctor
+ * 0 therefore survives structurally, but a Lua/bulk-set 1 is RESET at host
+ * start (contrast +0x34/+0x36/+0x38 no-clear; like +0x31).
+ * Writers: Lua setter, UI toggle 0x14079d4b0 (51B, lea @0x140798d68),
+ * network bulk store packet+0x18 -> +0x08 @0x140864027 (prev packet+0x17
+ * -> +0xb, next packet+0x19 -> +0x33), host-start clear above.
+ * Readers: 11 behaviour cmp gates in the 6-line accessor-window byte-form
+ * set (map-display @0x14069d1b6 copy-inverted; save_scene_with_network_sync
+ * @0x140784f58/@0x140784f8c resource-counter bypass -- infinite_money==1
+ * skips both finite legs; applier gift-leg @0x140857673 sete select;
+ * economy-query @0x1405de9b6; sete-flag @0x14060b52e; flag-selects
+ * @0x14060c45a/@0x1406205d0/@0x14062f458; economy-charge
+ * @0x140781705/@0x1407839b4; economy-accumulate @0x140783a11) + factory-load
+ * read @0x14084b178 -> param_3+0x49 + 5 bulk gathers (Lua-tail @0x1405b1161,
+ * UI-republish @0x14079db9e, slot20 @0x1407b3628, host-loop @0x140855bf7,
+ * c2s @0x14085a35f) + UI-mirror @0x14079c2cc -> [[rbx+0x138]+0x70].
+ * Census: 12155 hits 0x8(%rax) image-wide; byte-form 314; proven-6 = 35.
+ * Remainder non-singleton (float/string/vtable/CRT/spill). sil/r15b legs
+ * @0x1407b6927/@0x1407ffab2 recorded by address (value-select shape).
+ * Do NOT merge +0x08 with +0x09 (same WORD ctor lane, different packet
+ * lanes +0x18 vs +0x09-host-clear neighbour; +0x09 has its own census).
+ * See PROGRESS-A 2026-12-10 15:58 UTC (ADDENDUM187).
+ */
+
+/* ADDENDUM188 (2026-12-10 16:0x UTC session; [singleton+0x08] infinite_money register-lane
+ * zero-proofs -- comment-only block, no persisted struct changed.
+ * Leg A @0x1407b6927 (owner c_event_logic_to_game_executor 0x1407b6060 idx6, JT @0x1407b9208):
+ *   cmp %sil,0x8(%rax) jne epilogue -- %sil==0 PROVEN (head xor/mov @0x1407b60b4/b7 before
+ *   JT dispatch @0x1407b60e4; later %esi writes are in other arms idx1/idx3/idx4, not on the
+ *   idx6 JT path; %rsi callee-saved; accessor 0x140296940 has no %rsi write). Semantically:
+ *   infinite_money!=0 skips the [rbx=[sim+0x3640]+0x90]=0xb4 + vcall*0x128 leg @0x1407b6931/694a.
+ * Leg B @0x1407ffab2 (owner c_game_state_vehicle_editor::virtual_160 0x1407fdf70 cil block
+ *   @0x1407ffaa0): cmp %r15b,0x8(%rax) jne shared-tail -- %r15b==0 UNREACHABLE on the
+ *   pointer path (@0x1407ff1fd mov %rax,%r15 from 0x1406252d0 chain; 256-aligned pointer
+ *   only) and on the counter path except via the jb @0x1407ffa80 guard (r12 copy of r15d
+ *   @0x1407ff88f, inc @0x1407ffa47; jb taken iff r12==0). NOT a proven-zero gate: the cmp
+ *   compares the byte against a live register byte. Credit leg @0x1407ffac4-d3 reachable
+ *   only when byte==r15b (pointer path: byte==0+aligned ptr, or byte==counter on counter path).
+ * Replaces the ADDENDUM187 finding-3g "zero-proof NOT found in 120-line windows" bound for
+ * these two legs. No other +0x08 leg affected; 11 proven cmp gates unchanged. */
+
+/* ADDENDUM189 (2026-12-10 16:08 UTC session; economy charge/accumulate bodies
+ * behind the [singleton+0x08] infinite_money gates @0x140781705/@0x1407839b4/
+ * @0x140783a11 -- comment-only block, no persisted struct changed.
+ *
+ * Counter field: [holder]+0xbbb28 is the shared i32 money/resource counter
+ * (read/cmp in save_scene_with_network_sync @0x140784f60, sub/add sites in
+ * this session's bodies; full 28-hit disp32 census in PROGRESS-A). No clamp
+ * exists on any add/sub in 0x140783900/0x1407816f0 (signed i32 wrap possible
+ * in principle from world-extracted counts x queried rates -- runtime-gated,
+ * no defect minted).
+ * Ring header shape used throughout: {buf+0x00, cap+0x08, head+0x0c,
+ * count+0x10} with divl-cap indexing (0x140783950/a3a/ad4 walks).
+ * Cost query 0x14042e930 (kind,flag) -> {2,5,50,100,500,1} x (flag?2:3);
+ * kind2..10 JT at 0x14042e9ac, default arm 1.
+ * Accumulator object (rdi in 0x140783900, from spatial_hash_get_or_create
+ * 0x140576ed0): ints at +0x08/+0x34/+0x38 (zero-and-add legs), f32s at
+ * +0x150/+0x154 (ring-A/B accumulates). Finite-path only (infinite_money!=0
+ * skips @0x140783a11 -> outer continue @0x140783df9).
+ * Holder arg: rcx (rsi homed in 0x140783900; *rcx deref @0x1407839ba);
+ * ring arg: rdx (r13 homed, {+0x00/+0x08/+0x0c/+0x10}).
+ * Wire-0x36 caller of 0x1407816f0 (JT idx53, @0x1408682bc): preceded by
+ * 0x1406948d0 base-event maker (vt 0x140b13308->0x140af3ef0 overwrite,
+ * slot0 0x140695720) -- event payload semantics NOT claimed.
+ * See PROGRESS-A 2026-12-10 16:08 UTC (ADDENDUM189).
+ */
+/* 2026-12-10 16:12 UTC session: ADDENDUM190 save-scene exit-body completion (record only; no persisted struct changed -- save_scene_with_network_sync 0x140784e30 tail @0x140785019..0x1407857c3 is ONE linear block inside the same 2452B body, NOT a sibling function; branch/call censuses in PROGRESS-A ADDENDUM190). Decompress gate singleton+0x108 @0x14078501e (je -> @0x1407852bc publish when byte==0): byte!=0 runs inline sidecar decompress @0x14078502b-0x1407850b8 (len dword @[scene+0xa0] trusted into 0x1409b6adc alloc + 0x14017dd50 inflate, discarded on success) then unpack-transplant @0x1407850da-0x140785296 (0x140911a10 serialize of [rsp+0x40] pair -> [rsp+0x70] ring; per-elem 0x20-stride lookup 0x1404710f0 + 0x408 alloc 0x14095ca68 + ctor 0x14017b550 + ring-grow 0x1408e2260 + transplant 0x14017ca10/0x1409a1120 + register-tail 0x1404714b0 + [rax+0x338]=1 @0x140785268). Publish @0x1407852bc: 0x80B snapshot copy [r14+0x10..] -> stack, 0x140556d90(rcx=[holder]+0x10) -> rsi, u16 [scene+0x100] -> ebx arg, 0x408 alloc/ctor 0x1404be240, 0x14021cf70 decompress pair, chain 0x1404c82a0/0x1404c9060/0x1404c39b0/0x1401f0f90, 0x1404c8eb0 + 0x1404c3c50, then call save_scene_vehicles_multi 0x1407857d0 @0x1407854e7 (rcx=r15, rdx=[rsp+0x60], r8=r13, r9=rdi, [rsp+0x20]=rbx, [rsp+0x28]=u16 scene+0x100, [rsp+0x30]=saved counter). Write-dedup tail @0x1407854ec-0x14078573f: count [r13+0x1d0] loop (idx divl cap [r13+0x1c8]); skip [r13elem+0xa0]!=0; 0x14022d250(rcx=[elem+0x108]+0x18, edx=counter [holder]+0xbbb28, r8d=[holder]+0xbbb2c); '%s: %s' @0x140ae18ee format via 0x14017ca10/0x1409a1120/0x1409a1850 str-equality test (bl dedup flag); position encode: ([scene+0xd0] movsd *0.001+0.5)*1000 floor 0x1409d9728 -> ebx*1000 -> cvtdq2ps -> comiss vs 156000.0f [0x140bb4de0] -> seta cl -> [holder+0x64c4]+cl divl [holder+0x64c0] rem *0x270 + [holder+0x64b8] -> rcx for 0x140578f80(edx=[rsp+0x60]) -> vcall *0x0 + *0x30 (rdx=r12) -> spatial_hash_get_or_create 0x140576ed0 @0x1407856eb -> emit 0x14022d300(rcx=[elem+0x108]+0x18, rdx=[rax], r8d=[rax+8], r9d=[rax+0x34], xmm [rax+0x150]/[rax+0x154] -> [rsp+0x20]/[rsp+0x28], [rsp+0x30]=[rax+0x38]). Cleanup @0x14078573f: free [rsp+0x70] pair (0x1409b6ac0) + sized-delete 0x408 (0x1408df050 + 0x14095c65c) gated, then epilogue @0x140785787 (cookie 0x14095c3a0, xmm6-10 restore, pops, ret @0x1407857c3). Failure exits @0x140784f6c/@0x140784f74 (dil/bl gates ADDENDUM189) jump STRAIGHT to @0x140785787 epilogue -- no publish, no vehicles-multi call, no leaky partial state past the entries already freed on that path (see PROGRESS). */
+
+/* ADDENDUM191 (2026-12-10 16:18 UTC session; P61/P62 static re-verification
+ * -- comment-only block, no persisted struct changed.
+ *
+ * Menu publish object (rdi in 0x140840120, large menu object):
+ *   +0xbdc28 u8 has_item flag (cmpb @0x140840226 gates the guarded leg;
+ *   @0x140840481 is the flag==0 twin leg which does NOT read [bdc68]+0x38);
+ *   +0xbdc58 / +0xbdc60 / +0xbdc68 / +0xbdc70 ptr fields (0x48-byte objects,
+ *   vtbl 0x140b718c8 on bdc68-class / 0x140bafb20 on bdc70-class; ctor-zero
+ *   @0x140898548/54f in menu ctor; dtor-clear via 0x14089de80/0x14089dd90
+ *   @0x14089a640/63a). P62 fault legs: [bdc68]+0x38 reads @0x14084028f
+ *   (guarded by 0x140211de0 al-test @0x140840284) and @0x1408403f6
+ *   (unguarded on the bdc28!=0 path). Tail null-checks bdc68
+ *   (@0x140840617) -- the deref-before-check asymmetry is the finding.
+ *   Fail/success arms @0x140843a31(fail bdc28=0) / @0x14084373a(success
+ *   bdc28=1) do NOT write bdc68 (own grep) -- invariant unestablished.
+ *
+ * Editor publish object (rsi in 0x140802e50):
+ *   +0x50 u8 update flag (cmpb @0x140803581 selects 9ca0-read arm vs
+ *   [rsi+0x48] arm); +0x9ca0 ptr (0x48 obj, vtbl 0x140b718c8);
+ *   +0x9ca8 ptr (0x48 obj, vtbl 0x140bafb20, head-allocated @0x14080356f).
+ *   P61 fault leg: [9ca0]+0x38 read @0x14080369a with NO antecedent null
+ *   check in the walked window; tail @0x140803833 test+je null-tolerant.
+ *   Poll owner has three lea [rsi+0x9ca0] refs (@0x1407da6bc/d2/e4) --
+ *   consume/null leg recorded, store walk owed. Do NOT merge the
+ *   +0x38-field reads (both are [ptr+0x38] on DIFFERENT objects).
+ * See PROGRESS-A 2026-12-10 16:18 UTC (ADDENDUM191). */
+
+/* ADDENDUM192 (2026-12-10 16:21 UTC session; editor poll walk by ADDRESS
+ * -- comment-only block, no persisted struct changed.
+ *
+ * Editor poll owner (rsi in FUN_1407d6740, 16673B/425 body
+ * 0x1407d6740-0x1407da860, REA-contained ev_86c6a351; vtable-only,
+ * REA callers [] ev_44bd5a34): mode dword [rsi+0xe7c] selects
+ *   mode6 leg @0x1407da6b1: [rsi+0x9ca0] via getter 0x14017b3b0
+ *     (mov rax,[rcx]; ret) x3 @0x1407da6bc/d2/e4, fields
+ *     +0x28/+0x29/+0x30, NO null test before first deref;
+ *     success -> submit 0x140802e50 @0x1407da6fe (edx=7),
+ *     fail -> submit @0x1407da70d (edx=0) + apply 0x14062f480.
+ *   mode7 leg @0x1407da724: [rsi+0x9ca8] via same getter x3,
+ *     same done/failed/result gates, submits @0x1407da7c4/7ee.
+ *   Poll body stores NOTHING to [rsi+0x9ca0]/[rsi+0x9ca8]
+ *   (full-body grep: lea+getter-call only) -- no poll nulling
+ *   store exists. [editor+0x9ca0] writers image-wide (disp32
+ *   census): ctor-zero @0x1407cc89c (inside FUN_1407cbae0,
+ *   REA resolve ev_0c3d22ad; rbx==0 there), publish tail
+ *   null-store @0x140803869 (mov %rbx,[rsi+0x9ca0], rbx==0),
+ *   holder-replace store via 0x14089de00 @0x140801ca4
+ *   (lea [r14+0x9ca0], r14==editor inside virtual_160
+ *   0x1407fdf70 -- the create-job install, REA resolve
+ *   ev_6209fdcb). [editor+0x50] update flag has no direct
+ *   disp32 writer in the editor cluster found this session
+ *   (grep x0 beyond the cmp @0x140803581) -- flag provenance
+ *   remains the open half of P61 reachability.
+ * See PROGRESS-A 2026-12-10 16:21 UTC (ADDENDUM192). */
+
+/* ADDENDUM193 (2026-12-10 16:26 UTC) -- editor mode dword [editor+0xe7c] provenance;
+   comment-only, no struct added. Editor mode is written by exactly ONE instruction:
+   mov %edi,0xe7c(%rsi) @0x14080313f inside vehicle_editor_workshop_submit_item_update
+   (0x140802e50), where %edi = movslq %edx (2nd arg). Image-wide census of store-form
+   `mov ...,0xe7c(reg)` = 4 hits: @0x140318954 (qword ladder, FUN_140318310, FP),
+   @0x1403492a7 movss FP, @0x140741316 mov %ebx,0xe7c(%rbp) (scene-load frame FP),
+   @0x14080313f (THIS one). Callers of 0x140802e50 (29 E8 sites) pass edx in
+   {0,7,6,9,2,setne}: only virtual_160 cmd27 @0x14080141e passes 6. Publish head JT
+   @0x1408038b0 (old mode, idx6/7 -> store) and post-store JT @0x1408038dc (new mode,
+   idx6 -> epilogue @0x140803892) make mode assignments 6/7 side-effect-light.
+   Poll (FUN_1407d6740) mode6 leg reads mode but never writes it; its success path
+   calls publish(edx=7) -> mode7. virtual_160 (0x1407fdf70, vtable slot0 VA 0x140b52598,
+   REA callers []) is the UI-command entry; cmd = [argframe+0x3b8]-2, JT @0x1408029bc,
+   cmd27 idx25 -> @0x1408013cd. Consequence for P61: poll fault @0x1407da6c8 requires
+   mode==6 AND [editor+0x9ca0]==0 simultaneously; mode6 is only set by cmd27 AFTER
+   the job-slot state at that moment (holder-replace install precedes in same cmd27?
+   NO -- cmd27 block does NOT touch 0x9ca0; it only sets mode via publish).
+   Whether cmd27 can fire with [editor+0x9ca0]==0 (fresh editor, no prior create)
+   is the remaining P61 reachability question -- runtime UI trace, not another census. */
+
+/* 2026-12-10 16:33 session ADDENDUM194 (menu P62 invariant settled except one
+ * 6-insn window; comment only, no persisted struct changed -- supersedes the
+ * 16:18 ADDENDUM191 comment's "invariant unestablished" gloss in place):
+ * [menu+0xbdc28] u8 FLOW SELECTOR (1 = flow A new-item AND flow B zero-arm
+ *   create; 0 = flow B nonzero/fail). Flow A create job = +0xbdc58, submit =
+ *   +0xbdc60 (wrapper 0x14083fa00, branches on bdc28 @0x14083fb0f, never reads
+ *   +0xbdc68). Flow B create job = +0xbdc68, submit = +0xbdc70 (wrapper
+ *   0x140840120 with-modxml; set-arm derefs [bdc68]+0x38 @0x14084028f/3f6,
+ *   twin @0x140840481 reads no bdc68).
+ * bdc68 writers image-wide (11-hit census scratch/p62inv_1630/census_bdc68.txt):
+ *   ctor-zero @0x140898548; tail-null @0x14084064a (0x140840120);
+ *   holder-replace install lea @0x140845d4b -> 0x14089de00 (flow-B create,
+ *     virtual_176); poll-fail-null @0x14083f75a (virtual_40 fail arm -- NEW,
+ *     corrects ADDENDUM191 three-writer enumeration).
+ * Invariant "bdc28==1 => bdc68!=0": FALSE on flow A (benign, wrapper never
+ *   derefs bdc68), ESTABLISHED on every reachable 0x140840120 set-arm entry
+ *   (poll-ok null-tests the slot @0x14083f647 before the call; flow-B-nonzero
+ *   enters with bdc28==0 twin). P62 downgraded to no-defect on static
+ *   evidence; ONE residual: does the flow-B-nonzero block @0x140845e7f-e93
+ *   store bdc28=0 before call 0x140840120 @0x140845e93? 6-insn read owed.
+ * Editor twin P61 UNAFFECTED (editor poll derefs unguarded, menu poll tests).
+ */
+
+/* 2026-12-10 16:36 session ADDENDUM195 (P62 6-insn residual CLOSED; comment
+ * only, no persisted struct changed -- supersedes ADDENDUM194's "one residual"
+ * gloss in place): flow-B gate cmpq $0,0x450(%rbp) @0x140845c87 jne
+ *   0x140845d68. Fall-through (==0): movb $1,0xbdc28 @0x140845c95, holder-
+ *   replace create into +0xbdc68 @0x140845d4b-5e, jmp 0x140845ea5 (poll
+ *   submits later; NO call to 0x140840120 on this path).
+ * Landing (gate!=0): movb $0,0xbdc28 @0x140845d68 is the first insn, then
+ *   falls through [menu+0xbdc20]=[rbp+0x450] @0x140845e86 -> call
+ *   0x140840120 @0x140845e93. Full 113-insn window @0x140845c87-e93 (own
+ *   text_dump): exactly 2 bdc28 accesses (set1 fall-through, set0 landing),
+ *   2 bdc68 accesses (zero-arm create only); no other branch targets the
+ *   landing/call. So flow-B-nonzero ALWAYS enters the wrapper with
+ *   bdc28==0 (twin @0x140840481, no bdc68 deref) even if flow A previously
+ *   set bdc28=1. Cross-flow sequence REFUTED. P62 fully closed benign:
+ *   fault legs @0x14084028f/3f6 real, precondition unreachable. Fix sketch
+ *   (null-check both reads) stays withdrawn. Editor twin P61 unaffected.
+ */
+
+/* ADDENDUM196 (2026-12-10 16:41 UTC session; full-client Wine probe).
+ * Runtime environment note, no persisted struct changed: stormworks64.exe
+ * under Wine 8.0 + Xvfb loads and runs to its SteamAPI_Init gate, then
+ * shows "Steam must be running..." (@0x140b892a0) / "Steam API cannot
+ * initialize..." (@0x140b4e388) and exits (log.txt 0 bytes, no crash.dmp).
+ * No Steam client exists on this host. All P-list runtime discriminators
+ * that need the client UI (P61 editor poll fault @0x1407da6c8 etc.) stay
+ * static-only until a Steam client (or scratch-copy stub) is provided.
+ * server64.exe runs offline (ADDENDUM191) -- server-side discriminators
+ * (P51/P54) remain viable. Probe record: scratch/wineclient_1641/README.md.
+ */
+
+/* ADDENDUM197 (2026-12-10 16:47 UTC session; server64 P54 runtime discriminator).
+ * Runtime environment note, no persisted struct changed: server64.exe under
+ * Wine 8.0 + Xvfb (pty console) boots fully offline past tier1 +
+ * steamnetworkingsockets: logs on to Steam CM (LogOn OK with
+ * steam_appid.txt present), auto-writes a default server_config.xml
+ * (save_name="autosave_server", seed 20476) under %APPDATA%\Stormworks,
+ * creates working_server/ + saves/autosave_server/ at boot, and ticks
+ * (22-75 tps). Console input is the CRT ReadConsoleW wrapper at server64
+ * VA 0x14083c5c9 (sole ReadConsoleW call site; import @0x1408e62b0) -- pipe/
+ * FIFO stdin cannot drive it. PTY-sent ?save/help lines echoed but produced
+ * NO save (saves/autosave_server mtime frozen; no saves/<named>/) -- delivery
+ * unproven, so P54 stays static-confirmed, runtime-consistent only. A
+ * work/-local server_config.xml is IGNORED (authoritative path is the
+ * Roaming one). Probe record: scratch/serverdisc_1647/README.md.
+ */
+
+/* ADDENDUM198 (2026-12-10 17:44 UTC session; server64 console-delivery probe
+ * synthesis -- environment note, no persisted struct changed): prior
+ * sessions' unlogged Frida/pty probes (consoleproof_1659, consoleproof2_1727)
+ * plus this session's static pin of server64.exe's CRT wide-fread funnel.
+ * The ready-test @0x14084aca4 returns (FILE flag & 0x40); eax=0 (2 hits in
+ * driver_addr2) routes the wide core @0x14083c33c to its ReadFile leg, yet
+ * no ReadFile return was ever logged and the reader thread blocked outside
+ * the core (pipe_read/do_sys_poll wchan). PTY bytes echoed but never
+ * completed a line -- delivery fails upstream of the CRT gate (Wine console
+ * queue), so P54 stays static-confirmed, runtime-consistent only. Full
+ * record: scratch/consoleproof3_1744/README.md. wineconsole --backend=curses
+ * attempt left a detached server (killed); no result. */
+
+/* ADDENDUM199 (2026-12-10 17:52 UTC session; server64 consolechain_1750 static pin -- comment-only, no persisted struct changed, brace-neutral).
+   Server64 (separate binary, PROGRESS-only VAs) stdin funnel upper chain above the underflow sole caller @0x140825213:
+   underflow 0x14083bc2c (359B) <- fread-family 0x140825040 (608B, dual legs: direct wide-core call @0x1408251e6 when
+   buffered amount >= remaining [rbp=elem*count], else single-byte underflow loop @0x140825213 returning byte in al,
+   -1 EOF) <- locked wrapper 0x1408252c0 (165B: EnterCriticalSection(FILE+0x30) via thunk 0x140824788 [IAT 0x1408e6410]
+   / LeaveCriticalSection via thunk 0x140824794 [IAT 0x1408e6408]) <- exactly 3 E8 callers {0x14012b1a7 in 0x14012af10
+   (813B, file helpers "rb"), 0x14012bd19 in 0x14012b240 (3339B, "rb"/"wb" + recursive_directory_iterator), 0x1408252b3
+   in thunk 0x1408252a0 (29B, no E8 callers)}. No qword/vtable refs anywhere in the funnel; NO app-level std::getline
+   caller exists statically -- console vs file discriminates only by FILE* identity (stdin, fd 0) at runtime.
+   Frida injection revised: hook wide-core 0x14083c33c return (or underflow exit @0x14083bc59 al=byte), write into
+   streambuf get-area ([rsi] @0x14083bcc5) -- NOT a getline caller. Save-handler correction: scheduler is 0x1401689f0
+   (177B, allocs 0x20 event [obj+8]=2, copies string field [rbx+0xc]) called @0x1404c1f03/@0x1404c1f75 from handler
+   0x1404c1d20 with rcx=owner+0x668 and the built string as rdx in BOTH 1-arg and bare forms; ADDENDUM198's
+   "@0x140174350" was a misread (0x140174350 is a 735B ring walk, no call from handler). Handler itself: 0 E8 callers,
+   0 qword hits (Lua C-function / indirect registration). Both owners' FILE* helpers use wide mode strings
+   "rb" @0x14095d808 / "wb" @0x14095d840 (sole rip-lea hits @0x14012b10e/@0x14012bc92/@0x14012bd51). */
+
+/* ADDENDUM200 (2026-12-10 17:54 UTC session; server64 ?save scheduler+consumer walk -- comment-only, no persisted struct changed, brace-neutral).
+   Server64 (separate binary, PROGRESS-only VAs) c_client_to_server_request_send_chat_message event (alloc 0x20 in 0x1401689f0):
+   +0x00 vtable 0x140959bb0 (COL 0x1409df870 -> TD c_client_to_server_request_send_chat_message, slot0 0x140163390 -> 0x1400da960 stream reader);
+   +0x08 dword type word =2; +0x10 pw_msvc_string {ptr@+0x0,len@+0x8,cap@+0xc} FULL copy of source (reserve 0x1400cf850, memcpy 0x1408180f0 len+1,
+   len store at +0x18); +0x18 dword cached source len. Source buffer freed after copy (0x14082b3b8) -- copy-not-steal.
+   Dedicated-server ?save staging is a SEPARATE global string at [owner+0xcca98] (lea @0x14069a010, sole disp32 hit) sanitized vs
+   charset @0x1409a28c0 then flag [owner+0xcca92]=1 (@0x14069a0d1, disp32 count 1 = write-only); submit event is 8B
+   c_event_game_to_logic_save_scene (vt 0x14099a450 over base 0x140981220, slot0s dtors 0x14053a560/0x14053a3e0, zero payload).
+   Logic save path (owner 0x1405bfc30) builds "saves/<[[r15]+0xbaa38] save_name>" + "saves/autosave_server" + "working_server" fs call;
+   staging at +0xcca98 has zero readers image-wide. Full record: scratch/sched1689_1751/README.md. */
+
+/* ADDENDUM201 (2026-12-10 18:09 UTC session; server64 Frida injection proof attempt inject9_1758 -- comment-only, no persisted struct changed, brace-neutral).
+   Server64 (separate binary, PROGRESS-only VAs) CRT FILE table at VA 0x140aaf770 (lea r11,[rip+0x2733c4] @0x14083c33c+0x69):
+   entry(fd) = tab_ptr[fd>>6] + (fd&63)*0x48; +0x28 osfhandle (u64), +0x38 flags byte (bit0x40=console-input per ready-test
+   0x14084aca4 returning flag&0x40), +0x39 mode byte (2=wide/console per wide-core gate @0x14083c5a5 cmp [rsp+0xa0],2).
+   Runtime census (Wine pty): fd0 flag 0xc1 handle 0x10, fd1 0xc1/0x14, fd2 0xc1/0x18, fds3..7 flag0/handle-1 (closed).
+   CRT std-handle init 0x1408382e4: GetFileType 2->flag|=0x40, 3->flag|=8, fail->flag|=0x40+handle=-2.
+   Frida entry-hook args[] on wide/narrow cores are SHIFTED under Wine (fd/cnt garbage); returnAddress + ready-return eax reliable.
+   Narrow core 0x14083b5e8 fires continuously (main tid, locked wrapper ra 0x14083b5d3, fds 13..77) = periodic file polls, NOT console;
+   wide core 0x14083c33c fires only during boot (22875x, ReadFile-leg), ReadConsoleW sole site @0x14083c5c9 never called.
+   No delivered/injected console line achieved; P54 runtime status unchanged (static-confirmed only). Full record: scratch/inject9_1758/README.md. */
+
+/* ADDENDUM202 (2026-12-10 18:43 UTC session; server64 console-delivery takeover + loop hunt -- comment-only, no persisted struct changed, brace-neutral).
+   Server64 (separate binary, PROGRESS-only VAs) CRT FILE entry layout (inside 0x48-stride table at VA 0x140aaf770,
+   entry(fd) = tab[fd>>6] + (fd&63)*0x48): +0x18 fd dword (fileno helper 0x1408381b8 returns [rcx+0x18]);
+   +0x28 osfhandle (u64); +0x30 FILE lock object (Enter/LeaveCriticalSection thunks 0x140824788/0x140824794);
+   +0x38 flags byte (bit0x01 open, bit0x02 append?, bit0x40 console-input per ready-test 0x14084aca4,
+   bits 0x48 = pushback-present test in wide core @0x14083c4e9); +0x39 mode byte (2=wide/console per wide-core
+   gate @0x14083c5a5 cmp [rsp+0xa0],2; runtime fd0 mode=0 under Wine GUI => wide entry takes ReadFile leg);
+   +0x3a/+0x3b/+0x3c pushback slots (wide core drains @0x14083c4f1/51b/547, 0x0a sentinel);
+   +0x14 stream-state dword (underflow bit tests @0x14083bc74-ba; bits 0x2000/0x1000/0x1/0x10).
+   Wide core 0x14083c33c (1101B): ready-test @0x14083c56d -> je ReadFile leg 0x14083c5fe (ReadFile @0x14083c61b
+   IAT 0x1408e6068); flag<0 + GetConsoleMode(0x1408e62b8) OK @0x14083c59b + mode==2 -> ReadConsoleW @0x14083c5c9
+   (IAT 0x1408e62b0, sole site). Runtime census (:127 GUI, fd0 flag=0xc1 handle=0x44 mode=0): wide never fires
+   for console; narrow = locked-wrapper file polling (main tid, ra 0x14083b5d3, fds 13..77);
+   X-key typing into wineconsole GUI never echoes (v8/v9). Unattended periodic save observed once
+   (~10 min scale, tick%36000-consistent, n=1, period unpinned). Full record: scratch/userconsole2_1837/README.md. */
+
+/* ADDENDUM203 (2026-12-10 18:46 UTC) -- server64 CreateThread walk; comment-only,
+   no layout changed. Server64.exe VAs are PROGRESS-only (never filed vs stormworks64).
+   - CreateThread IAT 0x1408e61a8 x4 verified: fn in r8 (NOT rdx -- rdx = stack size).
+     START-A 0x14010faa0: singleton getter 0x14010f100 (TLS gs:[0x58] init-once)
+       + WaitForSingleObject([+0x10], INFINITE); spawner owner-head 0x14010f493 (0 E8 callers).
+     START-B 0x140114120: trampoline -> 0x140113d00 (1044B metadata builder:
+       project/stormworks/v1.15.27/geometa.co.uk). Used by 2 sites.
+     START-C 0x14082bee4: MSVC CRT _beginthreadex wrapper (owner 0x14082c01c);
+       alloc 0x14082bfb8 + GetModuleHandleExW + CreateThread + ExitThread chain.
+   - Funnel census (levels 0-3, own E8 scan): underflow/fread-family/locked-narrow/
+     locked-wide/chunked/wide-core/narrow-core/fileno = 0 hits in all start bodies.
+   - Save handler 0x1404c1d20: 0 E8 callers; chat handler 0x140699ca0: 1 caller
+     @0x1406ada7a; submit 0x1406b0c60: only from chat handler. Console entry is
+     chat-borne (bounded: E8 scan; vtable/indirect entry not excluded).
+*/
