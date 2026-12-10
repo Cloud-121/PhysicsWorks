@@ -72,6 +72,12 @@ Last findings: 2026-12-09 21:20 UTC.
   binary-overview analysis doc.
 - `workers/`: the focus/task definition each worker was given (what to look at, what to avoid
   duplicating with other workers).
+- `patches/`: a reversible patcher (`apply_patch.py`) turning several findings (Lua arg-queue
+  and dead-AABB perf fixes, the P41 multiplayer null-guard, Lua hook aborts, and the F-P12
+  creature template bounds check) into byte patches, relocated and re-verified against a newer
+  build than the one the findings were written against; see `patches/README.md`. It modifies
+  your own exe in place (with a `.pre-patch.bak` backup) and refuses unknown builds unless
+  told otherwise.
 - `ghidra/`: the shared Ghidra config. `symbols.txt` (generated: every name we're confident
   about), `types/` (recovered structs as C headers), `overrides.txt` (hand decisions),
   `CONFLICTS.md` (generated: where workers disagree) and `scripts/` with
