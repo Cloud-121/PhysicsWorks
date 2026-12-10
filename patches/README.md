@@ -418,11 +418,23 @@ NUL made the +2 length safe: "Welcome to …" (loading text), "Shirt/Hoodie
 Deliberately untouched: functional/path strings (AppData path,
 `/Stormworks/` folder, wide user-folder component), the standalone
 `Stormworks` at `0x140c61ee8` and `Stormworks Logo` (likely asset-name
-keys), `Xmas Stormworks` with 0 pad, help-sentence occurrences (mid-string,
-would need tail-shift hunks), and the title logo itself — that is a
-texture (`rom/graphics/ui/logo_d.txtr`, 17 MB), not text; rebranding it
-needs image regeneration/repacking, not a byte patch. Current exe:
+keys), `Xmas Stormworks` with 0 pad, and help-sentence occurrences
+(mid-string, would need tail-shift hunks). Current exe:
 `55274c0d0858fe8f1a54b7168bc7e0b07a0f0c0bec9f629514e143e831d131b4`.
+
+**Title logo texture (`rebrand_logo.py`):** the title/loading logo is a
+texture (`rom/graphics/ui/logo_d.txtr`, TXTR v3 format 2: 25-byte header,
+then raw 2048×2048 RGBA stored bottom-up). `rebrand_logo.py` flips it to
+display orientation, clears only the wordmark band, redraws
+"PHYSICSWORKS" (DejaVu Sans Condensed Bold, white with the original
+green drop-shadow sampled from the asset), and packs it back with the
+header byte-identical. Icon pixels outside the band are verified
+unchanged; `--restore` copies the `.pre-physicsworks.bak` backup back.
+Rebranded texture SHA-256:
+`5087f8a1d1bf1afda1f81f56b08a9108598bf91142f5efbdef08698d073d058e`
+(original `e8e634b90204d9123c004c72062df5cab95985adb0015f4884feaa3be4209fce`).
+Steam verify/update will overwrite both the exe patches and this
+texture; re-run both scripts afterwards.
 
 **Hook threshold raised to 30 s (hunks 31–32, `hook_limit_*_30s`):** after
 hunks 5–6 first shipped, the stock 1000 ms limit proved too tight on this
