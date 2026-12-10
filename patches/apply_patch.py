@@ -775,6 +775,22 @@ HUNKS = (
             (0x14025AC5B, bytes.fromhex("ba73020000")),  # mov edx,0x273 (after)
         ),
     ),
+    # 47) Photosensitivity-screen disclaimer: localized string id 0xaa1
+    #    (warning body, registered at 0x140267774 under the
+    #    "PHOTOSENSITIVITY WARNING" title id 0xaa0) redirected to the same
+    #    disclaimer storage as hunks 44-45. The screen shown right after
+    #    the Geometa splash now reads the disclaimer as its body text.
+    Hunk(
+        name="disclaimer_redirect_warning",
+        va=0x140267774,
+        old=bytes.fromhex("4c8d05f5449a00"),
+        new=bytes.fromhex("4c8d051615b200"),
+        description="Register disclaimer as localized string id 0xaa1 (photosensitivity screen body, after Geometa splash)",
+        context=(
+            (0x14026776F, bytes.fromhex("e87cf3feff")),  # call register-next (before)
+            (0x14026777B, bytes.fromhex("baa10a0000")),  # mov edx,0xaa1 (after)
+        ),
+    ),
     Hunk(
         name="hook_limit_component_30s",
         va=0x1403903F8,
