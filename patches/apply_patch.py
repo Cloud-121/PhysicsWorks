@@ -759,6 +759,22 @@ HUNKS = (
             (0x1402578FD, bytes.fromhex("ba72000000")),  # mov edx,0x72 (id still 114, after)
         ),
     ),
+    # 46) Loading-screen disclaimer: localized string id 0x273
+    #    ("Loading...", single display site at 0x14068ce24 in loading UI
+    #    construction) registered from 0x14025ac54 is redirected to the
+    #    same disclaimer storage as hunk 44. The loading screen status
+    #    text now reads the disclaimer instead of "Loading...".
+    Hunk(
+        name="disclaimer_redirect_loading",
+        va=0x14025AC54,
+        old=bytes.fromhex("4c8d053dda9400"),
+        new=bytes.fromhex("4c8d0536e0b200"),
+        description="Register disclaimer as localized string id 0x273 (loading screen status text, was 'Loading...')",
+        context=(
+            (0x14025AC4F, bytes.fromhex("e89cbeffff")),  # call register-next (before)
+            (0x14025AC5B, bytes.fromhex("ba73020000")),  # mov edx,0x273 (after)
+        ),
+    ),
     Hunk(
         name="hook_limit_component_30s",
         va=0x1403903F8,

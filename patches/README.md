@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (41 active hunks, 7 disabled, reversible)
+# Stormworks performance + multiplayer patch (42 active hunks, 7 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with two small,
 in-place byte changes taken from this repo's findings, **relocated and
@@ -433,6 +433,11 @@ redirected to it (disp32 only). Note the older `brand_welcome` hunk
 patching the original string bytes is now superseded by this redirect
 for id 114's displays. Current exe:
 `4c3b2cb259c56d25d0ad727a131a159bb992cead01b4178be6558b579ea7ec1a`.
+Hunk 46 (`disclaimer_redirect_loading`) additionally redirects localized
+string id 0x273 ("Loading...", single display site in loading-UI
+construction at `0x14068ce24`) to the same storage, so the disclaimer
+reads on the loading screen itself. Current exe:
+`0b4b0d544ce4a52fa0aaefe1662080f199d8f9df9e1322c095af120001780e5a`.
 
 **Load-view temp2 borrow (hunks 44–46, `loadview_*_borrow`):** in the
 three duplicated case blocks of load-view body `0x140681430`

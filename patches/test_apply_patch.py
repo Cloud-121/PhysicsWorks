@@ -229,6 +229,8 @@ class RealHunks(unittest.TestCase):
         redir = next(x for x in patch.HUNKS if x.name == "disclaimer_redirect")
         store = next(x for x in patch.HUNKS if x.name == "disclaimer_storage")
         self.assertEqual(redir.va + 7 + _st.unpack_from("<i", redir.new, 3)[0], store.va)
+        redir2 = next(x for x in patch.HUNKS if x.name == "disclaimer_redirect_loading")
+        self.assertEqual(redir2.va + 7 + _st.unpack_from("<i", redir2.new, 3)[0], store.va)
         self.assertTrue(store.new.startswith(b"PhysicsWorks is a heavy reworking of Stormworks"))
         self.assertEqual(store.new[-1:], b"\x00")
         self.assertEqual(set(store.old), {0})
