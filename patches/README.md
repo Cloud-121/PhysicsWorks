@@ -381,6 +381,15 @@ baseline PHYSICS ~47 FPS / GENERAL ~15.3 ms → early-out alone ~50 FPS /
 ~50 FPS / ~13.7 ms. Current exe: `9049fe4a4bb99e7ee243d3c07c932e561368f7046513fd2db8ff623a9cd22914`
 (verified: full apply from pristine reproduces it; `--revert` restores
 pristine `ef7b6b1e…`).
+**In-air before/after (2026-12-10, F1 profiler, same save2 flight):**
+patched (this exe) PHYSICS **62 FPS**, GENERAL ~9–11.4 ms; stock
+(pristine, all hunks reverted) PHYSICS **55–56 FPS**, GENERAL
+~11.8–12.0 ms. (Single-sample pairs seconds apart, not a matched
+flight path; the parked-at-base difference is larger — patched
+~50 FPS vs the pre-scan ~47 FPS baseline.) Note: one of two pristine
+launches into save2 crashed ~12 s in (AV at `0x140812401`, null
+ring-entry deref in a load-time consumer at `0x140812330`); the retry
+loaded fine. No such crash in ~10 patched launches this session.
 - **27 `sleep_timer_025`** — deactivation timer load (`0x14013cb9c`) redirected
   from the shared 2.0 double to an existing 0.25 double
   (`0x140b72f10`, verified): bodies below their velocity thresholds for
