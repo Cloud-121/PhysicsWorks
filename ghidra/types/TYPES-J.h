@@ -1546,3 +1546,972 @@ typedef struct pw_j_env_context {
  * slot_f0_entry_subobj_clear @0x1408dec80 (@0x1408ded7a qword [rbx+0x6c]=0).
  * entry+0x90/+0x94/+0x98 = 0x100 and +0x9c.. = -0x100 bbox defaults in the
  * same loop are NOT a header. See PROGRESS-J 23:50 finding 1. */
+
+/* J 2026-12-10 addendum (micro+0x318 grower solved; amends the 23:45 note
+ * above -- "micro-arm instances stay div" is SUPERSEDED): the microprocessor
+ * component's +0x318 header is a T60 ring on its embedded logic root
+ * (root = this+0x148; root+0x1d0 == this+0x318). Born-zero in the root ctor
+ * @0x14038fcf0 ([rdi+0x1d0]/[rdi+0x1d8]/[rdi+0x1e0] @0x14038fe08-16, rdi=root
+ * via micro ctor lea rcx,[rbx+0x148] @0x14046124d). Rebuilt by
+ * microprocessor_logic_rebuild_grid @0x1403921c0 (inline clear @0x14039230e-323,
+ * then slot_array60_append_init @0x1408caf70 loop @0x140392340-343 writing
+ * entry {i, 0, j, flag|1}). Caps pow2-or-0 (grow max(2cap,0x20) + resize60
+ * head=0), heads==0 under every observed mutation. The af80/register-gate
+ * divs @0x1404ab0b3/@0x1404b0821 are mask-eligible ARM-GATED on BOTH arms
+ * (micro arm now proven; fallback def+0xa8 per 23:45). The cea00 +0x318 legs
+ * are a DIFFERENT owner's T16 ring -- do not cite. Sibling root rings:
+ * +0x188 T64, +0x1a0/+0x1b8 (same ctor zero band). See PROGRESS-J
+ * 2026-12-10 00:23 findings 1-2. */
+
+/* 2026-12-10 addendum (J): micro root rings +0x1a0 (A) / +0x1b8 (B) -- pw_j_ring_array {entries@+0x0,cap@+8,head@+0xc,count@+0x10}, T8 ptr rings of 0x130 surface entries (ctor 0x1402f8930). Born-zero in root ctor @0x14038fcf0 zero band (A @+0x1a0, B @+0x1b8 -- see obj_14038fcf0_rootctor.txt). Cleared at every rebuild by slot_ptr130_clear_all @0x1408cb370 (in 0x140392640 head; also destroyer @0x140394470 tails). Grown ONLY by microprocessor_grid_build_surface_containers @0x140392640 (alloc 0x130, shape @entry+0x38, orient @entry+0xc, pos @entry+0x00, matrix @entry+0x14 via 0x1402fa0c0): A = 2WH+2W+2H ptrs, B = WH ptrs (W=[root+0x40], H=[root+0x44]). Micro-relative: root+0x1a0 = micro+0x2e8, root+0x1b8 = micro+0x300 (playlist arm A). Root+0x1d0 (micro+0x318, T60) and root+0x188 (T64) are the rebuild_grid leg-2/leg-1 rings -- distinct headers, same zero band. No new struct body; pw_j_ring_array covers both headers. */
+
+/* 2026-12-10 addendum (PROGRESS-J 2026-12-10 00:40 findings 1-2): the bf060 arg1
+   owner is the 0x408 object built by vehicle_body_408_object_ctor @0x1404be240
+   (called from vehicle_load_request_alloc @0x1405499b0 on every load-request
+   alloc, old [entry+8] destroyed first @0x140549aa5-ab7). Its ten pair rings at
+   +0x318/+0x330/+0x348/+0x360/+0x378/+0x390/+0x3a8/+0x3c0/+0x3d8/+0x3f0 (stride
+   0x18 each: entries@+0x00,cap@+0x08,head@+0x0c,count@+0x10) are born-zero in
+   the ctor band @0x1404be528-0x1404be5ea (qword cap+head=0 per ring), grown
+   ONLY by cea00 @0x1404ceaa0 via resize16 @0x1408e14a0 max(2cap,0x20) with
+   head LOAD dec-in-reg (zero [+0xc] stores in cea00/bf060). Caps pow2-or-0,
+   heads==0 under every quoted mutation -- the ten pair-append divs are
+   mask-eligible on standing terms (slot=(head+i)&(cap-1), head retained).
+   Distinct from the af80 micro-arm +0x318 ring (0x3c stride, root+0x1d0 path). */
+
+/* 2026-12-10 addendum (J, PROGRESS-J 00:47 findings 2-3): the 408-object @0x1404be240
+   carries a ring at obj+0x0 {entries@+0x0,cap@+0x08,head@+0x0c,count@+0x10} (T8 ptr ring,
+   born-zero @0x1404be261/264/268) in addition to the ten pair rings at +0x318.. above.
+   Sole located reader: vehicle_load_request_state4_to5_finalize second-div loop
+   @0x14054a070-08c (r8=[entry+0x8] 408-obj, count gate @54a061, call 0x1404a5830/elem).
+   No grower located (Pattern-A mov rcx,[.+8]->resize8 = 0 hits binary-wide; Pattern-B
+   10 hits all embedded-at-+8/stack/other-object, rejected) -- caps unproven, STAYS DIV.
+   Distinct from the +0x318 pair rings and from the owner+0x320 registry ring. */
+
+/* 2026-12-10 addendum (J, PROGRESS-J 01:35 findings 1-5): the 0x988 render-context
+   object (alloc 0x988 @0x14074d36d / 0xee0 alloc @0x14074c4fd + init @0x140794b90 ->
+   ctor @0x1406e8bc0) carries ~40 pw_j_ring_array headers stride 0x18 from +0x00 to
+   +0x980, all born-zero in the ctor band (qword entries, qword cap+head, dword count).
+   The nine push headers (+0x168 T232, +0x1b0 T232, +0x228 T232, +0x258 T232,
+   +0x270 T232, +0x318 T200, +0x360 T200, +0x450 T128, +0x558 T60) grow only via their
+   push fns' max(2cap,0x20) + reserve next-pow2; heads load-only at every grow/div;
+   cleared by render_context_list_clear_all @0x1406e9430. Push rcx = ctx+0x988 base
+   (giant r13=[rbp+0x110] arg2 object, reloaded verbatim; batch dispatch rcx varies
+   by elem-kind -- per-site identity out of scope). Caps pow2-or-0, heads==0. */
+
+/* 2026-12-10 addendum (J, PROGRESS-J 01:44 findings 1-3): vehicle-body particle
+   rings. Body object (0x14f8 class, ctor fields @0x14049a390 + particle ctor
+   @0x1404d31b0 + tick_state_ctor @0x14049aa70) carries four T56 pw_j_ring_array
+   headers (T=56, resize @0x1408e2470 explicit-newcap):
+   - body+0x620 main particle-B ring {entries@+0x620,cap@+0x628,head@+0x62c,
+     count@+0x630}: born-zero @0x1404d3590/597/59e + tick qword @0x14049acb6;
+     POP-FRONT (live head): pop-if drain in particle_system_b_tick @0x1402fbf37,
+     appends @0x1402fc16e/34a/687 grow resize56 max(2cap,0x20) head-load-only.
+     Do NOT drop head term.
+   - body+0xff8 src_a T56 ring {+0xff8/+0x1000/+0x1004/+0x1008}: read-only in
+     particle A (@0x1402fd751) + B src reads (@0x1402fc1b6/1c2); born-zero in
+     ctor band @0x1404d31b0 ([rsi+0x638..]=0 span covers it via rsp-relative
+     band -- exact +0xff8 store: tick-state zero-run qword [rsi+0x5d0..649]
+     relative to tick block body+0x738; body-relative +0xff8 = tick+0x2c0,
+     covered by that zero-run). Caps pow2-or-0 (resize56 caller policy
+     max(2cap,0x20) at every located grow); heads load-only in consumers.
+   - body+0x1010 src_b T56 ring {+0x1010/+0x1018/+0x101c/+0x1020}: read-only in
+     B (@0x1402fc39a/3a4); born-zero same band. Same verdict.
+   - body+0x5d0 particle-A cfg ring {entries@+0x5d0,cap@+0x5d8,count@+0x5dc=0xf
+     default}: entries are 0x78-byte structs (NOT T56): array [cfg+0x38],
+     count [cfg+0x40] walked linearly in particle A update @0x1402fd510-525;
+     header fields +0x38/+0x40 are the array/count (distinct offsets).
+   Particle-A spawn DIV @0x1402fd751 + B src DIVs @0x1402fc1b6/1c2/39a/3a4:
+   masking (&(cap-1)) valid ONLY with (head+i) retained + cap>0 guard
+   (heads load-only here but src-ring growers outside particle ticks are
+   unquoted -- same generic shape residual as A3). Main-ring + tail-tick
+   (@0x1402fc880) DIVs: pop-front, keep div/wrap-once.
+   Queue: thread_task_queue_submit @0x14017d580 appends to queue+0x18 T8 ring
+   {entries@+0x18,cap@+0x20,head@+0x24,count@+0x28} with mutex@+0x38 cond@+0x90;
+   vehicle tick queue = world_tick ctx+0x178, born-zero by clear @0x1405eef64-81,
+   grown resize8 max(2cap,0x20).
+   CORRECTION 2026-12-10 (PROGRESS-J 02:04): the queue ring is POP-FRONT -- the
+   worker loop @0x14017d660 advances head live (cmovne store [rbx+0x24] @0x14017d73c,
+   count-- @0x14017d73f; birth zero qword [rcx+0x20]=0 @0x14017d250 by ctor
+   @0x14017d220 does not rescue masking). Submit div @0x14017d615 + worker div
+   @0x14017d714 + shutdown divs @0x14017d457/@0x14017d470 all STAY DIV. */
+
+/* particle src-ring provenance close-out (2026-12-10, answers J 01:44 finding 3b):
+   src_a body+0xff8 / tick+0x2c0 and src_b body+0x1010 / tick+0x2d8 are T56 rings
+   {entries@+0, cap@+8, head@+0xc, count@+0x10} born-zero in vehicle_body_tick_state_ctor
+   (bulk qword zero-run [rsi+0x9f8..+0xa30] @0x14049afc8-ff9, rsi=tick subobj) and in
+   vehicle_body_particle_system_ctor @0x1404d31b0 (a0-struct array zeroing at body+0xfa8/0xfc0
+   structs, ring aliases at struct+0x50). Sole ctor caller @0x140534cc0 allocs 0x4c20.
+   Particle A/B ticks only READ src rings (rand%count + (head+rem)%cap). No appender/grower
+   for either src ring exists (72 resize56 sites censused; inline-grow census = 0); counts
+   stay 0/caps stay 0 in this build unless a computed-base writer exists (alias-blind limit).
+   Masking verdict: src DIVs (@0x1402fd751, @0x1402fc1b6/c2, @0x1402fc39a/a4) stay div --
+   cap==0 would fault on div-by-zero, so the spawn gates (count!=0) are load-bearing;
+   masking with (head+i)&(cap-1) is only safe behind those same gates. Main ring pop-front
+   head @0x1402fbf37 stays div regardless. */
+
+/* 2026-12-10 addendum (J, PROGRESS-J 02:17): identity corrections only, no ring
+   evidence change. (1) @0x1406e9430 is render_context988_dtor (H s190; concurs
+   D/B/H on the 0x988 ctor pair @0x1406e8bc0), NOT render_context_list_clear_all:
+   fresh extent = 58x free 0x1409b6ac0 + 0x1408b04b0 x1 + 0x1408b0800 x3, zero
+   indirect calls -- single-ctx ring frees descending +0x5d0..+0x18. The gloss
+   "cleared by render_context_list_clear_all @0x1406e9430" above (01:35 block)
+   should read render_context988_dtor. (2) @0x1404d31b0 is
+   c_scene_object_character::ctor (vt 0x140b77470, COL 0x140be4ef8, TD
+   .?AUc_scene_object_character@@; D s60/F s234) and @0x140534cc0 is its sole
+   populate caller (alloc 0x4c20, E8 @0x14053a49d) -- the particle-ring zero
+   bands quoted above are fields of that ctor; "vehicle_body_particle_system_ctor"
+   / "0x14f8 class" wordings above are superseded as identities (sizes 7187B/
+   0x4c20 and ring offsets unchanged). Particle src verdicts unchanged: src
+   rings born-zero in this ctor, ticks read-only, caps unproven, divs HELD/STAYS DIV. */
+
+/* 2026-12-10 addendum (J, PROGRESS-J 02:20): global T96 palette ring note.
+   H s191 @0x140278e40 (colorblind_palette_init vs color_palette_table_init,
+   CONFLICTS row) zeroes [0x140d01018]/[0x140d01020] then calls
+   slot_array96_setcap_str16_0 @0x1408d2170 with rcx=lea[0x140d01018],
+   edx=5 (@0x140278e71-7b, fresh extent this session). So 0x140d01018 IS a
+   pw_j_ring_array header (entries@+0, cap@+8, head@+0xc, count@+0x10) with
+   T=96 entries {str16 name@+0x00, colours@+0x10..} for the five palette
+   labels -- NOT a single ring96 entry as the J 23:17 census wording implied.
+   No name position taken (H-vs-A row); setcap is verbatim-capacity (NOT
+   masked); newcap=5 is a literal, so caps here are NOT pow2 -- a further
+   reason the global ring must never join a masking patch. */
+
+/* 2026-12-10 addendum (J): @0x1402c3160 identity corrected to
+   weather_override_get_set_fields (H s193; CONFLICTS:717). The gloss above
+   at ~:1416 calling it env_weather_overrides_xml_load (and naming its
+   &[ctx+0x78] stack arg a "caller gap fn" xml load) is superseded: fresh
+   full body this session is four settings float get/set blocks (mode
+   [r8+0x20], keys override_fog/rain/wind_factor + override_wind_dir via
+   0x1408f3de0, binary-cursor arm in mode 1), NO XML surface in the body;
+   tail calls 0x140900150(obj+0x78). No ring header is touched; the
+   append160 provenance quoted above (caller-assembled stack arg) is
+   unchanged as a fact -- only the caller function's identity/mechanism
+   was wrong. */
+
+/* 2026-12-10 addendum (J): radar ring_478 grower -- sibling slot108. @0x1403bf280
+   (c_scene_vehicle_component_radar::slot_108_height_apply) is slot108 (+0x360)
+   of the SAME radar vtable @0x140b9f438 (COL 0x140bceb30, TD radar) as tick
+   slot107 @0x1403bc5e0 -- fresh pefile qword/COL proof this session (sole hits:
+   tick @0x140b9f790, sibling @0x140b9f798). Both take rcx=this (tick r14=rcx
+   @0x1403bc657; sibling rsi=rcx @0x1403bf2f8, owner [rcx+0x58] gate @0x1403bf302).
+   The +0x478 header {entries@+0x478,cap@+0x480,head@+0x484,count@+0x488} is
+   therefore one ring object with two writers/readers:
+   - sibling append: clear lea rbx,[rsi+0x478] @0x1403bfa6a (free+zero incl head
+     qword @fa86), dedup loop gated cmp [rsi+0x488],8 @fae0, grow resize64
+     max(2cap,0x20) @0x1403bfb35, count++ [rbx+0x10] @fb43, head loaded @fb46;
+     readers 5x div [rsi+0x480] @0x1403c045b et seq. (head [rsi+0x484]).
+   - tick append: lea rbx,[r14+0x478] @0x1403be3fe carried to grow
+     resize64 @0x1403be6c6 (rcx=rbx @be6c3; tick-extent rbx-def census: 5 defs,
+     none in be3fe..be6c6; r14 reloads @be1ad/be37c are same rcx value).
+   - tick's two other resize64 (@be12b/@be2d9, rcx=lea [rbp+0x58]) are a
+     STACK ring -- not ring_478; sibling's @bf94e (rcx=lea [rbp-0x78]) likewise.
+   Ctor-zero fresh: ctor @0x1403b9e90 stores radar vptr @0x1403b9ed2, xor esi,esi
+   @0x1403b9ed5, [rdi+0x478]=rsi @0x1403ba0e4 / [rdi+0x480]=rsi qword @ba0eb /
+   count @ba0f2. CONCLUSION: supersedes the 18:23/18:38 addenda above ("grower
+   not located -- do not extend pow2"): caps pow2-or-0, heads==0 under
+   ctor+ both grows + clears; tick 5 + sibling 5 reader divs mask-valid on
+   standing terms. ring_4b0 (T24) unchanged. */
+
+/* 2026-12-10 addendum (J): traversal app-ring ADD-base census complete. The four
+   ctx rings @+0xb49b0/+0xb49c8/+0xb4d58/+0xb4d20 (read in scene_render_traversal
+   @0x1406be1b0, 9 DIVs) now have FOUR negative censuses (disp32 stores, ADD-
+   computed bases, resize8-window, lea bases -- 18:59 line + this session): the
+   only ADD reg,0xb4d20 hits binary-wide are the ctx-dtor thunk legs
+   @0x140a87d9a/@0x140a89ad2 -> 0x1408d0570 drainer. Alloc-zero basis re-verified:
+   0xccbe0 heap alloc @0x1408979ae, memset-zero @0x1408979d0, ctor @0x140898450
+   zeroes +0xb4d20 @0x1408994da-e1. Heads==0 by construction; caps unproven
+   (no grow site) -- the 9 DIVs STAY DIV. Same-object identity caveat as getter
+   arg2 applies. */
+
+/* 2026-12-10 addendum (J): twin-owner class specificity (B 03:07 + J fresh slices).
+   The +0x510/+0x528 T24 twin headers (walked by vehicle_body_component_slot_array_a/b
+   @0x1404a51d0/@0x1404a5410) are born-zero ONLY on the 0710 component class
+   (ctor @0x1403380b0: [rbx+0x510/+0x518(q)/+0x520]=0 @3383fa-407,
+   [+0x528/+0x530(q)/+0x538]=0 @33840e-41b, rbp=0 @3380fa). On the 0830 class
+   (ctor @0x1403aaa50) the same offsets hold 1.0-double bits (rax=movabs
+   0x3ff0000000000000 @3aab8a -> [rsi+0x510] @3aac27, [rsi+0x538] @3aac4a) --
+   a float-matrix band, NOT ring headers. The dt120 erase divs
+   @0x1408bd152/@15e STAY DIV regardless (shared fn, three instances). */
+
+/* 2026-12-10 addendum (J; CORRECTED same-day, PROGRESS-J 03:49 finding 2):
+   tick vec3 span vs particle src headers -- SRC HEADERS ARE INSIDE THE SPAN.
+   Tick subobj S = body+0x738. tick_ctor @0x14049aa70 zeroes
+   [S+0x168,S+0x250) via memset (lea rcx,[rsi+0x168] @0x14049aba3, r8d=0xe8,
+   call 0x1409a0e90) and [S+0x250,S+0x508) via a 58x12B loop
+   (lea rbx,[rcx+0x250] @0x14049ab67, leaf 0x140175500 x58) -- [S+0x168,S+0x508)
+   fully zeroed at birth. Particle src headers are
+   body+0xff8/+0x1010/+0x1028 = S+0x2c0/S+0x2d8/S+0x2f0 (threaded run leas
+   @0x14049a280/2ad/2a1/2b4) -- INSIDE the span (the earlier version of this
+   note miscomputed S+0x8c0 by conflating the tick+0x8c0 clear-only scratch
+   ring with the src header offsets; only fa90 positions (node+0x188 =
+   S+0x258) reach into the span from below -- the src headers sit at
+   S+0x2c0, 112 bytes into the loop span). Birth-zero therefore HOLDS for
+   the src headers (concurring B 03:28 finding 1(ii)); no grower/feeder for
+   them was located by either lane (consumers read-only), so their divs
+   (@0x1402fd751/@0x1402fbf37-family) STAY DIV -- born-zero alone is not
+   pow2-cap proof. pw_j_vehicle_body_tick_subobj pad_860 (S+0x860..) does
+   NOT cover the src headers (they are S+0x2c0..); see the particle addendum
+   at :1601+ for the ring definitions. No struct body change. */
+
+/* 2026-12-10 addendum (J): deferred-texture upload ctx ring + Lua arg queue.
+   Upload twins deferred_texture_full_upload_enqueue @0x1402102f0 (244B) and
+   deferred_texture_region_upload_enqueue_thread @0x1402103f0 (247B) append a
+   0x38 event node to a caller ctx ring {entries@[rbx],cap@[rbx+8],head@[rbx+0xc],
+   count@[rbx+0x10]}: count==cap gate, grow max(2cap,0x20) via slot_array_resize_8
+   @0x1408e2260, head loaded dec-in-register (ZERO [+0xc] stores in either body),
+   slot div r8d (@0x1402103c5 / @0x1402104ca). Both divs STAY DIV: the grower is
+   the verbatim-capacity generic resize8 and the ctx-ring birth (pow2 caps) is
+   unquoted -- same class as every other holder sub-ring. E8: full x5 (regen x3
+   + mega-tile x2), region x2 (commit + mega-tile).
+   Lua arg queue: lua_arg_queue_append @0x1408d5520 (201B) appends a 0xb8 arg
+   element to {array@[rdi],cap@[rdi+8],head@[rdi+0xc],count@[rdi+0x10]}: grow
+   max(2cap,0x20) via slot_array_resize_184 @0x1408e97e0 (imul rcx,rsi,0xb8
+   @0x1408e9802) @0x1408d554a, head loaded dec-in-reg, slot div r8d @0x1408d5564,
+   ZERO [+0xc] stores. Reader c_lua_script::call_named_function @0x1401e6070
+   marshal div [rbp+0x8] @0x1401e6157 (stride imul 0xb8) STAYS DIV. Fire sink
+   script_fire_on_oil_spill @0x1405bcfe0 calls the append helper SIX times
+   (@0x1405bd032/04f/06a/086/0a2/0bd) -- count correction to B's "5x" gloss.
+   VM broadcast ring {array@[rdi+0x188],cap@[rdi+0x190],head@[rdi+0x194],
+   count@[rdi+0x198]} read in c_script_operators::broadcast_on_oil_spill
+   @0x140739140 (div @0x140739192, count cached once @0x14073917a): birth
+   unquoted, div STAYS DIV. All covered by pw_j_ring_array; no new struct body. */
+
+/* 2026-12-10 04:47 addendum // holder slot rings read in slot0/slot3 censuses:
+   slot0 nested rings -- {entries@[rdi+0x20e8],cap@[rdi+0x20f0],head@[rdi+0x20f4],
+   count@[rdi+0x20f8]} stride 0x48 ptr-elems (lea [rdx+rdx*8] @0x1404d8ccd),
+   gate cmp count,0 @0x1404d8c66; stack-arg ring {entries@[rbx+0x78],cap@[rbx+0x80],
+   head@[rbx+0x84],count@[rbx+0x88]} stride 0xa0 (lea/shl @0x1404d8ea9-ad);
+   obj+0x158 rings {entries@[obj+0x158],cap@[obj+0x160],head@[obj+0x164],
+   count@[obj+0x168]} stride 0x30 (lea [rdx+rdx*2]+add @0x1404d93a8-ac,
+   elem ptr at +0x28) over both [rdi+0x498] and [rdi+0x4a0] sources;
+   stack-arg4 ring {entries@[r14],cap@[r14+0x8],head@[r14+0xc],count@[r14+0x10]};
+   slot3 stack-arg6 ring {hdr@[rsi],cap@[rsi+0x8],head@[rsi+0xc],count@[rsi+0x10]}
+   (walk @0x1404f7a90). All births unquoted; covered by pw_j_ring_array, no new
+   struct body. */
+
+/* 2026-12-10 04:56 addendum (J): quadtree L1/L2/L3 + host f80 ring + render-fill tail headers.
+   L1 header host+0x220 {entries@+0x220,cap@+0x228,head@+0x22c,count@+0x230} (ctor zero
+   @0x14049a3c0/c3/c7; sole grower vehicle_body_l1_source_create_or_find @0x14049a2d0
+   max(2cap,0x20)). L2 header = the 0x20 L1 elem itself {entries@+0,cap@+8,head@+0xc,
+   count@+0x10,key@+0x18} (born zeroed @0x14049a327-331); appends resize24 max(2cap,0x20)
+   @0x1404a2a8a/@2c0a in physics_scene_collider_add_and_register, T24 entries {ptr@0,...,+0xc=0}.
+   L3 header = 0x40 L2 elem {entries@+0,cap@+8,head@+0xc,count@+0x10} (clear sized-free 0x40
+   @0x14049f7b0; entry-init zero @0x1408dd772); appender unlocated. Host f80 ring
+   {entries@+0xf80,cap@+0xf88,head@+0xf8c,count@+0xf90}: divs @14049faa9/fb73/fc70 +
+   @1404a015a/0267/02c8/...; no grower/birth located. Render-fill tail headers on world obj
+   (rdx arg): @+0x5f98/@+0x5fb0/@+0x5fc8/@+0x5fe0/@+0x6380 families (cap/head/count at +8/+0xc/+0x10);
+   births/growers unlocated. All covered by pw_j_ring_array; no new struct body. */
+
+/* 2026-12-10 05:14 addendum (J): render fill-tail carrier bands + collect stack ring.
+   Carrier rings on world/holder obj (rbx = rdx arg of render_context_mode_a_fill
+   @0x1406a2380 / sibling @0x1406a4080): R0 {entries@+0x5f98,cap@+0x5fa0,head@+0x5fa4,
+   count@+0x5fa8}, R1 {+0x5fb0/+0x5fb8/+0x5fbc/+0x5fc0}, R2 {+0x5fc8/+0x5fd0/+0x5fd4/
+   +0x5fd8} (fill only; absent in sibling extent), R3 {+0x5fe0/+0x5fe8/+0x5fec/+0x5ff0},
+   R4 {+0x6380/+0x6388/+0x638c/+0x6390}. Read-only at every quoted site (zero
+   destination-form stores binary-wide; divs @0x1406a3023/3319/3493/36a5/3854 + sibling
+   @0x1406a4287/46e8/495c/49d6-reg/4d99); births/growers unlocated -- stay DIV.
+   Collect stack ring in fill: {entries@[rsp+0x70],cap@[rsp+0x78],head@[rsp+0x7c],
+   count@[rbp-0x80]} born zero @0x1406a26e3/e8; JOINED @2d08 on J terms (see
+   PROGRESS-J 05:14). All covered by pw_j_ring_array; no new struct body. */
+
+/* 2026-12-10 05:19 addendum (J): collect-elem tile object (r15 in fill @0x1406a2380,
+   rdi in sibling-run consumer @0x1406a5ae0). Fingerprint: key pair dword +0x18/+0x1c
+   (octree query), flag byte +0x80, threshold dword +0x84; three embedded ring headers
+   ring1 {entries@+0x20,cap@+0x28,head@+0x2c,count@+0x30} (24B entries = 3 doubles),
+   ring2 {+0x38/+0x40/+0x44/+0x48} (24B), ring3 {+0x68/+0x70/+0x74/+0x78} (40B entries,
+   +0x1c flag byte selects material pair). Read-only in both consumers (fill divs
+   @0x1406a2dac/@2e69/@2f18; @0x1406a5ae0 divs @0x1406a5c90/@5e4c, no ring3 leg);
+   births/growers unlocated -- stay DIV (see PROGRESS-J 2026-12-10 05:19). Headers
+   covered by pw_j_ring_array; no new struct body. */
+
+/* 2026-12-10 05:22 addendum (J): tile-obj ring births/grows SETTLED (B 05:19; fresh
+   re-verification scratch/session_20261210_0522/). Two payload families share ring
+   offsets +0x20/+0x38/+0x68 (ring headers at {+0x20,+0x28,+0x2c,+0x30} T24,
+   {+0x38,+0x40,+0x44,+0x48} T24, {+0x68,+0x70,+0x74,+0x78} T40; all covered by
+   pw_j_ring_array -- no new struct body): (a) 0x88 type-72 payload, ctor
+   @0x14086e0a0 zeroes all three headers (qwords @0x14086e0e2/e6/ed/f1 + dwords
+   @86e0ea/f5/10b; +0x80 flag byte @86e10e); alloc ecx=0x88 @0x140861aea, sole E8
+   @0x140861afe; post-insert fills +0x18/+0x1c/+0x80/+0x84 @0x140861b88-be7;
+   rebuild legs clear+append (+0x20: clear @bf6, append24 @c31; +0x38: clear @c66,
+   append24 @ca1; +0x68: clear @d9d, append28 @dc8). (b) 0xe8 tile-holder state,
+   ctor @0x140572260 zeroes identically (@572286-2b0); E8 x3 (E-owned names in
+   SYMBOLS-E:154/:195 -- J takes no name position). Grows: append24 @0x1408d7120 /
+   append28 @0x1408b9100 echo-guarded max(2cap,0x20) via resize24 @0x1408e1930
+   (head=0 @0x1408e19f5) / resize40 @0x1408e1290 (head=0 @0x1408e1355), heads
+   load-only (dec-in-reg @0x1408d7157/@0x1408b9137); clear @0x14089dbf0 leaves
+   head==0 on both legs (@89dc09-10 / @89dc1b). Fill divs @0x1406a2dac/@2e69/@2f18
+   (+ @0x1406a5ae0 @5c90/@5e4c) STAY DIV: generic adv pop-front writers
+   @0x1408d2320 (head store @0x1408d2355) / @0x1408bc1a0 (@0x1408bc1c0) take rcx
+   unchecked -- indirect payload-header pass unexcludable statically (A3
+   precedent B:946). See PROGRESS-J 2026-12-10 05:22. */
+
+/* +0x338 state-pointer ring on c_application_state_game (05:54 session): header is a
+   standard pw_j_ring_array-shaped ptr ring {arr@+0x338,cap@+0x340,head@+0x344,
+   count@+0x348} (ctor-zeroed @0x1408996cf-d9, populated by appends in slot2 fn
+   0x14084b0d0 @0x14084bab3-baf8 grow max(2cap,0x20) via resize8). Consumers:
+   mediator div @0x14084e336 + slot24 tail div @0x14084ca82 both compute
+   (head+idx)%cap. +0x358 = current idx, +0x35c = next idx (writers =4
+   @0x14085183e in fcn.140851780 + =3 @0x140860273 in dispatcher 0x14085f6a0).
+   STAY DIV: cap pow2-or-0 proven, head@+0x344 nonzero-writer unexcluded (A3). */
+
+/* 2026-12-10 06:18 addendum (e6330 node ring -- B 06:16 join discharge):
+   node@0x58 leaf ring {entries@+0x38,cap@+0x40,head@+0x44,count@+0x48} (route-graph
+   float-octree nodes; covered by pw_j_ring_array + route-graph note above):
+   birth qword-zero (cap+head jointly) @0x1408e6429; push @0x1408e65b5 head LOAD-only;
+   grow max(2cap,0x20) via resize8 (head=0 @0x1408e2314); clear e6610 both legs zero head
+   (@0x1408e6650 cap!=0, @0x1408e665f cap==0); ee660 destroy tail zeros head @0x1408ee7e0
+   on its distinct 0xe8 payload. No inc/dec [node+0x44] writer exists in the 28-fn call
+   closure (B 06:16) -- caps pow2-or-0, head==0; div @65b5 + gather sibling @0x1408e2c2a
+   mask-eligible (head term retained). Supersedes J 06:13 STAY-DIV for this ring. */
+
+/* 2026-12-10 addendum (J): render submit-ctx count-family rings (comment only,
+   no new struct body -- pw_j_ring_array covers all four headers).
+   Ctx rings at +0x1e0/+0x1f8/+0x240 are T=118 (0x118) reserve rings grown by
+   slot_array_resize_118 @0x1408e47c0 (echo-guard @0x1408e47cc, head=0
+   @0x1408e487d) and reserved-to-next-pow2 by render_context_reserve_from_counts
+   @0x14066fcb0 (next-pow2 idiom dec/shr/or/inc/cmovb-0x20, floor esi=0x20
+   @0x14066fccc; resize_118 calls @0x140670359 [ctx+0x1e0], @0x1406703ae
+   [ctx+0x1f8], @0x1406704ad [ctx+0x240] -- J-fresh windows). Reserve-new-elem
+   getter slot_array118_grow_init_reserve @0x1408b0660 (grow max(2cap,0x20) +
+   slot=((head-1)+count)%cap div @0x1408b06a0 + init 0x1408b0700 + tail-zero
+   past +0xe8) is the sole div in the count legs; heads load-only there.
+   The +0x378 ring is T=224: grower slot_array_resize_224 @0x1408e4490
+   (imul 0xe0 @0x1408e44b2, head=0 @0x1408e454d), reserve resize @0x1406708b5
+   (lea [rdi+0x378] @0x140670869), creator render_submit_ring_entry_create_378
+   @0x1406734e0 (grow max(2cap,0x20) @0x140673544, head load-only @0x140673555,
+   div r8d @0x14067355e). Caps pow2-or-0 by induction (birth 0 -> reserve
+   next-pow2 / grow max(2cap,0x20) / shrink cap/2 gated cap>0x20; growers are
+   verbatim-cap explicit helpers -- do NOT mask the growers). Masking the
+   creator/getter divs is a patch-batch decision (B 06:20 STAY DIV stands
+   J-side; J concurs -- the pow2 proof is now quoted, the shipping decision
+   is the human's). Adv pop-front residual for these ctx headers: zero
+   lea[reg+0x1e0/1f8/240/378] ctx headers among the four adv helpers' 24
+   direct sites (J-fresh; the [+0x240] windows @0x14059f65e/893 are stride-40
+   element addresses, not headers). */
+
+/* Addendum 2026-12-10 06:30 (B 06:23 ptr8-clear + tick re-derivation, J-side
+   first-party windows in scratch/session_20261210_0630/slices_raw.txt):
+   @0x1408d1730 slot_array_ptr8_clear_all is a generic pw_j_ring_array clear:
+   {array@+0x00,cap@+0x08,head@+0x0c,count@+0x10}, 8B ptr elems freed with
+   sized-free 0x80 (payload [elem+0x68]/[elem+0x70]/[elem+0x74] zeroed first).
+   Head explicitly zeroed on BOTH tail legs (@17ad cap!=0, @17d6 cap==0);
+   count zeroing @17c6 sits in a second block @17b7 that is UNREACHABLE as
+   written (first block already zeroed cap @17aa, so je @17b5 always taken
+   to @17d6) -- count stays stale on both legs in practice; generic clear
+   shape, do NOT cite as a definition-ring proof. Two of five E8 sites pass
+   stack-local ring headers ([rsp+0x20] @15561/@15826) -- stack temp rings
+   exist for this clear; @1757 div STAYS DIV (per-instance caps unproven).
+   Tick @0x14048d5b0: no new struct body (RingA/B headers already typed;
+   J-fresh census concurs B 06:23). */
+
+/* Addendum 2026-12-10 06:30b (B 06:25 [rax+0x28] owner-class item, J-side):
+   tick_all @0x14054c3b2 receiver is a subobject at component+0x50 (slot5 of
+   that subobject's vtable, NOT the component's slot5); sub-ring header
+   {entries@[comp+0x50],cap@[+0x58],head@[+0x5c],count@[+0x60]} -- covered by
+   pw_j_ring_array above; no new struct body. Concrete subobject class
+   unresolved (see PROGRESS-J 06:30b finding 2). */
+
+/* Addendum 2026-12-10 06:40 (B 06:36 tick-header 3rd-reader + grower hunt):
+   tick +0x50 header {entries@[obj+0x50],cap@[+0x58],head@[+0x5c],count@[+0x60]}
+   (T48, stride 0x30) has THREE readers: tick_all @0x14054c397 (slot5 +0x28),
+   pair_join @0x140520190 (slot4 +0x20 / slot46 +0x170), finalize @0x1404bf060
+   (-> counts-ring resolve @0x1404cc2a0). Grower candidate @0x140555014 grows
+   the same-shaped header on a 0x408 object (ctor @0x1404be240 zero-seeds it
+   @be284-28c; tick body is the same 0x408 alloc @0x140549a7c + same ctor
+   @549a91) -- identity ctor-evidence only, DIVs stay div. No new struct
+   body; pw_j_ring_array covers the header. */
+
+/* Addendum 2026-12-10 06:53 (B 06:41 mega-sole callees, J ring-side):
+   5275e0 walks caller rings {+0x20/+0x28/+0x2c/+0x30} and {+0x8/+0x10/+0x14/
+   +0x18} on rcx (world+0x62c0 at mega site) -- read-only, stays div.
+   53b930 pushes to rsi+0x18 ring {entries@+0x18,cap@+0x20,head@+0x24,
+   count@+0x28} (grow quoted both legs) and reads arg4 ring @rbp+0x1c0..
+   (r9) -- covered by pw_j_ring_array; no new struct body.
+   54cf50 dest is a mega stack temp ring ([rbp+0x58] zeroed per pass) --
+   pow2 by idiom, consumer through-arg unproven; no new struct body. */
+
+/* Addendum 2026-12-10 07:13 (53b930 holder-birth DISCHARGED, J-side):
+   The [entry+0x108] holder object (0x30 alloc, vt 0x140b0f860, tag word
+   [obj+8]=8) embeds a pw_j_ring_array at +0x18 {entries@+0x18,cap@+0x20,
+   head@+0x24,count@+0x28} (8B ptr elems). SOLE quoted birth = factory
+   @0x14023da30 (176B): zeroes entries/cap+head(qword)/count @da7c-da83.
+   Exactly 2 E8 callers, both store result to [entry+0x108]:
+   @0x1408531c4 (lazy, if null) and @0x14086a880 (unconditional loop in
+   @0x14086a4c0, fresh holder overwriting [rbx+0x108] per elem).
+   Head discipline: ZERO [holder+0x24] stores in holder-load dataflow
+   binary-wide (J census, reg-intact same-fn); resize8 @0x1408e2260
+   zeroes head on grow @e2314; all pushes append-at-tail with head
+   load-only (53b930 inline @ba82/@c0f2, 22f790 @f83a, 8b8fa0 @8fd2).
+   Growth max(2cap,0x20) via resize8 only -> caps pow2-or-0, head==0.
+   Push DIVs on this ring are mask-eligible ((head-1)+count)%cap ==
+   (count-1)%cap). Does NOT cover entries whose +0x108 was set by other
+   unrelated writers (94 fns store +0x108 for other structs). */
+
+/* Addendum 2026-12-10 08:47 (5618d0 ring birth + B 09:18 predecessors, J-side):
+   particle_spawner_leg's append ring is world+0x1728 {entries@+0x1728,
+   cap@+0x1730,head@+0x1734,count@+0x1738} (T8 ptrs), arg8=world+0x1458 ->
+   +0x2d0. Birth = alloc-zero (world ctor @0x1405e6940 inits 0x1458
+   subobjs, no explicit header store in 0x1458..0x17b8); sole located
+   grower = the 5618d0 append itself (disp census: no other writer to
+   world+0x1728 header). Covered by pw_j_ring_array; no new struct body.
+   563f40's rcx ring world+0xbb3a0 (T0x110, ctor-zero @0x1405e733d-44)
+   similarly covered. */
+
+/* 562da0 burst-submit rings + world+0xbb3a0 holder (J 2026-12-10 08:52).
+   audio_emitter_burst_spatial_submit @0x140562da0 (3014B):
+   - query-out ring is a CALLER-ZEROED stack struct at [rsp+0x50] {arr@+0x50,
+     cap@+0x58, head@+0x5c, count@+0x60} (zeroed @0x140562e33-3d, r9=lea there
+     @0x140562e7d passed to query 0x1401a49d0 @0x140562e89). Its 2 int divs
+     (div ecx @0x140562ed4 ecx=[rsp+0x58], div ecx @0x14056372b ecx=[rbp-0x78]
+     raycast scratch) divide by query-grown caps -- NOT pow2-proven (whether
+     1a49d0's own rbx out-ring == [rsp+0x50] untraced). STAY DIV.
+   - peer T8 rings at entry+0x18 {arr@+0x18,cap@+0x20,head@+0x24,count@+0x28}
+     (rsi=rcx entry @0x140562e1d): 3 alloc+push blocks grow resize8
+     max(2cap,0x20) (cmovb @0x140563119/@0x140563246/@0x140563367). Birth NOT
+     windowed. STAY DIV.
+   - [r14+0x1c0] ring {arr@+0x1c0,cap@+0x1c8,head@+0x1cc,count@+0x1d0}
+     (r14=r8 arg3): walks div [r14+0x1c8] @3077/31a5/32c7/3819, head loaded
+     only. Birth NOT windowed. STAY DIV.
+   - arm1 sub-ring rcx=[rbx+8] (rbx = [r13+0x320] ring elem): {arr@[rcx],
+     cap@[rcx+8],head@[rcx+0xc],count@[rcx+0x10]}; div [rcx+8] @0x140563431.
+     Grower NOT located. STAY DIV.
+   The sole [+0xc] store in the body is a fresh-record field
+   (qword [rdi+0xc]=0 @0x140563308 on the 0x38 alloc), NOT a ring head.
+   world+0xbb3a0 T0x110 holder ring (563f40 walks it; get_by_index
+   @0x1408ba440 twin): birth ctor-zero @0x1405e7332-44; grower NOT located
+   (census-negative). STAY DIV. See PROGRESS-J 08:52. */
+
+/* Addendum 2026-12-10 09:03 (B 08:51 scorer-chain closure, J side):
+   vec3_normalize_inplace @0x140175690 (171B): in-place float vec3
+   normalize, zero-vector -> (1,0,0) (shipped convention; 1.0 @0x140bb434c).
+   No ring fields. movable_tag_vec_apply_wrapper @0x1404f3ad0 (37B):
+   vtable slot 40 (+0x140) of c_scene_object_movable vt 0x140b6d140;
+   packs xmm1..3 to stack vec3, tail-forwards rcx to 4f3b20. E8=0.
+   0x140bb60f0 = FP64 pair {1.0, 1.0} (FP32 lanes {0.0, 1.875, 0.0, 1.875})
+   const block, READ-ONLY (34 movaps readers, 0 writers; .rdata). No ring/div.
+   Covered by existing shapes; no new struct body. See PROGRESS-J 09:03. */
+
+/* 2026-12-10 09:14 addendum (PROGRESS-J finding 2-3): octree query pair
+   0x1408bd970 (AABB-gated collect into caller stack ring via 0x1408e82f0,
+   1 append div) + 0x1408bdb10 (sign-octant drop via 0x1408e8570 erase,
+   node-count dec only, no ring header) -- no new struct body; the existing
+   pw_j_ring_array shape covers the caller-supplied out ring (caller-zeroed,
+   e.g. [rbp-0x51] in vehicle_body_octree_cell_collect).
+   Particle erase twins split: 0x1403067d0 (T96 ring at host+0x38, POP-WALK
+   head-advance cmovne @0x140306841/create stale-head-on-empty) vs
+   0x140306d00 (T72 ring at host+0x00, shift-compact toward fixed head,
+   server head load-only). Covered by existing pw_j_ring_array shapes;
+   no new struct body. See PROGRESS-J 09:14. */
+
+/* 2026-12-10 09:22 UTC addendum (no new struct body; findings recorded for adjudicator):
+   particle ring72 (306d00): embedded at host elem+0 {arr@+0,cap@+8,head@+0xc,count@+0x10},
+   stride 0x48. Host birth proven pow2/head==0: elems zero-alloc'd by append @0x140308e70
+   (0x48 alloc, qwords +0x00..+0x40 zeroed incl. header); sole cap writers are resize72
+   max(2cap,0x20) grows (306fa0/303090 appends) and cap/2 shrinks (306d00/303e50). Head is
+   load-only in 306d00 (compact-toward-head). Contrast ring96 (3067d0): head ADVANCES
+   (cmovne store @0x140306844) -- pop-front, wrap-once only, never mask-drop-head.
+   303e50 outer ptr ring: head never stored in body; inner ring72 head POPS (@0x140304108).
+   Existing pw_j_ring_array shape covers all headers; no new body added. */
+
+/* 2026-12-10 09:30 UTC addendum (no new struct body; bindings recorded):
+   303e50 outer ptr rings: mega at world+0x6240 (world ctor @0x1405e6940
+   zeroes {arr,qword cap+head,count} @0x1405e6edc-ef2, extent @+0x38..0x60=0,
+   [rax+0x18]=1.0f) and tick at host+0x680 (tick_state_ctor aa70 via
+   a390 @0x14049aa70 movups [rsi+0x688] = host+0x688..0x697). Both heads
+   load-only in 303e50 body => outer divs maskable-with-head-term (growers
+   unquoted). Inner ring72 head pops (@0x140304108) -- wrap-once only.
+   1a49d0 query-out ring: caller r9=[rsp+0x50] @0x140562e7d == rbx @0x1401a4a08;
+   grow resize8 max(2cap,0x20). slot_array8_clear_all_elems @0x1408ce4c0
+   (154B) clears outer rings. See PROGRESS-J 09:30. */
+
+/* 2026-12-10 09:35 UTC CORRECTION to the 09:30 addendum above (its tick-leg
+   store mapping was wrong; mega leg stands): tick outer at host+0x680 is
+   NOT zeroed by tick_state_ctor aa70 (aa70 rcx=host+0x738, rsi=rcx
+   @0x14049aa7f; its [rsi+0x688] movups @0x14049ad06 lands at host+0xDC0).
+   Correct birth: a390's lea rax,[rcx+0x5e0] @0x14049a6bb with rcx already
+   advanced +0x5d0 (add rcx,0x5d0 @0x14049a6e9) covers host+0x680..+0x697:
+   [rax]=0 @0x14049a6c6, [rax+8]=0 @0x14049a6c9, dword[rax+0x10]=0
+   @0x14049a6cd -- head==0 store-proven, same grade as mega. Allocator
+   0x14095ca68 is PLAIN malloc (HeapAlloc flags=0 @0x1409c24aa via
+   0x1409c246c; NO zeroing anywhere in the chain) -- never cite it as
+   zero-alloc proof. World+0xbb3a0 T0x110 holder ring: birth
+   @0x1405e733d-44 stands; grower censused-negative (0 resize8 lea
+   binary-wide, 0 stores to +0xbb3ac) -- divs STAY DIV. See PROGRESS-J
+   2026-12-10 09:35 findings 1-3. */
+
+/* 2026-12-10 09:38 UTC addendum (B 09:28 priority (a): tick-driver L1/L2/L3
+   ring births/growers; no new struct body -- pw_j_ring_array covers all):
+   Driver rings @body: L3/A3 @+0x408 {arr,cap@+0x410,head@+0x414,cnt@+0x418},
+   L1 @+0x468 {arr,cap@+0x470,head@+0x474,cnt@+0x478}, L2 @+0x480
+   {arr,cap@+0x488,head@+0x48c,cnt@+0x490} -- all T8 ptr rings.
+   BIRTHS: L3 disp32-direct in ctor_fields @0x14049a390 (@a5a0/a5a7/a5ae);
+   L1/L2 via lea rax,[rcx+0x438] @a5ca chain ([rax+0x30..0x58] @a5ed-a601).
+   All heads==0, caps==0 at birth. GROWERS: L3 via vehicle_body_register_
+   component @0x1404ac270 lea [rsi+0x408] @ac302 + resize8 max(2cap,0x20)
+   @ac326 (sole appender; A2/A4 siblings same fn). L1/L2: NO grower located
+   (0 lea[+0x468]/[+0x480]->resize8 binary-wide; add-reg census negative;
+   host-sig resize windows all other rings) -- caps pow2-or-0 by
+   birth+shrink terms ONLY, grower-unquoted falsifier stands; L1/L2 driver
+   divs @be b5/@bf53 STAY DIV. L3 driver div @bf8f maskable-with-head-term
+   (birth+grower both quoted). Erase twin @0x1404ac690 (A2/A4/A3 shift-
+   compact, heads load-only) + clear @0x14049bb80 (A2 via 0x14089da60,
+   A3/A4 free+zero; L1/L2 untouched -- bb80 has zero [+0x468/470/478/480/
+   488/490] refs). See PROGRESS-J 2026-12-10 09:38. */
+
+/* 2026-12-10 09:36 UTC addendum (session written after the 09:38 entry; B 09:30
+   priority (b) fire/last growers + 303e50 outer growers; no new struct body --
+   pw_j_ring_array covers all headers; no new J-vs-B conflict minted):
+   (1) Driver fire ring @body+0x1368 {arr@+0x1368,cap@+0x1370,head@+0x1374,
+   cnt@+0x1378}: BIRTH via lea rax,[rsi+0x1368] @0x14049a92c in
+   vehicle_body_ctor_fields @0x14049a390 ([rax]=0 @a937, [rax+8]=r14 @a93a
+   cap+head, dword[rax+0x10]=0 @a93e count; cached [rbp-0x1]=rax @a933).
+   Driver reads: 5x div [rdi+0x1370] (@c12a/c14b/c16a/c244/c26e window-verified).
+   GROWER: none located (no [+0x1378] increment store in vehicle range with a
+   resize8 within +-60; no lea[+0x1368]->resize8) -- caps pow2-or-0 by birth
+   terms only, grower-unquoted; STAY DIV (wrap-once hoist only per B 09:25).
+   (2) Driver last ring @body+0x12c0 {arr@+0x12c0,cap@+0x12c8,head@+0x12cc,
+   cnt@+0x12d0}: NO birth store located in a390/aa70 (a390 has zero +0x12xx
+   stores except the +0x1218 holder band; aa70's band is [rsi+0x5xx]=1.0f
+   doubles at +0x508..+0x610, not ring headers); NO grower located (only
+   [+0x12d0] store binary-wide is the vehicle-editor fcn.1407cbae0 qword
+   zero-shape). Driver teardown frees it per call (@c430-44a). STAY DIV.
+   (3) L1/L2 teardown legs: reset @0x140482710 (671B) and clear
+   @0x1404bca00 (735B) have ZERO [+0x468..+0x490] refs; bb80 likewise zero.
+   L1/L2 teardown remains elsewhere (bulk-fill twins of J 09:38 finding 3).
+   (4) TICK OUTER @host+0x680: grower STILL unlocated -- 23 non-stack
+   lea[+0x680] binary-wide, only bb80's clear-leg lea seeds a resize8-near
+   window (jet_engine @0x14035525f grows r14+0x1208, foreign). STAY DIV
+   (grower-unquoted falsifier; head==0 birth stands per 09:35).
+   (5) MEGA OUTER @world+0x6240: GROWER FOUND -- world-init pass
+   @0x140770bf0 (20967B, sole E8 @0x140747783) inline-appends x2:
+   @0x140771a35-aa1 / @0x140772bce-c3d (rbx=[rdi]+0x6240 / [rax]+0x6240 with
+   rax=[rsp+0x68]=rcx home @0x140770c78, rdi=rcx @0x140770c75; grow resize8
+   max(2cap,0x20) cmovb r15d=0x20 @the2 sites, count++ [rbx+0x10], head
+   LOADED dec-in-reg, div-append [rax+rdx*8]=node; node 0x20 alloc'd before,
+   [r13+0x2508] cache slot). ADD-computed base (+0x6240 add) hidden from all
+   prior lea-high censuses. Caps pow2-or-0 -> 303e50 mega leg FULLY
+   maskable-with-head-term (birth+grower both quoted). World identity of rcx
+   (=[rsp+0x68], caller's r15 @0x140747783 rcx=r15) NOT pinned to a ctor this
+   session -- recorded open. See PROGRESS-J 2026-12-10 09:36 entry. */
+
+/* 2026-12-10 09:41 addendum: last ring @body+0x12c0 has NO ctor birth store
+   covering it (a390 full-extent census; aa70 [rsi+0x588]=1.0f-bits is a float
+   field at host+0x12c0, not a header zero). All 3 body allocs are plain
+   malloc (0x14095ca68, HeapAlloc flags=0) with no memset follow-up, so the
+   header is uninitialized until the driver's per-call teardown zero
+   (@0x14049c417-c44a) runs. pw_j_ring_array shape still applies once built.
+   Mega world: +0x6240 owner also carries the +0x4990 sibling ring read at
+   @0x1405ed715 in the 5ebd20 mega pass; birth @0x1405e6edc (fcn.1405e6940,
+   callers exactly 2) + growers @0x140770bf0 x2 quoted -- caps pow2-or-0. */
+
+/* 2026-12-10 10:00 UTC addendum (B 09:47 sim-core tail: 1d2780 div + 2e6c30
+   div births unquoted; 1bb820 full body pick; no new struct body --
+   pw_j_ring_array covers all headers):
+   (1) LAYOUT/TRACKER RING @owner+0x2328+0x28 (owner = c_game_state_simulation
+   embedded layout object; ctor 0x1407a2a80 lea [rdi+0x2328] @0x1407a2bde ->
+   layout_owner_ctor 0x1401d73e0): {arr@+0x28, cap@+0x30, head@+0x34,
+   count@+0x38} relative to layout base (owner+0x2350/+0x2358/+0x235c/+0x2360).
+   BIRTH zeroed in ctor (@0x1401d742e-7435: [rax]=0, [rax+8] qword = 0 (cap+head),
+   dword[rax+0x10]=0) + gate word [base+0x24]=1 @0x1401d7411.
+   GROWER (sole quoted): layout_ring_append_elem @0x1408f68b0 (148 E8 sites;
+   resize8 max(2cap,0x20) @0x1408f68e6, div-append @0x1408f6900, head loaded
+   only). Append sites incl. v8 tracker builds lea [r13+0x2328] ->
+   0x1408f68b0 @0x1407a4304/44ee/4926/6528/6a2c (elems = 0x50 allocs via
+   0x1401d2aa0, gate byte [elem+0x24]=0 @store sites). Walkers: 0x1401d2780
+   (div @0x1401d27df, count cached), 0x1401d7560 dispose (divs @7587/@75b7,
+   zero head stores). Clears: 0x1401d79a0 -> 0x1401d2510 dtor ->
+   0x14089d0e0 ring clear (frees elems [vtable+0](elem,1) + array, head=0).
+   Caps 0-or-pow2>=32, head==0 => 1d2780 div @27df maskable-with-head-term
+   (gate byte [base+0x24] + count cache supply the count==0 guard).
+   (2) UPLOAD INNER BATCHES (sim-core @0x1407b01a0 upload loop): outer T8 ring
+   at r15+0xe68 {arr,cap@+0xe70,head@+0xe74,count@+0xe78} of render-elem ptrs
+   (r15 = sim-core arg4 r9 @0x1407b0213); per elem rdi, inner queue header at
+   elem+0x8 {arr@+0x8,cap@+0x10,head@+0x14,count@+0x18} of ptrs to typed
+   payloads (type@[payload]; type1/2 -> upload_a/b payload+0x8 (T16 batch
+   {arr,cap@+8,head@+0xc,count@+0x10}), type3 -> upload_c payload+0x20 (T24
+   batch), type5 -> 0x1401be190). Upload ctx lazy-built once per sim object
+   (@0x1407b0a9a-dd: ctx alloc 0x40 via 0x1401af930(0x1000,0x18), list-append
+   0x1401ad130, [sim+0x1fd0]=ctx @0b15 + dims [sim+0x1fd8]=0x18/[sim+0x1fe8]=
+   0x10 stores @0abe/ac9 (0x18/0x10 are elem strides, NOT caps)). Inner batch
+   birth/grower NOT located (resize16/24 co-occurrence + lea[+0xe68/+0x4f8]
+   censuses negative; presumed per-elem bulk-fill like definition rings) --
+   upload divs @0x1402e689e/@0x1402e6a8e/@0x1402e6c7d STAY DIV.
+   (3) 1bb820 (140B) / 1bb320 (125B) unbind twins: ZERO divs/resizes/head
+   stores in extents (IAT-only) -- program attrib arrays at [prog+0x468] are
+   plain count-indexed arrays, not rings. No masking question. */
+
+/* 2026-12-10 09:46 addendum (09:41 next steps (1ii)/(2) from the J side; no
+   new struct body -- pw_j_ring_array covers all headers):
+   (1) Mega world CLASS PINNED: the +0x6240/+0x4990-bearing object is
+   c_scene (ctor @0x1405e6940 stamps vptr 0x140b6a1f8 @0x1405e6963, COL
+   0x140be5ae0 sig1 TD .?AUc_scene@@ @0x140cd7bc0; size 0xbbbe0; exactly 2
+   callers: heap @0x1405f4cb7 + embedded game+0x120c0 @0x140899721). +0x6240
+   birth re-quoted (@0x1405e6edc-ef2 + extent band @0x1405e6ef6-f19). This
+   closes the 09:41 (1ii) "world CLASS NAME via RTTI walk" item from the J
+   side, concurring SYMBOLS-B:96/D:260; masking verdict for 303e50 mega leg
+   unchanged (maskable-with-head-term, birth+grower quoted).
+   (2) Table-sourced grower residual (09:41 (1ii) "remaining form is
+   table-sourced generic push only"): NEGATIVE on the checked forms --
+   3060 resize8 sites binary-wide have ZERO vehicle-cluster rip/global rcx
+   origins (125 sites in 0x14048-0x1404e) and ZERO lea[driverhost disp]->
+   resize8<=25 for +0x680/+0x1368/+0x12c0 (only +0x468/+0x480 hits are
+   lua/oil_rig/tile_editor component/foreign rings, window-resolved);
+   26 rip-global-in-80 hits are global singletons/stack rings, none driver-
+   host. Tick/fire/L1/L2/last STAY DIV stands; the only unclosed form is a
+   virtual-slot callee of the driver (@0x14049bf27/bf6a/bfa6/c3a9/c3df) or a
+   bulk-fill with direct stores. See PROGRESS-J 2026-12-10 09:46. */
+
+/* 2026-12-10 10:30 addendum (comment only): c_debug_logger (TD .?AUc_debug_logger@@,
+   COL 0x140bce1f0, vtable 0x140b99640: slot0 0x1401eec30 ring-append+flush, slot1
+   0x1401eedc0 dump; dtor 0x1401eebe0 fclose([+0x10])) owns a T16 ring at this+0x18
+   {buf@+0x18,cap@+0x20,head@+0x24,count@+0x28} (elem 0x10 {ptr,len}). Slot0 PREPENDS
+   (slot_array16_prepend_init_str16 @0x1408dba30, head cmovne @0x1408dba81) when full-count
+   pops the oldest -- heads ADVANCE (generic prepend family); slot1 reads (head+idx)%cap.
+   Global instance ptr 0x140cfe3b8 (WinMain stack object @0x14089c022 + setters
+   0x140174ae0/0x1401dd2de). pw_j_ring_array covers the header; no new struct body. */
+
+/* 2026-12-10 10:28 UTC addendum (H s271 discharges): deferred-owner drain ring
+ * menu+0xbdcf8 {buckets@+0xbdcf8,cap@+0xbdcf8+8,head@+0xc,count@+0x10} walked by
+ * c_application_state_menu::virtual_32 @0x14083e3c0 (div @0x14083e3eb, head
+ * load-only, tail-clear 0x14089da60) -- STAY DIV (grower unlocated; covered by
+ * pw_j_ring_array). Global TLS T16 mount ring header @0x140cfed30
+ * {arr@+0,cap@+8,head@+0xc,count@+0x10} inserted by vfs_mount_ring_insert_unique
+ * @0x140182970 (grow resize16 max(2cap,0x20) @0x140182afc, heads load-only) and
+ * read by crash_note_record_save_and_mods @0x140836ed0 (div @0x1408373c0) --
+ * maskable-with-head-term (supersedes H s252 STAY DIV on the grower quote).
+ * World-count divs in crash_note_record_world_counts @0x140837540
+ * (div [r15+0x64c0] @0x140837aa1/@0x140837b83, arr [r15+0x64b8], head/count
+ * [+0x64c4]) and menu-init walks in main_menu_init @0x14083a7b0 remain STAY DIV
+ * (births unquoted) -- no new struct body; pw_j_ring_array covers all headers. */
+
+/* 2026-12-10 10:32 UTC addendum (menu-init stack-ring + world-count resolutions):
+ * menu-init stack T48 ring [rbp-0x38] {arr@-0x38,cap@-0x30,head@-0x2c,count@-0x28}
+ * born zero @0x14083ae36-3e in main_menu_init @0x14083a7b0, filled by
+ * list_directory_wide_into_t48_ring @0x1401f0680 (grow resize48 max(2cap,0x20)
+ * @0x1401f0b8d, heads load-only) -- five walks div [rbp-0x30]
+ * @0x14083aef7/b3a7/b498/b7c7/b8b7 maskable-with-head-term (supersedes the
+ * 10:28 STAY note for those five). Crash-note world-count divs
+ * @0x140837aa1/b83 walk the SAME world+0x64b8 T624 ring as traversal
+ * (grower @0x1408b9aa0, world ctor @0x1405e6940, sole caller rcx=world+0x120c0
+ * @0x14084d3df) -- maskable-with-head-term (supersedes 10:28 STAY). Deferred
+ * menu+0xbdcf8 drain + inline menu+0xbd730 append stay STAY DIV (births
+ * unquoted; zero absolute-cap/head/count stores binary-wide). No new struct
+ * body -- pw_j_ring_array covers all headers. */
+
+/* 2026-12-10 10:36 UTC addendum (J lane): MENU-INIT inline ring + DEFERRED ring --
+   both DISCHARGED maskable-with-head-term (PROGRESS-J 2026-12-10 10:36 findings 1-2).
+   (a) menu+0xbd730 inline append ring: header = bd700-subobj+0x30 {arr@+0xbd730,
+       cap@+0xbd738, head@+0xbd73c, count@+0xbd740}; birth zero in subobj ctor
+       @0x1406a63d0 {[rax]=0,[rax+8]=0(qword cap+head),[rax+0x10]=0} with
+       rax=lea [rcx+0x30] @0x1406a6421, called from menu ctor @0x140898450
+       rcx=lea [rdi+0xbd700] @0x1408984B7; grower = inline menu-init append
+       (resize8 max(2cap,0x20) @0x14083ab18, head LOAD-only). Sole bd730 lea
+       binary-wide = the append itself @0x14083aaf3. Div @0x14083ab35 maskable.
+   (b) deferred menu+0xbdcf8 T8 ring {arr@+0xbdcf8,cap@+0xbdd00,head@+0xbdd04,
+       count@+0xbdd08}: birth zero in menu ctor @0x140898450 (lea [rdi+0xbdcf8]
+       @0x1408985c0; [rax]=0/[rax+8]=0 qword cap+head/[rax+0x10]=0); grower =
+       teardown drain via slot_ptr_array_append_init @0x1408f4750 (resize8
+       max(2cap,0x20)); clear @0x14089da60 zeroes head on BOTH legs ([rbx+8]
+       qword @0x14089dab7 covers cap+head; [rbx+0xc] qword @0x14089dace covers
+       head+count) -- no stale-head path. Drain div @0x14083e3eb + clear div
+       @0x14089da87 maskable-with-head-term. SUPERSEDES J 10:32 STAY div.
+       NOTE: game-exit teardown feeds a DIFFERENT ring (lea [rdi+0x360]
+       @0x14084caa0) -- do not conflate.
+   (c) input_queues_ctor @0x140195560 ring band @+0x350..0x418: triplets
+       {qword,qword,qword,dword} stride 0x28 zeroed @0x140195609-6b8 -- NOT the
+       0x18 pw_j_ring_array stride; consumers not located (0 div-by-[.+0x358]
+       binary-wide). Do NOT type as pw_j_ring_array. FIRST J line adopts C name. */
+
+/* 2026-12-10 10:49 addendum -- game-state ce130 int ring (pw_j_ring_array shape, no new body):
+   { u32 *entries @+0xce130; u32 cap @+0xce138; u32 head @+0xce13c; u32 count @+0xce140 }
+   on c_application_state_game (alloc 0xce7c0, factory memset-zero @0x14089798a-995).
+   Sole writer: slot15 inline append @0x14084f3c6-ea (resize4 max(2cap,0x20), head LOAD dec-in-reg).
+   Reader/drain: game_state_tick_update @0x14086965f-6c9 (count-gated div @0x14086967b, then free+zero all four fields).
+   Else arm: forward call 0x140851860 (no ring touch). Heads load-only; caps pow2-or-0. */
+
+/* 2026-12-10 10:54 addendum -- RECONCILIATION (supersedes the 09:52+ "micro+0x300/+0x318
+   growers (REA dataflow)" carry; see PROGRESS-J 2026-12-10 10:54 findings 1-2):
+   microprocessor embeds its logic root at this+0x148 (ctor lea rcx,[rbx+0x148]
+   @0x14046124d -> root ctor @0x14038fcf0). Root-relative ring headers (pw_j_ring_array shape):
+     root+0x1a0 {arr@+0x1a0,cap@+0x1a8,head@+0x1ac,count@+0x1b0}  -- A ring, grower 392640
+     root+0x1b8 {arr@+0x1b8,cap@+0x1c0,head@+0x1c4,count@+0x1c8}  -- B ring == micro+0x300
+     root+0x1d0 {arr@+0x1d0,cap@+0x1d8,head@+0x1dc,count@+0x1e0}  -- T60 == micro+0x318
+   All born-zero in root ctor (zero band @0x14038fdc8-fe16), cleared at rebuild
+   (cb370 @0x140392664/673 for +0x1a0/+0x1b8; inline @0x14039231c-323 for +0x1d0),
+   grown max(2cap,0x20) (resize8 @0x1403927eb / resize60 via caf70 @0x140392343),
+   heads never stored nonzero (loads only). Root reinit @0x14038ffb0 does NOT touch
+   this family (0 hits fresh). Playlist walk divs @0x1404935aa/@0x140486e8d +
+   second-leg @0x140486eea + flip-collect @0x140392b3f/@0x140392baf are
+   MASK-ELIGIBLE ARM-GATED (head term retained). No new struct body minted. */
+
+/* 2026-12-10 10:55 addendum -- render-dispatch bb-rings (pw_j_ring_array shape, no new body):
+   On the BIG host object (editor subobj @+0x70; ce178 editor / ce190 sim world):
+     +0xbb738 {arr@+0xbb738,cap@+0xbb740,head@+0xbb744,count@+0xbb748}  -- T8 ptr ring,
+       readers 77e150 (3 loops) + 7d2510 outer (div @25fc). NO disp32 store/lea to these
+       fields binary-wide (grower via computed base, unlocated -- keep div).
+     +0xbb5d0 {arr@+0xbb5d0,cap@+0xbb5d8,head@+0xbb5dc,count@+0xbb5e0}  -- T8 ptr ring,
+       readers 7bd840 (divs @d9f0/dc52) + 7d1b40 (reg div). NO disp32 store/lea located.
+     +0xbb5e8 {arr@+0xbb5e8,cap@+0xbb5f0,head@+0xbb5f4,count@+0xbb5f8}  -- T8 ptr ring,
+       readers 7bd840 (divs @dd10/df72) + 7d1b40. NO disp32 store/lea located.
+   Distinct from the 74a8 pointer-ring (destroyed via 89da60 in 7bd840) and from the
+   FREE-standing ce600/ce130 queues. Do NOT mask the three bb div families until a
+   computed-base grower is traced (REA dataflow). */
+
+/* 2026-12-10 11:00 addendum -- bb-ring ADD-computed readers (extends 10:55 note; no new body):
+   +0xbb738 readers gain `world_host_bb738_name_reindex_walk` @0x1407784f0 (r8=[rcx]+0xbb738
+   @0x140778519; divs @0x14077854c bb738 + @0x140778611 ground @+0xbbaf8; 0 resize/head stores)
+   and editor v160 copies @0x1407ffbc3/fe0 (add rcx,[r14+0x70]+0xbb738 -> get_count/get_by_index;
+   append_init lands on STACK ring [rbp+0x20], not bb738). Whole-binary resize-window census:
+   0 resize8 sites with bb738/bb5d0/bb5e8 add/lea in 30-insn window; generic append_init
+   @0x1408f4750 (1225 callers) 0 hits likewise. Growers remain computed-base/REA-only; keep div.
+   Host+0xbb5c0 subfield (distinct from +0xbb5d0 ring hdr by 0x10): ADD sites feed scan helpers
+   @0x140613a40 (16 rings @+0x118) / @0x140613b90 (rings @+0x10/+0x28) / @0x140393470 -- all
+   read-only. Do NOT cite them as bb5 growers. */
+
+/* 11:05 addendum (2026-12-10): 691b90-family descriptor builders @0x140691b90/
+   @0x1406908c0/@0x1401bb650/@0x1401bb1a0 + lookup @0x1401b2db0 + init consumer
+   @0x1407baaa0 (B 11:03 concurred byte-for-byte, J finding 1). The 8-9 unrolled
+   appends per builder write 0x10-stride {name@+0, loc@+8} records into prog
+   tables (attrib base prog+0x460 count@+0x4e0; uniform base prog+0x58
+   count@+0x458) with count++-dec-shl16 template -- these are NAME-TABLE appends,
+   NOT pw_j_ring_array appends (no {buf,cap,head,count} header, no resize call,
+   0 divs). Do NOT type prog+0x458/+0x4e0 as ring headers. Lookup key struct
+   [rbp-0x20] = {mode@+0, str16@+8} on stack in 1b2db0; mgr table base mgr+0x1e0
+   @0x1401b2e45 (mm_resource_program block, J lines 1551/1632). 7baaa0's later
+   embedded-ring append @0x1407bac06 IS a pw_j_ring_array append (resize8
+   max(2cap,0x20) inline, head loaded only) on holder r15+0x30 -- pow2-preserving;
+   walks @0x1407bafb2/@0x1407bafd8 unquoted, stay DIV. */
+
+/* 11:08 addendum (2026-12-10): mm_resource_program object (0x5b0, vt 0x140b14748)
+   born by @0x1401b16c0 (sole E8 from @0x1401b2db0): {type@+0x28 (key mode dword),
+   str16 name@+0x30 (buf@+0x30,len@+0x38,cap@+0x3c), byte@+0x40, counts
+   uniform@+0x458 / attrib@+0x4e0, array-init @+0x4e8 (stride 0x18 x5 template
+   @0x1401b178e), intrusive links prev@+0x10/next@+0x18/owner@+0x20 into the
+   mgr+0x1e0 list (pw_j_intrusive_list head/tail/count@+0x10)}. The mgr+0x1e0
+   table is an INTRUSIVE list, NOT a pw_j_ring_array: no {buf,cap,head,count}
+   header and no div walk exists on it. Do NOT type mgr+0x1e0 as a ring. */
+
+/* 11:13 addendum (2026-12-10) -- bb5d0 WRITER SETTLED (supersedes the 10:55/11:00
+   "keep div / growers computed-base-REA-only" clauses FOR +0xbb5d0 ONLY; bb5e8/bb738
+   clauses there stand): host registry object at c_scene+0xbb5c0 carries THREE
+   pw_j_ring_array headers (T8 ptrs unless noted):
+     +0x00 {arr,cap@+8,head@+0xc,count@+0x10} -- stride-0x2630 workshop ring,
+       walked ONLY by refresh callback @0x140394140 (div [r13+8] @1b2, imul 0x2630).
+     +0x10 {arr,cap@+0x18,head@+0x1c,count@+0x20} == host+0xbb5d0 -- SOLE writer
+       file_register @0x140393b10 inline append (grow resize8 @0x1408e2260
+       max(2cap,0x20): lea/cmp/cmovb @0x140393b7b-86; count++ @0x140393b9a;
+       head LOAD-only @0x140393b9d; div-append @0x140393ba6). Born-zero in scene
+       ctor @0x1405e6940 (lea [rsi+0xbb5c0] @0x1405e74ed; [rax]=0/[rax+8]=0
+       qwords @0x1405e7507/50a covering arr/cap+head, count=0 @0x1405e750e).
+       resize8 zeroes head every grow (@0x1408e2314) => head==0 always,
+       caps pow2-or-0. Readers 613b90 ringA div @0x140613bcb + 7bd840 divs
+       @0x1407bd9f0/@0x1407bdc52 + 7d1b40 divs @0x1407d2209/@0x1407d2267 are
+       MASK-ELIGIBLE ((head+i)&(cap-1), count gates kept; recorded-not-joined).
+     +0x28 {arr,cap@+0x30,head@+0x34,count@+0x38} == host+0xbb5e8 -- writer STILL
+       unlocated (392f80/393b10/3934e0/394140/393ea0 all zero +0x28 stores fresh);
+       born-zero in same ctor band (@0x1405e7512-521). Keep div.
+   Scan drivers (init/load-rate only): scan @0x140392f80 (sole E8 @0x1405e7dab),
+   rescan @0x1403934e0 (dirty-mark @0x140393545 then same file_register leg),
+   refresh @0x140394140 (callback ptr, no direct E8). Local name rings in both
+   scans use str16 append-init @0x1408db9c0 on STACK headers -- never bb rings.
+   Do NOT extend bb5d0 masking to bb5e8/bb738. */
+
+/* 11:27 addendum (2026-12-10) -- bb5e8 WRITER SETTLED (supersedes the 11:13
+   addendum's "+0x28 writer STILL unlocated -- keep div" FOR bb5e8; bb738
+   clause there stands): csv_register @0x140393c80 IS the registry+0x28
+   appender. Its rcx chain is closed this session: refresh callback
+   @0x140394140 receives rdx=task ctx [task+8]=registry (stored by
+   register_task @0x1401f7560 [rbx+8]=rsi @0x1401f7591, rsi=r9=registry
+   @0x14039340b), homes r15=rdx @0x140394181, passes rcx=r15 @0x1403943d6 to
+   csv_register. There: dedup walk (cap [rcx+0x30] div @0x140393cc9, head
+   [rcx+0x34], count [rcx+0x38], entries [rcx+0x28]) and miss append (grow
+   max(2cap,0x20) cmovb @0x140393d63-6e -> resize8 @0x140393d75, count++
+   @0x140393d84, div-append head loaded @0x140393d88). Heads load-only;
+   resize8 zeroes head every grow => head==0, caps pow2-or-0 (born-zero
+   @0x1405e7512-521). bb5e8 divs are MASK-ELIGIBLE ((head+i)&(cap-1),
+   count gates kept; recorded-not-joined). Sole E8 @0x1403943d9 (refresh
+   rate: registrant-callback only, not per-frame).
+   bb738 holder narrowed (finding 2): readers deref a holder FIELD pointer
+   ([rcx] in 7784f0/77e150, [r14+0x70] in 7d2510) -- the holder is NOT the
+   0x3f00-byte sim object (0xbb738 > 0x3f00 arithmetically) and NOT its
+   +0x38 subobject (@0x1407418a0 zeroes only +0x478..+0xca4). Holder-class
+   ctor/birth still unlocated; bb738 STAYS DIV. The 187 mov-reg appender
+   residual is settled negative (finding 3: zero sites whose rcx source
+   homing mentions [reg+0x70]/bb5xx/bb738). */
+
+/* 11:36 addendum (2026-12-10) -- bb738 HOLDER IDENTITY SETTLED (supersedes
+   the 11:27 addendum's "holder-class ctor/birth still unlocated" clause;
+   grower/birth-QUOTE clauses there stand): the bb738 holder is the
+   world-embedded subobject at world+0x120c0 (ctor @0x1405e6940, alloc
+   ecx=0xbbbe0). Reader arms all resolve to it: (i) 7d2510/7fdf70 read
+   *(ce178obj+0x70) where *(world+0xce178) is the 0x9cf8 object from ctor
+   @0x1407cbae0 ([rdi+0x70]=r9=world+0x120c0 @0x1407cbb64); (ii) 77e150 reads
+   [sim+0x38] subobj field0 = rdx arg = world+0x120c0 ([rcx]=rdx @0x1407418af,
+   rdx=r9=lea @0x14084ba8f); (iii) 7784f0 reads [741cf0 rcx]=[sim+0x38]
+   field0 likewise. World-relative ring = world+0x120c0+0xbb738 =
+   world+0xcd7f8 {arr@+0xcd7f8,cap@+0xcd800,head@+0xcd804,count@+0xcd808}
+   (reader @0x1408552d3-fc). Holder ctor zero mentions of the ring fields
+   (fresh census 686 insns: zero bb738-family hits; dtor @0x14089b730
+   likewise) -- birth rests on alloc-zero only; grower unlocated; bb738
+   divs STAY DIV. Do NOT mask on alloc-zero alone (standing rule). */
+
+/* 11:45 addendum (2026-12-10) -- bb738 BIRTH HUNT CLOSED NEGATIVE at the
+   instruction level on the settled holder): holder ctor @0x1405e6940
+   full-extent census (686 insns fresh): max store disp +0xbbbc0 @0x1405e761f,
+   ZERO bb738-family mentions (re-affirmed); scene_init @0x1405e7b20
+   (1449B/302 insns, NEW J first line -- B owns c_scene::scene_init):
+   ZERO bb738-family / cd7f8-family mentions, ZERO 89d990/5769b0 calls.
+   Ring-init helper censuses fresh: ring_header_zero16 @0x14089d990
+   E8 x30 sites all stack rcx; 0x1405769b0 E8 x2 stack; NEITHER ever
+   receives the holder+0xbb738 pointer. World-relative census fresh:
+   0xcd7f8/cd800/cd804/cd808 x1 each, ALL the reader walk @0x1408552d3-fc
+   (r15=world; count [r15+0xcd808] @0x1408552d3 gate, head [r15+0xcd804]
+   @0x1408552eb loaded, div [r15+0xcd800] @0x1408552f5, arr [r15+0xcd7f8]
+   @0x1408552fc -- head LOAD-ONLY, no store). So bb738 birth rests on
+   alloc-zero (0xbbbe0 alloc @0x1405f4ca1 / embedded @0x14089971a) +
+   no-store census; grower still unlocated; bb738 divs STAY DIV (born-zero
+   alone insufficient per standing rule). Do NOT mask. */
+
+/* 11:49 addendum (2026-12-10) -- bb5e8 writer RE-CONFIRMED from fresh slices
+   (adjudicates J 11:27 vs B 11:40/11:13 contradiction; no new struct body):
+   csv_register @0x140393c80 miss-append FRESH-QUOTED: lea rcx,[r15+0x28]
+   @0x140393d71 -> call resize8 @0x140393d75 (newcap max(2cap,0x20),
+   cmovb @0x140393d6e); count++ [r15+0x38] @0x140393d84; head [r15+0x34]
+   LOADS only @0x140393cc1/@0x140393d88 (zero head stores in 138-insn body).
+   rcx=registry chain fresh: scan r9=r13 @0x14039340b -> register_task
+   [rbx+8]=rsi @0x1401f7591 -> callback r15=rdx @0x140394181 -> rcx=r15
+   @0x1403943d6 (sole E8 @0x1403943d9). Birth fresh: lea [rcx+0x28]
+   @0x1405e7512 (rcx=host+0xbb5c0) + qword/dword zeros @0x1405e751a-21.
+   bb5e8 (host+0xbb5c0+0x28) caps pow2-or-0, head==0 => MASK-ELIGIBLE.
+   bb738 clause stands (STAYS DIV). */
+
+/* 11:53 addendum (2026-12-10) -- bb738 GROWER SETTLED (B 11:50 priority pick (a)
+   discharged; supersedes 11:45/11:49 "grower unlocated / STAYS DIV" for bb738):
+   the +0xc8 ring of the host+0xbb670 subobject (= host+0xbb738) is grown ONLY by
+   the two definition orientation-set builders (their sole-caller wrappers forward
+   rcx unchanged): by-file @0x140471a50 (lea r12,[rcx+0xc8] @0x140471a9e, grow
+   call resize8 @0x140471afb max(2cap,0x20)) and by-name @0x1404715a0 (lea
+   rbx,[r14+0xc8] @0x140471729 with r14=rcx @0x1404715d9, grow @0x140471778).
+   Caller chain fresh: scene_init lea rcx,[r13+0xbb670] @0x1405e7d76 ->
+   scan_definitions @0x14046ea00 (rcx homed rbx @0x14046ea38, forwarded rbxx ->
+   0x14046fb20 @0x14046ea6a scrub: [rbp+0x1a0] is the forwarded rcx) -> wrapper
+   0x1404714b0/0x140471360 -> builders. Birth fresh: subobj ctor 0x1405f4760
+   zeroes +0xc8 ({arr,cap+head,count}=0 @0x1405f47be-c5) on the scene object
+   @0x1405e7582 (rcx=scene+0xbb670); destroy 0x1405f4830 @0x1405f4896->0x1408be940.
+   Caps therefore pow2-or-0 and heads==0 in steady state => bb738 divs
+   @0x1407d25fc, 77e150 x3, 7784f0 via 8bac00, world-relative @0x1408552f5 are
+   MASK-ELIGIBLE on standing terms ((head+i)&(cap-1), count==0 guard kept).
+   Do NOT revert to STAY DIV for bb738. Tile-editor arm (rcx=editor+0xb4f90)
+   grows the ANALOGOUS +0xc8 ring of a DIFFERENT registered object (editor ctor
+   0x140897a20 @0x140897ab2) -- same builder code, different host. The
+   0x1403106ce residual is a stack ring [rbp+0xc8] (NOT bb738). No new struct
+   body; bb738 row in pw_b_host_bb_rings_touched (TYPES-B) should be updated. */
+
+/* 12:00 addendum (2026-12-10) -- bb5e8 + bb5d0 growers re-confirmed, B 11:57 concur:
+   csv_register 0x140393c80 is the SOLE writer of reg+0x28 = host+0xbb5e8 (sole E8
+   @0x1403943d9, rcx=r15=rdx-at-callback-entry=registry; inline grow max(2cap,0x20)
+   @0x140393d63-75; birth-zero @0x1405e751a-21; heads LOAD-only) => bb5e8 MASK-ELIGIBLE.
+   file_register 0x140393b10 is the SOLE writer of reg+0x10 = host+0xbb5d0 (E8 x2
+   @0x1403932a3/@0x14039393b; grow max(2cap,0x20) @0x140393b7b-8c -- floor PRESENT,
+   supersedes any "0,2,4,8 / NO floor" gloss; SYMBOLS-B:1282 corrected line stands).
+   Refresh callback 0x140394140 roles corrected: rcx=r13 = watcher entries ring
+   {arr@0,cap@+8,head@+0xc,count@+0x10} stride 0x2630; rdx=r15 = registry (csv rcx).
+   Owner 80ea90 (1113B) is a FINDER consumer only: 12x lea rcx,[rbx+0xbb670] ->
+   call 0x140471180 (definition_ring_find_definition_by_name_ci, 469B, walks reg+0xf8
+   ring read-only, div @0x1404711d5); ZERO builder/scan/resize calls in extent.
+   The whole host+0xbb* ring family is now closed on the write side. */
+
+/* 12:10 addendum (2026-12-10) -- other-chain registry tail settled (PROGRESS-J 12:10):
+   The remaining 4714b0 callers feed +0xc8 rings as follows (B 11:54/11:57 tail closed):
+   - 46fb20 legs (@0x14047028c/@0x140470916): registry r13 reloaded from caller's
+     stack-arg slot [rbp+0x1a0] (never written in 46fb20; census x2 reads) -- forwarded
+     unchanged from 46ea00 rcx (rbx=rcx @0x14046ea38 -> call 46fb20 @0x14046ea6a). In the
+     SCENE arm rcx=scene+0xbb670 @0x1405e7d76 => those two legs GROW host+0xbb738.
+     ([rbp+0x1a8] is a SEPARATE local def-name temp, written @0x14047074e/7f1 -- do not
+     conflate with the registry slot.)
+   - 4c4010 arm: registry = arg8 stored [rbp+0x88] (rcx @0x1404c4487); arg1 (r12)
+     is the 0x408 load object. 6/8 caller legs form host+0xbb670 into arg8
+     ([owner+0x70]+bb670 x3, [owner+0xb85c0]+bb670 x3) => grow host+0xbb738 via
+     the callee's +0xc8 ring; 2 legs (815189/89529f) pass non-bb670 arg8 (own
+     registry / tile-editor +0xb4f90) => grow their own +0xc8 rings.
+   - 554680 arm: registry = [[rbp+0x1e0]+0x38] (@0x140554bb5); [rbp+0x1e0] never
+     written in-body (incoming stack-arg ptr). 5 caller legs; the two 726f30/727170
+     legs form the scene triple in STACK args but the registry rides the arg+0x38
+     field -- own-registry feeds, NOT claimed as bb738 writers this session.
+   - 5493f0/4be600 arm: 4be600's registry r13 = incoming stack arg
+     ([rbp+0x7f] @0x1404be639; 4be600 spills rcx->[rsp+8] @0x1404be60f -- r13 is NOT
+     rcx). Sole producer 5493f0 forwards [[task+0xc0]+8] verbatim (@0x14054940c/427
+     -> call @0x140549482). Task+0xc0 producer unwindowed => bb670 identity UNSETTLED
+     here (recorded, does not affect any bb disposition).
+   Net: host+0xbb738 writers = builders via scene_init/scan legs + 6/8 4c4010 legs;
+   all three families use the identical max(2cap,0x20) grow + head-load-only append,
+   so the bb738 MASK-ELIGIBLE verdict is unchanged (pow2-or-0, heads==0). No new
+   struct body. */
+
+/* 2026-12-10 12:07 addendum -- finder ring reg+0xf8 (host+0xbb768) grow basis
+   settled + load-task [task+0xc0] producer settled (PROGRESS-J 12:07):
+   - reg+0xf8 ring {arr@+0xf8, cap@+0x100, head@+0x104, count@+0x108}:
+     born zero in bb670-subobject ctor 0x1405f4760 (@0x1405f47de-ec);
+     appended ONLY by wrappers 471360 @0x1404713e8-42c and 4714b0
+     @0x1404714d1-518 (inline grow resize8 max(2cap,0x20), head load-only);
+     element = def ptr (0x2d10 object, destroy 0x1408be940 in 0x1405f4830).
+     Heads==0, caps pow2-or-0 => finder div @0x1404711d5 MASK-ELIGIBLE.
+   - c_vehicle_local_thread_task_load (0x128, vtable 0x140b0e630):
+     [task+0xc0] = matched +0x320-ring request entry (0x98 object),
+     stored by enqueue 0x140549660 @0x14054983d; run forwarder 0x1405493f0
+     rcx=[[task+0xc0]+8] = the 0x408 body object ([entry+8] via 0x1405499b0
+     @0x140549abf), NOT the bb670 definition registry. 4be600's "registry"
+     arg on this arm is the per-request 0x408 body. */
+
+/* 2026-12-10 12:18 addendum -- F s382/s383 apply-pair classification
+   (PROGRESS-J 12:18): tile_entry_s2c77_apply_by_id @0x140781560 walks a
+   caller-supplied T8 by-id ring at owner+0x1d8 {entries@+0x1d8,cap@+0x1e0,
+   head@+0x1e4,count@+0x1e8} read-only (match [elem+0x80]==key16); owner =
+   dispatcher arg3 = fixed_step arg2 (@0x14086a519) / network-tick stack slot.
+   Grower NOT located (resize8/append-init lea-+0x1d8 census = 4 unrelated
+   component sites) -- div @0x14078158b STAYS DIV. Sibling apply
+   @0x140781630 (S2C78) is ring-free (world lookup + 0x1402c8ab0 call). */
+
+/* 2026-12-10 12:24 addendum -- game-object registry ring game+0x18440
+   (PROGRESS-J 12:24): header is STANDARD pw_j_ring_array at rcx+8 when the
+   registry base is lea [game+0x18438]: {entries@[+8], cap@[+0x10], head@[+0x14],
+   count@[+0x18]}; preceding dword [rcx] is an id counter incremented by the
+   appender @0x140546360, NOT part of the ring header. Binary-search finder
+   @0x140547050 (match [elem+0x98]==id); appender @0x140546360 grow
+   resize8 max(2cap,0x20) with head load-only. Caps pow2-or-0, heads 0 =>
+   finder div MASK-ELIGIBLE with count!=0 guard kept (cap==0#DE caveat stands). */
+
+
+/* 2026-12-10 12:26 addendum (worker-J, light worker, objdump over
+   session_20261209_0008/objdump_all.txt): audio music switch
+   audio_music_switch_playlist_apply @0x1402895e0 (455B, indegree 3,
+   sole caller settings_quality_selector @0x140289280 x3) -- its lone
+   integer div @0x140289695 (div r10d) is a PLAIN-ARRAY tile modulo,
+   NOT a pw_j_ring_array slot div: divisor r10d = [oldchan+0x28] (tile
+   count, loaded @0x14028967f), dividend cycles
+   r8d=[oldchan+0x2c]..+count-1 (count ecx=[oldchan+0x38] @0x140289678),
+   indexed array base r11=[oldchan+0x20] with 12B stride
+   (lea rcx,[rdx+rdx*2] @0x140289698, dword [r11+rcx*8+0x10] @0x14028969c),
+   summoned into an offset sum (esi), gated by stack byte [rsp+0xf0]!=0
+   + holder/oldchan null-gates + [oldchan+0x18]!=0 + played-count!=0.
+   NO head/cap fields exist in this object shape (no
+   {entries@+0,cap@+8,head@+0xc,count@+0x10} header is read); extent
+   census: 1 intdiv, 0 resizes, 0 [+0xc] stores. Therefore NO masking
+   question attaches to @0x140289695 -- it must STAY div (masking a
+   tile-count modulo would corrupt the resume offset). This closes
+   B 12:23 priority pick (a) (the 2895e0 interior) from the ring side:
+   D s95/s270's chain (a chan with played>0 exists only via a successful
+   load with tiles>0, so modulo>0 by construction) stands as recorded
+   there; J concurs without a new #DE claim. Do NOT fold @695 into the
+   standing mask patch. */
+
+/* J 2026-12-10 12:36 addendum -- 85e920 case-8 persistent rings (game ctx
+   r12 = rcx arg1 homed @0x14085e92x; offsets quoted fresh this session,
+   bodies in PROGRESS-J 12:36 finding 1). ce320 head is NEVER stored in
+   85e920 (load-only at the append div @0x14085f614); ce398 head ADVANCES
+   on trim (@0x14085ee09 cmovne store) -- nonzero-head ring, wrap-once
+   only. Births (game-ctx ctor zeroing) NOT quoted -- no mask claim taken
+   for ce2f0/ce398/ce320 from grow evidence alone. The delta temp ring
+   is a stack ring [rsp+0x30] born-zero per case8 tick (see finding 1).
+   struct pw_j_case8_rings_note_shim { char _pad_ce2f0[0x10]; }
+   pw_j_case8_rings_note_shim; */ 

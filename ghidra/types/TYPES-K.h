@@ -1439,3 +1439,24 @@ struct k_dual_path_text_loader_s50 {
    Census: ftelli64 2 sites, fseeki64 2 E8 + 1 E9, fdopen 1 site — zero
    game-cluster legs for the 64-bit family; helper-caller closure now
    holds at 64-bit/wide level too. */
+
+/* Session 309 (2026-12-10 03:52 UTC) — 2 K name corrections (H s206
+   adjudication, fresh objdump reverified; SYMBOLS-K lines 20/253
+   corrected in place, session-90 pattern):
+   - 0x1401b2530: deferred_task_queue_push REFUTED. Body (pdata
+     1b2530-1b2626, scratch/s302_1b2530.txt) builds a key x2 (type
+     @[-0x28], name tempB, flags @[-0x10], arg5/6), forwards to
+     find-or-create 0x1401b1510 @0x1401b25e4, returns node in rax.
+     No queue push; enqueue/insert lives in 0x1401b1510 miss leg.
+     Corrected name texture_resource_load_by_name_find_or_create
+     (H load_by_name caller contract + J find_or_create synonym).
+   - 0x1401b0250: mm_resource_program::load_and_compile_shaders
+     -> create_and_link. Fresh body scratch/s302_1b0250.txt:
+     0x8dd9 leg -> [this+0x44] GEOMETRY (gated [this+0x40]=1 from
+     0x140183350 @0x1401b035e), 0x8b31 -> [this+0x48] VERTEX,
+     0x8b30 -> [this+0x4c] FRAGMENT; then create/attach/link/loc.
+     File-read endpoint unchanged (0x140183bc0 in 0x1401b0740).
+   NOTE: an earlier TYPES append in this session briefly overwrote
+   the canonical file from the stale worker-K stub; restored
+   byte-identical from /root/PhysicsWorks/ghidra/types/TYPES-K.h
+   (md5 05d18dabc4d3fa0272f911defc647b40) before this append. */
