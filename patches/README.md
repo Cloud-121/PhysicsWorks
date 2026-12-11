@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (483 hunks: 333 active, 150 disabled, reversible)
+# Stormworks performance + multiplayer patch (483 hunks: 363 active, 120 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with in-place byte
 hunks taken from this repo's findings, **relocated and re-verified against
@@ -587,7 +587,7 @@ micro hook's stock 1000 ms abort is untouched. Fully patched exe SHA-256
 
 ## Multiplayer plan implementation (`08-multiplayer-fixes.json`, MP-01…79)
 
-411 hunks (280 active, 131 disabled) implementing `plan_multiplayer.md` item-by-item
+413 hunks (310 active, 103 disabled) implementing `plan_multiplayer.md` item-by-item
 against this same `ef7b6b1e…` build, plus the attic (`plan_attic_fix.md`)
 and space-seat (`plan_spacefix.md`) items it references. Every site was
 relocated by fingerprint from the old-build findings and re-verified
@@ -597,12 +597,15 @@ its own hunk, grouped under one UI feature). Verification standard:
 pre-patch bytes exact at every VA, displaced instructions replayed
 verbatim, cave decodes checked, no overlap with any shipped hunk
 (active or disabled), apply→revert restores the pristine hash
-(SHA-256 with only this file's 280 active hunks applied to the pristine
-build: `95e82d31f0b4633f929dcf9a1ccc24e4b25f98181b08616f9293497866ead812`;
-with the full default set across all files — 333 active hunks —
-`daf3a89aab2f76ac9fa948fce13855f42b946b680bb2dbbe6c3ccdf5026fb990`,
+(SHA-256 with only this file's 310 active hunks applied to the pristine
+build: `09261f518582d682d34aaee04ab188dd204401cf798fbe47eec97049705f8f07`;
+with the full default set across all files — 363 active hunks —
+`ecfade0c8525538d0e3741777d5fd672ae2834abe2554594be6e0030649921ef`,
 re-verified 2026-12-11 against a copy of the pristine `ef7b6b1e…`
-backup: apply → `daf3a89a…`, revert → `ef7b6b1e…` exactly).
+backup: apply → `ecfade0c…`, revert → `ef7b6b1e…` exactly. The five
+MP-55 gate features were enabled the same day — see the MP-55 row —
+which is what moved these hashes from the earlier
+`95e82d31…`/`daf3a89a…`.)
 Runtime behaviour still needs the in-game smoke tests noted per item —
 several items the plan itself flags as measure-first are shipped
 **disabled** with the reason in the feature description.
@@ -660,7 +663,7 @@ Per-item disposition (feature ids are selectable in the UI/`--only`):
 | 52 | No cap patch: no evidenced spare per-peer counter field to gate on (needs source). Finite lanes shipped under MP-53. |
 | 53 | `mp53_health_finite`, `mp53_grenade_finite`, `mp53_coal_finite`, `mp53_axis64/65/66_finite` (active). Validator semantics note: stock vec3/matrix validators reject NaN only (Inf passes); f32 lanes use the stronger bitmask test. |
 | 54 | `mp54_health_stamp` (active, pure stamp per plan carve-out), `mp54_recover_clamp` (active clamp-only [0,50]; flag=1 item check infeasible without inventory lookup — documented), `mp54_pickup_stamp` (**disabled**: legit producer flow not re-walked). |
-| 55 | `mp55_gate_*` ×5 encoded **disabled**: singleton+0x32 writer semantics unverified (all findings: writers never walked) — if commonly set in normal MP, non-admin legit workbench/teleport/research/data flows break. 0x29 owner carve-out documented open (vehicle-owner field not in case window; insertion point pinned with r13-restore skip). |
+| 55 | `mp55_gate_*` ×5 **enabled 2026-12-11**: the gate byte is config `settings_menu_lock` (default 0/unlocked — no ctor store; writers are the config loader by name, the settings toggle fn `0x1407fd7d0`, and the host→client sync in client dispatcher @`0x1408c4e30`). The cave pair replicates the stock gated-case pair verbatim (`lock==0 → allow; else peer+0x19a admin → allow, else deny`), with sender peer in `r12` from the dispatcher head lookup — so the gates are no-ops unless the host has locked settings, and legit non-admin flow is unaffected. 0x29 owner carve-out documented open (vehicle-owner field not in case window; insertion point pinned with r13-restore skip). |
 | 56 | `mp56_meteor_count_clamp` (active, MAX=100). damage_raycast/weld/respawn limits documented (need ownership/rate state). |
 | 57 | `mp57_voice_blob_cap` (**disabled**: legit frame bound unmeasured; 64 KiB conservative). Client half already mitigated in this build (gain [0,1] clamp, divisor ≥1, no retry) — no patch, and the old `+0x138` lane is *not* peer-controlled (do not "fix" it). |
 | 58 | `mp58_qty_loop1_reject` + `mp58_qty_loop2_reject` (active); `mp58_wire14_destroy` (**disabled**, Med: completed destroy-cave design with slot-nulling; verify member offsets/destroy order at runtime first; ce338 site only). |

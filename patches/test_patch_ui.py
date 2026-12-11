@@ -100,7 +100,7 @@ class ShippedSet(unittest.TestCase):
         self.assertEqual(ps.errors, ())
         self.assertEqual(len(ps.files), 8)
         self.assertEqual(len(ps.hunks), 483)
-        self.assertEqual(sum(h.disabled for h in ps.hunks), 150)
+        self.assertEqual(sum(h.disabled for h in ps.hunks), 120)
         self.assertEqual(ps.expected_sha256, engine.EXPECTED_SHA256)
         self.assertEqual(ps.declared_sha256, engine.EXPECTED_SHA256)
         # Flat order is the historical HUNKS order (index field in the JSON).

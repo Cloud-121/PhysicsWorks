@@ -247,7 +247,7 @@
     {
       "id": "mp55_gate_vehicle_data",
       "title": "MP-55 wire 0x1b gate",
-      "description": "Gate pair before get_vehicle_data serialize+compress. DISABLED: singleton+0x32 writer semantics unverified - verify before enabling or legit non-admin vehicle-data polling breaks.",
+      "description": "Gate pair before get_vehicle_data serialize+compress. Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.",
       "hunks": [
         "mp55_gate_vehicle_data_tramp",
         "mp55_gate_vehicle_data_cave",
@@ -256,12 +256,12 @@
         "mp55_gate_vehicle_data_cave_3",
         "mp55_gate_vehicle_data_cave_4"
       ],
-      "disabled": true
+      "disabled": false
     },
     {
       "id": "mp55_gate_workbench",
       "title": "MP-55 wire 0x15 gate",
-      "description": "Gate pair before use_workbench lookup+serialize. DISABLED: same singleton+0x32 caveat.",
+      "description": "Gate pair before use_workbench lookup+serialize. Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.",
       "hunks": [
         "mp55_gate_workbench_tramp",
         "mp55_gate_workbench_cave",
@@ -270,12 +270,12 @@
         "mp55_gate_workbench_cave_3",
         "mp55_gate_workbench_cave_4"
       ],
-      "disabled": true
+      "disabled": false
     },
     {
       "id": "mp55_gate_teleport",
       "title": "MP-55 wire 0x1d gate",
-      "description": "Gate pair before teleport_vehicle apply/broadcast. DISABLED: same singleton+0x32 caveat.",
+      "description": "Gate pair before teleport_vehicle apply/broadcast. Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.",
       "hunks": [
         "mp55_gate_teleport_tramp",
         "mp55_gate_teleport_cave",
@@ -284,12 +284,12 @@
         "mp55_gate_teleport_cave_3",
         "mp55_gate_teleport_cave_4"
       ],
-      "disabled": true
+      "disabled": false
     },
     {
       "id": "mp55_gate_edit_vehicle",
       "title": "MP-55 wire 0x1c gate",
-      "description": "Gate pair at edit_vehicle case head, before the callee's +0x558/+0x560 clears. DISABLED: same singleton+0x32 caveat.",
+      "description": "Gate pair at edit_vehicle case head, before the callee's +0x558/+0x560 clears. Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.",
       "hunks": [
         "mp55_gate_edit_vehicle_tramp",
         "mp55_gate_edit_vehicle_cave",
@@ -298,12 +298,12 @@
         "mp55_gate_edit_vehicle_cave_3",
         "mp55_gate_edit_vehicle_cave_4"
       ],
-      "disabled": true
+      "disabled": false
     },
     {
       "id": "mp55_gate_research",
       "title": "MP-55 wire 0x46 gate",
-      "description": "Gate pair at begin_research head (callee signed affordability check preserved). DISABLED: same singleton+0x32 caveat.",
+      "description": "Gate pair at begin_research head (callee signed affordability check preserved). Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.",
       "hunks": [
         "mp55_gate_research_tramp",
         "mp55_gate_research_cave",
@@ -312,7 +312,7 @@
         "mp55_gate_research_cave_3",
         "mp55_gate_research_cave_4"
       ],
-      "disabled": true
+      "disabled": false
     },
     {
       "id": "mp53_health_finite",
@@ -4570,8 +4570,8 @@
       "va": "0x1408b8bd1",
       "old": "498b8f38e30c00",
       "new": "e97c3d7eff9090",
-      "description": "MP-55: wire 0x1b get_vehicle_data gate trampoline (DISABLED: singleton+0x32 writer semantics unverified - if commonly set in normal MP this breaks legit non-admin flow)",
-      "disabled": true,
+      "description": "MP-55: wire 0x1b get_vehicle_data gate trampoline (Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.)",
+      "disabled": false,
       "context": [
         {
           "va": "0x1408b8bc9",
@@ -4586,7 +4586,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "e8b995250080783200e9c4380200",
       "description": "MP-55 cave: verbatim gate pair before serialize+compress",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x14009c94a",
@@ -4601,7 +4601,7 @@
       "old": "cccccccccccccccccccccc",
       "new": "0f8408dffdffe9d3c9fdff",
       "description": "MP-55 cave: verbatim gate pair before serialize+compress (chunk 2)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c021c",
@@ -4616,7 +4616,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "4180bc249a01000000e922150000",
       "description": "MP-55 cave: verbatim gate pair before serialize+compress (chunk 3)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x14009cbfa",
@@ -4631,7 +4631,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "0f84ca0882004889f0e9a4330200",
       "description": "MP-55 cave: verbatim gate pair before serialize+compress (chunk 4)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x14009e12a",
@@ -4646,7 +4646,7 @@
       "old": "cccccccccccccccccccccccc",
       "new": "498b8f38e30c00e9e8767f00",
       "description": "MP-55 cave: verbatim gate pair before serialize+compress (chunk 5)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c14dc",
@@ -4660,8 +4660,8 @@
       "va": "0x1408b8ab8",
       "old": "498d9760e80c00",
       "new": "e9855a7eff9090",
-      "description": "MP-55: wire 0x15 use_workbench gate trampoline (DISABLED: singleton+0x32 writer semantics unverified - if commonly set in normal MP this breaks legit non-admin flow)",
-      "disabled": true,
+      "description": "MP-55: wire 0x15 use_workbench gate trampoline (Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.)",
+      "disabled": false,
       "context": [
         {
           "va": "0x1408b8ab0",
@@ -4676,7 +4676,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "e8c979250080783200e9c4450200",
       "description": "MP-55 cave: verbatim gate pair before workbench lookup/serialize",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x14009e53a",
@@ -4691,7 +4691,7 @@
       "old": "cccccccccccccccccccccc",
       "new": "0f84c88dfeffe9c38afeff",
       "description": "MP-55 cave: verbatim gate pair before workbench lookup/serialize (chunk 2)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c2b0c",
@@ -4706,7 +4706,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "4180bc249a01000000e9f2020000",
       "description": "MP-55 cave: verbatim gate pair before workbench lookup/serialize (chunk 3)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400ab5da",
@@ -4721,7 +4721,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "0f841a3181004889f0e944730100",
       "description": "MP-55 cave: verbatim gate pair before workbench lookup/serialize (chunk 4)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400ab8da",
@@ -4736,7 +4736,7 @@
       "old": "cccccccccccccccccccccccc",
       "new": "498d9760e80c00e97f5e7f00",
       "description": "MP-55 cave: verbatim gate pair before workbench lookup/serialize (chunk 5)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c2c2c",
@@ -4750,8 +4750,8 @@
       "va": "0x1408b8c33",
       "old": "4d8d8f30e80c00",
       "new": "e92a4c7fff9090",
-      "description": "MP-55: wire 0x1d teleport_vehicle gate trampoline (DISABLED: singleton+0x32 writer semantics unverified - if commonly set in normal MP this breaks legit non-admin flow)",
-      "disabled": true,
+      "description": "MP-55: wire 0x1d teleport_vehicle gate trampoline (Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.)",
+      "disabled": false,
       "context": [
         {
           "va": "0x1408b8c2b",
@@ -4766,7 +4766,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "e8a986240080783200e9a4a60100",
       "description": "MP-55 cave: verbatim gate pair before teleport apply/broadcast",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400ad85a",
@@ -4781,7 +4781,7 @@
       "old": "cccccccccccccccccccccc",
       "new": "0f844873feffe9535cfeff",
       "description": "MP-55 cave: verbatim gate pair before teleport apply/broadcast (chunk 2)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c7f0c",
@@ -4796,7 +4796,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "4180bc249a01000000e9e2160000",
       "description": "MP-55 cave: verbatim gate pair before teleport apply/broadcast (chunk 3)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400adb6a",
@@ -4811,7 +4811,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "0f849af780004889f0e9049e0100",
       "description": "MP-55 cave: verbatim gate pair before teleport apply/broadcast (chunk 4)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400af25a",
@@ -4826,7 +4826,7 @@
       "old": "cccccccccccccccccccccccc",
       "new": "4d8d8f30e80c00e9bafb7e00",
       "description": "MP-55 cave: verbatim gate pair before teleport apply/broadcast (chunk 5)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c906c",
@@ -4840,8 +4840,8 @@
       "va": "0x1408b8bf6",
       "old": "498d9760e80c00",
       "new": "e957c07fff9090",
-      "description": "MP-55: wire 0x1c edit_vehicle gate trampoline (head precedes +0x558/+0x560 clears in callee) (DISABLED: singleton+0x32 writer semantics unverified - if commonly set in normal MP this breaks legit non-admin flow)",
-      "disabled": true,
+      "description": "MP-55: wire 0x1c edit_vehicle gate trampoline (head precedes +0x558/+0x560 clears in callee) (Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.)",
+      "disabled": false,
       "context": [
         {
           "va": "0x1408b8bee",
@@ -4856,7 +4856,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "e8b912240080783200e9244c0100",
       "description": "MP-55 cave: verbatim gate pair at case head",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400b4c4a",
@@ -4871,7 +4871,7 @@
       "old": "cccccccccccccccccccccc",
       "new": "0f8498d1feffe983b5feff",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 2)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c987c",
@@ -4886,7 +4886,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "4180bc249a01000000e9021c0000",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 3)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400b4e0a",
@@ -4901,7 +4901,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "0f84da7f80004889f0e9849b0100",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 4)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400b6a1a",
@@ -4916,7 +4916,7 @@
       "old": "cccccccccccccccccccccccc",
       "new": "498d9760e80c00e93d867e00",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 5)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400d05ac",
@@ -4930,8 +4930,8 @@
       "va": "0x1408bbbe7",
       "old": "498b8f38e30c00",
       "new": "e9c6b47fff9090",
-      "description": "MP-55: wire 0x46 begin_research gate trampoline (callee signed affordability check preserved) (DISABLED: singleton+0x32 writer semantics unverified - if commonly set in normal MP this breaks legit non-admin flow)",
-      "disabled": true,
+      "description": "MP-55: wire 0x46 begin_research gate trampoline (callee signed affordability check preserved) (Enabled 2026-12-11: gate byte = config settings_menu_lock (default 0/unlocked; writers: config load, host toggle, host->client sync); pair replicates stock gated cases verbatim - no-op unless host locks settings.)",
+      "disabled": false,
       "context": [
         {
           "va": "0x1408bbbdf",
@@ -4946,7 +4946,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "e859ee230080783200e904990100",
       "description": "MP-55 cave: verbatim gate pair at case head",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400b70aa",
@@ -4961,7 +4961,7 @@
       "old": "cccccccccccccccccccccc",
       "new": "0f845803ffffe933a1feff",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 2)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400d09bc",
@@ -4976,7 +4976,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "4180bc249a01000000e912620000",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 3)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400baafa",
@@ -4991,7 +4991,7 @@
       "old": "cccccccccccccccccccccccccccc",
       "new": "0f84dadc7f004889f0e994020100",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 4)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400c0d1a",
@@ -5006,7 +5006,7 @@
       "old": "cccccccccccccccccccccccc",
       "new": "498b8f38e30c00e91eac7e00",
       "description": "MP-55 cave: verbatim gate pair at case head (chunk 5)",
-      "disabled": true,
+      "disabled": false,
       "context": [
         {
           "va": "0x1400d0fbc",

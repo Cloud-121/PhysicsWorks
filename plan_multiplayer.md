@@ -1587,6 +1587,15 @@ pristine build:
 `95e82d31f0b4633f929dcf9a1ccc24e4b25f98181b08616f9293497866ead812`;
 with the full default set across all files — 333 active hunks —
 `daf3a89aab2f76ac9fa948fce13855f42b946b680bb2dbbe6c3ccdf5026fb990`).
+**Superseded 2026-12-11 (later same day):** file grew to 413 hunks
+(attic F2hit-clear pair) and the five MP-55 gate features (30 hunks)
+were enabled after the singleton+0x32 semantics were walked
+(config `settings_menu_lock`, default unlocked — see the correction
+paragraph below). Current: 310 active in this file (103 disabled);
+all-files default 363 active → SHA-256
+`ecfade0c8525538d0e3741777d5fd672ae2834abe2554594be6e0030649921ef`
+(file-only: `09261f518582d682d34aaee04ab188dd204401cf798fbe47eec97049705f8f07`),
+recomputed from the pristine backup with exact revert.
 
 **Correction (2026-12-11):** the counts above supersede the original
 addendum's "282 active, 129 disabled" and its fully-patched hash
@@ -1632,7 +1641,11 @@ implementation"). Summary by landing phase:
   MP-54 stamps/clamp, MP-56 meteor clamp, MP-57 host cap (**disabled**;
   client half already mitigated), MP-46 key scan, MP-48 gate.
   MP-55 gates encoded **disabled** pending singleton+0x32 writer
-  semantics; MP-51/52 rate/count caps need per-peer state (source);
+  semantics — **resolved 2026-12-11: byte = config
+  `settings_menu_lock` (default 0; writers walked: config loader
+  @`0x140610e35`, toggle fn `0x1407fd7d0`, host→client sync
+  @`0x1408c4e30`); stock pair replicated verbatim, gates enabled**.
+  MP-51/52 rate/count caps need per-peer state (source);
   MP-14 unsafe to patch (documented); MP-50 no reader found.
 - **Phase 6 / §13:** MP-39 mask cave (**disabled** optional),
   MP-64 backlog (**disabled**). MP-60/61/62/63/65–77/79 documented
