@@ -559,7 +559,9 @@ Constants (installed build, all verified by byte reads):
    (from tiledef `+0x280`) in a way that `0` (arctic purchasables)
    changes settle behaviour? Census `[reg+0xc8]` reads in the
    tile-range functions.
-4. **Tiledef mutation sites:** who writes tiledef containers after
+4. **Tiledef mutation sites:** *(status 2026-12-11: no post-activation
+   writer found; F2 stays disabled pending §5 counters — see final
+   addendum)* who writes tiledef containers after
    activation (beyond `570ba0`/`565420` build-time shift)? Needed
    before F2 can be declared safe; if any exist, F2 needs the dirty
    counter variant.
@@ -756,3 +758,28 @@ Same static method (Capstone census of broadcast pass `0x1405e92a0`
   is therefore downgraded: ensure still runs on presence-scan
   miss. (Second `entry+0x178` erase @`0x1405ea9a2`, edx=triple
   index in the phase-3 prune loop, is unrelated.)
+
+---
+
+## Addendum 2026-12-11 (third) — §8 Q4 status: no post-activation writer found
+
+- Tiledef exchange `0x1405cfa60` E8 callers (installed build,
+  raw-rel32 census): broadcast phase 3 @`0x1405ea731`, plus
+  `0x1405d0240` ×2 (@`0x1405d0361`, @`0x1405d03d6`), `0x1405d09d0`
+  @`0x1405d0a82`, `0x1405da230` @`0x1405da56b` — build/load-path
+  functions, not per-tick legs. The activate giant calls
+  `0x1405d0240` @`0x1405d37d0` with rcx=[holder+0x20] (large tile)
+  *before* its purchased-byte container loop — build-time work.
+- Neither the exchange fn nor the activate giant contains a literal
+  disp `0x280` field access (the giant's sole `0x280` hit is the
+  stack arg `[rbp+0x280]` @`0x1405d3601`), consistent with Q3: the
+  old-build "tiledef+0x280 → holder+0xc8" copy has no literal-disp
+  counterpart in these installed functions.
+- **Disposition:** Q4 remains open in the strict sense (container
+  writes via blob/memcpy paths in the build legs above were not
+  instruction-audited), but there is still no evidence of a
+  post-activation tiledef mutation site. F2/F3/F4 therefore stay
+  encoded-**disabled** exactly as shipped; §5 test 3 counters
+  remain the gate. Q1 (`entry+0x38` writer; needs installed-build
+  relocation of `build_tile_placement_table`) and Q5/Q6 (dynamic)
+  are unchanged.
