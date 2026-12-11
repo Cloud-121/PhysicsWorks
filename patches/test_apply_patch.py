@@ -234,7 +234,8 @@ class RealHunks(unittest.TestCase):
         self.assertEqual(
             {x.name for x in patch.HUNKS if x.disabled},
             {"attic_f2_mark_sent_cave", "attic_f2_mark_sent_tramp", "attic_f2_writer_zero_cave", 
-             "attic_f2_writer_zero_tramp", "attic_f2f4_serialize_gate_cave", 
+             "attic_f2_writer_zero_tramp", "attic_f2_writer_hit_clear_cave", 
+             "attic_f2_writer_hit_clear_tramp", "attic_f2f4_serialize_gate_cave", 
              "attic_f2f4_serialize_gate_cave_1", "attic_f2f4_serialize_gate_cave_2", 
              "attic_f2f4_serialize_gate_tramp", "attic_f3_subtype_guard_cave", "attic_f3_subtype_guard_tramp", 
              "attic_f3_tile_resend_1800", "attic_f4_budget_init_cave", "attic_f4_budget_init_tramp", 

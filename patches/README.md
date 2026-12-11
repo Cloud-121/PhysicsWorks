@@ -1,4 +1,4 @@
-# Stormworks performance + multiplayer patch (481 hunks: 333 active, 148 disabled, reversible)
+# Stormworks performance + multiplayer patch (483 hunks: 333 active, 150 disabled, reversible)
 
 `apply_patch.py` patches a copy of `stormworks64.exe` with in-place byte
 hunks taken from this repo's findings, **relocated and re-verified against
@@ -635,7 +635,7 @@ Per-item disposition (feature ids are selectable in the UI/`--only`):
 | 22 | `mp22_update_spin_sleep` + `mp22_tickrate_clamp` (active): spin→`Sleep(remaining)` (stock 16 ms timing preserved); publisher clamped ≤240. |
 | 23 | Barrier defer-counter **not encoded** (counter storage VA unverified — a guessed BSS dword could crash; needs a real field = source). Autosave reset loops documented (no dirty flag); explosion passes already count-gated. |
 | 24 | `mp24_session_tick_cap40` (active, 1 byte: cap 10→40; full-world serializer still once/tick). Estimator O(n²) is source-level. |
-| 25 | Attic F1 refuted (see dedup note above — dead code + 2 cave bugs, hunks stay disabled). F2 sent-set (`attic_f2_tile_sent_set`), F4 budget (`attic_f4_tile_budget`), F3 backoff/guard (`attic_f3_tile_resend`) encoded **disabled** pending attic §5 runtime counters. F5 source-level; F6 needs §5 tests. |
+| 25 | Attic F1 refuted (see dedup note above — dead code + 2 cave bugs, hunks stay disabled). F2 sent-set (`attic_f2_tile_sent_set`, incl. the 2026-12-11 writer dedup-hit sent-clear pair `attic_f2_writer_hit_clear_*` — without it a re-request after unload would never re-send), F4 budget (`attic_f4_tile_budget`), F3 backoff/guard (`attic_f3_tile_resend`) encoded **disabled** pending attic §5 runtime counters. F5 source-level; F6 needs §5 tests. |
 | 26 | No patch: time-slicing infeasible (no resume state; busy byte would strand receivers). Admin-gate head pinned at host-drain type-15 (`0x1408b3f5b`) for a future gate once the drain-peer admin byte is walked. |
 | 27 | `mp27_join_alloc_floor_exit` (**disabled**, provisional): do-not-shrink documented (smaller alloc truncates handshakes); NULL-wrapper callee handling unverified. |
 | 28 | `mp28_prepare_ring_retain` (active, in-place); `mp28_submitter_skip_busy` (**disabled** shape — done-check destroys the new task; null-case je correctly targets the store path). |
@@ -717,7 +717,7 @@ Rules enforced by the loader (`apply_patch.load_patch_files`):
 - `"disabled": true` hunks are unticked/excluded by default in the UI and
   CLI; tick/select them explicitly to use them (CLI: `--only NAME`).
 - **`features`** group hunks into one selectable choice per logical fix —
-  the UI shows one row per feature (85 features cover the 481 shipped hunks:
+  the UI shows one row per feature (85 features cover the 483 shipped hunks:
   e.g. `p41_null_guard` = both P41 hunks, `splash_wordmark_2x` = all six
   wordmark hunks, each trampoline+cave pair is one feature). A feature
   lists its hunk names (`"hunks": [...]`, same file); unclaimed hunks become

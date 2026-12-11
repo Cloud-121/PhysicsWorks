@@ -54,12 +54,14 @@
     {
       "id": "attic_f2_tile_sent_set",
       "title": "Attic F2 tile sent-set (phase-3 dedup)",
-      "description": "Phase-3 no longer erases (peer,gx,gy) triples on send; the unused triple byte +2 becomes a sent flag zeroed by the writer and set on send. Disabled pending attic s5 runtime counters (tiledef mutation Q4 must stay negative).",
+      "description": "Phase-3 no longer erases (peer,gx,gy) triples on send; the unused triple byte +2 becomes a sent flag zeroed by the writer (append and dedup-hit re-request) and set on send. Disabled pending attic s5 runtime counters (tiledef mutation Q4 must stay negative).",
       "hunks": [
         "attic_f2_writer_zero_tramp",
         "attic_f2_writer_zero_cave",
         "attic_f2_mark_sent_tramp",
-        "attic_f2_mark_sent_cave"
+        "attic_f2_mark_sent_cave",
+        "attic_f2_writer_hit_clear_tramp",
+        "attic_f2_writer_hit_clear_cave"
       ],
       "disabled": true
     },
@@ -1051,6 +1053,36 @@
         {
           "va": "0x140b472a4",
           "bytes": "062700e94444e7ff"
+        }
+      ]
+    },
+    {
+      "name": "attic_f2_writer_hit_clear_tramp",
+      "index": 481,
+      "va": "0x1405e8f9f",
+      "old": "745fffc341ff",
+      "new": "e94ce4550090",
+      "description": "Attic F2d: triple-writer dedup-hit trampoline (clear sent byte on re-request; otherwise a sent triple would never re-send after unload/reload)",
+      "disabled": true,
+      "context": [
+        {
+          "va": "0x1405e8f93",
+          "bytes": "41397c810475074139748108"
+        }
+      ]
+    },
+    {
+      "name": "attic_f2_writer_hit_clear_cave",
+      "index": 482,
+      "va": "0x140b473f0",
+      "old": "0000000000000000000000",
+      "new": "41c644810200e9051caaff",
+      "description": "Attic F2d cave: mov byte [r9+rax*4+2],0 (sent:=0 on dedup hit); jmp epilogue 0x1405e9000",
+      "disabled": true,
+      "context": [
+        {
+          "va": "0x140b473fb",
+          "bytes": "0000000000e880d8"
         }
       ]
     },

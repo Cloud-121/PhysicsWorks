@@ -545,7 +545,9 @@ Constants (installed build, all verified by byte reads):
 
 ## 8. Open questions (for the §5 test pass)
 
-1. **Entry array facts:** cap of the `0x270` ring, bounds
+1. **Entry array facts:** *(answered 2026-12-11: builder relocated;
+   `entry+0x38` has no static writer in builder/broadcast/serializer —
+   see final addendum)* cap of the `0x270` ring, bounds
    `+0x28..+0x34` and `entry+0x38` for *both* entries (no static
    writer for `entry+0x38` was ever found — s133 bounded negative; a
    watchpoint settles it). If entry-1 `+0x38` is not 0, the Y-window
@@ -565,7 +567,8 @@ Constants (installed build, all verified by byte reads):
    activation (beyond `570ba0`/`565420` build-time shift)? Needed
    before F2 can be declared safe; if any exist, F2 needs the dirty
    counter variant.
-5. **Owner-ring identity:** phase 2's owner elements (type field
+5. **Owner-ring identity:** *(answered 2026-12-11: the peer ring —
+   see final addendum)* phase 2's owner elements (type field
    `+0x228==2`, session ptr `+0x218`, pos `+0x40`, cached grid
    `+0x270`) are treated here as peer/vehicle elems; confirm exact
    class (affects how many times the burst loops run per tick in a
@@ -783,3 +786,70 @@ Same static method (Capstone census of broadcast pass `0x1405e92a0`
   remain the gate. Q1 (`entry+0x38` writer; needs installed-build
   relocation of `build_tile_placement_table`) and Q5/Q6 (dynamic)
   are unchanged.
+
+---
+
+## Addendum 2026-12-11 (fourth) — Q1/Q5 closed; F2 lifecycle bug found+fixed; F3 legs decoded
+
+Static pass (Capstone + raw E8 census, pristine `ef7b6b1e…` copy):
+
+- **Q1:** `build_tile_placement_table` (old `0x14057da40`) relocated
+  to **`0x1405dd5b0`** (exact 26,726 B; `moon_surface_`/`island_33_tile_*`
+  string order; 17× `imul 0x270`; sole E8 caller `0x1407a1c20`
+  @`0x1407a1e84`). It contains **zero** stores to `[reg+0x38]`
+  (non-stack) and only float-const stores to a temp's `+0x30` — no
+  entry bounds/origin/`+0x38` initialisation. Broadcast reads
+  `entry+0x38` (double) ×5 (`movsd`, phase-1 window + both phase-2
+  legs); caller fn has no `+0x38` entry store either (its
+  `div [rdi+0x38]` is a different object's dword cap). Consistent
+  with worker E's SIB-aware bounded negative (old build, s133):
+  `entry+0x38` is session-constant 0.0 (zero-initialised entry
+  array); Y-windows are absolute. Runtime dump (§5 test 4) remains
+  the only confirmer — no static writer exists to find.
+- **Q5:** the owner ring (`owner+0x1c0`, cap `+0x1c8`, head `+0x1cc`,
+  count `+0x1d0`) **is the peer ring**: same elements carry
+  `[elem]==peer_id` u16 @`+0x80`, queue @`[elem+0x108]+0x18`,
+  banned/gate byte @`+0xa0` (old-build F findings, three fan-out
+  windows), plus position doubles @`+0x40` and the phase-2 type/
+  session/grid-cache fields (offsets shifted vs old build:
+  type `+0x228`, session `+0x218`, grid `+0x270`, near `+0x278`,
+  dirty `+0x279` installed). Phase-2 bursts therefore scale with
+  peer count exactly as §3.1 assumes.
+- **F2 audit — lifecycle bug found and fixed in the hunks.**
+  Decoding the encoded caves (all old-bytes match pristine):
+  mark-sent replaces the phase-3 erase, and the phase-3 prune leg
+  (@`0x1405ea998`) only erases *out-of-bounds* triples
+  (`gx` vs `entry+0x34` window @`0x1405ea600`). Sent triples would
+  persist forever, and the writer's dedup-hit leg (`je` epilogue
+  @`0x1405e8f9f`) does not re-append — so after a phase-1 unload +
+  re-approach, the client's re-request would hit the sent flag and
+  the tiledef would **never re-send**. Fix (new hunks, still
+  disabled with the feature): `attic_f2_writer_hit_clear_tramp/cave`
+  clear the sent byte on dedup-hit (`mov byte [r9+rax*4+2],0` at
+  the hit, element ptr in `r9+rax*4` there). Round-trip verified
+  on a pristine copy (F2+F3+F4 features apply → revert → pristine
+  hash). F2/F3/F4 stay disabled pending §5 counters — now with
+  the reload wedge removed from the design.
+- **F3/Q6 static decode:** threaded processor `0x1405d4d30` fully
+  mapped (sole caller process-holders `0x1405d8ec0` @`0x1405d92fe`;
+  process-two callers: fixed-step @`0x1408cb83c` + `0x14064bc90` +
+  `0x14081a21c`). Legs: state0+subtype4 → alloc large+task, state=4;
+  state4 task-ready (`0x140185360`) → destroy task, state=5, send
+  request; state5: subtype6→cleanup, subtype1→state=1, else
+  `[holder+8]++` vs `0x12c` (300) → reset+resend (F3a threshold
+  site verified @`0x1405d4e43`); state1 → instantiate-all
+  (`0x1405c97b0`) with **no state store** (subtype6 diverts to the
+  cleanup leg first) — so a settled state-1/subtype-1 holder
+  re-instantiates on every processor pass indefinitely. Pass
+  cadence is process-two's 2-entries-per-call rotation from the
+  fixed-step tick, i.e. each holder is visited every
+  ~ceil(holders/2) ticks in the worst rotation — the dynamic
+  counter (§5 test 3 item 8) still owns the exact rate. F3b guard
+  cave verified: `cmp [rbx+4],1` at @`0x1405d4edc` (rbx still the
+  holder there; state already :=5, state5 leg then promotes to
+  state1) — sound as encoded.
+- **F4 verified:** budget-init cave @loop head `0x1405ea500`
+  (replay + `mov [rbp+0x118],2` on first entry), gate cave chain
+  (sent-check → budget dec → replay displaced
+  `mov [rsp+0x68],0` @`0x1405ea6c1`) decodes clean; no overlaps
+  with shipped hunks.
