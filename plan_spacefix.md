@@ -418,6 +418,19 @@ breakpoint the bind-manager key handler / watch the bind entry for
 Seat-detach Phase 0 still needs a 2-client MP repro (stationary vs
 moving space seat, pilot-seat control).
 
+Static prep (2026-12-11, installed build): the `action_noclip` string
+(VA `0x140c0fbb0`) has exactly **one** xref — the builder at
+`0x140276506` in fn `0x140272da0` (sole string reference in the binary,
+objdump census). Entry construction there: name string init at
+`[r14+0x2788]` (len 0xe), `[r14+0x2790]=0xd`, append, then
+`[r14+0x2798]=0x73` (id 115) @`0x140276519`, `[r14+0x279c]=5` (type),
+display label from string id `0x8ab` into `[r14+0x27a0]`. `r14` is the
+builder's rcx arg (homed @`0x140272dd2`); builder callers (E8 census):
+`0x140279c50` @`0x140279c91` and `0x14075bc00` @`0x14075c24a` (fragment
+tails). Dynamic next step is scripted in
+`scripts/noclip_watch.gdb`: break @`0x140276519`, capture the table
+base, hardware-watch `[base+0x2798]` while toggling on-foot.
+
 Further negatives (same session): unfiltered translator-dispatch
 watch → zero hits on-foot (translator `0x1408135e0` never runs there;
 its cases 0x3c/0x43/0x68 write `sim+0x1b12/+0x1b11/+0x1b1b` but those

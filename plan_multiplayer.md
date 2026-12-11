@@ -1181,7 +1181,10 @@ change that converts silent divergence into an explicit join decision.
    `entry+0x38` has no static writer; phase-1 pair-tree erase lifecycle;
    `tile_type` (`holder+0xc8==0` on arctic purchasables) consumption;
    tiledef mutation sites (gates attic F2); phase-1 gate-byte semantics.
-2. `api+0x1f8` kick-ring reader (MP-50); texture slot-1 call frequency
+2. `api+0x1f8` kick-ring reader (MP-50; update 2026-12-11: two more
+   *producer* sites in drain fn `0x1408b3160` @`0x1408b3253`/
+   `0x1408b36cd` append peer-id u16s from `[peer+0x178]` — reader still
+   unfound); texture slot-1 call frequency
    (MP-49); wrapper `+0x04` pollution reachability (MP-37); queued_total
    stats-add repetition while over threshold (MP-36).
 3. The `sim+0x64d0/+0x30` physics-event drain site (979 `call *0x8`
