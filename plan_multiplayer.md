@@ -1627,7 +1627,10 @@ implementation"). Summary by landing phase:
 - **Phase 3 (host tick):** MP-19 deadlines, MP-20 deadlines (2 sites),
   MP-22 sleep+clamp, MP-24 cap 40, MP-28a ring retention, MP-33 pool
   cap, MP-36 queue cap 64 MiB, MP-44 (previously shipped). MP-26
-  slicing infeasible (no resume state); MP-23 barrier counter not
+  slicing infeasible (no resume state); lock+admin gate at the drain
+  head encoded **disabled** 2026-12-11 (peer admin byte walked:
+  `r13+0x19a`, deny leg `0x1408b3d52`; pending runtime join test);
+  MP-23 barrier counter not
   encoded (storage VA unverified); MP-25 attic F2/F3/F4 encoded
   **disabled** pending §5 counters, F1 refuted (see attic addendum).
 - **Phase 4 (determinism/resync):** MP-02 validated persist (active;

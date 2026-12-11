@@ -641,6 +641,16 @@
       "disabled": true
     },
     {
+      "id": "mp26_mod_dump_lock_gate",
+      "title": "MP-26 type-15 mod dump lock+admin gate",
+      "description": "Host drain: skip the synchronous mod dump when settings_menu_lock is on and the requesting peer is not admin (stock gate pair; no-op otherwise, so normal joins are unaffected). Drain peer walked 2026-12-11 (r13=peer record, +0x19a admin byte, exit leg 0x1408b3d52). DISABLED pending runtime join test (locked-host non-admin join + unlocked normal join).",
+      "hunks": [
+        "mp26_mod_dump_gate_tramp",
+        "mp26_mod_dump_gate_cave"
+      ],
+      "disabled": true
+    },
+    {
       "id": "mp28_prepare_ring_retain",
       "title": "MP-28a vehicle tick ring retention",
       "description": "Per-vehicle tick prepare no longer frees+zeroes the output ring every pass (grow-only reuse; count cleared as stock).",
@@ -1083,6 +1093,36 @@
         {
           "va": "0x140b473fb",
           "bytes": "0000000000e880d8"
+        }
+      ]
+    },
+    {
+      "name": "mp26_mod_dump_gate_tramp",
+      "index": 483,
+      "va": "0x1408b3f6e",
+      "old": "4180bd7b02",
+      "new": "e904d0c5ff",
+      "description": "MP-26: type-15 mod-dump drain head trampoline (was cmp byte [peer+0x27b],0 first 5B of 8B insn)",
+      "disabled": true,
+      "context": [
+        {
+          "va": "0x1408b3f62",
+          "bytes": "bd28020000010f85e4fdffff"
+        }
+      ]
+    },
+    {
+      "name": "mp26_mod_dump_gate_cave",
+      "index": 484,
+      "va": "0x140510f77",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "4180bd9a01000000750f4153e8884fdeff415b80783200750d4180bd7b02000000e9d92f3a00e9b02d3a00",
+      "description": "MP-26 cave: peer admin byte [r13+0x19a]!=0 -> replay; else settings_menu_lock!=0 -> deny (jmp 0x1408b3d52); else replay cmp [r13+0x27b],0 and jmp back (r11 preserved around getter call)",
+      "disabled": true,
+      "context": [
+        {
+          "va": "0x140510fa2",
+          "bytes": "0000000f1f00600a"
         }
       ]
     },

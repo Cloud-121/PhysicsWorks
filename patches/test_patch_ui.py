@@ -99,8 +99,8 @@ class ShippedSet(unittest.TestCase):
         ps = ui.load_patch_set()
         self.assertEqual(ps.errors, ())
         self.assertEqual(len(ps.files), 8)
-        self.assertEqual(len(ps.hunks), 483)
-        self.assertEqual(sum(h.disabled for h in ps.hunks), 120)
+        self.assertEqual(len(ps.hunks), 485)
+        self.assertEqual(sum(h.disabled for h in ps.hunks), 122)
         self.assertEqual(ps.expected_sha256, engine.EXPECTED_SHA256)
         self.assertEqual(ps.declared_sha256, engine.EXPECTED_SHA256)
         # Flat order is the historical HUNKS order (index field in the JSON).
@@ -116,8 +116,8 @@ class ShippedSet(unittest.TestCase):
 
     def test_features_group_hunks_one_per_feature(self):
         ps = ui.load_patch_set()
-        self.assertEqual(len(ps.features), 85)
-        self.assertEqual(len({f.id for f in ps.features}), 85)
+        self.assertEqual(len(ps.features), 86)
+        self.assertEqual(len({f.id for f in ps.features}), 86)
         # Every hunk is claimed by at least one feature; no feature overlaps itself.
         covered = {h.name for f in ps.features for h in f.hunks}
         self.assertEqual(covered, {h.name for h in ps.hunks})
@@ -321,8 +321,8 @@ class HeadlessMain(unittest.TestCase):
     def test_version_and_list_cli(self):
         code, out, _ = self.run_main(["--version"])
         self.assertEqual(code, 0, out)
-        self.assertIn("85 features", out)
-        self.assertIn("483 hunks", out)
+        self.assertIn("86 features", out)
+        self.assertIn("485 hunks", out)
         self.assertIn("target sha256", out)
         code, out, _ = self.run_main(["--list"])
         self.assertEqual(code, 0, out)
@@ -388,12 +388,12 @@ class EmbeddedAndExecutable(unittest.TestCase):
             r = subprocess.run([str(out), "--exe", str(exe), "--check"],
                                capture_output=True, text=True, timeout=30)
             self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-            self.assertIn("483 hunks", r.stdout)
+            self.assertIn("485 hunks", r.stdout)
             self.assertNotIn("Traceback", r.stderr)
             # CLI discovery modes need no exe.
             r = subprocess.run([str(out), "--version"], capture_output=True, text=True, timeout=30)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("483 hunks", r.stdout)
+            self.assertIn("485 hunks", r.stdout)
             r = subprocess.run([str(out), "--list"], capture_output=True, text=True, timeout=30)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("argqueue_min_capacity", r.stdout)
@@ -615,8 +615,8 @@ class GuiSmoke(unittest.TestCase):
                 groups = app.tree.get_children()
                 rows = sum(len(app.tree.get_children(g)) for g in groups)
                 self.assertEqual(len(groups), 8)
-                self.assertEqual(rows, 85)
-                self.assertEqual(len(app.patchset.features), 85)
+                self.assertEqual(rows, 86)
+                self.assertEqual(len(app.patchset.features), 86)
                 self.assertTrue(app.tree.exists("p41_null_guard"))
                 self.assertFalse(app.tree.exists("p41_host_null_guard"))
                 self.assertIn("p41_null_guard", app.selection)
