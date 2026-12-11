@@ -1,0 +1,158 @@
+{
+  "id": "workbench",
+  "title": "Workbench / load view",
+  "description": "Length pre-checks in the definition/registry lookups and the load-view temp2 borrows (fewer allocs while listing files).",
+  "notes": "See patches/README.md 'Workbench load', 'Registry lookup length pre-check' and 'Load-view temp2 borrow'.",
+  "target_sha256": "ef7b6b1e688d13a0a8aeb70155ec972a36719deb0277d8540d4930af50e04df5",
+  "features": [
+    {
+      "id": "lookup_len_precheck",
+      "title": "Lookup length pre-check",
+      "description": "Definition and registry lookups compare name lengths before allocating/copying/lowercasing both strings per entry (workbench load / editor Load speedups).",
+      "hunks": [
+        "lookup_len_tramp",
+        "lookup_len_cave",
+        "registry_len_tramp",
+        "registry_len_cave"
+      ]
+    },
+    {
+      "id": "loadview_borrow",
+      "title": "Load-view temp2 borrow",
+      "description": "Load-view basename handling truncates temp2 in place instead of alloc/copy/free of temp1 per listed file (tmp/backups/preset cases).",
+      "hunks": [
+        "loadview_tmp_borrow",
+        "loadview_backups_borrow",
+        "loadview_preset_borrow"
+      ]
+    }
+  ],
+  "hunks": [
+    {
+      "name": "lookup_len_tramp",
+      "index": 44,
+      "va": "0x1404d1397",
+      "old": "ffc2488d4c2438e81d39cbff",
+      "new": "e976a75b0090909090909090",
+      "description": "Workbench load: case-insensitive lookup length pre-check trampoline (skip allocs on length mismatch)",
+      "context": [
+        {
+          "va": "0x1404d138d",
+          "bytes": "8b9390020000"
+        },
+        {
+          "va": "0x1404d13a3",
+          "bytes": "448b642440"
+        }
+      ]
+    },
+    {
+      "name": "lookup_len_cave",
+      "index": 45,
+      "va": "0x140a8bb12",
+      "old": "cccccccccccccccccccccccccccccccccccccccc66660f1f8400",
+      "new": "3b56080f858e59a4ffffc2488d4c2438e899916fffe97758a4ff",
+      "description": "Workbench load cave: cmp entry/sought lengths, jne next-entry, else displaced reserve+resume",
+      "context": [
+        {
+          "va": "0x140a8bb10",
+          "bytes": "ffe0"
+        },
+        {
+          "va": "0x140a8bb30",
+          "bytes": "ff25facf0b00"
+        }
+      ]
+    },
+    {
+      "name": "registry_len_tramp",
+      "index": 46,
+      "va": "0x1402b4714",
+      "old": "8b96f00000008955d8ffc2",
+      "new": "e91d747d00909090909090",
+      "description": "Workbench load: registry lookup length pre-check trampoline (skip allocs on length mismatch)",
+      "context": [
+        {
+          "va": "0x1402b470c",
+          "bytes": "48c745d800000000"
+        },
+        {
+          "va": "0x1402b471f",
+          "bytes": "488d4dd0"
+        }
+      ]
+    },
+    {
+      "name": "registry_len_cave",
+      "index": 47,
+      "va": "0x140a8bb36",
+      "old": "cccccccccccccccccccccccccccccccc66660f1f840000000000",
+      "new": "8b96f0000000413b55080f85e28c82ff8955d8ffc2e9cf8b82ff",
+      "description": "Registry cave: cmp entry/sought lengths, jne miss-tail, else displaced len-store/inc/resume",
+      "context": [
+        {
+          "va": "0x140a8bb30",
+          "bytes": "ff25facf0b00"
+        },
+        {
+          "va": "0x140a8bb50",
+          "bytes": "4883ec48"
+        }
+      ]
+    },
+    {
+      "name": "loadview_tmp_borrow",
+      "index": 54,
+      "va": "0x140681840",
+      "old": "4c89ade800000048c785f000000000000000488d8de8000000e8621fb0ff4183cf0444897c2460899df00000008d5301488d8de8000000e84434b0ff8bb5f0000000897540488b8de8000000c6040e00448bc3488bd7488bf9e8e2d83c008b9df40000008bd3488d4c2468e81034b0ff4c8b6c246885db740f448d4601488bd7498bcde8b8d83c00897424704183e7fb44897c24604885ff741c488bcfe8a6323e0033c948898df0000000eb0b",
+      "new": "895c2470895d40c6041f004989fd33c9e9a30000009090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090",
+      "description": "Workbench load list: borrow temp2 as basename (skip temp1 alloc/copy/free) - tmp case",
+      "context": [
+        {
+          "va": "0x14068183a",
+          "bytes": "83fbff0f44de"
+        },
+        {
+          "va": "0x1406818ed",
+          "bytes": "2b5c2468"
+        }
+      ]
+    },
+    {
+      "name": "loadview_backups_borrow",
+      "index": 55,
+      "va": "0x1406827b0",
+      "old": "4c8975a848c745b000000000488d4da8e8fb0fb0ff410fbaef0c44897c2460895db08d5301488d4da8e8e224b0ff448b75b044897548488b75a841c6043600448bc3488bd7488bcee883c93c008b5db48bd3488d4c2468e8b424b0ff4c8b6c246885db740f458d4601488bd6498bcde85cc93c004489742470410fbaf70c44897c24604885f67419488bcee848233e0033c948894db0eb0b",
+      "new": "895c2470895d484189dec6041f004989fd33c9e98b0000009090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090",
+      "description": "Workbench load list: borrow temp2 as basename - backups case",
+      "context": [
+        {
+          "va": "0x1406827aa",
+          "bytes": "83fbff0f44de"
+        },
+        {
+          "va": "0x140682848",
+          "bytes": "2b5c2468"
+        }
+      ]
+    },
+    {
+      "name": "loadview_preset_borrow",
+      "index": 56,
+      "va": "0x1406830d0",
+      "old": "4c89758848c7459000000000488d4d88e8db06b0ff410fbaef1544897c2460895d908d5301488d4d88e8c21bb0ff448b7590488b758841c6043600448bc3488bd7488bcee867c03c008b5d948bd3488d4c2468e8981bb0ff85db7411458d4601488bd6488b4c2468e843c03c004489742470410fbaf71544897c24604885f67419488bcee82f1a3e0033c948894d90eb0b",
+      "new": "895c24704189dec6041f0033c9e98a00000090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090",
+      "description": "Workbench load list: borrow temp2 as basename - preset case",
+      "context": [
+        {
+          "va": "0x1406830ca",
+          "bytes": "83fbff0f44de"
+        },
+        {
+          "va": "0x140683161",
+          "bytes": "2b5c2468"
+        }
+      ]
+    }
+  ]
+}

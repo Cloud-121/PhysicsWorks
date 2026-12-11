@@ -23,3 +23,6 @@ run.log
 loop.log
 *.pyc
 __pycache__/
+
+# Built patcher executable (patches/build_executable.py); rebuild from source
+/dist/

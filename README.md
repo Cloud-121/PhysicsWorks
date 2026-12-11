@@ -75,9 +75,13 @@ Last findings: 2026-12-10 12:50 UTC.
 - `patches/`: a reversible patcher (`apply_patch.py`) turning several findings (Lua arg-queue
   and dead-AABB perf fixes, the P41 multiplayer null-guard, Lua hook aborts, and the F-P12
   creature template bounds check) into byte patches, relocated and re-verified against a newer
-  build than the one the findings were written against; see `patches/README.md`. It modifies
-  your own exe in place (with a `.pre-patch.bak` backup) and refuses unknown builds unless
-  told otherwise.
+  build than the one the findings were written against; see `patches/README.md`. Patch
+  definitions live in `patches/hunks/*.json` (add a patch by dropping in a JSON file), and
+  `patches/patch_ui.py` is a tkinter UI over them (browse/tick/apply/revert hunks, with
+  headless `--check`/`--apply` modes), and `patches/build_executable.py` builds it into a
+  single-file Linux executable (`dist/PhysicsWorksPatcher`, GUI by default with a full CLI:
+  `--list`/`--version`/`--check`/`--apply`/`--revert`) embedding the JSON patches. It modifies your own exe in place (with a
+  `.pre-patch.bak` backup) and refuses unknown builds unless told otherwise.
 - `ghidra/`: the shared Ghidra config. `symbols.txt` (generated: every name we're confident
   about), `types/` (recovered structs as C headers), `overrides.txt` (hand decisions),
   `CONFLICTS.md` (generated: where workers disagree) and `scripts/` with

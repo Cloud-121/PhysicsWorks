@@ -219,7 +219,7 @@ class Rendering(unittest.TestCase):
             ET.fromstring(first[name])  # well-formed XML
         self.assertIn("30.00%", first["progress/badge-functions.svg"])
         readme = first["README.md"]
-        self.assertIn("| A | Area alpha | 2 | 2 | 0 | 256 |", readme)
+        self.assertIn("| A | Area alpha | 2 | 2 (20.00%) | 0 (0.00%) | 256 |", readme)
         self.assertIn("| C | Area gamma | - | - | - | - |", readme)
         self.assertIn("**3 / 10 (30.00%)**", readme)
         self.assertIn("Last findings: 2026-12-08 12:45 UTC.", readme)
@@ -239,7 +239,7 @@ class Rendering(unittest.TestCase):
         self.assertEqual((areas["A"].named, areas["B"].named, areas["C"].named), (1, 1, 0))
         out = progress.render(self.repo, stats)
         self.assertIn("20.00%", out["progress/badge-named.svg"])
-        self.assertIn("| A | Area alpha | 2 | 2 | 1 | 256 |", out["README.md"])
+        self.assertIn("| A | Area alpha | 2 | 2 (20.00%) | 1 (10.00%) | 256 |", out["README.md"])
 
     def test_main_writes_then_is_idempotent(self):
         args = ["--binary", str(self.binary), "--repo", str(self.repo)]

@@ -1,0 +1,245 @@
+{
+  "id": "rebrand",
+  "title": "Rebrand & disclaimer text",
+  "description": "Stormworks -> Physicsworks display strings and the loading-screen disclaimer (storage + redirects).",
+  "notes": "See patches/README.md 'Rebrand display strings' and 'Loading disclaimer'. The two photosensitivity redirects are disabled (reverted at the user's request).",
+  "target_sha256": "ef7b6b1e688d13a0a8aeb70155ec972a36719deb0277d8540d4930af50e04df5",
+  "features": [
+    {
+      "id": "rebrand_strings",
+      "title": "Rebrand display strings",
+      "description": "'Stormworks' -> 'Physicsworks' in the six short display strings with enough NUL padding to extend safely.",
+      "hunks": [
+        "brand_welcome",
+        "brand_shirt",
+        "brand_hoodie",
+        "brand_xmas2",
+        "brand_early_access",
+        "brand_now_released"
+      ]
+    },
+    {
+      "id": "loading_disclaimer",
+      "title": "Loading-screen disclaimer",
+      "description": "Stores the disclaimer text in .rdata padding and registers it as localized strings 114 (welcome/loading) and 0x273 (loading status).",
+      "hunks": [
+        "disclaimer_storage",
+        "disclaimer_redirect",
+        "disclaimer_redirect_loading"
+      ]
+    },
+    {
+      "id": "photosensitivity_disclaimer",
+      "title": "Photosensitivity disclaimer text",
+      "description": "Redirects localized strings 0xaa1/0xaa2 to the disclaimer storage. Disabled: reverted at the user's request (warning screen stays stock).",
+      "hunks": [
+        "disclaimer_storage",
+        "disclaimer_redirect_warning",
+        "disclaimer_redirect_footer"
+      ],
+      "disabled": true
+    }
+  ],
+  "hunks": [
+    {
+      "name": "brand_welcome",
+      "index": 48,
+      "va": "0x140c6e7d3",
+      "old": "53746f726d776f726b73000000",
+      "new": "50687973696373776f726b7300",
+      "description": "Rebrand: 'Welcome to Physicsworks' loading text",
+      "context": [
+        {
+          "va": "0x140c6e7cb",
+          "bytes": "636f6d6520746f20"
+        },
+        {
+          "va": "0x140c6e7e0",
+          "bytes": "646174612f74696c"
+        }
+      ]
+    },
+    {
+      "name": "brand_shirt",
+      "index": 49,
+      "va": "0x140c0163e",
+      "old": "53746f726d776f726b73000000",
+      "new": "50687973696373776f726b7300",
+      "description": "Rebrand: 'Shirt Physicsworks' merch name",
+      "context": [
+        {
+          "va": "0x140c01636",
+          "bytes": "0000536869727420"
+        },
+        {
+          "va": "0x140c0164b",
+          "bytes": "00000000003877cb"
+        }
+      ]
+    },
+    {
+      "name": "brand_hoodie",
+      "index": 50,
+      "va": "0x140c01ac7",
+      "old": "53746f726d776f726b73000000",
+      "new": "50687973696373776f726b7300",
+      "description": "Rebrand: 'Hoodie Physicsworks' merch name",
+      "context": [
+        {
+          "va": "0x140c01abf",
+          "bytes": "00486f6f64696520"
+        },
+        {
+          "va": "0x140c01ad4",
+          "bytes": "000000006d657368"
+        }
+      ]
+    },
+    {
+      "name": "brand_xmas2",
+      "index": 51,
+      "va": "0x140bfe1a5",
+      "old": "53746f726d776f726b732032000000",
+      "new": "50687973696373776f726b73203200",
+      "description": "Rebrand: 'Xmas Physicsworks 2' event name",
+      "context": [
+        {
+          "va": "0x140bfe19d",
+          "bytes": "000000586d617320"
+        },
+        {
+          "va": "0x140bfe1b4",
+          "bytes": "00000000f8a1cb40"
+        }
+      ]
+    },
+    {
+      "name": "brand_early_access",
+      "index": 52,
+      "va": "0x140c02988",
+      "old": "53746f726d776f726b73204561726c7920416363657373204c61756e6368696e673a000000",
+      "new": "50687973696373776f726b73204561726c7920416363657373204c61756e6368696e673a00",
+      "description": "Rebrand: 'Physicsworks Early Access Launching:' ore name",
+      "context": [
+        {
+          "va": "0x140c02980",
+          "bytes": "4f72650000000000"
+        },
+        {
+          "va": "0x140c029ad",
+          "bytes": "000000476f6c6420"
+        }
+      ]
+    },
+    {
+      "name": "brand_now_released",
+      "index": 53,
+      "va": "0x140c029d8",
+      "old": "53746f726d776f726b73204e6f772052656c656173656421000000",
+      "new": "50687973696373776f726b73204e6f772052656c65617365642100",
+      "description": "Rebrand: 'Physicsworks Now Released!' ingot name",
+      "context": [
+        {
+          "va": "0x140c029d0",
+          "bytes": "676f740000000000"
+        },
+        {
+          "va": "0x140c029f3",
+          "bytes": "000000000049726f"
+        }
+      ]
+    },
+    {
+      "name": "disclaimer_storage",
+      "index": 57,
+      "va": "0x140d88c91",
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "50687973696373576f726b732069732061206865617679207265776f726b696e67206f662053746f726d776f726b732c20576974682074686520656e6420676f616c206f66206d616b696e672053746f726d776f726b732061206d6f726520706c617961626c6520616e6420656e6a6f7961626c652067616d653b204279207468652070656f706c6520666f72207468652070656f706c6500",
+      "description": "Disclaimer storage in trailing .rdata padding (153 bytes)",
+      "context": [
+        {
+          "va": "0x140d88c81",
+          "bytes": "63416464726573730000000000000000"
+        },
+        {
+          "va": "0x140d88d2a",
+          "bytes": "00000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "disclaimer_redirect",
+      "index": 58,
+      "va": "0x1402578f6",
+      "old": "4c8d05cb6ea100",
+      "new": "4c8d059413b300",
+      "description": "Register disclaimer as localized string id 114 (was 'Welcome to Stormworks')",
+      "context": [
+        {
+          "va": "0x1402578f1",
+          "bytes": "e8faf1ffff"
+        },
+        {
+          "va": "0x1402578fd",
+          "bytes": "ba72000000"
+        }
+      ]
+    },
+    {
+      "name": "disclaimer_redirect_loading",
+      "index": 59,
+      "va": "0x14025ac54",
+      "old": "4c8d053dda9400",
+      "new": "4c8d0536e0b200",
+      "description": "Register disclaimer as localized string id 0x273 (loading screen status text, was 'Loading...')",
+      "context": [
+        {
+          "va": "0x14025ac4f",
+          "bytes": "e89cbeffff"
+        },
+        {
+          "va": "0x14025ac5b",
+          "bytes": "ba73020000"
+        }
+      ]
+    },
+    {
+      "name": "disclaimer_redirect_warning",
+      "index": 60,
+      "va": "0x140267774",
+      "old": "4c8d05f5449a00",
+      "new": "4c8d051615b200",
+      "description": "Register disclaimer as localized string id 0xaa1 (photosensitivity screen body, after Geometa splash)",
+      "disabled": true,
+      "context": [
+        {
+          "va": "0x14026776f",
+          "bytes": "e87cf3feff"
+        },
+        {
+          "va": "0x14026777b",
+          "bytes": "baa10a0000"
+        }
+      ]
+    },
+    {
+      "name": "disclaimer_redirect_footer",
+      "index": 61,
+      "va": "0x14026778d",
+      "old": "4c8d054c469a00",
+      "new": "4c8d05fd14b200",
+      "description": "Register disclaimer as localized string id 0xaa2 (photosensitivity screen footer element)",
+      "disabled": true,
+      "context": [
+        {
+          "va": "0x140267788",
+          "bytes": "e863f3feff"
+        },
+        {
+          "va": "0x140267794",
+          "bytes": "baa20a0000"
+        }
+      ]
+    }
+  ]
+}

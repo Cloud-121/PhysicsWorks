@@ -1,0 +1,236 @@
+{
+  "id": "lua",
+  "title": "Lua scripting",
+  "description": "Arg-queue sizing, execution-limit hook aborts + 30 s limits, and the Tier-1 borrowed callback-name hunks.",
+  "notes": "See patches/README.md sections 1, 5-6, 9-13 and 'Hook threshold raised to 30 s'.",
+  "target_sha256": "ef7b6b1e688d13a0a8aeb70155ec972a36719deb0277d8540d4930af50e04df5",
+  "features": [
+    {
+      "id": "lua_argqueue",
+      "title": "Lua arg-queue smaller first allocation",
+      "description": "First Lua callback arg-queue allocation drops from 32 slots to 4 (growth still doubles).",
+      "hunks": [
+        "argqueue_min_capacity"
+      ]
+    },
+    {
+      "id": "lua_hook_abort_30s",
+      "title": "Lua execution-limit abort at 30 s",
+      "description": "Over-limit component/playlist callbacks abort via the existing error path (state=2 + raise) at 30 s instead of resuming forever; limit raised from 1000 ms so legitimate spawn-time scripts complete.",
+      "hunks": [
+        "hook_abort_component",
+        "hook_abort_playlist",
+        "hook_limit_component_30s",
+        "hook_limit_playlist_30s"
+      ]
+    },
+    {
+      "id": "tier1_borrowed_names",
+      "title": "Tier-1 borrowed callback names",
+      "description": "onTick (micro/scene/playlist), onRender and onDraw borrow their callback-name literal instead of reserve+memcpy+free per tick/frame.",
+      "hunks": [
+        "tier1_ontick_micro",
+        "tier1_ontick_scene",
+        "tier1_ontick_playlist",
+        "tier1_onrender",
+        "tier1_ondraw"
+      ]
+    }
+  ],
+  "hunks": [
+    {
+      "name": "argqueue_min_capacity",
+      "index": 0,
+      "va": "0x140936429",
+      "old": "438d1400b8200000003bd00f42d0",
+      "new": "438d1400b8040000003bd00f42d0",
+      "description": "Lua arg-queue first allocation 32*0xb8=5888 B -> 4*0xb8=464 B (growth still doubles)"
+    },
+    {
+      "name": "hook_abort_component",
+      "index": 4,
+      "va": "0x1403905d9",
+      "old": "90488b4dd84885c97409e8a0456d004c897de0488b4dc84885c97409e8",
+      "new": "41c7466802000000488d4dd8e86630dfff4889c2498b4e08e8fafbd0ff",
+      "description": "Lua hook abort (component): over-limit callback now sets state=2 and raises instead of resuming forever (limit raised to 30s by hook_limit hunks)",
+      "context": [
+        {
+          "va": "0x1403905d3",
+          "bytes": "ff15e77a7b00"
+        },
+        {
+          "va": "0x1403903f4",
+          "bytes": "412b4670"
+        },
+        {
+          "va": "0x140183650",
+          "bytes": "488b01c3"
+        }
+      ]
+    },
+    {
+      "name": "hook_abort_playlist",
+      "index": 5,
+      "va": "0x1405fef96",
+      "old": "90488b4de84885c97409e8e35b46004c897df0488b4dd84885c97409e8",
+      "new": "41c7467802000000488d4de8e8a946b8ff4889c2498b4e08e83d12aaff",
+      "description": "Lua hook abort (playlist): over-limit callback now sets state=2 and raises instead of resuming forever (limit raised to 30s by hook_limit hunks)",
+      "context": [
+        {
+          "va": "0x1405fef90",
+          "bytes": "ff152a915400"
+        },
+        {
+          "va": "0x140183650",
+          "bytes": "488b01c3"
+        }
+      ]
+    },
+    {
+      "name": "tier1_ontick_micro",
+      "index": 8,
+      "va": "0x1403eca4e",
+      "old": "8d5007488d4c2420e86582d9ff448b44242849ffc0488d155abf8400488b7c2420488bcfe809276600904c8d442430488d542420488bcbe8f677e5ff0fb6e84885ff740d488bcfe8ee8067004c89742428",
+      "new": "488d056fbf8400488944242033ff4c8d442430488d542420488bcbe81278e5ff0fb6e8e929000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "description": "Tier-1 (perf): micro onTick borrowed literal name - no reserve/memcpy/free per tick",
+      "context": [
+        {
+          "va": "0x1403eca06",
+          "bytes": "4439b350030000"
+        },
+        {
+          "va": "0x1403eca9f",
+          "bytes": "488d4c2430"
+        },
+        {
+          "va": "0x1403ecaae",
+          "bytes": "c7835003000002000000"
+        }
+      ]
+    },
+    {
+      "name": "tier1_ontick_scene",
+      "index": 9,
+      "va": "0x140390693",
+      "old": "418d5607488d4dc8e82046dfff448b45d049ffc0488d1516838a00488b7dc8488bcfe8c6ea6b00904c8d45e8488d55c8488bcbe8b53bebff0fb6f04885ff740c488bcfe8ad446d004c8975d0",
+      "new": "488d052a838a00488945c833ff4c8d45e8488d55c8488bcbe8d03bebff0fb6f0e927000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "description": "Tier-1 (perf): scene/component onTick borrowed literal name - no reserve/memcpy/free per tick",
+      "context": [
+        {
+          "va": "0x14039064d",
+          "bytes": "44394168"
+        },
+        {
+          "va": "0x1403906df",
+          "bytes": "4084f6"
+        },
+        {
+          "va": "0x1403906e4",
+          "bytes": "c7436802000000"
+        }
+      ]
+    },
+    {
+      "name": "tier1_ontick_playlist",
+      "index": 10,
+      "va": "0x1405ff055",
+      "old": "8d5607488d4db7e85f5cb8ff448b45bf49ffc0488d1555996300488b7db7488bcfe805014500904c8d45c7488d55b7488bcbe8f451c4ff0fb6f04885ff740e488bcfe8ec5a460033c0488945bf",
+      "new": "488d0568996300488945b733ff4c8d45c7488d55b7488bcbe80e52c4ff0fb6f0e928000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "description": "Tier-1 (perf): playlist onTick borrowed literal name - no reserve/memcpy/free per tick",
+      "context": [
+        {
+          "va": "0x1405ff011",
+          "bytes": "397178"
+        },
+        {
+          "va": "0x1405ff0a2",
+          "bytes": "4084f6"
+        },
+        {
+          "va": "0x1405ff0a7",
+          "bytes": "c7437802000000"
+        }
+      ]
+    },
+    {
+      "name": "tier1_onrender",
+      "index": 11,
+      "va": "0x14039b90b",
+      "old": "418d5709488d4dd0e8a893deff448b45d849ffc0488d15e24e8a00488b4dd0e851386b00904c8d45e0488d55d0488d8b48010000e83c89eaff440fb6f04c397dd0740d488b4dd0e831926c004c897dd8e82018deff488d45d0488945204c897dd048c745d808000000ba09000000488d4dd0e83e93deff448b45d849ffc0488d15784e8a00488b4dd0e8e7376b0090488b4dd04885c97405e8e0916c00",
+      "new": "488d05f64e8a00488945d04c8d45e0488d55d0488d8b48010000e85689eaff440fb6f0e975000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "description": "Tier-1 (perf): onRender borrowed literal name; also deletes the dead second name rebuild + dead QPC",
+      "context": [
+        {
+          "va": "0x14039b8f6",
+          "bytes": "8983b8010000"
+        },
+        {
+          "va": "0x14039b9a8",
+          "bytes": "4584f6"
+        },
+        {
+          "va": "0x14039b9ad",
+          "bytes": "c783b001000005000000"
+        }
+      ]
+    },
+    {
+      "name": "tier1_ondraw",
+      "index": 12,
+      "va": "0x1407aeb84",
+      "old": "8d5007488d4c2468e82f619dff448b44247049ffc0488d152c9e4800488b742468488bcee8d3052a00904c8d4598488d542468488bcbe8c156a9ff440fb6f04885f6740f488bcee8b85f2b0033c04889442470",
+      "new": "488d05419e4800488944246833f64c8d4598488d542468488bcbe8dd56a9ff440fb6f0e92b000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "description": "Tier-1 (perf): onDraw borrowed literal name - no reserve/memcpy/free per invocation",
+      "context": [
+        {
+          "va": "0x1407aeb42",
+          "bytes": "83bb5003000000"
+        },
+        {
+          "va": "0x1407aebd7",
+          "bytes": "488d4d98"
+        },
+        {
+          "va": "0x1407aebeb",
+          "bytes": "4489b350030000"
+        }
+      ]
+    },
+    {
+      "name": "hook_limit_component_30s",
+      "index": 62,
+      "va": "0x1403903f8",
+      "old": "3de8030000",
+      "new": "3d30750000",
+      "description": "Component Lua hook limit 1000ms -> 30000ms (default mission scripts legitimately exceed 1s during spawn)",
+      "context": [
+        {
+          "va": "0x1403903f4",
+          "bytes": "412b4670"
+        },
+        {
+          "va": "0x1403903fd",
+          "bytes": "0f86fb010000"
+        }
+      ]
+    },
+    {
+      "name": "hook_limit_playlist_30s",
+      "index": 63,
+      "va": "0x1405fedd8",
+      "old": "3de8030000",
+      "new": "3d30750000",
+      "description": "Playlist Lua hook limit 1000ms -> 30000ms (default mission scripts legitimately exceed 1s during spawn)",
+      "context": [
+        {
+          "va": "0x1405fedd1",
+          "bytes": "412b8680000000"
+        },
+        {
+          "va": "0x1405feddd",
+          "bytes": "0f86d8010000"
+        }
+      ]
+    }
+  ]
+}

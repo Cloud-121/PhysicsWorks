@@ -1,0 +1,304 @@
+{
+  "id": "physics",
+  "title": "Physics (Bullet & stepping)",
+  "description": "Bullet profiler off, substep caps, fixed-dt/divisor trade-offs, solver iteration caps, and the hot ring-scan optimisations.",
+  "notes": "Several hunks are accepted slightly-worse-physics trade-offs; see patches/README.md sections 14-24 and 51-53.",
+  "target_sha256": "ef7b6b1e688d13a0a8aeb70155ec972a36719deb0277d8540d4930af50e04df5",
+  "features": [
+    {
+      "id": "bullet_profiler_off",
+      "title": "Bullet profiler off",
+      "description": "bt_profiler_begin_block/end_block return immediately: no reader of their stats exists in the game, so the per-substep TLS/list-walk/QPC work is pure overhead.",
+      "hunks": [
+        "bullet_profiler_begin_off",
+        "bullet_profiler_end_off"
+      ]
+    },
+    {
+      "id": "substep_cap_4",
+      "title": "Substep cap 4 + wrapper fixed dt 1/60",
+      "description": "Caps stepSimulation catch-up at 4 substeps at all three sites (anti spiral-of-death) and moves the wrapper paths from 1/180 s to 1/60 s fixed dt.",
+      "hunks": [
+        "substep_cap_main",
+        "substep_cap_wrapper_a",
+        "substep_cap_wrapper_b",
+        "wrapper_fixed_dt_60hz"
+      ]
+    },
+    {
+      "id": "physics_divisor_60",
+      "title": "Adaptive physics divisor forced to 60",
+      "description": "Ctor default and both non-60 serializer writes store 60.0f: exactly 1 substep per call at 60 Hz in heavy mode (accepted coarser-integration trade-off).",
+      "hunks": [
+        "divisor_ctor_60",
+        "divisor_write180_60",
+        "divisor_write120_60"
+      ]
+    },
+    {
+      "id": "solver_iterations_7",
+      "title": "Solver iterations capped at 7",
+      "description": "Sequential-impulse solver clamped to at most 7 iterations (loop clamp + solverInfo default), down from 10.",
+      "hunks": [
+        "solver_iterations_cap7",
+        "solver_iterations_default7"
+      ]
+    },
+    {
+      "id": "phys_scan_fast",
+      "title": "Hot physics ring-scan fast paths",
+      "description": "Exits the physics-thread ring scan on first match and replaces its div index math with a mask via trampoline cave.",
+      "hunks": [
+        "phys_scan_early_out",
+        "phys_scan_div_tramp",
+        "phys_scan_div_cave"
+      ]
+    }
+  ],
+  "hunks": [
+    {
+      "name": "bullet_profiler_begin_off",
+      "index": 13,
+      "va": "0x14016b700",
+      "old": "48895c2408",
+      "new": "c390909090",
+      "description": "Bullet profiler begin_block -> ret (no reader of its stats; removes per-substep TLS/list-walk/QPC)",
+      "context": [
+        {
+          "va": "0x14016b705",
+          "bytes": "4889742418"
+        }
+      ]
+    },
+    {
+      "name": "bullet_profiler_end_off",
+      "index": 14,
+      "va": "0x14016b620",
+      "old": "4883ec28",
+      "new": "c3909090",
+      "description": "Bullet profiler end_block -> ret (pair of begin_off; depth stack is only touched by these two)",
+      "context": [
+        {
+          "va": "0x14016b624",
+          "bytes": "65488b04255800"
+        }
+      ]
+    },
+    {
+      "name": "substep_cap_main",
+      "index": 15,
+      "va": "0x140646943",
+      "old": "41b8e8030000",
+      "new": "41b804000000",
+      "description": "Physics substep cap 1000 -> 4 (main update_thread_task) - anti-spiral, steady state unchanged",
+      "context": [
+        {
+          "va": "0x140646949",
+          "bytes": "0f5ad8"
+        },
+        {
+          "va": "0x140646950",
+          "bytes": "0f5ac9488b01ff5060"
+        }
+      ]
+    },
+    {
+      "name": "substep_cap_wrapper_a",
+      "index": 16,
+      "va": "0x140656b21",
+      "old": "41b8e8030000",
+      "new": "41b804000000",
+      "description": "Physics substep cap 1000 -> 4 (physics wrapper site A)",
+      "context": [
+        {
+          "va": "0x140656b19",
+          "bytes": "f20f101df72f6200"
+        },
+        {
+          "va": "0x140656b27",
+          "bytes": "f20f100d79306200"
+        }
+      ]
+    },
+    {
+      "name": "substep_cap_wrapper_b",
+      "index": 17,
+      "va": "0x1408eaf6b",
+      "old": "41b8e8030000",
+      "new": "41b804000000",
+      "description": "Physics substep cap 1000 -> 4 (physics wrapper site B)",
+      "context": [
+        {
+          "va": "0x1408eaf64",
+          "bytes": "488b8f48560b00"
+        },
+        {
+          "va": "0x1408eaf71",
+          "bytes": "f20f101d9feb3800"
+        }
+      ]
+    },
+    {
+      "name": "wrapper_fixed_dt_60hz",
+      "index": 18,
+      "va": "0x140c79b18",
+      "old": "000000206cc1763f",
+      "new": "000000201111913f",
+      "description": "Physics wrapper fixed dt 1/180 -> 1/60 (3 substeps/call -> 1 on wrapper paths only)",
+      "context": [
+        {
+          "va": "0x140c79ba8",
+          "bytes": "000000201111913f"
+        }
+      ]
+    },
+    {
+      "name": "divisor_ctor_60",
+      "index": 19,
+      "va": "0x1407a1bf2",
+      "old": "00003443",
+      "new": "00007042",
+      "description": "Adaptive physics divisor ctor default 180.0f -> 60.0f (forces 1 substep/call in heavy mode)",
+      "context": [
+        {
+          "va": "0x1407a1be6",
+          "bytes": "89b7980c0000"
+        },
+        {
+          "va": "0x1407a1bf6",
+          "bytes": "c787a40c000008070000"
+        }
+      ]
+    },
+    {
+      "name": "divisor_write180_60",
+      "index": 20,
+      "va": "0x1407a67a7",
+      "old": "00003443",
+      "new": "00007042",
+      "description": "Adaptive physics divisor state write 180.0f -> 60.0f (serializer state machine, branch B)",
+      "context": [
+        {
+          "va": "0x1407a6798",
+          "bytes": "66440f2ff1"
+        },
+        {
+          "va": "0x1407a67ab",
+          "bytes": "eb1e"
+        }
+      ]
+    },
+    {
+      "name": "divisor_write120_60",
+      "index": 21,
+      "va": "0x1407a67c7",
+      "old": "0000f042",
+      "new": "00007042",
+      "description": "Adaptive physics divisor state write 120.0f -> 60.0f (serializer state machine, branch A)",
+      "context": [
+        {
+          "va": "0x1407a67b8",
+          "bytes": "66440f2ff1"
+        },
+        {
+          "va": "0x1407a67cb",
+          "bytes": "f3410f108424"
+        }
+      ]
+    },
+    {
+      "name": "solver_iterations_cap7",
+      "index": 22,
+      "va": "0x1401366b4",
+      "old": "8bbe280100003b7d280f4e7d28",
+      "new": "8b7d2883ff077e05bf07000000",
+      "description": "Physics solver iterations capped at 7 (was max(override,10)) - cheaper step, slightly softer joints",
+      "context": [
+        {
+          "va": "0x1401366b1",
+          "bytes": "ff5038"
+        },
+        {
+          "va": "0x1401366c1",
+          "bytes": "33db85ff"
+        },
+        {
+          "va": "0x140136732",
+          "bytes": "3bdf7c9a"
+        }
+      ]
+    },
+    {
+      "name": "solver_iterations_default7",
+      "index": 23,
+      "va": "0x14013ab76",
+      "old": "0a",
+      "new": "07",
+      "description": "SolverInfo default iterations 10 -> 7 (covers non-cache-friendly loop reading solverInfo directly)",
+      "context": [
+        {
+          "va": "0x14013ab70",
+          "bytes": "4533c0"
+        },
+        {
+          "va": "0x14013ab7a",
+          "bytes": "48b83333"
+        }
+      ]
+    },
+    {
+      "name": "phys_scan_early_out",
+      "index": 28,
+      "va": "0x14064ffb7",
+      "old": "41b101ffc14983e801",
+      "new": "41b101e90300000090",
+      "description": "hot ring scan: exit on first match (mov r9b,1; jmp test-found) instead of scanning full ring",
+      "context": [
+        {
+          "va": "0x14064ffaf",
+          "bytes": "74064c396a107503"
+        },
+        {
+          "va": "0x14064ffc0",
+          "bytes": "75de4584c9"
+        }
+      ]
+    },
+    {
+      "name": "phys_scan_div_tramp",
+      "index": 29,
+      "va": "0x14064ffa0",
+      "old": "33d28bc141f7f2",
+      "new": "e9e82f40009090",
+      "description": "hot ring scan: div r10d -> jmp mask cave (mov eax,ecx; lea edx,[r10-1]; and edx,eax)",
+      "context": [
+        {
+          "va": "0x14064ff98",
+          "bytes": "448bc00f1f440000"
+        },
+        {
+          "va": "0x14064ffa7",
+          "bytes": "498b14d34c396a08"
+        }
+      ]
+    },
+    {
+      "name": "phys_scan_div_cave",
+      "index": 30,
+      "va": "0x140a52f8d",
+      "old": "cccccccccccccccccc66660f1f",
+      "new": "8bc1418d52ff21c2e90dd0bfff",
+      "description": "hot ring scan mask cave: idx=(head+iter)&(cap-1), jmp back to 0x14064ffa7",
+      "context": [
+        {
+          "va": "0x140a52f85",
+          "bytes": "24384883c4205fc3"
+        },
+        {
+          "va": "0x140a52f9a",
+          "bytes": "8400000000004883"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "render",
+  "title": "Rendering & splash screen",
+  "description": "Dead pre-loop AABB build removal and the splash wordmark enlargement.",
+  "notes": "See patches/README.md section 2 and 'Splash wordmark 2x'.",
+  "target_sha256": "ef7b6b1e688d13a0a8aeb70155ec972a36719deb0277d8540d4930af50e04df5",
+  "features": [
+    {
+      "id": "dead_aabb",
+      "title": "Dead AABB pre-build removal",
+      "description": "NOPs the dead pre-loop AABB build whose result was overwritten before any read.",
+      "hunks": [
+        "dead_aabb_call_nop"
+      ]
+    },
+    {
+      "id": "splash_wordmark_2x",
+      "title": "Splash wordmark 2x",
+      "description": "Doubles the Geometa-splash wordmark quad (x immediates and y-scale constants).",
+      "hunks": [
+        "splash_wordmark_x_neg_1",
+        "splash_wordmark_x_neg_2",
+        "splash_wordmark_x_pos_1",
+        "splash_wordmark_x_pos_2",
+        "splash_wordmark_scale_pos",
+        "splash_wordmark_scale_neg"
+      ]
+    }
+  ],
+  "hunks": [
+    {
+      "name": "dead_aabb_call_nop",
+      "index": 1,
+      "va": "0x140891c44",
+      "old": "e837b78fff",
+      "new": "9090909090",
+      "description": "NOP the dead pre-loop AABB build (result overwritten before read); saves one 1681-byte callee call per invocation",
+      "context": [
+        {
+          "va": "0x140891c21",
+          "bytes": "488d8c2490000000"
+        },
+        {
+          "va": "0x140891cdb",
+          "bytes": "e8a0b68fff"
+        },
+        {
+          "va": "0x140891d0a",
+          "bytes": "e801d18fff"
+        }
+      ]
+    },
+    {
+      "name": "splash_wordmark_x_neg_1",
+      "index": 64,
+      "va": "0x140899eca",
+      "old": "000080bf",
+      "new": "000000c0",
+      "description": "Splash wordmark quad x -1.0 -> -2.0 (vertex 0)",
+      "context": [
+        {
+          "va": "0x140899ec2",
+          "bytes": "0d79fe3d0041c706"
+        },
+        {
+          "va": "0x140899ece",
+          "bytes": "f3410f114e044589"
+        }
+      ]
+    },
+    {
+      "name": "splash_wordmark_x_neg_2",
+      "index": 65,
+      "va": "0x140899ef0",
+      "old": "000080bf",
+      "new": "000000c0",
+      "description": "Splash wordmark quad x -1.0 -> -2.0 (vertex 1)",
+      "context": [
+        {
+          "va": "0x140899ee8",
+          "bytes": "54fe3d0041c74618"
+        },
+        {
+          "va": "0x140899ef4",
+          "bytes": "f3410f11761c4589"
+        }
+      ]
+    },
+    {
+      "name": "splash_wordmark_x_pos_1",
+      "index": 66,
+      "va": "0x140899f02",
+      "old": "0000803f",
+      "new": "00000040",
+      "description": "Splash wordmark quad x +1.0 -> +2.0 (vertex 2)",
+      "context": [
+        {
+          "va": "0x140899efa",
+          "bytes": "45896e2041c74630"
+        },
+        {
+          "va": "0x140899f06",
+          "bytes": "f3410f1176344589"
+        }
+      ]
+    },
+    {
+      "name": "splash_wordmark_x_pos_2",
+      "index": 67,
+      "va": "0x140899f14",
+      "old": "0000803f",
+      "new": "00000040",
+      "description": "Splash wordmark quad x +1.0 -> +2.0 (vertex 3)",
+      "context": [
+        {
+          "va": "0x140899f0c",
+          "bytes": "45896e3841c74648"
+        },
+        {
+          "va": "0x140899f18",
+          "bytes": "f3410f114e4c4589"
+        }
+      ]
+    },
+    {
+      "name": "splash_wordmark_scale_pos",
+      "index": 68,
+      "va": "0x140c796a8",
+      "old": "00009e3d",
+      "new": "00009e3e",
+      "description": "Splash wordmark quad y-scale const +0.0771484375 -> +0.154296875",
+      "context": [
+        {
+          "va": "0x140c796a0",
+          "bytes": "2d439c3d2db29d3d"
+        },
+        {
+          "va": "0x140c796ac",
+          "bytes": "a1a0a03dc139a33d"
+        }
+      ]
+    },
+    {
+      "name": "splash_wordmark_scale_neg",
+      "index": 69,
+      "va": "0x140c7a810",
+      "old": "00009ebd",
+      "new": "00009ebe",
+      "description": "Splash wordmark quad y-scale const -0.0771484375 -> -0.154296875",
+      "context": [
+        {
+          "va": "0x140c7a808",
+          "bytes": "9a9999bd9c9999bd"
+        },
+        {
+          "va": "0x140c7a814",
+          "bytes": "0ad7a3bd7b14aebd"
+        }
+      ]
+    }
+  ]
+}

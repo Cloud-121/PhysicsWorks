@@ -1,0 +1,166 @@
+{
+  "id": "multiplayer",
+  "title": "Multiplayer & network guards",
+  "description": "P41 inverted null guards, the F-P12 creature template bounds check, and the Steam auth-ticket callback pump.",
+  "notes": "See patches/README.md sections 3-4, 7-8 and the MP-44 steam ticket pump hunks.",
+  "target_sha256": "ef7b6b1e688d13a0a8aeb70155ec972a36719deb0277d8540d4930af50e04df5",
+  "features": [
+    {
+      "id": "p41_null_guard",
+      "title": "P41 null-holder guards (host + client)",
+      "description": "Inverted null guard in the session-object processor: a null holder now skips the loop iteration instead of dereferencing address 0.",
+      "hunks": [
+        "p41_host_null_guard",
+        "p41_client_null_guard"
+      ]
+    },
+    {
+      "id": "fp12_template_bounds",
+      "title": "Creature template_id bounds check",
+      "description": "Rejects peer-supplied creature template_id >= 105 before alloc/insert (trampoline + cave), closing the unchecked table index. Valid ids 0-104 unaffected.",
+      "hunks": [
+        "fp12_template_trampoline",
+        "fp12_template_cave"
+      ]
+    },
+    {
+      "id": "steam_ticket_pump",
+      "title": "Steam auth-ticket callback pump",
+      "description": "Pumps SteamAPI_RunCallbacks inside the auth-ticket poll loop so connects stop burning the full 5 s timeout with an empty ticket.",
+      "hunks": [
+        "steam_ticket_pump_tramp",
+        "steam_ticket_pump_cave"
+      ]
+    }
+  ],
+  "hunks": [
+    {
+      "name": "p41_host_null_guard",
+      "index": 2,
+      "va": "0x1401954d5",
+      "old": "740a837a08010f87ca000000",
+      "new": "7404837a08020f83ca000000",
+      "description": "P41 (multiplayer crash): inverted null guard, host holder ring (api+0x108) - null holder now skips instead of dereferencing",
+      "context": [
+        {
+          "va": "0x1401954d2",
+          "bytes": "4885d2"
+        },
+        {
+          "va": "0x1401954e1",
+          "bytes": "488b3a"
+        },
+        {
+          "va": "0x1401954e4",
+          "bytes": "4c8d7f40"
+        },
+        {
+          "va": "0x1401955ab",
+          "bytes": "41ffc6"
+        }
+      ]
+    },
+    {
+      "name": "p41_client_null_guard",
+      "index": 3,
+      "va": "0x1401955e7",
+      "old": "740a837a08010f87d0000000",
+      "new": "7404837a08020f83d0000000",
+      "description": "P41 (multiplayer crash): inverted null guard, client holder ring (api+0x120) - null holder now skips instead of dereferencing",
+      "context": [
+        {
+          "va": "0x1401955e4",
+          "bytes": "4885d2"
+        },
+        {
+          "va": "0x1401955f3",
+          "bytes": "488b3a"
+        },
+        {
+          "va": "0x1401955f6",
+          "bytes": "4c8dbf10020000"
+        },
+        {
+          "va": "0x1401956c3",
+          "bytes": "41ffc6"
+        }
+      ]
+    },
+    {
+      "name": "fp12_template_trampoline",
+      "index": 6,
+      "va": "0x1405a5d9f",
+      "old": "ff01b9e8050000e8ad4d4100",
+      "new": "e90dd34a0090909090909090",
+      "description": "F-P12 (multiplayer crash/DoS): bounds-check creature template_id >= 105 before alloc/insert (trampoline to cave)",
+      "context": [
+        {
+          "va": "0x1405a5d7c",
+          "bytes": "418be8"
+        },
+        {
+          "va": "0x1405a5d85",
+          "bytes": "803d7695820000"
+        },
+        {
+          "va": "0x1405a5e0b",
+          "bytes": "e85087fcff"
+        },
+        {
+          "va": "0x1405a5e88",
+          "bytes": "33c0"
+        }
+      ]
+    },
+    {
+      "name": "fp12_template_cave",
+      "index": 7,
+      "va": "0x140a530b1",
+      "old": "cccccccccccccccccccccccccccccccccccccccccc66660f1f84000000",
+      "new": "81fd690000000f83cb2db5ffff01b9e8050000e88f7af6ffe9dd2cb5ff",
+      "description": "F-P12 cave: cmp ebp,105 / jae fail-exit / displaced incl+mov+alloc / jmp back",
+      "context": [
+        {
+          "va": "0x140a530ce",
+          "bytes": "0000482bd1"
+        }
+      ]
+    },
+    {
+      "name": "steam_ticket_pump_tramp",
+      "index": 31,
+      "va": "0x14029ccd7",
+      "old": "b90a000000",
+      "new": "e91f5f7b00",
+      "description": "auth ticket poll: jmp RunCallbacks cave (was mov ecx,10 for Sleep)",
+      "context": [
+        {
+          "va": "0x14029ccd0",
+          "bytes": "807c2448007514"
+        },
+        {
+          "va": "0x14029ccdc",
+          "bytes": "ff15deb48a00"
+        }
+      ]
+    },
+    {
+      "name": "steam_ticket_pump_cave",
+      "index": 32,
+      "va": "0x140a52bfb",
+      "old": "cccccccccccccccccccccc66660f1f84",
+      "new": "ff15d75e0f00b90a000000e9d1a084ff",
+      "description": "ticket pump cave: call SteamAPI_RunCallbacks; mov ecx,10; jmp Sleep call",
+      "context": [
+        {
+          "va": "0x140a52bf3",
+          "bytes": "24484883c4305fc3"
+        },
+        {
+          "va": "0x140a52c0b",
+          "bytes": "000000000048894c"
+        }
+      ]
+    }
+  ]
+}
