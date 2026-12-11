@@ -7191,3 +7191,5129 @@ typedef struct pw_h_mm_thread_object_partial {
    then cmp-vs-needed @0x1408d015b/8c always-realloc when nonzero (dead check);
    vbytes=24*vcount (edi=(3*edx)<<3) @0x1408d0155-158, ibytes=2*icount
    @0x1408d0189; alloc/free 0x1409b6adc/0x1409b6ac0 (align 0x10) x2. E8 x28. */
+
+/* death_screen_state_transition_notify @0x14076a210 (350B/77 insns,
+   ret @0x14076a36d): holder=rcx, queue=stack [rsp+0x60]. Edge latch byte
+   holder+0x4bd vs r9b @0x14076a233/240; clear leg holder+0xbce=0 @0x14076a2bf
+   (r9b==0 arm only); allocs 0x14095ca68 (0x10 x4 + 0x18 x1), queue pushes
+   0x140236ed0 x4 + tail-jmp. E8 x2 (@0x140743876, @0x14076a5bd). */
+/* s286 block: CONFLICTS-refresh first-H adjudications (7 rows).
+   Fresh bodies scratch/scan_h286.txt this session (SHA d854d698...86e0).
+   Prior s285 lines 1617-1624 carry their own TYPES-H s285 block (8 rows,
+   12:50 CONFLICTS regen) -- not duplicated here. */
+
+/* audio_create_stream_source @0x1401ac4f0 (430B/106 insns, ret @0x1401ac68d):
+   mgr=rcx(rbp), out=rdx(r14), arg3=r8(r15), filename=str16* stack [rsp+0xd0](rsi),
+   resume=[rsp+0xd8], fade=[rsp+0xe0], gain=[rsp+0xe8], loop=[rsp+0xf0].
+   Ticket gate=mgr+0x580 (lock 0x14095e8d0 @0x1401ac534, claim [gate+0x9c]++,
+   wait cv 0x14095ec38, unlock 0x14095e8f4 @0x1401ac577 BEFORE create);
+   [out]=0; temp=str16 copy of filename @[rsp+0x60]; create
+   0x1401ab5e0(rcx=mgr+0x420, rdx=arg3, r9=&temp,
+   stack {out, loop byte, gain, fade, resume}) @0x1401ac61d UNLOCKED;
+   finish turn serve++ [gate+0x98] + notify 0x14095ebc4; free src; ret out.
+   E8 x1 sole @0x14028975f. 0 divs. */
+
+/* fs_write_bin_and_delete_original @0x1401f0f90 (909B/248 insns,
+   ret @0x1401f130c): gate=rcx(rsi), path=rdx([rbp-0x59]), data=r8(rdi),
+   out=r9(unused beyond entry). Encode: copy data -> encoder 0x14017d880
+   (mul/shr size est, allocs) -> header 0x140184de0 + blob {hdr16, origlen,
+   payload}; name=path+".bin" @0x140b93020; write 0x1401f1320(gate, &name,
+   &blob, flag0) @0x1401f1184; second ticket turn on gate (acquire
+   @0x1401f11be, NOT held across build): delete-path=user-base 0x1401f43e0 +
+   concat 0x1408f6d10; DeleteFileW IAT 0x140a971e8 (KERNEL32) @0x1401f124f
+   on ORIGINAL (no .bin); finish serve++; ret write-result r13b (delete
+   unconditional fresh). E8 x5. 0 divs. */
+
+/* c_event_logic_to_game::slot0_dtor @0x140695540 (47B/14 insns,
+   ret @0x14069556e): evt=rcx(rbx), flags=dl. [evt]=base vt 0x140b13308
+   (RTTI .?AUc_event_logic_to_game@@) @0x14069554d; if flags&1 sized-free
+   0x10 via 0x14095c65c @0x140695561; ret this. E8/E9 x0, qword x27 vt
+   homes (incl derived set_voice_chat vt 0x140ba3ef0 slot0). Sibling
+   0x140695830 (0x20 free) distinct -- do NOT merge. */
+
+/* network_state_applier @0x14085e920 (3448B/848 insns, ret @0x14085f67b):
+   game=rcx(r12), arg2=rdx, api=r8(rsi). self=[api+0x188]; if null or
+   [self+0xd0]==0 -> tail; inqueue=self+0xc0 {arr,cap,head,count};
+   loop idx<count: elem=arr[(head+idx)%cap] div @0x14085e9a9;
+   switch [elem+8] JT @0x14085f67c cases 7..13 (7->0x14085e9d3 compat,
+   8->0x14085ecbd pop-to-ce2f0, 9->0x14085ec95 tick-adopt gated
+   [0x140cef64f]==0, 10->0x14085f0ac players, 11->0x14085f19a vehicles,
+   12/13->0x14085f5c6 pop-to-ce320); tail clear 0x1408d3f20(self+0xc0)
+   @0x14085f65b. E8 x2 (@0x14086ab1d, @0x14086d0f3). 15 divs STAY DIV. */
+
+/* ptr_ring_get_by_index @0x1408af670 (NO-.pdata gap leaf 24B,
+   ret @0x1408af687): hdr_ptr=rcx, idx=[rcx+8]. hdr=[rcx];
+   return hdr.arr[((hdr.head + idx) % hdr.cap)] (div [hdr+8] @0x1408af67c);
+   pure get, no store. Next sibling destroyer @0x1408af690 distinct.
+   E8 x38. 1 div STAY DIV. */
+
+/* ring_queue_remove_at @0x1408bb260 (179B/64 insns,
+   rets @0x1408bb2ef/@0x1408bb312): ring=rcx(rbx) {arr,cap,head,count},
+   idx=edx(r11d); removed=arr[(head+idx)%cap] div @0x1408bb27a RETURNED;
+   shift successors down (2 divs/step @0x1408bb2a1/2ab); count--;
+   count==0 -> free arr + zero arr/cap (head kept); else shrink cap/2 via
+   0x1408e2260 iff count<cap/2 && cap>0x20. E8 x24. 3 divs STAY DIV. */
+
+/* ptr_ring_clear @0x1408d3f20 (CHAIN entry leg 128B, rets
+   @0x1408d3f8b/@0x1408d3f9f): ring=rcx(rbx) {arr@+0,cap@+8,head@+0xc,
+   count@+0x10}; for i<count: free0x10(arr[(head+i)%cap] div @0x1408d3f4a)
+   via direct 0x14095c65c; if cap!=0 free arr + zero arr/cap/count
+   (head kept); cap==0 -> head=0 only. E8 x20. 1 div STAY DIV (entry leg).
+   Frag2 pop-front @0x1408d3fa0 distinct body -- do NOT merge. */
+/* s287 block: first-party RE-VERIFICATION of the s285 eight rows (SYMBOLS-H
+   :1617-:1624, whose PROGRESS entry was never written). Fresh bodies
+   scratch/scan_h287b.txt + scratch/objdump_*_s287.txt this session
+   (SHA d854d698...86e0, 26482 ranges). Prior s285 TYPES block stands
+   verbatim (7135-7201); this block records only verified deltas. */
+
+/* vec3_normalize_in_place @0x140175690 (171B/44, ret @0x14017573a):
+   verified float-divss x3 @0x1401756f8/fc/700, int divs ZERO (s285
+   "0 int divs" concurred; first census pass misread divss as div).
+   sqrt fallback call 0x1409db3e4 @0x1401756eb on ja leg; (1,0,0)
+   fallback @0x140175707 (xmm8=1.0f [0x140bb434c]). E8 x192. */
+
+/* ui_draw_batch_execute_b_render @0x1401bb820 (140B/35, NO ret,
+   tail-jmp glUniform1i [0x140ce7030] @0x1401bb8a5): enable-loop
+   stride 16B fresh (mov eax,ebx; add rax,rax; mov [prog+0x468+rax*8]
+   @0x1401bb851-856) -- J 8B reading refuted fresh. E8 x44. */
+
+/* c_application_state_menu::ctor @0x140898450 (430B/94, ret
+   @0x1408985fd): dual vt stamps 0x140afefd8 @0x140898466 ->
+   0x140b4da60 @0x14089847a (raw COL 0x140bf4338 fresh; slot2
+   0x14083a7b0, slot7 0x140840690). E8 x1 @0x1408979d8. */
+
+/* c_math_blend_value_float::slot1_is_moving @0x1408d2880 (gap leaf
+   23B/5 insns, ret @0x1408d2896): fabsf([this+0x24])>0.001f via
+   andps [0x140bb6310]=0x7fffffff @0x1408d2885 + comiss
+   [0x140bb3d78]=0.001f @0x1408d288c. Blend vt 0x140b9fbd8 slot1
+   sole qword @0x140b9fbe0 fresh. E8/E9 x0. NO-.pdata gap. */
+
+/* settings_int_get_set_defaulted @0x1408f36c0 (CHAIN 598B/159,
+   ret @0x1408f3915): mode gate byte[doc+0x498]==0 @0x1408f36db;
+   read: find 0x1408da990 @0x1408f36f7 -> atoi 0x1409b7964
+   @0x1408f3713 -> [field]=eax @0x1408f3718; write: equal-skip
+   cmp @0x1408f37cd, "%lld" 0x1400923b0 @0x1408f384f, insert
+   0x1408da900 @0x1408f38ab. E8 x258. 0 divs. */
+
+/* steam_callresult_job_on_complete @0x1401f7320 (566B/154, ret
+   @0x1401f7555): 1 int div @0x1401f73a6 STAY DIV (ring slot);
+   token cmp 0x32 @0x1401f741a -> incl [job+0x40] @0x1401f7423 +
+   build 0x1401f7160/deliver 0x1401f7560; cancel vcall+0x98 +
+   [job+0x38]=-1 @0x1401f74ee; tail callback *[job] @0x1401f7501.
+   E8/E9/qword x0 (vt-only). */
+
+/* text_geometry_buffer_init @0x1408d0120 (181B/55, ret
+   @0x1408d01d4): dead-cap-check re-verified (zero caps @
+   0x1408d0141-4b then cmp/je @0x1408d015b/18c taken only at 0).
+   24*vcount / 2*icount allocs. E8 x28. */
+
+/* death_screen_state_transition_notify @0x14076a210 (350B/77,
+   ret @0x14076a36d): queue gate [rsp+0x60]!=0 @0x14076a227;
+   edge latch [holder+0x4bd] vs r9b @0x14076a233/240; clear leg
+   [holder+0xbce]=0 @0x14076a2bf (r9b==0 arm only). E8 x2.
+   0 divs. */
+
+/* s288 block: resolver named-cache census (scan_h288b.txt)
+   render_state resolver block (render_state+0x2c10..): ring hdr
+   {buckets@+0x2c10, cap@+0x2c18, head@+0x2c1c, count@+0x2c20};
+   20 cached ptrs +0x2c28..0x2cc0 step8 (rain..omni volumes per
+   s54/s288 name map); float pair +0x2cc8/+0x2ccc (ctor-seeded,
+   render_state_update-refreshed); matrix src +0x2cd8 (16 dwords).
+   Entry (0x20, push @0x14066c5e0): {kind dword@+0 (0),
+   str16@+8 (ptr,len@+0x10), payload qword@+0x18 (0, never written)}.
+   No field reader on render_state base binary-wide (s288 census);
+   sole consumers: 1/120 discarded walk + simcore count-cmp @0x1407b0464
+   + header-address event enqueue lea @0x1407b04f6. */
+/* s289 block: sim-core profiler lazy-init + resolver-ring consumer trace
+   (scratch/objdump_simcore_enqueue_s289_win.txt, objdump_66cbb0_s289.txt,
+   objdump_66d120_s289.txt, objdump_66c540_s289.txt, scan_h289.py/.txt;
+   SHA d854d698...86e0, 26482 ranges). Refines s288 block (7135+); prior
+   s288 entries stand verbatim, this block records deltas only. */
+
+/* c_ui_debug_graphics_profiler (0x78 alloc @0x1407b047b; final vt
+   0x140afdd50, COL 0x140be7698 TD .?AUc_ui_debug_graphics_profiler@@;
+   transient stamps mm_ui_element 0x140b93570 -> composite 0x140babb70
+   -> final during simcore init @0x1407b048b/@0x1407b04c7/@0x1407b04ec):
+   +0x00 vt ptr (final 0x140afdd50)
+   +0x1c byte open/visible flag (slot3 gate @0x14066d156; word=1 transient
+        @0x1407b04b2 then byte=0 @0x1407b056a -> starts closed; F11 toggle
+        site not traced s289)
+   +0x20 owner backptr = sim+0x1b20 @0x1407b055f
+   +0x30 composite subobject ring hdr {arr@+0x30,cap@+0x38,head@+0x3c,
+        count@+0x40} zeroed @0x1407b04d9-e0 (own bar elems appended here
+        by slot1 via r14=lea [this+0x30])
+   +0x48 word (=0 at init @0x1407b04e3), +0x4a dword (=0 @0x1407b04e7)
+   +0x50 EXTERNAL ring-hdr pointer = &render_state+0x2c10
+        (lea @0x1407b04f6, store @0x1407b04fd) -- RESOLVER ring, not owned
+   +0x58 OWN ring hdr {arr@+0x58,cap@+0x60,head@+0x64,count@+0x68}
+        (slot1 appends via r15=lea [this+0x58] @0x14066cdd0; slot3 loops
+        i<count @0x14066d1c9; slot0 dtor frees arr [this+0x58] @0x14066d4f4)
+   +0x70 footer/total text elem ptr ([this+0x70]=footer @0x14066d07a)
+   Slots: +0x00 dtor 0x14066d4d0, +0x08 build(bars) 0x14066cbb0,
+   +0x10 base 0x1401df7a0, +0x18 pulse(text) 0x14066d120,
+   +0x20/+0x28/+0x30/+0x38/+0x40 base UI slots (fresh qword dump s289).
+   Sole located ctor-call: simcore vcall+8 @0x1407b055c (synchronous). */
+
+/* resolver ring (render_state+0x2c10) as consumed by profiler:
+   hdr {arr@+0x2c10, cap@+0x2c18, head@+0x2c1c, count@+0x2c20};
+   push base rdi=lea [render_state+0x2c10] @0x1406d30ff (resolver
+   0x1406d30e0), push fn 0x14066c5e0 (entry 0x20 {kind@+0=0,
+   strptr@+8, strlen@+0x10, payload@+0x18=0 store @0x14066c645}).
+   slot1 (0x14066cbb0) reads hdr count/head/cap/arr + entry str only;
+   slot3 (0x14066d120) additionally sums/reads entry+0x18 i64
+   (@0x14066d18b/@0x14066d1e7) -> ms via /1e6 [0x140bb4ae0].
+   s289 census (scan_h289.txt): no located writer of resolver
+   entry+0x18 besides push-zero; timed [r8+rcx*8+0x18] stamps
+   (@0x1407b0291-class, 4 sites in simcore) target 0x98-stride timed
+   entries of the disjoint owner+0x1a0 ring. Cached ptrs
+   +0x2c28..0x2cc0 still field-unread (s288 census stands). */
+
+/* sim object profiler fields (simulation_render_submit_core
+   0x1407b01a0; r14=sim, r13=render_state/r8, rsi=arg2/rdx):
+   +0x2318 cached profiler elem ptr (gate cmp @0x1407b0457, store
+        @0x1407b0563) -- lazy singleton, once per sim state
+   +0x1b20 UI owner object; ring hdr at owner+0x30 =
+        {arr@+0x1b50, cap@+0x1b58, head@+0x1b5c, count@+0x1b60}
+        (grow rcx=lea [rsi+0x30] @0x1407b0526; B +0x1b50 concurred)
+   owner+0x50 (sim+0x1b70) passed as rdx to slot1 vcall @0x1407b0552. */
+
+/* s290 block: profiler visible-byte genericity + nav dispatch tail
+   (scratch/scan_h290.py/.txt, objdump_ui_base_slots_s290.txt,
+   objdump_1e4100_s290.txt, objdump_simcore_full_s290.txt +
+   objdump_simcore_tail_s290.txt, objdump_66cbb0_s290.txt;
+   SHA d854d698...86e0, 26482 ranges). Refines s289 block (TYPES-H
+   s289 profiler entry stands: vt 0x140afdd50, +0x1c byte, +0x50
+   external ring). This block records deltas only. */
+
+/* mm_ui_element (base of profiler/composite hierarchy):
+   TD .?AUmm_ui_element@@ (raw COL decode fresh s290:
+   final profiler COL 0x140be7698 hierarchy bases
+   [self mdisp=2, composite mdisp=1, mm_ui_element mdisp=0];
+   composite COL 0x140bd6ac8 TD .?AUmm_ui_element_composite@@;
+   mm_ui COL 0x140bde1f0 TD .?AUmm_ui_element@@):
+   +0x00 vt ptr
+   +0x08/+0x0c/+0x10/+0x14 pos floats (ctor chain 0x1401df700
+        stores xmm1/xmm2/xmm3/stack40 there)
+   +0x18 dword arg (stack48)
+   +0x1c WORD visible/pad pair: byte+0x1c = VISIBLE flag
+        (birth word=1 in every ctor chain: 0x1401df700
+        @0x1401df734, twins 0x1401e0590/0x1401e0740/
+        0x1401e0be0/0x1401e29c0, slot1 child @0x14066ce57,
+        simcore profiler @0x1407b04b2); byte+0x1d = pad/focus
+        neighbour (focus byte lives at +0x1d on OTHER objects
+        per nav-focus 0x1401e4100 @0x1401e4247/426b/428e --
+        do not conflate); byte+0x1e = 0 at birth.
+        Readers (byte-cmp, fresh census): generic composite
+        walks 0x1401df890 @0x1401df8d2, 0x1401df950
+        @0x1401dfa82, 0x1401dfb20-class @0x1401dfb82,
+        0x1401dfd90 @0x1401dfdd2, 0x1401dfe60 @0x1401dfea2,
+        0x1401dff30 @0x1401dffc3, 0x1401e0200 @0x1401e0262 +
+        profiler override 0x14066d120 @0x14066d156.
+   +0x20 parent/backptr (0 at birth)
+   +0x28 float =1.0f at birth
+   Composite adds ring hdr at +0x30 {arr@+0x30, cap@+0x38,
+        head@+0x3c, count@+0x40}; +0x48/+0x49 parent-pos
+        inherit bytes; +0x4a dword arg.
+   Profiler instance: simcore clears byte+0x1c=0 after lazy
+   build (@0x1407b056a) so slot3 never fires on located paths;
+   singleton cached at [sim+0x2318] (sole sim-base pair
+   @0x1407b0457/@0x1407b0563; disp-0x2318 census x10 fresh).
+   Generic dispatch that WOULD reach it: owner+0x30 ring walk
+   via slot+0x18 (0x1401df890) on visible children; nav tail
+   0x1401e4100 @0x1401e4316-320 gated (t-[navctx+0x4a8])>0x10.
+   No profiler-specific setter located (UI-cluster byte
+   stores: simcore 7b01a0 x14 other-objects, F2 7b2110 x4
+   [*[sim+0x2ae0/2ae8]], 7b3100 x9, 7b6060 x31 -- none via
+   [sim+0x2318]). */
+
+/* navctx (0x1401e4100 ui_navigation_maintain_focus rcx=rbx):
+   +0x50 generic-update r8 arg anchor (lea [navctx+0x50])
+   +0x1d8 focused elem ptr; +0x1e8 gate byte (collect arm);
+   +0x1f0/+0x1f8 focus scratch (zeroed @0x1401e430f);
+   +0x4a8 last-generic-update stamp (16ms throttle).
+   Focus byte at [focused+0x1d] (enter=1 @0x1401e426b,
+   leave=0 @0x1401e4247/428e) -- distinct from visible +0x1c. */
+/* s291 block: app graphics-init tail + render subctx +0x5e8 block + pool list + timed pair.
+   Offsets from fresh bodies scratch/objdump_{1bd750,6e8bc0,1b2d10,1ac9b0,1ac940}_s291.txt
+   + gap windows scratch/objdump_{6e9350_gap,1ad130_gap}_s291.txt (this session). */
+
+/* app object (graphics_context_init 0x1401bd750 field pins) */
+typedef struct h291_app_graphics_fields {
+    /* +0x2c8 audio manager (audio_device_init callee, result discarded) @0x1401bd789 */
+    /* +0x8    subobject A (slot+8 vcall arg rdx=lea[app+8]) @0x1401bdacb */
+    /* +0xda8  default VAO id (GenVertexArrays/BindVertexArray once) @0x1401bda00-18 */
+    /* +0xdb0  subobject B (slot+8 vcall rcx) @0x1401bdaf8 */
+    /* +0xde0  ptr to {flag@+0, float@+0xc/+0x10/+0x14 = 1.0f x3} @0x1401bdad5-ef */
+    /* +0xdf0  embedded program obj: uniform-name slots [r8+0x460] owner ring,
+               [r8+0x58] slots, name-table ptrs @+0x5b0/+0x5b8/+0x5c0/+0x5c8
+               (vertexPosition_in/mat_view_proj/mat_world/color) */
+} h291_app_graphics_fields;
+
+/* render subcontext 0x988 (ctor 0x1406e8bc0); +0x5e8 block 0x120 (init 0x1406e9350) */
+typedef struct h291_render_subctx_block5e8 {
+    double d0_00;    /* +0x00 = 1.0  @0x1406e935c */
+    double d0_28;    /* +0x28 = 1.0  @0x1406e935f */
+    double d0_50;    /* +0x50 = 1.0  @0x1406e9383 */
+    double d0_78;    /* +0x78 = 1.0  @0x1406e9387 */
+    double d0_80;    /* +0x80 = 1.0  @0x1406e938b */
+    double d0_a8;    /* +0xa8 = 1.0  @0x1406e9392 */
+    double d0_d0;    /* +0xd0 = 1.0  @0x1406e93e1 */
+    double d0_f8;    /* +0xf8 = 1.0  @0x1406e93e8 */
+    /* all other qwords +0x08..+0x118 zero; dword +0x11c = 1.0f @0x1406e9422 (0x120 total) */
+} h291_render_subctx_block5e8;
+/* subctx defaults band (ctor tail @0x1406e90cc-9334): +0x73c/+0x758/+0x75c = 1.0f,
+   +0x770 = 0x3a03126f, +0x774 = 0x3e19999a, +0x78c = 0xf0, +0x7b4 = -1,
+   nested rings @+0x7d4/+0x7f8 (0x140176860), +0x81c = 0x42960000,
+   +0x874 = 1.0f, +0x878 = 3.0f, +0x880 = 0.1f, +0x888 = 0.8f, +0x88c = 1.0f,
+   +0x890 = -1, +0x894/+0x898/+0x89c = 1.0f, +0x8a0 byte 0, +0x8a4 = 1.0f,
+   AABB zero +0x8a8..+0x8d0, +0x8e0 = 0x45fa0000, +0x8e4/+0x8ec/+0x908 = 1.0f */
+
+/* intrusive pool list (append-with-unlink 0x1401ad130) */
+typedef struct h291_intrusive_list {
+    void *head;      /* +0x00 */
+    void *tail;      /* +0x08 */
+    uint32_t count;  /* +0x10 (inc on append @0x1401ad16d/@0x1401ad18f) */
+} h291_intrusive_list;
+typedef struct h291_intrusive_elem {
+    /* +0x00 vtable (geometry vt 0x140b16ac0 for factory elems) */
+    /* +0x08 refcount dword (factory inc @0x1401b2d8f) */
+    void *prev;      /* +0x10 */
+    void *next;      /* +0x18 */
+    void *owner;     /* +0x20 = list ptr @0x1401ad169/@0x1401ad18b */
+} h291_intrusive_elem;
+
+/* timed-section pair (push 0x1401ac940 / pop 0x1401ac9b0) */
+typedef struct h291_timed_entry {
+    /* samples: open n @+16n+0x00 (push @0x1401ac99c), close n @+16n+0x18 (pop @0x1401ac9dd);
+       8 pairs max (+0x00..+0x88), count dword @+0x90, stride 0x98 */
+} h291_timed_entry;
+typedef struct h291_timed_ring {
+    void **arr;      /* +0x00 (0x98-stride entries) */
+    uint32_t cap;    /* +0x08 (push div @0x1401ac96a) */
+    uint32_t head;   /* +0x0c */
+    /* +0x78 ptr-array (depth stack of entry ptrs); depth dword @+0xf8
+       (push inc @0x1401ac954, pop dec @0x1401ac9f6) */
+} h291_timed_ring;
+
+/* --- s292 additions (worker-H, 2026-12-10) ---
+   Offsets from fresh bodies scratch/objdump_1ad1a0_gap_s292.txt
+   + scratch/objdump_7418a0_s292.txt + scratch/objdump_7418a0_mid_s292.txt
+   + scratch/objdump_7418a0_site_s292.txt (this session). */
+
+/* remove-and-delete twin of intrusive append (0x1401ad1a0; list layout as h291_intrusive_list) */
+typedef struct h292_intrusive_remove_node {
+    /* +0x00 vtable (slot0 scalar-deleting dtor target, tail-jmp @0x1401ad1fb with edx=1) */
+    /* +0x10 prev, +0x18 next, +0x20 owner -- all zeroed on remove @0x1401ad1e6-ee
+       (before the deleting-dtor jump, so the dtor never sees list links) */
+} h292_intrusive_remove_node;
+
+/* simulation render holder (ctor 0x1407418a0, sim+0x38 subobject) -- s292 site pin */
+typedef struct h292_sim_render_holder_s292 {
+    /* +0x00 owner/world ptr ([rdi]=rdx @0x1407418af) */
+    /* +0x08 script-operators vtable 0x140b1d128 @0x1407418bd */
+    /* +0x7e0 ortho camera embed (ctor 0x140194310 @0x140741baf, vt 0x140b95578
+       @0x140741bbb, matrix floats -1/1/-1/1 @cam+0x278..0x284) */
+    /* +0xa68 word = 1 (async flag) @0x140741be6 */
+    /* +0xa88 ring (0x140176860 @0x140741c04-0b) */
+    /* +0xac0 block5e8-planar subobject 0x120 (init 0x1406e9350 @0x140741c17-1e:
+       SAME 0x120 double-defaults block as subctx+0x5e8, second field home) */
+    /* +0xbe0 byte (sil) @0x140741c23; +0xbe4 ring (0x140176860 @0x140741c2a) */
+    /* +0xc88/+0xc90/+0xc98 ring hdr zero; +0xca0 = 180.0f; +0xca4 = 1800 (s283 pins) */
+} h292_sim_render_holder_s292;
+/* s293 block: render ring headers (batch ctx), batch-dispatch loop, gadget setup/draw, program kind field.
+   Evidence: scratch/objdump_{672270,6745e0,6d0460_full,685010,685110,1ad200}_s293.txt (fresh this session). */
+struct pw_h_render_ring_e8_hdr_1b0 {   /* at ctx+0x1b0; push 0x140672270, grow 0x1408e4d00 (max(2cap,0x20)) */
+    void *entries;      /* +0x00 */
+    int32_t cap;        /* +0x08 (r10d; pow2-or-min-0x20 by grow-first induction) */
+    int32_t head;       /* +0x0c (only loaded in push; dec-in-register) */
+    int32_t count;      /* +0x10 */
+}; /* 0x14 */
+struct pw_h_render_ring_e8_hdr_258 {  /* at ctx+0x258; push 0x1406745e0 (typed) -- identical header shape */
+    void *entries;      /* +0x00 */
+    int32_t cap;        /* +0x08 */
+    int32_t head;       /* +0x0c */
+    int32_t count;      /* +0x10 */
+}; /* 0x14 */
+struct pw_h_render_ring_e8_entry {    /* stride 0xe8, ctor 0x1408b0700; fields touched by 672270/6745e0 */
+    void *elem;         /* +0x00 */
+    int32_t a8;         /* +0x08 */
+    int32_t a_c;        /* +0x0c */
+    /* +0x10..+0x8f: two 4x4-matrix compose outputs (0x140179da0 x2) via 0x80B stack buf */
+    double pos_x;       /* +0x90 (6745e0: camera-relative mid at +0x90..+0xb8) */
+    double pos_y;       /* +0x98 */
+    double pos_z;       /* +0xa0 */
+    double pos_w;       /* +0xa8 */
+    /* +0xb0/+0xb8 further pos lanes */
+    float f_c4;         /* +0xc4 */
+    int32_t d_c8;       /* +0xc8 */
+    int32_t d_cc;       /* +0xcc (672270) */
+    int32_t d_d0;       /* +0xd0 (672270 only) */
+    uint16_t w_d4;      /* +0xd4 (672270 zero; 6745e0 byte @+0xd5) */
+    float dist2;        /* +0xd8 (6745e0 typed only: cvtpd2ps of squared camera distance) */
+    uint8_t b_dc;       /* +0xdc */
+    uint8_t b_dd;       /* +0xdd (672270 zero) */
+    float f_e0;         /* +0xe0 (6745e0 only) */
+}; /* 0xe8 */
+struct pw_h_batch_mesh_hdr {          /* *param_1 of 0x1406d0460: ptr ring, stride 0x48 (rdi=r12*9) */
+    void *entries;      /* +0x00 ([rax] -> r8 base @6d048e, entries @+0x18 via compose arg) */
+    /* count at [r8+0x10] (gate @6d04a3); per-elem type word at elem+0x40 (movzx @6d0530) */
+}; /* header size not pinned */
+struct pw_h_gadget_subobj {           /* rcx of 685010/685110 (editor gadget descriptor) */
+    void *prog_holder_8;    /* +0x08 -> rdi: prog @+0x50, attrib table @+0x468 count @+0x4e0 */
+    void *loc_10;           /* +0x10 -> [loc+8] attrib0 location (685110) */
+    void *loc_18;           /* +0x18 -> [loc+8] attrib1 location */
+    void *loc_20;           /* +0x20 -> [loc+8] matrix uniform (685010) */
+    void *loc_28;           /* +0x28 -> [loc+8] matrix uniform (685110) */
+    void *loc_30;           /* +0x30 -> [loc+8] color uniform */
+    void *loc_38;           /* +0x38 -> [loc+8] vec3 uniform */
+    void *loc_40;           /* +0x40 -> [loc+8] scalar uniform (685010 xmm6) */
+    void *loc_48;           /* +0x48 -> [loc+8] scalar uniform (685010 tail) */
+    void *loc_50;           /* +0x50 -> [loc+8] bool uniform (flag^1) */
+}; /* 0x58 */
+struct pw_h_program_kind_field {      /* field at program+0x28; init 0x1401ad200 */
+    int32_t kind;       /* +0x00 (embedded ctor passes 0) */
+    /* str16 name @+0x08: ptr @+0x08, len @+0x10 */
+}; /* 0x18 */
+/* s294: render submit-context ring cluster (+0x78..+0x418) — push family + cull-prepass pairing.
+   All headers share shape {arr@+0, cap@+8, head@+0xc, count@+0x10} (0x18). Stride/grower per ring:
+   +0x78 : stride 0x80, slot append via 0x1408b0ac0 (no grow/div in push fn), elem {ptr@0,0@8,count@0xc,mat16@0x10..0x50}
+   +0x168: stride 0xe8, grow resize232 0x1408e4d00, imul 0xe8
+   +0x1b0: stride 0xe8, grow resize232 (s293 672270)
+   +0x228: stride 0xe8, grow resize232 (s294 674370)
+   +0x258: stride 0xe8, grow resize232, typed dist2 @+0xd8 (s293 6745e0)
+   +0x270: stride 0xe8, grow resize232 via r9d variant, typed leg (s294 674870)
+   +0x2d8: stride 0xe8 (B:958 early note; corrected header +0x228 per B:962 -- do not use 0x2d8)
+   +0x318: stride 0xc8, grow resize200 0x1408e45a0, entry flag word @+0xc0, c1@+0xc1, c2@+0xc2 (s294 673080)
+   +0x348: stride 0xe0, grow resize224 0x1408e4490 (J:366)
+   +0x360: stride 0xc8, grow resize200 (673920, H-lined s13-era)
+   +0x378: stride 0xe0 x2 div sites in funnel, _indexed submit arms (J:358)
+   +0x390: stride 0xc8 (J:358 correction vs B 0x200)
+   +0x3a8: stride 0xc8, grow resize200 (s294 673b30)
+   +0x3c0: stride 0xc8, grow resize200 (s294 673d40)
+   +0x3d8: stride 0xc8, grow resize200 (s294 673f50)
+   +0x3f0: stride 144 (lea9+shl4), grow resize144 0x1408e4380, identity 1.0f qword @+0x10, AABB @+0x50
+           (s294 674160); prepass flag byte @+0x80 (vs +0xc0 for c8/e8 families)
+   Cull-prepass (0x1406d3860 sim_camera_cull_prepass): per ring walks slot div + stride, plane loop
+   j=0..5 call 0x140186ab0(AABB@entry+0x90 (or +0x50 for +0x3f0), plane_j), verdict byte -> [entry+0xc0]
+   (+0x80 for +0x3f0), counters [ctx+0x8d8] total / [ctx+0x8dc] visible. Funnel 6de000 re-tests
+   planes 0..5 per element then reads [entry+0xc1] vs arg byte for glCullFace mode (s294 fresh:
+   je skip @6de12c -> test al,al / je 6de1db @6de13d-3f; cmp [rsi+0xc1],r14b / je @6de145-4c). */
+/* s295: sim_camera_cull_prepass 0x1406d3860 full walk table (4775b pdata 6d3860-6d4b07). Planes @rsp+0x50
+   (6 x 0x18 {double d; float n[3]}), counters [ctx+0x8d8] total / [ctx+0x8dc] visible (never reset in fn).
+   Call walks (186ab0, AABB@+0x90 unless noted): hdr buckets -> stride/flag:
+   168/e8/c0, 180/f0/c0, 198/f8/c0, 1e0/118/c0, 1b0/e8/c0, 498/70/AABB+38/flag+68,
+   4b0/b8/AABB+58/flag+88, 4c8/d8/c0, 4e0/d8/c0, 4f8/e8/c0, 510/288(lea9<<5)/AABB+80/flag+118,
+   450/128/AABB STACK@rsp+20 (entry+48/58/68 + ctx trans)/flag+7c,
+   3f0/144/AABB+50/flag+80, 228/e8/c0, 240/118/c0, 258/e8/c0, 270/e8/c0,
+   138/256/c0, 150/256/c0, 3a8/c8/c0, 3d8/c8/c0, 3c0/c8/c0, 570/3b8/AABB+340/flag+370.
+   Inline walks (point/box float dot6, no call): 480/36/flag@+20(ea), 558/3c/flag@+1c,
+   588/70/flag@+58 (+0x5c extent scaled by const [0x140bb413c]).
+   Tail: union AABB [ctx+0x930..958] reset to +-DBL_MAX, byte [ctx+0x960]=0;
+   point ring 5a0 stride20 flag@+c expands union; ring270 re-walk (2nd div cap+278)
+   flag-gated (+c0!=0) expands union w/o counters. NOT walked: funnel 318/330/348/378/390,
+   1c8/210/288/2a0/360, +0x78 ring80 (no flag slot; push 6763c0 traversal-only). */
+
+/* s296: batch_dispatch type0 double-push + batch_count sibling + submit inline walks + holder packet/tile + map pass + debug overlay + descriptor twin + tile ctx + tiny helpers */
+typedef struct h296_batch_child_elem_48 { /* 0x48 stride, type word at +0x40 */
+  void *ptr;          /* +0x00 elem ptr [rsi+rdi*8] */
+  uint16_t type;      /* +0x40 type word (0/1/2/3) */
+} h296_batch_child_elem_48;
+typedef struct h296_batch_ring_hdr { /* child ring via [rcx] / [rcx+0x68] */
+  void *array;        /* +0x68 (batch_count) / via [rcx] (batch_dispatch) */
+  int32_t cap;        /* +0x70 count gate in 6d0c20 [rcx+0x70] */
+  int32_t head;       /* +0x74-class */
+  int32_t count;      /* +0x70-class gate [r8+0x10] in 6d0460 */
+} h296_batch_ring_hdr;
+/* 6d0460 type0: 671b40 (hdr+0x168 e8) OR 672270 (hdr+0x1b0 e8) by flag, THEN 673080 (hdr+0x318 c8);
+   types1/2 second pass + type0-only 673080 leg. 6d0c20: 672c50(+0x1f8)/672990(+0x240)/672700(+0x1e0)
+   then 6734e0(+0x378 e0) for type0/type1. Disjoint rings, intentional dual-fill. */
+/* holder rings (6a5ae0): {array@+0x5f68,cap@+0x5f70,head@+0x5f74,count@+0x5f78} stride ptr;
+   second {array@+0x64b8,cap@+0x64c0,head@+0x64c4} stride 0x270 imul. elem key u32@+0x18 | u32@+0x1c<<32. */
+/* map pending ring (6a7a50): {array@map+0xfe0,cap@+0xfe8,head@+0xfec,count@+0xff0} dword codes. */
+/* slot_array1504 hdr: {array@+0,cap@+8,head@+0xc,count@+0x10} stride 0x5e0 grow max(2cap,0x20) via 0x1408efb30. */
+/* glyph rec (1b9630): 0x20 stride {cp@+0} in array@[font+8] cap@[font+0x10] off@[font+0x14]. */
+/* contour elem (1b9f20): 0x18 {ptr@+0, qword@+8, dword@+0x10, dword@+0xc empty-leg zero}. */
+
+/* s297: font atlas cursors + holder carrier rings + tile-ctx slot table.
+   Evidence: scratch/objdump_{1b96a0,6a4080,6df570}_s297.txt + scratch/scan_h297.txt (fresh this session). */
+/* font atlas (1b96a0): two atlas bitmaps 0x1000000 (16MiB @0x1401b98d7) + 0x4000000 (64MiB @0x1401b9cd8),
+   grid 0x1000x0x1000; cursor pair [rbp+0x1d8]=x / [rbp+0x1e0]=y (+4 advance, clamped 0x1000 @9af4-b23);
+   glyph ring r13 {arr@[r13]=r10d words, cap@[r13+8], head@[r13+0xc], count@[r13+0x10]} (divs @99b9/@9bd8);
+   append ring r14 {arr@[r14], cap@[r14+8], head@[r14+0xc], count@[r14+0x10]} stride 0x20 (div @9bac, grow 8e13a0 max(2cap,0x20));
+   scale xmm7=96.0f [0x140bb4c14], uv xmm9=1/4096 [0x140bb3d34]. */
+/* holder carriers (6a4080, rbx=holder): 8 ptr rings {arr,cap,head,count} at
+   +0x5f98/+0x5fa0/+0x5fa4/+0x5fa8 (R1 @4287), +0x5fe0/+0x5fe8/+0x5fec/+0x5ff0 (R2 @46e8),
+   +0x5fb0/+0x5fb8/+0x5fbc/+0x5fc0 (R3 @495c), +0x30/+0x38/+0x3c/+0x40 (R5 @4a72),
+   +0x4cb0/+0x4cb8/+0x4cbc/+0x4cc0 (R6 @4ac7), +0x6380/+0x6388/+0x638c/+0x6390 (R7 @4d99),
+   +0x5f68/+0x5f70/+0x5f74/+0x5f78 (R8 @5019, shared header with tile leg 6a5ae0);
+   + R4 register-cap walk arr [rbx+0x6380] (div r13d @49d6, cdq/sar mid @49c7-cc);
+   + R9-R12 ring r13 {arr@[r13+0x68], cap@[r13+0x70], head@[r13+0x74]} stride 0x28 (lea*5),
+     divs @5104/@525d/@564a/@57fd. All (head+idx)%cap STAY DIV. */
+/* tile ctx (6df570, r14=ctx): program slots +0x718 ptr / +0x720,+0x728,+0x730,+0x738 loc ptrs
+   (tile_mapping_height_pass); +0x748 ptr / +0x750,+0x758,+0x760,+0x768 (tile_mapping_land_pass);
+   target slots +0x7b0,+0x7b8,+0x7c0,+0x7c8,+0x7d0,+0x7d8 (mm_resource_target ptrs);
+   +0x7e0..+0x7ef = (2,2,2,2) int32 vec from [0x140bb5a30]; +0x7f8/+0x800 identity-buffer ptrs;
+   mesh registry slots from +0xac0 (72 meshes/* via 20f8a0). Funnel consumer: lea +0x7d8 -> 66e2f0. */
+
+/* s298: mode-2 compact-loop entry + key-bindings copy + controls refresh + mipmapped factory + subview bind arms.
+   Evidence: scratch/objdump_{6fe940,6fee10,6f5460,1b27c0,66e2f0}_s298.txt + scratch/scan_h298.txt (fresh this session). */
+/* key-binding entry (mode-2 compact @6fe x135 stride 0x58; copy 6fee10 same stride):
+   str16 name @-0x20 (live) / len @-0x18; str16 second @-8 / len @+0;
+   live fields +0x28..+0x53 (dwords -0x10,-0xc,+0,+8,+0xc,+0x10,+0x14,+0x18,+0x1c,+0x20,+0x24,+0x28,+0x2c + bytes +0x30..+0x33);
+   DEFAULT-mirror slots read by compact loop: +4,+0xc,+0x14,+0x24,+0x1c, byte +0x29 -> live +0,+8,+0x10,+0x20,+0x18, byte +0x28.
+   Entry base per copy: rbx=src+0x20 (entry0). */
+typedef struct h298_keybind_entry_58 {
+  pw_j_str16 name;      /* +0x00 live name (copy src[-0x20]) */
+  uint32_t   len2;      /* +0x18 live len */
+  uint16_t   pad;       /* +0x1c */
+  void      *ptr2;      /* +0x20 second string ptr (copy src[-8]) */
+  uint32_t   len2b;     /* +0x28 second len */
+  uint32_t   pad2;      /* +0x2c */
+  uint8_t    bytes4[4]; /* +0x30..+0x33 */
+} h298_keybind_entry_58;
+/* settings object (6fe940/6f5460 consumer): live block +0x50 flags (bit0/bit1), +0x56 word, +0x58 dword,
+   +0x7c float (*100 slider0), +0x80 float (slider1 raw), +0x78 byte (controls byte), +0x90 dword,
+   +0x94 byte, +0x120 int (segmented), +0x1b0/+0x1b8 str16; tab object carries +0x70/+0x78/+0x80/+0x88/+0x90/+0x98/+0xa0 children, cache +0xa8/+0xac. */
+/* mm_resource_target_mipmapped (1b27c0): alloc 0x58, vt 0x140b079a0 (COL 0x140be9ff0 TD .?AUmm_resource_target_mipmapped@@),
+   [+0x48]=0, [+0x4c]=8 (mip count), [+0x50]=caller flag stack5, refcount [+0x8]. Siblings: 1b2630 single vt 0x140b0b6e8 [+0x4c]=ms/[+0x54]=flag; 1b2940 multiple vt 0x140b5d438 alloc 0x70 [+0x68]=samples. */
+/* subview bind (66e2f0): target {fbo@+0x28, w@+0x2c, h@+0x30}; arg0: r8d==0 clear-arm (unit4 unbind + 1adf90), !=0 full bind+viewport; common tail viewport = ((sub&1)*w/2, (sub>>1)*w/2, w/2, w/2) -- h w-derived as shipped. */
+/* s299 block: 6fe730 twin full body + 6eec20 rows ring + mipmapped slot chain + 8e1290 grower.
+   Evidence: scratch/objdump_{6fe730,6fe730_mode2,6eec20,1af7d0,1af6a0,1af800,8e1290}_s299.txt
+   + scratch/scan_h299.py/.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060 reproduce s291-s298). */
+
+/* video-settings twin dispatch owner (6fe730 @0x1406fe730, switch [owner+0x60]):
+   tab object = [owner+0xd0] (mode2 rbx @0x1406fe7b9; mode2 tail rcx=[rsi+0xd0] @8e5);
+   alt 6fe940 same slot (s298). Settings fields written mode2: +0x50 flag bits,
+   +0x7c/+0x80 floats, +0x78 byte, +0x120 int (as s298 block). Mode2 ring reads:
+   [[tab+0x70]+0x78] bit0 ring, [[tab+0x78]+0x78] bit1 ring, [[tab+0x80]+0x90] slider0,
+   [[tab+0x88]+0x90] slider1, [[tab+0x90]+0x78] byte ring, [[tab+0x98]+0x78] int ring
+   (div caps [ring+0x68] / [ring+0xa8]). */
+
+typedef struct h299_axis_rows_ring {
+    void **rows;      /* +0x78 ring array (row ptrs) */
+    int32_t cap;      /* +0x80 (divisor @0x1406eec50) */
+    int32_t head;     /* +0x84 ((head+idx)%cap) */
+    int32_t count;    /* +0x88 (loop bound @0x1406eec34) */
+} h299_axis_rows_ring;
+/* row: vcall slot +0x140 (rax=[row] @0x1406eec61, call [rax+0x140] @0x1406eec64) with ctx rdx. */
+
+/* mm_resource_target_mipmapped vt 0x140b079a0 (COL 0x140be9ff0 TD .?AUmm_resource_target_mipmapped@@ name@TD+16 fresh):
+   slot+0x00 0x1401ae7b0 shared target dtor;
+   slot+0x08 0x1401af6a0 slot8_create_and_generate (GenFramebuffers+Bind, callee 1af3f0, JT bytes by [this+0x4c] 4..10, mip loop by [+0x50]);
+   slot+0x10 0x1401af7d0 slot10_bind_and_detach (DeleteFramebuffers [this+0x28], gated counter dec);
+   slot+0x18 0x14008fce0 ret0 stub (bytes c20000, no pdata);
+   slot+0x20 0x1401af800 slot20_bind_and_blit (READ/DRAW blit mask 0x2600).
+   Fields: [+0x28] FBO id, [+0x2c] w, [+0x30] h, [+0x48] tex-desc ptr (1af3f0 rcx), [+0x4c] format/mip-count (factory 8; slot-modes gate), [+0x50] mip count, [+0xc] byte counter. */
+
+typedef struct h299_mipmapped_target_fields {
+    void *vt;         /* +0x00 = 0x140b079a0 */
+    uint32_t reserved_8; /* +0x08 refcount (factory inc @0x1401b28e4) */
+    uint32_t byte_counter; /* +0x0c (slot8 adds bytes; slot10 decs counter block) */
+    /* +0x28 FBO, +0x2c w, +0x30 h, +0x48 tex desc qword, +0x4c format, +0x50 mip count */
+} h299_mipmapped_target_fields;
+
+/* ring40 grower 0x1408e1290 (hdr {arr@+0, cap@+8, head@+0xc, count@+0x10}, stride 0x28=40):
+   no-op cap-equal, free-zero cap0, else alloc newcap*40 + 1/2-seg wrap copy, head=0.
+   R9 per-elem ring {arr@[elem+0x68], cap@[elem+0x70], head@[elem+0x74], stride 0x28} in 6a4080
+   (r13=elem via [rbx+0x5f68] slot; [rbp+0x100] packet slot reloads) -- grower 8e1290 invoked
+   from elem-creation paths (zero 6a* owners in census), caps pow2-or-0 by grow induction. */
+/* s300 block: shared slot0 dtor body + single-target vt chain + 1b2630 re-discharge.
+   Evidence: scratch/objdump_{1ae7b0,1af390,1ae530,1ae680,1ae700,1b2630}_s300.txt
+   + scratch/scan_h300_run2.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s299). */
+
+/* mm_resource_target vt 0x140b0b6e8 (COL 0x140bed020 TD .?AUmm_resource_target@@ name@TD+16 fresh):
+   slot+0x00 0x1401ae7b0 slot0_scalar_deleting_destructor (free [+0x38], stamp base vt 0x140b5b2c8, sized-free 0x58);
+   slot+0x08 0x1401ae530 slot8_gen_framebuffer (Gen+Bind, attach legs [+0x4c]/[+0x54], byte JT @0x1401ae658);
+   slot+0x10 0x1401ae680 slot10_release_framebuffer (DeleteFramebuffer + gated DeleteTextures + counter sub);
+   slot+0x18 0x14008fce0 ret0 stub;
+   slot+0x20 0x1401ae700 slot20_bind_and_blit (SHARED with multisample vt; fresh qword census x2).
+   Mipmapped vt 0x140b079a0 (COL 0x140be9ff0): slot0 SHARES 1ae7b0; slot+8/+0x10/+0x20 are the s299 bodies.
+   Multiple vt 0x140b5d438 (COL 0x140bd8eb8 TD .?AUmm_resource_target_multiple@@): slot0 OWN 1af010 (0x70 shape);
+   slot+8 1aec00 / slot+0x10 1aedd0 / slot+0x20 1aeef0 (B/J lane) -- task graph complete.
+   Multisample vt 0x140b0dd98: slot0 own 1af390 (twin of 1ae7b0, sized-free 0x60); slot+0x20 SHARES 1ae700.
+   Dtor base stamp 0x140b5b2c8 (COL 0x140becff8 TD .?AUmm_resource@@; slots [1ad0b0, stub x3]). */
+
+typedef struct h300_target_vt_slot {
+    void *slot0;   /* +0x00 scalar deleting dtor */
+    void *slot8;   /* +0x08 create/gen */
+    void *slot10;  /* +0x10 release/detach */
+    void *slot18;  /* +0x18 0x14008fce0 ret0 stub */
+    void *slot20;  /* +0x20 bind/blit */
+} h300_target_vt_slot;
+/* dtor frees [this+0x38] (name buf) via 0x1409b6ac0 gated nonnull, zeroes [+0x40] inside gate,
+   stamps base vt 0x140b5b2c8, sized-free (edx bit0): 0x58 base+mipmapped / 0x60 multisample.
+   Fields shared by slot8/slot10: [+0x28] FBO, [+0x2c] w, [+0x30] h, [+0x48]/[+0x50] tex descs,
+   [+0x4c] ms/format, [+0x54] second-slot flag, [+0xc] byte counter. */
+
+/* single-target factory 0x1401b2630 re-discharged (CONFLICTS:400): census E8 x43 fresh
+   {20f4e0 x1, 66e210 x1, 66e3a0 x15, 66ec40 x16, 6df570 x4, 6e1700 x3, 7bb0d0 x2, 884d40 x1};
+   body 3-copy name / alloc 0x58 / init / vt stamp / fields / register / frees -- H/J stand. */
+
+/* s301 block: multiple + multisample vt chains completed (s300 (b) opens closed).
+   Evidence: scratch/objdump_{1af010,1aec00,1aedd0,1aeef0,1af2a0,1af340}_s301.txt
+   + scratch/scan_h301.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s300).
+   All six censuses: E8/E9 x0, qword x1 sole at the vt slot (vt-only dispatch). */
+
+/* mm_resource_target_multiple vt 0x140b5d438 (COL 0x140bd8eb8 TD
+   .?AUmm_resource_target_multiple@@ tdRVA 0xccd5c0; factory stamp 1b2940 @0x1401b2a3f):
+   slot+0x00 0x1401af010 slot0_scalar_deleting_destructor (ring-buckets free [+0x48]/[+0x50]
+     gated + [+0x54]=0 unconditional + name free [+0x38]/[+0x40] gated + base stamp
+     0x140b5b2c8 + sized-free 0x70);
+   slot+0x08 0x1401aec00 slot8_gen_framebuffer (Gen+Bind, per-entry attach ring walk
+     count [+0x58] / cap [+0x50] / start [+0x54] / buckets [+0x48] entry 12B, 1 div per
+     entry, JT @0x1401aedac fmt4..10 -> w*h x{4,8,1,1,2,2,4}, glDrawBuffers count table
+     @0x140adf7f8, [+0x68] depth leg, status discarded, unbind tail-jmp);
+   slot+0x10 0x1401aedd0 slot10_release_framebuffer (DeleteFramebuffer + per-entry
+     DeleteTextures IAT + [+0x68] leg + counter sub);
+   slot+0x18 0x14008fce0 ret0 stub;
+   slot+0x20 0x1401aeef0 slot20_bind_and_blit (r8b<<0xe + bit8 if r9b + bit10 if [this+0x68]==3
+     + forced bit10 cleared when [rsp+0x80]==0; READ/DRAW blit mask 0x2600).
+   +0x28 = 0x140bc6060 (.rdata pointer, vt end). */
+
+/* mm_resource_target_multisample vt 0x140b0dd98 (COL 0x140bf0cf8 TD
+   .?AUmm_resource_target_multisample@@ tdRVA 0xce0b80; factory stamp @0x1401b2bcf):
+   slot+0x00 0x1401af390 slot0_scalar_deleting_destructor (s300; sized-free 0x60);
+   slot+0x08 0x1401af2a0 slot8_gen_framebuffer (s301 CORRECTION of H:305's
+     `multiple::slot8_gen_framebuffer_msaa` -- this vt slot is multisample's; Gen+Bind +
+     up to 2x renderbuffer_upload 0x1401af090 legs gated [+0x4c]/[+0x54] samples [+0x58]
+     + draw/read reset + status + unbind);
+   slot+0x10 0x1401af340 slot10_release_framebuffer (DeleteFramebuffer + up to 2x
+     DeleteRenderbuffers GLEW [0x140ce9650]; NO counter-block legs -- shape delta);
+   slot+0x18 0x14008fce0 ret0 stub;
+   slot+0x20 0x1401ae700 slot20_bind_and_blit SHARED with base (s300 qword x2).
+   +0x28 string bytes (vt end). */
+
+/* Object-size pins (sized operator delete edx in slot0, flag bit0):
+   base+mipmapped 0x58 (1ae7b0) / multisample 0x60 (1af390) / multiple 0x70 (1af010).
+   Shared fields: [+0x28] FBO, [+0x2c] w, [+0x30] h, [+0x38] name buf, [+0x40] name len,
+   [+0x48]/[+0x50] attachment descs (multiple: ring hdr at +0x48 buckets/+0x50 cap/+0x54
+   start/+0x58 count entry 12B {ptr,fmtdword@+8}), [+0x4c] ms gate, [+0x54] second gate
+   (base/multisample) / ring start (multiple), [+0x58] samples (multisample) / ring count
+   (multiple), [+0x60] depth desc (multiple), [+0x68] depth fmt (multiple), [+0xc] bytes. */
+/* s302 block: texture-attach trio (slot8 callees) + ring118 push trio (batch-fn legs).
+   Evidence: scratch/objdump_{1ae120,1ae810,1af090,672700,672990,672c50}_s302.txt
+   + scratch/scan_h302.txt (fresh this session; SHA d854d698...86e0, 26482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s301).
+   Censuses fresh: 1ae120 E8x2 (owner 1ae530), 1ae810 E8x2 (owner 1aec00),
+   1af090 E8x2 (owner 1af2a0), 672700 E8x1 + 672990 E8x1 + 672c50 E8x2 (owner 6d0c20 frags);
+   E9/qword x0 on all six. */
+
+/* target texture descriptor (img arg of 1ae120/1ae810; single: [this+0x48]/[this+0x50]
+   in slot8 1ae530; multiple: ring-entry 12B {id@+0, fmt@+8} + depth lea[this+0x60]):
+   +0x00 uint32 texture id (GenTextures target, BindTexture source)
+   +0x04 int32 format tag 1..10 (1ae120 switch; default ja -> @0x1401ae427 arm)
+   +0x08 int32 format tag 1..10 (1ae810 switch; multiple shape -- the tag lives at +8
+         where single reads +4; both twins share the descendent item... recorded as shipped)
+   JT @0x1401ae4d0 (1ae120, 10 dwords RVA-from-IB) / @0x1401aebd4 (1ae810);
+   per-arm: TexImage2D (internalformat/type pairs 0x81a6/0x1902+0x1405 x2,
+     0x84fa/0x84f9->0x88f0, 0x1908/0x1401, 0x1908/0x1406, 0x8814/0x881a,
+     0x1903->0x8227/0x8229/0x822d/0x822f) + TexParameteri mirror (0x2800/0x2801
+     = 0x2600 GL_CLAMP) + FramebufferTexture2D GLEW [0x140ce9688] + "target"
+     name-string build [0x140b87b0c] + glGetError drain IAT [0x140a97610]. */
+
+/* renderbuffer descriptor (rb arg of 1af090; multisample slot8 lea[this+0x48]/[this+0x50]):
+   +0x00 uint32 renderbuffer id (GenRenderbuffers/BindRenderbuffer 0x8d41 target)
+   +0x04 int32 format tag (switch chain @0x1401af0fa-117: 1->@af23c, 4->@af1df,
+     5->@af17f, 6->@af11d RenderbufferStorageMultisample 0x8814 @af131, else @af280
+     status tail-jmp) + FramebufferRenderbuffer GLEW [0x140ce9658]. */
+
+/* ring118 entry (stride 0x118 via reserve 0x1408b0660; pushes 672700/672990/672c50):
+   +0x00 void *elem (pushed arg stored at reserve return @672768/9f4/cb4)
+   +0x08 qword 0 (zero store @67276d/a00/cb9)
+   +0x10..+0x40 matrix A 4x4 float (pack 0x140179da0 of ctx-translated 0x80B copy)
+   +0x50..+0x80 matrix B 4x4 float (second pack)
+   +0x90..+0xb8 double AABB 6x (672700/672990 only; 672c50 SHORT form has NO block)
+   +0xc4 float, +0xc8 dword, +0xd4/+0xd5 bytes (672700/672c50),
+   +0xd8 float dist2-squared (672990 only, computed @672b59-ba9), +0xdc byte,
+   +0xe0 float (672c50), +0xe8/+0xf8 sub-array hdrs (setcap 0x1408d1620 x2),
+   +0x108 dword, +0x10c dword, +0x110 float (tail fields all three).
+   Reserve 0x1408b0660: grow-if-full (max(2cap,0x20) via 0x1408e47c0) + inc-count/
+   dec-head/add/div cap @0x1408b06a0 (STAY DIV, delegated) + imul 0x118 + ctor
+   0x1408b0700 (flag word=1 @+0xc0) + zero-init [+0xe8..0x110] (@0x10c=-1).
+   Ring headers: 1e0 (672700, E8x1), 240 (672990, E8x1), 1f8 (672c50, E8x2)
+   inside batch fn 0x1406d0c20 (frags 0x1406d0c4d/0x1406d0f80). */
+/* s303 block: subpass draw/place family + marker entry fields + R9 ring.
+   Evidence: scratch/objdump_{692300,693520,6ae440,6b0740,6b0b10,69ef90,
+   8cb640,8b9100,8b8fa0,1bba60}_s303.txt + scratch/scan_h303.txt (fresh this
+   session; SHA d854d698...86e0, 26482 ranges; controls funnel E8x3 /
+   vec3norm E8x192 / resize8 E8x3060+E9x5 reproduce s291-s302).
+   Censuses fresh: 692300 E8x1 (owner 6aa040), 693520 E8x1 (owner 6d16c0),
+   6ae440 E8x3 + 6b0740 E8x4 + 6b0b10 E8x5 (subpass family), 69ef90 E8x2
+   (map-pass 6a7a50 + sim-core 7b01a0); E9/qword x0 on all six. */
+
+/* stars descriptor (frag2 builder 692490-69265c chained after draw 692300;
+   consumer stars_draw_setup 0x140692730, H-owned): [slot+8] program res
+   ("graphics/shaders/stars" @0x140afe0d0), [slot+0x10] vertex_position_in holder,
+   [slot+0x18] vertex_color_in holder, [slot+0x20] mat_world, [slot+0x28]
+   mat_view_proj, [slot+0x40] camera_position, [slot+0x48] additive_factor,
+   [slot+0x50] animation_tick, [slot+0x58] height_fade_factor. */
+struct pw_h_stars_descriptor_slot {
+    void *field_00;
+    void *program_res;   /* +0x08 "graphics/shaders/stars" */
+    void *holders[32];   /* +0x10.. positions above */
+};
+
+/* volcanic_ash descriptor (693520, sole caller init 6d16c0): [slot+8] program
+   res ("graphics/shaders/volcanic_ash" @0x140afea30), [slot+0x10/+0x18/+0x20]
+   attribs vertex_position_in/vertex_color_in/vertex_normal_in,
+   [slot+0x28] texture_heightmap, [+0x30] texture_noise, [+0x38] mat_view_proj,
+   [+0x40] mat_world, [+0x48] anim, [+0x50] heightmap_min, [+0x58] heightmap_max,
+   [+0x60] volcano_height, [+0x68] eruption_radius; out-elem ring @+0x4e8
+   (entry kind dwords: 1 @+0x4e8-ish, name "gnormal_light_factor_out" @0x140af8030
+   then "gcolor_out" @0x140af8000). */
+struct pw_h_volcanic_ash_descriptor_slot {
+    void *field_00;
+    void *program_res;   /* +0x08 */
+    void *holders[32];
+};
+
+/* marker entry (69ef90 args: entry_rcx, app_rdx, camera_r8, t_xmm3):
+   +0x88/+0x90/+0x98 src doubles, +0xa0/+0xa8/+0xb0 prev doubles,
+   +0x08/+0x0c scaled out floats (app scale [app+0x900]);
+   camera matrix r8+0x1e0..0x220, facing triple +0x248/0x24c/0x250. */
+struct pw_h_marker_entry_partial {
+    uint8_t pad_00[0x08];
+    float   out_x;       /* +0x08 */
+    float   out_y;       /* +0x0c */
+    uint8_t pad_10[0x78];
+    double  src_88;      /* +0x88 */
+    double  src_90;      /* +0x90 */
+    double  src_98;      /* +0x98 */
+    double  prev_a0;     /* +0xa0 */
+    double  prev_a8;     /* +0xa8 */
+    double  prev_b0;     /* +0xb0 */
+};
+
+/* R9 per-element ring (inside holder elem, walked by 6a4080 R9-R12):
+   header at elem+0x68 {buckets@+0x68, cap@+0x70, head@+0x74, count@+0x78},
+   stride 0x28, elem point doubles @+0/+8/+0x10, mode byte @+0x1c,
+   type dword @+0x18. Grower = slot_array_resize_40 0x8e1290 (69 sites,
+   elem-creation paths only; zero 6a* owners). NO appender in the 0x28
+   family writes this header (s303 bounded negative: all 41 8cb640 sites
+   write owner-board+0x378 or stack-local rings; 720 lea/add+0x68
+   candidates binary-wide, zero followed within 14 insns by appender E8).
+   Caps pow2-or-0 by grow induction; membership UNPROVEN (B-coordinated). */
+struct pw_h_r9_per_elem_ring {
+    void    *buckets;    /* +0x68 */
+    uint32_t cap;        /* +0x70 */
+    uint32_t head;       /* +0x74 */
+    uint32_t count;      /* +0x78 */
+};
+struct pw_h_r9_elem_28 {
+    double  px;          /* +0x00 */
+    double  py;          /* +0x08 */
+    double  pz;          /* +0x10 */
+    int32_t type_18;     /* +0x18 (R11 switch) */
+    uint8_t mode_1c;     /* +0x1c (R10 je gate) */
+};
+
+/* s304: map show-ring + display setters + refresh event + rect query.
+   Layouts read fresh from scratch/objdump_{697790,6980e0,69d390,69d850,
+   6a65a0,6950a0,8e6090}_s304.txt bodies this session. */
+struct pw_h_show_ring_t8 {          /* [owner+0x88] ring, header @owner+0x98 */
+    void    *entries;   /* +0x98 */
+    uint32_t cap;       /* +0xa0 */
+    uint32_t head;      /* +0xa4 (loaded only, dec-in-reg; zero head stores) */
+    uint32_t count;     /* +0xa8 */
+};
+struct pw_h_map_display {           /* rcx=rbx in 69d390/69d850 */
+    uint32_t legend_50;    /* +0x50 */
+    void    *subobj_58;    /* +0x58 (+0x1c enable, +0x6c flag, +0x64/+0x68) */
+    uint32_t step_d8;      /* +0xd8 (6980e0 stepped scan decrement) */
+    /* 7 blend channels stride 0x30 @+0xe0..+0x200 {cur,prev,snap,target,err} */
+    int32_t  mode_28c;     /* +0x28c */
+    void    *sel_240;      /* +0x240 (mode==2 vcall+0x128) */
+    void    *sel_248;      /* +0x248 (mode==4) */
+    void    *sel_250;      /* +0x250 */
+    void    *sel_258;      /* +0x258 */
+    void    *sel_260;      /* +0x260 (mode==3) */
+    void    *sel_268;      /* +0x268 (mode==9) */
+    void    *sel_270;      /* +0x270 (mode==8) */
+};
+struct pw_h_refresh_event_28 {      /* alloc 0x28 in 6950a0 */
+    void    *vt;          /* +0x00 (0x140b75fa8 second-wins) */
+    uint8_t  flag;        /* +0x08 (dl copy) */
+    uint16_t str16_len;   /* +0x18 (second str len) */
+    uint32_t tag;         /* +0x20 (r9d; 0xff0000dc dead store first) */
+};
+struct pw_h_rect_pair {             /* {lo,hi} dwords passed to 8e6090 */
+    int32_t lo;           /* +0x00 */
+    int32_t hi;           /* +0x04 */
+};
+
+/* ===== s305 block: ui base ctor + minimised map + settings child + R9 exclusions ===== */
+struct pw_h_ui_base_elem {            /* 6a63d0 ui_element_base_ctor blueprint (fresh) */
+    void    *vt;          /* +0x00 chain 0x140b93570->0x140babb70->0x140b8afc8 mm_ui final */
+    uint8_t  unk_08[0x10];
+    uint32_t field_18;    /* +0x18 = 4 */
+    uint16_t field_1c;    /* +0x1c = 1 */
+    uint8_t  field_1e;    /* +0x1e = 0 */
+    void    *field_20;    /* +0x20 = 0 */
+    float    field_28;    /* +0x28 = 1.0f */
+    /* T8 ring at +0x30 {arr @+0x30, cap @+0x38, head @+0x3c, count @+0x40} all 0 */
+    uint16_t field_48;    /* +0x48 = 0 */
+    uint32_t field_4a;    /* +0x4a = [rsp+0x58] (caller scratch) */
+    /* four sub-vtable stamps at rcx+0x50 base: +0x60/+0xa0/+0xf0/+0x128-ish (see s305 finding 1) */
+    /* zero band +0x128..+0x1a8; camera subobj at +0x200 (194310, vt 0x140b95578) */
+    uint16_t field_488;   /* r8+0x488 = 0x100 */
+    void    *field_490;   /* r8+0x490 = 0 */
+    void    *field_498;   /* r8+0x498 = 0 */
+};
+struct pw_h_map_holder_minimised {    /* holder rcx in 6aeed0/6af0e0 */
+    uint8_t  minimised_4f8; /* +0x4f8 toggle/set byte (GT26 producer) */
+    void    *subobj_b20;    /* +0x90/+0xb20/+0xb38 siblings (+0x1c enable bytes) */
+    float    camx_37c;      /* +0x37c clamped [100,100000] in 6aeed0 ==0 arm */
+    uint32_t mode_38c;      /* +0x38c = 1.0f */
+    int32_t  sel_508;       /* +0x508 != -1 gate for +0x52a */
+    uint8_t  flag_52a;      /* +0x52a out flag */
+    uint8_t  flag_5d4;      /* +0x5d4 singleton gate */
+    uint8_t  pending_b18;   /* +0xb18 copy-arm gate */
+    uint8_t  modeflag_1001; /* +0x1001 singleton-derived (6aeed0) */
+};
+struct pw_h_settings_child_elem {     /* 6eb7c0 settings_child_element_ctor */
+    uint32_t field_18;    /* +0x18 = 4 */
+    uint16_t field_1c;    /* +0x1c = 1 */
+    float    field_28;    /* +0x28 = 1.0f */
+    /* T8 ring at +0x30 zeroed; second T8 at +0xc0 zeroed */
+    float    field_60;    /* +0x60 = 1.0f */
+    uint16_t field_74;    /* +0x74 = 0xff00 */
+    uint32_t field_130;   /* +0x130 = 2 */
+    uint32_t field_134;   /* +0x134 = 0x1e (30) */
+    uint8_t  flag_138;    /* +0x138 = dl (ctor arg) */
+    /* lang strings (20e550 ids 0x1c8/0x1c9/0x1ca) at +0x140/+0x150/+0x160 */
+};
+/* R9 s305: per-elem header {buckets@+0x68, cap@+0x70, head@+0x74, count@+0x78}
+   STILL has no identified writer: lane census 916 stores, zero header-tuple
+   stores to holder-elem bases; base ctor 6a63d0 spells no +0x68..+0x78 stores.
+   Membership UNPROVEN (B-coordinated, unchanged). */
+
+/* R9 s306 (whole-binary leg): 16,470 mov-family stores at disp
+   {0x68,0x70,0x74,0x78,0x5f68,0x5f70,0x5f74,0x5f78} across all 26,482 pdata
+   ranges; ZERO carry a holder-header disp32; ZERO have a base flowing from a
+   [reg+0x5f68] load within 12 or 48 insns (control: the same walk finds 6
+   per-elem header LOADS in 0x1406a4080 itself). Only 4 ranges contain any
+   0x5f68-family mem op (mega-range 0x140001da0 all-stack stores; 6a4080;
+   6a5ae0 frags). Per-elem header formation remains unspelled: bulk-zero via
+   computed base or unquoted elem ctor. Membership UNPROVEN (B-coordinated). */
+
+/* ===== s307 block: batch-begin re-verify + R9 computed-base formation leg =====
+   Evidence: scratch/objdump_1bb320_s307.txt + scratch/scan_h307.txt +
+   scan_h307_run.txt (fresh this session; SHA d854d698...86e0, 26,482 ranges;
+   controls funnel E8x3 / vec3norm E8x192 / resize8 E8x3060 reproduce s291-s306). */
+
+/* ui_draw_batch_begin_a @0x1401bb320 (125B pdata-exact, rets=0 tail-jmp):
+   rdi=[rcx+8] program; UseProgram [0x140ce71d0] ([rdi+0x50]) @bb341;
+   enable loop i<[rdi+0x4e0] over [rdi+16*i+0x468] -> EnableVertexAttribArray
+   [0x140ce6da0] @bb35d; tail UniformMatrix4fv [0x140ce71b8]
+   (loc=[[rsi+0x20]+8], ptr=[rbp+0x108]) @bb396. Enable-side pair-start;
+   no texture/disable surface (CONFLICTS:413 B unbind refuted fresh). */
+
+/* R9 s307 (computed-base leg): all 69 grower 0x1408e1290 E8 sites pass a plain
+   header pointer in rcx (mov rcx,rbx-class); ZERO form rcx via lea+0x68 and
+   ZERO via [reg+0x5f68]-deref in 24-insn pre-call windows. Appenders sampled:
+   8cb640 rcx=owner+0x378 (lea/add), 8b9100 rcx=mov, 8b8fa0 rcx=stack locals.
+   Per-elem header formation has NO located writer in spelled OR computed
+   lea/deref forms; residual = bulk-zero with no header displacements, or an
+   unquoted elem ctor. Membership UNPROVEN (B-coordinated, unchanged). */
+
+/* ===== s308 block: four stale DIV rows re-verified on fresh bodies =====
+   Evidence: scratch/objdump_{1b2940,1b2db0,1be9e0,6bccd0}_s308.txt +
+   scratch/scan_h308.txt + scan_h308_run.txt (fresh this session; SHA
+   d854d698...86e0, 26,482 ranges; controls funnel E8x3 / vec3norm E8x192 /
+   resize8 E8x3060 reproduce s291-s307). */
+
+/* mm_resource_target_multiple_factory @0x1401b2940 (387B pdata-exact):
+   esi=r9d samples -> [+0x68]; ebx=r8d h, edi=edx w; alloc 0x70; init
+   1ade30(obj,w,h,&namecopy); vt 0x140b5d438; ring zeros [+0x48..+0x60];
+   register mgr+0xc0. Sibling of 1b2630 (0x58 single) / 1b27c0 (mipmapped). */
+
+/* mm_resource_program_get_or_create @0x1401b2db0 (217B pdata-exact):
+   key {type ebx=[rbp-0x20], str16 tempB=[rbp-0x18]}; forward
+   1b16c0(mgr+0x1e0, &key) @0x1401b2e50; frees tempA/tempB/caller name.
+   No cache probe here (get-or-create lives in 1b16c0). 88 init-shape sites. */
+
+/* blend_factor_from_mode @0x1401be9e0 GAP LEAF (no .pdata; next 0x1401bea60):
+   cmp edx,9 / JT @0x1401bea34 10x int32 RVA-from-IMAGE_BASE;
+   0->0, 1->1, 2->0x300, 3->0x306, 4->0x301, 5->0x307, 6->0x302,
+   7->0x304, 8->0x303, 9->0x305 (GL enum consts); >9->0. Pure O(1) leaf.
+   SYMBOLS-H:280 idx7/8 pair was swapped -- corrected s308. */
+
+/* move_owned_ptr_fields_to_list @0x1406bccd0 (1715B pdata-exact):
+   rcx=src (rdi), rdx=deferred owner (rbx). Leg1: 11 singleton wraps
+   (alloc 0x10, vt 0x140b83b98 wins, push 8f4750, zero pair). Leg2:
+   46 direct 2104f0(owner, &field) + loops x155/x105/x67. Produce-only;
+   zero destroy execution. Callers: menu 0x14083e390 / game 0x14084caaa. */
+
+/* ===== s309 block: six stale DIV rows re-verified on fresh bodies =====
+   Evidence: scratch/objdump_{1ba990,1be220,68a590,691080,6de000,6e24b0}_s309.txt +
+   scratch/scan_h309.txt + scan_h309_run.txt (fresh this session; SHA
+   d854d698...86e0, 26,482 ranges; controls funnel E8x3 / vec3norm E8x192 /
+   resize8 E8x3060+E9x5 reproduce s291-s308). */
+
+/* text_rebuild_into_existing_geometry @0x1401ba990 (409B pdata-exact):
+   rdi=r8 caller geom; str16 copy (len=[rdx+8]) -> scan 1ba080 -> lines
+   1ba420 -> inline caller-geom resize (count*0x18/[rdi+8], count*12/
+   [rdi+0x18]) -> quads 1bab30. Zero factory/pool leg. */
+
+/* draw_submit_3pt_with_colour @0x1401be220 (605B pdata-exact):
+   ONE 2-vertex GL_LINES segment: records from r9-r8 doubles + colour
+   dword/stack bytes/255; UseProgram [obj+0xe40] + enable loop
+   [obj+0x1258+16*i]/[obj+0x12d0] + 2x Matrix4fv + Uniform4f +
+   BindBuffer/VAP + DrawArrays(1,0,2) + disable loop + UseProgram(0).
+   Not a quad. 238 call sites, debug/editor clusters. */
+
+/* light_spot_volume_draw_setup @0x14068a590 (525B pdata-exact):
+   SETUP ONLY (no draws): UseProgram+enable loop [prog+0x468]/[0x4e0] +
+   Matrix4fv x2 + Uniform1i x4 + ActiveTexture(0/3)+BindTexture x2 +
+   Uniform3f x3 + Uniform1f/Uniform1i + accumulator RMW [0x140cfe3c4]
+   += 1/60f. Sole caller @0x1406dd018 (AMD-gated). */
+
+/* render_pass_bind_named_textures_and_draw @0x140691080 (520B):
+   6 texture-unit binds (units 1/2/4 via divl table walks on
+   [rbp+0x50] cap) + Uniform3f + holder-sourced binds ([[geo+8]+0x2c]/
+   [[geo+0x10]+0x2c]) + 2x VAP stride 0x14 + 1x DrawElements. Tail-jmp
+   unbind. 2 pass sites, both descriptor slot +0x1ea0. */
+
+/* render_submit_draw_with_program_state @0x1406de000 (2782B, 627 ins):
+   6 blocks (rings 318/330/348/378x2/390): disable-loop + UseProgram(0)
+   + UseProgram(next) + enable-loop + Matrix4fv per boundary, live
+   plane re-test 0x140186ab0 x5 per entry. B4/B5 instruction-identical
+   walks of ring378 (div [rbx+0x380] @de5ea/@de77a) -- duplicate stands.
+   12 UseProgram sites fresh. E8 x3 sole dispatcher. */
+
+/* tile_editor_render_pass_inline @0x1406e24b0 (7535B, 1467 ins):
+   14 inlined UseProgram sites fresh-grepped (6e2da3..6e41af);
+   0 calls to funnel 6de000 / unbind 678e60 / submit 6d4de0 in body.
+   First block = 4-iteration prove-once teardown/rebuild loop.
+   Sole caller c_world_editor_render_pass @0x14088a602. */
+
+/* ---- s310 block: fresh-body re-verifications (68c3d0/68c890/6901b0/1bea60/6d0c20/6d3860) ---- */
+/* mesh_draw_additive_hud_two_texture_params @0x14068c3d0: desc rcx->rbx
+   [[desc+0x30]+8] matrix loc, [[desc+0x48]+8]/[[desc+0x50]+8] float locs,
+   [[desc+0x58]+8] colour loc; tex0 r8->rsi [tex+0x48] unit0 handle,
+   tex1 r9->rdi unit1 handle; geo rdx->rbp: [geo+8]+0x2c ARRAY holder,
+   [geo+0x10]+0x2c ELEMENT holder, [[geo+0x10]+0x38] index count.
+   Vertex stride 0x18, 3 attribs. Builder "graphics/shaders/additive_hud" @0x140afccb0 @0x14068c620. */
+/* mesh_draw_additive_lava_two_texture_params @0x14068c890: desc rcx->rdi
+   [[desc+0x38]+8] float loc, [[desc+0x40]+8] colour loc; tex r8->rbx
+   [tex+0x48]; geo rdx->rsi same holder shape; stride 0x14, 2 attribs.
+   Builder "graphics/shaders/additive_lava" @0x140afcd00 @0x14068ca46. */
+/* render_pass_setup_alternating_jitter @0x1406901b0: desc rcx->rsi
+   [[desc+8]+0x50] program, [[desc+8]+0x468] attrib array / +0x4e0 count loop head,
+   [[desc+0x20/28/30/38/48]+8] uniform locs, [desc+0x50] jitter float;
+   globals toggle byte [0x140cc56a8], counter [0x140cfe3a0], 32767.0f [0x140bb4d94]. */
+/* app_teardown_member_legs @0x1401bea60: app rcx->rdi; legs on
+   app+0x908 (string-fields), app+0x2c8 (device mgr), [app+0x1a0]+0x28 lock,
+   app+0x1a0+0x18 ring, app+0xa8 task, [app+8]+0x50 condvar, app+8 mutex. No vtable/self-free. */
+/* render_entry_child_batch_dispatch2 @0x1406d0c20: owner rcx {array@[rcx+0x68], count@[rcx+0x70]},
+   elem stride 0x48, type word [elem+0x40]; pushes to 672700/672990/672c50/6734e0. */
+/* sim_camera_cull_prepass @0x1406d3860: ctx r8->rbx {+0x8a0 scale gate byte, +0x8a4 alt scale,
+   +0x8d8/+0x8dc counters, +0x930.. union AABB}; cam src r9->rdi {[cam+8] 0x80 matrix copy,
+   [cam+0x278] dist, [cam+0x24c] quarter-scale}; app rdx {[app+0x900] scale0}.
+   28 ring walks (see s295 table); ret @0x1406d4b06. */
+/* ---- s311 block: fresh-body re-verifications (6dd2de/6d4de0/6d16c0/6a63d0/1bb320/1be9e0) ---- */
+/* render_submit_pass @0x1406d4de0: canonical dispatcher head; pdata chain
+   6d4de0-6d695c | 6d695c-6dd2de | 6dd2de-6ddaa6 | 6ddaa6-6ddb97 (36255B union).
+   Interior label @0x1406dd2de = signed-frame-index chunk (branch [state+0x2e60],
+   dirty-flag [state+0x2bf0] clear in chain tail). Do NOT symbolize fragments. */
+/* render_state_init_and_mark_dirty @0x1406d16c0: state r13=rcx; pack subobjs
+   +0x2628 (app w/h [app+0x8f0]/[app+0x8f4]) + +0x2718 (0x480x0x280);
+   dirty-tail flags [state+0x2bf0]=sil, [state+0x2bf4]=edi, [state+0x2bf8]=time64. */
+/* ui_element_base_ctor @0x1406a63d0: elem rcx; vt chain mm_ui_element
+   (0x140b93570) -> mm_ui_element_composite (0x140babb70) -> mm_ui (0x140b8afc8);
+   T8 ring @+0x30; sub-vts @+0x50/+0xa0/+0xd8; camera @+0x200 (0x140194310);
+   top floats @+0x278..284 = -1/1/-1/1. Ret @0x1406a6598. */
+/* ui_draw_batch_begin_a @0x1401bb320: desc rcx->rsi, ctx rdx->rbp;
+   program [[desc+8]+0x50] UseProgram, attrib array [prog+0x468] count [prog+0x4e0]
+   enable loop, tail_jmp UniformMatrix4fv loc [[desc+0x20]+8] ptr [ctx+0x108]. */
+/* blend_factor_from_mode @0x1401be9e0: gap-leaf JT dispatcher edx 0..9 -> GL const
+   {0,1,0x300,0x306,0x301,0x307,0x302,0x304,0x303,0x305}; JT @0x1401bea34. */
+/* ---- s312 block: fresh-body re-verifications (1bd750/1b2d10/1ba790/6755a0/6e8bc0/6af760) ---- */
+/* graphics_context_init @0x1401bd750: app rcx->rdi,w edx->r15d,h r8d->esi,flags r9d->r14d;
+   audio-leg [app+0x2c8], default VAO [app+0xda8], embedded program [app+0xdf0],
+   uniform slots +0x5b0/+0x5b8/+0x5c0/+0x5c8. Ret @0x1401bdc68, al=1 on every fail leg. */
+/* mm_resource_geometry_factory_get_or_create @0x1401b2d10: pool rcx->rbx; geometry obj
+   0x68 (vt chain 0x140b5b2c8 -> 0x140b16ac0, refcount [obj+8]=inc); pool ring @pool+0x180
+   insert via 0x1401ad130. Unconditional alloc -- no cache lookup in body. */
+/* text_rebuild_geometry_from_str16 @0x1401ba790: text rcx->r14 {+0x28 geometry slot},
+   pool rdx->rdi (ring @pool+0x180), str16 r8->rbx; scan 1ba080, measure 1ba420,
+   bufinit 8d0120, quads 1bab30, erase 8d7ef0, factory 1b2d10, insert x2 8bce20. */
+/* render_quad85_push_element @0x1406755a0: ctx rcx {ring @ctx+0x450 {array@+0,cap@+8,
+   head@+0xc,count@+0x10}, elem stride 0x80}; grow 8e58d0 max(2cap,0x20), div cap @5fb,
+   identity packs +0x8..., pos6 @entry+0x48..0x70, byte @+0x7d, float @+0x78. */
+/* render_subcontext_init @0x1406e8bc0: ctx rcx->rbx 0x988B; zero band ..+0x5e0, sub-init
+   6e9350 @+0x5e8, defaults +0x73c=1.0f/+0x758/+0x770/+0x78c=0xf0/+0x7b4=-1/+0x81c,
+   nested rings 176860 @+0x7d4/+0x7f8, band +0x874..+0x8e4, ret rax=ctx @933b. */
+/* map_input_mode_branch_apply @0x1406af760: map rcx->rbx {+0x18 mode, +0x20/28/30 vec3,
+   +0x60/61 gate bytes, +0x88 show ring, +0xb0 flag, +0xb8/c0/c8 vec3 dest, +0xfe0 pending
+   ring}; singleton 296940 x2, mode_set 69d850 x2, divs @826/@8a8/@943. */
+
+/* ---- s313 block: fresh-body re-verifications (6e19e0/832c80/483d20/6e66e0/92b1f0/6038a0) ---- */
+/* tile_build_context_frustum_gated @0x1406e19e0 (2757B, 615 ins):
+   ctx copy-in 128B @[rbp+0x250]->[r13+0x5e8]; per-elem gates byte[elem+0x228],
+   dword[elem+0x1ec], singleton 296940 flag [rax+0x104]; vcall [rax+0x130];
+   builds 675a50(rcx=lea[elem+0x218]), 675f00, 6e8220; 9 divs (rings
+   [r14+0x78]/[r14+0xa8]/[r14+0x18]/[r10+8]). Sole caller 88a4f0 (tile editor). */
+/* c_game_state_character_editor::slot7_render_overlay_frag @0x140832c80 (609B):
+   viewport [app+0x8f0]/[app+0x8f4], colour 0xff646464, Enable 0xb71,
+   DepthMask 1; slot0 vcall @[owner+0x20]; stack 988B subctx 6e8bc0 @[rbp+0xd0],
+   flags [rbp+0x7d8], matrix copy [owner+0x28] 0x80 -> [rbp-0x50];
+   spawn 6be1b0 + dispatcher 6d4de0 (stack [frame+0x2628]); tail 1e4360 @[owner+0x2f0];
+   teardown 6e9430. Vtable-only (qword @0x140b1ebd8), E8 x0. */
+/* editor_polygon_pass_immediate_body @0x140483d20 (12424B, 2735 ins):
+   colours [rsp+0x44..0x50]; head Enable 0x8037/PolygonOffset/Disable 0xb71/
+   DepthMask 0; ring count [rcx+0x944]; helpers 2f2970 x48, 483b20 x39;
+   submits 1bec10 x5 + 1be220 x6; mid legacy block MatrixMode/LoadMatrixf/
+   LineWidth/Begin/Color4f/Vertex3d/End IATs @484755-7eb. 33 divs
+   ([r14+0x740]/[r14+0x638]/r14d-class). Sole caller 7e57d0. */
+/* tile_render_then_triple_readback_capture @0x1406e66e0 (6962B, 1632 ins):
+   3 cycles of Viewport 1024x1024 + program [[ctx+0x718]+0x50]/[[ctx+0x748]+0x50-class]
+   + attrib loop [prog+0x4e0]/[prog+0x468] + ring walk stride 0xe8 div [rbp+0x460]
+   + geo BindBuffer [geo+0x60]/[geo+0x64] + single VAP stride 0x1c + DrawElements
+   + GetTexImage (0xde1,0,0x1908,0x1401) into [img+8]; name probes moon/arid/
+   test_tile/arid_island_28_6/ice_shelf/arctic/island_*_*/volcano; palette legs
+   6e4220/6e4510/6e4a90/6e6330. 27 divs. Sole caller 891180. */
+/* mesh_draw_geo_single_attrib_fallback @0x14092b1f0 (207B tail-jmp):
+   desc {matrix loc [[desc+0x20]+8], attrib loc [[desc+0x10]+8]};
+   geo {bufA [geo+0x60], bufE [geo+0x64], count-fallback [geo+0x5c]};
+   UniformMatrix4fv(stackarg5) + 2 binds + 1 VAP (idx3,0x1406,stride0x1c)
+   + DrawElements(4,count,0x1403,2*id) + unbinds (tail-jmp last). */
+/* build_template_thumbnail_desc_blend @0x1406038a0 (1740B):
+   src ring {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 0x10, div cap @38fd;
+   'Environment Mod' match @ba3d48; desc r12 512x512 (factory 1b2530 +
+   1ad4a0(type2,0x200), w@[r12+0x60],h@[r12+0x64], handle@[r12+0x28]);
+   pxbuf align16 @9b6adc, const 0xff20160f fill via 1932c0; readback
+   GetTexImage into pxbuf; CPU blend 512x512 via 193150 getpx / 1932c0 setpx,
+   alpha gate byte[+0x82], /255.0f [0x140bb4c74]. */
+
+/* ---- s314 block: fresh-body re-verifications (179da0/17a260/1e7ec0/1751b0/176060/1784d0) ---- */
+/* mat4_double_to_float16 @0x140179da0 (370B): out rcx (float16 @+0x00..0x3c,
+   rax=out), in rdx (double16 @+0x00..0x78); 16x movsd->cvtpd2ps->movss pack,
+   xmm6-15 spill. Pure leaf, zero calls. */
+/* matrix4_mul_compose @0x14017a260 (379B): out rcx (double16, I pre-init,
+   rax=out), a rdx (read +0x20 rows onward = transposed source), b r8;
+   4-row loop 16 mulsd+12 addsd/row. Pure leaf, zero calls/divs. */
+/* matrix_compose_from_elem_mats @0x1401e7ec0 (401B): dst rcx->rbx,
+   srcB rdx->rsi, scale xmm2->xmm6, out r9->rdi; stage callees
+   1779c0/178570 x2/8f2b90/17b0c0/17ae10/95c3a0; const rows
+   [0x140bb5d90]=(0,0,0,1), [0x140bb54d0/5520/5830]=(1,0,0,0)/(0,1,0,0)/(0,0,1,0);
+   translation lerp @+0x30/+0x34/+0x38. Zero lua/GL/strings. */
+/* float_vec2_copy @0x1401751b0 (gap leaf, 14B): out rcx, src rdx (2 floats),
+   rax=out. Ret @0x1401751bd; sibling len leaf @0x1401751c0 distinct. */
+/* double_vec3_distance @0x140176060 (gap leaf): a rcx, b rdx (3 doubles ea);
+   subsd/mulsd/addsd -> sqrtpd inline (sum>=0) else tail-jmp 1409db318.
+   Squared-distance sibling @0x1401760b0 distinct (no sqrt). */
+/* float_mat3x4_transform_point @0x1401784d0 (152B): out rcx (3 floats,
+   rax=out), mat rdx sparse-3x4 (rows @+0/+0x10/+0x20, trans @+0x30/+0x34/+0x38;
+   +0x0c/+0x1c/+0x2c never read), point r8 (3 floats). */
+
+/* ---- s315 block: fresh-body re-verifications (174fb0/17b2d0/17b300/17ca90/183350/183bc0) ---- */
+/* ticket_gate_advance_and_release @0x140174fb0 (70B, pdata self): gate rcx->rbx;
+   lock 14095e8d0, trap 14095ef7c on failure, inc dword [gate+0x98] (advance),
+   lea [gate+0x50] -> signal 14095ebc4, tail-jmp unlock 14095e8f4. Sole caller @0x14086015b. */
+/* flag_bit_assign @0x14017b2d0 (gap leaf, 41B): flags rcx (int32*), bit edx,
+   value r8b; set leg bts+store ret @2e2; clear leg mask test, no-store ret @2f8
+   when already clear else btr+store. *flags = value ? (*flags|bit) : (*flags&~bit). */
+/* qword_flag_bit_test @0x14017b300 (gap leaf, 20B): qflags rcx (uint64*), bit edx;
+   rax=1ull<<(bit&63); return ([qflags]&rax)!=0 via seta. 64-bit twin of 17b2b0. */
+/* mm_thread_object_join_thread @0x14017ca90 (97B, pdata self): HANDLE join;
+   [obj+8]==0 -> trap(1), self -> trap(5), 16B handle copy -> wait 140963f70,
+   fail -> trap(2); zero [obj..0x10] + byte [obj+0x10]=0 on success. */
+/* audio_file_exists_lock_check @0x140183350 (680B, pdata self): lock rcx->rbx,
+   mode dl->r15, name r8->rdi; ticket claim/wait/unlock; JT @0x1401835e0
+   {[0,1,5]=@33ee,[2,3]=@349b,[4]=clear @3529,>5=clear}; resolve 140182dd0 +
+   fopen "rb" @0x140ae21a8 probe (0=exists/1=missing), NEVER reads bytes;
+   input string destroyed on every exit. */
+/* fs_read_file_via_lock_cache_copyout @0x140183bc0 (293B, pdata self):
+   wrapper: temp str16 path copy -> 140183600(rcx verbatim, dl type, &temp,
+   &tempout); success copyout with NUL terminator into out r9, failure frees
+   tempout; src destroyed both paths. rcx passed verbatim (no +8 adjust). */
+
+/* s316 (2026-12-10): mm_resource_target* slot bodies re-verified fresh (scratch/objdump_*_s316.txt, scan_h316.txt).
+   Vt slots fresh COL/TD decodes: mm_resource_target vt 0x140b0b6e8: slot0 0x1401ae7b0, slot8 0x1401ae530 (gen+bind+2 helper attaches 0x1401ae120 + JT size buckets @0x1401ae658), slot10 0x1401ae680 (FBO+tex deletes), slot18 stub 0x14008fce0, slot20 0x1401ae700 (shared w/ multisample).
+   mm_resource_target_multiple vt 0x140b5d438: slot0 0x1401af010 (free [this+0x48] ring, size 0x70), slot8 0x1401aec00 (gen+ring helper 0x1401ae810 + glDrawBuffers [0x140ce6d80] + JT @0x1401aedac), slot10 0x1401aedd0, slot20 0x1401aeef0 (mask r8b<<14 + r9b-gated 0x100 + [this+0x68]==3-gated 0x400 + stack-arg5 cmove; frag2 @0x1401aefa0 sibling variant mask 0x400).
+   mm_resource_target_multisample vt 0x140b0dd98: slot0 0x1401af390 (size 0x60), slot8 0x1401af2a0 (helper 0x1401af090 rb attaches, no counter calls), slot10 0x1401af340 (FBO+RB deletes [0x140ce9650]), slot20 = 0x1401ae700 SAME as single.
+   mm_resource_target_mipmapped vt 0x140b079a0: slot0 0x1401ae7b0 (shared), slot8 0x1401af6a0, slot10 0x1401af7d0, slot20 0x1401af800 (mask esi=r8b<<14, no r9b/depth legs -- mipmapped-only variant).
+   Layout pins fresh: +0x28 FBO id, +0x2c w, +0x30 h, +0x38 subobj ptr, +0x40/+0x48/+0x50 attachment slots, +0x4c/+0x54 format enums, +0x58 multisample count/+0x68 depth format; counters +0xc byte-size, +0x24 global. IAT fresh resolves: [0x140a97618]=OPENGL32!glDrawBuffer, [0x140a97698]=glReadBuffer, [0x140a976a0]=glDeleteTextures. */
+
+/* s317 block — nine formal-pending fresh-body re-verifications (CONFLICTS 15:51 snapshot).
+   Shapes pinned fresh this session from scratch/objdump_*_s317.txt + scratch/scan_h317.txt.
+   No new struct minted: each block records the verified field layout behind the adjudicated names. */
+
+/* ---- 0x14078c7a0 dispatcher state (s113/s317 pins) ---- */
+/* holder (rcx -> r13): [holder+0x4bd] gate byte; [holder+0xbce] toggle mirror byte;
+   [holder+0xc5c]/[holder+0xc64] tail-gate bytes; [holder+0x520] subobj ptr.
+   state (r15 = [[holder+0xbb9f8]+0x90]): [state+0x28c] mode dword (2/7 skip, 1 tail-arm);
+     [state+0x2100] null-gate qword; [state+0x2408] toggle byte (inverted each allowed tail pass).
+   player (r14+0x1f0 deref): [player+0xa2] admin byte; [player+0xa3] auth byte (either -> al/cl=1).
+   singleton (0x140296940 result): [+0x3a] gate byte; [+0x48]/[+0x49] tail-gate bytes.
+   Dispatcher is 16547B; toggle leg is ONE tail arm (0x140790795-0x1407907b1), not the whole body. */
+
+/* ---- 0x14025bda0 text-element colour slots (s317 pins) ---- */
+/* elem (rcx -> rsi): [+0x88] copied text buffer; [+0x90] copy length dword; [+0x98] inner text child.
+   inner (child): [+0x68..0x6b] ARGB bytes (bl at +0x68, al at +0x69, dl at +0x6a, r8b at +0x6b — low-to-high).
+   Copy source (r8 -> rdi): [+0] buffer ptr; [+8] length; [+0xc] capacity (reserve arg). */
+
+/* ---- 0x140248890 container attach slots (s317 pins) ---- */
+/* container (rcx -> rsi): [+0x30] child ring header base (lea rcx+0x30 -> ring-push 0x1408f4750);
+     [+0x68] last-attached child ptr (NOT a string field — A correction concurred).
+   child (r8 -> rbx): [+0x20] parent backptr (qword store of container);
+     vt+0x08 init slot (child, ctx); vt+0xe8 parent-slot (child, container). */
+
+/* ---- 0x1406e9350 0x120 defaults block (s317 gap-leaf pins) ---- */
+/* block (rcx): doubles +0x00=+0x28=+0x50=+0x78=+0x80=+0xa8=+0xd0=+0xf8 = 1.0 (0x3ff0000000000000);
+     all other qwords +0x08..+0x118 = 0; [+0x118] dword 0; [+0x11c] float 1.0f (0x3f800000);
+     returns rcx. Two field homes: subctx+0x5e8 (owner 0x1406e8bc0 @0x1406e9097)
+     and sim-holder+0xac0 (owner 0x1407418a0 @0x140741c1e) — same block type, distinct homes. */
+
+/* ---- 0x14066cbb0 profiler vt (s317 COL/TD fresh) ---- */
+/* vt 0x140afdd50 slots: [+0x00] 0x14066d4d0 (dtor); [+0x08] 0x14066cbb0 THIS slot1_build_bars;
+     [+0x10] 0x1401df7a0; [+0x18] 0x14066d120 (slot3 text rebuild); [+0x20] 0x1401df950; [+0x28] 0x1401dfb20.
+   COL [vt-8] = 0x140be7698 (COL32 sig1/off0/cdOff0); TD .?AUc_ui_debug_graphics_profiler@@.
+   this (rcx -> rsi): [+0x30] own ring hdr A; [+0x50] resolver-ring hdr ptr (arr/cap@+8/head@+0xc/count@+0x10);
+     [+0x58] own ring hdr B. Entry (0x20 resolver elems): kind@+0, str16@+8, payload@+0x18 (never read here). */
+/* s318 block — two NO-H address gaps filled with first-adjudication lines (CONFLICTS 15:51 snapshot).
+   Shapes pinned fresh this session from scratch/objdump_{1bbc00,1bbf60}_s318.txt + scratch/scan_h318.txt.
+   No new struct minted: each block records the verified field layout behind the adjudicated names. */
+
+/* ---- 0x1401bbc00 app-tick guarded-clear fields (s318 pins) ----
+   outer-app (rcx -> rbx), seven guarded buffer clears (ptr , len-dword, tail-zero qword):
+     [+0xc68,+0xc70,+0xc74], [+0xc80,+0xc88,+0xc8c], [+0xc98,+0xca0,+0xca4],
+     [+0xd10,+0xd18,+0xd1c], [+0xcf8,+0xd00,+0xd04], [+0xcc8,+0xcd0,+0xcd4],
+     [+0xce0,+0xce8,+0xcec]; plus unconditional [+0xd94]=0 (qword) + [+0xd9c]=0 (dword).
+   Gated leg shape: len!=0 -> free(ptr) 0x1409b6ac0, ptr=0, len=0; tail-zero always stores 0.
+   Callers: frame loop 0x1408e08d0 modes1/0 (@0x1408e0d92/@0x1408e0e9a) + owner 0x1407ac920 (@0x1407ac947). */
+
+/* ---- 0x1401bbf60 audio-mgr teardown field homes (s318 pins; cf. ctor bbd0 s278) ----
+   mgr (rcx -> rdi): lock @+0x580 (destroy 0x14095e88c), cond/lock @+0x5d0 (destroy 0x14095ebdc);
+     poolC-teardown home mgr+0x420 (0x1401bc190); poolB ring home mgr+0x3d8+0x30 (0x1408d8fc0);
+     poolB slot-array mgr+0x3e0 (0x14095c928, dtor 0x1401bc360, stride 0x28, count 1);
+     poolA slot-array mgr+0x18 (0x14095c928, dtor 0x1401bc330, stride 0x28, count 0x18=24).
+   Sole code caller 0x1401bea60 @0x1401bea82 (rcx=app+0x2c8); E9 thunks @0x1409e6f18/@0x1409e7104 (owner None). */
+
+/* s319: R9 holder-elem creation -- holder ring formation excluded in all spelled forms.
+   Evidence: scratch/scan_h319{,b,c,d,e,f,g,h,i,j,k}.py+run.txt (fresh this session;
+   SHA d854d698...86e0, 26482 ranges; controls funnel E8x3 / vec3norm E8x192 /
+   resize8 E8x3060+E9x5 reproduce s291-s318) + scratch/objdump_{holderctor,subringctor,
+   74dd3bwin,5e6e_win}_s319.txt. */
+/* e2e0 ctx ring (74c470, rsi=ctx): hdr at ctx+0xe80 {buckets@+0xe80,cap@+0xe88,head@+0xe8c,count@+0xe90};
+   append block @0x14074dd0f: lea rbx,[rsi+0xe80] + grow-if-full resize8 0x1408e2260 @0x14074dd3b
+   (max(2cap,0x20), r13d=0x20 @0x14074dd02) + ring store [arr+slot*8]=rdi @0x14074dd5b where
+   rdi = pop-front of ctx ring r15 via 8d2320 @0x14074dd19 (drain loop [r15+0x10]!=0);
+   the ONLY resize8 site with holder-field proximity binary-wide (1/3060) -- CONTEXT ring, not holder ring. */
+/* holder ring (6a4080/6a5ae0 consumers): {buckets@+0x5f68,cap@+0x5f70,head@+0x5f74,count@+0x5f78}
+   on the HOLDER object (rbx holder). Raw .text disp32 census (fresh s319): 0x5f68 = 2 hits
+   (consumer loads @0x1406a5022/@0x1406a5b99, ZERO stores); 0x5f70 = 3 (2 consumer divs +
+   @0x140008b89 [rsp+0x5f70] stack FP); 0x5f74 = 2 (consumer loads); 0x5f78 = 4 (3 consumer +
+   @0x1401a0b04 cmovb-shaped FP inside 1a0ae0 append body). 0x5f28 = 14 (10 lea formations:
+   5e6940 inline zero-band, 5ebd20, 6a2380, 6a4080 x2, 6a5b28 x2, 74c470, 790850 add-form,
+   89b730; + 2 rdata float-coincidence bytes); 0x5f30 = 6 (4 lea + 2 mega-range stack FPs).
+   Per-elem sub-ring {buckets@elem+0x68,cap@elem+0x70,head@elem+0x74,count@elem+0x78}:
+   reads-only in R9-R12; ZERO tuple stores on 5f68-derived bases whole-binary. */
+/* c_scene +0x5f28 member block (ctor 0x1405e6940 @0x1405e6e23): inline zero-band at
+   lea rcx,[rsi+0x5f28]: dword[rcx]=0 + movups xmm0 x2 (+0x8/+0x18) + qword/dword zero run
+   +0x28..+0x68 + four inline 0x18-ring headers rel +0x70/+0x88/+0xa0/+0xb8 (each
+   {qword=0,qword=0,dword=0}). Member at scene+0x5ff8 (= +0x5f28+0xd0) via 0x1405e7640:
+   463B straight-line defaults block (zero band + sentinel +0x68=-1/+0x78=0xffffffff +
+   12x 1.0-double-bits stores + byte +0x200=1), sole caller scene ctor @0x1405e6ec0. */
+/* holder ctor 7418a0 zero band ends +0xca4 (max store disp fresh); sub-ring ctor 794810
+   sole site holder+0x28 @0x1407418cf. NEITHER forms the +0x5f68 holder ring. */
+
+/* s320 block — five render-lane entry adjudications (CONFLICTS 15:51 snapshot).
+   Shapes pinned fresh this session from scratch/objdump_*_s320.txt + scratch/scan_h320.txt.
+   No new struct minted: each block records the verified field layout behind the adjudicated names. */
+
+/* ---- 0x140794b90 ee0 render context (s320 pins) ----
+   ctx (rcx -> rbx, 0xee0 bytes, fresh alloc at both callers):
+     +0x000..+0x987 embedded 0x988 subcontext (via 0x1406e8bc0);
+     +0x988..+0xeb8 tail block (via 0x14074efd0, lea rcx,[rbx+0x988] @0x140794ba3);
+     +0xe60 qword 0; +0xe68 ring hdr {arr@+0xe68,cap@+0xe70,head+cnt dword@+0xe78};
+     +0xe80 ctx ptr-ring {arr@+0xe80,cap@+0xe88,head@+0xe8c,count@+0xe90,
+       pad@+0xe98}; +0xeb0 word 0 @0x140794bf5; +0xeb2 byte 0 @0x140794bfc;
+     +0xeb8 qword 0 @0x140794c02; +0xec0 qword 0x3f800000 @0x140794c09;
+     +0xec8 dword 0; +0xed0/+0xed8 qwords 0. Returns ctx (rax=rbx). */
+
+/* ---- 0x1405e7810 wide world-ctx subobject (s320 pins) ----
+   obj (rcx -> rdx, span ~0x398): zero band +0x00..+0x138 (0x18 groups);
+     twin block A at +0x140 (add rcx,0x140 @0x1405e7906): +0x78 ring hdr zero,
+       byte [+0x90]=1 @0x1405e794e, zero pair [+0x98] @0x1405e797b,
+       dword [+0xa0]=0, dword [+0xa4]=0x44800000 (1024.0f), dword [+0xa8]=0x40800000 (4.0f);
+     zero [+0x1f0..+0x200] @0x1405e79a0; twin block B at +0x208 (lea @0x1405e79b5,
+       identical shape incl [+0xa4]/[+0xa8] floats); tail zero run
+       +0x2b8..+0x390 (0x18 groups) @0x1405e7a4b. Homes: scene ctor @0x1405e7240,
+       tile-editor ctor @0x140897bcb, menu-wrapper ctor @0x1408995bf. */
+
+/* ---- 0x1401a2850 scene subobject ring ladder (s320 pins) ----
+   obj (rcx): qwords +0x00..+0x28 = 0 (edx=0 by construction @0x1401a2862, arg never read);
+     ring hdrs {arr@+0,cap@+8,head+cnt dword@+0x10} at rel
+     +0x30,+0x48,+0x60,+0x78,+0x90,+0xa8,+0xc0,+0xd8,+0xf0,+0x108,+0x120,
+     +0x138,+0x150,+0x168,+0x180,+0x198,+0x1b0,+0x1c8 (0x18-stride ladder);
+     tail qword +0x1e0=0, word +0x1e8=0. Scene home: world+0x64d0 (sole scene-leg
+     site @0x1405e712b); the +0x90/+0xa8 rel rings land world+0x6560/+0x6578. */
+
+/* ---- 0x1408e13a0 T32 ring resize (s320 pins) ----
+   ring (rcx -> rdi): {buf@+0,cap@+8,head@+0xc,count@+0x10}; elem stride 32
+   (shl 5 at alloc/copy sites @0x1408e13c9/@0x1408e1402/@0x1408e1437/@0x1408e144a).
+   Equal-cap early-out @0x1408e13ac; zero-cap clear leg @0x1408e1483 (free, buf=0, cap=0);
+   grow/shrink copy preserves modulo order (head-segment + wrapped-tail memcpy legs,
+   head reset dword [rdi+0xc]=0 @0x1408e1456 before free). */
+
+/* ---- 0x1407b1fc0 sim render slot7 state (s320 pins) ----
+   vt 0x140b1b778 (TD .?AUc_game_state_simulation@@): slot7 @0x140b1b7b0 = THIS.
+   self (rcx -> rdi): [+0x5c0] ctx ptr (test @0x1407b203e; null -> Sleep leg);
+     ctx byte [+0xeb1] tapped BEFORE sim-core call @0x1407b205b (nonzero -> Sleep(10) tail).
+   ctx (rdx -> rsi, rbx=rdx+0x1a0): timed-stamp ring hdr at ctx+0x1a0
+     {slot count dword @ctx+0x298 ([rbx+0xf8])}; stamp entries via [rbx+rax*8+0x78].
+   Callees: 0x1401ac940(ch4 stamp) @0x1407b1fec, 0x1407b1e50(ring pop) @0x1407b1ff4,
+     0x140174d60(timestamp) @0x1407b1ff9, sim-core 0x1407b01a0 @0x1407b2070 (rdx=rsi forwarded).
+
+/* s323: R9 holder-elem bulk-formation closure (s319 residual, final narrowing).
+   Bulk helpers binary-wide (E8 census, scan_h323): memset 0x1409a0e90 x266,
+   memcpy 0x1409a1120 x14495, rep stosb/stosd x11/x31, rep movsb x15350.
+   Lane (7 pdata ranges touching disp 0x5f68/0x5f28/0x5f30):
+   {0x1405e6940, 0x1405ebd20, 0x1406a2380, 0x1406a4080, 0x1406a5b28,
+    0x14074c470, 0x14089b730}: memset x0, rep stos/movs x0; memcpy x50
+   (6a4080 x42 packet field copies / 6a2380 x5 / 74c470 x2 @0x14074d532/54b
+   matrix copies r8=0x80 / 5e6940 x1) -- none writes an elem header.
+   Lane direct callees calling memset (whole-binary one-level): exactly
+   {0x140313370 (memset @0x1403133ec, rcx=[rbx+rcx*8], r8=0x40000, ring-swap
+   leg -- rcx is a [rbx]-buffer slot, rbx != holder), 0x140576ed0 (below),
+   0x140593030 (memset @0x1405936fb, rcx=[rsp+0x38]+idx*0x2c*[r13+0x50]<<3 --
+   r13 never written in body, stack-derived base)}.
+   grid_cell_find_or_append ring (distinct from holder ring):
+     hdr {buckets@+0x00, cap@+0x08, head@+0x0c, count@+0x10}; elem stride 0x180
+     (slot*3<<7); append: memset(elem+8,0,0x144) + [elem]=key(rcx=rsi base),
+     [elem+8]=0x64, [elem+0x150]=0x43fa0000, [elem+0x154]=0x43480000,
+     zeros @+0x34/+0x14c/+0x158/+0x160/+0x168/+0x170/+0x178.
+     rcx sites: [r8+0x40]/[r8+0x64b8]+idx*0x270+0x190 (idx=(head+count)%cap
+     via [r8+0x48]/[r8+0x64c0] divs), lea[arg+0x190] -- NEVER holder+0x5f68.
+   Holder ring (s319 stands): hdr {buckets@holder+0x5f68, cap@+0x5f70,
+     head@+0x5f74, count@+0x5f78}; elem sub-hdr {+0x68,+0x70,+0x74,+0x78}:
+     precise elem-store census = 0 (lane-wide, dest-reg tracked,
+     buckets-only tracking identical), elem loads = 13 (firing control).
+   Alloc-return tuple census (fresh s323): allocs 0x1409b6adc/0x14095ca68
+     E8x6220; owners with >=3-of-{0x68,0x70,0x74,0x78} tuple stores on
+     alloc-return-derived regs = 67, ALL lane=False (top 0x140251a40,
+     0x14030ff70, 0x140619040, 0x14062d8d0, 0x140643b30, 0x14066a050,
+     0x1406fbd80, 0x140704db0 + 59 more off-lane) -- none is a holder factory.
+   Residual: bulk/memset through a computed base with NO disp32 and no
+   5f68-derived register (fully register-computed address) is not excluded
+   by any disp-based census; no such pattern observed in any lane fn
+   windowed (s323 finding 1). Stated, not hidden. */
+/* s324: mm_thread_object / mm_thread_task family + flag-bit leaves (fresh bodies
+   scratch/objdump_{17b2d0,17b300,17ca90,17cc60,17ccc0,17cd90,17ce20,17d0a0,
+   17d1c0,17d580}_s324.txt; census scratch/scan_h324.txt; SHA d854d698...86e0,
+   26482 pdata ranges; controls funnel 6de000 E8x3 / vec3norm 175690 E8x192 /
+   resize8 8e2260 E8x3060+E9x5 (reproduce s291-s323)).
+   Flag-bit leaves live in the pdata GAP before 0x14017b330 (prev range
+   0x14017b1f0-0x14017b289 -- fresh PDATA line prints prev=(5370262000,
+   5370262153) = 0x14017b1f0-0x14017b289 (0x14017b289 = 5370262153)):
+     flag_bit_assign @0x14017b2d0: 41B/15 insns, rets @0x14017b2e2/@0x14017b2f8.
+       set leg: bts r9d,edx + [rcx]=r9d (always stores).
+       clear leg: shl-mask test, jbe skip (NO store when bit clear), else
+       btr + [r10]=r9d store via r10 (ecx clobbered by shift).
+     qword_flag_bit_test @0x14017b300: 20B/7 insns, sole ret @0x14017b313.
+       shl rax,cl (64-bit, count masked 63) + test [r8],rax + seta al.
+     Sibling pair-init leaf @0x14017b320 (in dump windows, NOT adjudicated):
+       mov [rcx],rdx; rax=rcx; mov [rcx+8],r8; ret @0x14017b32a.
+   mm_thread_object (thread wrapper) layout/offsets used by the family:
+     +0x00 vptr (dtor stores base vt 0x140b115d8 @0x14017cc74;
+          COL 0x140bc8d18 TD .?AUmm_thread_object@@ fresh decode)
+     +0x08 handle block {+0x00 handle, +0x08 tid, +0x10 started dword}
+          -- join rcx IS lea[obj+8] @0x14017cded (stop tail-jmp @0x14017cdfb);
+          stop-thread tail-calls join with that block pointer.
+     +0x10 started (dtor guard jne -> join-required noreturn @0x14017ccab)
+     +0x18 byte started (set by start @0x14017cd54)
+     +0x20 mutex (lock 0x14095e8d0 / unlock 0x14095e8f4 / dtor 0x14095e88c)
+     +0x70 stop byte (start clears @0x14017ccd8; stop sets=1 under lock
+          @0x14017cde1; trampoline polls @0x14017ce89)
+     +0x78 name ptr (dtor frees @0x14017cc80; trampoline descends via
+          0x14017cb00 @0x14017ce36)
+     +0x80 name len qword (dtor zeroes @0x14017cc87)
+   start @0x14017ccc0 (195B/52 insns ret @0x14017cd67): alloc 0x10 ctx
+     {obj@+0x00, proc 0x14017ce20@+0x08} (lea rip->0x14017ce20 @0x14017cce7),
+     beginthreadex wrapper 0x1409b771c @0x14017cd1c (proc 0x140956750),
+     16B handle-block store [rbx+8] @0x14017cd4a, started byte @0x14017cd54.
+   trampoline @0x14017ce20 (203B/54 insns, tail-jmp qword [rax+0x10]
+     @0x14017cedf): name descend 0x14017cb00([obj+0x78]) @0x14017ce36,
+     slot0 call qword [rax] @0x14017ce41 (init), loop {lock; test stop;
+     unlock; slot1 call qword [rax+8] @0x14017ce9d (tick); relock @0x14017ceb7},
+     exit: unlock + tail-jmp slot2 qword [rax+0x10] @0x14017cedf (shutdown).
+     ZERO Sleep/wait/CV in 203B fresh (lock-poll only; pacing in slot1 bodies).
+     Base vt 0x140b115d8 slots fresh: [0]=0x14008fce0 [1]=0x14017ce10
+     [2]=0x14008fce0 (derived thunks override; proc dispatches on [rbx] vt).
+   stop @0x14017cd90 (120B/29 insns, no ret): lock -> [obj+0x70]=1 ->
+     unlock -> tail-jmp join(lea[obj+8]). ZERO CV signal fresh.
+   join @0x14017ca90 (97B/30 insns ret @0x14017cacf): guards trap(1)/(5)/(2)
+     via 0x14095efb8 (tid==0 / self / wait-fail), INFINITE wait (edx=0
+     @0x14017caac via 0x140963f70 on stack-copied block), success zeroes
+     16B block + started byte.
+   dtor @0x14017cc60 (93B/26 insns ret @0x14017ccb6): vt reset + name free
+     iff [obj+0x78]!=0 + len zero + mutex dtor + started guard
+     jne -> 0x1409b75b8 noreturn @0x14017ccb7.
+   mm_thread_task:
+     slot0/vt 0x140b6d360 (COL 0x140bf6680 TD .?AUmm_thread_task@@ fresh;
+     slot1 0x14008fce0 stub): virtual_0 @0x14017d1c0 (52B/16 insns)
+       = flags&1 gate -> sized-free(this,0xb8) 0x14095c65c @0x14017d1e1,
+       calls dtor-body 0x14017cf50 @0x14017d1cf first.
+     +0x08 state dword (read under lock by is_done @0x14017d0f1)
+     +0x10 mutex (lock 0x14095e8d0 / unlock 0x14095e8f4)
+     +0xb0 queued byte (push stores 1 BEFORE lock @0x14017d59a)
+     is_done @0x14017d0a0 (119B/31 insns): lock spans exactly [task+8]
+       test; setne bl; unlock; movzx eax,bl.
+   thread_task_queue (push @0x14017d580, 219B/61 insns, tail-jmp unlock):
+     +0x18 buckets / +0x20 cap / +0x24 head / +0x28 count / +0x38 mutex /
+     +0x90 CV (broadcast 0x14095ebc4 @0x14017d631).
+     grow max(2cap,0x20) via resize8 0x1408e2260 @0x14017d5fb on
+     rcx=lea[queue+0x18]; count inc+store @0x14017d609 BEFORE slot div
+     @0x14017d615; head +0x24 LOAD-ONLY (eax=[rsi+0x24] @0x14017d60c, zero
+     stores fresh -- J:858 correction concurred).
+     set-state 0x14017d010(task,0) @0x14017d625 after append store @0x14017d61c. */
+
+/* s325: math-leaf helpers re-verified (0x14017xxxx cluster; CONFLICTS
+   :141/:142/:152/:169/:177/:180 discharged afresh on fresh bodies).
+   0x1401751b0 (float_vec2_copy) and 0x140176060 (double_vec3_distance) are
+   GAP LEAVES (no .pdata self; s213-s216 precedent): their objdump windows
+   (scratch/objdump_{1751b0,176060}_s325.txt) also contain int3-padded
+   sibling leaves -- findings rest only on insns to their own rets.
+   sibling @0x1401751c0 = vec2 length (sqrtss guarded), @0x1401751f0 =
+   vec2 squared-length. sibling @0x1401760b0 = double vec3 squared-
+   distance (no sqrt) -- distinct from 176060. */
+/* ticket_gate_advance_and_release @0x140174fb0 (70B/20 insns, rets=0,
+   jmp tail): gate { +0x50 condvar (signal 0x14095ebc4), +0x98 dword
+   serving counter (inc under lock) } mutex at gate base (lock
+   0x14095e8d0 / unlock tail-jmp 0x14095e8f4); job block [rsp+0x20]=rcx,
+   flag byte [rsp+0x28] 0->1 stack-only; error leg -> 0x14095ef7c trap. */
+/* float_vec2_copy @0x1401751b0 gap leaf (6 insns + ret @1401751bd):
+   [rcx]=[rdx], [rcx+4]=[rdx+4] (dword copies), rax=rcx. */
+/* double_vec3_distance @0x140176060 gap leaf: dx/dy/dz subsd, 3x mulsd,
+   2x addsd, ucomisd 0,sum ja -> tail jmp sqrt helper 0x1409db318,
+   else sqrtpd ret @14017609d. Returns distance in xmm0. */
+/* float_mat3x4_transform_point @0x1401784d0 (152B/36 insns): out(rcx),
+   mat(rdx) 3 rows stride 0x10 (only offsets +0x0c/+0x1c/+0x2c skipped),
+   point(r8). out0 uses mat+0x00/+0x10/+0x20 + trans +0x30; out1 uses
+   +0x04/+0x14/+0x24 + trans +0x34; out2 uses +0x08/+0x18/+0x28 + trans
+   +0x38. 12 mulss, 3 trans adds. rax=rcx. */
+/* mat4_double_to_float16 @0x140179da0 (370B/74 insns): in(rdx) 16
+   doubles +0x00..0x78 -> out(rcx) 16 floats +0x00..0x3c via cvtpd2ps;
+   rax=rcx. Pure pack leaf, zero calls. */
+/* matrix4_mul_compose @0x14017a260 (379B/83 insns): out(rcx) identity-
+   pre-init, a(rdx advanced +0x20), b(r8); 4-iter loop, 16 mulsd+12
+   addsd per iter; out = A^T * B row-major (B/J operand glosses = same
+   arithmetic, opposite naming). rax=rcx. Zero calls/divs. */
+
+/* s326: VFS filesystem helpers re-verified (0x140182900-0x140183e00 cluster;
+   CONFLICTS :226/:228/:229/:230/:231/:233/:235/:236 discharged afresh on fresh
+   bodies). All cost terms sit inside the standing file-IO/VFS families
+   (ticket-gated lock-cache loader 0x140183600 + wrappers); mount-ring layout
+   and ticket-gate fields recorded below. */
+ /* vfs_mount_ring_get @0x140182900 (112B/27 insns, entry leg; frag @0x140182970
+   is the insert twin, NOT part of this fn): MSVC TLS-guarded static getter,
+   guard dword [0x140d00714], static header @0x140cfed30
+   {buckets(+0x00), cap(+0x08), head(+0x0c), count(+0x10)} -- 16B entries,
+   zeroed @0x140182937-45; atexit callback lea @0x140a95940. Returns
+   lea 0x140cfed30. Resolve mode5 probe: slot (head+count+idx)%cap via
+   div [ring+0x08] @0x140182f40, entry string at [ring+idx*0x10]. */
+ /* get_user_stormworks_folder @0x140182b90 (383B/89 insns): SHGetFolderPathA
+   IAT [0x140a97878] CSIDL 0x801a; appends "/Stormworks/" (len 0xc) via
+   join 0x14017b9a0; fail leg "" empty (0x140ae18ee). */
+ /* vfs_read_file_bytes_rb @0x140182d10 (181B logical, 3-frag pdata): whole-file
+   "rb" read into str-payload pair {buf(+0x00), len(+0x08)}; fopen-null -> al=1;
+   success al=0 after fclose. */
+ /* vfs_resolve_path_by_mode @0x140182dd0 (1403B/375 insns, 1 intdiv):
+   modes 0="system/"+name, 1="rom/"+name, 2/3=name verbatim, 5="rom/"+name +
+   mount-probe loop (last-hit-wins, count==0 early-out), default tail at
+   0x1401832d1 (backslash->'/' normalize 0x14017bcd0). Double-check: modes
+   offered to 0x1401838e0 write gate are 0/1 -> write, 2/3 -> write,
+   5 -> return-0 no-write, 4/other -> return-1 (fresh this session). */
+ /* audio_file_exists_lock_check @0x140183350 (680B/189 insns): ticket gate
+   {+0x50 CV (signal 0x14095ebc4), +0x98 serving, +0x9c ticket next} mutex at
+   base; JT @0x1401835e0 [0,1,5]->armA [2,3]->armB [4]->clear; fopen-probe
+   only (zero read calls). esi 0=exists / 1=missing. */
+ /* fs_write_file_via_lock_cache_checked @0x140183cf0 ENTRY leg (272B to ret
+   @0x140183dff): temp data copy (align16) + temp path copy + inner
+   0x1401838e0 @0x140183dad + sete invert. frag2 @0x140183e00 is the SEPARATE
+   ensure-parent fn below -- do NOT merge. */
+ /* write_file_via_resolved_path_unchecked @0x1401838e0 (736B/205 insns):
+   ticket gate (same {+0x50 CV, +0x98, +0x9c}); mode gate verbatim: 0/1 and
+   2/3 -> resolve+fopen-"wb"+fwrite-whole+close; 5 -> xor al,al no-write;
+   4/other -> mov al,1 no-write. NO mkdir leg (parent creation is 183e00). */
+ /* vfs_ensure_parent_directory @0x140183e00 (741B/210 insns): ticket gate;
+   resolve; last-'/' scan (0x1409a5050); parent build 0x14017bc40; modes
+   0/1/2/3 -> mkdir 0x1401840f0; mode5 -> NOOP (parent freed, no mkdir);
+   mode4/other -> free-only. src string destroyed every exit. */
+
+/* s327: stream-exchange + mount-insert + host-pop + steam-context/stats
+   helpers re-verified (0x140182970 + 0x1401889c0-0x140189760 cluster;
+   CONFLICTS :227/:253/:256/:257/:260/:267/:269/:271 discharged afresh on
+   fresh bodies). All cost terms sit inside the standing serialize /
+   network-tick / VFS families; layouts recorded below. */
+ /* vfs_mount_ring_insert_unique @0x140182970 (532B/123 insns, 2 intdivs):
+   global mount ring header @0x140cfed30 (BSS)
+   {buckets(+0x00), cap(+0x08), head(+0x0c), count(+0x10)} -- 16B entries,
+   MSVC TLS guard dword [0x140d00714] (BSS), atexit lea @0x140a95940.
+   Dedup scan slot (head+idx)%cap div [ring+0x08] @0x140182a5c; append
+   slot ((head-1)+count_new)%cap div @0x140182b1b; grow max(2cap,0x20)
+   via resize16 0x1408e14a0. ZERO head stores in body (loads only). */
+ /* net_stream_exchange_string16 @0x1401889c0 (396B/118 insns, 3-frag):
+   stream {cursor(+0x08), remaining(+0x10), mode(+0x14)},
+   str16 {buf(+0x00), len(+0x08), cap(+0x0c)}. Read: u16 len guarded
+   remaining>=2, cap (len-1)<=0x1fff, per-byte loop with grow
+   0x14017ca10(len+1). Write entry: u16 len + memcpy bulk x2. */
+ /* net_buffer_transfer_blob_ptr_len @0x140188f40 (219B/69 insns):
+   same stream, blob {ptr(+0x00), len(+0x08)}. Read: u32 len (0 if
+   remaining<4), free-old + aligned-alloc 0x10 BEFORE remaining check
+   (no null test on result), copy iff len<=remaining. Write: u32 +
+   memcpy. */
+ /* mm_network_object_host_packet_queue_pop_or_clear @0x140189280
+   (293B/87 insns, 1 intdiv): queue {arr(+0x00), cap(+0x08), head(+0x0c),
+   count(+0x10)}, mutex @+0x18. Pop slot head%cap div @0x1401892f6;
+   LIVE head advance store @+0x0c; count==0 frees arr + zeroes arr/cap
+   (head preserved); shrink via resize8 0x1408e2260; stale-out payload
+   {ptr@+0x18, len@+0x20} freed before *out=elem; popped slot ptr NOT
+   zeroed (count-gated). */
+ /* steam_user_context_accessor @0x140189400 (25B/6 insns): ContextInit
+   IAT [0x140a97be8] on desc 0x140cc56c8 {q0 init 0x1401893d0, q1@+8};
+   returns *result.  */
+ /* steam_ugc_context_initializer @0x1401895d0 (39B/11 insns):
+   GetHSteamUser IAT [0x140a97bd0] + FindOrCreate IAT [0x140a97bb0]
+   with "STEAMUGC_INTERFACE_VERSION017" @0x140b853f8; store [ctx], no
+   null test. Descriptor 0x140cc5690 {q0=self, q1@+8}. */
+ /* mm_network_global_stats_accessor @0x140189630 (163B/37 insns):
+   TLS-guarded singleton @0x140d06780 (BSS) {mutex@+0x00,
+   counters +0x50 queued/+0x54 received/+0x58 overflow/+0x5c sent/
+   +0x60 polled/+0x64 clients/+0x68 hosts/+0x6c host-sessions};
+   guard dword [0x140d1cda8] (BSS); init zeroes +0x50..+0x6c qword pairs
+   @0x140d067d0/d8/e0/e8; atexit lea @0x140a95970. */
+ /* mm_network_stats_add_overflow_bytes @0x140189760 (118B/29 insns,
+   tail-jmp unlock): edi=ecx; getter x2; lock 0x14095e8d0;
+   add [stats+0x58],edi @0x1401897b9; tail-jmp unlock 0x14095e8f4. */
+
+/* s328: network host/client session helpers re-verified (0x140189b80 +
+   0x14018a010-0x14018c310 cluster; CONFLICTS :273/:274/:277/:280/:281/:282/
+   :286/:288 discharged afresh on fresh bodies). All cost terms sit inside
+   the standing network-tick / serialize / VFS families; layouts recorded
+   below. */
+ /* mm_network_steam_session_query @0x140189b80 (206B/46 insns):
+   [out]=0 first; desc {0x10,8,steam_id} on stack; ContextInit
+   [0x140a97be8] on ctx desc 0x140cc5728 (NetworkingMessages, q0=
+   0x140189600 fresh); vcall [rax+0x28] query; result 4/5 -> 0;
+   result==3 && outbuf+4>0 -> *out=outbufword (only store);
+   else 1 with *out still 0. Callers: client/host tick 1s polls. */
+ /* mm_network_object_client_mark_session_failed @0x14018a010 (143B/33):
+   lock client+0x210; if byte[+0x262]==0 { byte=1; dword[+0x264]=reason
+   }; tail-jmp unlock. NO Steam send / ring clear. */
+ /* mm_network_object_client_teardown_notify @0x14018a580 (533B/141, 1 div):
+   (1) stats clients-- [stats+0x64] under stats mutex (getter x2);
+   (2) alloc 0x20 type2 {type@+0=2, reason@+4}; (3) enqueue packet queue
+   client+0x268 {arr+0, cap+8, head+0xc, count+0x10, mutex+0x18} under
+   queue mutex (grow 0x1408e2260, slot div @0x14018a6a1) -- game-thread
+   drain; (4) Steam close vcall slot+0x18 ctx 0x140cc5728 desc
+   {0x10,8,[client+0x10]}, result discarded; (5) byte[client+0x261]=1
+   under client+0x210 mutex (sole +0x261 writer); (6) unique_ptr release
+   0x1408db690. */
+ /* mm_network_object_host_create_session_entry @0x14018ae40 (379B/100,
+   1 div): stats sessions++ [stats+0x6c] BEFORE append; host ring
+   {buf@+0x10, cap@+0x18, head@+0x1c, count@+0x20} stride 0x200; grow
+   max(2cap,0x20) via 0x1408ed4d0; count-first append slot div
+   @0x14018aeef; zero head word[+0]/qwords[+8/+0x10/+0x18]/byte[+0x20];
+   inbound[8] @+0x28 stride 0x18 ctor 0x14018dfa0 dtor 0x14018e060 via
+   eh-vector 0x14095c9f8; outbound[8] @+0xe8 stride 0x20 ctor
+   0x14018dfc0 dtor 0x14018e090; totals scratch[entry+0x1e8]/
+   sent[+0x1f0]/counted[+0x1f8] zeroed; key (u16)++[host+4] @0x14018af84
+   NO collision scan; conn@+8, tick@+0x10/+0x14. Entry:
+   {key+0, conn+8, last_inbound_ms+0x10, last_query_ms+0x14,
+   close_stamp_ms+0x18, poll_pending+0x1c, marked+0x20}. */
+ /* mm_network_object_host_session_entry_close_notify @0x14018afc0
+   (139B/36, 3-frag): rcx NEVER read; if byte[entry+0x20]!=0 ret;
+   else send ctl {2} 0x140189a70([entry+8],2) result discarded;
+   dword[+0x18]=now; byte[+0x20]=1; 8x outbound clear 0x1408db390
+   (entry+0xe8+i*0x20) + qword zero ring+0x18; dword[entry+0x1f8]=0.
+   Touches NEITHER +0x10/+0x14/+0x1c. No lock (TOCTOU noted A:902). */
+ /* mm_network_object_host_remove_session_entry @0x14018b050 (1039B/271,
+   7 divs): find by (u16)key div scan @0x14018b0a5 cmp [elem]==key;
+   miss silent ret (no side effects); stats sessions-- [stats+0x6c];
+   Steam close vcall slot+0x18 desc {0x10,8,conn}; swap-remove 3x 0x200
+   copies (hit->temp, last->hit, temp->last); destroy last 0x1408dea40;
+   count--; empty-free inline / shrink grow cap>>1 via 0x1408ed4d0 iff
+   new<cap/2 && cap>0x20; tail type1 packet {1,key@+4} -> holder+0x98
+   ring under host+0xb0 mutex (grow 0x1408e2260). */
+ /* mm_network_object_host_tick @0x14018bbc0 (1461B/414, 9 divs):
+   state dword[host+0]; cmd queue @host+0x98 {arr+0,cap+8,head+0xc,
+   count+0x10,mutex+0x18} pop 0x140189150; pkt {type+0,key+4,
+   payload+8,len+0x10,chan+0x18 (+0x20,+0x28)}; state0: type0->
+   stats hosts++ [stats+0x68]+state=1+repop, type1->free+ret0,
+   unknown->repop LEAK; state1: type1->state=2+mark-all+stamp[host+8],
+   type2->deliver flush 0x140189c50 gate closed==0, type3->close;
+   pending-close ring @host+0x28 {buf,cap+0x30,head+0x34,count+0x38}
+   driver removed+freed unconditional (producer external);
+   per-entry: flush 0x140189d80, overflow [entry+0x1f8]>0x10000000 ->
+   add 0x140189760+close, query 1s cadence [entry+0x14] -> 0x140189b80
+   ([entry+0x1c]=out WRITE-ONLY, type3 self-enqueue pending@+0x28
+   never read), liveness 60s [entry+0x10]>0xea60 -> remove; state2:
+   expiry [entry+0x18]>1s -> remove, [host+8]>1s -> 0x14018b930+ret0;
+   other->1. */
+ /* mm_network_object_host_mutex_dtor_and_queue_clear @0x14018c310
+   (46B/13, NO ret): EH funclet; rcx+0x18 (packet-container mutex @
+   host+0xb0 rel) -> unwind record [rsp+0x38/0x40] BEFORE mutex-dtor
+   0x14095e88c; tail-jmp ring clear 0x1408db510(host+0x98). Twin
+   @0x14018c340 -> clear_b 0x1408db5d0. Unwind-only (E9x4 CRT). */
+
+/* s329: network api-tick + ctor/dtor tail re-verified (0x14018c650 +
+   0x14018dfa0-0x14018e2a0 cluster; CONFLICTS :291/:299/:300/:301/:302/
+   :303/:304/:305 discharged afresh on fresh bodies). All cost terms sit
+   inside the standing network-tick / serialize / VFS families; layouts
+   recorded below. */
+ /* mm_network_api::tick_process_peer_rings @0x14018c650 (1117B/324,
+   NO ret tail-jmp Sleep, 10 divs): vt 0x140ba2e90 slot1 (COL
+   0x140bca910 TD .?AUmm_network_api@@); time_ms 0x140174e40 -> poll
+   0x14018c370; HOST ring @api+0x88 {buf+0,cap+8,head+0xc,count+0x10}
+   (bound [api+0x98]) per-elem lock api+0xb8 + div-fetch + host-tick
+   0x14018bbc0, al0 shift-down(2div)+count--+free/shrink(0x1408e2260
+   iff new<cap/2&&cap>0x20), unlock/relock per-elem (never held across
+   tick bodies); CLIENT ring @api+0xa0 (bound [api+0xb0]) mirror
+   client-tick 0x14018a7a0; FAILED leg under api+0xb8 + failed-ring
+   mutex (getter 0x140189860+0x18): holder match (2 divs) + per-host
+   session scan (div, [entry+8]==steam) -> close_notify 0x14018afc0
+   (entry,now); clear failed ring (free iff cap, head=0); tail-jmp
+   KERNEL32!Sleep(1) [0x140a971b8]. */
+ /* mm_network_reassembly_buffer_ctor @0x14018dfa0 (21B/7):
+   0x18 elem {buf@+0 qword=0, total_len@+8 dword=0 (+0xc untouched),
+   recv+seq@+0x10 qword=0}; ret rcx. eh-vector inbound x8. */
+ /* mm_network_channel_queue_ctor @0x14018dfc0 (25B/8):
+   0x20 ring {buf@+0,cap@+8,head@+0xc,count@+0x10 dword=0 (+0x14
+   untouched),+0x18} zeroed; ret rcx. eh-vector outbound x8. */
+ /* mm_network_reassembly_buffer_dtor @0x14018e060 (46B/16):
+   if dword[+8]!=0 && [buf]!=0 { free(buf); [0]=0; [+8]=0 INSIDE
+   fallthrough } (ptr==0 leaves fields). eh-iterator elem dtor. */
+ /* mm_network_channel_queue_dtor @0x14018e090 (20B/6):
+   pure trampoline -> ring_queue_0x10_ptr_len_clear 0x1408db390(rcx). */
+ /* mm_network_client_queue_container_dtor @0x14018e110 (91B/26,
+   NO ret): block=client+0x268; mutex-dtor(block+0x80) -> clear_c
+   0x1408db790(block+0x68 cmd ring) -> mutex-dtor(block+0x18) ->
+   tail-jmp clear_a 0x1408db510(block packet ring). EH unwind stores
+   on [rsp+0x20..0x78]. Sole caller client-dtor @0x14018e1fb. */
+ /* mm_network_object_client_dtor @0x14018e1a0 (244B/59):
+   0x358 obj; unregister callbacks @+0x348 (vt 0x140b9f918, flag+0x350)
+   then @+0x338 (vt 0x140b9fc78, flag+0x340) via IAT [0x140a97bc0]
+   SteamAPI_UnregisterCallback gated testb$1; container dtor
+   0x14018e110(+0x268); mutex-dtor(+0x210); frag-clear(+0x1f0);
+   scratch free iff len@+0x1e0!=0&&ptr@+0x1d8!=0 (zero inside
+   fallthrough); eh-iters (+0xd8,0x20,8,e090)+( +0x18,0x18,8,e060).
+   Client twin of host dtor 0x14018e320 modulo fields. */
+ /* mm_network_client_holder_release @0x14018e2a0 (118B/33):
+   holder {ptr@+0,refcount@+8} 0x10 in slot; if holder==0 bare ret;
+   PLAIN dec [holder+8] (no atomic); if zero: obj!=0 -> client-dtor
+   0x14018e1a0 + sized-free(obj,0x358); holder-free(0x10);
+   slot=[rbx]=0 on both refcount paths (nonnull holder). */
+
+/* s330: bool-field + WAV leaves + subobj ctor re-verified (0x140192ce0 +
+   0x140193d50/0x140193f20 pdata-less leaves + 0x1401a2850; CONFLICTS
+   :310/:314/:315/:330 discharged afresh on fresh bodies). All cost terms
+   sit inside the standing load/save-field / WAV-load / subobj-create
+   families; layouts recorded below. */
+ /* apply_named_bool_field @0x140192ce0 (679B/209, 3-frag chain):
+   ctx {mode@+0x498 byte (0=read,!=0=write), allocpage@+0x60};
+   node tree head {first@+0x30, tail@+0x48, [+0x40]};
+   leaf 0x38 {key@+0 (buf ptr), val@+8 (lit ptr), klen@+0x10,
+   vlen@+0x18, owner@+0x20, next@+0x28, prev@+0x30};
+   read: find(node,key) else chain-walk else default[rsp+0x60];
+   write skipped iff *out==default. callees find 8da990 x1,
+   alloc 8ed140 x3. zero divs. */
+ /* audio_wav_read_header12 @0x140193d50 (pdata-less leaf, 464B window
+   to pad, rets f01/f14): stream {cursor@+8, remaining@+0x10,
+   dir@+0x14 (0=read)}; out 12B {tag0..3@+0, size u32@+4,
+   fourcc0..3@+8}; per-leg guard remaining<width jb-skip;
+   advance cursor/remaining only on success; last-leg dec/inc
+   swap shipped. sole caller 193960 @193a1a. */
+ /* audio_wav_read_fmt16 @0x140193f20 (pdata-less leaf, 321B code,
+   rets 404a/4060): same stream shape; out fmt16 {format u16@+0,
+   channels u16@+2, rate u32@+4, byte_rate u32@+8, block u16@+0xc,
+   bits u16@+0xe}; word/dword guards 2/4; shortfall -> shared
+   ret (no error); caller value-gates fail closed. sole caller
+   193960 @193b99. twin of header12 -- distinct widths. */
+ /* c_scene_subobj_plus64d0_ctor @0x1401a2850 (494B/121): obj_rcx;
+   edx internally zeroed @2862 (arg overwritten, never read);
+   qwords +0x00..+0x28=0; 0x18-stride ring ladder {buf@+0,
+   cap@+8, head@+0xc/count@+0x10 via qword+dword} at rel
+   +0x30/+0x48/+0x60/+0x78/+0x90/+0xa8/+0xc0/+0xd8/+0xf0/+0x108/
+   +0x120/+0x138/+0x150/+0x168/+0x180/+0x198/+0x1b0/+0x1c8;
+   tail [+0x1e0] qword + [+0x1e8] word zero; ret rax=rcx.
+   scene home world+0x64d0 @5e712b. zero callees/divs. */
+
+/* s331: cone-twist create + hinge-frames push + audio fill/load re-verified
+   (0x1401a64c0 + 0x1401a8d80 (2-frag chain, frag2 excluded) +
+   0x1401a9890 + 0x1401a9940; CONFLICTS :338/:347/:353/:354 discharged
+   afresh on fresh bodies). All cost terms sit inside the standing
+   constraint-create / hinge-event / raw-upload / load-wrapper families;
+   layouts recorded below. */
+ /* mm_physics_scene_create_constraint_cone_twist @0x1401a64c0
+   (312B/82, sole ret @65f7): payload 0x120 {body@+0, shape@+8,
+   byte1@+0x10, zero@+0x18, frameA 32q@+0x20, frameB 32q@+0xa0..0x19f
+   (overruns alloc by 0x80, shipped)}; wrapper 0x10 {vptr
+   event_create_constraint_cone_twist@+0 (after transient base stamp),
+   payload@+8}; ring @ctx+0x30 {buf@0, cap@+0x38, head@+0x3c,
+   count@+0x40}; grow max(2cap,0x20) 8e2260, div-append @65d7 STAY DIV;
+   returns payload (not wrapper). */
+ /* physics_hinge_frames_push @0x1401a8d80 (frag1 288B/86 incl frag2,
+   ret @8e9f; frag2 1a8ea0-1a8ecb SEPARATE deleting-dtor tail, excluded):
+   node 0x110 {vptr event_set_constraint_hinge_set_frames@+0 (after
+   transient base stamp), joint@+8, frameA 32q@+0x10, frameB 32q@+0x90};
+   ring @rcx+0x30 {buf@0, cap@+8, start@+0xc, count@+0x10};
+   grow max(2cap,0x20) 8e2260, div-append @8e82 STAY DIV. */
+ /* audio_buffer_fill_raw_pcm @0x1401a9890 (161B/40, sole ret @9930):
+   buffer_obj {al_id@+0, frames@+4, freq@+8, size@+0xc, valid@+0x10};
+   mono frames=size>>1, AL format 0x1101 hardcoded; error leg:
+   alGetError USED @98f8, delete@990a/valid=0@9916; 3 discarded
+   alGetError (@98b1/@98c5/@9910). zero divs. */
+ /* audio_buffer_load_from_string_with_flag @0x1401a9940 (199B/56, sole
+   ret @9a06): holder_slot -> [[slot]] obj double-deref; wrapper 0x14
+   {id@+0,frames@+8,size+valid tail} zeroed; holder-assign 8d93b0
+   unconditional (no cache test); name temp copy then decode 1a9550
+   (flag r8b forwarded); caller name buffer freed at tail. */
+
+/* s332: audio shutdown + profiler pop + string-fields clear re-verified
+   (0x1401abf80 + 0x1401ac9b0 + 0x1401bc010; CONFLICTS :367/:375/:458
+   discharged afresh on fresh bodies). All cost terms sit inside the
+   standing app-exit / timed-section-close / app-teardown families;
+   layouts recorded below. */
+ /* audio_device_shutdown @0x1401abf80 (408B/95, sole ret @ac107):
+   mgr {device@+0x00, ctx@+0x08, pools @+0x18/+0x3e0/+0x428/+0x480
+   (stride 0x28, ids), ticket_blk@+0x580 {serving@+0x98-rel,
+   claimed@+0x9c-rel, cv@+0x50-rel}}; ticket claim/release around
+   31x alDeleteSources + alcMake/Destroy/Close; handles never nulled
+   (dangle stale). */
+ /* profiler_ring_stamp_and_pop @0x1401ac9b0 (82B/21, sole ret @aca01):
+   ring_owner {stack@+0x78 (ptr array), depth@+0xf8}; entry 0x98
+   {samples@+0x00 (push closes @+0x00+16n) / @+0x18 (pop closes
+   @+0x18+16n), sample_count@+0x90 (+0x94..+0x97 pad unclaimed)};
+   pop: count=[owner+0xf8], entry=stack[count-1], conditional
+   end-stamp if count8<8, inc entry count unconditionally,
+   dec owner depth. push twin @0x1401ac940 (div @ac96a STAY DIV). */
+ /* audio_device_string_fields_clear @0x1401bc010 (376B/71, rets
+   bc175/bc187): mgr+0x908 base; 8 str16 slots stride 0x18 at
+   +0x408/+0x3f0/+0x3d8/+0x3c0/+0x3a8/+0x390/+0x378/+0x360
+   {buf@+0, len@+8, pad_qword@+0xc..+0x13 zeroed per-slot high lane};
+   head qword @+0x414 zeroed unconditionally; frees via 0x1409b6ac0 x8
+   inside len!=0 falls. */
+
+/* s333: geometry factory + text-layout cluster + graphics init re-verified
+   (0x1401b2d10 + 0x1401ba080/0x1401ba420/0x1401ba790/0x1401bab30 +
+   0x1401bd750; CONFLICTS :436/:443/:444/:445/:447/:467 discharged afresh
+   on fresh bodies). All cost terms sit inside the standing
+   geometry-create / text-rebuild / startup-once families; layouts
+   recorded below. */
+ /* mm_resource_geometry @0x1401b2d10 (151B/40, sole ret @2da6):
+   obj 0x68 {vptr@+0x00 (base 0x140b5b2c8 -> geometry 0x140b16ac0),
+   refcount@+0x08 (inc after stamps), pool links @+0x10/+0x18/+0x20
+   + fields +0x28..+0x60 zeroed}; pool owner ring at +0x180. */
+ /* text glyph record @0x1401ba080 (919B/272, sole ret @ba416):
+   0x20B {font@+0x00, cp@+0x08, advance@+0x0c = 0x1401b8d90(),
+   pen@+0x10 = text+0x30+r13d*4+idx*4 (+0x30 base), wordIdx@+0x18};
+   glyph ring {entries,count}; str16 {buf@+0x00,len@+0x08};
+   font obj [text+0x20] gated null at head. */
+ /* text line record @0x1401ba420 (875B/247, rets @ba76b/@ba78a; 3 divs
+   @ba496/6d1/73d): 0x10B {start@+0x00,end@+0x04,width f@+0x08,
+   pad@+0x0c = wordIdx+1}; line ring {entries@+0,cap@+8,head@+0xc,
+   count@+0x10}; grow 0x1408e14a0 resize16 max(2cap,0x20) x3 sites. */
+ /* text rebuild @0x1401ba790 (503B/140, sole ret @ba986): text obj
+   {geometry@+0x28}; pool owner+0x180 ring; geometry staging fills
+   {+0x38,+0x40,+0x48=0x18,+0x4c,+0x50}; sorted-insert 0x1408bce20 x2
+   via pool+0x180+0x48; bufinit 0x1408d0120 (4*lines, 6*lines). */
+ /* glyph quad build @0x1401bab30 (1371B/313, sole ret @bb08a; 2 divs
+   @bab9b/ac9c): text obj {hscale@+0x00, halign int@+0x04, boxW f@+0x08,
+   valign int@+0x0c, maxLineW f@+0x10, totalH f@+0x14,
+   lineH f@+0x18, font@+0x20}; glyph-ring 0x20B as above; line-ring
+   0x10B as above; vert stride 0x18 {x@+0,y@+4,z@+8=0,scalar@+0xc,
+   uv@+0x10/+0x14}; italic when byte [pen+4]!=0 (0.3f shear
+   [0x140bb4074]); horiz table @0x1401bb08c (9 entries, cmp 8/ja),
+   vert table @0x1401bb0b0 (9 entries, cmp 8/ja). */
+ /* graphics_context_init @0x1401bd750 (1305B/322, sole ret @bdc68):
+   app {audio@+0x2c8 (0x1401abbd0 result discarded @bd790),
+   defaultVAO@+0xda8 (ONE GenVertexArrays @bda0c + Bind @bda18),
+   subobjA@+0xdf0 {emb slots +0x5b0 "vertexPosition_in",
+   +0x5b8 "mat_view_proj", +0x5c0 "mat_world", +0x5c8 "color"},
+   subobjB@+0xdb0, vec@+0xde0 {[0]=0,[8]=0,[0xc..14]=1.0f x3}};
+   gate 0x14008e5f0 @bd795 tested (al=1 on fail-success-skip);
+   window-create 0x1401bd3f0 x2 tested; GLEW 0x14099ef20;
+   version gate 0x821b/0x821c >=3.2; GL11 default state @bd9b0-9fa. */
+
+/* s334: UGC CCallResult job cluster 0x1401c36c0..0x1401c37b0 (CONFLICTS:478-:481 re-verified s334). */
+struct pw_h_ugc_create_job_48 { /* 0x48 bytes; ctor 0x1401c36c0; vptr 0x140b718c8 -> COL 0x140be8a00 TD .?AV?$CCallResult@Uworkshop_create_item_request@mm_api_steam@@UCreateItemResult_t@@@@ */
+    void *vptr;            /* +0x00 */
+    uint8_t state_byte;    /* +0x08 zeroed by ctor */
+    /* +0x09..+0x0b pad */
+    uint32_t type_tag;     /* +0x0c = 0xd4b (CreateItemResult_t class tag) */
+    uint64_t old_call_handle; /* +0x10 prior async handle (guarded UnregisterCallResult) */
+    void *self_ptr;        /* +0x18 = obj (self-store in register tails) */
+    void *completion_fn;   /* +0x20 = 0x1401c36f0 (create, 0x18 copy) or 0x1401c3710 (submit, 0x10 copy); 0 at ctor */
+    uint16_t done_word;    /* +0x28 = 0 at ctor; completion: byte+0x28=1(done), byte+0x29=failed */
+    /* +0x2a..+0x2f pad */
+    uint8_t result18[24];  /* +0x30..+0x47 completion copy (0x18 create / 0x10 submit) */
+    /* submit twin also stores start-update handle at +0x40 (0x1401c3a44) */
+};
+
+/* s335: crash-reporter state block + cursor-ctx (CONFLICTS:485-:490 re-verified s335; accessor 0x1401cc130, init 0x1401cc1d0, writer 0x1401ccbe0, payload 0x1401ced70, send 0x1401d0d90). */
+struct pw_h_crash_state { /* 0x21dcc0 bytes; VirtualAlloc'd by init @0x1401cc20e; static zero block @0x140d1c8d0 is the accessor's 0x70-byte head only — body via [state] ptr */
+    void *alloc_base;        /* +0x00 = VirtualAlloc result [state] @0x1401cc214 */
+    void *worker_thread;     /* +0x08 CreateThread(worker 0x1401ccb20, stack 0x80000) @0x1401cc4ee */
+    void *event_crash;       /* +0x10 CreateEventW #1 @0x1401cc483 (Waited by worker loop @0x1401ccb37/b7) */
+    void *event_dump_done;   /* +0x18 CreateEventW #2 @0x1401cc497 (SetEvent by worker @0x1401ccb5a) */
+    void *event_send_done;   /* +0x20 CreateEventW #3 @0x1401cc4ab (SetEvent by worker @0x1401ccba8) */
+    /* +0x28 critical section (InitializeCriticalSection @0x1401cc234; size per CRT) */
+    /* ... */
+    void *prev_filter;       /* +0x50 SetUnhandledExceptionFilter prev @0x1401cc51b */
+    void *prev_vectored;     /* +0x58 AddVectoredExceptionHandler prev @0x1401cc52c */
+    uint64_t start_tick_ms;  /* +0x60 GetTickCount64 @0x1401cc23a stored @0x1401cc240 */
+    uint8_t init_guard;      /* +0x70 =1 @0x1401cc572 (0-check jne done @0x1401cc1f3) */
+    wchar_t user_path[260];  /* +0x72 SHGetFolderPathW->state+0x72 cap 0x104 @0x1401cc270; prefix for "Stormworks" + "\crashes" joins */
+    wchar_t module_path[260];/* +0x27a GetModuleFileNameW->state+0x27a cap 0x104 @0x1401cc430/46c */
+    /* steam_id string at +0x37e (payload application.steam_id; send summary steam_id leg @0x1401d0f88) */
+    int32_t module_count;    /* +0xffa04 Toolhelp enum count cap 0x100 @0x1401ccc90-97; count store @0x1401cccaa */
+    /* module records (0x110 stride) at +0xeca00: {qword base?, dword size?, wchar name[0x104] @+0xc} @0x1401cccb8-cccd5 */
+    /* summary string at +0x10ba10 (zeroed @0x1401ccc26; count dword +0x10ba0c gates .log append @0x1401cce6c) */
+    /* location string at +0x10bb90 (zeroed @0x1401ccc2d) */
+    /* json buffer +0x10bd10 (payload cap 0x100000 @0x1401cedb8; send small-summary reuses SAME base+0x10bd10? NO — send uses state+0x21bd10 cap 0x1000 @0x1401d0dd5/de1; distinct buffers, do not merge) */
+    wchar_t log_path[260];   /* +0x21cd10 wide path base for .log join @0x1401cce79 */
+    wchar_t dump_path[260];  /* +0x21d120 CreateFileW target @0x1401ccd5c */
+    uint8_t ctx_buf[0x21d740 - 0x21d120]; /* +0x21d120..+0x21d740 gap (CONTEXT record @+0x21d740) */
+    /* CONTEXT @+0x21d740 passed as MiniDump Context ptr @0x1401ccd96-9d */
+    int32_t exc_record;      /* +0x21dc10 EXCEPTION_RECORD* (gated by valid byte +0x21dca8) @0x1401ccda2 */
+    uint8_t has_exception;   /* +0x21dca8 gate byte (cmove NULL @0x1401ccdd4) */
+    uint8_t dump_valid;      /* +0x21dca9 = bool(MiniDumpWriteDump ret) @0x1401cce0e; zeroed @0x1401ccc1f */
+    /* reason string ~+0x21dcb0 (payload crash.reason); crashing thread id dword +0x21dcb8 (MiniDump ThreadId @0x1401ccdae) */
+    wchar_t json_path[260];  /* +0x21cf18 CreateFileW target for payload file @0x1401cf90f */
+    /* NOTE offsets +0x21bd10 (send scratch) vs +0x10bd10 (payload) are DISTINCT state-relative buffers */
+};
+struct pw_h_cursor_json_ctx { /* stack ctx built by payload @0x1401ced70 + send @0x1401d0d90 */
+    char *ptr;               /* +0x00 buffer base */
+    uint64_t cap;            /* +0x08 = 0x100000 (payload) / 0x1000 (send) */
+    uint32_t len;            /* +0x0c cursor */
+    uint32_t depth;          /* +0x10 indent depth (cap 0x10 guard in appenders) */
+    uint32_t flags;          /* +0x14 first-char flag */
+    /* +0x15..+0x24 depth-flag bytes */
+};
+/* s336: mm_ui_element(/composite) vtable slots 0,4,5,6,7,8 (CONFLICTS:504/:508-:512 re-verified s336; bodies 0x1401df6d0/0x1401df950/0x1401dfb20/0x1401dfd90/0x1401dfe60/0x1401dff30). Vtables read fresh this session via COL+TD_RVA (TD name @TD+16): base 0x140b93570 -> COL 0x140bde1f0 TD .?AUmm_ui_element@@; composite 0x140babb70 -> COL 0x140bd6ac8 TD .?AUmm_ui_element_composite@@. Slot indices = byte-offset/8. */
+struct pw_h_ui_element_vtable { /* base vt 0x140b93570; composite vt 0x140babb70 inherits slots verbatim where not overridden (fresh reads this session) */
+    void *slot0_scalar_deleting_dtor;  /* +0x00 base=0x1401df6d0 / composite=0x1401e04f0 (fresh pdata 1e04f0-1e0530 52b: lea composite vt + tail-chain via callee 0x1401e0530 + sized-delete 0x14095c65c; census E8/E9 x0 qword x1 @0x140babb70 -- neighbour cited only, not adjudicated/minted this session) */
+    void *slot1;                       /* +0x08 = 0x14008fce0 (noop-class stub, fresh) in both */
+    void *slot2_detach_children;       /* +0x10 base=stub 0x14008fce0 / composite=0x1401df7a0 (CONFLICTS:506, next pool; NO H line yet) */
+    void *slot3_shared_composite;      /* +0x18 base=stub / composite=0x1401df890 (CONFLICTS:507; H lines :1597/:1647 s283/s290) */
+    void *slot4_children_draw;         /* +0x20 base=stub / composite=0x1401df950 THIS s336 */
+    void *slot5_children_update;       /* +0x28 base=stub / composite=0x1401dfb20 THIS s336 */
+    void *slot6_hit_test_reverse;      /* +0x30 base=0x14008fcf0 / composite=0x1401dfd90 THIS s336 */
+    void *slot7_hit_test_reverse_b;    /* +0x38 base=0x14008fcf0 / composite=0x1401dfe60 THIS s336 */
+    void *slot8_drag_bounds_update;    /* +0x40 base=stub / composite=0x1401dff30 THIS s336 (FORWARD ascending walk fresh; s238 'REVERSE-ORDER' gloss corrected s336) */
+    void *slot9;                       /* +0x48 = 0x1400cee90 in both (fresh) */
+    void *slot10;                      /* +0x50 = 0x1400cee90 in both (fresh) */
+    void *slot11_children_overlay;     /* +0x58 base=0x14008fcf0 / composite=0x1401e0200 (CONFLICTS:513 K/C/I; fresh body scratch/objdump_1e0200_s336.txt pdata self 338b/86 insns ret @0x1401e034c, E8/E9 x0 qword x521 -- neighbour cited as chain-context only, NOT adjudicated/minted this session; slot index 11 confirmed by vt slot read) */
+};
+struct pw_h_ui_element_composite { /* self (rcx) for slots 4-8; offsets from fresh bodies s336 */
+    /* +0x00 vtable ptr */
+    float pos_x;             /* +0x10 projected parent origin (project helper 0x1401e03d0 arg) @0x1401dfab6-class */
+    float pos_y;             /* +0x14 */
+    uint32_t colour_packed;  /* +0x4a bg colour for slot4 quad (r8d @0x1401dfa03) */
+    uint8_t has_bg;          /* +0x4d slot4 own-bg gate (cmp @0x1401df998) */
+    void **child_buckets;    /* +0x30 ring bucket array base (slots 4/5/6/7/8 identical) */
+    uint32_t child_cap;      /* +0x38 ring capacity divisor (div sites @dfa77/dfb77/dfdc7/dfe97/dffb8) */
+    uint32_t child_head;     /* +0x3c ring head index */
+    uint32_t child_count;    /* +0x40 ring count (slots 4/5/8 ascending; 6/7 count-1 descending) */
+};
+struct pw_h_ui_element_child { /* child ptrs from ring; gate byte+0x1c != 0 in all five bodies fresh */
+    /* +0x00 vtable ptr (dispatched +0x20/+0x28/+0x30/+0x38/+0x40/+0x48/+0x50 per slot) */
+    float w;                 /* +0x10 size (slot8 AABB + centre) */
+    float h;                 /* +0x14 size */
+    uint8_t visible;         /* +0x1c gate byte (cmp je next @dfa82/dfb82/dfdd2/dfea2/dffc3) */
+};
+struct pw_h_ui_drag_record { /* 0x18 alloc via 0x14095ca68 @0x1401e00ca in slot8; zeroed 3 qwords @0x1401e00d9-0e0 then filled */
+    void *child;             /* +0x00 = 0 fresh then overwritten by tail-store leg @0x1401e017f (ring tail [rdx]=rbx child) */
+    float centre_x;          /* +0x08 = px + 0.5*w @0x1401e0129 */
+    float centre_y;          /* +0x0c = py + 0.5*h @0x1401e012f */
+    float half_w;            /* +0x10 = 0.5*w @0x1401e0149 */
+    float half_h;            /* +0x14 = 0.5*h @0x1401e014f */
+};
+/* Slot-8 ring arg (rdi stack arg @0x1401dff90 [rsp+0x108] reads): {ptr@+0x00, cap@+0x08, start@+0x0c, count@+0x10} standard pw_msvc ring shape; grow via 0x1408e2260 max(2cap,0x20) -- 0x8e2260 is the shared generic ring-resize (s296-era), NOT a slot8-local helper. */
+/* Project helper 0x1401e03d0 (fresh body scratch/objdump_1e03d0_s336.txt pdata self 1e03d0-1e04e8 280b/69 insns ret @0x1401e04af, E8x27; neighbour citation only): calls parent vcall+0xe0 for base pos, adds child+8/+0xc, alignment switch on child+0x18 (0/0.5/full fractions of [self+0x10/0x14] sizes). All five slots call it exactly once per visible child. */
+/* GL teardown in slot4 own-bg leg (fresh): prog=[drawctx+0xa8]; for i<[prog+0x4e0]: glDisableVertexAttribArray([prog+i*16+0x468]) via GLEW [0x140cec600]; then glUseProgram(0) via GLEW [0x140ce71d0] @0x1401dfa50 -- same disable-all+useProgram(0) pattern as render_unbind_program_disable_attribs 0x140678e60 (s236/s238), now also in UI slot4. */
+/* s337: settings singleton + mm_ui_element(_composite) slots 2/3/11 re-verified
+   (CONFLICTS:863/:513/:514/:515/:521; bodies 0x14026cf10/0x1401df700/0x1401df7a0/
+   0x1401df890/0x1401e0200; fresh vt decode: base 0x140b93570 COL 0x140bde1f0
+   TD .?AUmm_ui_element@@, composite 0x140babb70 COL 0x140bd6ac8
+   TD .?AUmm_ui_element_composite@@). */
+struct pw_h_settings_singleton { /* static block &0x140cff680, accessed via settings_singleton_accessor @0x14026cf10 (DCLP, guard dword 0x140d02038, TLS slot4 via gs:[0x58]); init fn 0x14026cf90 (sole E8 from accessor, 1185b) zeroes head + [single+0x48..]=-1 qwords @0x14026cfeb-43-class, then 32x dword stamps via 0x1408d22a0 (body shape, semantics not walked) */
+    uint8_t pad_00[0x48];
+    int64_t sentinel_48;  /* +0x48 = -1 lanes @0x14026cfeb-43 fresh (eight qword lanes +0x48..+0x78 step8 recorded in dump head only) */
+};
+struct pw_h_ui_element_constructed_fields { /* self (rcx) after ui_element_base_ctor_chain @0x1401df700 */
+    void *vtable_base;       /* +0x00 = base 0x140b93570 then restamped composite 0x140babb70 @0x1401df74b-752 */
+    float pos_x;             /* +0x08 xmm1 @0x1401df713 */
+    float pos_y;             /* +0x0c xmm2 @718 */
+    float pos2_x;            /* +0x10 xmm3 @71d (project-helper origin; slot3 inherit target) */
+    float pos2_y;            /* +0x14 stack40 @722-728 (project origin; slot3 inherit target) */
+    uint32_t field_18;       /* +0x18 [rsp+0x48] dword @72d-731 */
+    uint16_t visible_word;   /* +0x1c = 1 @734 (visible byte+0x1c=1, pad+0x1d=0) */
+    uint8_t pad_1e;          /* +0x1e = 0 @73a */
+    uint8_t pad_1f;
+    uint64_t field_20;       /* +0x20 = 0 @740 (slot3 parent ptr read here) */
+    float field_28;          /* +0x28 = 1.0f bits @744 */
+    /* children ring at +0x30: {buckets@+0x30, cap@+0x38, head@+0x3c, count@+0x40} -- zeroed @75d-764; same ring in slots 2/3/4/5/6/7/8/11 */
+    uint16_t sign_word_48;   /* +0x48 = 0 word @767 then sign bytes [+0x48]/[+0x49] from comiss vs xmm3/xmm1 @783/790 */
+    uint32_t field_4a;       /* +0x4a [rsp+0x50] @76b-76f (slot4 packed colour home) */
+};
+/* Slot2 detach @0x1401df7a0: walk1 nulls ctx+0x188/+0x190 on child-match then vcall+0x10(child,ctx); walk2 (NO byte+0x1c gate) vcall+0x00(child,1); then free buckets when cap!=0 (zero buckets/cap/count @857-85f) else head=0 @865. 2 divs (one per walk) STAY DIV. */
+struct pw_h_ui_detach_ctx { /* rdx arg to slot2 */
+    uint8_t pad_00[0x188];
+    void *focus_188;         /* +0x188 nulled on child match @0x1401df7ef */
+    void *focus_190;         /* +0x190 nulled on child match @0x1401df7ff */
+};
+/* Slot11 search @0x1401e0200: FORWARD ascending (inc esi @0x1401e0314) -- distinct from slot6/7 reverse (count-1). Inside-rect gate (comiss x4 vs rectmin r14=[rsp+0xc0]/rectmax rbp=r9, child w/h [+0x10/0x14]) -> vcall+0x60(child) slot12 test al -> return child; else vcall+0x58(child slot11, rect args) test rax -> return. Project helper 0x1401e03d0 (fresh 280b/69 insns ret @0x1401e04af, E8x27) called once per visible child. 1 div STAY DIV. */
+/* s338: guarded label/colour setters + editbox gamepad legs + sound-from-field + nav-maintain
+   (CONFLICTS:522/:523/:524/:525/:526/:527; bodies 0x1401e0ee0/0x1401e0f70/0x1401e18e0/
+   0x1401e2280/0x1401e3660/0x1401e4100; fresh vt decode: editbox_content 0x140b14050
+   COL 0x140be6400 TD .?AUeditbox_content@c_ui_element_editbox@@ slot15=THIS,
+   mm_ui_element_editbox 0x140b8b7b8 COL 0x140be9908 TD .?AUmm_ui_element_editbox@@ slot15=THIS). */
+struct pw_h_ui_guarded_label { /* dst (rcx) shared by string-set 0x1401e0ee0 + colour-set 0x1401e0f70 */
+    void *vtable_base;       /* +0x00 */
+    /* +0x30 label/geometry object passed to rebuild 0x1401ba790 / 0x1401ba990 */
+    uint8_t pad_30[0x28];
+    void *geom_58;           /* +0x58 geometry ptr swapped by colour-set via 0x1408bce20 (0x18-stride fields +0x28/+0x38 in geom) */
+    uint32_t colour_60;      /* +0x60 packed copy @0x1401e0fcd (colour-set) */
+    uint8_t dirty_64;        /* +0x64 byte cleared @0x1401e0fd0 */
+    /* +0x78 str16 buf ptr (string-set writes; colour-set reads for rebuild) */
+    uint8_t pad_78[8];
+    uint32_t str_len_80;     /* +0x80 stored len @0x1401e0f48 (string-set guard cmp vs [src+8] @0x1401e0f03) */
+    /* +0x94 packed colour bytes (guard cmp x4 @0x1401e0f93-class) */
+    uint32_t colour_94;
+};
+struct pw_h_ui_editbox_gamepad { /* editbox (rcx) for fetch 0x1401e18e0 + show 0x1401e2280 */
+    uint8_t pad_00[0x30];
+    uint32_t cursor_30;      /* +0x30 shown=0 @0x1401e22b8 / fetched=len @0x1401e1a4c */
+    uint8_t flag_40;         /* +0x40 =1 on fetch success @0x1401e1a4f */
+    uint32_t len_copy_44;    /* +0x44 <-- [+0xc0] on show @0x1401e229f/a5 */
+    uint8_t pad_45[0x23];
+    uint8_t active_68;       /* +0x68 show gate !=0 @0x1401e228a */
+    /* str16 at +0xb8: {buf@+0xb8, len@+0xc0}; maxlen +0xcc clamp/show arg */
+    void *str_buf_b8;
+    uint32_t str_len_c0;
+    uint32_t maxlen_cc;      /* +0xcc fetch clamp min @0x1401e1939-41 / show stack arg @0x1401e22f0 */
+    uint32_t len_dc_copy;    /* +0xdc --> [+0x64] on show @0x1401e22a8 */
+    uint8_t in_gamepad_e8;   /* +0xe8 fetch gate !=0 @0x1401e18ff / show gate ==0 then =1 @0x1401e2296/b1 */
+};
+/* Editbox ctx (rdx): byte+0x198 gates Steam show @0x1401e22bf; byte+0x199=1 set on show exit (except inactive gate bypasses ret with NO store fresh @0x1401e2294->230b); fetch requires initial byte[rdx]!=0 @0x1401e1915. Utils ctx 0x140cc5660 via IAT [0x140a97be8]=SteamInternal_ContextInit; slots +0xa8 length / +0xb0 fetch / +0xa0 show (A pins). */
+/* Sound-from-field @0x1401e3660: holder temp [rsp+0x48]={ptr,ref@+8} frame object released by plain dec (sized-free 0x14095c65c sizes 8/0x10 @0x1401e36ab/b8); NO pitch/filter write after ac300 @0x1401e368d. Nav-maintain @0x1401e4100: candidates ring {buckets@[rbp-0x20], cap@[rbp-0x18], head@[rbp-0x14], count@[rbp-0x10]}; focused [navctx+0x1d8], pending [navctx+0x1f8] gated [navctx+0x1f0], collect gate byte[navctx+0x1e8], throttle stamp dword[navctx+0x4a8] vs time 0x140174e40; 4 divs STAY DIV. */
+/* s339: nav render + keyboard/mouse/pointer steps + value-noise twins
+   (CONFLICTS:528/:529/:530/:531/:532/:533; bodies 0x1401e4360/0x1401e5190/
+   0x1401e52e0/0x1401e55d0/0x1401e6ed0/0x1401e74e0; fresh GL imports
+   glDisable [0x140a97648] / glDepthMask [0x140a976f0] / glEnable [0x140a97700];
+   fresh consts 1.0f [0x140bb434c], 2.0f [0x140bb4698], 0.5f [0x140bb413c],
+   -0.0f sign mask [0x140bb6380], hash 43758.546875 [0x140bb4da4] +
+   12.9898/78.233/137.315/7.693/6.0/15.0/10.0 fresh decodes). */
+struct pw_h_navctx { /* rcx in 0x1401e4360 render + 0x1401e5190/52e0/55d0 steps (rsi/rbx homes) */
+    uint8_t pad_00[0x10];
+    float scale_w_10;        /* +0x10 = 2*scale or 2.0f-bits @0x1401e43a1/b3 (render); read *0.5f in steps */
+    float scale_h_14;        /* +0x14 = 2.0f or 2.0/scale @0x1401e43c2/ba (render); read *0.5f in steps */
+    uint8_t pad_18[0x1b0];
+    void *focused_1d8;       /* +0x1d8 focused elem (1e4100 maintain + 1e55d0 store @56f2; byte+0x1d focus flag via +0x68/+0x70) */
+    void *captured_1e0;      /* +0x1e0 captured elem (1e5190 forward +0xb0 @51ec / release +0x80 @522c; 1e52e0 press store @53d6) */
+    uint16_t word_1e8;       /* +0x1e8 word cleared FIRST in 1e5190 @51b0 + 1e55d0 @55f4 (1e52e0 does NOT clear it) */
+    uint32_t dword_1ec;      /* +0x1ec dword cleared @51bc (1e5190 first) */
+    uint8_t pad_1f0[0x10];
+    void *vt_200;            /* +0x200 subobj whose [rax] vcall begins render @43da/4429; +0x200 arg to both draws */
+    uint8_t pad_208[0x270];
+    float half_neg_478;      /* +0x478 = -0.5*scale_w @43ec (render halfs; +0x47c=-0.5*scale_w @43fe, +0x480=-0.5*scale_h @4412, +0x484=+0.5*scale_h @440a) */
+    uint8_t byte_488;        /* +0x488 press-edge byte (1e52e0 gate @5363 store @536f; 1e55d0 hit-test gate @5689) */
+};
+/* Nav render @0x1401e4360: GL pair glDisable(0xb71)+glDepthMask(0)+glDisable(0xb44) before draws,
+   glEnable(0xb71)+glDepthMask(1)+tail-jmp glEnable(0xb44) after; draws slot4 0x1401df950 then
+   slot5 0x1401dfb20 with identical args (rcx=navctx, rdx=app, r8=navctx+0x50, r9=navctx+0x200,
+   stack halfs). NO ret in 410B (tail-jmp exit fresh). */
+/* Kbd-capture @0x1401e5190: code [rsp+0x70]==0 -> mouse step 0x1401e52e0 @5206; flag edi==1 ->
+   captured vcall+0x80 + byte[captured+0x1e]=0 @5239 + [navctx+0x1e0]=0 @523d. */
+/* Mouse step @0x1401e52e0 (749B 5-frag): press leg vcall+0x88 @54a0 + byte[focused+0x1e]=1 @54b2;
+   release leg vcall+0x90 @5593 + byte[captured+0x1e]=0 @55a5 (null-guarded); focus flag
+   byte+0x1d cleared @551b on hit-change release leg. Pointer step @0x1401e55d0 (603B):
+   NO edge gate; dispatch focused vcall+0xc0 @57e3; ret=(byte+0x488!=0 && +0x1e0!=0). */
+/* Value-noise twins (discriminator = sqrt/normalize legs):
+   - gradient @0x1401e6ed0 (1508B): dims {sx@+0,sy@+4} + seed r9d USEd (ebp @f26);
+     2x floor 9d97d8, 4x sqrt-normalize (sqrtss/9db3e4 pairs @ffd-152), 8x sin-hash
+     (9dac20+9d9b34, consts 12.9898/78.233/137.315/7.693), hash*43758.546875 [0x140bb4da4],
+     (2h-1) remap, falloff cubic 6.0/15.0/10.0. Sole caller frag 0x14071bcab of
+     camera_freefly_update chain 0x14071b630-0x14071be81, dims {0x200,0x200} fresh.
+   - plain @0x1401e74e0 (1127B): dims {sx@+0,sy@+4}; r9d/stack args spilled UNUSED @4e3-e7;
+     2x floor, 8x sin-hash corners, bilinear+falloff; NO db3e4/sqrtss legs fresh.
+   Do NOT merge. */
+struct pw_h_noise_dims {
+    int32_t sx;              /* +0x00 scale_x @0x1401e6ee8 / @0x1401e74fb */
+    int32_t sy;              /* +0x04 scale_y @0x1401e6eed / @0x1401e7500 */
+};
+/* s340 block: finite-validate / matrix-compose / binding-collapse / debug-logger / fs-probe layouts (fresh bodies scratch/objdump_*_s340.txt). */
+/* transform_finite_validate @0x1401e7ce0: const double triple at rcx (lanes +0x00/+0x08/+0x10); per lane fpclass 0x1409cc2c4 -> cmp ax,1 fail, then ucomisd self setp fail; ret 1 pass / 0 fail. Failing = zero/Inf/NaN; passing = normal+denormal. */
+typedef struct pw_h_finite_triple {
+    double lane0; /* +0x00 */
+    double lane1; /* +0x08 */
+    double lane2; /* +0x10 */
+} pw_h_finite_triple;
+/* matrix_compose_from_elem_mats @0x1401e7ec0: rcx=dstA (rbx), rdx=srcB (rsi), xmm2=scale (xmm6), r9=out (rdi); mat4 ops 1779c0/178570/8f2b90/17b0c0/17ae10; const rows [0x140bb54d0]=(1,0,0,0), [5520]=(0,1,0,0), [5830]=(0,0,1,0), [5d90]=(0,0,0,1); translation lanes +0x30/+0x34/+0x38 lerp. */
+/* binding_script_vm_str_op_collapse @0x1401ec260: state rcx, ring rdx, out r8, flag r9b; ring elem tag 0xa immediate; str16 churn reserve/memcpy/free; shrink guard 1408e13a0 when count>0x20. */
+/* c_debug_logger: FILE* @+0x10; ring @+0x18 {buf@+0x18, cap@+0x20, head@+0x24, count@+0x28, elemsize 0x10 {ptr@+0, len@+8}}; out str16 @+0x38 (slot1 dump target, seed "Last log messages:\n" @0x140b92888). vtable 0x140b99640: slot0 1eec30 append+flush (mode==3), slot1 1eedc0 dump-to-buf. */
+/* fs_probe_file_open_read_close @0x1401f0220: gate rcx (rbx) { serving@+0x98, submit@+0x9c, cv@+0x50 }; path str16 rdx (rsi); wide resolve + 2x '/'->'\\' passes (cmpw 0x2f @f0320/f0360); _wfopen_s-class 1409afc4c mode L"rb" @0x140b8511c; fclose-class 1409b0454; ticket finish inc [+0x98] on both legs. */
+typedef struct pw_h_fs_gate {
+    uint8_t _pad50[0x50]; /* +0x00..+0x4f (cv obj @+0x50) */
+    uint8_t _cv[0x48];    /* +0x50..+0x97 */
+    uint32_t serving;     /* +0x98 */
+    uint32_t submit;      /* +0x9c */
+} pw_h_fs_gate;
+/* s341 block: fs-cluster layouts (fresh bodies scratch/objdump_*_s341.txt). Ticket-gate struct reuses pw_h_fs_gate (s340); no redefinition here (would collide). */
+/* list_directory_wide @0x1401f0680: gate rcx (rsi), dir str16 rdx (r14), out T48 ring r8 (r15), exclude-ext str24 r9 (r13 {ptr,len}), sort flag stack+0x20 ([rbp+0x310]), include-dirs flag stack+0x28 ([rbp+0x318]). Ring header {buf@+0x00, cap@+0x08, head@+0x0c, count@+0x10}; grow 1408e5280 max(2cap,0x20); append slot=((head-1)+count)%cap (div @0x1401f0baa, head loaded @0x1401f0ba0 dec-in-reg). */
+typedef struct pw_h_dir_entry_t48 {
+    pw_msvc_string path;  /* +0x00 */
+    uint64_t mtime_unix;  /* +0x20 FILETIME->unix magic @0x1401f0b3b-66 */
+    uint8_t attr;         /* +0x28 */
+    uint8_t is_dir;       /* +0x29 */
+} pw_h_dir_entry_t48; /* stride 0x30; hdr {buf@+0, cap@+8, head@+0xc, count@+0x10} */
+/* write_file_copy_data @0x1401f0ee0: mgr rcx (rbp), path rdx (rsi), data r8 (rdi); temp str16 {buf@[rsp+0x20], len@[rsp+0x28]}; writer 1401f1320 flag=0. */
+/* fs_write_bin_and_delete_original @0x1401f0f90: gate rcx (rsi), path rdx ([rbp-0x59]), data r8 (rdi), r9 unused fresh. Blob {md5 hdr16@+0x00 via 184de0, origlen@+0x10, payload@+0x14 deflate 17d880}; name=path+'.bin' [0x140b93020]; write flag=0 @0x1401f1184; DeleteFileW IAT [0x140a971e8] @0x1401f124f second ticket unconditional. */
+typedef struct pw_h_bin_sidecar_blob {
+    uint8_t md5_hdr[16];  /* +0x00 md5(payload) via 0x140184de0 */
+    uint32_t orig_len;    /* +0x10 */
+    uint8_t payload[];    /* +0x14 deflate stream */
+} pw_h_bin_sidecar_blob;
+/* write_file_at_virtual_path @0x1401f1320: gate rcx (rdi), path rdx (r15), data r8 (r14), flag r9b (r12b); flag!=0 abs / flag==0 user-base 1f43e0+concat; fopen _wfopen_s 9afc4c mode wide L"wb" [0x140b85100] hex 77006200 fresh; fwrite 9b188c 0x1000 chunks. */
+/* read_entire_file_at_user_path_copy_out @0x1401f1650: mgr rcx passthrough, path rdx passthrough, out str16 r8 (rdi); temp {[rsp+0x20] buf, [rsp+0x28] len}; callee 1401f1900. */
+/* read_bin_sidecar_or_original @0x1401f16f0: mgr rcx (r13), base rdx (r15), out r8 (r12); binname=base+'.bin'; binbuf {[rbp-0x38], len [rbp-0x30]}; origbuf {[rbp-0x48], len [rbp-0x40]}; hdr16 [rbp-0x18], tmp16 [rbp-0x28]; sidecar leg len>=0x14 + memcmp16 @0x1401f1800 + inflate 17dd50 @0x1401f1848; fallback leg read-orig 1401f1900 @0x1401f1861; both r9d=0 flag-0. */
+/* s342 H fs-cluster tail: ticketed whole-file read + temp/user writes + tree copy + image loadflip.
+   (plain C, no includes; fs gate reuse: {+0x50 CV, +0x9c submit, +0x98 serve}). */
+
+/* tick: acquire lock 0x14095e8d0, submit [gate+0x9c]++/CV-wait 0x14095ec38(gate+0x50) until submitted==[gate+0x98],
+   unlock 0x14095e8f4; finish = relock + [gate+0x98]++ + notify 0x14095ebc4 + unlock. Short turns, unlock precedes I/O. */
+
+/* 0x1401f1900 read_entire_file_at_user_path blob out {+0x00 buf, +0x08 len} */
+struct h_fs_blob { void *buf; uint32_t len; }; /* out +0/+8 pins @0x1401f1b75/78 */
+
+/* 0x1401f1ce0 temp-workshop write: gate = arg2 rdx->rbx; arg1 rcx saved [rbp-0x59] unused for gate */
+struct h_fs_temp_path { void *out_rcx; void *gate_rdx; const void *rel_r8; const void *data_r9; }; /* data {+0 buf, +8 size} @0x1401f1f14-1b */
+
+/* 0x1401f1fa0 copy-tree stack ring (T32 collect) */
+struct h_fs_t32_ring { void **buckets; uint32_t cap; uint32_t head; uint32_t count; }; /* grow 0x1408e13a0 @0x1401f26bc; push div @0x1401f26e3 */
+
+/* 0x1401f2e60 image load out dims via *r9/*stack */
+struct h_fs_image_dims { uint32_t w; uint32_t h; }; /* stores @0x1401f317d/181; flip div w @0x1401f314c */
+
+/* 0x1401f3300 generated blob stack {+0 buf, +8 len} from 0x1401f3d50 */
+struct h_fs_gen_blob { void *buf; uint32_t len; }; /* fwrite edx=1 r8d=len @0x1401f34bc/c2; free gated @0x1401f34dc */
+
+/* s343 H fs temp/delete cluster: encoded-temp write + user-rel deletes + temp-path query.
+   (plain C, no includes; fs gate reuse: {+0x50 CV, +0x9c submit, +0x98 serve}). */
+
+/* tick: acquire lock 0x14095e8d0, submit [gate+0x9c]++/CV-wait 0x14095ec38(gate+0x50) until submitted==[gate+0x98],
+   unlock 0x14095e8f4; finish = relock + [gate+0x98]++ + notify 0x14095ebc4 + unlock. Short turns, unlock precedes I/O. */
+
+/* 0x1401f3570 encoded-temp write: gate rcx->rdi; src-desc rdx->r15 (gen via 1f3d50); rel r8->r12; out-path wstring r9->rsi (move-leg @0x1401f3653-3663) */
+struct h_fs_encoded_temp_write { void *gate; const void *src_desc; const void *rel; void *out_path; }; /* blob {buf,len} stack [rsp+0x20/28] @0x1401f3613; wide wb @0x140b85100; sil ret @0x1401f3768 */
+
+/* 0x1401f37a0 / 0x1401f3910 user-rel wrappers: convert 17b5c0 + base 1f43e0 + concat 93b400 -> joined [rsp+0x50]; copy to temp [rsp+0x28] (SSO/heap); delegate 1f3c20 (file, flag r15b) / 1f3a80 (tree) */
+struct h_fs_user_rel_delete { void *mgr; const void *rel_path; uint8_t flag; }; /* file ret discarded @0x1401f38cd; tree ret ignored (void) */
+
+/* 0x1401f3a80 gated tree-delete wrapper: pre round-trip wide->narrow 8dcc90 @0x1401f3acf + narrow->wide 17b6b0 @0x1401f3adc; in-place '\\'->'/' normalize @0x1401f3b80; delegate 1f4770 @0x1401f3bad */
+struct h_fs_tree_delete_path { void *gate; void *path_str16; }; /* ret ignored; walk lives in callee 1f4770 */
+
+/* 0x1401f3c20 gated single-path delete: flag r8b->r14b; widen 8dcc90 @0x1401f3cc3; delegate shell-delete 1f4260 @0x1401f3cd0; al preserved movzx edi,al @0x1401f3cd5 */
+struct h_fs_gated_delete { void *gate; void *path_str16; uint8_t flag; }; /* bool ret @0x1401f3d1c */
+
+/* 0x1401f3e90 get-temp-path-wide: out wstring rcx->rbx; GetTempPathW ecx=0x104 rdx=&[rsp+0x30] @0x1401f3ec7 via IAT [0x140a97158]; (ret-1)>0x103 @0x1401f3ee1 -> empty assign [0x140ae18ec] */
+struct h_fs_temp_path_out { void *out_wstring; }; /* seed SSO empty @0x1401f3ecf-ed6; rax=rbx ret @0x1401f3f28 */
+
+/* s344 H fs delete-shell/userbase/recursive-delete + circular-progress/string-table cluster:
+   (plain C, no includes; fs gate reuse: {+0x50 CV, +0x9c submit, +0x98 serve} in callers only). */
+
+/* 0x1401f4260 flag-dispatch delete: path wstring rcx->rdi; use_shell dl (test @0x1401f4287); shell leg widen 8dcc90 @0x1401f4293 + SHFILEOPSTRUCTW op=3 @0x1401f42b1 flags 0x654 @0x1401f42be via IAT [0x140a97850]; plain leg DeleteFileW IAT [0x140a971e8] @0x1401f430f */
+struct h_fs_delete_shell { void *path_wstring; uint8_t use_shell; }; /* bool ret movzx bl @0x1401f4322; sole caller 1f3c20 @0x1401f3cd0 */
+
+/* 0x1401f4350 TLS override accessor: guard [0x140d03050], static narrow str16 [0x140d04ad0] ({buf@+0,len@+8,cap@+0x10}); slow init 17b550 @0x1401f43a1 + atexit 0x140a95c10 @0x1401f43ad */
+struct h_vfs_override_static { void *buf; uint32_t len; uint32_t pad; void *cap_view; }; /* len@+8 gates 1f43e0 @0x1401f4412; sole owner 1f43e0 x2 */
+
+/* 0x1401f43e0 user-base resolve: out wstring rcx->rbx (rdx ignored); override hit -> convert 17b5c0 @0x1401f4422; miss -> SHGetFolderPathW [0x140a97860] csidl 0x801a @0x1401f4443 + concat L"\Stormworks\" [0x140b93040] len 0xc via 93b5e0 @0x1401f44e4; fail -> empty [0x140ae18ec] @0x1401f4521 */
+struct h_vfs_user_base { void *out_wstring; }; /* rax=rbx ret @0x1401f4539; E8x48 binary-wide */
+
+/* 0x1401f4770 recursive wide delete walk: gate rcx->r15 (passthrough to self-call); path wstring rdx->rdi; saved-cwd seed [rbp-0x50]; len guard (len-1)<=0x100 @0x1401f4817; pattern path+L"\*" [0x140b93030] @0x1401f4831; dir-bit only test @0x1401f487f */
+struct h_fs_recursive_tree_walk { void *gate; void *path_wstring; void *saved_cwd_seed; }; /* FindFirst/Next/Close + DeleteFileW + RemoveDirectoryW + SetCurrentDirectoryW; E8x2 (wrapper + self) */
+
+/* 0x1401f4b80 circular progress 32-seg build: holder rcx->rsi; xmm1 start-float, xmm2 sweep-float (negated xorps [0x140bb6380] @0x1401f4be8); target [[rcx+8]+0x30] @0x1401f4bff; seg verts stride 0x18 @r14+0x1c; centre from [+0x48..+0x54] *0.5 [0x140bb413c]; angle step pi [0x140bb4830]=3.14159.. *0.03125 [0x140bb3e84]; loop ebp 0..0x20 (33 trips) @0x1401f4d48 */
+struct h_ui_circular_progress_holder { void *inner; float x0; float x1; float y0; float y1; uint32_t word58; }; /* +0x48/+0x4c/+0x50/+0x54 floats, +0x58 word; callers 1f4db0 (vt-slot0 [0x140b8d270]) + 27dfd0 */
+struct h_ui_circular_segment_vert { float a; float b; float c; uint32_t word58; float d; float e; }; /* 0x18 stride stores @0x1401f4d20-40 (r14-4..r14+0x10) */
+
+/* 0x1401f68e0 string-table full clear: table rcx->rbx; ring8db930(rcx+0xb0) @0x1401f68fb; six embedded legs {buf,cap,head,count} @(0x98/a0/a4/a8) (0x80/88/8c/90) (0x68/70/74/78) (0x50/58/5c/60) (0x38/40/44/48) (0x20/28/2c/30); tail 8db930(rcx+8) @0x1401f6b61 */
+struct h_string_table_ring { void *buf; uint32_t cap; uint32_t head; uint32_t count; }; /* stride 0x18 (lea*3) or 0x20 (shl5) per leg; divl %cap x6; entry jmp-stub a95c40 */
+
+/* s345 H blob-transfer / string-ring / Steam-job cluster: mode ctx + callresult job + static table.
+   (plain C, no includes; holder {stream+0x10, obj+0x18, mode+0x20, flagbyte+0x24}; blob {ptr+0, len+8}). */
+
+/* 0x1401f6ed0 blob->string: holder rcx->r14; out rdx->rdi {buf+0, len+8}; mode0 temp str16 [rsp+0x30] + convert 93c3b0 @0x1401f6f2a; mode1 slice [stream+8]-[[*stream]] @0x1401f6f40/@0x1401f6fe9 */
+struct h_blob_ctx_to_string { void *blob0; uint32_t bloblen; void *pad8; void *stream; void *obj; uint32_t mode; uint8_t flagbyte; }; /* blob0+0, len+8, stream+0x10, obj+0x18, mode+0x20 */
+struct h_blob_out { void *buf; uint32_t len; }; /* realloc-if-len-differs + memcpy; modes>1 no-op */
+
+/* 0x1401f7050 string->blob: ctx rcx->rdi; src rdx->rsi {ptr+0, len+8}; mode0 append [obj+0x488]/[0x490] + tail-jmp memcpy @0x1401f70b9; mode1 ctx realloc + 0x18 wrapper {@+0=ctx,@+8=ctxbuf,@+0x10=len,@+0x14=flagbyte} @0x1401f7114-48 -> [ctx+0x10] */
+struct h_blob_ctx_from_string { void *buf; uint32_t len; void *wrap; void *obj; uint32_t mode; uint8_t flagbyte; }; /* buf+0, len+8, wrap+0x10, obj+0x18, mode+0x20, flag+0x24 */
+
+/* 0x1401f7160 string-ring copy: dst rcx->rdi, src rdx->r14; rings {buf+0,cap+8,head+0xc,count+0x10,tail+0x18 dword,tailbyte+0x1c}; elem stride 0x10 {buf+0,len+8,cap+0xc} */
+struct h_str16_ring { void *buf; uint32_t cap; uint32_t head; uint32_t count; uint32_t tail18; uint8_t tail1c; };
+struct h_str16_ring_elem { void *buf; uint32_t len; uint32_t cap0c; }; /* 0x10 stride, shl4 @0x1401f71b4 */
+
+/* 0x1401f7560 UGC-query submit job: job rcx->rbx; filter rdx->r15 ring; cb r8->rdi [job]; owner r9->rsi [job+8]; subring job+0x48 (copy 1f7160 @0x1401f7589); token [job+0x38]; handle [job+0x20], self [job+0x28], handler [job+0x30]=&1f7320; type r12d ([filter+0x18]!=0?6:0) @0x1401f7595-a4 */
+struct h_steam_job { void *cb; void *owner; void *ccb10; uint64_t handle20; void *self28; void *handler30; uint64_t token38; uint32_t page40; }; /* +0x00 cb, +0x08 owner, +0x10 CCB, +0x20 handle, +0x28 self, +0x30 handler, +0x38 token, +0x40 page, +0x48 subring, +0x64 tagflag */
+
+/* 0x1401f7320 completion: job rcx->r14 (h_steam_job); result rdx->rsi {status+8==1, count+0xc}; elem stride 0x2630; GetQueryUGCResult vcall+0x28 @0x1401f73d2; ReleaseQuery vcall+0x98 @0x1401f74e8/@0x1401f7537; paginate ==0x32 via [job+0x40]++ @0x1401f7423 */
+struct h_steam_job_result_elem { uint8_t opaque2630[0x2630]; }; /* ring elem stride 0x2630, imul @0x1401f73ab */
+
+/* 0x1401f7a20 static string table get-or-init: TLS slot4 guard [0x140d02034]; table &0x140d0a900 (2723 x 0x18 elems, ctor 20efe0/dtor 1addb0); query-ring zeros 0x140d1a848..0x140d1a8a8 + str-init &0x140d1a898 @0x1401f7af2; atexit 0xa95c50 */
+struct h_static_str_table_elem { void *lit; void *buf; uint32_t len; }; /* stride 0x18: {ptr+0, buf+8, len+0x10}; setter 1f7b30 neighbour */
+
+/* s346 H string-table setter/lookup + dual-read-parse + deferred-destroy + mesh-register cluster.
+   (plain C, no includes; static table &0x140d0a900 x2723 stride 0x18; mgr ring {buckets+0x18,cap+0x20,head+0x24,count+0x28}). */
+
+/* 0x1401f7b30 setter: table rcx, idx edx movsxd, src r8; elem=rcx+idx*0x18 {[elem]=src lit @0x1401f7b4b, buf+8 via reserve 17ca10 @0x1401f7b67, len+0x10 strlen @0x1401f7b60}; tail-jmp memcpy @0x1401f7b84 */
+struct h_static_str_table_elem346 { void *lit; void *buf; uint32_t len; uint32_t pad14; }; /* stride 0x18, len+1 memcpy */
+
+/* 0x14020c2b0 dual: holder rcx->r12, ctx rdx->rbx ([rbx+8] gate), path r8->rsi, type r9d->edi; type==4 -> 1f1900 @0x14020c30e else 183bc0 @0x14020c3a4; parse doc [rbp-0x28] {buf+0,len+8 @0x1401f6ed0-shape, streamword, ...}; meta-dispatch 8f71e0 @0x14020c481 stack20=r12 */
+struct h_dual_io_doc { void *buf; uint32_t len; uint32_t streamw; void *stream10; void *obj18; uint32_t mode20; uint8_t flag24; }; /* doc args at 8f71e0: rcx=&doc, rdx=filebuf, r8=stream-or-0 */
+
+/* 0x14020e550 lookup: out rcx->rdi, id edx; slot rbx=id*24; getter 1f7a20 x3; len==0 -> 17b4a0 copy @0x14020e593 else reserve+memcpy @0x14020e5b4/c7; doneflag [rsp+0x20]=1 @0x14020e5cd */
+struct h_static_str_lookup_out { void *buf; uint32_t len; }; /* out str16 shape {buf+0,len+8} */
+
+/* 0x14020efe0 elem ctor: rcx=elem; [elem+8]=0,[elem+0x10]=0 @0x14020eff3-f6 + 17b550(elem+8) @0x14020effa; lea-registered in 95c9f8 at 1affcf/1b177c/1f7a6b */
+struct h_vec24_elem346 { void *lit; void *buf; uint32_t len; }; /* 0x18 stride, ctor zero+reset (dtor 1addb0 frees buf) */
+
+/* 0x14020f1c0 slot1: event rcx->rbx {container+8}; call [container.vt+8](container,mgr) @0x14020f1d0; null-guarded tail-jmp [container.vt+0](container,1) @0x14020f1e9; vt 0x140b83b98 slot0=210d80 slot1=THIS; next pdata 0x14020f200 separate string-builder */
+struct h_event_destroy_object { void *vt; void *container; }; /* +0x08 container; slot0 0x140210d80 restamp+free0x10 */
+
+/* 0x14020f8a0 get-or-create: mgr rcx->r15 ring {buckets+0x18,cap+0x20,head+0x24,count+0x28}; key r8->rsi {buf+0,len+8,cap+0xc}; holder r9->r12 (**holder early-out @0x14020f8c5); entry 0x58 {...+0x48 str16 key, +0x50 len}; wrapper 0x10 {entry+0,0+8} @0x14020f9a9; load_mesh 2106f0 @0x14020fa06 ignored; divs @0x14020f8f4/@0x14020f930/@0x14020fa47 */
+struct h_named_mesh_mgr { uint8_t pad18[0x18]; void **buckets; uint32_t cap; uint32_t head; uint32_t count; };
+struct h_named_mesh_entry { uint8_t opaque48[0x48]; void *keybuf; uint32_t keylen; uint32_t keycap; }; /* 0x58 entry: key str16 at +0x48 */
+struct h_named_mesh_wrapper { void *entry; uint32_t zero8; }; /* 0x10 wrapper via 8ec660 */
+/* s347 H deferred-queue / event-destroy-vt / extension-predicate / key-table cluster.
+   (plain C, no includes; ring header {buckets+0,cap+8,head+0xc,count+0x10}; deferred evt 0x10 {vt+0,target+8}). */
+
+/* 0x14020ff20 get-or-create: ring rcx->rbx, cell rdx->rdi ([cell]=container @0x14020ff6e, [cell+8]=owner rcx @0x14020ff3f); container 0x10 vt 0x140b62cf8->0x140b772e8 (+8=0) @0x14020ff52-66; event 0x10 vt 0x140bb02b0->0x140b68cf8 (+8=container) @0x14020ff86-9a; inline append grow max(2cap,0x20) 8e2260 @0x14020ffbb, div @0x14020ffd5 */
+struct h_deferred_geo_cell { void *container; void *owner; };
+struct h_deferred_geo_event { void *vt; void *target; }; /* vt 0x140b68cf8 slot0=210d80 slot1=twin-side; twin 20fff0 evt 0x20 */
+
+/* 0x1402104f0 field-drain: owner rcx->r13 (registry ring owner+0x18 {+0,+8,+0xc,+0x10}, count [owner+0x28]); field rdx->r14 (**field target); holder {items+8,count+0x10,stride 0x48}, slot tests [entry+8]<=1 @0x140210596; release evt 0x10 vt 0x140bb02b0->0x140b83b98 (+8=slotptr) -> 8f4750 push ring0 @0x140210604; shift divs @0x14021067d/687, shrink 8e2260 @0x1402106ce */
+struct h_deferred_registry_ring { void **buckets; uint32_t cap; uint32_t head; uint32_t count; }; /* header at owner+0x18 */
+struct h_deferred_holder { uint8_t flag0; uint32_t pad4; void *items8; uint32_t count10; }; /* items stride 0x48 (first qword per slot) */
+
+/* 0x140210d80 slot0 dtor: self rcx->rbx; restamp [self]=0x140bb02b0 @0x140210d94; dl&1 -> sized-free 0x10 via 95c65c @0x140210da1; vt homes 0x140b83b98/0x140b68cf8 slot0 (fresh qwords this session) */
+struct h_event_destroy_obj347 { void *vt; void *target; }; /* 0x10 obj; slot1 20f1c0 calls container vt+8 then tail slot0 */
+
+/* 0x140211690 hex: out rcx->rsi {buf+0,len+8}, bytes rdx->rbp, count r8 IGNORED fresh; fixed 20-byte loop @0x1402116cd, table 0x140b75ab8 '0123456789ABCDEF' fresh */
+struct h_hex_out { void *buf; uint32_t len; }; /* per-nibble reserve-append 17ca10 @0x1402116fa/727 */
+
+/* 0x140212050 extension: path rcx->rbx {buf+0,len+8} (len zeroed both exits @0x1402122e3/30a); last-dot walk 9a5050 vs '.' @0x140ae1f54 @0x1402120a0; substr 17bc40 @0x1402120c6; 12 NUL-inclusive prefix cmps .xml/.ogg/.mesh/.phys/.anim/.glslv/.glslf/.glslh/.txtr/.png/.txt/.bin */
+struct h_path_str16_347 { void *buf; uint32_t len; }; /* temp substr [rbp-0x18] freed both legs; al=1/0 ret */
+
+/* 0x140213e30 key-table init: table rcx->r14 (135 entries x 0x58, bulk-ctor 95c9f8 @0x140213e8e ctor 218880/dtor 21aca0); entry {name str16 @+0x08?, cat+0x14, lookup-str16 @+0x18, len+0x20, slotA+0x28/2c/30/34, slotB+0x38/3c, -1 pair+0x40/48, flags+0x50}; generated hotkeys 'action_hotkey_'+'%d' @0x140b11400/0x140b84bdc loop cmp 0x30 @0x140216843; singleton &0x140d07a80 getter 21abb0 */
+struct h_key_table_entry { void *namebuf; uint32_t namelen; uint32_t cat14; void *str18buf; uint32_t len20; uint32_t slotA28; uint32_t slotA2c; uint32_t slotA30; uint32_t slotA34; uint32_t slotB38; uint32_t slotB3c; uint64_t m1_40; uint64_t m1_48; uint32_t flags50; }; /* stride 0x58; ctor 218880 defaults cat=5, 106/106/9/9, 49/49, -1/-1, 0x01000000 */
+/* s348 H key-table getter / transform codec / blob compress / item-subserialize / chat cluster.
+   (plain C, no includes; stream {cursor+8, remaining+0x10, mode@+0x14}; str16 {buf+0,len+8}). */
+
+/* 0x14021abb0 singleton getter: guard [0x140d1a8ac], table &0x140d07a80 (135x0x58), init 213e30 @0x14021abf1, lock 95c818/unlock 95c7b8, atexit 95cce4; returns table ptr (rax) */
+struct h_key_table_singleton348 { uint8_t storage_0xce80; }; /* 135-byte-stride entries below; getter only */
+
+/* 0x14021b7f0 transform codec: stream rcx->rbx {cursor@+8, remaining@+0x10, mode@+0x14}; out rdx->rsi 0x78B (12 doubles: [0..0x58] 9 lanes, gaps +0x18/+0x38 never stored fresh, +0x60/68/70 tail); local identity seed [0x140bb5d90]={0,0,0,1} fresh @0x14021b827; wire 24B vec + 16B mat, gated >=0x18/>=0x10 */
+struct h_stream_cursor { void *cursor8; uint32_t remaining10; uint8_t mode14; };
+struct h_transform_block_78 { double lane00; double lane08; double lane10; double gap18; double lane20; double lane28; double lane30; double gap38; double lane40; double lane48; double lane50; double gap58; double tail60; double tail68; double tail70; }; /* 0x78: gap58/gaps never stored fresh per E pin concurred */
+
+/* 0x14021ce40 compress / 0x14021cf70 decompress: blob pair {buf+0,len+8}; core 17d880 deflate / 17dd50 inflate; bound max(len*0x6e/100+0x80, len+len/0x7c00*5+0x85) fresh @0x14021ce73-a8; out = u32 origlen header + payload; decompress header [in] u32 trusted @0x14021cfa3, alloc(header,0x10) unchecked @0x14021cfc9 */
+struct h_blob_pair348 { void *buf; uint32_t len; }; /* scratch {ptr,len} on stack in both fns */
+
+/* 0x14021d3f0 c2s item subserialize gap leaf (NO .pdata): sub rcx->r9 {i32@+0,+4,+8, bool@+0xc, i32@+0xd unaligned, i32@+0x14, bool@+0x18} span 0x19; stream rdx mono-mode @+0x14, silent short-read skip (I32@+0 read-zero lane @0x14021d3fd) */
+struct h_c2s_item_sub19b { int32_t f00; int32_t f04; int32_t f08; uint8_t bool0c; int32_t f0d; int32_t f14; uint8_t bool18; }; /* 0x19 span; bools ==1-normalized both legs */
+
+/* 0x14021dc30 chat serialize slot0 (vt 0x140b4d678 fresh slot0=THIS, COLptr 0x140be9878): self rcx->rbx {str16 text@+0x10, str16 sender@+0x20}, stream rdx->rdi; 2x 1889c0 (call + tail-jmp), NO ret in 50B */
+struct h_chat_msg348 { void *vt; uint8_t pad08[8]; void *text_buf10; uint32_t text_len18; void *sender_buf20; uint32_t sender_len28; }; /* str16 blocks at +0x10/+0x20 via helper args */
+/* s349: S2C single-home exchange codecs + shared-dword codec (fresh bodies
+   21dc70/21de90/21ded0/21dfe0/21e160/21e2c0). stream = {cursor@+8 (u8*),
+   remaining@+0x10 (i32), mode@+0x14 (u8; 0=read, !=0=write)} -- fresh in all six.
+   Per-field silent-skip on remaining<width (cascade continues), except the
+   transponder tail lanes which short-RETURN. Bool lanes ==1-normalized on both
+   arms (read side collapses the wire byte to 0/1 in the object). */
+struct pw_h_s2c_set_popup_event_s349 { /* alloc 0x58, vt 0x140b5bc50 slot0 0x14021dc70 (TRUE .pdata 541B) */
+  uint8_t _hdr[0x10]; /* +0x00 type/vt -- codec never touches */
+  void *_str10_buf; uint64_t _str10_len; /* +0x10 str16 text -- net_str16_exchange 0x1401889c0 */
+  uint8_t bool20; uint8_t bool21; uint8_t _pad22[6]; /* +0x20/+0x21 ==1-norm */
+  void *_str28_buf; uint64_t _str28_len; /* +0x28 str16 */
+  int32_t f38; int32_t f3c; int32_t f40; int32_t f44; int32_t f48; int32_t f4c; int32_t f50; /* +0x38..+0x50 */
+  uint8_t _slack54[4]; /* +0x54..0x57 unwritten by codec; end +0x54 */
+};
+struct pw_h_s2c_peer_data_event_s349 { /* alloc 0x18, vt 0x140b7b340 slot0 0x14021ded0 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t peer_u16; /* +0x10 */
+  uint8_t bool12; uint8_t bool13; /* +0x12/+0x13 ==1-norm; end +0x14, slack 4B */
+};
+struct pw_h_s2c_door_seal_event_s349 { /* alloc 0x20, vt 0x140b64690 slot0 0x14021dfe0 (GAP) */
+  uint8_t _hdr[0x10];
+  int32_t f10; int32_t f14; int32_t f18; /* +0x10/+0x14/+0x18 */
+  uint8_t bool1c; uint8_t bool1d; /* +0x1c/+0x1d ==1-norm; end +0x1e, slack 2B */
+};
+struct pw_h_s2c_magall_event_s349 { /* alloc 0x30, vt 0x140b7b2d8 slot0 0x14021e160 (GAP) */
+  uint8_t _hdr[0x10];
+  double dbl10; /* +0x10 (12B block with f18) */
+  int32_t f18; int32_t f1c; int32_t f20; int32_t f24; /* +0x18/+0x1c/+0x20/+0x24 */
+  uint8_t bool28; /* +0x28 ==1-norm; end +0x29, slack 7B. NOTE: wire order is
+                     block/f1c/f20/bool28/f24 -- bool@+0x28 streams BEFORE
+                     i32@+0x24 (offset order != wire order). */
+};
+struct pw_h_s2c_transponder_event_s349 { /* alloc 0x28, vt 0x140b8a318 slot0 0x14021e2c0 (GAP) */
+  uint8_t _hdr[0x10];
+  double dbl10; /* +0x10 (12B block with f18) */
+  int32_t f18; int32_t f1c; int32_t f20; /* end +0x24, slack 4B. Self homed in r8
+                                           (not r9 as in the other four GAP codecs). */
+};
+/* shared dword codec 0x14021de90 (GAP, 38 vt homes): payload i32@+0x10 only;
+   end +0x14. Per-class allocs vary (0x18 typical; see F:433 for the 0x10 case). */
+struct pw_h_shared_dword_packet_s349 { uint8_t _hdr[0x10]; int32_t dword10; /* +0x10 */ };
+/* s350: s2c player-connected / shared-u16 / set-input-ai / repair-vehicle / shared-u16i32 / add-vehicle ctor */
+struct pw_h_s2c_player_connected_event_s350 { /* alloc per F:574 wire-0x03 family, vt 0x140b6b6b8 slot0 0x14021e510 (.pdata) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10 */
+  uint8_t _str18[0x10]; /* +0x18 str16 via 0x1401889c0 (16B slot assumed per family; codec writes str16 only) */
+  uint8_t bool28; uint8_t bool29; uint8_t bool2a; /* +0x28/+0x29/+0x2a ==1-norm; end +0x2b */
+};
+struct pw_h_shared_u16_packet_s350 { /* alloc 0x18 typical, 4 vt homes slot0 0x14021e660 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10; end +0x12, slack 6B at alloc 0x18 */
+};
+struct pw_h_s2c_set_input_ai_event_s350 { /* alloc 0x48, vt 0x140b82410 slot0-head 0x14021e760 (GAP) -> tail 0x14021ad20 */
+  uint8_t _hdr[0x10];
+  int32_t i32_10; /* +0x10 (head lane) */
+  uint8_t block14[0x30]; /* +0x14..+0x43 tail bool block (per A/F pins, attributed) */
+  uint8_t bool44; /* +0x44; end +0x45, slack 3B at alloc 0x48 */
+};
+struct pw_h_s2c_repair_vehicle_event_s350 { /* alloc 0x48, vt 0x140b10f90 slot0 0x14021ea40 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10 */
+  int32_t f14; int32_t f18; int32_t f1c; int32_t f20; int32_t f24; /* +0x14..+0x27 */
+  uint8_t blk28[0x18]; /* +0x28..+0x3f 24B block (movups+movsd) */
+  int32_t f40; /* +0x40; end +0x44, slack 4B */
+};
+struct pw_h_shared_u16i32_packet_s350 { /* alloc 0x18 exact, 4 vt homes slot0 0x14021f310 (GAP) */
+  uint8_t _hdr[0x10];
+  uint16_t u16_10; /* +0x10 */
+  int32_t i32_14; /* +0x14; end +0x18 == alloc (EXACT FIT) */
+};
+struct pw_h_s2c_add_vehicle_event_s350 { /* alloc 0xe0, vt 0x140b62d30 slot0-codec 0x14021fa00, ctor 0x14021f920 (.pdata) */
+  uint8_t _pad[0x8];
+  uint64_t wire_stamp_2b; /* +0x08 = 0x2b */
+  double one10; /* +0x10 = 1.0 (movabs 0x3ff0...) */
+  uint64_t zero18[2]; /* +0x18/+0x20 */
+  uint64_t zero28[2]; /* +0x28/+0x30 */
+  double one38; /* +0x38 = 1.0 */
+  uint64_t zero40[3]; /* +0x40/+0x48/+0x50 + +0x58 (4 qwords total with next) */
+  uint64_t zero58; /* +0x58 */
+  double one60; /* +0x60 = 1.0 */
+  uint64_t zero68[3]; /* +0x68/+0x70/+0x78 + +0x80 below */
+  uint64_t zero80; /* +0x80 */
+  double one88; /* +0x88 = 1.0 */
+  uint8_t str90[0x10]; /* +0x90 str16 init 0x14017b550 */
+  uint8_t strA0[0x10]; /* +0xa0 str16 init 0x14017b550 */
+  uint64_t zeroB0[5]; /* +0xb0..+0xd7 */
+  uint16_t zeroD8; /* +0xd8; ctor end +0xda */
+};
+/* s351: shared-two-i32 / workbench-inv / set-inv / offset-object / shared-3xi32 / add-hud-notification payloads */
+struct pw_h_shared_two_i32_packet_s351 { /* 15 vt homes slot0 0x14021fde0 (GAP); codec end +0x18, alloc per home (unwalked) */
+  uint8_t _hdr[0x10];
+  int32_t f10; /* +0x10 */
+  int32_t f14; /* +0x14; end +0x18 */
+};
+struct pw_h_s2c_update_workbench_inventory_event_s351 { /* alloc 0x30 per F:1145, vt 0x140b4d390 slot0 0x14021fe50 (GAP) */
+  uint8_t _hdr[0x10];
+  uint64_t q10; /* +0x10 */
+  int32_t f18; int32_t f1c; int32_t f20; int32_t f24; int32_t f28; /* +0x18..+0x2b; end +0x2c, slack 4B */
+};
+struct pw_h_s2c_set_inventory_event_s351 { /* vt 0x140b57920 slot0-head 0x14021ff90 (GAP) -> tail 0x1408f80f0; alloc per A/F pins (unwalked) */
+  uint8_t _hdr[0x10];
+  uint8_t blob10[0x10]; /* +0x10 embedded blob ring head (tail owns lanes per F:1066 pins, attributed) */
+};
+struct pw_h_s2c_offset_object_event_s351 { /* alloc 0x98 EXACT per F:1169, 2 vt homes slot0 0x1402201c0 (GAP) -> tail 0x140188bb0 */
+  uint8_t _hdr[0x10];
+  int32_t f10; /* +0x10 (head lane) */
+  uint8_t pad14[4]; /* +0x14..+0x17 */
+  uint8_t matrix18[0x80]; /* +0x18..+0x97 tail 80B matrix (per F:1169 pins, attributed); end +0x98 == alloc */
+};
+struct pw_h_shared_three_i32_packet_s351 { /* 4 vt homes slot0 0x140220200 (GAP); codec end +0x1c, alloc per home (unwalked) */
+  uint8_t _hdr[0x10];
+  int32_t f10; /* +0x10 */
+  int32_t f14; /* +0x14 */
+  int32_t f18; /* +0x18; end +0x1c */
+};
+struct pw_h_s2c_add_hud_notification_event_s351 { /* alloc 0x38 per F:1056, vt 0x140bb1c38 slot0 0x1402202a0 (.pdata) */
+  uint8_t _hdr[0x10];
+  uint8_t str10[0x10]; /* +0x10 str16 via 0x1401889c0 */
+  uint8_t str20[0x10]; /* +0x20 str16 via 0x1401889c0 */
+  int32_t f30; /* +0x30; end +0x34, slack 4B */
+};
+/* s352: shared-transform24-bool / give-rewards / shared-single-bool / initialise-map-data pair / set-map-label payloads */
+struct pw_h_shared_transform24_bool_packet_s352 { /* 2 vt homes slot0 0x1402203d0 (GAP); codec end +0x29 <= alloc 0x30 per A:975/F:870 pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B transform block (movups+movsd), guard rem>=0x18 */
+  uint8_t bool28; /* +0x28 */
+  uint8_t _pad29[7]; /* +0x29..+0x2f slack to alloc 0x30 */
+};
+struct pw_h_s2c_give_rewards_event_s352 { /* alloc 0x30 per A:1055/F:1058, vt 0x140b1c2d0 slot0 0x1402205d0 (GAP) -> tail 0x1408f8300 */
+  uint8_t _hdr[0x10];
+  uint8_t bool10; /* +0x10 ==1-normalized */
+  uint8_t _pad11[7]; /* +0x11..+0x17 */
+  uint8_t ring18[0x14]; /* +0x18 ring head (tail owns lanes per A/F pins, attributed); header to +0x2c */
+};
+struct pw_h_shared_single_bool_packet_s352 { /* 13 vt homes slot0 0x140220640 (GAP); codec end +0x11 <= alloc 0x18 per A/F/E/D home pins */
+  uint8_t _hdr[0x10];
+  uint8_t bool10; /* +0x10 ==1-normalized both arms */
+  uint8_t _pad11[7]; /* +0x11..+0x17 slack to alloc 0x18 */
+};
+struct pw_h_map_data_elem_s352 { /* 0x90B elem, codec slot0-elem 0x1402208e0 (.pdata chain) in parent 0x140220b60 ring @event+0x10 stride 0x90 */
+  uint8_t str00[0x10]; /* +0x00 str16 via 0x1401889c0 */
+  uint64_t q10; /* +0x10 */
+  int32_t f18; int32_t f1c; int32_t f20; /* +0x18/+0x1c/+0x20 */
+  uint8_t _pad24[4];
+  uint8_t sub28[0x18]; /* +0x28 sub-blob via 0x1408f84e0 (ring hdr; lanes per F:567 pins, attributed) */
+  uint8_t sub40[0x18]; /* +0x40 sub-blob via 0x1408f84e0 */
+  uint8_t _pad58[0x30]; /* +0x58 inner ring {buf@+0x58,cap@+0x60,head@+0x64,count@+0x68} + pad to +0x88 */
+  uint8_t bool88; /* +0x88 ==1-normalized */
+  uint8_t _pad89[3];
+  int32_t f8c; /* +0x8c; end +0x90 == elem size per E:507/F:567 pins */
+};
+struct pw_h_s2c_initialise_map_data_event_s352 { /* alloc 0x40 per E:506, vt 0x140ba0aa8 slot0 0x140220b60 (.pdata) -> tail 0x1408f8820 */
+  uint8_t _hdr[0x10];
+  uint8_t ring10[0x18]; /* +0x10 ring {buf@+0x10,cap@+0x18,head@+0x1c,count@+0x20} stride 0x90 elems */
+  uint8_t tail28[0x18]; /* +0x28 tail block via 0x1408f8820 (per E:506 pins, attributed) */
+};
+struct pw_h_s2c_set_map_label_event_s352 { /* vt 0x140b8aa90 slot0 0x140220d70 (.pdata self); item codec 0x140220c70 attributed */
+  uint8_t _hdr[0x10];
+  uint8_t ring10[0x14]; /* +0x10 ring {buf@+0x10,cap@+0x18,head@+0x1c,count@+0x20} stride 0x38 items */
+};
+/* s353: shared-blob-thunk / shared-two-int32-bool / set-camera-position / set-net-stats / set-peer-transform / set-animation-state payloads */
+struct pw_h_shared_blob_thunk_slot_s353 { /* slot0 0x140220e70 (GAP) tails to blob 0x140188f40; slot end +0x20 == alloc per F pins */
+  uint8_t _hdr[0x10];
+  uint8_t blob10[0x10]; /* +0x10 {ptr@+0x10,len@+0x18} u32-prefixed via tail */
+};
+struct pw_h_shared_two_int32_bool_packet_s353 { /* 6 vt homes slot0 0x140221180 (GAP); codec end +0x19 <= alloc 0x20 per A/E/F pins */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  int32_t i14; /* +0x14 */
+  uint8_t bool18; /* +0x18 ==1-normalized */
+  uint8_t _pad19[7]; /* +0x19..+0x1f slack to alloc 0x20 */
+};
+struct pw_h_s2c_set_camera_position_event_s353 { /* alloc 0x2c per E/F pins, vt 0x140b05c30 slot0 0x140221250 (GAP) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x0c]; /* +0x10 12B (8B+4B), guard rem>=0xc */
+  uint8_t block1c[0x10]; /* +0x1c 16B (movups), guard rem>=0x10; end +0x2c */
+};
+struct pw_h_s2c_set_net_stats_event_s353 { /* vt 0x140b76530 slot0 0x1402212d0 (GAP) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  uint16_t w14; /* +0x14 */
+  uint8_t _pad16[2];
+  int32_t i18; int32_t i1c; int32_t i20; int32_t i24; int32_t i28; int32_t i2c; /* +0x18..+0x2f; end +0x30 */
+};
+struct pw_h_s2c_set_peer_transform_event_s353 { /* alloc 0x38 per E/F pins, vt 0x140b4b478 slot0 0x140221470 (GAP); wire order != offset order */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B block, guard rem>=0x18 (wire 2nd) */
+  uint16_t w28; /* +0x28 u16, guard rem>=2 (wire 1st) */
+  uint8_t _pad2a[2];
+  int32_t i2c; /* +0x2c (wire 3rd) */
+  int32_t i30; /* +0x30 (wire 4th); end +0x34 <= alloc 0x38 */
+};
+struct pw_h_s2c_set_animation_state_event_s353 { /* alloc 0x20 per E/F pins, vt 0x140b4c920 slot0 0x140221560 (GAP); wire order == offset order */
+  uint8_t _hdr[0x10];
+  uint16_t w10; /* +0x10 */
+  uint16_t w12; /* +0x12 */
+  uint16_t w14; /* +0x14 */
+  uint8_t bool16; /* +0x16 ==1-normalized */
+  uint8_t bool17; /* +0x17 ==1-normalized */
+  uint8_t bool18; /* +0x18 ==1-normalized */
+  uint8_t bool19; /* +0x19 ==1-normalized */
+  uint8_t _pad1a[6]; /* +0x1a..+0x1f slack to alloc 0x20 */
+};
+/* s354: shared/single-home net-stream codec payloads discharged fresh (CONFLICTS:618-:623).
+   All GAP bodies (no .pdata): stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+id+pad) precedes payload. */
+struct pw_h_shared_i32_bool_event_s354 { /* SHARED-5 homes incl vt 0x140b1cc68 mod_file_download slot0 0x140221c20 (GAP); alloc 0x18 per A/F pins */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  uint8_t bool14; /* +0x14 ==1-normalized; end +0x15 <= alloc 0x18 */
+  uint8_t _pad15[3];
+};
+struct pw_h_s2c_respawn_character_event_s354 { /* single-home vt 0x140ae9988 slot0 0x140221cc0 (GAP); alloc 0x30 per A/E pins; wire order u16-first */
+  uint8_t _hdr[0x10];
+  uint16_t w10; /* +0x10 (wire 1st) */
+  uint8_t _pad12[6];
+  uint8_t block18[0x18]; /* +0x18 24B (movups+movsd), guard rem>=0x18 (wire 2nd); end +0x30 == alloc 0x30 */
+};
+struct pw_h_shared_sync_health_event_s354 { /* SHARED-2 homes vt 0x140b73ba8 c2s + 0x140b930c0 s2c slot0 0x140222140 (GAP); alloc 0x28 per A/F pins; bit-transparent dword lanes */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 */
+  uint8_t bool14; /* +0x14 ==1-normalized */
+  uint8_t _pad15[3];
+  int32_t i18; int32_t i1c; int32_t i20; int32_t i24; /* +0x18..+0x27; end +0x28 == alloc 0x28 */
+};
+struct pw_h_s2c_add_vehicle_physics_contact_event_s354 { /* single-home vt 0x140baf030 slot0 0x1402222b0 (GAP); alloc 0x40 per F pin (exact-fit); D audio identity refuted by TD fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; int32_t i18; /* +0x10..+0x1b */
+  uint8_t block1c[0x0c]; /* +0x1c 12B (movsd +0x1c, dword +0x24), guard rem>=0xc */
+  uint8_t block28[0x0c]; /* +0x28 12B (movsd +0x28, dword +0x30), guard rem>=0xc */
+  int32_t i34; /* +0x34 */
+  uint8_t bool38; /* +0x38 ==1-normalized (read/write short asymmetry fresh) */
+  uint8_t _pad39[3];
+  int32_t i3c; /* +0x3c tail; end +0x40 */
+};
+struct pw_h_s2c_add_vehicle_damage_event_s354 { /* single-home vt 0x140b83960 slot0 0x1402224d0 (GAP); alloc 0x30 per A/D/E/F pins; D audio identity refuted by TD fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* +0x10..+0x17 */
+  uint8_t block18[0x0c]; /* +0x18 12B (movsd +0x18, dword +0x20), guard rem>=0xc */
+  int32_t i24; int32_t i28; /* +0x24..+0x2b */
+  uint8_t bool2c; /* +0x2c ==1-normalized (write-short skips normalize fresh) */
+  uint8_t bool2d; /* +0x2d ==1-normalized (read-short reaches normalize @0x1402226bd fresh); end +0x2e <= alloc 0x30 */
+  uint8_t _pad2e[2];
+};
+struct pw_h_shared_spawn_fish_event_s354 { /* SHARED-2 homes vt 0x140b6adb0 s2c + 0x140b831e8 c2s slot0 0x1402226d0 (GAP); alloc 0x40 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* +0x10..+0x17 */
+  uint8_t block18[0x18]; /* +0x18 24B (movups+movsd), guard rem>=0x18 */
+  uint8_t block30[0x0c]; /* +0x30 12B (movsd +0x30, dword +0x38), guard rem>=0xc */
+  int32_t i3c; /* +0x3c tail; end +0x40 == alloc 0x40 */
+};
+/* s355: shared/single-home net-stream codec payloads discharged fresh (CONFLICTS:624-:629).
+   All GAP bodies (no .pdata): stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+id+pad) precedes payload. */
+struct pw_h_shared_24b_block_event_s355 { /* SHARED-5 homes incl vt 0x140b6d710 strike_lightning slot0 0x140222db0 (GAP); alloc 0x28 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18; end +0x28 == alloc 0x28 */
+};
+struct pw_h_s2c_spawn_meteor_event_s355 { /* single-home vt 0x140b79ab0 slot0 0x140222e00 (GAP); alloc 0x40 per A/F pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 */
+  uint8_t block28[0x0c]; /* +0x28 12B (movsd +0x28, dword +0x30), guard rem>=0xc */
+  int32_t i34; /* +0x34 */
+  uint8_t bool38; /* +0x38 ==1-normalized (write-short skips normalize fresh); end +0x39 <= alloc 0x40 */
+  uint8_t _pad39[7];
+};
+struct pw_h_s2c_meteor_impact_event_s355 { /* single-home vt 0x140ba07d0 slot0 0x140222f30 (GAP); alloc 0x30 per A/F pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 */
+  int32_t i28; /* +0x28 */
+  uint8_t bool2c; /* +0x2c ==1-normalized (write-short skips normalize fresh); end +0x2d <= alloc 0x30 */
+  uint8_t _pad2d[3];
+};
+struct pw_h_s2c_spawn_volcanic_eruption_event_s355 { /* single-home vt 0x140b6e468 slot0 0x140223010 (GAP); alloc 0x18 per A/F pins (exact-fit); NAMESAKE of finding 1's c2s volcano home -- different body */
+  uint8_t _hdr[0x10];
+  uint64_t q10; /* +0x10 single qword, guard rem>=8; end +0x18 == alloc 0x18 */
+};
+struct pw_h_s2c_sync_creative_menu_settings_event_s355 { /* single-home vt 0x140b11278 slot0 0x140223050 (GAP); alloc 0x38 per A/F pins; 33 bools wire order swaps +0x21/+0x22 */
+  uint8_t _hdr[0x10];
+  uint8_t bools[0x21]; /* +0x10..+0x30 (33B), each ==1-normalized, wire order +0x10..+0x20,+0x22,+0x21,+0x23..+0x30; end +0x31 <= alloc 0x38 */
+  uint8_t _pad31[7];
+};
+struct pw_h_shared_spawn_emp_event_s355 { /* SHARED-2 homes vt 0x140b72e38 c2s + 0x140ba7d70 s2c slot0 0x140223de0 (GAP); alloc 0x38 per A/F pins */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 */
+  int32_t i28; int32_t i2c; int32_t i30; /* +0x28..+0x33; end +0x34 <= alloc 0x38 */
+  uint8_t _pad34[4];
+};
+/* s356: spawn-explosion / shared vec3+i32 / set-master-data-tail / update-map-zone / add-map ctors (CONFLICTS:630-:635).
+   GAP codecs (223ed0/223f90/224020): stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_spawn_explosion_event_s356 { /* single-home vt 0x140b879f0 slot0 0x140223ed0 (GAP); alloc 0x30 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guard rem>=0x18 read @0x140223edc-ef / write @0x140223ef8-fb, advance @0x140223f12-17 only on taken lane */
+  int32_t i28; /* +0x28, guards @0x140223f24-27/@0x140223f35-38 -> ret 0x140223f82 on short (whole remainder abandoned, no next lane) */
+  int32_t i2c; /* +0x2c tail, guard @0x140223f50-53 -> ret; rets @0x140223f6e(read done)/@0x140223f82; end +0x30 == alloc 0x30 */
+};
+struct pw_h_shared_vec3_i32_event_s356 { /* SHARED-4 homes vt 0x140b5b310 s2c spawn_chaff + 0x140afa070 c2s spawn_meteor + 0x140b6aaa8 c2s spawn_rogue_wave + 0x140b97dd8 c2s spawn_whirlpool, slot0 0x140223f90 (GAP); alloc 0x30 per A/F pins; F s381 correction (qword=4, not s380 qword=1) concurred fresh */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B (movups+movsd), guards rem>=0x18 @0x140223f9c-9f/@0x140223fbb-be -> lane2 test @0x140223fde on short (cascade CONTINUES) */
+  int32_t i28; /* +0x28 tail, guard rem>=4 @0x140223fde-e1 -> ret @0x140224010 on short; rets @0x140223ffc/@0x140224010; end +0x2c <= alloc 0x30 (4B slack) */
+};
+struct pw_h_shared_set_master_data_event_s356 { /* SHARED-2 homes vt 0x140b9dfe8 s2c set_master_data + 0x140b91850 c2s set_master_data, slot0 0x140224020 (GAP) tail-trampoline: mov rax,rdx @0x140224020 / lea rdx,[rcx+0x10] / mov rcx,rax / jmp 0x1408f89d0 @0x14022402a (15B body, no ret); pair helper 0x1408f89d0 GAP: stream-in-rcx pair codec {i32@pair+0, i32@pair+4} swapped-arg; alloc 0x18 per A/F pins (exact-fit) */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* payload @+0x10/+0x14 via helper (obj+0x10 as pair base); end +0x18 == alloc 0x18 */
+};
+struct pw_h_s2c_update_map_addon_zone_event_s356 { /* single-home vt 0x140b77618 slot0 0x1402241b0 (TRUE pdata 0x1402241b0-0x14022426f 191B); alloc 0x40 per A/F pins; str16 field is pw_msvc_string-shaped 0x10B at +0x28 (ptr/len/cap) */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* +0x10 24B, guard cmp rem,0x18 @0x1402241ba jb skip-string @0x1402241fd (lane skipped, string lane still runs -- cascade) */
+  uint8_t str28[0x10]; /* +0x28 16B str16 via helper 0x1401889c0 @0x140224204 (stream rbx->rcx, [obj+0x28]->rdx); variable wire length, no fixed end */
+  int32_t i38; /* +0x38, guards @0x140224212-15/@0x140224222-25 -> ret-spill @0x140224264 (SHORT CHAIN-BREAK: skips i3c) */
+  int32_t i3c; /* +0x3c tail, guard @0x14022423c-3f -> shared ret @0x140224264-26e; fixed-lane end +0x40 == alloc 0x40 (exact-fit) */
+};
+struct pw_h_s2c_add_map_vehicle_event_s356 { /* single-home vt 0x140b02968 slot0 codec 0x1402242f0 (ctor is 0x140224270 TRUE pdata 119B; alloc 0x68 in helper 0x1408f8d40, exact-fit codec end per F s504) */
+  uint8_t _hdr[0x10]; /* +0x00 vptr 0x140b02968, +0x08 wire 0x37 */
+  int32_t i10; /* +0x10 zeroed by ctor */
+  uint8_t block18[0x18]; /* +0x18..+0x2f zeroed (qwords @+0x18/+0x20/+0x28) */
+  uint8_t field30[8]; /* +0x30 zeroed */
+  int32_t i38; /* +0x38 zeroed */
+  float f3c; /* +0x3c = 1.0f (0x3f800000) ctor @0x1402242ac */
+  uint16_t w40; /* +0x40 word 0 @0x1402242b3 */
+  uint8_t _pad42[6];
+  uint8_t str48[0x10]; /* +0x48 str16 init via 0x14017b550 @0x1402242c2 (ctor) */
+  uint8_t str58[0x10]; /* +0x58 str16 init via 0x14017b550 @0x1402242d3 (ctor); end +0x68 == alloc 0x68 */
+};
+struct pw_h_s2c_add_map_object_event_s356 { /* single-home vt 0x140b56328 slot0 codec 0x1402244e0 (ctor is 0x140224450 TRUE pdata 133B; alloc 0x80 in helper 0x1408f8e60, exact-fit codec end per F s507) */
+  uint8_t _hdr[0x10]; /* +0x00 vptr 0x140b56328, +0x08 wire 0x3a */
+  uint8_t zero10_47[0x38]; /* +0x10..+0x47 zeroed qwords/dwords by ctor */
+  int32_t i48; /* +0x48 = -1 ctor @0x140224492 (exchanged LAST on wire per F s507/maker note) */
+  uint64_t q4c; /* +0x4c zeroed @0x140224499 */
+  uint8_t _pad54[4];
+  uint8_t str58[0x10]; /* +0x58 str16 init via 0x14017b550 @0x1402244a8 */
+  uint8_t str68[0x10]; /* +0x68 str16 init via 0x14017b550 @0x1402244b9 */
+  uint64_t q78; /* +0x78 = 0x3f800000 qword-shape (1.0f bits in low dword, high dword 0) @0x1402244bf; span +0x78..+0x7f; end +0x80 == alloc 0x80 */
+};
+/* s357: vehicle-body-motion / shared motion (2 homes) / grounded-motion / add-local-research / shared research (3 homes) / set-unlocked-research stub (CONFLICTS:636-:641).
+   Stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_set_vehicle_body_motion_state_event_s357 { /* single-home vt 0x140b02468 slot0 0x140224ad0 (TRUE pdata 370B); alloc 0x28 per maker 0x1408f9240 fresh (wire 0x81) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x140224ae9-ec/@0x140224af9-fc jb lane2-test @0x140224b13 on short (cascade) */
+  int32_t i14; /* +0x14, guards @0x140224b19-1c/@0x140224b29-2c jb ring-lane @0x140224b43 on short */
+  void *ring_buf; /* +0x18 grow-buffer ptr via 0x1408d41c0 @0x140224bb7; cap/head in ring header per s356 class (not re-derived) */
+  int32_t /* +0x1c..+0x1f ring header (head/cap positions per s356 class; do not cite offsets beyond use) */;
+  uint32_t cnt20; /* +0x20 u16 count (word at +0x20, dword zero @0x140224b70 on clear) */
+  /* wire after +0x22: count x 0x30B elems via 0x140224900 (read @0x140224bda / write @0x140224c21); count==0/missing-rem uses zeroed count (read @0x140224bab); count-1>0x7fff reject @0x140224bbc-c7 */
+};
+struct pw_h_shared_motion_event_s357 { /* SHARED-2 homes vt 0x140b70810 s2c set_dynamic_motion_state (wire 0x82) + 0x140ba0488 s2c set_wildlife_motion_state (wire 0x84), slot0 0x140224c50 (GAP); alloc 0x40 per makers 0x1408f9400/0x1408f94f0 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guard rem>=4 @0x140224c5c-5f/@0x140224c6d-70 jb next-lane on short */
+  int32_t i14; /* +0x14, guards @0x140224c8e-91/@0x140224c9f-a2 jb 24B-test @0x140224cba on short */
+  uint8_t block18[0x18]; /* +0x18 24B (movups+movsd), guards rem>=0x18 @0x140224cc0-c3/@0x140224cde-e1 jb 16B-test @0x140224d06 on short */
+  uint8_t block30[0x10]; /* +0x30 16B tail, guard rem>=0x10 @0x140224d06-09 jb ret @0x140224d38 BEFORE mode dispatch; end +0x40 == alloc 0x40 */
+};
+struct pw_h_s2c_grounded_motion_event_s357 { /* single-home vt 0x140b87118 slot0 0x140224d40 (GAP); alloc 0x58 per maker 0x1408f9470 fresh (wire 0x83) */
+  uint8_t _hdr[0x10];
+  int32_t i10; int32_t i14; /* prefix lanes @+0x10/+0x14 (guards @0x140224d4c-75/@0x140224d7e-a7) */
+  uint8_t block18[0x18]; /* @+0x18 24B (mode @0x140224daa, guard @0x140224db0-d4) */
+  uint8_t block30[0x10]; /* @+0x30 16B (mode cmp @0x140224df6 BEFORE rem guard @0x140224dfc -- unlike shared sibling) */
+  int32_t i40; /* +0x40, guards @0x140224e32-35/@0x140224e43-46 jb lane5 @0x140224e5e on short */
+  int32_t i44; /* +0x44, guards @0x140224e64-67/@0x140224e75-78 jb 12B-test @0x140224e90 on short */
+  uint8_t tail48[0xc]; /* @+0x48 12B both-or-nothing (double @+0x48 + dword @+0x50), single rem>=0xc guard @0x140224e90-93 jb ret; end +0x54 <= alloc 0x58 (4B slack) */
+};
+struct pw_h_s2c_add_local_research_event_s357 { /* single-home vt 0x140b57778 slot0 0x140224ee0 (TRUE pdata 171B); alloc 0x30 per maker 0x1408f9090 fresh (wire 0x7d) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140224ef9-fc/@0x140224f09-0c jb str16-lane @0x140224f4b on short (cascade) */
+  int32_t i14; /* +0x14, reloaded-rem guard @0x140224f23-26 jb str16-lane BEFORE mode retest @0x140224f28 */
+  uint8_t str18[0x10]; /* +0x18 16B str16-shaped via subcall 0x1401889c0 @0x140224f52 (unconditional, no rem-guard at site) */
+  int32_t i28; /* +0x28 tail, guard cmp [rbx+0x10],4 @0x140224f57-5b jb ret @0x140224f80 BEFORE mode dispatch @0x140224f5d; fixed end +0x2c inside alloc 0x30 */
+};
+struct pw_h_shared_research_event_s357 { /* SHARED-3 homes vt 0x140b0dc70 s2c remove_local_research (0x7e) + 0x140b7ed00 s2c unlock_research (0x7f) + 0x140b74b40 c2s begin_research, slot0 0x140224f90 (GAP) tail-jmp str16; alloc 0x28 per s2c makers 0x1408f9100/0x1408f9170 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140224fa1-a4/@0x140224fb1-b4 jb str16-tail @0x140224ff7 on short */
+  int32_t i14; /* +0x14, reloaded-rem guard @0x140224fcd-d0 jb str16-tail BEFORE mode retest @0x140224fd2 */
+  uint8_t str18[0x10]; /* +0x18 16B str16-shaped (ptr@+0x18,len@+0x20 for makers); tail-jmp @0x140224ff7-ffe (add rdx,0x18; mov rcx,r8; jmp 0x1401889c0) -- NO trailing i32 */
+};
+struct pw_h_s2c_set_unlocked_research_event_s357 { /* single-home vt 0x140b0dd28 slot0 0x140225010 (GAP adapter stub 15B tail-jmp 0x1408f8ad0); alloc 0x28 per maker 0x1408f91e0 fresh (wire 0x7a) */
+  uint8_t _hdr[0x10];
+  uint8_t ring10[0x18]; /* +0x10 embedded int ring {buf@+0x10, cap@+0x18, head@+0x1c, count@+0x20} per A:1051 pin + maker zeros @0x1408f9213-1b; wire = u16 N + N*i32 via helper (variable) */
+};
+/* s358: on-use-inventory-equipment / shared play-equipment-sfx (2 homes) / use-rope-hook / shared itemsub (3 homes) / set-manual-door / shared vec (3 homes) (CONFLICTS:642-:647).
+   Stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_on_use_inventory_equipment_event_s358 { /* single-home vt 0x140b0bf28 slot0 0x140225240 (TRUE pdata 193B); alloc 0x40 per maker 0x140230020 fresh (wire 0x28) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x140225250-53/@0x140225261-64 jb str-lane @0x1402252a6 on short (cascade) */
+  int32_t i14; /* +0x14, reloaded-rem guard @0x14022527c-7f jb str-lane BEFORE mode @0x140225281 */
+  uint8_t item18[0x1c]; /* +0x18 itemsub/str field via CALL 0x14021d3f0 @0x1402252aa (unconditional); span +0x18..+0x33 */
+  uint8_t block34[0xc]; /* @+0x34 12B tail (double @+0x34 + dword @+0x3c), combined rem>=0xc guard @0x1402252af jb shared-ret; end +0x40 == alloc 0x40 */
+};
+struct pw_h_shared_play_equipment_sfx_event_s358 { /* SHARED-2 homes vt 0x140b63648 c2s play_equipment_sfx (wire 0x52) + 0x140b93350 s2c play_equipment_sfx (wire 0x29), slot0 0x140225310 (TRUE pdata 304B); alloc 0x38 per s2c maker 0x140230130 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140225329-2c/@0x140225339-3c jb str16 @0x14022537b on short */
+  int32_t i14; /* +0x14, reloaded-rem guard @0x140225353-56 jb str16 BEFORE mode @0x140225358 */
+  uint8_t str18[0x10]; /* +0x18 16B str16-shaped via CALL 0x1401889c0 @0x140225382 (unconditional) */
+  uint8_t b28; /* +0x28 bool (sete-normalize @0x140225387-8e; read-short normalizes, write-short rets untouched @0x1402253b5) */
+  int32_t i2c; /* +0x2c layout dword (f32 bits from maker; raw i32 in codec), guards @0x1402253e3-e6/@0x1402253f3-f6 */
+  int32_t i30; /* +0x30 tail layout dword, reloaded-rem guard @0x14022540d-10 jb ret BEFORE mode @0x140225412; fixed end +0x34 <= alloc 0x38 */
+};
+struct pw_h_s2c_use_rope_hook_event_s358 { /* single-home vt 0x140b7ec50 slot0 0x140225440 (TRUE pdata 460B); alloc 0x58 per maker 0x140230250 fresh (wire 0x22) */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10, guards rem>=2 @0x140225450-53/@0x140225463-66 jb lane2 @0x140225480 on short */
+  int32_t i14; /* +0x14, guards @0x140225486-89/@0x140225497-9a jb lane3 @0x1402254b2 */
+  int32_t i18; /* +0x18, guards @0x1402254b8-bb/@0x1402254c9-cc jb 12B @0x1402254e4 */
+  uint8_t block1c[0xc]; /* @+0x1c 12B (double @+0x1c + dword @+0x24), guards rem>=0xc @0x1402254ea-ed/@0x140225506-09 */
+  int32_t i28; /* +0x28, reloaded-rem guard @0x14022552c-2f jb str @0x140225556 BEFORE mode @0x140225531 */
+  uint8_t item2c[0x1c]; /* +0x2c itemsub/str field via CALL 0x14021d3f0 @0x14022555a (unconditional); span +0x2c..+0x47 */
+  uint8_t b48; /* +0x48 bool (sete-normalize @0x14022555f-67; write-short rets untouched @0x140225590) */
+  uint8_t block4c[0xc]; /* @+0x4c 12B tail (double @+0x4c + dword @+0x54), combined rem>=0xc guard @0x1402255bd-c0; end +0x58 == alloc 0x58 */
+};
+struct pw_h_shared_itemsub_event_s358 { /* SHARED-3 homes vt 0x140b6b558 s2c reload_ammo_belt + 0x140b6e838 s2c load_fish (wire 0xc2) + 0x140bae8b0 s2c load_coal, slot0 0x140225610 (TRUE pdata 466B); alloc 0x50 per load_fish maker 0x1402317f0 fresh */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10, guards rem>=2 @0x140225620-23/@0x140225633-36 jb lane2 @0x140225650 on short */
+  int32_t i14; /* +0x14, guards @0x140225656-59/@0x140225667-6a */
+  int32_t i18; /* +0x18, guards @0x140225688-8b/@0x140225699-9c */
+  int32_t i1c; /* +0x1c, guards @0x1402256ba-bd/@0x1402256cb-ce (dword slicing of the rope-hook 12B zone) */
+  int32_t i20; /* +0x20, guards @0x1402256ec-ef/@0x1402256fd-00 */
+  int32_t i24; /* +0x24, guards @0x14022571e-21/@0x14022572f-32 jb str @0x140225774 on short */
+  int32_t i28; /* +0x28, reloaded-rem guard @0x14022574a-4d jb str BEFORE mode @0x14022574f */
+  uint8_t item2c[0x1c]; /* +0x2c itemsub/str field via CALL 0x14021d3f0 @0x140225778 (unconditional); span +0x2c..+0x47 */
+  uint8_t b48; /* +0x48 bool tail (sete-normalize @0x14022577d-85; read-taken normalizes inline @0x1402257ad-b0, write-short rets untouched @0x1402257bc); fixed end +0x49 <= alloc 0x50 */
+};
+struct pw_h_s2c_set_manual_door_event_s358 { /* single-home vt 0x140b823a0 slot0 0x1402257f0 (GAP); alloc 0x30 per makers 0x140230600/0x1408f9560 fresh (wire 0x92) */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10, guards rem>=2 @0x1402257fd-01/@0x140225811-18 jb lane2 @0x140225833 on short */
+  int32_t i14; /* +0x14, guards @0x14022583c-40/@0x14022584e-52 */
+  int32_t i18; /* +0x18, guards @0x140225874-78/@0x140225886-8a */
+  int32_t i1c; /* +0x1c, guards @0x1402258ac-b0/@0x1402258be-c2 */
+  int32_t i20; /* +0x20, guards @0x1402258e4-e8/@0x1402258f6-fa */
+  int32_t i24; /* +0x24, guards @0x14022591c-20/@0x14022592e-32 jb bool1 @0x14022594e on short */
+  uint8_t b28; /* +0x28 bool (sete-normalize @0x14022594e-53; write-short skips cleanup to bool2-head @0x1402259df) */
+  uint8_t b29; /* +0x29 bool tail (sete-normalize on both entry paths @0x1402259ac-b1/@0x1402259df-e6; read-short reaches normalize-store @0x140225a03); end +0x2a <= alloc 0x30 */
+};
+struct pw_h_shared_vec_event_s358 { /* SHARED-3 homes vt 0x140b05db0 c2s spawn_coal + 0x140b61970 c2s launch_glowstick + 0x140ba36a0 s2c launch_flare (wire 0x93), slot0 0x140225a10 (GAP); alloc 0x38 per s2c makers 0x1402306f0/0x1408f95c0 fresh */
+  uint8_t _hdr[0x10];
+  uint8_t block10[0x18]; /* @+0x10 24B (movups+movsd), guards rem>=0x18 @0x140225a1c-1f/@0x140225a38-3b jb lane2 @0x140225a5e on short */
+  uint8_t block28[0xc]; /* @+0x28 12B (double @+0x28 + dword @+0x30), guards rem>=0xc @0x140225a64-67/@0x140225a7e-81 jb tail @0x140225aa4 on short */
+  int32_t i34; /* +0x34 raw-i32 tail (maker f32 bits; no float interpretation in codec), reloaded-rem guard @0x140225aa4-a7 jb ret BEFORE mode @0x140225aa9; end +0x38 == alloc 0x38 */
+};
+/* s359: set-vehicle-tooltip / set-vehicle-data / set-vehicle-team / shared spawn-projectile (2 homes) / spawn-impact / detonate-bomb (CONFLICTS:669-:674).
+   Stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_set_vehicle_tooltip_event_s359 { /* single-home vt 0x140b60cc8 slot0 0x140225ae0 (GAP); alloc 0x28 per factory maker 0x1408f9670 fresh (wire 0x96) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guard rem>=4 @0x140225ae6 jb str-tail @0x140225b14 on short (copy skipped only) */
+  uint8_t str18[0x10]; /* +0x18 str16-shaped via tail-jmp 0x1401889c0 @0x140225b1b (ALWAYS runs); span +0x18..+0x27; end +0x28 == alloc 0x28 */
+};
+struct pw_h_s2c_set_vehicle_data_event_s359 { /* single-home vt 0x140b66830 slot0 0x140225b20 (GAP); alloc 0x20 per makers 0x140230880/0x1408f96d0 fresh (wire 0x97) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x140225b2d-31/@0x140225b42-46 jb lane2 on short (preserve-seed) */
+  int32_t i14; /* +0x14, read arm xor ecx @0x140225b68 then guard @0x140225b6a-6e jb store-zero @0x140225b85 (zero-on-short) */
+  uint8_t b18; /* +0x18 bool (sete-normalize @0x140225ba8-ad; read-short normalizes, write-short rets untouched @0x140225be0); end +0x19 <= alloc 0x20 */
+};
+struct pw_h_s2c_set_vehicle_team_event_s359 { /* single-home vt 0x140b9f9b8 slot0 0x140225c10 (GAP); alloc 0x18 per factory maker 0x1408f9730 fresh (wire 0x98) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x140225c1d-21/@0x140225c2f-33 jb lane2 on short (preserve-seed) */
+  int32_t i14; /* +0x14 tail, read xor ecx @0x140225c52 + guard @0x140225c54-58 jb store-zero @0x140225c6f; end +0x18 == alloc 0x18 */
+};
+struct pw_h_shared_spawn_projectile_event_s359 { /* SHARED-2 homes vt 0x140b099a0 c2s spawn_projectile (wire 0x5e) + 0x140b61d88 s2c spawn_projectile (wire 0x9d), slot0 0x140225c90 (GAP); alloc 0x50 per s2c makers 0x1402309f0/0x1408f97f0 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140225c9c-9f/@0x140225cad-b0 jb lane2 @0x140225cc8 on short */
+  int32_t i14; /* +0x14, guards @0x140225cce-d1/@0x140225cdf-e2 jb 24B @0x140225cfa on short */
+  uint8_t block18[0x18]; /* @+0x18 24B (movups+movsd), guards rem>=0x18 @0x140225d00-03/@0x140225d1e-21 */
+  uint8_t pair30[0xc]; /* @+0x30 12B (double @+0x30 + dword @+0x38), guards @0x140225d4c-4f/@0x140225d68-6b */
+  uint8_t pair3c[0xc]; /* @+0x3c 12B (double @+0x3c + dword @+0x44), guards @0x140225d94-97/@0x140225db0-b3 jb tail @0x140225dd6 on short */
+  int32_t i48; /* +0x48 raw dword, guards @0x140225ddc-df/@0x140225ded-f0 jb ret on short */
+  int32_t i4c; /* +0x4c raw dword tail, reloaded-rem guard @0x140225e08-0b jb ret BEFORE mode @0x140225e0d; end +0x50 == alloc 0x50 */
+};
+struct pw_h_s2c_spawn_impact_event_s359 { /* single-home vt 0x140b8e370 slot0 0x140225e40 (GAP); alloc 0x68 per makers 0x140230b20/0x1408f9860 fresh (wire 0x9e) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140225e4d-51/@0x140225e62-66 */
+  int32_t i14; /* +0x14, guards @0x140225e88-8c/@0x140225e9a-9e */
+  uint8_t block18[0x18]; /* @+0x18 24B, guards @0x140225ec0-c4/@0x140225edf-e3 */
+  uint8_t pair30[0xc]; /* @+0x30 12B (double+i32), guards @0x140225f12-16/@0x140225f2f-33 */
+  uint8_t pair3c[0xc]; /* @+0x3c 12B (double+i32), guards @0x140225f60-64/@0x140225f7d-81 */
+  int32_t i48; /* +0x48 raw dword, guards @0x140225fae-b2/@0x140225fc0-c4 */
+  uint8_t b4c; /* +0x4c bool (sete-normalize @0x140225fe0-e5; write-short skips to u16-head @0x140226055) */
+  uint16_t pad4d; /* +0x4d pad byte before u16 lane */
+  uint16_t u4e; /* +0x4e, guards rem>=2 @0x140226042-45/@0x140226055-58 */
+  int32_t i50; /* +0x50, guards @0x140226078-7b/@0x140226089-8c */
+  int32_t i54; /* +0x54, guards @0x1402260aa-ad/@0x1402260bb-be */
+  uint8_t pair58[0xc]; /* @+0x58 12B tail (double+i32), reloaded-rem guard @0x1402260d6-d9; end +0x64 <= alloc 0x68 */
+};
+struct pw_h_s2c_detonate_bomb_event_s359 { /* single-home vt 0x140b591f8 slot0 0x140226120 (GAP); alloc 0x18 per factory maker 0x1408f9950 fresh (wire 0x9b) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x14022612c-2f/@0x14022613d-40 jb lane2 @0x140226158 on short (preserve-seed) */
+  uint16_t u14; /* +0x14 tail, reloaded-rem guard cmp eax,2 @0x140226158-5b jb ret BEFORE mode @0x14022615d (no-store-on-short); end +0x16 <= alloc 0x18 */
+};
+/* s360: play-sfx (0xa3) / pfx-play-once (0xa4) / shared vehicle-weapon-detonate+hook-fish+attach (0xa6/0x6e) / sync-creature-state (0xab) / play-creature-sfx (0xac) / set-input-buttons (0xa7) (CONFLICTS:675-:680).
+   Stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_play_sfx_event_s360 { /* single-home vt 0x140b9f360 slot0 0x140226190 (GAP); alloc 0x48 per makers 0x140230d30/0x1408f9ab0 fresh (wire 0xa3) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x14022619c-9f/@0x1402261ad-b0 jb 24B @0x1402261c8 on short (copy skipped only) */
+  uint8_t block18[0x18]; /* @+0x18 24B (movups+movsd), guards rem>=0x18 @0x1402261ce-d1/@0x1402261ec-ef */
+  int32_t i30; /* +0x30, guards @0x14022621a-1d/@0x14022622b-2e */
+  int32_t i34; /* +0x34, guards @0x14022624c-4f/@0x14022625d-60 */
+  int32_t i38; /* +0x38, guards @0x14022627e-81/@0x14022628f-92 */
+  int32_t i3c; /* +0x3c, guards @0x1402262b0-b3/@0x1402262c1-c4 jb ret @0x14022630e */
+  int32_t i40; /* +0x40 tail, reloaded-rem guard @0x1402262dc-df; end +0x44 <= alloc 0x48 (4B slack) */
+};
+struct pw_h_s2c_pfx_play_once_event_s360 { /* single-home vt 0x140b71540 slot0 0x140226310 (GAP); alloc 0x38 per factory maker 0x1408f9b20 fresh (wire 0xa4) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x14022631c-1f/@0x14022632d-30 jb 24B @0x140226348 on short */
+  uint8_t block18[0x18]; /* @+0x18 24B, guards rem>=0x18 @0x14022634e-51/@0x14022636c-6f */
+  int32_t i30; /* +0x30, guards @0x14022639a-9d/@0x1402263ab-ae jb ret @0x1402263f8 */
+  int32_t i34; /* +0x34 tail, reloaded-rem guard @0x1402263c6-c9; end +0x38 == alloc 0x38 */
+};
+struct pw_h_shared_vehicle_weapon_detonate_event_s360 { /* SHARED-3 homes vt 0x140b14710 s2c vehicle_weapon_detonate (wire 0xa6) + 0x140b567e8 c2s attach_to_scope + 0x140b77ce0 c2s hook_fish (wire 0x6e), slot0 0x140226400 (GAP); alloc 0x28 per s2c factory maker 0x1408f9bd0 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x14022640c-0f/@0x14022641d-20 */
+  int32_t i14; /* +0x14, guards @0x14022643e-41/@0x14022644f-52 */
+  int32_t i18; /* +0x18, guards @0x140226470-73/@0x140226481-84 */
+  int32_t i1c; /* +0x1c, guards @0x1402264a2-a5/@0x1402264b3-b6 jb ret @0x140226500 */
+  int32_t i20; /* +0x20 tail, reloaded-rem guard @0x1402264ce-d1; end +0x24 <= alloc 0x28 */
+};
+struct pw_h_s2c_sync_creature_state_event_s360 { /* single-home vt 0x140b608f0 slot0 0x140226510 (GAP); alloc 0x48 per makers 0x140230ef0/0x1408f9d50 fresh (wire 0xab) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x14022651c-1f/@0x14022652d-30 */
+  int32_t i14; /* +0x14, guards @0x14022654e-51/@0x14022655f-62 */
+  int32_t i18; /* +0x18, guards @0x140226580-83/@0x140226591-94 */
+  uint8_t block20[0x18]; /* @+0x20 24B, guards rem>=0x18 @0x1402265b2-b5/@0x1402265d0-d3 */
+  int32_t i38; /* +0x38, guards @0x1402265fe-601/@0x14022660f-12 */
+  int32_t i3c; /* +0x3c, guards @0x140226630-33/@0x140226641-44 */
+  int32_t i40; /* +0x40, guards @0x140226662-65/@0x140226673-76 jb ret @0x1402266c0 */
+  int32_t i44; /* +0x44 tail, reloaded-rem guard @0x14022668e-91; end +0x48 == alloc 0x48 */
+};
+struct pw_h_s2c_play_creature_sfx_event_s360 { /* single-home vt 0x140b66310 slot0 0x1402266d0 (GAP); alloc 0x18 per makers 0x140231000/0x1408f9dc0 fresh (wire 0xac) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x1402266dc-df/@0x1402266ed-f0 jb byte1 @0x140226708 on short */
+  uint8_t b14; /* +0x14 byte (raw movzx copy @0x140226717-1a, NO sete-normalize fresh), guards rem>=1 */
+  uint8_t b15; /* +0x15 byte tail (raw copy @0x140226749-4c), reloaded-rem guard @0x14022673a-3d; end +0x16 <= alloc 0x18 */
+};
+struct pw_h_s2c_set_input_buttons_event_s360 { /* single-home vt 0x140b4c9e8 slot0 0x140226770 (GAP); alloc 0x28 per factory maker 0x1408f9c30 fresh (wire 0xa7) */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10, guards rem>=2 @0x14022677c-7f/@0x14022678f-92 jb q18 @0x1402267ac on short */
+  uint16_t pad12; /* +0x12..+0x17 pad unexchanged (recorded fresh, matches maker zero-init) */
+  uint64_t q18; /* +0x18, guards rem>=8 @0x1402267b2-b5/@0x1402267c4-c7 jb ret @0x140226814 */
+  uint64_t q20; /* +0x20 tail, reloaded-rem guard @0x1402267e0-e3; end +0x28 == alloc 0x28 */
+};
+/* s361: set-input-axis (0xa8) / set-input-move (0xa9) / shared detach+setfishing+synctree (0x6c/0xae) / update-drill-rod-constraints split head+tail (0xb0, tail 0x14021b7f0) / component-drill-rod-constraint (0xb1) / snap-rope (0xb8) (CONFLICTS:681-:686).
+   Stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_set_input_axis_event_s361 { /* single-home vt 0x140ba83c8 slot0 0x140226820 (GAP); alloc 0x18 per factory maker 0x1408f9c90 fresh (wire 0xa8) */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10, guards rem>=2 @0x14022682c-2f/@0x14022683f-42 jb byte @0x14022685c on short */
+  uint8_t b12; /* +0x12 raw byte @0x14022686b-6e (NO normalize fresh), guards rem>=1 @0x140226862-65/@0x140226874-77 */
+  uint8_t pad13; /* +0x13 pad unexchanged */
+  int32_t i14; /* +0x14 tail, reloaded-rem guard @0x14022688e-91; end +0x18 == alloc 0x18 */
+};
+struct pw_h_s2c_set_input_move_event_s361 { /* single-home vt 0x140b5fcc0 slot0 0x1402268d0 (GAP); alloc 0x28 per makers 0x1408f9cf0/0x14022c000 fresh (wire 0xa9) */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10, guards rem>=2 @0x1402268dc-df/@0x1402268ef-f2 jb q14 @0x14022690c on short */
+  uint16_t pad12; /* +0x12..+0x13 pad unexchanged; qword lanes unaligned @+0x14/+0x1c (maker 2xf32x2 fill fresh) */
+  uint64_t q14; /* +0x14, guards rem>=8 @0x140226912-15/@0x140226924-27 jb ret @0x140226974 */
+  uint64_t q1c; /* +0x1c tail, reloaded-rem guard @0x140226940-43; end +0x24 <= alloc 0x28 (4B slack) */
+};
+struct pw_h_shared_i32_12b_event_s361 { /* SHARED-3 homes vt 0x140b650e0 c2s detach_from_ladder + 0x140b81778 c2s set_fishing_state (wire 0x6c) + 0x140b99678 s2c sync_tree_velocity (wire 0xae), slot0 0x140226980 (GAP); alloc 0x20 per s2c factory maker 0x1408f9e80 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x14022698c-8f/@0x14022699d-a0 jb 12B @0x1402269b8 on short */
+  uint8_t block14[0xc]; /* @+0x14 12B (movsd+dword), combined guard rem>=0xc @0x1402269b8-bb; end +0x20 == alloc 0x20 (+0x11..+0x13 pad unexchanged) */
+};
+struct pw_h_s2c_update_drill_head_s361 { /* single-home vt 0x140b10fd0 slot0 HEAD 0x140226a10 (GAP, tail-jmp @0x140226a4b to TRUE tail 0x14021b7f0-0x14021ba26); alloc 0x98 per makers 0x1408f9ee0/0x140231230 fresh (wire 0xb0); FULL codec wire is variable-by-tail, head-only fields below */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 head only, combined rem>=4 test @0x140226a16-1b jb tail-setup @0x140226a44 on short (copy skipped, tail runs) */
+  uint8_t sub18[0x80]; /* @+0x18 subobject exchanged by TAIL 0x14021b7f0 (24B+16B lanes in, 8x f64 stores @sub+0x60..+0x88-equiv fresh; maker seeds incl 1.0 @+0x18/+0x40/+0x68/+0x90) -- full subobject layout NOT pinned beyond tail stores this session, do not invent */
+};
+struct pw_h_s2c_component_drill_event_s361 { /* single-home vt 0x140b8b550 slot0 0x140226a50 (GAP); alloc 0x30 per makers 0x1408f9f90/0x140231350 fresh (wire 0xb1); TD singular 'constraint' verbatim */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards rem>=4 @0x140226a5d-61/@0x140226a6f-73 */
+  int32_t i14; /* +0x14, guards @0x140226a92-96/@0x140226aa4-a8 */
+  int32_t i18; /* +0x18, guards @0x140226ac7-cb/@0x140226ad9-add */
+  int32_t i1c; /* +0x1c, guards @0x140226afc-b00/@0x140226b0e-b12 jb 12B @0x140226b2b */
+  uint8_t block20[0xc]; /* @+0x20 12B, guards rem>=0xc @0x140226b31-35/@0x140226b4e-52 */
+  uint8_t b2c; /* +0x2c bool VALUE-NORMALIZED both dirs (sete precompute @0x140226b76-7b; read normalize @0x140226b98-a5; write-short NO normalize fresh); end +0x2d <= alloc 0x30 */
+};
+struct pw_h_s2c_snap_rope_event_s361 { /* single-home vt 0x140b06640 slot0 0x140226bd0 (GAP); alloc 0x30 per makers 0x1408fa040/0x140231440 fresh (wire 0xb8) */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10, guards rem>=2 @0x140226bdd-e1/@0x140226bf1-f5 jb i14 @0x140226c10 on short */
+  int32_t i14; /* +0x14, guards @0x140226c16-1a/@0x140226c28-2c */
+  int32_t i18; /* +0x18, guards @0x140226c4b-4f/@0x140226c5d-61 */
+  int32_t i1c; /* +0x1c, guards @0x140226c80-84/@0x140226c92-96 */
+  int32_t i20; /* +0x20, guards @0x140226cb5-b9/@0x140226cc7-cb (clean decode fresh, contra F:741 boundary worry) */
+  int32_t i24; /* +0x24, guards @0x140226cea-ee/@0x140226cfc-d00 jb bool @0x140226d19 */
+  uint8_t b28; /* +0x28 bool VALUE-NORMALIZED both dirs (sete precompute @0x140226d19-1e; read normalize @0x140226d3b-48; write-short NO normalize fresh); end +0x29 <= alloc 0x30 */
+};
+/* s362: sync-rope (0xba) / create-rope (0xb9) / destroy-rope (0xbb) / shared create-net+net-release (0xbc/0xbf) / shared sync-net+sync-sail (0xbd/0xc1) / net-capture (0xbe) (CONFLICTS:687-:692).
+   Stream = {uint8_t* cursor @+8; int32_t remaining @+0x10; uint8_t mode @+0x14 (0=read, !=0=write)}; obj header 0x10 (vptr+wireid8) precedes payload. */
+struct pw_h_s2c_sync_rope_event_s362 { /* single-home vt 0x140b0c000 slot0 0x140226d80 (GAP); alloc 0x40 per factory maker 0x1408fa110 fresh (wire 0xba) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140226d8c/@0x140226d9d */
+  int32_t i14; /* +0x14, guards @0x140226dbe/@0x140226dcf */
+  int32_t i18; /* +0x18, guards @0x140226df0/@0x140226e01 */
+  int32_t i1c; /* +0x1c, guards @0x140226e22/@0x140226e33 */
+  int32_t i20; /* +0x20, guards @0x140226e54/@0x140226e65 */
+  int32_t i24; /* +0x24, guards @0x140226e86/@0x140226e97 */
+  int32_t i28; /* +0x28, guards @0x140226eb8/@0x140226ec9 */
+  int32_t i2c; /* +0x2c, guards @0x140226eea/@0x140226efb */
+  int32_t i30; /* +0x30, guards @0x140226f1c/@0x140226f2d */
+  int32_t i34; /* +0x34, guards @0x140226f4e/@0x140226f5f */
+  int32_t i38; /* +0x38 tail, reloaded-rem guard @0x140226f7a-7d jb ret BEFORE mode @0x140226f7f; end +0x3c <= alloc 0x40 */
+};
+struct pw_h_s2c_create_rope_event_s362 { /* single-home vt 0x140b06fc8 slot0 0x140226fb0 (GAP); alloc 0x40 per factory maker 0x1408fa0a0 fresh (wire 0xb9) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140226fbd/@0x140226fcf */
+  int32_t i14; /* +0x14, guards @0x140226ff8/@0x14022700a */
+  int32_t i18; /* +0x18, guards @0x140227030/@0x140227042 */
+  int32_t i1c; /* +0x1c, guards @0x140227068/@0x14022707a */
+  int32_t i20; /* +0x20, guards @0x1402270a0/@0x1402270b2 */
+  int32_t i24; /* +0x24, guards @0x1402270d8/@0x1402270ea */
+  int32_t i28; /* +0x28, guards @0x140227110/@0x140227122 */
+  int32_t i2c; /* +0x2c, guards @0x140227148/@0x14022715a */
+  int32_t i30; /* +0x30, guards @0x140227180/@0x140227192 */
+  int32_t i34; /* +0x34, guards @0x1402271b8/@0x1402271ca */
+  int32_t i38; /* +0x38, guards @0x1402271f0/@0x140227202 */
+  uint8_t b3c; /* +0x3c bool VALUE-NORMALIZED on taken lanes (sete precompute @0x14022722b; read normalize @0x140227271-78; write-short SKIPS normalize -> @0x1402272b1 fresh) */
+  uint8_t b3d; /* +0x3d bool (sete @0x14022728c; read normalize @0x1402272dc-e3; write-short SKIPS normalize -> @0x1402272ef fresh) */
+  uint8_t b3e; /* +0x3e bool (sete @0x1402272f4; read normalize @0x14022733d-44; write-short RETS @0x1402273a6 WITHOUT normalize fresh) */
+  uint8_t b3f; /* +0x3f bool tail (sete r8b @0x140227354; read normalize @0x14022739b-a2 ret @0x140227381; write-short RETS WITHOUT normalize fresh); end +0x40 == alloc 0x40 */
+};
+struct pw_h_s2c_destroy_rope_event_s362 { /* single-home vt 0x140b8a218 slot0 0x1402273b0 (GAP); alloc 0x40 per factory maker 0x1408fa180 fresh (wire 0xbb) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x1402273bd/@0x1402273cf */
+  int32_t i14; /* +0x14, guards @0x1402273f2/@0x140227404 */
+  int32_t i18; /* +0x18, guards @0x140227427/@0x140227439 */
+  int32_t i1c; /* +0x1c, guards @0x14022745c/@0x14022746e */
+  int32_t i20; /* +0x20, guards @0x140227491/@0x1402274a3 */
+  int32_t i24; /* +0x24, guards @0x1402274c6/@0x1402274d8 */
+  int32_t i28; /* +0x28, guards @0x1402274fb/@0x14022750d */
+  int32_t i2c; /* +0x2c, guards @0x140227530/@0x140227542 */
+  int32_t i30; /* +0x30, guards @0x140227565/@0x140227577 */
+  int32_t i34; /* +0x34, guards @0x14022759a/@0x1402275ac */
+  uint8_t b38; /* +0x38 bool VALUE-NORMALIZED both dirs (sete @0x1402275ce; read normalize @0x1402275eb-f8 ret @0x1402275fc; write-short NO normalize fresh); end +0x39 <= alloc 0x40 */
+};
+struct pw_h_shared_20i32_event_s362 { /* SHARED-2 homes vt 0x140b7a9a8 s2c create_net (wire 0xbc) + 0x140b77d38 s2c net_release (wire 0xbf), slot0 0x140227630 (GAP); alloc 0x60 per BOTH factory makers 0x1408fa1f0/0x1408fa380 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x14022763c/@0x14022764d-region; 20x i32 @+0x10..+0x5c step4 total (own extraction x20) */
+  int32_t i14; /* +0x14 */
+  int32_t i18; /* +0x18 */
+  int32_t i1c; /* +0x1c */
+  int32_t i20; /* +0x20 */
+  int32_t i24; /* +0x24 */
+  int32_t i28; /* +0x28 */
+  int32_t i2c; /* +0x2c */
+  int32_t i30; /* +0x30 */
+  int32_t i34; /* +0x34 */
+  int32_t i38; /* +0x38 */
+  int32_t i3c; /* +0x3c */
+  int32_t i40; /* +0x40 */
+  int32_t i44; /* +0x44 */
+  int32_t i48; /* +0x48 */
+  int32_t i4c; /* +0x4c */
+  int32_t i50; /* +0x50 */
+  int32_t i54; /* +0x54 */
+  int32_t i58; /* +0x58 */
+  int32_t i5c; /* +0x5c tail, reloaded-rem guard @0x1402279ec-ef jb ret BEFORE mode @0x1402279f1; end +0x60 == alloc 0x60 */
+};
+struct pw_h_shared_24i32_event_s362 { /* SHARED-2 homes vt 0x140b17390 s2c sync_net (wire 0xbd) + 0x140b830c0 s2c sync_sail (wire 0xc1), slot0 0x140227a20 (GAP); alloc 0x70 per BOTH factory makers 0x1408fa270/0x1408fa480 fresh */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10; 24x i32 @+0x10..+0x6c step4 total (own extraction x24) */
+  int32_t i14; /* +0x14 */
+  int32_t i18; /* +0x18 */
+  int32_t i1c; /* +0x1c */
+  int32_t i20; /* +0x20 */
+  int32_t i24; /* +0x24 */
+  int32_t i28; /* +0x28 */
+  int32_t i2c; /* +0x2c */
+  int32_t i30; /* +0x30 */
+  int32_t i34; /* +0x34 */
+  int32_t i38; /* +0x38 */
+  int32_t i3c; /* +0x3c */
+  int32_t i40; /* +0x40 */
+  int32_t i44; /* +0x44 */
+  int32_t i48; /* +0x48 */
+  int32_t i4c; /* +0x4c */
+  int32_t i50; /* +0x50 */
+  int32_t i54; /* +0x54 */
+  int32_t i58; /* +0x58 */
+  int32_t i5c; /* +0x5c */
+  int32_t i60; /* +0x60 */
+  int32_t i64; /* +0x64 */
+  int32_t i68; /* +0x68 */
+  int32_t i6c; /* +0x6c tail, reloaded-rem guard @0x140227ea4-a7 jb ret BEFORE mode @0x140227ea9; end +0x70 == alloc 0x70 */
+};
+struct pw_h_s2c_net_capture_event_s362 { /* single-home vt 0x140b79820 slot0 0x140227ee0 (GAP); alloc 0x90 per factory maker 0x1408fa2f0 fresh (wire 0xbe); mat3-role subobject @+0x6c init via 0x140176860 in maker */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10, guards @0x140227eec/@0x140227efd; 21x i32 @+0x10..+0x60 step4 total (own extraction x21; E:1097 20x figure REFUTED fresh -- see SYMBOLS line) */
+  int32_t i14; /* +0x14 */
+  int32_t i18; /* +0x18 */
+  int32_t i1c; /* +0x1c */
+  int32_t i20; /* +0x20 */
+  int32_t i24; /* +0x24 */
+  int32_t i28; /* +0x28 */
+  int32_t i2c; /* +0x2c */
+  int32_t i30; /* +0x30 */
+  int32_t i34; /* +0x34 */
+  int32_t i38; /* +0x38 */
+  int32_t i3c; /* +0x3c */
+  int32_t i40; /* +0x40 */
+  int32_t i44; /* +0x44 */
+  int32_t i48; /* +0x48 */
+  int32_t i4c; /* +0x4c */
+  int32_t i50; /* +0x50 */
+  int32_t i54; /* +0x54 */
+  int32_t i58; /* +0x58 */
+  int32_t i5c; /* +0x5c (20th i32 lane, store @0x1402282ad) */
+  int32_t i60; /* +0x60 (21st i32 lane, store @0x1402282df) */
+  uint64_t q64; /* +0x64, guards rem>=8 @0x140228306/@0x140228318; store @0x140228312 */
+  uint8_t block6c[0x24]; /* @+0x6c 36B (movups+movups+dword @+0x8c), combined guard rem>=0x24 @0x140228334-37 jb ret BEFORE mode @0x140228339; end +0x90 == alloc 0x90 */
+};
+/* s363 block: s2c wire codecs 0xc0/0xb4/0xb5+0x6b-shared/0xc3/0xc4 + ring dispatcher (0x1402283a0/7d0/8e0/9a0/b30/c00).
+   Layouts from fresh objdumps scratch/objdump_{2283a0,2287d0,2288e0,2289a0,228b30,228c00_head,228c00_tail,188b50}_s363.txt
+   + factory makers scratch/objdump_{8fa400,8fa5b0,8fa640,8fa720,8fa780}_s363.txt (alloc/stamp/vt pins only). */
+struct pw_h_s2c_create_sail_event_s363 { /* single-home vt 0x140b9fc68 slot0 0x1402283a0 (GAP); alloc 0x68 per factory maker 0x1408fa400 fresh (wire 0xc0) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10; 21x i32 @+0x10..+0x60 step4 (own extraction x21 stores @0x1402283b7..0x14022879f; tail @+0x60 reloaded-rem guard @0x14022878e before mode @0x140228793) */
+  int32_t i14; /* +0x14 */
+  int32_t i18; /* +0x18 */
+  int32_t i1c; /* +0x1c */
+  int32_t i20; /* +0x20 */
+  int32_t i24; /* +0x24 */
+  int32_t i28; /* +0x28 */
+  int32_t i2c; /* +0x2c */
+  int32_t i30; /* +0x30 */
+  int32_t i34; /* +0x34 */
+  int32_t i38; /* +0x38 */
+  int32_t i3c; /* +0x3c */
+  int32_t i40; /* +0x40 */
+  int32_t i44; /* +0x44 */
+  int32_t i48; /* +0x48 */
+  int32_t i4c; /* +0x4c */
+  int32_t i50; /* +0x50 */
+  int32_t i54; /* +0x54 */
+  int32_t i58; /* +0x58 */
+  int32_t i5c; /* +0x5c (20th lane) */
+  int32_t i60; /* +0x60 (21st lane, tail); end +0x64 <= alloc 0x68 */
+};
+struct pw_h_s2c_hook_fish_event_s363 { /* single-home vt 0x140ba4b90 slot0 0x1402287d0 (GAP, ret-less tail-jmp); alloc 0x68 per factory maker 0x1408fa5b0 fresh (wire 0xb4); 64B block via tail-jmp 0x140188b50 */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10; 5x i32 @+0x10/+0x14/+0x18/+0x1c/+0x20 (stores @0x1402287ec/81f/852/885/8b8; lane5 @+0x20 reloaded-rem guard @0x1402288a6-a9 before mode @0x1402288ab) */
+  int32_t i14; /* +0x14 */
+  int32_t i18; /* +0x18 */
+  int32_t i1c; /* +0x1c */
+  int32_t i20; /* +0x20 */
+  uint8_t block24[0x40]; /* @+0x24 64B (add rdx,0x24 @0x1402288d0 + jmp 0x140188b50; helper: rem>=0x40 else silent no-op, 4x movups both dirs); end +0x64 <= alloc 0x68 */
+};
+struct pw_h_net_stream_exchange_2i32_12b_shared_s363 { /* SHARED 2-home codec: s2c set_fishing_state vt 0x140b627b0 + c2s spawn_drill_rod_storage vt 0x140b9bab0, slot0 0x1402288e0 (GAP); alloc 0x28 per s2c factory maker 0x1408fa640 fresh (wire 0xb5; c2s factory counterpart pins only) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 (rem>=4 guarded) */
+  int32_t i14; /* +0x14 (rem>=4 guarded) */
+  uint8_t block18[0x0c]; /* @+0x18 12B {qword @+0x18 (movsd), dword @+0x20}: combined guard rem>=0xc @0x14022894a-4d jb ret BEFORE mode @0x14022894f; end +0x24 <= alloc 0x28 */
+};
+struct pw_h_s2c_generate_fish_event_s363 { /* single-home vt 0x140b66370 slot0 0x1402289a0 (GAP); alloc 0x30 per factory maker 0x1408fa720 fresh (wire 0xc3) */
+  uint8_t _hdr[0x10];
+  uint16_t u10; /* +0x10 (rem>=2 guarded, store word @0x1402289ba) */
+  uint8_t _pad12[2]; /* +0x12 (alignment; not exchanged) */
+  int32_t i14; /* +0x14; 5x i32 @+0x14..+0x24 (stores @0x1402289f2/a27/a5c/a91/ac6) */
+  int32_t i18; /* +0x18 */
+  int32_t i1c; /* +0x1c */
+  int32_t i20; /* +0x20 */
+  int32_t i24; /* +0x24 */
+  int32_t i28; /* +0x28 (read-zero tail: xor ecx,ecx @0x140228aef before guard @0x140228af1; short-stream leaves 0); end +0x2c <= alloc 0x30 */
+};
+struct pw_h_s2c_set_char_orient_event_s363 { /* single-home vt 0x140b09de8 slot0 0x140228b30 (GAP); alloc 0x20 per factory maker 0x1408fa780 fresh (wire 0xc4) */
+  uint8_t _hdr[0x10];
+  int32_t i10; /* +0x10 (rem>=4 guarded) */
+  uint64_t q14; /* +0x14 (rem>=8 guarded, store @0x140228b7f) */
+  uint8_t bool1c; /* +0x1c sete-normalized 0/1 (precompute @0x140228ba3-a8); end +0x1d <= alloc 0x20 */
+  uint8_t _pad1d[3]; /* +0x1d (tail slack, never exchanged) */
+};
+struct pw_h_network_event_ring_s363 { /* ring arg of network_event_ring_serialize 0x140228c00 (TRUE pdata 10964B); stream arg {cursor@+8, remaining@+0x10, mode@+0x14} */
+  void *buf; /* +0x00 (elem ptr array) */
+  uint32_t cap; /* +0x08 (divisor in div-index @0x140228c62 / append-div @0x140228ded) */
+  uint32_t head; /* +0x0c */
+  uint32_t count; /* +0x10 */
+};
+/* s364 block: s2c makers (chat 0x30/wire1, update_peer 0x18/0x8e, voice 0x50/2, set_input 0x60/7, set_input_axis 0x18/0xa8, use_interactable 0x20/0x16) --
+   fresh bodies scratch/objdump_{22b6e0,22ba90,22bbe0,22bd10,22bf30,22c0d0}_s364.txt (TRUE-.pdata self ranges, full bodies read)
+   + factory stubs scratch/objdump_factory_*_s364.txt (alloc/stamp/vt pins only) + vt COL/TD decodes this session. */
+struct pw_h_s2c_chat_message_maker_s364 { /* maker 0x14022b6e0 (E8x13), codec slot0 0x14021dc30 vt 0x140b4d678; alloc 0x30 exact-fit */
+  uint64_t subtype; /* +0x08 = 1 (wire); header [obj+0x00]=vt */
+  uint8_t _hdr00[8];
+  uint64_t str_r8_ptr; /* +0x10 str16 copy of r8-arg (text/sender naming per-arg NOT asserted -- body order only) */
+  uint32_t str_r8_len; /* +0x18 */
+  uint64_t str_rdx_ptr; /* +0x20 str16 copy of rdx-arg */
+  uint32_t str_rdx_len; /* +0x28 */
+};
+struct pw_h_s2c_update_peer_data_maker_s364 { /* maker 0x14022ba90 (E8x4), codec slot0 0x14021ded0 vt 0x140b7b340; alloc 0x18, wire 0x8e, end +0x14 */
+  uint8_t _hdr[0x10];
+  uint16_t peer_id; /* +0x10 (u16 from edx) */
+  uint8_t flag_r8b; /* +0x12 */
+  uint8_t flag_r9b; /* +0x13 */
+};
+struct pw_h_s2c_voice_message_maker_s364 { /* maker 0x14022bbe0 (E8x3), codec slot0 0x14021e380 vt 0x140b51ac0; alloc 0x50, wire 2, end +0x4d */
+  uint8_t _hdr[0x10];
+  uint8_t blob[0x10]; /* +0x10 str16 blob (assign 0x14017b3c0 from rdx at +0x10) */
+  uint8_t _o18[8];
+  uint32_t a8d; /* +0x30 (from r8d) */
+  uint32_t a9d; /* +0x34 (from r9d) */
+  float f38; /* +0x38 (stack [rsp+0x70]) */
+  uint32_t trip3c; /* +0x3c (from ptr-arg [rcx]) */
+  uint32_t trip40; /* +0x40 (from ptr-arg [rcx+4]) */
+  uint32_t trip44; /* +0x44 (from ptr-arg [rcx+8]) */
+  float f48; /* +0x48 (stack [rsp+0x80]) */
+  uint8_t b4c; /* +0x4c (stack byte [rsp+0x88]) */
+};
+struct pw_h_s2c_set_input_maker_s364 { /* maker 0x14022bd10 (E8x1), codec slot0 0x14021e720 vt 0x140b07dc0; alloc 0x60, wire 7, end +0x5d */
+  uint8_t _hdr[0x10];
+  uint16_t peer_id; /* +0x10 (u16 from edx) */
+  uint8_t payload18[0x48]; /* +0x18..+0x5f: movups 16B + 12xi32 + 5xbool verbatim from inputblock r8 (src +0x00..+0x44 = 69B copied) */
+};
+struct pw_h_s2c_set_input_axis_maker_s364 { /* maker 0x14022bf30 (E8x1), codec slot0 0x140226820 vt 0x140ba83c8; alloc 0x18 EXACT-FIT, wire 0xa8 */
+  uint8_t _hdr[0x10];
+  uint16_t peer_id; /* +0x10 (u16 from edx) */
+  uint8_t axis; /* +0x12 (byte from r8b) */
+  uint8_t _pad13;
+  float val; /* +0x14 (from xmm3 f32) */
+};
+struct pw_h_s2c_use_interactable_maker_s364 { /* maker 0x14022c0d0 (E8x1), codec slot0 0x14021e7a0 vt 0x140b8ca90; alloc 0x20, wire 0x16, end +0x19 */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  int32_t interactable_id; /* +0x14 (from r8d) */
+  uint8_t flag; /* +0x18 (from r9b) */
+};
+/* s365 block: s2c makers (pickup_movable 0x28/0x17, set_throwing 0x18/0x18, repair_vehicle 0x48/0x19, use_vehicle_button 0x40/0x1a, button_float 0x30/0x1b, tank_level 0x30/0x1c, hopper_level 0x30/0x1d, gun 0x30/0x1f; battery 0x30/0x1e sibling walked for context, not commissioned) --
+   fresh bodies scratch/objdump_{22c190,22c270,22c320,22c430,22c540,22c630,22c720,22c900,22c820}_s365.txt (TRUE-.pdata self ranges, full bodies read)
+   + ring stubs scratch/objdump_factory_wire{17,18,19,1a,1b,1c,1d,1e,1f}_*_s365.txt (alloc/stamp/vt pins only) + vt COL/TD decodes this session. */
+struct pw_h_s2c_pickup_movable_maker_s365 { /* maker 0x14022c190 (E8x1), codec slot0 0x14021e870 vt 0x140b93070; alloc 0x28 EXACT-FIT, wire 0x17, end +0x28 */
+  uint8_t _hdr[0x10];
+  int32_t object_id; /* +0x10 (from edx verbatim, NOT sender) */
+  int32_t item_id; /* +0x14 (from r8d) */
+  uint8_t flag; /* +0x18 (from r9b) */
+  uint8_t _pad19[3];
+  int32_t blk1c; /* +0x1c (stack20 ptr [rcx]) */
+  int32_t blk20; /* +0x20 (stack20 ptr [rcx+4]) */
+  int32_t blk24; /* +0x24 (stack20 ptr [rcx+8]) */
+};
+struct pw_h_s2c_set_throwing_maker_s365 { /* maker 0x14022c270 (E8x1), codec slot0 0x14021e9a0 vt 0x140b7b300; alloc 0x18, wire 0x18, end +0x13 */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t val; /* +0x12 (byte from r8b) */
+  uint8_t _pad13[5];
+};
+struct pw_h_s2c_repair_vehicle_maker_s365 { /* maker 0x14022c320 (E8x1), codec slot0 0x14021ea40 vt 0x140b10f90; alloc 0x48, wire 0x19, end +0x44 */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t f14; /* +0x14 (from r8d) */
+  int32_t f18; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack20 movsd) */
+  int32_t pair24; /* +0x24 (pair stack20 dword) */
+  uint64_t blk28; /* +0x28 (blk stack28 qword0) */
+  uint64_t blk30; /* +0x30 (blk stack28 qword1) */
+  uint64_t blk38; /* +0x38 (blk stack28 qword2) */
+  int32_t f40; /* +0x40 (stack30 dword) */
+};
+struct pw_h_s2c_use_vehicle_button_maker_s365 { /* maker 0x14022c430 (E8x1), codec slot0 0x14021ec00 vt 0x140b8bd00; alloc 0x40, wire 0x1a, end +0x39 */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t f14; /* +0x14 (from r8d) */
+  int32_t f18; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack20 movsd) */
+  int32_t pair24; /* +0x24 (pair stack20 dword) */
+  uint8_t bool28; /* +0x28 (stack30 byte) */
+  uint8_t _pad29[3];
+  int32_t trip2c; /* +0x2c (triple stack28 dword0) */
+  int32_t trip30; /* +0x30 (triple stack28 dword1) */
+  int32_t trip34; /* +0x34 (triple stack28 dword2) */
+  uint8_t bool38; /* +0x38 (stack38 byte) */
+};
+struct pw_h_s2c_button_float_maker_s365 { /* maker 0x14022c540 (E8x4), codec slot0 0x14021ee90 SHARED-4 vt 0x140b01550; alloc 0x30 EXACT-FIT, wire 0x1b */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx; callers pass 0xffff sentinel fresh) */
+  uint8_t _pad12[2];
+  int32_t key; /* +0x14 (from r8d) */
+  int32_t index; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack60 movsd) */
+  int32_t pair24; /* +0x24 (pair stack60 dword) */
+  float f28; /* +0x28 (movss stack68) */
+  int32_t stack2c; /* +0x2c (stack70 dword) */
+};
+struct pw_h_s2c_tank_level_maker_s365 { /* maker 0x14022c630 (E8x2), codec slot0 0x14021ee90 SHARED-4 vt 0x140b0f818; alloc 0x30 EXACT-FIT, wire 0x1c */
+  uint8_t _hdr[0x10];
+  uint16_t sentinel; /* +0x10 = 0xffff imm (edx ignored) */
+  uint8_t _pad12[2];
+  int32_t key; /* +0x14 (from r8d) */
+  int32_t index; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack50 movsd) */
+  int32_t pair24; /* +0x24 (pair stack50 dword) */
+  float f28; /* +0x28 (RAW movss stack58) */
+  int32_t stack2c; /* +0x2c (stack60 dword) */
+};
+struct pw_h_s2c_hopper_level_maker_s365 { /* maker 0x14022c720 (E8x26), codec slot0 0x14021ee90 SHARED-4 vt 0x140af12b8; alloc 0x30 EXACT-FIT, wire 0x1d */
+  uint8_t _hdr[0x10];
+  uint16_t sentinel; /* +0x10 = 0xffff imm (edx ignored) */
+  uint8_t _pad12[2];
+  int32_t key; /* +0x14 (from r8d) */
+  int32_t index; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack50 movsd) */
+  int32_t pair24; /* +0x24 (pair stack50 dword) */
+  float f28; /* +0x28 (cvtsi2ss of stack58 int -- CONVERT, distinguishes vs tank raw movss) */
+  int32_t stack2c; /* +0x2c (stack60 dword) */
+};
+struct pw_h_s2c_gun_maker_s365 { /* maker 0x14022c900 (E8x2), codec slot0 0x14021f030 SHARED-2 vt 0x140af7b70; alloc 0x30, wire 0x1f, end +0x2c (no +0x2c store) */
+  uint8_t _hdr[0x10];
+  uint16_t sentinel; /* +0x10 = 0xffff imm (edx ignored) */
+  uint8_t _pad12[2];
+  int32_t key; /* +0x14 (from r8d) */
+  int32_t index; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack50 movsd) */
+  int32_t pair24; /* +0x24 (pair stack50 dword) */
+  uint32_t raw28; /* +0x28 (RAW dword stack58 -- no movss/cvt) */
+};
+struct pw_h_s2c_battery_level_maker_s365 { /* sibling context only (NOT commissioned s365): maker 0x14022c820 (E8x2), codec slot0 0x14021f030 SHARED-2 vt 0x140afd110; alloc 0x30, wire 0x1e, NO +0x2c store fresh */
+  uint8_t _hdr[0x10];
+  uint16_t sentinel; /* +0x10 = 0xffff imm */
+  uint8_t _pad12[2];
+  int32_t key; /* +0x14 (from r8d) */
+  int32_t index; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack50 movsd) */
+  int32_t pair24; /* +0x24 (pair stack50 dword) */
+  float f28; /* +0x28 (RAW movss stack58) */
+};
+/* s366 block: s2c attach/detach makers (attach_seat 0x30/0x14, detach_seat 0x18/0x15, detach_ladder 0x28/0x10, attach_scope 0x28/0x12, detach_scope 0x18/0x13, attach_character 0x20/0x0e) --
+   fresh bodies scratch/objdump_{22c9e0,22cac0,22cb70,22cc40,22cd20,22cdc0}_s366.txt (TRUE-.pdata self ranges, full bodies read)
+   + ring stubs scratch/objdump_factory_wire{0e,10,12,13,14,15}_*_s366.txt (alloc/stamp/vt pins only) + vt COL/TD decodes this session (scratch/vt_s366.txt). */
+struct pw_h_s2c_attach_seat_maker_s366 { /* maker 0x14022c9e0 (E8x1), codec slot0 0x14021f1a0 single-home vt 0x140b83910; alloc 0x30, wire 0x14, end +0x2c (4B tail unwritten) */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t f14; /* +0x14 (from r8d) */
+  int32_t f18; /* +0x18 (from r9d) */
+  int32_t stack20_1c; /* +0x1c (stack20 dword [rsp+0x60]) */
+  double pair20; /* +0x20 (pair stack28 movsd) */
+  int32_t pair28; /* +0x28 (pair stack28 dword [rax+8]; NO separate +0x28 zero -- tail store only) */
+};
+struct pw_h_s2c_detach_seat_maker_s366 { /* maker 0x14022cac0 (E8x1), codec slot0 0x14021f310 SHARED-4 vt 0x140b80988; alloc 0x18 EXACT-FIT, wire 0x15 */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t f14; /* +0x14 (from r8d) */
+};
+struct pw_h_s2c_detach_ladder_maker_s366 { /* maker 0x14022cb70 (E8x1), codec slot0 0x14021f3b0 single-home vt 0x140b924b0; alloc 0x28, wire 0x10, end +0x24 */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t f14; /* +0x14 (from r8d) */
+  int32_t trip18; /* +0x18 (r9 triple dword0 [rsi]) */
+  int32_t trip1c; /* +0x1c (r9 triple dword1 [rsi+4]) */
+  int32_t trip20; /* +0x20 (r9 triple dword2 [rsi+8]) */
+};
+struct pw_h_s2c_attach_scope_maker_s366 { /* maker 0x14022cc40 (E8x1), codec slot0 0x14021f730 single-home vt 0x140b06a88; alloc 0x28 EXACT-FIT, wire 0x12 */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t f14; /* +0x14 (from r8d) */
+  int32_t f18; /* +0x18 (from r9d) */
+  double pair1c; /* +0x1c (pair stack20 movsd) */
+  int32_t pair24; /* +0x24 (pair stack20 dword [rax+8]) */
+};
+struct pw_h_s2c_detach_scope_maker_s366 { /* maker 0x14022cd20 (E8x1), codec slot0 0x14021e660 SHARED-4 vt 0x140b961e0; alloc 0x18, wire 0x13, end +0x12 (sender-u16-only) */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx; sole arg beyond ring) */
+  uint8_t _pad12[6];
+};
+struct pw_h_s2c_attach_character_maker_s366 { /* maker 0x14022cdc0 (E8x1), codec slot0 0x14021f870 SHARED-2 vt 0x140b5dd28; alloc 0x20, wire 0x0e, end +0x1c (grow-max via ebp=0x20) */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t tgt14; /* +0x14 (from r8d) */
+  int32_t arg18; /* +0x18 (from r9d) */
+};
+/* s367 block: s2c follow/currency/init-state/sync-physics/teleport/offset makers (follow 0x20/0x0d, currency 0x18/0x62, init_state 0x28/0x2d, sync_physics 0x28/0x2f, teleport 0x38/0x55, offset_vehicle 0x98/0xb6) --
+   fresh bodies scratch/objdump_{22ce80,22d250,22d3e0,22d4a0,22d780,22d860}_s367.txt (TRUE-.pdata self ranges, full bodies read)
+   + ring stubs scratch/objdump_factory_wire{0d,62,2d,2f,55}_*_s367.txt (alloc/stamp/vt pins only; wire0xb6 JT lands on accessor series, no stub pin) + vt COL/TD decodes this session (scratch/vt_s367.txt). */
+struct pw_h_s2c_follow_character_maker_s367 { /* maker 0x14022ce80 (E8x1), codec slot0 0x14021f870 SHARED-2 vt 0x140b66a90; alloc 0x20, wire 0x0d, end +0x1c (grow-max via ebp=0x20) */
+  uint8_t _hdr[0x10];
+  uint16_t sender; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[2];
+  int32_t tgt14; /* +0x14 (from r8d) */
+  int32_t arg18; /* +0x18 (from r9d) */
+};
+struct pw_h_s2c_set_currency_maker_s367 { /* maker 0x14022d250 (E8x9), codec slot0 0x14021fde0 SHARED-x15 vt 0x140b5e208; alloc 0x18 EXACT-FIT, wire 0x62 */
+  uint8_t _hdr[0x10];
+  int32_t f10; /* +0x10 (FULL dword from edx -- NOT u16 sender fresh) */
+  int32_t f14; /* +0x14 (from r8d) */
+};
+struct pw_h_s2c_init_state_maker_s367 { /* maker 0x14022d3e0 (E8x1), codec slot0 0x14021ffa0 SHARED-6 vt 0x140b79bc8; alloc 0x28 EXACT-FIT, wire 0x2d */
+  uint8_t _hdr[0x10];
+  int32_t vehicle_id; /* +0x10 (FULL dword from edx fresh) */
+  uint8_t _pad14[4];
+  void* blob_ptr; /* +0x18 (filled by blob_assign 0x14017b3c0; maker zeroes qword first @0x14022d42b) */
+  int32_t blob_len_lo; /* +0x20 (dword zeroed @0x14022d42e; callee-owned fill, high dword not written in maker) */
+  uint8_t _pad24[4];
+};
+struct pw_h_s2c_sync_physics_maker_s367 { /* maker 0x14022d4a0 (E8x1), codec slot0 0x14021ffa0 SHARED-6 vt 0x140b94718; alloc 0x28 EXACT-FIT, wire 0x2f; instruction twin of init_state (different stamp/vt -- do not merge) */
+  uint8_t _hdr[0x10];
+  int32_t vehicle_id; /* +0x10 (FULL dword from edx fresh) */
+  uint8_t _pad14[4];
+  void* blob_ptr; /* +0x18 (blob_assign 0x14017b3c0; maker zeroes @0x14022d4eb) */
+  int32_t blob_len_lo; /* +0x20 (dword zeroed @0x14022d4ee) */
+  uint8_t _pad24[4];
+};
+struct pw_h_s2c_teleport_player_maker_s367 { /* maker 0x14022d780 (E8x5), codec slot0 0x14021ffe0 single-home vt 0x140b81218; alloc 0x38, wire 0x55, end +0x31 */
+  uint8_t _hdr[0x10];
+  uint16_t peer; /* +0x10 (u16 from edx) */
+  uint8_t _pad12[6];
+  uint64_t xf18; /* +0x18 (xf qword0 [r8]) */
+  uint64_t xf20; /* +0x20 (xf qword1 [r8+8]) */
+  uint64_t xf28; /* +0x28 (xf qword2 [r8+0x10]) */
+  uint8_t flag; /* +0x30 (byte from r9b) */
+  uint8_t _tail31[7];
+};
+struct pw_h_s2c_offset_vehicle_maker_s367 { /* maker 0x14022d860 (E8x3), codec slot0 0x1402201c0 SHARED-2 vt 0x140b85828; alloc 0x98 EXACT-FIT, wire 0xb6 */
+  uint8_t _hdr[0x10];
+  int32_t id; /* +0x10 (FULL dword from edx fresh) */
+  uint8_t _pad14[4];
+  double matrix18[16]; /* +0x18 (4x4 f64; maker writes DEAD identity prefill @0x14022d8a7-0x14022d8f0 then overwrites all 16 qwords from r8 @0x14022d900-0x14022d925) */
+};
+// s368: CONFLICTS :725-:730 S2C queued-maker batch (offset-object b7, set-time-of-day 57, play-emote-index 5f, set-sleep 0a, remove-map-label 4c, update-tree 3f) -- TRUE-.pdata self-heads each, 1 div ring-append each
+typedef struct s2c_offset_object_event_b7 {
+    /* +0x00 */ void *vt_0x140b10158; /* slot0 0x1402201c0 SHARED-2 offset codec */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xb7 */
+    /* +0x10 */ int32_t id; /* edx; DEAD zero @0x14022d9c3 overwritten @0x14022da14 */
+    /* +0x18 */ double xf_4x4[16]; /* 16x f64 caller matrix; DEAD identity pre-fill overwitten by 16-qword copy @0x14022da20-45 */
+} s2c_offset_object_event_b7_t; /* alloc 0x98 exact-fit */
+
+typedef struct s2c_set_time_of_day_event_57 {
+    /* +0x00 */ void *vt_0x140aff548; /* slot0 0x14021de90 SHARED x38 single-i32 codec (H s349) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x57 */
+    /* +0x10 */ int32_t time_value; /* edx FULL dword; DEAD zero overwritten */
+} s2c_set_time_of_day_event_57_t; /* alloc 0x18, 4B tail slack */
+
+typedef struct s2c_play_emote_index_event_5f {
+    /* +0x00 */ void *vt_0x140b6a450; /* slot0 0x14021f310 SHARED-4 u16+i32 codec (H s350) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x5f */
+    /* +0x10 */ uint16_t sender_peer; /* edx movzx; DEAD zero overwritten */
+    /* +0x14 */ int32_t emote_index; /* r8d; DEAD zero overwritten */
+} s2c_play_emote_index_event_5f_t; /* alloc 0x18 exact-fit */
+
+typedef struct s2c_set_sleep_event_0a {
+    /* +0x00 */ void *vt_0x140b64508; /* slot0 0x140220640 SHARED x13 single-bool codec (H s352) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x0a */
+    /* +0x10 */ uint8_t flag; /* edx byte (movzbl); DEAD zero overwritten; codec end +0x11 */
+} s2c_set_sleep_event_0a_t; /* alloc 0x18, 7B tail slack */
+
+typedef struct s2c_remove_map_label_event_4c {
+    /* +0x00 */ void *vt_0x140b1eb78; /* slot0 0x14021de90 SHARED x38 single-i32 codec (H s349) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x4c */
+    /* +0x10 */ int32_t label_id; /* edx FULL dword; DEAD zero overwritten; maker RETURNS obj ptr */
+} s2c_remove_map_label_event_4c_t; /* alloc 0x18, 4B tail slack */
+
+typedef struct s2c_update_tree_event_3f {
+    /* +0x00 */ void *vt_0x140b128a0; /* slot0 0x140220e80 single-home codec */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x3f */
+    /* +0x10 */ int32_t type; /* edx */
+    /* +0x14 */ uint64_t key_obj; /* r8 FULL qword UNALIGNED (spills +0x18..+0x1c) */
+    /* +0x1c */ int32_t val; /* r9d (overlaps qword tail lo dwords of +0x18) */
+    /* +0x20 */ int32_t stack60;
+    /* +0x24 */ uint16_t stack68; /* codec end +0x26 */
+} s2c_update_tree_event_3f_t; /* alloc 0x28, 2B tail slack */
+/* s369 H: add-tile (wire 0x45), clear-fow (0x5c), weather-stepping (0x5d), time-of-day-stepping (0x59), wind-dir-stepping (0x8a), wind-direction (0x89) makers. */
+
+typedef struct s2c_add_tile_event_45 {
+    /* +0x00 */ void *vt_0x140ba3640; /* slot0 0x140221180 SHARED-6 codec */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x45 */
+    /* +0x10 */ uint32_t grid_lo; /* edx lo dword */
+    /* +0x14 */ uint32_t grid_hi; /* 5th-arg stack dword */
+    /* +0x18 */ uint8_t stamp_byte; /* r8b */
+} s2c_add_tile_event_45_t; /* alloc 0x20, 7B tail slack (end +0x19) */
+
+typedef struct s2c_clear_fow_event_5c {
+    /* +0x00 */ void *vt_0x140b4ca38; /* slot0 0x14008fce0 empty-ret shared stub */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x5c */
+} s2c_clear_fow_event_5c_t; /* alloc 0x10, header-only, exact-fit (no payload) */
+
+typedef struct s2c_set_weather_stepping_event_5d {
+    /* +0x00 */ void *vt_0x140b7a9c8; /* slot0 0x140220640 SHARED-13 bool codec */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x5d */
+    /* +0x10 */ uint8_t flag; /* edx byte */
+} s2c_set_weather_stepping_event_5d_t; /* alloc 0x18, 7B tail slack (end +0x11) */
+
+typedef struct s2c_set_time_of_day_stepping_event_59 {
+    /* +0x00 */ void *vt_0x140b72480; /* slot0 0x140220640 SHARED-13 bool codec */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x59 */
+    /* +0x10 */ uint8_t flag; /* edx byte */
+} s2c_set_time_of_day_stepping_event_59_t; /* alloc 0x18, 7B tail slack (end +0x11) */
+
+typedef struct s2c_set_wind_direction_stepping_event_8a {
+    /* +0x00 */ void *vt_0x140b8cbd8; /* slot0 0x140220640 SHARED-13 bool codec */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x8a */
+    /* +0x10 */ uint8_t flag; /* edx byte */
+} s2c_set_wind_direction_stepping_event_8a_t; /* alloc 0x18, 7B tail slack (end +0x11) */
+
+typedef struct s2c_set_wind_direction_event_89 {
+    /* +0x00 */ void *vt_0x140b4e500; /* slot0 0x14021de90 SHARED-38 i32 codec (raw dword exchange) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x89 */
+    /* +0x10 */ float direction; /* xmm1 f32 stored raw */
+} s2c_set_wind_direction_event_89_t; /* alloc 0x18, 4B tail slack (end +0x14) */
+/* s370 H: add-vehicle-physics-contact (wire 0x34), add-vehicle-damage (0x35), sync-creative-menu-settings (0x88), purchase-fuel-from-vehicle (0x36), remove-map-object (0x3b), remove-map-line (0x3d), add-local-research (0x7d), on-use-inventory-equipment (0x28) makers. */
+
+typedef struct s2c_add_vehicle_physics_contact_event_34 {
+    /* +0x00 */ void *vt_0x140baf030; /* slot0 0x1402222b0 single-home codec (H s354) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x34 */
+    /* +0x10 */ int32_t f0; /* edx */
+    /* +0x14 */ int32_t f4; /* r8d */
+    /* +0x18 */ int32_t f8; /* r9d */
+    /* +0x1c */ int32_t triple_a[3]; /* stack triple A dwords */
+    /* +0x28 */ int32_t triple_b[3]; /* stack triple B dwords */
+    /* +0x34 */ float gain; /* stack float */
+    /* +0x38 */ uint8_t flag; /* stack byte */
+    /* +0x3c */ float pitchish; /* stack float */
+} s2c_add_vehicle_physics_contact_event_34_t; /* alloc 0x40, exact-fit (end +0x40) */
+
+typedef struct s2c_add_vehicle_damage_event_35 {
+    /* +0x00 */ void *vt_0x140b83960; /* slot0 0x1402224d0 single-home codec (H s354) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x35 */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ int32_t aux; /* r8d */
+    /* +0x18 */ int32_t triple[3]; /* r9 triple dwords */
+    /* +0x24 */ float f24; /* stack float */
+    /* +0x28 */ float f28; /* stack float */
+    /* +0x2c */ uint8_t flag_b1; /* stack byte */
+    /* +0x2d */ uint8_t flag_b2; /* stack byte */
+} s2c_add_vehicle_damage_event_35_t; /* alloc 0x30, 2B tail slack (end +0x2e) */
+
+typedef struct s2c_sync_creative_menu_settings_event_88 {
+    /* +0x00 */ void *vt_0x140b11278; /* slot0 0x140223050 single-home codec (H s355) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x88 */
+    /* +0x10 */ uint8_t settings_bytes[33]; /* +0x10..+0x30; wire order has +0x21/+0x22 swapped; store order +0x20,+0x22,+0x21,+0x27,+0x23 */
+} s2c_sync_creative_menu_settings_event_88_t; /* alloc 0x38, 7B tail slack (end +0x31) */
+
+typedef struct s2c_purchase_fuel_from_vehicle_event_36 {
+    /* +0x00 */ void *vt_0x140b53948; /* slot0 0x140224030 single-home codec (NO H entry yet) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x36 */
+    /* +0x10 */ int32_t idx; /* edx */
+    /* +0x14 */ int32_t idx2; /* r8d */
+    /* +0x18 */ int32_t idx3; /* r9d */
+    /* +0x1c */ float f1c; /* stack float */
+    /* +0x20 */ int32_t i20; /* stack dword */
+    /* +0x24 */ int32_t i24; /* stack dword */
+    /* +0x28 */ void *vec_qwords[3]; /* stack-vec-ptr 3 qwords */
+} s2c_purchase_fuel_from_vehicle_event_36_t; /* alloc 0x40, exact-fit (end +0x40) */
+
+typedef struct s2c_remove_map_object_event_3b {
+    /* +0x00 */ void *vt_0x140afab08; /* slot0 0x14021de90 SHARED-38 i32 codec (H s349) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x3b */
+    /* +0x10 */ int32_t id; /* edx FULL dword */
+} s2c_remove_map_object_event_3b_t; /* alloc 0x18, 4B tail slack (end +0x14) */
+
+typedef struct s2c_remove_map_line_event_3d {
+    /* +0x00 */ void *vt_0x140ba4fc0; /* slot0 0x14021de90 SHARED-38 i32 codec (H s349) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x3d */
+    /* +0x10 */ int32_t id; /* edx FULL dword */
+} s2c_remove_map_line_event_3d_t; /* alloc 0x18, 4B tail slack (end +0x14) */
+
+typedef struct s2c_add_local_research_event_7d {
+    /* +0x00 */ void *vt_0x140b57778; /* slot0 0x140224ee0 single-home codec (H s357) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x7d */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ int32_t kind; /* r8d */
+    /* +0x18 */ void *str16_buf; /* str16 buffer ptr @+0x18 (len @+0x20=[src+8]) */
+    /* +0x20 */ int32_t str16_len; /* [r9+8] */
+    /* +0x28 */ int32_t stack_arg; /* [rsp+0x70] */
+} s2c_add_local_research_event_7d_t; /* alloc 0x30, 4B tail slack (end +0x2c) */
+
+typedef struct s2c_on_use_inventory_equipment_event_28 {
+    /* +0x00 */ void *vt_0x140b0bf28; /* slot0 0x140225240 single-home codec (H s358) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x28 */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ int32_t item; /* r8d */
+    /* +0x18 */ uint8_t vec24[24]; /* r9 vec: 16B @+0x18 + 8B movsd @+0x28 (overlap-free) + 4B @+0x30 */
+    /* +0x30 */ int32_t vec_tail; /* [r9+0x18] (inside vec24 span; see maker) */
+    /* +0x34 */ int32_t stack_triple[3]; /* stack-triple ptr dwords */
+} s2c_on_use_inventory_equipment_event_28_t; /* alloc 0x40, exact-fit (end +0x40); fields +0x18..+0x33 vec-copy span, +0x30 overlap note */
+
+/* s371: play-equipment-sfx / set-manual-door / spawn-impact / play-sfx / sync-creature-state / play-creature-sfx makers (CONFLICTS:745-:750) */
+typedef struct s2c_play_equipment_sfx_event_29 {
+    /* +0x00 */ void *vt_0x140b93350; /* slot0 0x140225310 shared-2 codec (H s358) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x29 */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ int32_t item; /* r8d */
+    /* +0x18 */ void *str16_buf; /* str16 buffer ptr @+0x18 (len @+0x20=[src+8]) */
+    /* +0x20 */ int32_t str16_len; /* [r9+8] */
+    /* +0x28 */ uint8_t flag_byte; /* stack byte [rsp+0x70] */
+    /* +0x2c */ float f2c; /* stack float */
+    /* +0x30 */ float f30; /* stack float */
+} s2c_play_equipment_sfx_event_29_t; /* alloc 0x38, 4B tail slack (end +0x34) */
+
+typedef struct s2c_set_manual_door_event_92 {
+    /* +0x00 */ void *vt_0x140b823a0; /* slot0 0x1402257f0 single-home codec (H s358) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x92 */
+    /* +0x10 */ uint16_t sender_word; /* edx word */
+    /* +0x14 */ int32_t a; /* r8d */
+    /* +0x18 */ int32_t b; /* r9d */
+    /* +0x1c */ uint8_t vec12[12]; /* stack vec12: 8B movsd @+0x1c + 4B @+0x24 */
+    /* +0x28 */ uint8_t flag1; /* stack byte */
+    /* +0x29 */ uint8_t flag2; /* stack byte */
+} s2c_set_manual_door_event_92_t; /* alloc 0x30, 6B tail slack (end +0x2a) */
+
+typedef struct s2c_spawn_impact_event_9e {
+    /* +0x00 */ void *vt_0x140b8e370; /* slot0 0x140225e40 single-home codec (H s359) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x9e */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ int32_t kind; /* r8d */
+    /* +0x18 */ void *vec24_qwords[3]; /* r9 vec 3 qwords */
+    /* +0x30 */ int32_t triple1[3]; /* stack60-ptr triple dwords */
+    /* +0x48 */ float f48; /* stack float (overwrites zero init) */
+    /* +0x4c */ uint8_t flag; /* stack byte */
+    /* +0x4e */ uint16_t sentinel; /* IMMEDIATE 0xffff store (overwrites zero init; no stack read) */
+    /* +0x50 */ int32_t i50; /* stack dword (overwrites -1 init) */
+    /* +0x54 */ int32_t i54; /* stack dword */
+    /* +0x58 */ int32_t triple2[3]; /* stack90-ptr triple dwords */
+} s2c_spawn_impact_event_9e_t; /* alloc 0x68, 4B tail slack (end +0x64) */
+
+typedef struct s2c_play_sfx_event_a3 {
+    /* +0x00 */ void *vt_0x140b9f360; /* slot0 0x140226190 single-home codec (H s360) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xa3 */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x18 */ void *vec24_qwords[3]; /* r8 vec 3 qwords */
+    /* +0x30 */ float f30; /* xmm3 float */
+    /* +0x34 */ float f34; /* stack float */
+    /* +0x38 */ float f38; /* stack float */
+    /* +0x3c */ float f3c; /* stack float */
+    /* +0x40 */ float f40; /* stack float */
+} s2c_play_sfx_event_a3_t; /* alloc 0x48, 4B tail slack (end +0x44) */
+
+typedef struct s2c_sync_creature_state_event_ab {
+    /* +0x00 */ void *vt_0x140b608f0; /* slot0 0x140226510 single-home codec (H s360) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xab */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ int32_t state; /* r8d */
+    /* +0x18 */ int32_t flag; /* r9d */
+    /* +0x20 */ void *vec24_qwords[3]; /* stack60-ptr 3 qwords */
+    /* +0x38 */ int32_t i38; /* stack dword */
+    /* +0x3c */ int32_t i3c; /* stack dword */
+    /* +0x40 */ int32_t i40; /* stack dword */
+    /* +0x44 */ int32_t i44; /* stack dword */
+} s2c_sync_creature_state_event_ab_t; /* alloc 0x48, exact-fit (end +0x48) */
+
+typedef struct s2c_play_creature_sfx_event_ac {
+    /* +0x00 */ void *vt_0x140b66310; /* slot0 0x1402266d0 single-home codec (H s360) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xac */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ uint8_t kind; /* r8b */
+    /* +0x15 */ uint8_t sub; /* r9b */
+} s2c_play_creature_sfx_event_ac_t; /* alloc 0x18, 2B tail slack (end +0x16) */
+
+/* --- H s372 block: s2c fishing/tree maker envelopes (CONFLICTS:751-:757) --- */
+typedef struct s2c_sync_tree_velocity_event_ae {
+    /* +0x00 */ void *vt_0x140b99678; /* slot0 0x140226980 SHARED-3 (H s361); TD .?AUc_server_to_client_event_sync_tree_velocity@@ @0x140ccc530 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xae */
+    /* +0x10 */ int32_t id; /* edx */
+    /* +0x14 */ int32_t vec_d0; /* r8 dword0 */
+    /* +0x18 */ int32_t vec_d4; /* r8 dword1 */
+    /* +0x1c */ int32_t vec_d8; /* r8 dword2 */
+} s2c_sync_tree_velocity_event_ae_t; /* alloc 0x20, exact-fit (end +0x20) */
+
+typedef struct s2c_drill_rod_constraint_event_b1 {
+    /* +0x00 */ void *vt_0x140b8b550; /* slot0 0x140226a50 single-home (H s361) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xb1 */
+    /* +0x10 */ int32_t kind; /* edx (host legs pass 1/2; demo of 3 site classes in H s372) */
+    /* +0x14 */ int32_t a; /* r8d */
+    /* +0x18 */ int32_t b; /* r9d */
+    /* +0x1c */ int32_t stack60; /* [rsp+0x60] dword */
+    /* +0x20 */ double vec12_lo; /* stack68 ptr qword */
+    /* +0x28 */ int32_t vec12_hi; /* stack68 ptr dword@+8 */
+    /* +0x2c */ uint8_t byte; /* [rsp+0x70] */
+} s2c_drill_rod_constraint_event_b1_t; /* alloc 0x30, 3B tail slack (end +0x2d) */
+
+typedef struct s2c_snap_rope_event_b8 {
+    /* +0x00 */ void *vt_0x140b06640; /* slot0 0x140226bd0 single-home (H s361) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xb8 */
+    /* +0x10 */ uint16_t sender_word; /* edx word */
+    /* +0x14 */ int32_t a; /* r8d */
+    /* +0x18 */ int32_t b; /* r9d (overlaps vec12 slot? no: +0x18 is esi fill; vec12 starts +0x1c) */
+    /* +0x1c */ double pair_lo; /* stack60 ptr qword */
+    /* +0x24 */ int32_t pair_hi; /* stack60 ptr dword@+8 */
+    /* +0x28 */ uint8_t byte; /* [rsp+0x68] */
+} s2c_snap_rope_event_b8_t; /* alloc 0x30, 7B tail slack (end +0x29) */
+
+typedef struct s2c_assign_fishing_movable_event_b3 {
+    /* +0x00 */ void *vt_0x140b6b580; /* slot0 0x140220200 SHARED-4 HOME pin (H :2000) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xb3 */
+    /* +0x10 */ int32_t id_a; /* edx (-1/-1 clear form at @0x140774927) */
+    /* +0x14 */ int32_t id_b; /* r8d */
+    /* +0x18 */ int32_t chr_id; /* r9d */
+} s2c_assign_fishing_movable_event_b3_t; /* alloc 0x20, 4B tail slack (end +0x1c) */
+
+typedef struct s2c_hook_fish_event_b4 {
+    /* +0x00 */ void *vt_0x140ba4b90; /* slot0 0x1402287d0 single-home (H :2069) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xb4 */
+    /* +0x10 */ int32_t f10; /* edx */
+    /* +0x14 */ int32_t f14; /* r8d */
+    /* +0x18 */ int32_t f18; /* r9d */
+    /* +0x1c */ int32_t f1c; /* [rsp+0x70] */
+    /* +0x20 */ int32_t f20; /* [rsp+0x78] */
+    /* +0x24 */ float blob16d[16]; /* 64B copy [rsp+0x80]; DEAD identity pre-fill overwritten first */
+} s2c_hook_fish_event_b4_t; /* alloc 0x68, 4B tail slack (end +0x64) */
+
+typedef struct s2c_set_fishing_state_event_b5 {
+    /* +0x00 */ void *vt_0x140b627b0; /* slot0 0x1402288e0 SHARED-2 (H s363 :2070) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xb5 */
+    /* +0x10 */ int32_t f10; /* edx ([rdi+0x98] at caller) */
+    /* +0x14 */ int32_t f14; /* r8d ([rsi+0x10] mode) */
+    /* +0x18 */ int32_t block12_d0; /* [r9+0] */
+    /* +0x1c */ int32_t block12_d4; /* [r9+4] */
+    /* +0x20 */ int32_t block12_d8; /* [r9+8] */
+} s2c_set_fishing_state_event_b5_t; /* alloc 0x28, 4B tail slack (end +0x24) */
+
+typedef struct s2c_load_fish_event_c2 {
+    /* +0x00 */ void *vt_0x140b6e838; /* slot0 0x140225610 SHARED-3 (H s358 :2041) */
+    /* +0x08 */ uint64_t wire_stamp; /* 0xc2 */
+    /* +0x10 */ uint16_t id_word; /* edx word */
+    /* +0x14 */ int32_t a; /* r8d */
+    /* +0x18 */ int32_t b; /* r9d */
+    /* +0x1c */ double pair_lo; /* stack60 ptr qword */
+    /* +0x24 */ int32_t pair_hi; /* stack60 ptr dword@+8 */
+    /* +0x28 */ int32_t stack68_dw; /* [rsp+0x68] */
+    /* +0x2c */ uint8_t itemsub24[24]; /* stack70 ptr movups/movsd/dword (+0x2c..+0x43); byte@+0x44 overlaps tail */
+    /* +0x48 */ uint8_t byte; /* [rsp+0x78] */
+} s2c_load_fish_event_c2_t; /* alloc 0x50, 7B tail slack (end +0x49) */
+
+/* s373: C2S slot0 serialize codecs (CONFLICTS :758-:766). All nine are vtable-only
+   slot0 bodies (E8/E9 x0 fresh); .pdata heads on set_input/voice/dbgveh/dbgchar/creature,
+   gap entries on chat/anim/netstats/sync-item (prev .pdata ..232679, next 2339b0). */
+typedef struct c2s_set_input_event {
+    /* +0x00 */ void *vt_0x140b58de8; /* slot0 this; TD set_input @0x140cd75f8 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t inputblock[0x48]; /* 0x14021b0d0(self+0x10) */
+    /* +0x58 */ int32_t f58; /* directional i32 */
+} c2s_set_input_event_t; /* extent +0x5c */
+
+typedef struct c2s_send_chat_message_event {
+    /* +0x00 */ void *vt_0x140b7c3a0; /* slot0 this; TD send_chat_message @0x140ce2db0 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t str16[16]; /* 0x1401889c0 tail-jmp (buf/len/cap) */
+} c2s_send_chat_message_event_t; /* extent +0x20 */
+
+typedef struct c2s_send_voice_message_event {
+    /* +0x00 */ void *vt_0x140b61de8; /* slot0 this; TD send_voice_message @0x140cd3120 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t blob[16]; /* 0x140188f40(self+0x10) */
+    /* +0x20 */ int32_t f20; /* directional i32 + 3 continuation lanes */
+} c2s_send_voice_message_event_t; /* extent +0x24 (+continuation) */
+
+typedef struct c2s_debug_spawn_vehicle_event {
+    /* +0x00 */ void *vt_0x140b9e5c8; /* slot0 this; TD debug_spawn_vehicle @0x140cd61a0 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t matrix80[80]; /* 0x140188bb0(self+0x10) */
+    /* +0x90 */ uint8_t str16[16]; /* 0x1401889c0 tail-jmp */
+} c2s_debug_spawn_vehicle_event_t; /* extent +0xa0 */
+
+typedef struct c2s_debug_spawn_character_event {
+    /* +0x00 */ void *vt_0x140b83950; /* slot0 this; TD debug_spawn_character @0x140ccd540 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t matrix80[80];
+    /* +0x90 */ uint64_t f90;
+    /* +0x98 */ int32_t f98;
+    /* +0x9c */ int32_t f9c;
+    /* +0xa0 */ uint8_t f_a0_bool;
+    /* +0xa4 */ int32_t fa4;
+} c2s_debug_spawn_character_event_t; /* extent +0xa8 */
+
+typedef struct c2s_spawn_creature_event {
+    /* +0x00 */ void *vt_0x140b9e600; /* slot0 this (SHARED-2 with debug_spawn_animal vt 0x140b8a268) */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t matrix80[80];
+    /* +0x90 */ int32_t f90;
+    /* +0x94 */ int32_t f94;
+} c2s_spawn_creature_event_t; /* extent +0x98 */
+
+typedef struct c2s_set_animation_state_event {
+    /* +0x00 */ void *vt_0x140b872f8; /* slot0 this; TD set_animation_state @0x140cd5500 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint16_t f10_u16;
+    /* +0x12 */ uint16_t f12_u16;
+    /* +0x14 */ uint8_t f14_bool;
+    /* +0x15 */ uint8_t f15_bool;
+    /* +0x16 */ uint8_t f16_bool;
+    /* +0x17 */ uint8_t f17_bool;
+} c2s_set_animation_state_event_t; /* extent +0x18, wire 8B */
+
+typedef struct c2s_set_net_stats_event {
+    /* +0x00 */ void *vt_0x140b8eec8; /* slot0 this; TD set_net_stats @0x140ce2e98 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint64_t f10_qword;
+    /* +0x18 */ int32_t f18;
+    /* +0x1c */ int32_t f1c;
+    /* +0x20 */ int32_t f20;
+} c2s_set_net_stats_event_t; /* extent +0x24, wire 20B */
+
+typedef struct c2s_sync_item_slot_event {
+    /* +0x00 */ void *vt_0x140b60168; /* slot0 this; TD sync_item_slot @0x140cde590 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ int32_t f14;
+    /* +0x18 */ uint8_t itemsub24[24]; /* 0x14021d3f0 tail-jmp (H s348) */
+} c2s_sync_item_slot_event_t; /* extent +0x30 */
+
+/* s374 C2S codec pool (CONFLICTS:767-:774) -- wire layouts walked fresh this session */
+typedef struct c2s_collect_dynamic_item_event {
+    /* +0x00 */ void *vt_0x140b63400; /* slot0 this; TD collect_dynamic_item @0x140ce4880 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ uint8_t itemsub24[24]; /* 0x14021d3f0 call (H s348) @0x1402339e6 */
+    /* +0x30 */ int32_t f30;
+    /* +0x34 */ int32_t f34;
+    /* +0x38 */ uint8_t itemsub24b[24]; /* 0x14021d3f0 tail-jmp @0x140233a68 */
+} c2s_collect_dynamic_item_event_t; /* extent +0x50 */
+
+typedef struct c2s_on_use_inventory_equipment_event {
+    /* +0x00 */ void *vt_0x140b55f58; /* slot0 this; TD on_use_inventory_equipment @0x140ccf810 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ uint8_t itemsub24[24]; /* 0x14021d3f0 call @0x140233ca6 */
+    /* +0x30 */ double f30_dbl;
+    /* +0x38 */ int32_t f38;
+} c2s_on_use_inventory_equipment_event_t; /* extent +0x3c */
+
+typedef struct c2s_use_rope_hook_event {
+    /* +0x00 */ void *vt_0x140b6d308; /* slot0 this; TD use_rope_hook @0x140cdf730 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ int32_t f14;
+    /* +0x18 */ double f18_dbl;
+    /* +0x20 */ int32_t f20;
+    /* +0x24 */ int32_t f24;
+    /* +0x28 */ uint8_t itemsub24[24]; /* 0x14021d3f0 call @0x140233de4 */
+    /* +0x44 */ uint8_t f44_bool;
+    /* +0x48 */ double f48_dbl;
+    /* +0x50 */ int32_t f50;
+} c2s_use_rope_hook_event_t; /* extent +0x54 */
+
+typedef struct c2s_load_fish_event {
+    /* +0x00 */ void *vt_0x140b5c5d8; /* slot0 this (SHARED-3: reload_ammo_belt 0x140b4a9b8 + load_coal 0x140af8a58); TD load_fish @0x140ce43d0 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ int32_t f14;
+    /* +0x18 */ int32_t f18;
+    /* +0x1c */ int32_t f1c;
+    /* +0x20 */ int32_t f20;
+    /* +0x24 */ int32_t f24;
+    /* +0x28 */ uint8_t itemsub24[24]; /* 0x14021d3f0 call @0x140233fd2 */
+    /* +0x44 */ uint8_t f44_bool;
+} c2s_load_fish_event_t; /* extent +0x48, SHARED-3 body */
+
+typedef struct c2s_set_manual_door_event {
+    /* +0x00 */ void *vt_0x140b1ca50; /* slot0 this; TD set_manual_door @0x140cccab0 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ int32_t f14;
+    /* +0x18 */ int32_t f18;
+    /* +0x1c */ int32_t f1c;
+    /* +0x20 */ int32_t f20;
+    /* +0x24 */ uint8_t f24_bool;
+    /* +0x25 */ uint8_t f25_bool;
+} c2s_set_manual_door_event_t; /* extent +0x26, NO-.pdata gap */
+
+typedef struct c2s_launch_flare_event {
+    /* +0x00 */ void *vt_0x140af4310; /* slot0 this; TD launch_flare @0x140cda7b0 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t bytes24[24];
+    /* +0x28 */ double f28_dbl;
+    /* +0x30 */ int32_t f30;
+    /* +0x34 */ int32_t f34;
+    /* +0x38 */ int32_t f38;
+    /* +0x3c */ uint8_t f3c_bool;
+    /* +0x3d */ uint8_t f3d_bool;
+    /* +0x3e */ uint8_t f3e_bool;
+    /* +0x3f */ uint8_t f3f_bool;
+    /* +0x40 */ uint8_t f40_bool;
+    /* +0x41 */ uint8_t f41_bool;
+} c2s_launch_flare_event_t; /* extent +0x42, NO-.pdata gap */
+
+typedef struct c2s_place_bomb_event {
+    /* +0x00 */ void *vt_0x140b58670; /* slot0 this; TD place_bomb @0x140cdfb18 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ int32_t f14;
+    /* +0x18 */ double f18_dbl;
+    /* +0x20 */ int32_t f20;
+    /* +0x24 */ uint8_t f24_bool;
+    /* +0x28 */ int32_t f28;
+    /* +0x30 */ uint8_t matrix80[80]; /* 0x140188bb0 tail-jmp @0x1402346fa */
+} c2s_place_bomb_event_t; /* extent +0x80, NO-.pdata gap */
+
+typedef struct c2s_spawn_grenade_event {
+    /* +0x00 */ void *vt_0x140afd178; /* slot0 this; TD spawn_grenade @0x140cd3ea0 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint8_t bytes24[24];
+    /* +0x28 */ double f28_dbl;
+    /* +0x30 */ int32_t f30;
+} c2s_spawn_grenade_event_t; /* extent +0x34, NO-.pdata gap */
+/* s375 C2S JT-series codec pool (CONFLICTS:775-:782) — fresh bodies this session.
+   Stream ctx shared shape: {+0x08 cursor ptr, +0x10 remaining dword, +0x14 mode byte}
+   (0=read, nonzero=write in these bodies; batch @0x140234dd0 mode==1 is write arm).
+   Object envelope: +0x00 vt ptr, +0x08 wire stamp qword; payload from +0x10. */
+
+typedef struct c2s_damage_raycast_event {
+    /* +0x00 */ void *vt_0x140b4a0e8; /* slot0 this; TD damage_raycast @0x140cd6a80 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x63 */
+    /* +0x10 */ uint8_t blockA24[24];
+    /* +0x28 */ uint8_t blockB24[24];
+    /* +0x40 */ int32_t f40;
+} c2s_damage_raycast_event_t; /* extent +0x44 <= alloc 0x48, NO-.pdata gap */
+
+typedef struct c2s_set_input_buttons_event {
+    /* +0x00 */ void *vt_0x140b5fd48; /* slot0 this (SHARED-2: move vt 0x140b0f618); TD set_input_buttons @0x140cd1580 / move @0x140cd2fb0 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x64 buttons / 0x66 move */
+    /* +0x10 */ uint64_t f10;
+    /* +0x18 */ uint64_t f18;
+} c2s_set_input_buttons_event_t; /* extent +0x20 == alloc 0x20, SHARED-2, NO-.pdata gap */
+typedef struct c2s_set_input_move_event {
+    /* +0x00 */ void *vt_0x140b0f618; /* slot0 this (SHARED-2 twin); TD set_input_move @0x140cd2fb0 */
+    /* +0x08 */ uint64_t wire_stamp;
+    /* +0x10 */ uint64_t f10;
+    /* +0x18 */ uint64_t f18;
+} c2s_set_input_move_event_t; /* extent +0x20, SHARED-2 body */
+
+typedef struct c2s_set_input_axis_event {
+    /* +0x00 */ void *vt_0x140b64618; /* slot0 this; TD set_input_axis @0x140cdb9c0 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x65 */
+    /* +0x10 */ uint8_t f10_byte;
+    /* +0x11 */ uint8_t gap3[3]; /* unexchanged */
+    /* +0x14 */ int32_t f14;
+} c2s_set_input_axis_event_t; /* extent +0x18 == alloc 0x18, NO-.pdata gap */
+
+typedef struct c2s_weld_drill_rods_event {
+    /* +0x00 */ void *vt_0x140b6e318; /* slot0 this; TD weld_drill_rods @0x140cdc4a0 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x69 */
+    /* +0x10 */ uint8_t transform_prefix[128]; /* via 0x14021b7f0(stream,obj+0x10) -- wire prefix, exact split inside helper not walked fresh */
+    /* +0x90 */ int32_t f90;
+    /* +0x94 */ int32_t f94;
+    /* +0x98 */ uint8_t f98_byte;
+    /* +0x99 */ uint8_t f99_byte;
+} c2s_weld_drill_rods_event_t; /* lanes end +0x9a <= alloc 0xa0, TRUE-.pdata */
+
+typedef struct c2s_unweld_drill_rods_event {
+    /* +0x00 */ void *vt_0x140b50d58; /* slot0 this; TD unweld_drill_rods @0x140cd7b20 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x6a */
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ uint8_t f14_bool; /* ==1-normalized */
+    /* +0x15 */ uint8_t f15_byte;
+    /* +0x16 */ uint8_t f16_byte;
+} c2s_unweld_drill_rods_event_t; /* extent +0x17 <= alloc 0x18, NO-.pdata gap */
+
+typedef struct c2s_update_fishing_lure_event {
+    /* +0x00 */ void *vt_0x140afa5b8; /* slot0 this; TD update_fishing_lure @0x140cdb0d0 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x6d */
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ int32_t f14;
+    /* +0x18 */ int32_t f18;
+    /* +0x1c */ uint8_t hole4[4]; /* unexchanged */
+    /* +0x20 */ uint8_t block24[24];
+} c2s_update_fishing_lure_event_t; /* extent +0x38 == alloc 0x38, NO-.pdata gap */
+
+typedef struct c2s_snap_rope_event {
+    /* +0x00 */ void *vt_0x140b5dec8; /* slot0 this; TD snap_rope @0x140ce3c90 */
+    /* +0x08 */ uint64_t wire_stamp; /* 0x6f */
+    /* +0x10 */ int32_t f10;
+    /* +0x14 */ int32_t f14;
+    /* +0x18 */ int32_t f18;
+    /* +0x1c */ int32_t f1c;
+    /* +0x20 */ int32_t f20;
+    /* +0x24 */ uint8_t f24_bool; /* ==1-normalized */
+} c2s_snap_rope_event_t; /* extent +0x25 <= alloc 0x28, NO-.pdata gap */
+
+/* s376: CONFLICTS :783-:787 commission pool (logic queue push + chat-err + sync-creative maker + sync-tree-velocity producer + message registry). All TRUE-.pdata self-heads fresh (scan_h376.txt). */
+
+/* logic_event_queue_push @0x140236ed0 (ticketed ptr-ring push, generic). queue arg rcx = owner base; sync block at queue+0x18. */
+typedef struct h_logic_event_queue_sync {
+    /* +0x00 mutex (0x14095e8d0 lock / 0x14095e8f4 unlock) */
+    uint8_t mutex[0x50];
+    /* +0x50 condvar (0x14095ec38 wait / 0x14095ebc4 broadcast) */
+    uint8_t condvar[0x48];
+    /* +0x98 */ int32_t published;
+    /* +0x9c */ int32_t reserved_next;
+} h_logic_event_queue_sync_t; /* offsets relative to queue+0x18 */
+
+/* ring header at queue+0x00: { void *buckets; int32_t cap@+8; int32_t head@+0xc; int32_t count@+0x10 } */
+/* chat_error_enqueue_to_game_queue @0x140237000: wire-0x2 send_chat_message event (0x20 alloc): */
+/*   +0x00 vt 0x140b7c3a0 (TD c_client_to_server_request_send_chat_message, slot0 0x1402319f0) */
+/*   +0x08 uint64 stamp 2; +0x10 str16 buf (ctor 0x14017b550); +0x18 uint32 len (from str16+8) */
+
+/* sync_creative maker @0x140237370: wire-0x48 C2S event (0x38 alloc, vt 0x140b52280 slot0 0x140232bb0): */
+/*   +0x10..+0x30 33 bytes straight order (edx,r8b,r9b + stack [rsp+0x60..0x148]) */
+
+/* sync_tree_velocity producer @0x1402378a0: wire-0x68 S2C event (0x18 alloc, vt 0x140b5ff68 slot0 0x14021de90): */
+/*   +0x10 int32 edx (dead-zero store overwritten @0x1402378d2/d5) */
+
+/* network_message_registry_register @0x140237a90: 330 str16 fields stride 0x30: */
+/*   entry { const char *buf; uint32_t len; +0x0c.. pad/entry-tail zeroed by entry ctor 0x140237a50 } */
+
+/* s377: CONFLICTS :788-:793 commission pool (S2C-update slot0 + type0xc slot0 + C2S-env slot0 + outer-collection + C2S-env factory + broadcast factory). 23c270/23cc80/23d950/23da30 TRUE-.pdata self-heads fresh; 23c1e0/23ca90 NO-.pdata GAP heads fresh (scan_h377.txt). Stream descriptor throughout: {cursor@+8, remaining@+0x10 (u32), mode@+0x14 (u8, 0=read else write)}; ring header {buckets@+0x00, cap@+8, head@+0xc, count@+0x10}. */
+
+/* c_network_message_server_to_client_update @0x14023c1e0 (outer type 8, alloc 0x30, vt 0x140b0f860 slot0, GAP): */
+/*   +0x00 vt; +0x08 uint32 stamp 8; +0x10 int32 lane0; +0x14 int32 lane1; +0x18 embedded ring (batch 0x140228c00) */
+
+/* c_network_message_server_to_client_set_vehicle_data @0x14023c270 (outer type 0xc, alloc 0x50, vt 0x140b73c50 slot0, TRUE .pdata): */
+/*   +0x00 vt; +0x08 uint32 stamp 0xc; +0x10 int32 lane; +0x18/+0x28/+0x38 blob-pair fields (helper 0x140188f40); +0x48 bool b0; +0x49 bool b1 (==1-normalized on read lanes) */
+
+/* c_network_message_client_to_server_request @0x14023ca90 (outer type 3, alloc 0xd0, vt 0x140b8a558 slot0, GAP): */
+/*   +0x00 vt; +0x08 uint32 stamp 3; +0x10 uint16 sender_peer_id; +0x18 inner ring */
+typedef struct h_c2s_envelope_inner_ring {
+    void *buckets;        /* +0x00 */
+    int32_t cap;          /* +0x08 */
+    int32_t head;         /* +0x0c */
+    int32_t count;        /* +0x10 */
+} h_c2s_envelope_inner_ring_t;
+
+/* network_message_outer_collection_serialize @0x14023cc80 (TRUE .pdata 0x14023cc80-0x14023d30c): queue=ring arg, stream arg; JT @0x14023d2c8 types 1..17 */
+/* network_envelope_create_and_enqueue @0x14023d950 (TRUE .pdata, alloc 0xd0 type-3 factory): */
+/*   +0x30 sync block { mutex@+0x00 (init 0x14095e8a0 edx=2), condvar@+0x50 (init 0x14095ebec), published@+0x98 qword-zero } */
+/* network_broadcast_envelope_create_and_enqueue @0x14023da30 (TRUE .pdata, alloc 0x30 type-8 factory): */
+/*   +0x10 int32 a2 (edx); +0x14 int32 a3 (r8d); +0x18 embedded ring zeroed */
+
+/* s378: CONFLICTS :794-:799 commission pool (vehicle-cache lookup + mm_network_api lifecycle: ctor/dtor/disconnect/begin-host/begin-client). 23e580/23ea20/23ed20/23edf0/23ef50 TRUE-.pdata self-heads fresh; 23e210 NO-.pdata GAP body fresh (scan_h378.txt). Api object (mm_network_api, vt 0x140ba2e90, TD .?AUmm_network_api@@ @0x140ce3838) offsets below are api-relative. Ring header throughout: {buckets@+0x00, cap@+8, head@+0xc, count@+0x10}. */
+
+/* vehicle_state_cache_ring_lookup_by_id @0x14023e210 (owner-relative ring @owner+0x148, GAP): */
+/*   ring { items@+0x148, cap@+0x150, head@+0x154, count@+0x158 }; elem stride 0x20, id dword @elem+0x00 */
+
+/* mm_network_api @0x14023e580 (ctor, TRUE .pdata 0x14023e580-0x14023ea19, 1177B): */
+/*   +0x00 vt (base 0x140b115d8 overwritten by 0x140ba2e90); +0x20 mutex (0x14095e8a0 edx=2); +0x70 stop byte 0; +0x78 str16 'network' */
+/*   +0x88/+0xa0 queue-ring pairs; +0xb8 mutex (0x50 span to +0x108); +0x108 host-holder ring; +0x120 client-holder ring */
+/*   +0x138 host holder slot; +0x140 client holder slot; +0x148 qword-zero flag; +0x150 byte flag */
+/*   +0x158 scratch buf ptr; +0x160 scratch len (0xa00000); +0x168 target-or-self SteamID u64; +0x16c bitfield (AND-preserved); +0x170 dword 0 */
+/*   +0x174 peer_limit =10; +0x178 str16 name {buf,len@+0x180,cap@+0x184}; +0x188 self-peer ptr */
+/*   +0x190/+0x1a8/+0x1c0 peer-ring pairs (buf pairs); +0x1d8 remote-player ring; +0x1f0 self-peer store slot; +0x1f8 pending buf; +0x200 pending len */
+/*   +0x210 embedded server_config (defaults 0x140241d10, dtor 0x140241ed0) */
+/*   +0x338 word/dword zero band; +0x340 pop-queue ring {arr,cap@+0x348,head@+0x34c,count@+0x350}; +0x358 ticket block {mutex@+0x00(via rbx), condvar@+0x50, serving@+0x98 qword 0} */
+/*   +0x3f8 sibling ring; +0x410 byte 0; +0x414 qword 0 (+0x418 download-bytes dword); +0x420 str32 {buf,len@+0x428,cap}; +0x430 packet-logger subobj (registry tables, 330 fields stride 0x30) */
+
+/* mm_network_api_dtor @0x14023ea20 (TRUE .pdata 0x14023ea20-0x14023ed16, tail-jmp 0x140242090): stop 0x14017cd90 + WSACleanup [0x140a97b50]; holder drains @+0x108/+0x120 (div loops); +0x188 self-peer (0x1a8 block); +0x178 str16 buf free (len zeroed, cap stale) */
+typedef struct h_mm_network_api_ring {
+    void *buckets;        /* +0x00 */
+    int32_t cap;          /* +0x08 */
+    int32_t head;         /* +0x0c */
+    int32_t count;        /* +0x10 */
+} h_mm_network_api_ring_t;
+
+/* mm_network_api_disconnect_cleanup @0x14023ed20 (TRUE .pdata, 206B): fresh host create+move into +0x138; [+0x33c]=0; [+0x148]=0 qword; [+0x150]=1; clear ring @+0x190; SteamID add via 0x14023e090(+0x210) */
+/* network_session_begin_as_host @0x14023edf0 (TRUE .pdata, 337B): [+0x168]=own SteamID; [+0x428]=0 + str32@+0x420 cleared; [+0x148]=0/[+0x150]=1; session 0x14023f6b0 + self-peer 0x14023f930 -> [+0x1f0], peer[+0xa0]=1/[+0x118]=2; handshake 0x14023d590(peer+0xc0); [+0x41c]=2 */
+/* network_session_begin_client_connect @0x14023ef50 (TRUE .pdata, 226B): [+0x168]=target SteamID; fresh client create+move into +0x140; clear ring @+0x190; [+0x41c]=0/[+0x428]=0 + str32@+0x420 cleared; [+0x148]=0/[+0x150]=1 */
+
+/* s379: CONFLICTS :800-:805 commission pool (client drain + host/client packet handlers + ring1/ring2 peer lookups + self-peer factory). 23f040/23f3a0/23f6b0 TRUE-.pdata self-heads fresh; 23f1c0 FRAGMENTED .pdata (7 frags, logical 0x14023f1c0..0x14023f396) fresh; 23f610/23f660 NO-.pdata GAP bodies fresh (scan_h379.txt). Api offsets are api-relative (mm_network_api @0x14023e580 layout, s378 block). */
+
+/* network_session_drain_client_packet_queue @0x14023f040 (TRUE .pdata 0x14023f040-0x14023f1bf, 383B, tail-jmp 0x14018d0c0): */
+/*   guard [api+0x140]!=0 && [[api+0x140]]!=0; queue @[[api+0x140]]+0x268 {buckets@+0x00,cap@+0x08,head@+0x0c,count@+0x10} */
+/*   sync block @queue+0x18 (mutex 0x14095e8d0/0x14095e8f4 bracket, handler 0x14023f3a0 UNLOCKED); pop div @0x14023f0ea; copy-out 0x1408db690 */
+
+/* network_session_host_packet_handler @0x14023f1c0 (FRAG .pdata 7 frags, logical 470B to tail-jmp 0x14023f930): */
+/*   inner=[rdx] (r11), type=[inner] @0x14023f1cf: 0->tail peer-create (word[+4] id, qword[+8] ptr); 1->push word[+4] to pending ring @api+0x1f8 {buckets,cap@+8,head@+0xc,count@+0x10} dword elems */
+/*   2->scan peer ring @api+0x190 {buf@+0x190,cap@+0x198,head@+0x19c,count@+0x1a0} key word[rec+0x80]==word[inner+4]; counters rec+0x11c/rec+0x120, api+0x14c; desc {hdr+0x18,*hdr+0x18,[hdr+0x20],0} -> 0x14023cc80(rec+0xc0) */
+/*   3->same scan then [rec+0x138]=[inner+0x28] */
+
+/* network_session_client_packet_handler @0x14023f3a0 (TRUE .pdata 0x14023f3a0-0x14023f60c, 620B): */
+/*   inner=[rdx] (r8), type=[inner] @0x14023f3bb: 1->[self+0x11c]/[api+0x14c]/[self+0x120] counters via hdr+0x10, desc {hdr+8,*hdr+8,[hdr+0x10],0} -> 0x14023cc80(self+0xc0), [api+0x41c]=2 */
+/*   2->reason [inner+4]: 4 firewall len 0x178 lit 0x140b19180, 5 timeout len 0xf lit 0x140b19098, 6 disconnected len 0x18 lit 0x140b19060, else unknown len 0x18 lit 0x140b190c0; str32 @api+0x420, [api+0x41c]=4 */
+/*   0->create-self-peer 0x14023f6b0, [api+0x41c]=3, desc {0x10,8,[api+0x168]} + name-copy [api+0x178] -> handshake 0x14023d590(self+0xd8) */
+
+/* network_player_lookup_by_peer_id @0x14023f610 (NO .pdata GAP, ret @0x14023f652): ring1 @api+0x1c0 {buf@+0x1c0,cap@+0x1c8,head@+0x1cc,count@+0x1d0}, key word[elem+0x80]==(u16)dx; div @0x14023f630 */
+/* network_remote_player_lookup_by_peer_id @0x14023f660 (NO .pdata GAP, ret @0x14023f6a2): ring2 @api+0x1d8 {buf@+0x1d8,cap@+0x1e0,head@+0x1e4,count@+0x1e8} (+0x18 twin of ring1), key word[elem+0x80]; div @0x14023f680 */
+typedef struct h_network_peer_ring_lookup_hdr {
+    void *buckets;        /* ring1 +0x1c0 / ring2 +0x1d8 */
+    int32_t cap;          /* +0x08 (api+0x1c8 / api+0x1e0) */
+    int32_t head;         /* +0x0c (api+0x1cc / api+0x1e4) */
+    int32_t count;        /* +0x10 (api+0x1d0 / api+0x1e8) */
+} h_network_peer_ring_lookup_hdr_t;
+
+/* network_session_create_self_peer_record @0x14023f6b0 (TRUE .pdata 0x14023f6b0-0x14023f77f, 207B): alloc 0x1a8 + ctor 0x14023f780; retire old [api+0x188] via 0x1408df350 + sized-free 0x1a8; store [api+0x188]=new; word[new+0x80]=0; str16@new+0x88 "host" (len dword[new+0x90]=4); dword[new+0x118]=0; byte[new+0x1a0]=1 */
+
+/* s380: network peer/player record family (0x1a8 peer, 0xc0 remote) */
+typedef struct h_network_peer_record_1a8 {
+    uint64_t q00_q30[7];        /* +0x00..+0x37 zero by base ctor */
+    uint32_t d38;               /* +0x38 zero (bytes +0x3c..+0x3f unwritten) */
+    uint64_t q40_q50[3];        /* +0x40..+0x57 */
+    uint8_t b58;                /* +0x58 (bytes +0x59..+0x5f unwritten) */
+    uint32_t d60; uint16_t w64; uint32_t d66; uint64_t q6a; uint32_t d72; uint16_t w76; /* +0x60..+0x77 */
+    uint64_t holder78;          /* +0x78 holder release target (remote remove) */
+    uint16_t peer_id_80;        /* +0x80 key word */
+    /* +0x82..+0x87 pad */
+    uint64_t name_buf_88;       /* +0x88 str16 buf */
+    uint32_t name_len_90;       /* +0x90 */
+    uint64_t q98;               /* +0x98 (peer vehicle ptr in disconnect) */
+    uint32_t d_a0;              /* +0xa0 (covers a0..a3) */
+    uint8_t flag_a1;            /* +0xa1 active filter byte (count_active_peers) */
+    uint8_t flag_a2;            /* +0xa2 (remote get-or-create flag2) */
+    uint8_t flag_a3;            /* +0xa3 (remote get-or-create flag3) */
+    /* +0xa4.. base-zero continues: qwords +0xa4/+0xac/+0xb4 zero; last byte +0xbb */
+    uint64_t q_a4; uint64_t q_ac; uint64_t q_b4; /* +0xa4..+0xbb */
+    /* +0xbc..0xbf unwritten by base ctor */
+    /* +0xc0/+0xd8/+0xf0: three embedded ptr rings {buf,cap,head,count} 0x18 stride (peer ctor) */
+    /* +0xc0 ring (self outbound), +0xd8 ring (inbound flush source), +0xf0 ring */
+    uint64_t q_108;             /* +0x108 holder ptr (disconnect type4 target) */
+    uint64_t q_110; uint64_t q_118; uint64_t q_120; /* +0x110..+0x127 (q118 zeroed by insert) */
+    uint32_t d_128;             /* +0x128 last-send bytes (client flush) */
+    uint64_t q_130; uint32_t d_138; /* +0x130/+0x138 */
+    uint64_t q_140;             /* +0x140 steam_id (insert stamp) */
+    uint64_t q_148; uint64_t q_150; uint32_t d_158; uint64_t q_160; /* +0x148..+0x167 */
+    uint32_t d_168;             /* +0x168 = 0x101 at peer ctor */
+    uint8_t b_16c;              /* +0x16c */
+    uint64_t q_170; uint64_t q_178; uint32_t d_180; uint64_t q_188; uint64_t q_190; uint32_t d_198; uint8_t b_1a0; /* +0x170..+0x1a0 */
+    /* remote record alloc size 0xc0 ends at +0xbb (peer 0x1a8 continues above) */
+} h_network_peer_record_1a8;
+typedef struct h_network_api_rings {
+    void *host_holder;          /* +0x138 (dec; host dtor 0x14018e320) */
+    void *client_holder;        /* +0x140 (dec; client dtor 0x14018e1a0) */
+    uint32_t bytes_sent_148;    /* +0x148 cumulative */
+    uint8_t session_live_150;   /* +0x150 teardown gate */
+    void *scratch_158;          /* +0x158 stream scratch (client flush) */
+    void **peer_ring_190;       /* +0x190 buf; cap+0x198 head+0x19c count+0x1a0 */
+    void **vehicle_queue_1a8;   /* +0x1a8 buf; cap+0x1b0 head+0x1b4 */
+    void **player_ring_1c0;     /* +0x1c0 buf; cap+0x1c8 head+0x1cc count+0x1d0 */
+    void **remote_ring_1d8;     /* +0x1d8 buf; cap+0x1e0 head+0x1e4 count+0x1e8 */
+    void *self_peer_188;        /* +0x188 (peer record 0x1a8) */
+    uint32_t state_41c;         /* +0x41c session state (client handler) */
+    /* +0x340: ring cleared by teardown via 0x1408d3f20 */
+} h_network_api_rings;
+
+/* s381: CONFLICTS:816-:823 host flush + chat/Lua admin actions + partial tail dtor */
+typedef struct h_network_player_record_1c0 {
+    uint16_t peer_id_80;        /* +0x80 peer key word (find by word==peer_id) */
+    uint64_t name_buf_88;       /* +0x88 str16 name buf (chat broadcast concat src) */
+    uint8_t admin_flag_a2;      /* +0xa2 add/remove_admin store; sender gate at applier callers */
+    uint8_t auth_flag_a3;       /* +0xa3 add/remove_auth store */
+    void *envelope_108;         /* +0x108 holder/envelope; +0x18 ring = chat enqueue target 0x14022b6e0 */
+    uint64_t steam_id_140;      /* +0x140 steam id (admin/ban/auth queue values) */
+} h_network_player_record_1c0;
+typedef struct h_network_api_admin_queues {
+    void **disconnect_peer_queue_1f8; /* +0x1f8 u32 queue {buf@+0,cap+8,head+0xc,count+0x10} kick/ban append (grow 0x1408e7fa0) */
+    void *server_config_210;    /* +0x210 config (steam-add 23e090 / is_listed 23e150 base) */
+    void **admin_steam_queue_2a0; /* +0x2a0 qword queue {buf,cap+0x2a8,head+0x2ac,count+0x2b0} */
+    void **ban_steam_queue_2b8; /* +0x2b8 qword queue (ban insert; grow 0x1408e2260) */
+    void **auth_steam_queue_318; /* +0x318 qword queue {count+0x328} (add_auth append / remove_auth shift) */
+    void **client_holder_ring_120; /* +0x120 holder ring (partial-tail clear 0x1408dafd0) -- host/client naming per A addendum, H records offset only */
+    void **host_holder_ring_108; /* +0x108 holder ring (partial-tail clear 0x1408db0b0) */
+} h_network_api_admin_queues;
+
+/* s382: CONFLICTS:851/:852/:853/:858/:729/:665/:634/:619 config dtor + player release + api tail + scissor pop_push + battery push + 3 GAP codecs */
+typedef struct h_server_config_embedded {
+    void *str0_ptr_00;          /* +0x00 str16 ptr (len+0x08) free iff nonnull */
+    void *str1_ptr_18;          /* +0x18 str16 ptr (len+0x20) free iff nonnull */
+    void *str2_ptr_30;          /* +0x30 str16 ptr (len+0x38) free iff nonnull */
+    void *str3_ptr_50;          /* +0x50 str16 ptr (len+0x58) free iff nonnull */
+    void **queue_90;            /* +0x90 buf; cap+0x98 headcount qword+0x9c */
+    void **queue_a8;            /* +0xa8 buf; cap+0xb0 headcount qword+0xb4 */
+    void **queue_c0;            /* +0xc0 buf; cap+0xc8 headcount qword+0xcc */
+    void *sub_d8;               /* +0xd8 sub-clear 0x1408d3d40 */
+    void *sub_f0;               /* +0xf0 sub-clear 0x1408d3d40 */
+    void **queue_108;           /* +0x108 auth buf; cap+0x110 headcount qword+0x114 */
+} h_server_config_embedded;
+typedef struct h_network_player_holder_obj {
+    uint64_t name_buf_88;       /* +0x88 str free iff nonnull (len word+0x90 zeroed) */
+    void *holder_78;            /* +0x78 holder (&holder tail 0x1408eca40, edx=0) */
+} h_network_player_holder_obj;
+typedef struct h_global_scissor_ring {
+    void **buf_28;              /* 0x140cefe28 global buf (rect elems 0x10 stride) */
+    uint32_t cap_30;            /* 0x140cefe30 cap (divisor in loop) */
+    uint32_t idx_34;            /* 0x140cefe34 head/idx */
+    uint32_t count_38;          /* 0x140cefe38 count */
+} h_global_scissor_ring;
+typedef struct h_s2c_set_vehicle_battery_level_evt {
+    uint16_t broadcast_10;      /* +0x10 = 0xffff (maker overwrite) */
+    int32_t i32_14;             /* +0x14 a (r8d) */
+    int32_t i32_18;             /* +0x18 b (r9d) */
+    uint64_t pair_1c;           /* +0x1c 8B from triple ptr */
+    int32_t i32_24;             /* +0x24 [triple+8] */
+    float f32_28;               /* +0x28 float (stack58) */
+} h_s2c_set_vehicle_battery_level_evt;
+/* s383: server-list-entry UI vslot legs + texture/rounded-rect UI + shared S2C codecs (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_server_list_entry_obj {
+    void *handler50;            /* +0x50 child forwarded by slot0x100 @0x242d74 */
+} h_server_list_entry_obj;
+typedef struct h_ui_parent_links {
+    void *link188;              /* parent ctx +0x188 cleared iff ==self in detach @0x242d10 */
+    void *link190;              /* parent ctx +0x190 cleared iff ==self in detach @0x242d00 */
+} h_ui_parent_links;
+typedef struct h_ui_texture_slot_obj {
+    void *slot60;               /* +0x60 resolved slot ptr [[ctx+0x148]+idx*0x20]+0x18 @0x244f1b-20 */
+    char *str68_ptr_len;        /* +0x68 cached string bytes (17ca10/9a1120) @0x244e8a-a3 */
+    uint32_t len70;             /* +0x70 cached len (compare gate @0x244e60) */
+    uint8_t bounds78[16];       /* +0x78 xmmword bounds [res+0x14] @0x244f24-29 */
+} h_ui_texture_slot_obj;
+typedef struct h_ui_rounded_rect_obj {
+    float x10;                  /* +0x10 pos x (gate @0x24605c) */
+    float y14;                  /* +0x14 pos y (gate @0x246071) */
+    void *quad60;               /* +0x60 passed to sorted-insert tail @0x24609e */
+    float auxb0;                /* +0xb0 stack-float gate @0x246078 */
+} h_ui_rounded_rect_obj;
+typedef struct h_s2c_shared_u16_6i32_evt {
+    uint16_t u16_10;            /* +0x10 sender */
+    int32_t i32_14;             /* +0x14 */
+    int32_t i32_18;             /* +0x18 */
+    int32_t i32_1c;             /* +0x1c */
+    int32_t i32_20;             /* +0x20 */
+    int32_t i32_24;             /* +0x24 */
+    int32_t i32_28;             /* +0x28 (tail; bits raw, floats only in makers) */
+} h_s2c_shared_u16_6i32_evt;
+typedef struct h_s2c_shared_u16_7i32_evt {
+    uint16_t u16_10;            /* +0x10 sender */
+    int32_t i32_14;             /* +0x14 */
+    int32_t i32_18;             /* +0x18 */
+    int32_t i32_1c;             /* +0x1c */
+    int32_t i32_20;             /* +0x20 */
+    int32_t i32_24;             /* +0x24 */
+    int32_t i32_28;             /* +0x28 */
+    int32_t i32_2c;             /* +0x2c tail (streamed; s280/s471 correction stands) */
+} h_s2c_shared_u16_7i32_evt;
+typedef struct h_s2c_attach_seat_evt {
+    uint16_t u16_10;            /* +0x10 sender (SECOND on wire) */
+    int32_t i32_14;             /* +0x14 (FIRST on wire) */
+    int32_t i32_18;             /* +0x18 */
+    int32_t i32_1c;             /* +0x1c */
+    int32_t i32_20;             /* +0x20 */
+    int32_t i32_24;             /* +0x24 */
+    int32_t i32_28;             /* +0x28 */
+} h_s2c_attach_seat_evt;
+typedef struct h_s2c_detach_ladder_evt {
+    uint16_t u16_10;            /* +0x10 sender */
+    int32_t i32_14;             /* +0x14 */
+    uint64_t qword18;           /* +0x18 12B block low */
+    int32_t i32_20;             /* +0x20 12B block high */
+} h_s2c_detach_ladder_evt;
+typedef struct h_s2c_attach_scope_evt {
+    uint16_t u16_10;            /* +0x10 sender */
+    int32_t i32_14;             /* +0x14 */
+    int32_t i32_18;             /* +0x18 */
+    int32_t i32_1c;             /* +0x1c */
+    int32_t i32_20;             /* +0x20 */
+    int32_t i32_24;             /* +0x24 tail */
+} h_s2c_attach_scope_evt;
+typedef struct h_s2c_shared_u16_2i32_evt {
+    uint16_t u16_10;            /* +0x10 sender */
+    int32_t i32_14;             /* +0x14 */
+    int32_t i32_18;             /* +0x18 tail */
+} h_s2c_shared_u16_2i32_evt;
+typedef struct h_s2c_id_blob_evt {
+    int32_t id10;               /* +0x10 id lane (silent-skip on short) */
+    void *blob18_ptr;           /* +0x18 blob ptr (via 188f40 helper) */
+    int32_t blob20_len;         /* +0x20 blob len dword */
+} h_s2c_id_blob_evt;
+/* s384: text-element + label lane + colour-apply + file-grid/capsule ctors + pulse/set-active (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_ui_text_elem {
+    float fx10;                 /* +0x10 draw-info x (slot1 @0x246cc3 / slot4 @0x246e23) */
+    float fy14;                 /* +0x14 draw-info y (slot1 @0x246cb6 / apply @0x247197) */
+    void *str58_ptr;            /* +0x58 cached str16 bytes (246f2c) */
+    uint32_t len60;             /* +0x60 cached len (gate @0x246f14) */
+    uint32_t colour68;          /* +0x68 colour dword (apply copies to +0xb0 @0x24715e) */
+    uint8_t alpha6c;            /* +0x6c alpha byte (slot4 /255 @0x246e57) */
+    float a70;                  /* +0x70 layout (slot1 pair @0x246ccb) */
+    float a74;                  /* +0x74 layout */
+    uint32_t a78;               /* +0x78 dword */
+    uint8_t flag7c;             /* +0x7c second-pair gate (slot1 @0x246d1e) */
+    uint8_t subobj80[0x28];     /* +0x80 draw-info block (0x1ba790 target) */
+    void *texa8;                /* +0xa8 texture obj (slot4 quad / slot2 free gate @0x246c20) */
+    uint32_t b0;                /* +0xb0 colour copy (apply @0x24715e) */
+    uint8_t b4;                 /* +0xb4 zeroed in apply @0x247168 */
+} h_ui_text_elem;
+typedef struct h_ui_element_capsule_tooltip_obj {
+    uint8_t pulse70;            /* +0x70 pulse-active byte (gate @0x2483ff, clear @0x2485b5) */
+    uint8_t alpha71;            /* +0x71 alpha from colour>>24 (ctor @0x248070) */
+    uint8_t ease72;             /* +0x72 easing low byte */
+    uint8_t ease73;             /* +0x73 easing high byte */
+    float pos74;                /* +0x74 eased pos out (pulse store @0x248561) */
+    float base78;               /* +0x78 pos base */
+    uint32_t dur80;             /* +0x80 pulse duration (counter compare @0x248442) */
+    uint32_t counter84;         /* +0x84 pulse counter (inc @0x248412) */
+    uint32_t colour88;          /* +0x88 colour dword (ctor @0x248081) */
+    uint32_t active8c;          /* +0x8c active dword (set-active @0x248864) */
+    uint32_t width90;           /* +0x90 eased width out (pulse @0x2484cd) */
+    float anchor94;             /* +0x94 anchor (mode offsets @0x248583) */
+    float anchor98;             /* +0x98 anchor */
+    uint32_t mode9c;            /* +0x9c mode 0..3 (switch @0x248556) */
+    uint16_t word_a0;           /* +0xa0 =0x100 (ctor @0x2480ac) */
+} h_ui_element_capsule_tooltip_obj;
+typedef struct h_file_grid_row_obj {
+    float x08;                  /* +0x08 pos x */
+    float y0c;                  /* +0x0c pos y */
+    float w10;                  /* +0x10 */
+    float h14;                  /* +0x14 [rsp+0x70] */
+    uint32_t flag18;            /* +0x18 =1 */
+    uint16_t flag1c;            /* +0x1c =1 */
+    uint8_t zero1e;             /* +0x1e =0 */
+    uint32_t one28;             /* +0x28 =1.0f bits 0x3f800000 */
+    uint8_t sign48;             /* +0x48 sign byte (0>w comiss) */
+    uint8_t sign49;             /* +0x49 sign byte (0>h comiss) */
+    uint32_t arg4a;             /* +0x4a [rsp+0x58] */
+    uint32_t arg58;             /* +0x58 [rsp+0x98] */
+    uint8_t ff5c;               /* +0x5c =0xff */
+    uint32_t arg80;             /* +0x80 [rsp+0x90] */
+    void *str88_ptr;            /* +0x88 str16 bytes */
+    uint32_t str90_len;         /* +0x90 str16 len */
+    void *arg98;                /* +0x98 [rsp+0x88] */
+} h_file_grid_row_obj;
+/* s385: capsule slot0 + rotation draw + press-guard + pause-label + slider family + base-pulse + loading ctor + save-slot build (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_ui_rotation_image_obj {
+    float scale14;              /* +0x14 scale (draw @0x249a70) */
+    void *str58_ptr;            /* +0x58 image str16 bytes (draw r8 @0x249c9e) */
+    uint32_t len60;             /* +0x60 cached len */
+    float colour74;             /* +0x74 colour dword (draw @0x249cb1) */
+    float angle70;              /* +0x70 angle (sin/cos @0x249aee/afb) */
+    uint8_t alpha88;            /* +0x88 alpha byte (draw /255 @0x249c93) */
+} h_ui_rotation_image_obj;
+typedef struct h_ui_point_button_press_obj {
+    uint8_t press1e;            /* +0x1e pressed/suppress byte (guard @0x24abb9) */
+    void *child50;              /* +0x50 child (slot+0x100 call @0x24abd9) */
+    uint8_t enablea0;           /* +0xa0 enable gate (guard @0x24abaa) */
+    uint32_t markeda4;          /* +0xa4 =1 press mark (@0x24abe2) */
+    void *soundctxe8;           /* +0xe8 sound arg (0x1e3660 rdx @0x24ac01) */
+} h_ui_point_button_press_obj;
+typedef struct h_ui_slider_obj {
+    float w10;                  /* +0x10 track width (setter span @0x24e9c9) */
+    void *child60;              /* +0x60 thumb child (setter [rax+8] @0x24e9db) */
+    float min68;                /* +0x68 min (getter @0x24ea4c / setter clamp) */
+    float max6c;                /* +0x6c max (getter @0x24ea56) */
+    float step70;               /* +0x70 step (quantize gate @0x24ea6e) */
+    float pos74;                /* +0x74 fraction pos (getter read @0x24ea72; setter store @0x24ea18) */
+    void *fmt78;                /* +0x78 format str16 (refresh rdi @0x24eb42) */
+    void *container90;          /* +0x90 relayout target (refresh tail @0x24eba9) */
+    void *label98;            /* +0x98 label elem (refresh set-text @0x24eb3b) */
+} h_ui_slider_obj;
+typedef struct h_ui_element_base_pulse_obj {
+    float cur60;                /* +0x60 current x (lerp store @0x2513de) */
+    float cur64;                /* +0x64 current y (lerp @0x2513f1) */
+    float cur68;                /* +0x68 current z (lerp @0x251404) */
+    float tgt6c;                /* +0x6c target pair (movsd @0x2513ae) */
+    uint8_t scale75;            /* +0x75 scale byte -> tail r8d @0x2513d0 */
+    uint8_t mode81;             /* +0x81 mode byte (target pick @0x251385) */
+} h_ui_element_base_pulse_obj;
+typedef struct h_ui_save_slot_view_obj {
+    void *namee8;               /* +0xe8 save name str bytes (append rdx @0x25257d) */
+    uint32_t lenf0;             /* +0xf0 save name len (@0x252543) */
+    uint8_t pending119;         /* +0x119 =1 pending store (@0x2525c7) */
+} h_ui_save_slot_view_obj;
+/* s386: file-list hit-test/create family + pause create twins + relabel tail + help-ring sum + async poll (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_ui_file_list_container_obj {
+    void *ring58_buf;           /* +0x58 row ring buf (hit-test @0x2552ea / register @0x8fb11e) */
+    uint32_t ring58_cap60;      /* +0x60 ring cap/divisor (div [rsi+0x60] @0x2552e7) */
+    uint32_t ring58_head64;     /* +0x64 ring head */
+    uint32_t ring58_count68;    /* +0x68 ring count (loop bound @0x255394) */
+    float row_h70;              /* +0x70 row height/step (create @0x2578a1 / gap-height @0x2570d3) */
+    float row_step78;           /* +0x78 row step (frag2 cursor @0x257c15) */
+    void *inner80;              /* +0x80 inner container (row-create rsi @0x257858) */
+    uint32_t pick_d0;           /* +0xd0 pick state (hit-test gate/test @0x255340, store 3 @0x2553b0) */
+} h_ui_file_list_container_obj;
+typedef struct h_ui_file_list_row_obj {
+    float y0c;                  /* +0x0c row y (hit-test rowY @0x2552f2) */
+    void *child88;              /* +0x88 child (hit [child+0x1c] @0x25533c) */
+    uint32_t id90;              /* +0x90 dword arg5 (store @0x257987) */
+    float h14;                  /* +0x14 row height (hit rowH @0x255303) */
+    uint8_t flag11a;            /* +0x11a suppress byte (hit gate @0x255325) */
+    uint8_t flag11b;            /* +0x11b hit-mark byte (hit set @0x255335, clear @0x255387) */
+    void *name70_ptr;           /* +0x70 name str16 (copy @0x257934) */
+    void *desc80_ptr;           /* +0x80 desc str16 (copy @0x257968) */
+} h_ui_file_list_row_obj;
+typedef struct h_ui_pause_confirm_obj {
+    float height14;             /* +0x14 abs height (relabel store @0x25c339) */
+    void *child98;              /* +0x98 child ([[c+0x98]+0xc] @0x25c2cd, [..+0x14] read @0x25c2db) */
+    void *childa0;              /* +0xa0 child ([[c+0xa0]+0xc] @0x25c2bf) */
+    void *childa8;              /* +0xa8 child (gap store @0x25c2f3) */
+    void *childb8;              /* +0xb8 child (zero store @0x25c2b1) */
+    void *childd0;              /* +0xd0 child (creep store if present @0x25c31f) */
+    void *childd8;              /* +0xd8 child (creep store + dl=1 @0x25c30c) */
+} h_ui_pause_confirm_obj;
+typedef struct h_ui_help_ring_owner_obj {
+    void *arr78;                /* +0x78 ring buf (sum @0x266225) */
+    uint32_t cap80;             /* +0x80 ring cap/divisor (div [rbp+0x80] @0x26621f) */
+    uint32_t head84;            /* +0x84 ring head */
+    uint32_t count88;           /* +0x88 ring count (loop bound @0x266210) */
+} h_ui_help_ring_owner_obj;
+typedef struct h_ui_help_ring_elem_inner_obj {
+    float top14;                /* +0x14 top (wide-add [rbx+0x14] @0x26626f) */
+    void *hit58;                /* +0x58 hit-test child (slot+8 @0x266264) */
+    void *hit88;                /* +0x88 hit-test child (slot+8 @0x266244) */
+    void *hitb8;                /* +0xb8 hit-test child (slot+8 @0x266255) */
+    uint8_t skip_e8;            /* +0xe8 skip byte (wide-add leg @0x266231) */
+} h_ui_help_ring_elem_inner_obj;
+typedef struct h_ui_async_poll_owner_obj {
+    void *ring1_arr00;          /* +0x00 ring1 buf (pick @0x26638c) */
+    uint32_t ring1_cap08;       /* +0x08 ring1 cap/divisor (div @0x266389) */
+    uint32_t ring1_head0c;      /* +0x0c ring1 head */
+    uint32_t ring1_count10;     /* +0x10 ring1 count (submit gate @0x26636a) */
+    void *ring2_arr18;          /* +0x18 ring2 buf (@0x26640a) */
+    uint32_t ring2_cap20;       /* +0x20 ring2 cap/divisor (divs @0x2663db/@0x266407) */
+    uint32_t ring2_head24;      /* +0x24 ring2 head (loads only @0x2663d2/@0x266400) */
+    uint32_t ring2_count28;     /* +0x28 ring2 count (walk gate @0x2663ed) */
+    uint32_t last_move30;       /* +0x30 last-move ms (@0x266372 read, @0x2663e6 store) */
+    uint32_t anchor34;          /* +0x34 60s ratchet (@0x26635a) */
+} h_ui_async_poll_owner_obj;
+typedef struct h_ui_async_poll_elem_obj {
+    void *done_ptr_e0;          /* +0xe0 done-len gate dword [elem+0xe0] (@0x26641e) */
+    void *name_e8;              /* +0xe8 done-name bytes (dead-copy src @0x26644f) */
+    uint32_t len_f0;            /* +0xf0 done-name len (dead-copy len+1 @0x266431) */
+} h_ui_async_poll_elem_obj;
+/* s387: http-manager task ctor/dtor + env packet builder rings + settings ctor/load/save/reset cluster (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_http_task_obj {
+    uint32_t unk08;             /* +0x08 zeroed in ctor (@0x2664cf) */
+    uint8_t sync10[0x50];       /* +0x10 mutex@+0x10 (95e8a0 edx=2 @0x2664e3) + signal@+0x60 vt 0x140b10258 + CV@+0x68 (95ebec @0x266500) */
+    uint8_t unk_b0;             /* +0xb0 byte zero (@0x266506) */
+    void *str_b8_buf;           /* +0xb8 str16 buf (17b550 reset @0x266525; free @0x2665d0) */
+    uint32_t str_b8_len;        /* +0xc0 str16 len (zeroed @0x2665d5) */
+    void *str_c8_buf;           /* +0xc8 str16 buf (reset @0x266539; free @0x2665b8) */
+    uint32_t str_c8_len;        /* +0xd0 str16 len (zeroed @0x2665bd) */
+    uint32_t id_d8;             /* +0xd8 default id 0x50 (@0x26653f) */
+    uint32_t timeout_dc;        /* +0xdc timeout_ms 10000 (low half of qword 0x2710 @0x266549) */
+    uint32_t status_e0;         /* +0xe0 status (high half of qword @0x266549, =0) */
+    void *str_e8_buf;           /* +0xe8 str16 buf (reset @0x266562; free @0x2665a0) */
+    uint32_t str_e8_len;        /* +0xf0 str16 len (zeroed @0x2665a5) */
+} h_http_task_obj;
+typedef struct h_settings_obj {
+    uint32_t flags00;           /* +0x00 flags (ctor 0 @0x277d49; reset bits0/1 clr bit2 set @0x278862; loader int def0 @0x278337) */
+    uint8_t muted04;            /* +0x04 muted_sfx (ctor dword 0x1010000 @0x277d4b; reset word0 @0x27888e; loader bool def0 @0x278395) */
+    uint8_t muted05;            /* +0x05 muted_music (same sites) */
+    uint8_t hud_clock06;        /* +0x06 hud_pinned_clock (ctor byte via 0x1010000; reset word 0x101 @0x2788e6; loader bool def1 @0x2784d8) */
+    uint8_t hud_names07;        /* +0x07 hud_pinned_player_names (same) */
+    uint32_t hud_labels08;      /* +0x08 hud_pinned_data_labels int (ctor 1 @0x277d52; reset 1 @0x2788f3; loader def1 @0x278547) */
+    uint32_t hud_hints0c;       /* +0x0c hud_pinned_keybind_hints (ctor 1 @0x277d59; reset dword1 @0x2788ec; loader bool def1 @0x278529) */
+    uint8_t hud_hide0d;         /* +0x0d hud_pinned_hide_chat (loader bool def0 @0x27850e; ctor/reset do not write -- reset NEVER writes +0xd per D:1199) */
+    uint8_t vid_tut0e;          /* +0x0e video_tutorials (loader def0 @0x27857d) */
+    uint8_t tut_done0f;         /* +0x0f tutorial_completed (loader def0 @0x278562) */
+    uint8_t autosave_dis10;     /* +0x10 autosave_disabled (ctor byte0 @0x277d60; reset byte0 @0x278901; loader def0 @0x278598) */
+    float vol_master14;         /* +0x14 volume_master (ctor/reset 1.0f; loader def 0.0f @0x2783cc) */
+    float vol_sounds18;         /* +0x18 volume_sounds (ctor/reset 1.0f; loader def 0.0f @0x2783e8) */
+    float vol_env1c;            /* +0x1c volume_environment (ctor/reset 1.0f; loader def 0.0f @0x278404) */
+    float vol_music20;          /* +0x20 volume_music (ctor/reset 1.0f; loader def 0.0f @0x278420) */
+    float vol_voice24;          /* +0x24 volume_voice (ctor/reset 1.0f; loader def 1.0f @0x27843c) */
+    uint8_t mouse_smooth28;     /* +0x28 mouse_smoothing (ctor/reset byte1; loader bool def1 @0x27869f) */
+    float mouse_sens2c;         /* +0x2c mouse_sensitivity (ctor 0x3e4ccccd=0.2f @0x277d8b; reset 0x3dcccccd=0.1f @0x278867; loader def 0.0f @0x278356) */
+    float mouse_aspect30;       /* +0x30 mouse_aspect (ctor/reset 1.0f; loader def 1.0f @0x27837a) */
+    uint32_t fov_fp34;          /* +0x34 fov_first_person (ctor/reset 70; loader def 70 @0x278648) */
+    uint32_t fov_fpveh38;       /* +0x38 fov_first_person_vehicle (ctor/reset 70; loader def 70 @0x278666) */
+    uint32_t fov_tp3c;          /* +0x3c fov_third_person (ctor qword 0x46 @0x277da7 covers +0x40 too; reset dword70 @0x278887; loader def70 @0x278684) */
+    float phys_ts40;            /* +0x40 physics_timestep float (ctor int-bits 70 via qword; reset int-0 @0x2788fa; loader def 0.0f @0x278720; reader snap exact {60,120,180} else 0 @0x278228-49) */
+    uint8_t wildlife44;         /* +0x44 wildlife (ctor/reset byte1; loader bool def1 @0x27873b) */
+    uint32_t data_ver48;        /* +0x48 data_version (ctor/reset 5; loader def0 @0x278457; reader version dispatch @0x2781ae) */
+    void *resume50_buf;         /* +0x50 resume_save_name str16 (ctor 17b550; reset empty-assign @0x2788ca; loader def "" @0x2784ab) */
+    uint32_t resume50_len;      /* +0x58 resume len */
+    void *issue60_buf;          /* +0x60 issue_id str16 (ctor 17b550 @0x277dd6; reset locale copy @0x278993; loader def "" @0x278603; locale tail src @0x2787d4) */
+    uint32_t issue60_len;       /* +0x68 issue len (locale gate cmp @0x2787ca) */
+    uint8_t editor_pref70[0x60];/* +0x70 editor_preferences subobj (ctor 277940 @0x277de0; loader 8fd3c0 @0x2785ac) */
+    uint32_t cam_mode_d0;       /* +0xd0 third_person_camera_mode (ctor 0 @0x277de6; reset 0 @0x27890c; loader 93dbd0 @0x2786b1) */
+    uint8_t def_appear_d4;      /* +0xd4 default_appearance present byte (ctor 1 @0x277e41 + 273780; loader 8fd750 @0x2786c8) */
+    uint8_t appear_fill_d5[0x80];/* +0xd5..+0x154 ctor -1 qword fill @0x277df3-2b + zero tails @0x277e33-3d */
+    uint32_t slot_veh154;       /* +0x154 editor_autosave_slot_vehicle (ctor zeroed @0x277e49; reset qword0 @0x278905; loader def0 @0x2786e6) */
+    uint32_t slot_micro158;     /* +0x158 editor_autosave_slot_microprocessor (reset qword covers; loader def0 @0x278704) */
+    void *lang160_buf;          /* +0x160 language_file_name str16 (ctor empty-copy @0x277e68; reset empty @0x278922; loader def "" @0x278792) */
+    uint32_t lang160_len;       /* +0x168 language len */
+    uint32_t lang_store170;     /* +0x170 language_file_store (ctor/reset 1; loader def1 via 8f3920 @0x2787c5) */
+} h_settings_obj;
+/* s387: env packet builder stack rings (26f980): three T4 dword rings at [rbp-0x38]{arr,cap@-0x30,head@-0x2c,count@-0x28} + [rbp-0x50]{arr,cap@-0x48,head@-0x44 manual-advance @0x26fe7e,count@-0x40} + [rbp-0x20]{arr,cap@-0x18,head@-0x14 teardown-only,count@-0x10}; grower 0x1408e7fa0 max(2cap,0x20) edi-seed @0x26f9bb; cap-divs mask-eligible per J:1315, data/count divs STAY DIV (fresh split in s387 finding 3). Read-mode ctx dl=0 [rsp+0x60] (278050 @0x278176), write-mode dl=1 (277eb0 @0x277ef5); both via 0x140190570 + node-build 0x1408fd210; field loader 2782f0 sole caller 8fd210 @0x8fd39d. */
+/* s388: application-data lifecycle + graphics-config persistence cluster (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_vec70_block {
+    void *s10_buf;              /* +0x10 guarded-free slot (free iff dword +0x18!=0 @0x140278e0f-1e; zeroed on free) */
+    uint32_t s18_len;           /* +0x18 len (zero branch zeroes qword +0x1c @0x140278e33) */
+    /* +0x20 count zeroed on free path @0x140278e28 */
+    void *vec28_buf;            /* +0x28 str16_vector ring buf (8d6f20 resize-clear @0x140278e09) */
+    void *vec38_buf;            /* +0x38 str16_vector ring buf (8d6f20 @0x140278dfd) */
+    void *ring48_buf;           /* +0x48 ptr_ring_0x28_strpair_buf (8d2a90 clear @0x140278df1) */
+} h_vec70_block;
+/* Absolute offsets from dtor args (clear_a arg=container+0x50, clear_b arg=container+0x4ed8): ring +0x108, vecs +0xf8/+0xe8, str16 +0xd0 (via origin math); clear_a frees +0x160/+0x168,+0x60/+0x68,+0x50/+0x58 rel; clear_b frees +0x48/+0x50,+0x30/+0x38,+0x20/+0x28,+0x10/+0x18,+0x00/+0x08 rel. */
+typedef struct h_graphics_cfg {
+    uint32_t flags00;           /* +0x00 flags (hub def 0x7e @0x14027a15f; loader loop or 0x30/0x40 + inc +0x44 @0x140279b84/bcf) */
+    uint32_t shadow_q04;        /* +0x04 shadow_quality (ctor 4 @0x140279930; hub def 4 @0x14027a1c2) */
+    uint32_t shadow_r08;        /* +0x08 shadow_resolution (ctor 3 @0x140279937; hub def 3 @0x14027a1e0) */
+    uint32_t ssao0c;            /* +0x0c ssao_quality (ctor 2 @0x140279929; hub def 2 @0x14027a1a4) */
+    uint32_t lightvol10;        /* +0x10 light_volume_quality (ctor 2 @0x14027995c; hub def 2) */
+    uint32_t tree14;            /* +0x14 tree_quality (ctor 2 @0x140279963; hub def 2) */
+    uint32_t monitor18;         /* +0x18 monitor_quality (ctor 2 @0x14027996a; hub def 2) */
+    uint32_t view1c;            /* +0x1c view_distance (ctor 0x1f40 @0x140279946; hub clamp [4000,20000] @0x14027a363-76) */
+    uint32_t shake20;           /* +0x20 camera_shake (ctor 0x64 @0x14027994d; hub clamp <=100 @0x14027a383-88) */
+    uint64_t aa24;              /* +0x24 antialiasing_mode (ctor qword 1 covers +0x24/+0x28 @0x14027993e) */
+    uint32_t fps28;             /* +0x28 fps_limit_level (same qword; =0) */
+    uint32_t resx2c;            /* +0x2c resolution_x (defaults: monitor-rect copy @0x1402799ce-d3; loader force 0x500 @0x140279bf7) */
+    uint32_t resy30;            /* +0x30 resolution_y (defaults copy @0x1402799d6-d9; loader force 0x2d0 @0x140279bff) */
+    uint64_t winmode34;         /* +0x34 window_mode (ctor qword 1 covers +0x34/+0x38 @0x140279954) */
+    uint32_t palette38;         /* +0x38 color_palette */
+    uint32_t blood3c;           /* +0x3c blood_level */
+    uint32_t parts40;           /* +0x40 particles_level */
+    uint32_t version44;         /* +0x44 version (ctor qword 0xa @0x140279971; loader tag-loop counter) */
+    uint32_t writekey48;        /* +0x48 write_key stamp (rand probe @0x140279d01-17) */
+} h_graphics_cfg;
+/* TLS palette table @0x140d01010 (accessor 0x140279810, guard 0x140cff620, init 0x140278e40): sel-ptr @+0x00 (hub writes base+palette*0x60 @0x14027a35b), vec base @[tls+8], len/cap word. Element stride 0x60: name ptr +0, name_len +8, argb dwords +0x10..+0x54. */
+/* c_application_data 0x5008 (ctor 0x14027a4e0): settings @+0x50 (0x140277d30), network api @+0x280 (0x14023e580), piracy subobj @+0x4f38 (vt 0x140b747d0, name piracy @0x140b51af0), callback subobj @+0x4fe8 (vt 0x140b76560, register iff byte+8 bit0), countdown @+0x4fe0, graphics defaults @+0x1c8 (independent copy from h_graphics_cfg file); rings @+0x10/+0x28, anchors @+0x40/+0x44=time_ms. Dtor 0x14027d2f0 reverse-teardown (see finding); scalar-dtor 0x14027d2b0 sized-free 0x5008. */
+/* s389: audio library / music-holder cluster (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_audio_library_entry {
+    void *name_buf;             /* +0x00 str16 data ptr ([entry+8] len, [entry+0xc] cap; ctor 288f40 zeroes, copy 288fc0/assign 289030 memcpy len+1) */
+    uint32_t name_len08;        /* +0x08 name len (assign copy [dst+8]=[src+8] @0x14028906b) */
+    uint32_t name_cap0c;        /* +0x0c name cap (reserve edx @0x140289040) */
+    void *holder10;             /* +0x10 refcounted holder ptr (8ecde0 assign target @0x14028906e / 8d9470 release in dtor 288f80 @0x140288f96) */
+} h_audio_library_entry;
+/* holder: fixed 506-entry array [holder+0x00..0x2f58] stride 0x18 (bulk 27e980 sole writer via 289030), hash ring header @holder+0x2f70 {buckets ptr +0x2f70, cap +0x2f78, head +0x2f7c, count +0x2f80} (probe 27e4b0/27e6e0 div r12d @0x14027e514/65d, @0x14027e744/8f8); holder embeds: game scene+0x17c8 -> holder=scene+0x17e8=app+0x138a8 (leaf 288f30 base), music holder-init 2897b0 builds map at holder+0x20 (95c9f8 elem 0x18 buckets 0x1fa hash 288f40 dtor 288f80), [holder+0x18]=0x140d066c0 shared music globals. */
+/* music mgr (289280/2895e0/289590): +0x00 tick rate (init 60 @0x1402890a6 per D), +0x48 music_gain (set-gain store @0x140289594, switch seed load @0x1402896db), +0x4c current_id (guard cmp @0x140289610), +0x50 holder slot ([*[mgr+0x50]] chan: +0x18 src ptr, +0x20 buckets, +0x28 cap/divisor, +0x2c head, +0x38 played, +0x40 fade_dur, +0x4c/+0x4e flags?, +0x50 state, +0x54 fade_flag, +0x55 alive), +0x58 song0_str16 byte0 (id-indexed theme strings id*16 @+0x08/+0x10), +0x5c counter_elapsed, +0x60 counter_other, +0x68..0x7f prev-snapshot (tail copy @0x140289565-83), +0x80 prev_mode, +0x84 frame_counter (caps 0x8ca0/0x11940), +0x88..0x9f live snapshot, +0xa0 mode. */
+/* c_application_transition vt 0x140b15180 (COL 0x140be0a98 TD .?AUc_application_transition@@): slot7=0x14027e330 render_viewport_setup_gl (timed-section viewport/clear setup), slot0=0x140898030, slot1=0x14027d580, slot2=0x14027d600, slot5=0x14027dfd0, slots23-25=0x14027e480/490/4a0; remainder noop 0x14008fce0. */
+/* s390: positional audio manager / channel cluster (first-commissioned fresh; offsets verbatim from bodies). */
+typedef struct h_audio_channel {
+    void *name_buf0;            /* +0x00 str16 data (entry copy 288fc0 @0x14028b363), name_len08 +0x08, name_cap0c +0x0c */
+    void *entry_holder10;       /* +0x10 refcounted holder (chan+0x10 in create @0x14028b444 assign) */
+    double pos18;               /* +0x18 pos x (r9+0 copy @0x14028b369) */
+    double pos20;               /* +0x20 pos y */
+    double pos28;               /* +0x28 pos z */
+    float dist_min30;           /* +0x30 dist_min (stack arg) */
+    float dist_max34;           /* +0x34 dist_max (stack arg; gain_calc denom leg) */
+    float gain38;               /* +0x38 gain clamp01 (create @0x14028b321-398) */
+    int32_t pitch_num3c;        /* +0x3c (int)(freq*pitch) (create @0x14028b3ae-cd; bdd0 divss numerator @0x28bf24) */
+    float field40;              /* +0x40 field40 stack arg */
+    uint8_t flag44;             /* +0x44 flag44 byte */
+    uint8_t pad45;              /* +0x45..+0x47 pad (zero in create) */
+    uint32_t frames4c;          /* +0x4c buffer.frames or 0 (@0x14028b3ec-404) */
+    uint8_t playing50;          /* +0x50 playing byte (remove stop gate @0x28b224) */
+    uint8_t pad51;              /* +0x51..+0x53 */
+    float gain54;               /* +0x54 per-chan attenuation factor (bfd0 write; c1b0 scan compare) */
+    uint8_t flag58;             /* +0x58 flag58 byte (lowpass gainhf leg @0x28ae97-class) */
+    uint8_t pad59;              /* +0x59..+0x5f */
+    void *mgr_backptr60;        /* +0x60 [mgr+8] device mgr (@0x14028b419) */
+    void *holder68;             /* +0x68 holder-field ptr (zeroed @0x28b426; c1b0 &chan+0x68 stack arg @0x28c24c) */
+} h_audio_channel;
+/* c_audio_positional_manager (ctor 0x14028b0c0, vt 0x140b7cf98 COL 0x140bc44a8 TD .?AUc_audio_positional_manager@@): +0x00 vt (single slot 28b210 remove), +0x08 device ptr (write 0 in ctor @0x14028b0de; [mgr+8] device base everywhere), +0x10 ring array ptr, +0x18 ring cap dword (qword zero covers cap+head @0x14028b0e6), +0x1c ring head, +0x20 ring count, +0x28..+0xa7 16-slot holder array (95c9f8 @0x28b10b elem 28c480/dtor 28c490), +0xa8/+0xb0/+0xb8 listener doubles, +0xc0..+0xd8 zero range, +0xe0 dword 0, +0xe4 sounds_gain (NO ctor write; seeded 1.0f game @0x5e7bd3 / menu @0x5f5cc8 per D; mulss readers @0x28be9a/@0x28c244), +0xe8 embedded c_math_blend_value_float_ (blend vt @+0x118/+0x100: [blend+8]=? see ctor: +0x110=1.0f/+0x114=1.0f qword/+0x120=1.0f/+0x124=1.7f/byte+0x12c=2). */
+/* env subslot (start 289fb0 / stop 28a160 / set-gain 28d7e0 consumers): +0x00 sound_id dword, +0x04 seek_offset dword (stop zeroes @0x28a1f7; start seek leg @0x28a0df), +0x08 gain float ([sub+8] xmm3 to 289870 @0x289fea), +0x0c playing byte (start gate @0x289fca/stop clear word @0x28a1f1 covers +0x0c/+0x0d), +0x0d seek_pending byte (start clear-only tail @0x28a0d1; NO writer located — dead tail stands per D/I), +0x0e loop byte (start stack byte @0x289fe2), +0x10 positional_mgr ptr, +0x18 holder field (assign 8d9250 @0x28a008 / release 1a9b40 @0x28a229). Count @[[sub+0x10]+0x2fa8] inc @0x28a04d / dec @0x28a232. */
+/* sync block ([dev+0x580]): ticket lock helpers 95e8d0 lock / 95ec38 CV-wait / 95e8f4 unlock / 95ebc4 signal / 95ef7c throw; gens +0x98 serving / +0x9c ticket (snapshot inc-wait @0x289918-942 class); AL writes in plays (289870/289a10/289bb0) + stop (28a2b0) + routing (28a610) + lowpass (28ad80/28af80) all execute OUTSIDE the turn (release-before-work idiom, fresh-verified this session). */
+
+/* s391: audio env layer / emitter / profiler-bar cluster (first-commissioned fresh; offsets verbatim from bodies). */
+/* env layer (ctor-subslots 0x14028d120 on layer rcx; update 0x14028d410 frag-head/logical ..0x28d7d8; stop 0x14028d2d0 frag-head ..0x28d360; sibling 0x14028d360 SEPARATE): +0x00 enable byte (update cmp @0x28d561), +0x04..+0x08 float range pair (term3 @0x28d511-16), +0x0c..+0x30 float field cluster ([+0x10] fade base, [+0x14]/[+0x24]/[+0x25] gate bytes, [+0x18]/[+0x1c]/[+0x20]/[+0x28]/[+0x2c]/[+0x30] term range floats, [+0x34]/[+0x38]/[+0x3c] crossfade thresholds @0x28d5c1-728), +0x40 floor float (maxss @0x28d531), +0x44 add float (@0x28d50c), +0x48 write-only/local float (store @0x28d56d, mulss reader @0x28d5b7), +0x4c write-only float (sole store @0x28d54d, 0 readers fresh), +0x50 latch byte (stop sets 1 @0x28d351; update gate @0x28d41d; mgr-ctor zeroes per layer), +0x58 layer gain scale (set-gain mulss @0x28d847; seeded 1.0f ALL layers in mgr-ctor incl L1 @0x28db24 bytes c74668 — D fix#143 premise refuted s391), +0x60..+0x11f six subslots stride 0x20: [+0]=sound_id dword, [+8]=gain float ([sub+8]=gain*[layer+0x58]), [+0xc]=playing byte, [+0xd]=seek_pending byte, [+0xe]=loop byte, [+0x10]=mgr backptr qword. */
+/* env manager (ctor 0x14028da40, frame env=rsi=rcx): +0x00 vol_state holder qword ([env]=rbp @0x28dc1a), L1@+0x10 (patch window @0x28dac8-db33: [+0x64]=0/+0x68=1.0f are L1+0x54/+0x58), L2@+0x130 (patch @0x28db4f-ba0), L3@+0x250 (patch @0x28dbce-dc35) — layer stride 0x120. */
+/* emitter (ctor 0x14028fbc0 58ins / release 0x14028fd10 337B): +0x00/+0x20/+0x40 map heads (95c9f8 elem10 cnt2 ctor 28a530/dtor 28c490); holder pairs (+0x00,+0x08)/(+0x20,+0x28)/(+0x40,+0x48)/(+0x10,+0x18)/(+0x30,+0x38)/(+0x50,+0x58) {holder ptr, owned ptr}; +0x68 publisher dword (zero @0x28fc38; D:1134 publisher census stands elsewhere); +0x70 release-cleared dword (@0x28fe4e); +0x90/+0x94 pitch 1.0 pair (release does NOT touch); +0x98 blend vt 0x140b9fbd8 embed A (+0xb4=20.0f @0x28fc82, +0xbc/qword bitfields), +0xc8 blend vt embed B (identical qword store @0x28fcaa); +0xe4=10.0f @0x28fcbf, +0xf8 dword 0. */
+/* sfx descriptor (load 0x14028fa80): +0x00 name string16 (sfx_name), +0x10 range_inner f32 (dflt 1.0f), +0x14 range_outer f32 (dflt 10.0f), +0x18 priority f32 (dflt 0.5f), +0x1c underwater byte, +0x20 array_20 (8fdac0 fill). */
+/* sound bar (ctor 0x14028dd80 / dtor 0x14028e060): +0x48/+0x49 sign bytes, +0x68 stack_80 dword, +0x70 name string16 buf, +0x78 name len dword (zeroed after free @0x28e084); sizeof 0x80. */
+/* profiler bars: c_ui_channel_bar sizeof 0x90 vt 0x140b7b438 (slot0 28c750 dtor / slot1 28c4d0 build; children [+0x50/58/60/68] + label [+0x70]); c_ui_positional_channel_profiler sizeof 0xe8 vt 0x140ba87f8 (slot0 28d0e0 / slot1 28c820; ring @+0x30 {arr,cap+0x38,head+0x3c,count+0x40}, title [+0x58], mgr [+0xe0]); c_ui_audio_environment_manager_profiler sizeof 0x140 vt 0x140b86ff0 (slot0 28f810 / slot1 28e150; vol [+0x50], mgr [+0x58]). */
+/* s392: audio emitter play/presence cluster + settings singleton cluster (first-commissioned fresh; offsets verbatim from bodies). */
+/* emitter (ctor 0x14028fbc0 / release 0x14028fd10 / update-pitch 0x14028ff10 frag-head logical ..0x290019 / play-positional 0x140290020 3056B / play-looped 0x140290c10 modes1-3 / play-once 0x140290e40 mode4 / dispatch-gap 0x140290f90 NO-.pdata): +0x00/+0x08 holder pair A, +0x10/+0x18 holder pair B, +0x20/+0x28 holder pair C, +0x30 count dword (update-pitch gate), +0x40/+0x48 holder pair D (looped flag!=0 target), +0x50/+0x58 holder pair E, +0x60 positional mgr ptr (28b2e0 rcx readback @0x290d2e/@0x290f43), +0x68 library ring ptr {+0x20 buckets ptr, +0x28 cap/divisor, +0x2c head dword, +0x30 count dword, +0x10/+0x14/+0x18 spawn f-fields, +0x1c spawn byte}, +0x70 mode dword (0 idle/1 once/2 mid/3 looped-start; update/dispatch gates here), +0x74 kind dword (looped=1, once=4, dispatch test {4,5}->3), +0x78/+0x80/+0x88 pos triple (src copy / chan publish +0x18/20/28), +0x90 gain/level scale (UNCLAMPED store; consumed as 290020 xmm2 weight + spawn gain factor), +0x94 pitch/level field (UNCLAMPED; finalise clamp[0.1,4.0] -> chan+0x3c pitch count), +0x98 blend embed A vt 0x140b9fbd8, +0xac blend-B gain factor (290020 finalise mul @0x290a60), +0xc8 blend embed B vt, +0xdc blend-A gain factor (finalise mul @0x290938), +0xf8 crossfade frac clamp01-sloped (update-pitch accumulator; idx=(count-1)*frac). Library slot stride 0x60: name str16s at +0x00/+0x18/+0x30 (lanes keyed by mode), len dwords +0x08/+0x20/+0x38, gain float +0x48 (spawn pack factor). */
+/* blend value (update 0x1402911f0): +0x00 start holder, +0x08 owned, +0x10 loop holder, +0x18 owned, +0x20 end holder, +0x28 owned, +0x48 loop pos-ptr (r8=&[blend+0x48] spawn @0x291610), +0x60 temp chan slot stack-arg build, +0x68?? (pos src r8 triple source at caller), +0x78/+0x80/+0x88 pos triple (publish to chan+0x18/20/28 @0x291939-53), +0x90 dist_min base, +0x94 dist_max base, +0x98 smoothed gain field (clamp01 publish -> chan+0x38), +0x9c smoothed pitch field (clamp publish -> chan+0x3c via buffer freq), +0xa0 f-field (spawn stack @0x2913ec-class), +0xb8 flag float (fabs-vs-eps gate @0x2916a2), +0xbc saved pitch float, +0xc0 flag dword, +0xc4 param9 store (@0x291229), +0xc8/+0xcc temp floats, +0xd8 state dword (0 idle/1 start/2 loop/3 end), +0xe0 mgr backptr (28b2e0 rcx @0x29142b-class), +0xe8 loop byte (spawn stack byte @0x2913dc-class). */
+/* settings singleton @0x140d06810 (accessor 0x140296940 magic-static, thunk 0x140296910 5B jmp, ctor 0x1402963c0, defaults 0x140296ba0, reset 0x1402969a0, proto-copy 0x140296cc0, +0x48 accessor 0x1402968f0, +0x104 accessor 0x140296920): head +0x00 day_length dword (dflt 0x1e), +0x04 night_length dword (dflt 0x1e), +0x08 infinite_money byte, +0x09 unlock_all_islands byte, +0x0a creative_menu/settings_menu byte, +0x10 base_island str16 (ptr/len@+0x18/cap@+0x1c; dflt island12.xml), +0x20 str16 (ptr/len@+0x28; dflt arid_island_5_14.xml; NO serializer key -- persistence gap per A findings), +0x30..+0x41 flag byte run (despawn_on_leave +0x30, unlock_all_components +0x31, host_lock +0x32, infinite_batteries +0x33, infinite_fuel +0x34, engine_overheating +0x35, ceasefire +0x36, infinite_ammo +0x37, no_clip +0x38, dev_goto/map_teleport +0x39, vehicle_spawning +0x3a, photo_mode +0x3b, respawning +0x3c, cleanup_vehicle +0x3d, clear_fow +0x3e, override_weather +0x3f, override_time +0x40, override_wind +0x41; defaults dwords 0x10100/0x100/0x1010000/1 in 296ba0 @0x296c30-45), +0x48 settings block (8-byte-head stamps 0x101/0x1000000/0x1000101/0x7530/0x1000000; bytes: +0x48 third_person, +0x49 third_person_vehicle, +0x4a vehicle_damage, +0x4b player_damage, +0x4c npc_damage, +0x4d sharks, +0x4e megalodon, +0x4f lightning, +0x53 auto_refuel, +0x58 map_show_players, +0x59 map_show_vehicles, +0x5a show_3d_waypoints, +0x5b show_name_plates), +0x104 seasonal-flags dword (2969a0 dl-gated date writer: bit0 month9-day>=0x18 or month10-day==1, bit1 month11-day>=8; accessor +0x104 readers via membership probe 17b2b0 only), +0x108 byte 1 (ctor stamp @0x296423). Proto blocks (ctor tail): mode0 @0x140cefdd0, mode1 @0x140cf5f60, mode2 @0x140cf41c0, mode2-alt @0x140cefe40 (host-start select via [view+0x139] @0x84647b-82); runtime-initialised, NOT literal bytes. */
+/* settings constants table (init 0x140295db0, 42x float fields stride 4): +0x00 gravity (dflt 10.0), +0x04 air_drag_factor_linear_pressure (0.05), +0x08 air_drag_factor_quadratic_pressure (0.1), +0x0c air_drag_factor_linear_suction (0.025), +0x10 air_drag_factor_quadratic_suction, +0x14 air_falloff_power_pressure (0.6), +0x18 air_falloff_power_suction (0.4), +0x1c drag_factor_linear_pressure (15.0), +0x20 drag_factor_quadratic_pressure (17.0), +0x24 drag_factor_linear_suction (12.0), +0x28 drag_factor_quadratic_suction (5.0), +0x2c falloff_power_pressure (2.5), +0x30 falloff_power_suction (0.3), +0x34 water_drag_factor (1.0), +0x38 air_drag_factor (0.2), +0x3c.. air_speed_threshold onward x26 more (full key census in s392 scan: air_high_speed_*, buoyancy_* x5, vehicle_*_damping/friction, air/water_density, compartment factors, wave/viscous/slamming/lift, buoyancy_damping pair, sonar/radar noise trio). Helper 0x1408f3de0(cfg,cfgmap,key,&field,default). */
+/* env lowpass fanout (0x14028d360): holder layer subslots walks +0x60 x3 and +0xc0 x3 stride 0x20, slot+0x18 holder chain 3-deref -> source_id dword -> 28af80(blend_base, id, gainhf xmm2 forwarded), callers mega 7425a0 x3 with layers @obj+0x1468/1588/16a8, blend base @obj+0x1408 (= positional mgr+0xe8). */
+/* sfx stem helper (0x14028cf80): out str16 (ptr@+0x00/len@+0x08/cap@+0x0c), src path str16 (r8); backward '/' scan then '.' strip then stem copy; sole caller 28cb40 @0x28ccf1. */
+
+/* s393: anim blob/bone/pose cluster + scene-object base/slot cluster (first-commissioned fresh; offsets verbatim from bodies). */
+/* anim stream temp (parse 0x140298210 out; block parse 0x140298b50 stack @rsp+0x60): cursor {blob ptr @-0x30 (rsp-rel), ptr @-0x28, remaining @-0x20, mode dword @-0x1c=0} skipping 4B magic @0x140298247-77; +0x00 track table array (8ffc50, stride 0x38, count @+0x08), +0x10 PhaseB array (8eb9e0 resize, stride 0x58, u32 count cap-fill 0x8000 @0x140298399), +0x20 PhaseC array (8d1170, stride 0x20, cap @0x140298475), +0x30 PhaseD array (8d1070, stride 0x20, cap @0x140298565), +0x40 PhaseE array (8eb900, stride 0x8c @0x140297fb0, cap @0x140298651). Resize-before-cap: count read then resize(count) BEFORE 0x8000 compare in every phase (crafted-count alloc hazard inside helpers stands per F/K). Sampler helper 0x1402986f0 (775B sibling, keyframe bracketing + lerp via 17b0c0) -- separate entry, do NOT merge with parser. */
+/* anim block (parse 0x140298b50 / gate 0x140298a70): +0x00 present byte (gate clears @0x140298a8c, parse sets 1 @0x140298b8a), +0x08 array (8d1290 resize, 0x188-stride copies), +0x18 ring {buf,cap,head,count} (8d1170 resize, 0x20-stride name copies), +0x28 ring (8d1070 resize, 0x20-stride fill + 0x28-stride subring 8d1500), +0x38 ringA {buf@+0x38,cap@+0x40 div @0x140298de4,head@+0x44,count@+0x48} (count set ONLY via 8d1070 side effect, NO direct store fresh), +0x50 read-only @0x14029915e-class, +0x68 array (8d0fd0 resize @0x140298bd6, 0x48-stride sentinel fills 0x7fefffffffffffff @0x140298bdb-e9). Gate callers: file arm 298a70 (VFS dl=5 @0x140183600, al==0 parse) + embedded arm 4e9710 (@0x1404e98fd decompressed .rdata) -- closed 2-caller world fresh, zero wire-fed paths. */
+/* bone name table (append 0x140299b20 / resolve 0x140299c00): +0x00 ??, +0x08 rest-bones array ptr (stride 0x188, len u32 @+8, name @+0), +0x10 rest_count dword (resolve gate @0x140299c59), +0x50 intern ring buf (cap @+0x58 div @0x140299c4a/6d, head @+0x5c, count @+0x60); node 0x18 {buf @+0x00, len @+0x08, index @+0x10 (born 0, resolve miss leaves 0 -- bone 0, guarded consumers skip)}. */
+/* skeleton asset (blend 0x14029a110): +0x08 rest array (stride 0x188, matrix16 f32 @+0x10, count @+0x10 dword), +0x28 track headers array (stride 0x20: bone-key count @+0x18, keys ptr @+0x10, bone_id dword @+0x00(key)), +0x30 track_count dword. Out buffer: rest_count matrices stride 0x40, NO capacity parameter (P47 general half stands). Sampler callee 0x1402986f0 x2 per bone pair. */
+/* emote subobj (assign gap 0x14029e0c0): lanes +0x100/+0x108/+0x110/+0x118 field ptrs (dword id @[lane]), +0x70 default field, +0x1b8/+0x1c0 reset slots (miss-all copy from +0x70), +0x1c8 assigned field (null arm zeroes), field+0x18 word zeroed on assign. */
+/* c_scene_object base (base-init 0x1402a6c50 / sim-ctx6 0x1402a6a00 / exchange 0x1402a7160): vt 0x140b63a30 (COL 0x140bdd068 TD .?AUc_scene_object@@ sig=1 fresh); identity lanes +0x08/+0x30/+0x58/+0x80 doubles 1.0 (0x3ff0000000000000), +0x88/+0xb0/+0xd8/+0x100 (base-init only), +0x140/+0x168/+0x190/+0x1b8 (r14 lanes, base-init only); pos24 home copy @+0x68/+0x70/+0x78 (src24 [rsi+0/8/0x10] both copies @0x1402a6e84-b6), dup @+0xe8/+0xf0/+0xf8; str16 @+0x110 (exchange id dest; base-init r9-pair copy), subobj @+0x128 (17b550 init), +0x120 tag dword (base-init edi store), str16 @+0x1d8 (exchange purchase_id dest; default empty ""), byte[+0x1e8]=1, dword[+0x1ec] (exchange seasonal_flags dest via 8f36c0), byte[+0x1f0]=0, qword[+0x1f8]=-1; gate dword @+0x130 (slot43 arm), gate ptr @+0x138 (slot43 store). transform temp on exchange stack = identity consts (see body). */
+/* slot map (c_scene_object vt 0x140b63a30 slots = byte offsets /8): slot37 (+0x128) = 0x1402a70f0 copy_if_valid_pos24_to_local (validate 1e7ce0 then 3-qword copy to +0x68/70/78); slot38 (+0x130) = 0x1402a7130 virtual_304_get_world_position GAP (movups/movsd +0x68/78 -> out; shared address on 30 vts incl character 0x140b77470 COL 0x140be4ef8); slot43 (+0x158) = 0x1402a7670 slot43_publish_parent (gate +0x130, store +0x138, child ring @gate+0x1c0, matrix copy -> +0x140). Character vt 0x140b77470 (COL 0x140be4ef8 TD .?AUc_scene_object_character@@ sig=1): slot38/43 same ptrs fresh. */
+/* logic rotation (apply 0x1402a6f90 / children 0x1402a77b0): node ring @+0x1c0 {items ptr, cap @+0x1c8 div @0x1402a77ff/83f, head @+0x1cc, count @+0x1d0}; child matrix16 @child+0x140 (17a260 build @0x1402a781b); pose doubles [pose+0x00..0x60] (3x3 staging 0x60/70 + cvtpd2ps 0x00..0x50); slot+0x128/+0x138 vcalls on obj. Recursive self-call @0x1402a784f. */
+/* UI property entries: vec3-B ctor 0x1402a1570 (node vt 0xb9d0b8, [+0x88]=rbp+0x60 field, [+0x90]=lea 2a7a90 vec4-store leaf, [+0x98]=rbp+0x70 value, key spill [rsp+0x20]=r9); variantB ctor 0x1402a2500 (vt 0xb8c8d8, [+0x80]=rbp+0x60, [+0x88]=lea 2a7aa0 apply-thunk, [+0x90]=rbp+0x70, field block 0x60 vt 0xb69120 word$1 @+0x24); creation entry 0x14029ead0 (vt 0xb9b628, [+8]=ctx, [+0x20/28/30]=stack args, icon 0x88 via 1d3120 @ctx+0x28 ring + [owner+0x10], second 0x90 via 1d3610). Lowercase setters: name 0x1402a7890 dest str16 @+0x110 len @+0x118 (twin parent_id 2a7990/next-pool + purchase_id 2a7ab0); per-byte A-Z->a-z loop @0x2a7900-15-class. File dialog 0x1402a4db0: vt 0x140b937f8 COL 0x140bc75c0 TD .?AUc_properties_element_file@@ slot2 (noop slot1 08fce0, next 2a5130); OPENFILENAMEA stack @rsp+0x60 {lStructSize 0x98 @+0x00, lpstrFilter All Files @0x140b5d810, lpstrInitialDir rom @0x140b5d80c, nMaxFile 0x104, flags 0x1800-class}; CWD save/restore via 9b85d0/SetCurrentDirectoryA IAT [0x140a971a0], GetOpenFileNameA IAT [0x140a97010]. */
+
+/* s394: scene-object derived cluster (logger ctors, static_mesh + physics_static vt slots, ring sort/collect/drain, pairwise lowercase setters; first-commissioned fresh, offsets verbatim from bodies). */
+/* lowercase setters (parent-id 0x1402a7990 / purchase-id 0x1402a7ab0): dest str16 name @+0x110 (s393 2a7890), parent @+0x128 len @+0x130, purchase @+0x1d8 len @+0x1e0; each string arg {buf @+0, len dword @+8}; per-byte A-Z->a-z loop (lea -0x41 / cmp 0x19 / ja skip / add 0x20); callers register via lea r9 in host build 0x1402a7bf0 -> creator 0x1402a5750 (LEA x1 each, direct callers zero). */
+/* transform distance (eval 0x1402a7ec0 / quicksort 0x1402a7fd0): holder slot+0x130 writes double3 {x,y,z} @out; transform block @[rbx+0x1c8..0x240] (3x3 rows + translation @+0x228/230/240, w row @+0x200-ish verbatim per dump); eval fdivsd x2 @0x2a7f8c/90, cvtpd2ps, query float2 @[rdi]/[rdi+4]; quicksort pivot ((off+((lo+hi)>>1))%cap) + Hoare partitions + 16B swaps, self-recurse @0x2a814e, tail-loop jmp 0x2a8010; ring 16B elems {ptr@+0, f32@+8} with hdr {items @+0x00, cap @+0x08 div sites, head @+0x0c, count @+0x10}. */
+/* logger construction-info family: base vt 0x140b63be8 (COL 0x140bd0b78 TD .?AUc_scene_object_construction_info@@, slot0 0x1402a8340 fresh); base ctor 0x1402a8190 {vt@+0x00, tag dword@+0x08, str16 @+0x10 len @+0x18, str16 @+0x20 len @+0x28, zero@+0x30/38/40, size 0x48}; copy ctor 0x1402a8230 same layout (src @+0x110/+0x118/+0x120 copies, virtual *0x130 tail fills +0x30..0x47); derived ctor 0x1402a8ea0 (2a8190 call then vt swap -> 0x140b73b60 static_mesh COL 0x140bd9d80, extra str16 @+0x48 len @+0x50, size 0x58); dtor 0x1402a8fb0 slot0 on vts 0x140b73b60/0x140b73cf0/0x140b7e220 (frees +0x48/+0x20/+0x10 bufs, resets vt -> base, flags&1 free-this 0x58). */
+/* static_mesh derived (vt 0x140af1358 COL 0x140bd9a68 TD .?AUc_scene_object_static_mesh@@): slot42 (+0x150 byte 0x140af14a8) = 0x1402a8590 volcanic_deserialize {file_name str16 @+0x200 len @+0x208, is_volcanic_additive byte @+0x218, additive_factor f32 @+0x21c}; slot43 (+0x158 @0x140af14b0) = 0x1402a83b0 volcanic_publish (2a7670 then 20f8a0 r8=&[this+0x200] r9=&[this+0x210]); slot45 (+0x160 @0x140af14c0) = 0x1402a87f0 build_volcanic_ui_fields (2a7bf0 base + 'Is Volcanic Additive'@[+0x218] + 'Additive Factor'@[+0x21c], NOENTRY setters 2a8400/2a8410); slot46 (+0x168 @0x140af14c8) = 0x1402a87b0 transform_codec_pair (21b7f0 on &[this+8] then &[this+0x140]); spawn 0x1402a8950 size 0x220 {[+0x200] file-key str16, [+0x210] qword 0, [+0x218] byte 0, [+0x21c] 1.0f 0x3f800000} three-temp chain T1/T2/T3 + 2a6c50 + 20f8a0 r8=&[obj+0x200]; NOENTRY setters 2a8400/2a8410 are bare lea targets inside serialize (not entry-pinned here). */
+/* physics_static derived (vt 0x140b66650 COL 0x140bd6cb8 TD .?AUc_scene_object_physics_static@@): slot42 serialize 0x1402a9590 {+0x210 file_name str16, +0x220 dword material default 0, +0x250 is_kinematic byte default 0, via 190a90/93ec80/192ce0 after 2a7160 exchange}; slot45 (+0x168 byte 0x140b667b8) = 0x1402a9420 build_kinematic_ui_fields (2a7bf0 base + 'Is Kinematic' @[+0x250] NOENTRY 2a93f0 + 'Physics Material' 2a64e0 getter 2a9410/setter 2a9400 + enum 'default'=0/'lava'=1 via 2a4550); destroy-convex enqueue 0x1402a9340 (body @[container+0x208], clear [body+0xc0], node 0x10 {vt event_destroy_convex_mesh @0x140b17af0, body@+8} into ctx ring @[rdx+0x30]). */
+/* ring helpers: dispatch 0x1402a8ba0 (per-elem virtual *0x158 @[rax+0x158]); drain 0x1402a8c20 (per-elem 2104f0 on elem+0x210, tail-jmp destroy 89da60); collect-overlap 0x1402a8c90 (elem+0x210 chain guard, ref scale 10000.0 f64 @0x140bb49d0, matrix6 copy @+0x18..0x40, overlap 1873a0, append 16B {elem, f32} grow 8e14a0). */
+/* s395: scene-object physics derived cluster (physics_static vt 0x140b66650 COL 0x140bd6cb8, physics_mesh_static vt 0x140b7ff48 COL 0x140be50b8, physics_dynamic vt 0x140b1ef20 COL 0x140be8360, construction-info physics twins; first-commissioned fresh, offsets verbatim from bodies). */
+/* physics_static derived (vt 0x140b66650): slot37 (+0x120 byte 0x140b66778) = 0x1402a9830 copy_if_valid_and_push_pose {validate 1e7ce0, copy pos24 -> [+0x68/0x70/0x78], gated pose-push via body @+0x208 + 17a4d0 equality on @[body+0x18] then 1a6b20}; slot42 (+0x150 byte 0x140b667a0) = 0x1402a9680 kinematic_deserialize {file_name str16 @+0x210, dword @+0x220, is_kinematic byte @+0x250, 2a7400 head, gated mode0/mode1 legs via 93ec80/8f7410/192ce0}; slot46 (+0x170 byte 0x140b667c0) = 0x1402a98b0 transform_codec_pair SHARED with mesh_static vt @0x140b800b8 {21b7f0 on &[this+8] + &[this+0x140], stream-byte [stream+0x14] gated slot37 dispatch *0x128}; slot0 (+0x00 @0x140b66650 + mesh @0x140b7ff48) = 0x1402a9930 scalar_deleting_dtor SHARED {free [obj+0x210] str16 -> [obj+0x218]=0, base_teardown 2a6ef0, flags&1 free-this 0x258}. Shared slot46/slot0 heads serve BOTH physics vts (one head, two class homes each -- fresh slot reads). */
+/* physics_mesh_static derived (vt 0x140b7ff48): slot37 (+0x120 byte 0x140b80070) = 0x1402aa120 copy_if_valid_push_pose_mesh LOGICAL 0x1402aa120..0x1402aa1e8 (5 frags) {validate 1e7ce0, copy, per-child loop over body @+0x208 ring {buckets @+0x10, cap @+0x18 div @0x2aa198, head @+0x1c, count @+0x20} with 17a4d0 equality then 1a6b20 push per child}; slot42 (+0x150 byte 0x140b80098) = 0x1402a9f70 volcanic_deserialize {byte-near-twin of 2a9680 except key is_volcanic @0x140b5dca8}; slot45 (+0x168 byte 0x140b800b0) = 0x1402a9d10 build_volcanic_ui_fields {2a7bf0 base + Physics Material enum (default/lava) + Is Volcanic @[+0x250] via 2a5e90 NOENTRY 2a93f0 / material NOENTRY trio 2a9400/2a9410 record-only}; slot42 serialize twin 0x1402a9e80 (same keys, is_volcanic 190a90/93ec80/192ce0 after 2a7160). Distinct from physics_static slot37/42/45 heads (is_kinematic vs is_volcanic keys; single-push vs per-child loop) -- do NOT merge. */
+/* dual-ring helpers: finalize+dispatch 0x1402aa6c0 LOGICAL (2a91f0 static + 2a9bc0 mesh bodies, then virtual *0x158 per elem over ring1 {buckets@+0,cap@+8,head@+0xc,count@+0x10} + ring2 {buckets@+0x18,cap@+0x20,head@+0x24,count@+0x28}); enqueue-destroy+drain 0x1402aa790 (ring1 -> 2a9340 each, ring2 body @+0x208 -> 1a58e0 guarded, then 89da60 ring1 call + ring2 tail-jmp); collect-overlap 0x1402aa980 LOGICAL 908B (query box f64 scale 10000.0 @0x140bb49d0, mat24 [body+0x168..] ring1 vs [body+0x28..] ring2, overlap 1873a0, append 16B {elem@+0, f32@+8} to out ring grow 8e14a0 max(2cap,0x20), intdivs x4 @0x2aa9ea/@0x2aab35/@0x2aab78/@0x2aacb9). Distinct from single-ring collect 2a8c90 / dispatch 2a8ba0 / drain 2a8c20 (CONFLICTS:1047-1049) -- do NOT merge ring heads. */
+/* editor overlay head (vt-only, no class members): color-table head 0x1402aad10 (388B .pdata self, 16x 1d7b60 init on [rbp+0x60..0x9c] + 16x ARGB immediates to same table, xmm12=0.5 f64 @0x140bb4580; fallthrough gap-0 into sibling draw entries 2aae94/2ab35c/2ab9b9 -- NOT minted here; REJECTED :508-510 rows cite those interior addresses as OTHER workers rejects, this entry is the clean .pdata head). */
+/* construction-info physics twins: base 0x1402a8190 (CONFLICTS:1039) then vt-swap; physics_static copy-ctor 0x1402aba30 (vt 0x140b7e220 COL 0x140bf24e8, src str16 legs @+0x110/+0x118/+0x11c and @+0x210/+0x218/+0x21c, *0x130 tail fills +0x30..0x40, size 0x58); physics_mesh_static copy-ctor 0x1402abb40 (vt 0x140b73cf0 COL 0x140bcfc20, IDENTICAL src legs @+0x210 -- E s377 '+0x200 leg' claim REFUTED fresh this session; twins differ ONLY by vt lea). slot0 dtor shared 0x1402a8fb0 (CONFLICTS:1051) on both vts (fresh slot0 = 2a8fb0 both). */
+/* physics_dynamic derived (vt 0x140b1ef20): slot37 (+0x128 byte 0x140b1f048) = 0x1402ac150 copy_if_valid_push_pose {validate 1e7ce0, unconditional copy, body @+0x200 nonnull -> 1a6b20 NO equality pre-check (contrast static/mesh)}; slot40 (+0x140 byte 0x140b1f060) = 0x1402abd70 set_size_vec3_scaled {raw sx/sy/sz -> [+0x208/0x20c/0x210], half-doubles (sx*0.5 f32 @0x140bb413c) -> [body@+0x200 +0x148]+0x40/+0x50 via unpcklpd; zero outgoing calls fresh; LEA-registered r9 in slot45 @0x1402abf60}; slot42 (+0x150 byte 0x140b1f070) = 0x1402abfe0 size_mass_deserialize {2a7400 head, size @+0x208 (all-zero skip via ucomiss vs 0 [xmm6], 1911f0 mode0 / 12B stream mode1), mass @+0x214 (8f3de0 mode0 default 0 / 4B stream mode1); deserialize-only head, NO serialize pair in vt block}; slot44 (+0x160 byte 0x140b1f080) = 0x1402ac1c0 publish_transform {[+0x138]==0 -> 2a77b0 recursion once, then 0x80B matrix copy [this+8..0x88) <- [body@+0x200 +0x18..] 4x4 qword loop}; slot45 (+0x168 byte 0x140b1f088) = 0x1402abe10 build_size_mass_ui_fields {NO base call: name@+0x110 via 2a5750+2a7890, position@+0x68 via 2a61a0, rotation@+8 via 2a63d0, size@+0x208 via 2a6080+2abd70, Mass@+0x214 via 2a5870 NOENTRY 2abe00 record-only}; slot46 (+0x170 byte 0x140b1f090) = 0x1402abd10 transform_codec_pair {21b7f0 x2 on &[this+8] + &[this+0x140], body @+0x200 nonnull -> 21c590 third leg}; slot0 = 0x1402ac220 scalar_deleting_dtor (fresh scan_h395: vt slot0 = 2ac220 -- NEXT pool :1075, NOT minted this session). Gap helpers abde0/abe00 (following slot40, in .pdata gap to 2abe10) are slot45 getter/setter pair, record-only, NOT claimed. */
+/* s396: scene-object light/physics-derived cluster (physics_dynamic vt 0x140b1ef20 COL 0x140be8360, ladder vt 0x140b16be0 COL 0x140bc10f0, light_tube vt 0x140ba7a78 COL 0x140bed2c0, consinfo_physics_dynamic vt 0x140afd990 COL 0x140bd4228, light_omni vt 0x140b58880 COL 0x140bf5c18, consinfo_light_omni vt 0x140b1ca20 COL 0x140be7180, light_spot vt 0x140ba4088 COL 0x140bd0838, base consinfo vt 0x140b63be8 COL 0x140bd0b78, volcano-halo descriptor qword @0x140b589e8; first-commissioned fresh, offsets verbatim from bodies). */
+/* shared slot0 dtor (one head, three class homes): 0x1402ac220 scalar_deleting_dtor {2a6ef0 base + flags-and-1 free-this 0x218, NO str16 free} SHARED by physics_dynamic vt 0x140b1ef20 slot0 + ladder vt 0x140b16be0 slot0 + light_tube vt 0x140ba7a78 slot0 (all fresh slot0 reads = 2ac220). Distinct from physics_static shared slot0 2a9930 (str16 free [+0x210] + 0x258 free, CONFLICTS:1058) -- do NOT merge. */
+/* consinfo_physics_dynamic (vt 0x140afd990, slot0 = 2ac8b0 scalar_deleting_dtor {base-vt reset -> 0x140b63be8 construction_info, guarded frees [+0x20]->[+0x28]=0 and [+0x10]->[+0x18]=0, flags-and-1 free-this 0x58; NO str16#2 free}); copy_ctor 0x1402ac7d0 {2a8190 base, vt->0x140afd990, [+0x08]=[src+0x120], str16 [+0x10] from [src+0x110/118/11c], *0x130 triple -> [+0x30/38/40], size vec3 [+0x48]=[src+0x214], [+0x4c]=[src+0x208], [+0x50]=[src+0x20c], [+0x54]=[src+0x210]}. Distinct from static/mesh consinfo copy ctors 2aba30/2abb40 (str16#2 leg) -- do NOT merge. */
+/* ring3 collect: 0x1402ac560 LOGICAL 611B (entry 57B + chunk 528B + epilogue 26B) {single ring {buckets@+0,cap@+8 div @0x2ac609,head@+0xc,count@+0x10}, elem f32 trio [elem+0x208/20c/210], mat24 negated*0.5 (mask @0x140bb6380) + raw doubles, query box 0x80 center [q]/extents*10000.0 (f64 @0x140bb49d0), overlap 1873a0, append 16B {elem@+0,dist@+8} grow 8e14a0, intdivs x2}. Host 56d500 ring3 +0x58 (E-side). Distinct from dual-ring collect 2aa980 (CONFLICTS:1065) -- do NOT merge collect heads. */
+/* light_omni (vt 0x140b58880, COL 0x140bf5c18): slot0 = 2ace10 scalar_deleting_dtor {2a6ef0 + flags-and-1 free-this 0x230, NO str16 free}; destruct_body_thunk = 2ace50 (18B spill+sub/add+tail-jmp 2a6ef0, NO vt home, E9x2 EH sites only -- distinct from slot0 dtor, do NOT merge); slot42 (+0x150 byte 0x140b589d0) = 2acba0 fields_deserialize {2a7400 head, color->[this+0x218] (1911f0/stream12B), radius->[this+0x224] (8f3de0/stream float), is_render_halo->[this+0x229] (192ce0/stream byte); deserialize-only single home, NO serialize twin}; construct = 2ac920 construct_with_strings {2a6c50 base + vt 0x140b58880, color trio [+0x218/21c/220]=1.0f, [+0x224]=stack radius, word [+0x228]=0x101, pose re-store [+0x200/208/210]}. Offsets [+0x218/+0x224/+0x229] mirror volcano_halo_exchange 2aca70 (keys color/radius/Render halo, register direction) -- same offsets, different keys/direction, do NOT merge heads. Consinfo light_omni (vt 0x140b1ca20, COL 0x140be7180): copy_ctor 2acf90 {2a8190 + vt 0x140b1ca20 + [+0x08]=[src+0x120] + str16 [+0x10] + *0x130 triple + [+0x48..54]=[src+0x218..224] + byte [+0x58]=[src+0x229]}; slot0 = 2ad070 scalar_deleting_dtor {111B byte-twin of 2ac8b0, free-this 0x60} (successor of 2acf90 at gap-0 but DISTINCT head -- ret boundary + own census, NOT a continuation chunk). */
+/* light_spot (vt 0x140ba4088, COL 0x140bd0838, size class 0x510): slot0 = 2ade50 scalar_deleting_dtor {free str16 [+0x218] -> [+0x220]=0, 2a6ef0, flags-and-1 free-this 0x510}; slot42 (+0x150 byte 0x140ba41d8) = 2ad8e0 fields_deserialize {2a7400, color->[this+0x200], range->[this+0x20c], fov->[this+0x210], texture str16->[this+0x218] via 17b550/8f7410; deserialize-only}; slot43 (+0x158 byte 0x140ba41e0) = 2ad330 publish_aux_data {2a7670 CALLED (called-not-homed, contrast dynamic slot44 override), [+0x498]=[+0x20c], [+0x4a0]=2*[+0x210], 20fa80 on [+0x218]/[+0x4e8], 20fff0 edx=0x100/[rsp]=2, trig 9dbcb0([+0x210]) * [+0x20c] -> [+0x4a8/+0x4bc]; ZERO-stores [+0x4ac]=0 qword / [+0x4b8]=0 / [+0x4c0]=0 / [+0x4c8]=0 (rax zeroed @0x2ad3c7 -- product only in xmm0)}; slot45 (+0x168 byte 0x140ba41f0) = 2ad620 fields_register {2a7bf0 base, color->[+0x200] via 2a6080+2ad4d0 NOENTRY, radius->[+0x20c] via 2a5870+2ad4f0 NOENTRY, fov->[+0x210] via 2a5870+2ad500 NOENTRY (deg-rad 0.0174532923 @0x140bb3e18, clamp [0.1,1.57079637] @0x140bb3f50/44f8), IES Map->[+0x218] via 2a6610+2ad530 slot46 TRUE head}; NOENTRY gap helpers 2ad4d0/2ad4f0/2ad500 + volcano gap setters 2aca30/2aca50/2aca60 are record-only, NOT claimed. flush 2ad410 {dual-leg [+0x4e8/+0x4f0] and [+0x4f8/+0x500], alloc 0x10, pair-literal [rax]=0x140bb02b0 then [rax]=0x140b83b98 SECOND-WINS as-walked (semantics unproven), [rax+8]=list, 8f4750 push, zero pair}; slot46 2ad530 name_setter {str16 [+0x218] from name, single-leg flush of [+0x4e8] only + zero, 20fa80 re-register, free temp}; load_fields 2ad7b0 {2a7160 exchange, UNGATED color/range/fov reads (1911f0/8f3de0 x2) + texture via 190a90 with EMPTY-string key temp (lea 0x140ae18ee fresh = bytes 00 00...), distinct from gated slot42}; construct 2ad0e0 {2a6c50 + vt 0x140ba4088, color [+0x200/204/208]=1.0f, [+0x20c]=stack range, [+0x210]=1.0f, byte [+0x214]=1, str16 [+0x218]=ies_default 0x140b5dcd8, camera subobj [+0x228] vt 0x140b03a70 [+0x278]=1.0f, init block [+0x4a8..508]}; draw 2adb20 draw_aux_gizmo_quad_ring {255.0 normalize-or-raw color bytes +0xff, setup 1c2ee0, center quad 1bec10 with 5.0 f64 @0x140bb4740, 16-facet loop angle=(idx/15.0)*2pi sin/cos-class 9d8b80/9dac20 scaled by 2*trig(fov/2)*range, 3x 1bec10 per facet; editor-overlay rate via host 569980}. Key discipline: 'radius' in slot45-register vs 'range' in load/deserialize at same [+0x20c] -- per-key strings, do NOT merge. Distinct from light_omni heads (vt 0x140b58880, 0x230 class, no ies/subobject) -- do NOT merge light heads. */
+/* s397 block (worker-H, CONFLICTS:1095-:1114 first commissions; offsets verified fresh s397). */
+/* consinfo_light_spot (vt 0x140b7fa90, COL 0x140bf4b18, size class 0x50): copy 0x1402ae000 {2a8190 base, vt->0x140b7fa90, [+0x08]=[src+0x120], str16 [+0x10] from [src+0x110/118/11c], *0x130 vcall triple -> [+0x30/38/40], [+0x48]=[src+0x20c]}; slot0/shared 0x1402ae0c0 scalar_deleting_dtor {base vt 0x140b63be8, guarded frees [+0x20]->[+0x28]=0 and [+0x10]->[+0x18]=0, flags-and-1 free-this 0x50} SHARED by fire vt 0x140b14328 (COL 0x140bd8698) + light_spot vt 0x140b7fa90 + tile_marker vt 0x140b7fc40 (COL 0x140bf79b8) + dynamic_marker vt 0x140b94828 (COL 0x140bd8648) -- claim is the BODY address only, do NOT split. Twin-shape of light_omni consinfo copy 2acf90 (s396). */
+/* light_tube (vt 0x140ba7a78, COL 0x140bed2c0, size class 0x218): slot0 = 2ac220 shared physdyn dtor (s396 finding 1, free 0x218); slot42 (+0x150 byte 0x140ba7bc8) = 2ae270 fields_deserialize {2a7400 head, color->[this+0x200] (1911f0/stream12B), length->[this+0x20c] (8f3de0/stream float), radius->[this+0x210] (8f3de0/stream float); deserialize-only single home, NO serialize twin}; slot45 (+0x168 byte 0x140ba7be0) = 2ae140 fields_register {2a7bf0 base, color->[+0x200] via 2a6080+2ad4d0 NOENTRY, length->[+0x20c] via 2a5870+2ad4f0 NOENTRY, radius->[+0x20c] SAME offset via 2a5870+2ae130 NOENTRY; NOENTRY helpers 2ad4d0/2ad4f0/2ae130 record-only}; spawn 2ae450 spawn_construct {alloc 0x218 unchecked, T1/T2 str16 temps from [r15], 2a6c50(obj,&pos,idx,&T2) direct base, vt 0x140ba7a78, [+0x200/204/208]=1.0f, [+0x20c]=stackfloat0 [rbp+0x50], [+0x210]=stackfloat1 [rbp+0x58], byte [+0x214]=1, ring-append grow 8e2260}; load 2ae9f0 load_fields_from_node {2a7160 exchange, 'size'->[+0x200] via 1911f0, 93eed0->[+0x240] KEYLESS (no r8 lea -- do NOT invent a key), 'is_static'->[+0x20c] via 192ce0 byte (CORRECTION vs E s380 prose pairing), 'default_vehicle' str16->[+0x210] via 190a90 with ''-key temp (lea 0x140ae18ee), 'spawned_static_vehicle_id'->[+0x220] via 8f36c0, 'is_invisible_vehicle'->[+0x20d] via 192ce0, E9 tail-jmp 2af000 apply_mode_sizes (no ret in self range)}; draw 2ae600 draw_aux_gizmo_quad_ring {frame 0x190 + cookie, ring walk div [rcx+8] @0x2ae666, skip gate [elem+0x1ec] via 296940/[rax+0x104], color 255-normalize-or-raw bytes + 0xc8 alpha, quad const blocks @0x140bb5630/@0x140bb60c0 (0x3ff00000 lanes), length branch jne @0x2ae778 consumes gate flags as-walked (semantics unproven), 17a260 + 1c2040 per elem; editor-overlay rate via host 569980}. Consinfo light_tube (vt 0x140b131f0, COL 0x140be4678, size class 0xe0): copy 2ae800 {2a8190 + vt 0x140b131f0, [+0x48]=0/[+0x50]=0, matrix prefill [+0x60..] 1.0 doubles at +0x60/88/b0/d8 then 4x4 tail-copy overwrites from [src+0x60], [+0x08]=[src+0x120], str16 [+0x10], *0x130 triple, color+length+radius [+0x48..58] from [src+0x200..210]}; slot0 = 2ae980 scalar_deleting_dtor {111B byte-twin of 2ae0c0 (9B diff: vt lea + free-size edx), free-this 0xe0}. Key discipline: 'radius' at [+0x20c] in slot45-register vs [+0x210] in slot42-deserialize at same field name -- per-key strings, do NOT merge. Distinct from light_spot heads (s396) -- do NOT merge light heads. */
+/* edit_grid (vt 0x140b0d2e0, COL 0x140bd2c88, size class 0x278): apply_mode_sizes 2af000 {mode=[obj+0x240], JT 7 modes (1:(7.5,7.5,15) 2:(22.5,20.5,57.25) 3:(16.5,6.0*,18.5) 4:(36.5,10,35) 5:(0.75,0.25,1.75) 6:(36.5,20.5,36.5) 7:(5,6.0*,25); *=shared mid 6.0 @0x2af100) -> [+0x200/204/208], halves*0.5f, -0.0 neg lo lanes, 6-double box [rsp+0x20..48], 1856c0(obj+0x248, obj+8, &box)}; str16_setter_210 2af210 {17ca10 reserve + gated 9a1120 copy + len [+0x218]=[src+8] + guarded src-free; TRUE head, LEAx1 @0x2af647 in slot45 registrar 2af290, NO vt home}; construct_spawn 2af790 {alloc 0x278 unchecked, T1/T2 from namepair [rbp+0x50], ebx=[r8], 2a6c50(obj,&pos,tag,&T2), vt 0x140b0d2e0, zero [+0x200..20c], str16-init [+0x210]/[+0x230] via 17b550, [+0x240]=ebx mode, apply_mode_sizes 2af000, ring-append grow 8e2260}. Consinfo edit_grid (vt 0x140b97790, COL 0x140bde9f0, size class 0x78): copy 2af9b0 {2a8190 + vt 0x140b97790, zero [+0x48/50], str16-init [+0x60] via 17b550, [+0x08]=[src+0x120], str16#1 [+0x10], *0x130 triple, tail [+0x48/4c/50/54] from [src+0x200/204/208/240], str16#2 [+0x60] from [src+0x210/218/21c], byte [+0x58]=[src+0x20d], byte [+0x70]=[src+0x20c]}; slot0/shared 2afb00 scalar_deleting_dtor {str16#2 free [+0x60]->[+0x68]=0 FIRST, base vt 0x140b63be8, guarded frees [+0x20]/[+0x10], flags-and-1 free-this 0x78} SHARED by interactable vt 0x140b7b428 (COL 0x140bdd198) -- claim is the BODY address only. */
+/* screen (vt 0x140b51000, COL 0x140bc21e8, size class 0x248): slot42 (+0x150) = 2b0260 C-owned serialize (NOT claimed here); slot43 (+0x158 byte 0x140b51158) = afd50 wrapper {2a7670 + tail-jmp afb90} C-owned virtual_344 (NOT claimed); slot44 (+0x160) = 2a77a0 shared publish head (NOT claimed); publish-body afb90 (no vt home, E9x1 from afd50) slot44_publish_geometry {20fff0(stream,[this+0x230],[this+0x234],4,aux-mode,[&this+0x200]), 20ff20(stream,&[this+0x210]), 8d09c0 buf(4,6), header (1,0x30003,0x10002), quad floats -1.0/1.0, index fill loop, 8fffc0(stream,&[this+0x210],&buf), 2 guarded frees}; load 2b0150 load_fields_from_node {2a7160 exchange, 93f120->[+0x240] KEYLESS (no r8 lea), 'width'->[+0x238] float (8f3de0, dflt 0), 'height'->[+0x23c] float, 'resolution_x'->[+0x230] int (8f36c0), 'resolution_y'->[+0x234] int, 'background_color'->[+0x220] vec4 (191b30, dflt (0,0,0,1) @0x140bb5d90); CORRECTION vs E s382 prose pairing (width vec4 / +0x240 width)}; spawn 2b05e0 spawn_construct {alloc 0x248, T1/T2, 2a6c50, vt 0x140b51000, quad-zero [+0x200..218], quad-1.0f [+0x220..22c], [+0x230]=[rbp+0x68]/[+0x234]=[rbp+0x70] ints, [+0x238]=[rbp+0x58]/[+0x23c]=[rbp+0x60] floats, [+0x240]=[rbp+0x50] int, ring-append}; collect 2b07d0 collect_visible_quad_projections {frame 0x190+cookie, ring walk div [r12+8] @0x2b088a, quad scaled *10000.0 f64 @0x140bb49d0, rot -0.1/+0.1 f64 @0x140bb5188/@0x140bb4490, neg dims -0.0 mask, 9a1120 + 1873a0 test, out-ring push 16B {elem,float} grow 8e14a0 div @0x2b09a8; NO draw calls}. */
+/* logic_two_pos (vt 0x140b89f08, COL 0x140be6d00, size class 0x2c0): construct 2b0c10 construct_spawn {''-temp (lea 0x140ae18ee) + 2a6a00(obj,&temp), vt 0x140b89f08, str16-init [+0x200/210/220/230] via 17b550 x4, zero [+0x240..280], dword [+0x288]=0, [+0x28c]=1.0f-low, [+0x294]=0, [+0x29c]=1.0f-low, [+0x2a4]=0, [+0x2a8]=100, [+0x2b0]=0, byte [+0x2b8]=0, [+0x2bc]=0, tail-call/init 2b0d80}; load 2b0d80 load_fields_from_node {2a7160 exchange, 'target_a'->[+0x200]/'target_b'->[+0x210]/'target_movable'->[+0x220]/'target_triggered'->[+0x230] str16 legs via 190a90 with ''-temps, 'pos_index'->[+0x2a0] 8f36c0, 'pos_factor'->[+0x2a4] 8f3de0, 'anim_duration'->[+0x2a8], 'anim_delay'->[+0x2ac], 'anim_delay_back'->[+0x2b0], 'is_on'->[+0x2b8] byte 192ce0, 93f380->[+0x2b4] KEYLESS (no r8 lea)}. Slot0 = 2b2240 (next pool :1124, NOT claimed here; fresh slot0 read = 2b2240). */
+/* s397 corrections (descriptive, no code change): (i) 2ae9f0 is_static keys [+0x20c] via 192ce0 (93eed0/[+0x240] keyless) -- E s380 pairing superseded; (ii) 2b0150 width keys [+0x238], background_color keys vec4 [+0x220], 93f120/[+0x240] keyless -- E s382 pairing superseded; (iii) screen afb90 wrapper afd50 sits at slot43 (+0x158), NOT slot44 -- E s381 slot gloss superseded as naming only. */
+
+/* s398 block (worker-H, CONFLICTS:1115-:1134 first commissions; offsets verbatim from bodies). */
+/* logic_two_pos (vt 0x140b89f08, COL 0x140be6d00, size class 0x2c0): slot42 2b1040 deserialize {2a7400, str16 legs target_a->[+0x200]/target_b->[+0x210]/target_movable->[+0x220]/target_triggered->[+0x230] via gated-stream 8f7410, scalars pos_index[+0x2a0]/pos_factor[+0x2a4]/anim_duration[+0x2a8]/anim_delay[+0x2ac]/anim_delay_back[+0x2b0]/is_on byte[+0x2b8] gated, keyless 93f380 tail [+0x2b4]; NO serialize twin}; slot46 body 2b14f0 (330B NOENTRY gap, record-only NOT claimed). str16 setters 2b1630/1730/1830/1930 {temp copy + per-byte A-Z->a-z lowercase loop (lea -0x41/cmp 0x19/add 0x20) + dst copy + src-free; dsts [+0x200]/[+0x210]/[+0x220]/[+0x230] lens +8}; slot45 2b1a90 register {2a7bf0 base, target id a/b->[+0x200/210]+setter200/210, target movable->[+0x220]+setter220, anim duration->[+0x2a8]/delay fwd->[+0x2ac]/delay back->[+0x2b0] via NOENTRY 2b1a30/40/50, behavior enum via 2a64e0 (getters 2b1a60/70 NOENTRY, play once=0/play oscillate=1), is_on bool->[+0x2b8] via NOENTRY 2b1a80, On by default->[+0x230]+setter230}; slot33 2b1e70 mode tick {mode[+0x2b4]: 0=vcall slot36 early-out + pos_index[+0x2a0] toggle -> delay [+0x2bc]=[+0x2b0]/[+0x2ac]; 1=edge toggle is_on[+0x2b8] + same select; target[+0x248] -> tail [vt+0x118](dl=1)}; slot44 2b1f30 anim tick {lazy 2a77b0 if [+0x138]==0, step=1.0f/anim_duration[+0x2a8], timer[+0x2bc] dec-ret, pos_factor[+0x2a4] integrate clamp [0,1] by pos_index, anim_apply 2b20b0, slot36 edge + setter tail-jmp dl}; slot36 predicate body 2b2070 (0x?B NOENTRY gap between 2b206f and 2b20b0, record-only NOT claimed). anim_apply_position 2b20b0 FRAG-HEAD 0x1402b20b0..0x1402b2231 {gate [+0x240]!=0, basis builds 17b0c0/17af50, factor [+0x2a4] f64 lerp a=[+0x250/258/260] b=[+0x268/270/278] -> stack, apply 2a6f90}; scalar_deleting_dtor 2b2240 {[+0x230/220/210/200] frees reverse, 2a6ef0, flags&1 free 0x2c0}. anim_update_objects_header 2b2400 FRAG-HEAD 0x1402b2400..0x1402b27d7 {ring div [r14+8], debug-helper 1c0d20 per elem, self-socket draws 1bfdb0 x2 + pose/basis legs; editor/update host 5691bb}. Editor draw helpers 1c0d20/1bfdb0 record-only callees, NOT claimed here. */
+/* consinfo shared slot0 (vt homes x7): scalar_deleting_dtor_shared 2b27e0 {base-vt reset -> 0x140b63be8, frees [+0x20]/[+0x10], flags&1 free 0x48} SHARED by logic_audio 0x140b60f30 / train_track 0x140b64600 / logic_multi_switch 0x140b6ac00 / logic 0x140b6f300 / logic_rotation 0x140b7c218 / logic_light 0x140b85a10 / perch 0x140b8e8e8 consinfo vts (all fresh slot0 = 2b27e0) -- claim is the BODY address only. */
+/* logic_light (vt 0x140b815b8, COL 0x140bc71d8, size class 0x230): load 2b2850 {2a7160, ''-temp str16 'target'->[+0x200], is_on[+0x218]/is_flashing[+0x219] bytes, flicker_duration[+0x21c]/flash_on[+0x220]/flash_off[+0x224] ints}; slot42 2b29a0 deserialize {2a7400, gated legs same fields, NO serialize twin}; slot45 2b2e30 register {2a7bf0, target id->[+0x200] via shared lowercase setter 2b1630, On by default->[+0x218] via NOENTRY 2a8400, flicker on->[+0x21c] via NOENTRY 2b2e00, flashing->[+0x219] via NOENTRY 2b2e20, flash on->[+0x220] via NOENTRY 2a9400, flash off->[+0x224] via NOENTRY 2b2e10}; slot44 header 2b30c0 FRAG-HEAD ..0x1402b31e0 {lazy 2a77b0, target[+0x210] gate, timer[+0x22c] dec, flicker: sin(2.0f @0x140bb4698)*10.0 vs rand/32767 -> dl, flash countdown [+0x228] wrap [+0x224]+[+0x220], all legs tail-jmp apply_state 2b31e0}; slot33 body 2b3070 + slot35 body 2b30a0 (NOENTRY gap, record-only NOT claimed). slot44_apply_state 2b31e0 {target[+0x210] three-stage [vt+0x10]->[+0x228] / [vt+0x18]->[+0x214] / [vt+0x20]->[+0x214] byte stores}; scalar_deleting_dtor 2b3280 {[+0x200] str16 free, 2a6ef0, flags&1 free 0x230}. */
+/* logic_rotation (vt via COL 0x140bdb8e0 TD .?AUc_scene_object_logic_rotation@@, slot42 home 2b35d0 fresh read = slot42 next-pool): load 2b34b0 {2a7160, ''-temp 'target'->[+0x200], delta_rotation vec3->[+0x224] via 1911f0, is_on[+0x258] byte, is_use_wind_speed[+0x259] byte}. */
+/* logic_multi_switch (vt via COL 0x140bcac60 TD .?AUc_scene_object_logic_multi_switch@@, slot0 2b50a0 + slot42 2b4320 fresh reads next-pool): load 2b40a0 {2a7160, 8x loop idx 0..7: sprintf '%d' 923b0 + strlen + temps (17b550/17ca10/9a1120) + ''-temp + 'target_id_' prefix concat -> 190a90 into [+0x200+idx*0x10] str16 stride 0x10, trigger_on_delay->[+0x2c4], cooldown_time->[+0x2cc]}. */
+
+/* s399 block (worker-H, CONFLICTS:1135-:1154 first commissions; offsets verbatim from bodies). */
+/* logic_multi_switch (vt 0x140b80498, COL 0x140bcac60, size class 0x2d8): slot42 2b4320 deserialize {2a7400, 8x loop idx 0..7: sprintf '%d' 923b0 + strlen + temps (17b550/17ca10/9a1120) + ''-temp + 'target_id_' prefix concat -> 8f7410 into [+0x200+idx*0x10] str16 stride 0x10 gated flag (or dword[rbp-0x69]=1 temp), frees x4/iter; trigger_on_delay[+0x2c4] gated 8f36c0/stream4, cooldown_time[+0x2cc] gated 8f36c0/stream4; NO serialize twin in this head}; slot45 2b4b30 register {2a7bf0 base, trigger on delay->[+0x2c4] via 2a5990+2b4b10 NOENTRY, cooldown time->[+0x2cc] via 2a5990+2b4b20 NOENTRY, target id 1->[+0x200]+2b1630 (s398 shared lowercase), id2->[+0x210]+2b1730, id3->[+0x220]+2b1830, id4->[+0x230]+2b1930, id5->[+0x240]+2b4710, id6->[+0x250]+2b4810, id7->[+0x260]+2b4910, id8->[+0x270]+2b4a10 (all via 2a5750)}; lowercase setters 2b4710/4810/4910/4a10 {temp copy + per-byte A-Z->a-z loop + dst copy + src-free; dst lens +8}; slot34 2b4f00 gate_query {if [this+0x2c0]>0 or [this+0x2c8]>0 ret; else 8x [+0x280] ptr array -> [vt+0x110] calls}; slot35 2b4f60 setter_broadcast {8x [+0x280] -> [vt+0x118](dl)}; slot36 2b5050 any_target_active_query {8x [+0x280] -> [vt+0x120] early-out ret1}; slot44 2b4fb0 anim_tick {lazy 2a77b0 if [+0x138]==0, timer[+0x2c0] dec-ret, cooldown[+0x2c8] dec-ret, both zero+flag[+0x2d0]: [+0x2c8]=[+0x2cc], [+0x2d0]=0, 8x [+0x280] -> [vt+0x108] calls}; scalar_deleting_dtor 2b50a0 {array-free 95c928(rcx=this+0x200, edx=0x10, r8d=8, r9=0x14017b520), 2a6ef0, flags&1 free-this 0x2d8}. Key discipline: 'trigger on delay'/'cooldown time' UI labels in slot45-register vs 'trigger_on_delay'/'cooldown_time' keys in load/deserialize/gated legs at same fields [+0x2c4]/[+0x2cc] -- per-key strings, do NOT merge. Distinct from logic_two_pos heads (s398) -- do NOT merge. */
+/* logic_audio (vt 0x140b78910, COL 0x140be84c0, size class 0x388): ctor 2b54a0 {''-temp + 2a6a00 base, vt 0x140b78910, [+0x210]=0, str16-init x4 [+0x218]/[+0x228]/[+0x238]/[+0x248] via 17b550, zero qwords [+0x258]/[+0x270]/[+0x288], [+0x298] init 291010, load-tail 2b5600}; load 2b5600 {2a7160 exchange, ''-temps + 190a90 start_filename->[+0x218]/loop_filename->[+0x228]/end_filename->[+0x238], range_inner[+0x200]/range_outer[+0x204]/audio_gain[+0x208] via 8f3de0 default 0.0, audio_underwater_affected[+0x290] 192ce0, play_duration[+0x20c] 8f36c0 default 0}; save slot42 2b5830 {2a7400, zeroed-temp 17b550 + 8f7410 start/loop/end gated legs, gated scalars range_inner/range_outer/audio_gain (ucomiss-eq-0 skip), underwater byte gated, play_duration int gated}; plain setters 2b5f10/5f70/5fd0 {reserve 17ca10([src+0xc]) + gated memcpy([src+8]+1) + len [dst+8]=[src+8] + src-free/len-zero; NO lowercase loop}; virtual_0_dtor 2b6430 wrapper {slot0-body 2b6470 call, flags&1 free-this 0x388}; slot0_body 2b6470 {blend-destruct 2b6570(this+0x298) FIRST, 3x pair teardowns (8d9470 helper + guarded frees) [+0x278]/[+0x260]/[+0x248], scalar guards [+0x238]/[+0x228]/[+0x218] reverse, tail-jmp 2a6ef0}. */
+/* c_math_blend_value_f (logic_audio member at [+0x298], vt stamp 0x140b9fbd8): destruct_body 2b6570 {vt restamp [this+0xa8]=0x140b9fbd8, 3x pair teardowns [+0x60]/[+0x48]/[+0x30] (8d9470 helper + guarded frees), 8ec420(ring+0x20,0) / 8ec420(ring+0x10,0) / tail-jmp 8ec420(this,0)}. */
+/* s400 (2026-12-11) s399-nominated pool CONFLICTS:1155-:1174 fresh-body block.
+
+   Tile-marker object fields (this=0x1402b6760/68c0 exchange pair + 2b7950 destruct):
+     +0x200 dword type tag (9 -> [this+0x208] leg via 93fa70; 0xe -> [this+0x22c] fluid_is_sell leg)
+     +0x20c dword (93f820 exchanged field)   +0x210 byte is_in_ocean (192ce0)
+     +0x218 str16 string_data (190a90 read / 8f7410 write)  +0x220 len (zeroed by destruct)
+     +0x228 dword (type-0xe leg 93fcc0)      +0x22c byte fluid_is_sell (192ce0)
+     sizeof 0x230 (destruct free-this edx=0x230 @0x2b798c).
+     vt 0x140b682a0 c_scene_object_tile_marker (COL 0x140bf46a0 TD .?AUc_scene_object_tile_marker@@;
+     slot0 destruct 2b7950, slot42 = serialize 2b68c0 @home+0x150).
+   Sun-info singleton block @0x140cff658 (magic-static guard 0x140d030b4, TLS slot 4):
+     24B zero-init (movups+movsd @0x2b8d58/5f); byte flag at [block+0x18]=0x140cff670
+     (set externally, tested @0x2b8e0b); sample writes out[0]=0/out[8]=sun/out[0x10]=0.
+   World-clock object (2b9010 init / 2b9070 tick / 2b9200 frac / 2b9250 set):
+     +0x00 qword low 1 (@init) / +0x04 prev-delta accum / +0x08 day accum (frac numerator)
+     +0x0c day-of-month 0-based / +0x10 month (0-based seed 5) / +0x14 year (seed 0x7f0=2032)
+     +0x18 init arg echo (edx). ivals: sing*3600 (0xe10) via settings singleton 296940.
+     tick month-days: bt 0xad5 mask {0,2,4,6,7,9,11} -> 31; Feb (m==1) -> 29 iff ([+0x14]&3)==0 else 28;
+     else 30. override gate = singleton byte [+0x40]==0 enables [+8] accumulation.
+   Pulsed ring draw (logical 2b7ba0..2b80bc): ring header {buckets[+0],cap[+8],head[+0xc],
+     count[+0x10]} at ring obj; elem group dword [elem+0x200]; special groups 0/0xb;
+     pulse factor from time_ms(174e40)*0.01f -> 9dac20 test.
+   Ocean thread object (2ba3f0 ctor): size class large (fields to +0x34278);
+     base vt 0x140b115d8 at +0, final vt 0x140b65cd0 (+0x00);
+     +0x78 name str16 'ocean_wave'; +0x88 pre-signalled=1; +0x8c time float;
+     +0x90 rdx ptr; +0x98 250.0f; zero blocks +0x9c/+0x809c/+0x1009c/+0x1809c/+0x2009c (5x0x8000);
+     +0x28168 r8 / +0x28170=0 / +0x28178=0 / grid words @+0x2817a;
+     +0x3417c=9.8f; mutex @+0x34180; cv @+0x341d8; mutex2 @+0x341d0/+0x34220;
+     +0x34270 player r9. Slot0 init_devices 2ba640 / slot2 shutdown 2ba710 operate
+     [+0x280a0..+0x280c0 devices] + [+0x280e0..+0x28160 buffers].
+*/
+/* s401 (2026-12-11) s400-nominated pool CONFLICTS:1175-:1194 fresh-body block.
+
+   Ocean wrapper object (2bc5e0 ctor / 2bc8a0 teardown / 2bd5a0 start; scene+0x68a0
+   game leg, app+0x200 menu leg). Embedded ocean thread object at +0x7f920
+   (vt 0x140b65cd0 c_scene_ocean_wave_update_thread_object; slots 0=2ba640
+   init / 1=2ba880 tick / 2=2ba710 shutdown).
+     +0x6000 pool256 A (elements 0x1080 x 0x70 via 2bf520)  +0x7f8a8 ptr / +0x7f8b0 scale
+     +0x7f8b8 octave table slots (6 level entries, +0x10 stride)
+     +0xc000/+0xc004 9.8f-class seeds; +0xc008 timed-mid; +0xc010/+0xc014 centre;
+     +0xc018/+0xc01c pair; +0xc020 250.0f freq denom; +0xc030 self-base cmov slot
+     +0xc038 grid records (0x70 stride): +0x38/+0x40/+0x48 doubles,
+       +0x50/+0x54/+0x58 dwords, +0x68/+0x6c/+0x70/+0x74 products, +0x78/+0x7c dirs,
+       +0x88/+0x90/+0x98/+0xa0 flag-fill leg.
+     +0xb3aa0 mutex / +0xb3b48 cv / +0xb3af8 cv2 (field handshake pair)
+     +0xb3ba0..+0xb3bd4 wind params (vec3 seeds 0.0117647/0.0196078/0.0235294,
+       amp +0xb3bc4 / max +0xb3bc8 / counter +0xb3bd0 / state +0xb3bd4 /
+       mode +0xb3bdc / centre +0xb3bbc/+0xb3bc0); +0xb43e0 curve input.
+     +0xb3be0 512-entry float table (wrapper-ctor fill, 0x200 iters).
+     +0xb3bb8 started byte (set by start 2bd5a0, cleared by teardown 2bc8a0).
+     +0x7f990 stop byte (thread object +0x70) / +0x7f9a8 ready byte (object +0x88).
+   Tick chain: start 2bd5a0 -> signal 2ba7d0 + tail 2bec70;
+     2bec70 -> 2befe0 (mutex handshake + halving copy) + 2bd350 (grid, on-change)
+     + tail 2ba7d0; slot1 tick 2ba880 -> 2babe0 compute (0x73870 copy + signal).
+   Env ctx (2c1d70 ctor): header N word at +0x6 (polar gate), sub-rings +0x10/+0x28,
+     +0x50=0x100 seed; bade8 = scene-side instance.
+   Tornado exchange (2bf5d0): 8 named fields base_pos/top_pos/base_radius_inner/
+     base_radius_outer/is_active/active_factor/lifespan/intensity.
+*/
+/* s402 (2026-12-11) s401-nominated pool CONFLICTS:1195-:1214 fresh-body block.
+
+   Env ctx object (scene instance at +0xbade8, menu instance at +0xb5050;
+   ctor 2c1d70 s401). Env ring header at +0x78 (shared by append 2c2b20 /
+   predicate 2c2cb0 / maintainer 2c2d20 / point-sample 2c3d40):
+     +0x78 entries array (160B stride: (rem*5)<<5)   +0x80 cap (divisor)
+     +0x84 head (LOAD-only in every reader; never stored in readers)
+     +0x88 count
+     +0x90/+0x94, +0x98/+0x9c, +0xa0/+0xa4 lerp pairs (maintainer lerps
+       toward the +0x94-class lane by 0.01 when singleton byte [+0x3f]
+       override_weather is set; point-sample copies them out under the
+       same [+0x3f] gate @0x2c3f86)
+     +0xac day-frac float (magic-div 0x128a1800 of clock*0x128a, ->[+0xac])
+     +0xb0/+0xb4 sin/cos float pair (month/accum legs, settings*0xe10)
+     elem: +0x00/+0x08/+0x10 mirror pos doubles / +0x18/+0x20/+0x28 pos
+       doubles (+0x20 = clamp(posY+750,750,3000) at append) /
+       +0x38 active byte (predicate + expiry gate) / +0x3c expiry float /
+       +0x40 180.0f bits / +0x44 1.0f bits / +0x58 str16 /
+       +0x68 heap ptr (guarded free on erase) / +0x70 len / +0x74 zero /
+       +0x80 deferred geometry (20ff20/8fffc0 legs at append).
+   Append = slot_array160_append_init_env 0x1408d07f0 (rcx=ctx+0x78);
+   grower/shrinker = ring160_realloc_capacity 0x1408e98f0
+   (max(2cap,0x20) grow; cap/2 shrink when count<cap/2 and cap>0x20,
+   empty -> free array). Predicate 2c2cb0 early-outs on count==0.
+   Singleton overrides read by point-sample: byte [+0x41] -> out[+0xc]
+   = [+0xa8]; byte [+0x3f] -> out[+8/+4/+0x10] = [+0x90/+0x98/+0xa0].
+   Weather apply twins (2c3910 A / 2c39f0 B): agg stores [+0xa4]=stack,
+   [+0x94]=xmm2, [+0x9c]=xmm3 (A) / [+0xa8]=xmm2 (B) BEFORE the online
+   byte [0x140cef64f]==0 gate; peer ring {entries@[+0x1c0],cap@[+0x1c8],
+   head@[+0x1cc],count@[+0x1d0]} at api obj, gates byte[elem+0xa0]==0 /
+   dword[elem+0x118]==2 / ptr[elem+0x108]!=0 -> maker 0x14022ddd0
+   (rcx=ptr+0x18, xmm1=[agg+0x9c], xmm2=[agg+0x94], xmm3=[agg+0xa4],
+   stack=[agg+0xa8]). No null test before [elem+0xa0] (recorded).
+   Flow samples (ctx = env ctx): alt 2c3af0 / B 2c3be0 share the
+   pos-pair + remap 2c1790 skeleton ({x,z} floats + ctx [+0xac/b0/b4]);
+   div wrapper 2c3ab0 = clamp01(flow-B(flag=0)/5.0f).
+   Tile patch object (0x168 class; identity ctor 2c64b0 / subobj dtor
+   2c65d0 / random-init 2c6620 / clock-entry 2c6ba0):
+     identity ctor zero-fills +0..+0x168, 1.0-double lanes at
+     +0x68/+0x90/+0xb8/+0xe0/+0xe8/+0x110/+0x138/+0x160 (8 diag);
+     subobj dtor frees [+0x10] (guarded) + [+0x18]=0 + 8d0640 tail;
+     random-init writes mat [+0x180/188/190], color dword [+0x1b8],
+     grey dword [+0x1bc], rand floats [+0x1a4/a8/ac] (0.03+rand*0.02),
+     [+0x198/9c/a0]=0.03f-bits, [+0x1c0/c4/c8] rand lanes,
+     [+0x1b0]=150+rand*150, composes [+0x100..0x13c], copies
+     [+0x180^]->[+0x60/68/70] + 4x4 blocks.
+   Clock-entry ring (obj at rcx): {array@[+0],cap@[+8],head@[+0xc],
+     count@[+0x10], tail-index@[+0x40], spawn-state bytes [+0x38/39/3a],
+     countdown [+0x3c], sampler ptr [+0x30], thresh f64 [+0x20],
+     tick_scale = [rdx] (int); elem stride 0x1d0, [+0x1b0] range float,
+     [+0x1b4] accumulated, [+0x224] rand seed (rand/32767*3+4.5),
+     [+0x180/188/190] position doubles}.
+   Debug-draw (2c5a70): 16-entry ARGB stack table at [rbp-0x40..-4]
+     (0xffe8f1ff first, 0xffaaccff last); leg-A tri draws vs leg-B
+     (flag sil) normal/edge draws; IAT flush [0x140a97730/00/f0].
+*/
+/* s403 (2026-12-11): sky/cloud/lightning/transform-apply batch -- CONFLICTS:1243-:1262.
+   Layout pins from fresh bodies (scratch/objdump_*_s403.txt); names/types only, no server objects. */
+typedef struct pw_sky_setup_obj_s403 {
+    /* +0x00/+0x28/+0x50: 0x40d3880000000000 double seeds (matrix-a); +0x08..+0x48 zeros;
+       +0x10/+0x18/+0x20: lightning_state mesh handles (2c81f0 r9 targets) */
+    double matrix_seed[8];      /* +0x00 (staggered with zeros, see body) */
+} pw_sky_setup_obj_s403;
+typedef struct pw_lightning_obj_s403 {
+    /* +0x00/+0x04: count pair (fade gate cmp [obj] vs [obj+4]); +0x08: armed byte (play);
+       +0x28..+0x44: fade scalars [+0x2f8/2fc/300]=v*100, [+0x304]=v*10000 (2c88f0);
+       +0x50..+0xd8 step8: 18 sfx handles close/mid/far 01..06 (2c81f0);
+       +0x1c8/1d0/1d8 + +0x2e0/2e8/2f0: pos doubles (2c8ab0); +0x308 armed, +0x310 1.0f */
+    uint32_t count0;            /* +0x00 */
+    uint32_t count4;            /* +0x04 */
+    uint8_t  armed8;            /* +0x08 */
+    uint8_t  pad09[0x2f0];
+    float    fade2f8;           /* +0x2f8 */
+    float    fade2fc;           /* +0x2fc */
+    float    fade300;           /* +0x300 */
+    float    fade304;           /* +0x304 */
+    uint8_t  armed308;          /* +0x308 */
+    float    gain310;           /* +0x310 */
+} pw_lightning_obj_s403;
+typedef struct pw_cloud_patch_param_s403 {
+    /* +0x20: armed byte (2ca540); +0x38: position buffer ptr (2ca6a0, 9b6adc);
+       +0x40: count 0xfa0 (2ca6a0 gate); +0x50/+0x78: idx nil-gates (2cb040 [+0x50] vs 2cb1a0 [+0x78]);
+       +0x1c8: scatter remainder word (2c90d0 idiv dx store) */
+    uint8_t  armed20;           /* +0x20 */
+    void    *pos_buf38;         /* +0x38 */
+    uint32_t pos_count40;       /* +0x40 */
+} pw_cloud_patch_param_s403;
+typedef struct pw_cloud_obj_s403 {
+    /* +0x00/+0x04: 1.0f seeds (2c8ce0); +0x38: 3000.0f-class bits 0x453b8000;
+       +0x5c: LCG seed/state (2c8ce0 store r9d, 2c90d0 *0x343fd+0x269ec3) */
+    float    seed0;             /* +0x00 */
+    float    seed4;             /* +0x04 */
+    uint32_t scale38;           /* +0x38 (0x453b8000) */
+    uint32_t lcg5c;             /* +0x5c */
+} pw_cloud_obj_s403;
+/* cloud index builders (2cae40/2cb040/2cb1a0/2cb300): staged word buffer
+   8d0120(r8d=0x17700 twins, 0x7f1a for _d) + node vt 0x140bb02b0 -> 0x140b6e558;
+   quad fill cmp 0xfa00 (0x17700 twins) 6 words/iter. _b gate [obj+0x50]==0 vs
+   _c gate [obj+0x78]==0 (sole fresh delta, address-normalized diff). */
+/* transform applies (2cb4b0/2cba40/2cbe30/2cc2d0): caller 2cd360 dispatcher;
+   matrix-A head-row 1424B/300ins (175690 staging, 0.99f/0.01f arms, vt ->0x140b6abe8);
+   matrix-C 999B ([obj+0x14] scale, 4x loop) precedes matrix-B 1179B ([obj+0x18] 12-entry)
+   in address order (letters follow C naming); vertex 956B ([obj+0xcc]=0, 8d0120 staged,
+   [obj+0xb0] nested walks, divss 0.03f @0xbb3e80, 1 intdiv ring slot). */
+/* cloud offset accumulate (2cc690): 1969B head-row; tail gap head 0x1402cce50 is
+   NO-.pdata record-only (containing()==None) -- NOT a function row; 5 ring divs
+   (div r8d @2cca2c/ccd32, div [rbx+8] @2ccc97/ccd8f/ccd99), STAYS DIV. */
+/* s404 (2026-12-11): transform-dispatch/mesh-test/UI-audio/http/particle batch -- CONFLICTS:1263-:1280
+   + 1285/1289/1291/1296/1297. Layout pins from fresh bodies (scratch/objdump_*_s404.txt). */
+typedef struct pw_scene_object_s404 {
+    /* +0x48/+0x70/+0x98: dispatcher count gates (2cd360 jbe legs);
+       +0x118/+0x128/+0x138: built matrix m128 + tail float (2cd360 stores);
+       +0x14/+0x18: matrix-C/B scales (s403 findings 17/18); +0xcc: vertex zero (s403 finding 19) */
+    uint32_t gate48;            /* +0x48 */
+    uint32_t gate70;            /* +0x70 */
+    uint32_t gate98;            /* +0x98 */
+    float    mat118[2];       /* +0x118 (m128 low) */
+} pw_scene_object_s404;
+typedef struct pw_definition_mesh_s404 {
+    /* +0x08: idx word ptr; +0x10: word count (cmp 2 + esi+=3 loop);
+       +0x18: vert base stride 0x1c (r14/r12/r13 imul 0x1c @0x2ce529/537/544);
+       vertex {f32[3] @+0/+4/+8, id dword @+0xc (hit store @0x2cea3b)} */
+    void    *idx8;              /* +0x08 */
+    uint32_t word_count10;      /* +0x10 */
+    void    *verts18;           /* +0x18 */
+} pw_definition_mesh_s404;
+typedef struct pw_ui_audio_element_s404 {
+    /* +0x68: play-ctx ptr (289bb0 r9 @0x2dee19); +0x70/+0x78: float ptrs or 1.0f default;
+       +0x98: gate-owner ptr ([+0x1e] byte); +0xa0: latch byte (0x2dee84 store);
+       +0xa8: fnptr-chain owner (1a9b40/8d9250 legs) */
+    uint8_t  latch_a0;          /* +0xa0 */
+    void    *owner98;           /* +0x98 */
+    void    *chain_a8;          /* +0xa8 */
+} pw_ui_audio_element_s404;
+typedef struct pw_micro_record58_s404 {
+    /* +0x00: str16 "logic node" len@+0x08=0xa; +0x10: str16 "" len@+0x18=0;
+       +0x20/+0x28/+0x30: zero qwords; +0x38: zero dword (2e4360) */
+    void    *str0;              /* +0x00 */
+    uint64_t len8;              /* +0x08 */
+    void    *str10;             /* +0x10 */
+} pw_micro_record58_s404;
+typedef struct pw_lua_script_http_state_s404 {
+    /* +0x28/+0x30/+0x34: pool ring {arr,+8 cap,+0xc head,+0x10 count} (2e7090 push, 2e7250 pop);
+       +0x40/+0x48/+0x4c/+0x50: active ring {arr,cap,head,count} (2e71c0 gate, 2e7250 cap-4);
+       +0x58: register stamp (2e72f8); child {+0xc8/+0xd0/+0xd8/+0xe0/+0xe8/+0xf0 strings/id/kind} */
+    uint32_t pool_count10;      /* pool+0x10 rel. +0x28 base -> abs +0x38 */
+    uint32_t active_count50;    /* +0x50 */
+    uint32_t stamp58;           /* +0x58 */
+} pw_lua_script_http_state_s404;
+typedef struct pw_vehicle_body_particle_cfg_s404 {
+    /* A-tick cfg (2fd4e0): +0x38: fixed array base stride 0x78; +0x40: count;
+       elem word-age@+0x00, word-life@+0x02-class, vel floats, flag@+0x04-class;
+       B-tick main ring (2fbe90): {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 0x38,
+       elem flag@+0x24, vel floats @+0x18/1c/20; body offsets +0x620/+0xff8/+0x1010/+0x1028/+0x5d0/+0x11c0 */
+    void    *arr38;             /* cfg+0x38 (A) */
+    uint32_t count40;           /* cfg+0x40 (A); B-ring count rel. +0x10-class */
+} pw_vehicle_body_particle_cfg_s404;
+/* glyph quad (2e63b0): inner ring node+0x20 {arr@+0,cap@+8,head@+0xc,count@+0x10},
+   rec stride 0x18 {f32 xy @+0/+4, tag @+0xc, uv @+0x10/14}; node alloc (2e67b0) 0x40 {-1@+0x38}.
+   height slot (2ed970): pos f32@+8 gate 8.0f, fast val @+0x40.
+   battery slot (2f11b0): sub@+0x20 ptr, frac-int@+0x28, scale@+0x3c, gate get 296940 byte@+0x33. */
+/* s405 (2026-12-11): particle-ring/spawn batch -- CONFLICTS:1298-:1315. Layout pins from fresh bodies (scratch/objdump_*_s405.txt). */
+typedef struct pw_particle_ring40_s405 {
+    /* +0x00: arr; +0x08: cap; +0x0c: head (MOVES @0x301967); +0x10: count;
+       elem stride 0x28: pos doubles @+0/+8/+0x10, vel floats @+0x18/1c/20, life/flag @+0x24 */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    uint32_t head_c;            /* +0x0c */
+    uint32_t count10;           /* +0x10 */
+} pw_particle_ring40_s405;
+typedef struct pw_particle_emitter104_s405 {
+    /* +0x18: ring hdr {arr@+0x18,cap@+0x20,head@+0x24,count@+0x28} stride 0x68;
+       obj: byte@+0x90=1, byte@+0x91 scale-flag, clamp01 float@+0x94, pos qwords @+0x38/40/48,
+       frac @+0x30, color floats @+0x68..7c */
+    uint32_t cap20;             /* ring hdr +0x20 (obj) */
+    uint32_t count28;           /* ring hdr +0x28 (obj) */
+    float    clamp94;           /* +0x94 */
+} pw_particle_emitter104_s405;
+typedef struct pw_particle_ring72_s405 {
+    /* ring72 {arr@+0,cap@+8,head@+0xc (load-only in 306d00),count@+0x10} stride 0x48;
+       elem: flag/life @+0x24, vel floats @+0x18.. (303090 copy path), zero-init block (306fa0) */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    uint32_t head_c;            /* +0x0c */
+    uint32_t count10;           /* +0x10 */
+} pw_particle_ring72_s405;
+typedef struct pw_particle_ring96_s405 {
+    /* ring96 embedded {arr@+0x38,cap@+0x40,head@+0x44 (ADVANCES @0x306844),count@+0x48} stride 0x60;
+       elem: pos doubles @+0/+8/+0x10, copy-back @+0x18/20/28, vel @+0x38/3c/40, life @+0x44, life-scale @+0x48;
+       host (3050c0): pos @+0x60/68/70, counter @+0x58, gate byte [[obj]+0x61] */
+    void    *arr38;             /* +0x38 */
+    uint32_t cap40;             /* +0x40 */
+    uint32_t head44;            /* +0x44 */
+    uint32_t count48;           /* +0x48 */
+} pw_particle_ring96_s405;
+typedef struct pw_particle_host_rings_s405 {
+    /* host (308f20): ring A @+0x1178 {arr@+0x1178,cap@+0x1180,head@+0x1184,count@+0x1188};
+       ring B @+0x1190 (count @+0x11a0); slot obj alive test [obj+0x48]==0;
+       slot entries stride 0x68 via idx (308c50/308d30 backlink this+idx*0x68);
+       0x90 node: defaults zeroed, dword @+0x50 = 1.0f bits (308c50/308d30) */
+    void    *arr1178;           /* +0x1178 */
+    uint32_t cap1180;           /* +0x1180 */
+    uint32_t head1184;          /* +0x1184 */
+    uint32_t count1188;         /* +0x1188 */
+} pw_particle_host_rings_s405;
+typedef struct pw_particle_extent_outer_s405 {
+    /* outer (303e50): ptr ring {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 8 (ptrs);
+       bounds doubles @+0x38..0x60 (sentinels 0x47efffffe0000000 / neg); float pad @+0x18;
+       inner ring72 per-elem (head pops @0x304108); hosts: body+0x680 / world+0x6240 */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    double   bmin38;            /* +0x38 */
+    double   bmax50;            /* +0x50 */
+} pw_particle_extent_outer_s405;
+/* entry128 (30d090): ring {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 0x80 ([e]=7, [-1 sentinel]);
+   dir ring (30d1e0): host+0x48 {arr@+0x48,cap@+0x50,head@+0x54,count@+0x58} stride 0x60;
+   effect obj (30d9b0): 0x90 {dword[+0]=1, dword[+0x38]=-1, word[+0x3c]=1} + vt stores 0x140b6d720/0x140b724b0;
+   colour8 (306660): out bytes [0..3], alpha [+3]=0xff. */
+/* s406 (2026-12-11): payload-ring + heightfield batch -- CONFLICTS:1316-:1335. Layout pins from fresh bodies (scratch/objdump_*_s406.txt). */
+typedef struct pw_payload_ring128_s406 {
+    /* ring hdr embedded: arr@+0x20, cap@+0x28, head@+0x2c, count@+0x30 (310180);
+       payload 0x128: byte@+0=0, 1.0-double qwords @+8..; holder via rsi */
+    void    *arr20;             /* +0x20 */
+    uint32_t cap28;             /* +0x28 */
+    uint32_t head2c;            /* +0x2c */
+    uint32_t count30;           /* +0x30 */
+} pw_payload_ring128_s406;
+typedef struct pw_payload_ring140_s406 {
+    /* ring hdr: arr@+0x38, cap@+0x40, head@+0x44, count@+0x48 (310330);
+       payload 0x140: dword@+0=0, 1.0-doubles @+8..; second 0x10 alloc leg */
+    void    *arr38;             /* +0x38 */
+    uint32_t cap40;             /* +0x40 */
+    uint32_t head44;            /* +0x44 */
+    uint32_t count48;           /* +0x48 */
+} pw_payload_ring140_s406;
+typedef struct pw_payload_ringd0_s406 {
+    /* ring hdr standalone ptr: arr@rbx+0, cap@+8, head@+0xc, count@+0x10 (310550);
+       payload 0xd0: 1.0-double@+0, 0@+8; src rbx=r8, tail r9 */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    uint32_t head_c;            /* +0x0c */
+    uint32_t count10;           /* +0x10 */
+} pw_payload_ringd0_s406;
+typedef struct pw_falloff_ring_s406 {
+    /* host: buckets@+0x2d0, cap@+0x2d8, off@+0x2dc, count@+0x2e0 (310740);
+       elem weight float@+0x1c; owner +0x378 ring40 leg (310aa0 gates [owner+0x390]) */
+    void    *buckets2d0;        /* +0x2d0 */
+    uint32_t cap2d8;            /* +0x2d8 */
+    uint32_t count2e0;          /* +0x2e0 */
+} pw_falloff_ring_s406;
+typedef struct pw_env_holder_rings_s406 {
+    /* holder rdi: three T8 rings @+0x128/+0x1f0/+0x348 {arr,cap@+8,head@+0xc,count@+0x10};
+       caps @+0x130/+0x1f8/+0x350; heads zeroed at clear (310b10) */
+    void    *arr128;            /* +0x128 */
+    uint32_t cap130;            /* +0x130 */
+    void    *arr348;            /* +0x348 */
+} pw_env_holder_rings_s406;
+typedef struct pw_heightpoint_table_s406 {
+    /* hp table (3116b0): ring @+0x1f0 {arr,cap@+8,head@+0xc,count@+0x10};
+       ctx @+0x208 (gather/insert spatial); node 0x28 {pos d@+0/8/10, f@+0x18=1.0f,h2,f@+0x20/24 accum} */
+    void    *arr1f0;            /* +0x1f0 */
+    uint32_t cap1f8;            /* +0x1f8 */
+} pw_heightpoint_table_s406;
+typedef struct pw_oil_node_table_s406 {
+    /* table (311960): cursor ptr@+0x10 (16B steps, tag 0x45@+8), ring ptr@+0x18;
+       host ring arr@+0x1f0, cap@+0x1f8, head-ish@+0x1fc */
+    void    *cursor10;          /* +0x10 */
+} pw_oil_node_table_s406;
+typedef struct pw_hf_buffer_elem_s406 {
+    /* layer buffer elem (3126e0): buf ptr@+0, count@+8 (0x10000);
+       hf object: pending count@+0, layer idx pair @+0x60(cur)/+0x64(prev),
+       tex idx @+0x68/6c/70, regen byte@+0x74, SRW @+0x78,
+       dirty ring @+0xc8 {arr@+0xc8,cap@+0xd0,head@+0xd4,count@+0xd8} stride 0x14 */
+    void    *buf0;              /* +0x00 */
+    uint32_t count8;            /* +0x08 */
+    uint32_t pending0;          /* hf+0x00 */
+    uint32_t layer_cur60;       /* hf+0x60 */
+    uint32_t layer_prev64;      /* hf+0x64 */
+    uint8_t  regen74;           /* hf+0x74 */
+} pw_hf_buffer_elem_s406;
+typedef struct pw_hf_stream_s406 {
+    /* stream (3129f0/312750): cur@+8, rem@+0x10, mode byte@+0x14 (0=load,1=save);
+       hf block counts (elems, <<2 bytes): block1 @+0x18 (buf@+0x10), block2 @+0x28 (buf@+0x20) */
+    void    *cur8;              /* +0x08 */
+    uint32_t rem10;             /* +0x10 */
+    uint8_t  mode14;            /* +0x14 */
+} pw_hf_stream_s406;
+/* dirty rec (312ca0/313010/313370): 0x14 {f32 gx,gy,delta,new @+0..+0xc, tag i32 @+0x10};
+   add tag=ebp (caller tag), set/commit tag=-1. cell: gxz = round(pos/1000+128) wrap-256,
+   idx=(gy<<8)+gx, chunk=((gy>>3)<<5)+(gx>>3); layer select chunk<[hf+0] -> prev(+0x64) else cur(+0x60). */
+/* s407 (2026-12-11): interactable + tile-zone + vehicle-definition batch -- CONFLICTS:1336-:1355. Layout pins from fresh bodies (scratch/objdump_*_s407.txt). */
+typedef struct pw_interactable_s407 {
+    /* 0x280 object (vt 0x140b18720, TD .?AUc_scene_object_interactable@@ slot0=315cd0);
+       pos-sync triple: float[3] @+0x200..0x208, neg-doubles @+0x210..0x220,
+       float-halves @+0x228..0x238 (0.5f*pos, signmask negation on doubles) */
+    float    pos_f200[3];       /* +0x200 */
+    double   pos_neg210[3];     /* +0x210 */
+    double   pos_half228[3];    /* +0x228 */
+    void    *target_str240;     /* +0x240 str16 {ptr,len@+8,cap@+0xc} */
+    void    *label_str258;      /* +0x258 str16 (default 'use' 0x140b64198) */
+    int32_t  type268;           /* +0x268 */
+    int32_t  walk26c;           /* +0x26c (==3 purchase fallback in 315a60) */
+    uint8_t  purchased270;      /* +0x270 is_purchased */
+    uint8_t  ignore_purchaser271; /* +0x271 is_ignore_purchased */
+    uint8_t  flag1e8;           /* +0x1e8 attach-computed byte (315a60) */
+} pw_interactable_s407;
+typedef struct pw_tile_zone_s407 {
+    /* 0x318 object (vt 0x140b4f278, TD .?AUc_scene_object_tile_zone@@ slot0=316b00,
+       slot42=315fe0 save); +0x200 reverb dword, +0x204 size vec3,
+       +0x210 outer_scale, +0x21c outer_offset, +0x228 reverb_gain f,
+       +0x22c reverb_amount f, +0x230 1.0f64 latch, +0x2b0..0x308 box
+       corners/extents doubles (finalize 316470), +0x310 zero dword;
+       NOTE +0x200/+0x204 collide with interactable fields -- distinct class */
+    int32_t  reverb200;         /* +0x200 */
+    float    size204[3];        /* +0x204 */
+    float    outer_scale210[3]; /* +0x210 */
+    float    outer_offset21c[3];/* +0x21c */
+    float    reverb_gain228;    /* +0x228 */
+    float    reverb_amount22c;  /* +0x22c */
+    double   latch230;          /* +0x230 = 1.0 */
+} pw_tile_zone_s407;
+typedef struct pw_vehicle_definition_s407 {
+    /* 0x2d10 definition object (ctor 3176a0 + reset 318310 + load 318e30);
+       rings {arr,cap,head,count} 0x18B @+0x48(surfaces)/+0x60(buoyancy)/
+       +0x78(logic)/+0x90(couplings)/+0xa8(voxels inline); flip byte @+0x40
+       (init stack-arg5 orientation 0..7); vox f64-pairs @+0xc0/+0xcc/+0xd8/+0xe4;
+       holder cells @+0x178/+0x190/+0x1a8 (0x18: str16 + sub@+0x10)/+0x1c0/
+       +0x1d0/+0x1e0 str16; audio str16s @+0x148(start)/+0x158(loop)/+0x168(end)/
+       +0x1c0(start_b)/+0x1d0(loop_b)/+0x1e0(end_b), gain f @+0x238;
+       render f @+0x830(seat_render)/+0x83c(buoy_radius); force vec @+0x850;
+       fields @+0x2ac (ctor zero)/+0x880 stamp floats; lua str16 @+0x2cf0 */
+    uint8_t  flip40;            /* +0x40 */
+    void    *surfaces48;        /* +0x48 */
+    void    *buoyancy60;        /* +0x60 */
+    void    *logic78;           /* +0x78 */
+    void    *couplings90;       /* +0x90 */
+    void    *voxels_a8;         /* +0xa8 buf, cap@+0xb0, head/count@+0xb4 */
+    void    *audio_start148;    /* +0x148 str16 */
+    float    bias2ac;           /* +0x2ac */
+    float    audio_gain238;     /* +0x238 */
+    float    seat_render830;    /* +0x830 */
+    float    buoy_radius83c;    /* +0x83c */
+} pw_vehicle_definition_s407;
+/* probe-append (315b10): ref float lanes [r8+0x18]/[r8+0x1c]/[r8+0x20] *10000.0
+   (f64 @0x140bb49d0) + double bases; ring append {elem@+0, score f@+8} 16B;
+   div r8d slot @0x315c57 count-gated percent-cap (STAYS DIV). */
+/* interactable vt 0x140b18870 (second table, after 0x140b18720 object-class vt):
+   [+0]=315520 [+1]=315a60 [+2]=2a77a0 [+3]=314e60 [+4]=315990; qword slots
+   @0x140b18848=314be0 / @0x140b18858=314cd0 / @0x140b18860=314b20 / @0x140b18888=314e60. */
+/* s408 (2026-12-11): definition audio/mesh + component-base batch -- CONFLICTS:1356-:1375. Layout pins from fresh bodies (scratch/objdump_*_s408.txt). */
+typedef struct pw_def_cache_map48_s408 {
+    /* cache ring48 probed by ensure 31a860 + register 31a980: div-mod by +8,
+       head/base @+0xc, count @+0x10; entries 48B {str16 name@+0, payload@+0x10} */
+    void    *arr;               /* +0x00 */
+    int32_t  mod;               /* +0x08 (divisor) */
+    int32_t  base;              /* +0x0c (head) */
+    int32_t  count;             /* +0x10 */
+} pw_def_cache_map48_s408;
+typedef struct pw_def_audio_fields_s408 {
+    /* vehicle_definition (0x2d10) audio str16s + register out-slots (edc0 tail x6):
+       start@+0x148->out+0x178, loop@+0x158->+0x190, end@+0x168->+0x1a8,
+       start_b@+0x1c0->+0x1f0, loop_b@+0x1d0->+0x208, end_b@+0x1e0->+0x220;
+       each gated by len dword at field+8 != 0 */
+    void    *audio_start148;    /* +0x148 str16 */
+    void    *audio_loop158;     /* +0x158 str16 */
+    void    *audio_end168;      /* +0x168 str16 */
+    void    *audio_start_b1c0;  /* +0x1c0 str16 */
+    void    *audio_loop_b1d0;   /* +0x1d0 str16 */
+    void    *audio_end_b1e0;    /* +0x1e0 str16 */
+} pw_def_audio_fields_s408;
+typedef struct pw_scene_comp_mesh_src_s408 {
+    /* scene-component definition mesh source: float16 basis @+0x7b0..0x7ec
+       (widened cvtps2pd in 31fdd0/323ff0/322f30), flip byte @+0x7f0,
+       ring ptr @+0x580 (323ff0 chained append target via [rcx]+0x580) */
+    float    basis16[16];       /* +0x7b0 */
+    uint8_t  flip7f0;           /* +0x7f0 */
+} pw_scene_comp_mesh_src_s408;
+typedef struct pw_component_base_s408 {
+    /* c_scene_vehicle_component_base shared layout (slot1 setter 327dd0,
+       slot2 alloc 327f60, slot4 clamp 328030, voxel 32b3e0/400):
+       definition ptr @+0x58, int-array hdr {arr@+0x70,count@+0x78,mode@+0x60..0x6c},
+       clamp field @+0x08 (min_u32(v,50)) */
+    int32_t  clamp08;           /* +0x08 */
+    void    *definition58;      /* +0x58 */
+    int32_t  mode60[4];         /* +0x60..0x6c */
+    int32_t *arr70;             /* +0x70 */
+    int32_t  count78;           /* +0x78 */
+} pw_component_base_s408;
+typedef struct pw_comp_tree_rings_s408 {
+    /* component tree rings (slot3 clear 32d490 / slot4 dec 32d140 / slot7-8):
+       four ptr-rings {buckets,cap,head,count} 0x18B @+0xb8/+0xc0/+0xc4/+0xc8,
+       @+0xd0/+0xd8/+0xdc/+0xe0, @+0xe8/+0xf0/+0xf4/+0xf8 (float, +0x30 dword),
+       @+0x100/+0x108/+0x10c/+0x110, @+0x118/+0x120/+0x124/+0x128;
+       elem fields +0x20/+0x28 (counter @+0x28 for dec ring) */
+    void    *ring_b8;           /* +0xb8 buckets */
+    int32_t  ring_c0_cap;       /* +0xc0 */
+    int32_t  ring_c4_head;      /* +0xc4 */
+    int32_t  ring_c8_count;     /* +0xc8 */
+    void    *ring_d0;           /* +0xd0 */
+    void    *ring_e8;           /* +0xe8 (float ring) */
+    void    *ring_100;          /* +0x100 */
+    void    *ring_118;          /* +0x118 */
+    int32_t  count140;          /* +0x140 (slot7 count / slot8 bound) */
+} pw_comp_tree_rings_s408;
+/* direction signs (324f60): out[0]=(bit0?-1:+1) [inverted via ~], out[1]=(bit1?-1:+1),
+   out[2]=(bit2?-1:+1); perm test (327ce0): int32[9] @+0x30 abs row/col sums==1.
+   slot_array56 (3252e0): hdr {arr@+0x240,cap@+0x248,head@+0x24c,count@+0x250} stride 0x38. */
+/* frag discipline s408: 31b0e0 (E8x1 postinit) is SEPARATE fn after 31ab90 tables;
+   320804..322e8c is SEPARATE fn after 31fdd0 ret (zero callers); 323270 is SEPARATE
+   fn after 322f30 ret; 31f210 (E8x8) is SEPARATE fn after 31edc0 ret @31f210 --
+   none minted as gap heads here (entries are the CONFLICTS heads only). */
+
+/* s409 pool (CONFLICTS:1376-:1395 first-H commissions; lua + force-emitter component lane):
+   lua vt 0x140b65110 (.?AUc_scene_vehicle_component_lua@@ COL 0x140be3ad0 TD 0x140cdbe60):
+     slot182=33c1d0 (296B, gate [self+0x340], publish 323360), slot183=33c300 (296B twin,
+     publish 323680), slot188=33c930 (851B ray, gate [self+0x1d8]), slot192=33d050 (735B
+     pose-record ring {arr@+0 cap@+8 head@+0xc count@+0x10} stride 0x80, elem+0/+4 =
+     arg_r8d/arg_r9d, +0x10/+0x18 pose doubles).
+   lua_script vt 0x140b93680 (.?AUc_component_lua_script@@ COL 0x140bf0bc8 TD 0x140cd0088):
+     slot0=33d9b0 slot1=1e5ee0 slot2=32ee50 slot3=32e3d0 install_api_globals (2674B,
+     [this+8]-8 backlink, ~68 lua registrations).
+   lua_base ctor 3380b0: base 33d820 ([self]=0x140b17ca8, zero +0xb8..+0x140) then
+     [self]=0x140b91d00 -> 0x140b65110; subobj [self+0x148] vptr 0x140b7c028 -> 0x140b93680.
+   force_emitter vt 0x140b7c948 (.?AUc_scene_vehicle_component_force_emitter@@ COL 0x140bc5930
+     TD 0x140cdd750): slots 67=345070 68=343360 76=33fda0 87=344450 92=33e5b0 100=342a20
+     107=340920 108=341530 134=33e050 137=3454e0 142=343930 (qwordx1 each fresh).
+   logic_slots xfer 32d700: comp ring {arr@+0xb8 cap@+0xc0 head@+0xc4 count@+0xc8},
+     doc mode byte [doc+0x24] (0=load xml->comp, NZ=save comp->xml), tags
+     logic_slots@0x140b69630 / slot@0x140b501c8, child vcall+0x80 both legs.
+   shared-ptr blk (345970): node {inner@+0 (0xc free), refcount@+8 int32, slot@+0x10 blk (0x10 free)};
+     slot ptr zeroed after dec.
+   frag discipline s409: 33d8a0 (dyn-base ctor) is SEPARATE fn called by 33d820 -- not merged;
+     340920/341530 split at ret 34152f (frag chain crosses pool heads); 342a20/343360 split
+     at ret 34335f; 341530 tail block @342890-342a19 is INSIDE slot108 (jumps to epilogue
+     @34289b, ret @3428be); 33e050 tail blocks @33e3ca-505 jump back to legs, ret @33e3c9. */
+
+/* s410 pool (CONFLICTS:1396-:1415 first-H commissions; parachute/seat/engine + axis-label lane):
+   parachute vt 0x140b98950 (.?AUc_scene_vehicle_component_parachute@@ COL 0x140bd21c0
+     TD 0x140cd58d0): slot91=345a70 (211B pose-name 2-pair copy src+0x798/7b0 ->
+     self+0x1a0/1b8, holder tail 8ecde0, NO ret), slot76=345ca0 (1148B logical
+     serialize: base 32d590, scale@b63f30 [self+0x168] vs 0.5f, input_bool/is_open/
+     parachute_factor/... keys @b6adc0-b6af70), slot107=346170 (1724B logical
+     height-apply: ints [self+0x1c/20]*0.25f @bb403c, /60 f64 lane, drag lane gated
+     cef64f @34669d, latch [self+0x170]=min(...,1.0f), tail 2921f0(self+0x1a0)),
+     slot142=346830 (1704B logical dual-lane publish 323360 + matmuls + norm 175690).
+   seat vt 0x140b0aa80 (.?AUc_scene_vehicle_component_seat@@ COL 0x140bd6dd0
+     TD 0x140cd1f28): slot120=347ba0 (921B clear 2f13e0(self+0xb8) + 11x grow-min32
+     8e2260 + 11 div slots), slot92=348170 (1303B logical: gate [def+0x7f8]==4,
+     converts 17a9a0 x3, kin lane cmp cef64f @3483b8), slot107=3487d0 (1682B: ints
+     *0.25f pose + ring lanes, sole div [ring+8] @348b6f), slot142=349e70 (1399B
+     logical: gates [self+0x148]==0, memcpy x3, publish bracket 323360/323680/3239a0),
+     slot147=34c7d0 (267B: base 32bc20 -> seated_id @b6ba28 + seated_peer_id @b6ba18
+     inserts, peer -1 cmove from [self+0x1618]).
+   engine vt 0x140b79ef0 (.?AUc_scene_vehicle_component_engine@@ COL 0x140bf62f0
+     TD 0x140cdaec8): slot91=34d260 (143B rand%3 (0x55555556 magic, NOT intdiv)
+     bucket (idx*3+0x39)*8 into self+0x5d8/5e0/5e8, holder tail 8ecde0, NO ret;
+     distinct from parachute twin 345a70 -- do NOT merge), slot134=34d2f0 (641B:
+     two keyed ring56 probes engine@/starter@, hit store [self+0x7a4], tail-jmp loop
+     @34d56b, NO ret in self), slot120=34d620 (925B: clear(self+0xb8) + 4 inserts
+     @+0x148..1c0 + 7 holders @ring+0xd0, 12 div slots; distinct from seat twin
+     347ba0), slot3=34d9c0 (725B: 12x table-find 324a70 -> self+0x158..), slot107=
+     34df80 (7853B: period counters +0x400/404/40c, angle wrap 2pi @bb49d8, derived-
+     modulo div ecx=floor(v/20)+1 @34e24f (magic 0xcccccccd; NOT ring), vcall
+     [rax+0x20] @34f556), slot68=34ff30 (605B identity-frame debug 1c0d20),
+     slot142=350190 (1974B logical: early-out chain [[self+0x58]+0x510], 2 trig
+     builds /60.0f @bb4be8 @35039b, publish 323360), slot76=350af0 (1492B logical
+     serialize keys @b6bb88/b6ba48/...), slot74=3511c0 (1294B error rows:
+     inline-built 'Electric not connected'/'Missing On/Off'/'Missing Number').
+   axis labels (render/UI lane): 34b580 scene_comp_axis_label_build (828B, ret
+     @34b898 + int3 @34b899 + jump-table DATA @34b89c targets 34b5c4/614/664/6b4/
+     704/754/7a4/7f1 -- table bytes are DATA not code; axis>7 -> empty @ae18ee;
+     sole E8 @3495e1 owner 349330), 34bad0 build_character_axis_label (1788B, single
+     ret @34be84; gate [ctx+idx*0x10+0x11a8]==0 -> empty; flag r9b twins idx0-3
+     literal-only vs literal+desc; idx>=5 '[axis %d]' sprintf legs; sole E8
+     @769a30 owner 7699c0. I c_ui_keybind_label_format gloss REJECTED as identity
+     (ctx axis-table keyed, UPDATE-thread sync formatting concurs). */
+/* s411 pool (CONFLICTS:1416-:1435 first-H commissions; jet/multi/button + audio lane):
+   jet vt 0x140b93f68 (.?AUc_scene_vehicle_component_jet_engine@@ COL 0x140bcbb90
+     TD 0x140cde1f0): slot76=3525a0 (1500B logical serialize: base 32d590, bit0
+     spawn_particles->[self+0x4d8], bit2 input_f32/input_f32_2/input_bool keys
+     @b6bed0/b6bf00/b6adc8, outs @b6bef0/bf20/bf10, fluids/temp/rps/prop/fire
+     @b6b630..b6bd1c), slot120=352d00 (717B clear 2f13e0(self+0xb8) + 9x
+     grow-min32 8e2260 + 9 div slots), slot107=3534c0 (12763B height-apply:
+     22 fpdivs + 2 intdivs + 4x audio_positional_mode_apply 3517c0 legs),
+     slot92=3566a0 (1529B: gate [[self+0x58]+0xed4]==4, matrix copy
+     [arg+0xc0]->self+0x148/158/170, 0.25f pose legs, 1 div @356b2c),
+     slot100=356ca0 (2018B: def==4 gate, clear self+0x1a0 ring, 0.001f gate
+     @bb3d78, 3x vec3zero, matrix block, 2 divs), slot108=3576b0 (311B:
+     mode gate [[self+0x58]+0xed4] in {0,1,2}, two ring walks @+0x420/+0x408
+     via per-elem 357880, divss tail [self+0x1bc]/stack), slot142=357c80
+     (1435B matmul x6 + publish 323360), slot74=3582d0 (1078B error rows
+     Electric not connected/Missing Input).
+   audio_positional_mode_apply 3517c0 (2500B TRUE-.pdata, E8x4 sole owner
+     jet107: mode ladder sub edx,1 x3 je arms + cmp edx,1 arm4; [chan+0x44]
+     clamp +/- @bb3ec0 vs 1.0f @bb434c; listener legs 28b2e0 x9 + 8ec420 x18
+     + indirect call r8 x4 -- NOT tickets).
+   multibody vt 0x140b0ddf0 (.?AUc_scene_vehicle_component_multibody@@ COL
+     0x140bf7758 TD 0x140ce3458): slot3=359090 (672B: 7x find 324a70 ->
+     self+0x198..0x2c8, gate [owner+0x2b8]&0x4000, pumpjack/oil_rig temps),
+     slot94=359540 (2463B logical: head gate byte [cef64f]==0, sin/cos x2 +
+     converts x4 + composes x2), slot108=35a240 (3628B logical: 19 fpdivs,
+     jmp rcx dispatch @35a353), slot67=35b0d0 (1416B ratio rows 1:1..1:32,
+     2 divs), slot142=35ba80 (850B logical: matmul x4 + trig + publish pair).
+   button vt 0x140b765f0 (.?AUc_scene_vehicle_component_button@@ COL
+     0x140bd8f70 TD 0x140cd9980): slot76=35c7a0 (2210B serialize keys
+     hold_duration..key_anim_value @b6c790..b6cb10), slot134=35d1d0 (660B:
+     two keyed probes button/button2, 6 divs), slot74=35d5f0 (821B error
+     rows), slot107=35d930 (2340B: inc [self+0x544], byte lanes +0x198/27b/27d,
+     4 fpdivs, bytes past ret @35e237 are DATA not code), slot67=35f920
+     (1009B %1.1f sec rows), slot133=35fd30 (2734B logical: label legs
+     On/locked/Starting/<3>Off/value/value2 + vcalls [rax+0x2a8]/[rax+0x420]).
+   All 19 component slots: E8x0/E9x0/qwordx1 sole vtable slot / LEAx0,
+   sync caller-thread (I _thread refuted per-fn in SYMBOLS-H evidence). */
+
+/* s412: CONFLICTS:1436-:1455 first-commissions (19 addrs, :1442 skipped-H-line-present).
+   Render-lane recheck this session: render_submit_pass 0x1406d4de0 + funnel 0x1406de000 +
+   unbind 0x140678e60 H lines re-read fresh (SYMBOLS-H) -- names stand (funnel arg mapping,
+   unbind E8x82/3-pdata-fns, tail blit @0x1406d6614); no render symbol changes this session.
+   Camera vt 0x140b5e570 (COL 0x140bcbb50, TD .?AUc_scene_vehicle_component_camera@@):
+     slot3 @0x140363760 (13x 324a70 finds -> +0x160..0x5c8 stores), slot74 @0x140363a00,
+     slot76 @0x140363330 (chain to 36374a), slot120 @0x140362f30 (13 grow/div legs).
+   Monitor vt 0x140b7e240 (COL 0x140bd0cf8, TD .?AUc_scene_vehicle_component_monitor@@):
+     slot74 @0x140367dc0, slot107 @0x1403682d0 (loop-free, 1 fpdiv), slot142 @0x1403686d0 (chain).
+   Microprocessor logic-node vtables: input_video 0x140b9d9f8 slot14 @0x1403748e0 (+0xb8 vcalls),
+     output_audio 0x140b08c18 slot10 @0x1403749f0 (+0xd0), input_audio 0x140b190e8 slot14
+     @0x140374b30 (+0xc8) -- identical 155B/48ins ring-scan skeleton, 2 divs each.
+   Microprocessor component_function vt 0x140b09fa8: slot5 @0x140376590, slot10 @0x1403769e0
+     (247B change-detect, zero ring traffic). Ctors (factory 0x14038e320 sole E8 each):
+     function 0x1403762e0 (vt 0x140b09fa8), clamp 0x140376c70 (vt 0x140af8d08),
+     memory 0x1403776a0 (vt 0x140b10d00); base vt 0x140b5fff0 all three.
+   Button dtor-clear 0x140360820 (337B, NO ret: tail-jmp 0x14033da90 @0x14036096c;
+     sole E8 wrapper 0x1403607e0 sized-free 0x548). Marker pair 0x1403619c0 (1583B, Set A/B
+     label legs). Camera angle 0x140366e40 (1094B, E8x1 @0x140364772 owner 0x140363e20).
+   Microhelper prefill 0x140372230 (725B, E8x1 @0x140369914 owner 0x1403698d0, grid
+     global 0x140d1ee28). All 19 are FIRST H lines (SYMBOLS-H s412 append); divs counted
+   NOT joined (count-gated ring-mod slots). */
+
+/* s413: CONFLICTS:1456-:1475 first-commissions (20 addrs, all zero-H-head fresh-verified).
+   Property vtables (shared slot14 @0x140378920, 96B, zero+reserve+memcpy):
+     property_number vt 0x140affff0 COL 0x140bed9d8 slot14 @0xb00060;
+     property_toggle vt 0x140b16188 COL 0x140beb4f0 slot14 @0xb161f8;
+     property_slider vt 0x140b83ad0 COL 0x140bef960 slot14 @0xb83b40.
+   Orphan ring-find callback 0x14037ac80 (147B chain, 1 div): LEA-stored fn@+0xb8/out@+0xc0
+     pairs in builders 0x140379580 (@0x140379ddc) + 0x14037a6f0 (@0x14037aa71); ring @owner+0x98
+     fields +0x58 base/+0x60 cap/+0x64 head/+0x68 count/+0x80 needle, out @owner+0xc0.
+   Microprocessor ctors (factory 0x14038e320 sole E8 each, base vt 0x140b5fff0):
+     property_selector 0x14037ad20 (vt 0x140b802a8, sub output_f32 0x140b102e8, str value @+0x90);
+     pid 0x14037c1c0 (vt 0x140b6db78, subs input_f32 0x140b7c800 x2 + input_bool 0x140b17138
+       + output_f32 0x140b102e8, strings @+0x138/+0x150/+0x168);
+     composite_write_bool 0x14037f360 (vt 0x140b72500, subs input_composite 0x140b7c590 +
+       input_bool 0x140b17138 + output_composite 0x140b7bb68);
+     composite_write_f32 0x14037fdd0 (vt 0x140b75808, subs input_composite + input_f32
+       0x140b7c800 + output_composite -- DISTINCT sub-vt from bool twin);
+     function_8_inputs 0x140381610 (vt 0x140b7dce8, 9 ring appends);
+     up_down 0x1403820a0 (vt 0x140b98090, 4 %g strings);
+     advanced_pid 0x140383220 (vt 0x140b13410, 7 appends);
+     composite_write_f32_large 0x1403839e0 (vt 0x140b86f40, 32x idx-init 0x140375a90 loop).
+   Serialize slot5s (qwordx1 vtable, head 0x1403738b0 + 909540/9099d0 legs):
+     pid 0x14037c4e0 vt 0x140b6db78 slot5 @0xb6dba0 (kp/ki/kd + te/pe/pes);
+     capacitor 0x14037d720 vt 0x140b0c7c0 COL 0x140bca418 slot5 @0xb0c7e8 (ct/dt/c1/c2/p);
+     blinker 0x14037e0f0 vt 0x140b0a7e0 COL 0x140be9d20 slot5 @0xb0a808 (on/off/c);
+     up_down 0x1403823f0 vt 0x140b98090 slot5 @0xb980b8 (r/i/min/max/is);
+     advanced_pid 0x140383610 vt 0x140b13410 slot5 @0xb13438 (in1..in6 + te/pe/pes).
+   Label slots: pid slot13 0x14037c9b0 (P/I/D %f legs) vt slot13 @0xb6dbe0;
+     blinker slot12 0x14037e380 (On/Off Duration %1.1f sec) @0xb0a840;
+     up_down slot12 0x140382700 (Increment/Reset/Clamp/Min/Max) @0xb980f0;
+     up_down slot13 0x140382a80 (increment/reset value/clamp/Range, Enabled cmove) @0xb980f8.
+   Event type-stub 0x14037e970 (6B mov eax,0x1c;ret, NO .pdata): qwordx4 homes --
+     sign vt 0x140b57bd8 slot6 @0xb57c08; photo vt 0x140b72670 slot1 @0xb72678;
+     push_to_toggle vt 0x140b87160 slot0 @0xb87160; audiovol vt 0x140ba0110 slot1 @0xba0118.
+   All 20 are FIRST H lines (SYMBOLS-H s413 append :2742-:2761); divs counted NOT joined. */
+/* s414 (2026-12-11) worker-H: CONFLICTS:1476-:1495 pool -- composite_write_large
+   slot10 pair + bool-ctor family + pulse label + shared 0x34 stub + lua_script
+   comp/subobj + bridge_audio + slot50/graph/tree dispatch + logic-slot-owner +
+   xml_load + grid relink/ensure-chain. All fresh-body this session (capstone
+   scan_h414 + per-head dumps); NO-.pdata stub discipline + frag-head logical
+   chains recorded; divs counted NOT joined (standing publish-invariant rule).
+   Composite_write_large slot10s (staging-copy twins, DISTINCT bodies):
+     f32_large 0x140383f30 vt 0x140b86f40 COL 0x140bf67f8 slot10(byte+80) @0xb86f90
+       (frag-head 1088B/230ins; LOGICAL 1857B/428ins to 0x140384671, ret @38436f
+       mid-chain + cold jmp 0x14089e8d0 tail); helper 0x1409d97d8 round(+0.5f
+       @0x140bb413c) cvtt03/04 dec -> clamp [0,0x1f]; per-channel gated lanes
+       [self+0x128/0x148/0x168/0x188..] + [self+0x9fc] test.
+     bool_large 0x140385270 vt 0x140b54728 COL 0x140bda120 slot10 @0xb54778
+       (899B/206ins self, ret @3855f2); same staging head [self+0x88]->[self+0x970]
+       + 8x movups [0x8c..]->[0x974..] + round/clamp; 7 bitfield legs ->
+       callees 0x1403853c4/400/472/4e4/556/5c8/63d-class. Do NOT merge twins.
+   Bool_large ctor 0x140384f20 (828B, vt 0xb54728 = slot10 vt above; sub input_composite
+     0xb7c590 @+0x50; idx-init 0x140374d30; 4 appends div @38510d-class).
+   Function_bool ctors (factory 0x14038e320 sole E8 ea., base vt 0xb5fff0):
+     bool_4_inputs 0x1403878b0 (vt 0xb976f8 COL 0xbe04f0; subs input_bool 0xb17138
+       @+0x50/+0x90/+0xd0-class; 5 appends div @387a46-class);
+     bool_8_inputs 0x1403880e0 (vt 0xb5b088 COL 0xbf4120; subs input_bool @+0x50..;
+       9 appends div @388311-class; geometry twin of f32 func8in 0x140381610,
+       bool-vt distinct).
+   Pulse slot13 label 0x140388f90 (772B): vt 0xb6bd30 COL 0xbf4f28 slot13(byte+104)
+     @0xb6bd98; mode dword [self+0x50]: "on -> off" @0xb72950 / "off -> on" @0xb72940
+     + "mode" @0xb62798 tag rows / "always" @0xb643a8 leg; reserve 0x14017ca10 x12.
+   Shared 0x34 stub 0x14038a880 (6B mov eax,0x34;ret @38a885, NO .pdata; int3 pad
+     to next fn @38a890 -- do NOT mint gap head; next fn is float-timer tick):
+     qwordx4 homes -- modular vt 0x140ba9210 slot6(byte+48) @0xba9240;
+     debug_spawn_animal vt 0xb8a798 slot1 @0xb8a7a0; remove_map_label_render_data
+     vt 0xb7fba0 slot1 @0xb7fba8; rtf vt 0xb8ed68 slot0 @0xb8ed68. One sentinel,
+     four vtables (cf. s413 event stub 0x14037e970 discipline).
+   Lua_script family:
+     comp ctor 0x14038b510 (859B, vt 0xba7598 COL 0xbd7950; sub input_composite
+       0xb7c590 @+0x50; embedded subobj ctor 0x38bde0 @38b700 (lea [r14+0x660]);
+       4 appends div @38b754-class + pred 0x1402ebf40 x2);
+     slot10 tick 0x14038ba70 (481B, slot10(byte+80) @0xba75e8; register
+       0x1402ebfc0(list@+0x430, +0x148) @38ba9f; subobj @+0x660; dedup array
+       [list+0x20] 0x20-scan @38bacc-e3, count @[list+0x218], flag @[list+0x21c];
+       live byte [self+0x9a0]; stamp [sub+0x368]=time 0x140174e40; "onTick"
+       @0xb62ff4 resolve 0x1401e6070 @38bba5; gated ring copy div [sub+0x18]
+       @38bbe3; tail jmp 0x1402e7250 @38bc4c -- NO ret in self range);
+     subobj ctor 0x14038bde0 (361B; vt 0xb7c028 then 0xb7a3b8; ring pair @+0x28
+       {arr@+0x28/cap@+0x30/head@+0x34/count@+0x38} BORN-ZERO here (1293-corrected
+       J1391) + @+0x40; stamp [+0x30]=time; color block @+0x60 via 0x140194310 +
+       8 immediates 0xff1a1905/322d0a/505050/1a4628/c8c8c8/15586b/2d3e58/5c6e8b;
+       str tail [self+0x358] reserve/memcpy src @0xae18ee). E8x2 callers
+       {0x38b700 (comp ctor), 0x1406430aa (owner 0x140643060)}.
+   Bridge_audio ctor 0x14038daf0 (347B, vt 0xb503a8 COL 0xbe6b40; subs:
+     input_audio 0xb190e8 @+0x50 + output-class 0xb08c18 @+0xb8, both 0x1402ec4b0
+     init; owner backlinks [sub+8]=self; 2x self-append div @38dbe3/38dc2c
+     single-elem [rax+rdx*8] stores). E8x2 {0x38f0bc@38efa0, 0x391a00@3919b0}.
+   Slot50/graph/tree dispatch:
+     slot50 helper 0x14038f340 (frag-head; LOGICAL 290B/84ins to 0x38f462):
+       [child vt+0x50](child,0) UNCONDITIONAL @38f356 before [child+0x18] gate;
+       owner rings @+0x98/+0xb0 search divs @38f3a5-class x4; matched slot50
+       inline @38f447. E8x13 hosts (38f120/38f221/391780frag/391b10/391e10/
+       7c3a90/7c7740/7c7f90).
+     tree slot6 0x14038f470 (218B, E8x1-self+E9x1-root @395657): rings
+       +0x98{cap@+0xa0/head@+0xa4/count@+0xa8} div @38f49a + +0xb0{cap@+0xb8/
+       head@+0xbc/count@+0xc0} div @38f4da; [elem vt+0x30] x2; recurse E8 @38f52b.
+     tree slot7 0x14038f550 (218B twin, [vt+0x38] @38f58e/5ce; E8x2 self+root
+       @394e74 owner 394e60).
+     tree slot8 0x14038f630 (254B, [vt+0x40](elem,ctx,arg3) @38f684/6c4;
+       E8x1-self+E9x1-root @394e98 owner 394e60).
+     graph eval runC 0x14038f810 (frag-head; LOGICAL 710B/182ins to 0x38fad6):
+       4 phases owner +0xe0(C)/+0x98(A)/+0xc8(B)/+0xf8(D), sub-array @+0x38
+       mod +0x40; divs x16 @38f84a-class; [r9+0x68] slot13 @38f885 +
+       [rax+0x60] slot12 @38f8fb/980-class. E8x2 {38fa11-self-frag, 396b67@396aa0}.
+   Logic-slot-owner ctor 0x14038fcf0 (427B self 38fcf0-38fe9b): empty-str init
+     src @0xae18ee; "Microcontroller" @0xba6a30->[self+0x20]; "No description set."
+     @0xba7640->[self+0x30]; dims [+0x40/+0x44]=2/2; node ctor 0x14038fea0(lea+0x78)
+     @38fdc2; ring headers zeroed (+0x48/+0x1a0/+0x1b8/+0x1d0 classes). E8x5
+     {393b48@393b10, 393d2a@393c80, 461254@461230, 7ba66a@7ba570, 7cc6a2@7cbae0}.
+   Xml_load 0x140390850 (630B): ebx=r9d type, rdi=r8 path, rsi=rdx mgr, r12=rcx root;
+     type==4 -> 0x1401f1900(mgr,path,flag=0) @3908af text-body copy; else node-text
+     leg [rdi]/[rdi+8] + 0x140183bc0 @390943 -> ok; reinit 0x14038ffb0(root) @390962;
+     alloc 0x4a0 0x14095ca68; head 0x140190570/0x1408d4cd0; 5-slot buffer legs
+     (190790/memcpy); parse 0x14090cee0 @390a42 (r9="microprocessor" @0xb1bc10,
+     stack root). E8x1 sole @7c71c0 owner 7c4720.
+   Grid chain:
+     relink 0x140391620 (frag-head; LOGICAL 201B/55ins to 0x3916e9, tail-jmp
+       0x14038f120(rcx+0x78) @3916e4 -- NO ret): req ring @+0x48{buf@+0x48/cap@+0x50/
+       head@+0x54/count@+0x58}; [req+0x50]==0 -> ensure-class 0x3916c0/0x3916f0
+       @391670 else ring+0x128 [elem+8]==[req+0x50] -> [req+0x48]; divs
+       @391657/6a5. E8x9+E9x2 (thunks 7c86f3/7c8883 owners).
+     ensure-child 0x1403916f0 (frag-head; LOGICAL 701B/191ins to 0x3919ad):
+       containers sub+0x110 (remove 0x1408c65d0 x2) + sub+0x128 (0x140390ca0 x2
+       when [elem+0x18]!=0); slot50 0x38f340 x2 @391807/8c7-class; factory
+       0x1403919b0(sub,edx=[rec+0x30],r8d=[rec+0x34]); append grow @39196b +
+       div-append @391985; divs x6 @391746-class. E8x3 {391670@391638frag,
+       7c481a+7c6b1b@7c4720}.
+   All 20 are FIRST H lines (SYMBOLS-H s414 append :2762-:2781); divs counted NOT joined. */
+struct pw_h_s414_placeholder { uint32_t _unused; }; /* s414 block is comment-only like s413; no new C struct minted (layouts above are prose offsets) */
+
+/* s415 (2026-12-11) s414-nominated CONFLICTS:1496-:1515 commissions (3919b0..
+   395650). Bodies: scratch/objdump_*_s415.txt + *_logical_s415.txt (scan_h415).
+   3919b0 microprocessor child factory (347B self): r8d switch {0,1,6,7,8}
+     -> alloc sizes {0xb8,0xb8,0x1b8,0x4e8,0x108} via 0x14095ca68, each arm
+     edx==1 selects alternate ctor (10 ctors 38cdb0..38dd80-class); else null.
+     E8x1 sole @39191a (ensure-child s414). G type-list concurs fresh.
+   391b10 lookup+remove-by-id (758B self): ring @+0x48{buckets/cap@+0x50/
+     head@+0x54/count@+0x58} scan div @391b54 for key==edx; remove legs over
+     rings +0x110/+0x128 (0x1408c65d0/0x140390ca0 x2 ea.) + slot50 0x38f340 x2.
+     E8x1 sole @7c6bdf. Divs x8.
+   3921c0 grid rebuild (frag-head; LOGICAL 533B/154ins to 3923d5): call
+     build-surfaces 0x392640 @3921e2; clear placed container sub+0x188 via
+     0x8cb1c0; flip-signs 0x392540 x3 legs. E8x3 {394ed0,7f79a4,804c80}. Divs x2.
+   392540 flip-signs (256B self 392540-392640, ret @39263f -- .pdata frag chain
+     392540+392640 is TWO fns, do NOT merge): sign (arg^1)*2-1 (xor @39255c);
+     imul pos int3 over sub+0x1d0 (imul @3925bb) + second walk; tail call
+     flip-surfaces 0x392ae0 @39262b. E8x5+E9x1 (3923e0 flag-transition legs).
+   392640 build-surface-containers (1175B self): clears T8 rings root+0x1a0/
+     +0x1b8 via 0x8cb370 @392664-class; 7 alloc/build arms (95ca68/2f8930/
+     grow-8e2260/2fa0c0 x7 ea.); append slots div x7. E8x1 sole @3921e2.
+   392ae0 flip-surfaces (self 736B + frag2 to 392e21; LOGICAL 833B/252ins --
+     CORRECTS 736B glosses): collect ptrs A sub+0x1a0 + B sub+0x1b8 into stack
+     temp ring (grow 8e2260); per surface130 elem pos int3 *= signs + orientation
+     remap jt @392da8-class; frees temp (9b6ac0 x3). E8x1 sole @39262b.
+   392f80 scan+register (1249B self): "data/microprocessors/" @0xb72f00 +
+     Microprocessor/xml legs; sole listdir helper 0x1f0680; file-register
+     0x393b10 x1. E8x1 sole @5e7dab (scene_init). Divs x3.
+   393470 NO-.pdata gap setter (97B/29ins, ret @3934d0, int3 pad to 3934e0):
+     twin rings rcx+0x10{cap@+0x18} div @39348b + rcx+0x28{cap@+0x30} div
+     @3934bb, both legs [elem+0x14]=0 (@393496/@3934c6). E8x1 sole @7d7088.
+   3934e0 scan-rescan (1584B self 3934e0-393b10, ret @393b0f -- frag chain
+     +393b10 is TWO fns, do NOT merge): head mark *(entry+0x22c)=1 @393545;
+     dir legs + file-register/notify. E8x2 {7d36e4,7da66d}. Divs x3.
+   393b10 file-register (363B self): slot-owner ctor 0x38fcf0 x1 + alloc/growptr
+     + notify 0x393ea0; ZERO file-IO callees (K no_file_io concur). E8x2
+     {3932a3,39393b}. Div x1.
+   393c80 csv-register (533B self): slot-owner ctor + notify; ZERO file-IO.
+     E8x1 sole @3943d9 (refresh). Divs x2.
+   393ea0 rebuild-notify (669B self): reinit 0x38ffb0 @393ed3; dual-path read
+     0x1f1900 vs 0x183bc0 @393fac (kind dispatch); parse 0x90cee0
+     ("microprocessor" @0xb1bc10). E8x3 {393901,393c5c,393e4b}. NO divs.
+   394140 file-refresh callback (806B self): test rdx,rdx je ret @394465 head;
+     listdir 0x1f0680 sole helper + csv-register 0x393c80 leg. E8x0/E9x0/
+     qwordx0/LEAx2 {39340e,393abc} -- fn-ptr registration, NO direct callers.
+   394470 def destroy-all (319B self): free ptr array @+0x1d0 gated [+0x1d8]!=0
+     @394489; ring clears +0x1b8/+0x1a0 (8cb370 x2). E8x4 {4618c1,814404,
+     81497a,8c63a6}; raw E9x9 are .rdata false-positives (owners None).
+   3945b0 heading virtual_8 (556B self, vt 0xb18a80 COL 0xbee178 TD
+     c_ui_properties_element_microprocessor_main_heading slot1 @0xb18a88):
+     alloc 0x80 child (ecx=0x80 @3945cd), "Edit Microcontroller" @0xb72f58 +
+     "action_dots" @0xb72f48; zero fmt/settext. SUB note: slot1 of heading vt.
+   394840 rebuild-collect (1474B self, microprocessor vt 0xb90a28 slot120
+     byte+960 @0xb90de8): head slot-builder 0x394f90 @394850; 23 div walks.
+     qwordx1 vtable-only. Divs x23.
+   394e60 slot7-root dispatch (61B self, vt slot134 byte+1072 @0xb90e58):
+     call slot7 0x38f550(this+0x1c0) @394e74; r8d=[this+0x44c]; tail-jmp
+     slot8 0x38f630 @394e98 (NO ret in range).
+   394eb0 finalize-flags (frag-head; LOGICAL 212B/50ins to 394f84): calls
+     relink 0x391620 + rebuild 0x3921c0 on self+0x148 (@394ec4/ed0) + flag-apply
+     0x3923e0-class. E8x7. Div x1 @394f1a.
+   394f90 logic-slot-builder (1715B self): 10 source-ring clears (8bcf90 x2,
+     8c61b0 x2, singles) + 10 alloc/grow arms (95ca68/8e2260 x10). E8x1 sole
+     @394850 (394840 head). Divs x11.
+   395650 slot6-root thunk (NO .pdata; 12B add rcx,0x1c0 @395650; jmp
+     0x38f470 @395657; int3 pad; prev fn ENDS @395643 ret @395642, next
+     .pdata @395660 slot76-dispatch -- separate fn, do NOT mint gap head):
+     microprocessor vt slot121 byte+968 @0xb90df0. qwordx1 vtable-only.
+   Microprocessor vt anchors verified this session: vt 0x140b90a28 (COL
+     0x140bcd928, TD c_scene_vehicle_component_microprocessor): slot120
+     0x140394840, slot121 0x140395650, slot134 0x140394e60.
+   All 20 are FIRST H lines (SYMBOLS-H s415 append :2782-:2801); divs counted NOT joined. */
+struct pw_h_s415_placeholder { uint32_t _unused; }; /* s415 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+
+/* s416 (2026-12-11) s415-nominated CONFLICTS:1516-:1535 commissions (395660..
+   3a5170). Bodies: scratch/objdump_*_s416.txt + *_logical_s416.txt (scan_h416).
+   395660 slot76 dispatch (frag-head; LOGICAL 1256B/336ins to 395b48, rets
+     3959af/b1d/b2f): 7 ring divs @395714-class; microprocessor vt 0xb90a28
+     slot76 byte608 @b90c88 (COL 0xbcd928). F preferred; J virtual_608 synonym.
+   399230/399820 slot142 pose (1270B/1927B selves): inventory vt 0xb70c30
+     slot142 byte1136 @b710a0; basic_dynamic vt 0xb8c360 slot142 @b8c7d0.
+   39a560 slot145 tick (frag-head LOGICAL 1192B/234ins): SHARED by light vt
+     0xb77780 slot145 @b77c08 AND light_dynamic vt 0xb9a3c0 slot145 @b9a848 --
+     do NOT cite as light-only. G preferred; J census_confirm synonym.
+   39b6a0/39c370 light slot148 (1806B self) / slot142 (frag LOGICAL 1068B,
+     1 fpdiv @39c5da): light vt 0xb77780 slots 148/142 @b77c20/b77bf0.
+   39d010 ldyn slot107 (1252B self, NO ret in range, 2 fpdivs @39d15b/1d2):
+     light_dynamic vt 0xb9a3c0 slot107 byte856 @b9a718.
+   39d500/39dd30/39e520/39ea60 ldyn slot148 (2084B) / slot142 (frag LOGICAL
+     2028B, 1 fpdiv) / slot87 (1340B) / slot68 (frag LOGICAL 1208B):
+     light_dynamic vt 0xb9a3c0 slots @b9a860/b9a830/b9a678/b9a5e0.
+   39f6a0 marker text append (1567B self): E8x1 sole @3a4496 owner 3a4410.
+   3a1ed0 comp slot76 (1103B self): composite vt 0xb99090 slot76 @b992f0.
+   3a23a0 comp slot107 (frag LOGICAL 2808B/630ins, 2 fpdivs, jmp rcx x2):
+     composite vt slot107 @b993e8.
+   3a2ea0 grid xform (505B self): E8x1 sole @6cc1eb owner 6be1b0 traversal.
+   3a3220 comp slot142 (frag LOGICAL 1241B, 1 fpdiv): composite vt @b99500.
+   3a3700 comp slot67 (2445B self, 5 divs, call [rax] x1): composite vt @b992a8.
+   3a4aa0 comp slot74 (1058B self): composite vt @b992e0.
+   3a4ed0 quadrant append (660B self): E8x1 sole @3a31cd owner 3a31b5; tail
+     past ret @3a5129..3a5164 unreached by walk (recorded).
+   3a5170 grid append variant (996B self): E8x1 sole @3a4149 owner 3a4090.
+   All 20 are FIRST H lines (SYMBOLS-H s416 append :2802-:2821); divs counted NOT joined. */
+struct pw_h_s416_placeholder { uint32_t _unused; }; /* s416 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+/* s417 (2026-12-11) s416-nominated CONFLICTS:1536-:1555 commissions (3a72b0..
+   3bf280). Bodies: scratch/objdump_*_s417.txt + *_logical_s417.txt (scan_h417).
+   Wheel vt 0x140af8290 (COL 0x140bd9aa8 TD wheel): slot76 @af84f0 (3a72b0),
+   slot92 @af8570 (3a7730), slot107 @af85e8 (3a8310), slot68 @af84b0 (3a9f70 frag),
+   slot142 @af8700 (3aa450 frag).
+   Wheel-advanced vt 0x140b8de58 (COL 0x140bd71b8 TD wheel_advanced): slots
+   76/92/102/107/68/142/143 @b8e0b8/b8e138/b8e188/b8e1b0/b8e078/b8e2c8/b8e2d0;
+   ctor 3aaa50 (E8x2 {4605a0,4bb890} alloc 0x830; band +0x510/+0x538 = 1.0-double
+   bits movabs 3aab8a, NOT vt ptrs per J871); slot102 ring append div @3ac8c8.
+   Friction vt 0x140b734e0 slot107 @b73838 (3b26e0, 2 divs @3b2a55/2b14);
+   gyro vt 0x140b9d330 slot107 @b9d688 (3b4410 frag, logical 1689B);
+   stabilizer vt 0x140b83450 slot107 @b837a8 (3b51b0 frag, head 140B + logical
+   1491B); rope_hook vt 0x140b6afe0 slot107 @b6b338 (3b8850, NO ret in self).
+   Radar vt 0x140b9f438 (COL 0x140bceb30): slot107 @b9f790 (3bc5e0, 24 intdivs),
+   slot108 @b9f798 (3bf280, 19 intdivs); ring_478 {arr@+0x478,cap@+0x480,
+   head@+0x484,count@+0x488} + ring_4b0 {arr@+0x4b0,cap@+0x4b8,head@+0x4bc,
+   count@+0x4c0}. clear-twin 3b7fc0 (E8x1 sole @4c61bc owner 4c5b70).
+   All 20 are FIRST H lines (SYMBOLS-H s417 append :2825-:2844); divs counted NOT joined. */
+struct pw_h_s417_placeholder { uint32_t _unused; }; /* s417 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+
+/* s418 (2026-12-11) s417-nominated CONFLICTS:1556-:1575 commissions (3c1e80..
+   3f8900). Bodies: scratch/objdump_*_s418.txt + *_logical_s418.txt (scan_h418).
+   Sonar vt 0x140b8fd78 (COL 0x140be0328 TD sonar): slot107 @b900d0 (3c1e80,
+   10701B self, 39 divs). Clear-v2 3d3ab0: frag chain 3d3ab0-3d4050, LOGICAL
+   to ret @3d4024 1396B/9 divs; frag 3d4050-3d6784 is NEXT separate fn.
+   Connector vt 0x140b5bd98 slot107 @b5c0f0 (3d6790, 978B, cef64f @3d68d4).
+   Serializer85 head-range 3d8ec0-3d8ff0 (304B, 2 divs) + tail-leg ctor
+   3d8ff0-3d9075 distinct; rings ctx+0x1c0, entry+0xa0 gate, tag 0x85.
+   Door vt 0x140b6c110 slot107 @b6c468 (3da2e0, 1075B); dock vt 0x140b05688
+   slot107 @b059e0 (3dc970, 1441B); door_manual vt 0x140b19450 slot107
+   @b197a8 (3df1d0, 822B NO-ret tail-jmp 28ff10 @3df501); sliding vt
+   0x140b19cb8 slot107 @b1a010 (3dfbe0, 785B) -- four DISTINCT slot107 bodies.
+   Magall vt 0x140af4400 slot107 @af4758 (3e07f0, 2636B, 5 divs).
+   Rudder vt 0x140b51b58 slot107 @b51eb0 (3e2380, 5407B, cef64f @3e2b57).
+   Winch vt 0x140ba1920 (COL 0x140bcaf68): slot3 @ba1938 (3e5240, 5 finds
+   -> +0x4b0/+0x4d8/+0x500/+0x248/+0x280), slot107 @ba1c78 (3e60d0, 182B),
+   slot142 @ba1d90 (3e69f0 frag LOGICAL 644B).
+   Indicator vt 0x140b50450 (COL 0x140bc2d60): slot107 @b507a8 (3e8720 frag
+   LOGICAL 2896B, idiv @3e8ed9), slot87 @b50708 (3ebfe0 frag LOGICAL 6276B).
+   Heater vt 0x140b88db8 slot107 @b89110 (3f01f0, 961B).
+   Water vt 0x140b148b0 (COL 0x140be70b0): slot120 @b14c70 (3f16d0, 1092B,
+   14 divs), slot3 @b148c8 (3f1b20, 1123B, 14 finds), slot107 @b14c08
+   (3f1fa0, 23044B self, 0 intdivs, 28 fpdivs), slot76 @b14b10 (3f8900 frag
+   LOGICAL 2214B).
+   All 20 are FIRST H lines (SYMBOLS-H s418 append :2845-:2864); divs counted NOT joined. */
+struct pw_h_s418_placeholder { uint32_t _unused; }; /* s418 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+
+/* s419 (2026-12-11) s418-nominated CONFLICTS:1576-:1595 commissions (3ff670..
+   4622f0). Bodies: scratch/objdump_*_s419.txt + *_logical_s419.txt (scan_h419).
+   Pump vt 0x140b67860 (COL 0x140beaec8 TD pump): slot107 @b67bb8 (3ff670
+   frag LOGICAL 1000B, 3 fpdivs). Steam vt 0x140b03060 (COL 0x140be3690 TD
+   steam): slot107 @b033b8 (40f3a0, 21072B self, mode table @414590, 34 fpdivs).
+   Weapon vt 0x140afe1f0 (COL 0x140bc3e30 TD weapon): slot142 @afe660
+   (42fd80 frag LOGICAL 410B, mode [[self+0x58]+0x2938] switch); submodes
+   edx=[owner+0x293c]: mode2 42ff20 LOGICAL 2294B -> sub4 431000 (4658B) +
+   sub56 432240 (5519B); mode47 430820 LOGICAL 956B; mode3 433f00 LOGICAL
+   3254B (guard mode==3). Rx vt 0x140b6f4f0 slot107 @b6f848 (436770, 1900B).
+   Modular_engine vt 0x140ba9210 (COL 0x140beaf30): slot3 @ba9228 (444080,
+   32300B self, variant [[rcx+0x58]+0x2cc0] cmp 0x1c + table @44be38, 90 divs),
+   slot107 @ba9568 (44bef0, 5721B, variant table @44d52c/@44d4fc, 3 divs +
+   23 fpdivs). Nuclear vt 0x140b7f058 (COL 0x140bdd350 TD nuclear): slot107
+   @b7f3b0 (420410, 4424B, mode [[rcx+0x58]+0x2cc8] arms) -- CORRECTS A
+   unknown4/unknown5 class stems (44bef0 vt reads modular_engine, not a
+   second unknown class; the two bodies are DISTINCT variants tables, do not
+   merge). Tool vt 0x140b5a400 slot107 @b5a758 (44f380, 1426B, div @44f4eb).
+   Oil_rig vt 0x140b8ef28 slot87 @b8f1e0 (459bc0 frag LOGICAL 919B).
+   Fish_finder vt 0x140b5ea48 slot107 @b5eda0 (45a690, 1748B, 3 divs).
+   Flag vt 0x140afeae8 slot107 @afee40 (45e990, 2077B, 11 fpdivs).
+   Factory 4605a0 (3216B self/3515B logical incl 461230 frag; type
+   [def+0x2ac] cmp 0x42 + jt @461124; E8x8 fresh owners) + microproctor
+   461230 (299B; base 33d820 + vt 0x140b90a28 COL 0x140bcd928 + inner 38fcf0
+   + 10 T8 headers @+0x358..+0x430; E8x2) + comp2337 461bd0 (1823B; vt
+   0x140b03060 stamp -- steam vt lea fresh; E8x2) + extended 4622f0 (552B;
+   vt 0x140b7f058 stamp -- nuclear vt lea fresh; E8x2).
+   All 20 are FIRST H lines (SYMBOLS-H s419 append :2865-:2884); divs counted NOT joined. */
+struct pw_h_s419_placeholder { uint32_t _unused; }; /* s419 block is comment-only; no new C struct minted (layouts above are prose offsets) */

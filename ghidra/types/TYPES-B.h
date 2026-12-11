@@ -6047,3 +6047,1613 @@ struct pw_b_host_bb_rings_touched {
      ticket mutex @1a58, cond@1aa8, serving@1af0, next@1af4.
    - obj snapshot fields: input copy @obj+0x23b0..0x23f4, move @2400/2404;
      parent-transform ids @obj+0x2100/2168/2438/620; anim mirror @obj+0x460..477. */
+
+/* 2026-12-10 ce350/ce368 birth census addendum (extends
+   pw_b_host_bb_rings_touched; discharges the 12:47 last-entry priority
+   pick (b)):
+   - ce350 cstr ring birth: [app+0xce350]=0 @0x14089984a,
+     [app+0xce358]=0 @0x140899851, [app+0xce360]d=0 @0x140899858
+     (c_application_state_game ctor @0x140899650, rsi=0; head-hi in the
+     cap qword store @899851) -- born zero. Sole word-writers in .text
+     (imm32 census x7 incl 2 .rdata): 868780 drain reads @0x140869160
+     (DIV [r13+0xce358])/@0x14086916d + clear 89d2f0 @0x1408691c2;
+     84f550 append @0x140850e80 (LEA [r14+0xce350], grow -> 8e13a0
+     @0x140850ea4); ctor @899650; dtor-leg 89b2c0 @0x14089b511
+     (LEA [rsi+0xce350] -> clear 89d2f0). Grower = 84f550 inline:
+     max(2cap,0x20) @0x140850e93-9e then 8e13a0 (0x20-entry explicit-
+     cap realloc, head=0). Caps 0->0x20->0x40 pow2 -- mask precondition
+     COMPLETE for ce350 (birth + grower quoted). Elem 0x20 B
+     {buf@+0, len@+8, capstr@+0x10, len2@+0x18}.
+   - ce368 voice ring birth (same ctor, consecutive stores):
+     [app+0xce368]=0 @0x14089985e, [app+0xce370]=0 @0x140899865,
+     [app+0xce378]d=0 @0x14089986c -- born zero. Sole word-writers
+     (imm32 x7 incl 2 .rdata): 868780 voice drain @0x1408691fc
+     (DIV [r13+0xce370]) + clear 89d240 @0x14086926f; 84d380 append
+     @0x14084dad2 (LEA [rsi+0xce368], grow -> 8e1290 @0x14084daf6);
+     ctor; dtor-leg 89b2c0 @0x14089b504. Grower = 84d380 inline:
+     max(2cap,0x20), then slot_array_resize_40 @0x1408e1290 (0x28-entry
+     explicit-cap realloc, head=0). Caps 0->0x20->0x40 pow2 -- mask
+     precondition COMPLETE for ce368. Elem 0x28 B (clear frees
+     [elem+0x10] + sized-free on [elem] gated [elem+8]!=0).
+   - api pop-queue (param_2+0x340): shrink cap expr SETTLED this
+     session: [RBX+0x10] compared < (cap>>1) @0x140869382-87 and
+     cap>0x20 @0x140869389-8d, EDX=cap>>1 live at CALL 8e2260
+     @0x140869392 (the 12:30/12:47 "unset-cap" note is superseded --
+     EDX is set by SHR EDX,0x1 @0x140869382; 8e2260 takes explicit cap,
+     head=0 -- shrinking preserves nothing about head; pop wrap-once
+     @0x140869357-68 is div-free regardless of cap).
+   - ce320 load-request ring (bonus, same census): born zero in same
+     ctor band @0x14089982b-32 (LEA [rdi+0xce320]); consumers 868620
+     (DIV [rbp+0xce328] @0x140868668) + 85e920 cases 12/13 pushes
+     (8e2260 grow per 12:33); grower birth quoted, append-side grow
+     idiom per 12:33 -- recorded, disposition unchanged. */
+
+/* 2026-12-10 ce320/ce2f0 grower census addendum (extends
+   pw_b_host_bb_rings_touched; discharges the 12:52 last-entry priority
+   pick (a) POSITIVE -- both rings MASK-UNBLOCKED):
+   - ce2f0 eviction ring {arr@+0xce2f0, cap@+0xce2f8, head@+0xce2fc,
+     count@+0xce300}, 8-byte ptr entries (record ptrs, 0x30 B each,
+     destroyed by 89d4d0 sized-free 0x30). Birth: zero triplet in
+     ctor band @0x1408997f4 (LEA [rdi+0xce2f0])..@0x140899807.
+     Sole grower = 85e920 case8 inline append @0x14085ecd5-1d:
+     popped elem from 8bb260 @0x14085ecc3; grow-if-full
+     max(2cap,0x20) @0x14085ecef-f6 (cmovb edx,r13d=0x20) ->
+     ring_realloc_capacity @0x1408e2260 @0x14085ecfd (explicit cap,
+     head=0); count++ @0x14085ed0b; slot DIV @0x14085ed17
+     ([arr+rdx*8] store @0x14085ed1d); then insertion-sort loops
+     with DIV [rdi+8] @0x14085ed3b/@0x14085ed50/@0x14085edae
+     comparing [elem+0x10] descending. Caps 0->0x20->0x40 pow2 --
+     mask precondition COMPLETE for ce2f0 (birth 12:52 + grower
+     quoted this session). Pop side 89d4d0 @0x14089d4ea DIV-mod +
+     wrap-once advance + half-shrink 8e2260 (edx unset per 12:30 --
+     cap expr unquoted, shrink-only, does not break pow2 mask).
+   - ce320 load-request ring {arr@+0xce320, cap@+0xce328,
+     head@+0xce32c, count@+0xce330}, 8-byte ptr entries. Birth:
+     zero triplet @0x14089982b-32 (LEA [rdi+0xce320], same ctor band).
+     Sole grower = 85e920 cases12/13 inline append @0x14085f5d4-1a:
+     popped elem from 8bb260 @0x14085f5cc; grow-if-full
+     max(2cap,0x20) @0x14085f5e8-f4 (cmovb edx,eax=0x20) ->
+     ring_realloc_capacity @0x1408e2260 @0x14085f5fa; count++ @
+     0x14085f608; slot DIV @0x14085f614 ([arr+rdx*8] store
+     @0x14085f61a). SHRINK AT POP: 8d3fa0 @0x1408d3fa0 (138 B/7,
+     REA asm ev_c99fc971...) DIV [RCX+8] @0x1408d3fab, sized-free
+     0x10 @0x1408d3fbc, wrap-once head advance @0x1408d3fc5-dd,
+     count-- @0x1408d3fe0, count==0 -> free + zero arr/cap
+     @0x1408d3feb-ffa; else half-shrink: EDX=R9D>>1 @0x1408d4007-a
+     (R9D=cap reloaded @0x1408d3fcb), gates count<cap>>1 @0x1408d400c
+     + cap>0x20 @0x1408d4011, tail-JMP 8e2260 @0x1408d401f with
+     EDX=cap>>1 LIVE (explicit-cap, head=0 -- so a later grow to
+     0x40 resets head; steady-state append DIV (count+head-1)/cap
+     == wrap-once form, div-free when count<cap). Caps stay
+     pow2-or-0 across grow (max(2cap,0x20) from born-0) and shrink
+     (cap>>1 of pow2, floor 0x20) -- mask precondition COMPLETE
+     for ce320 (birth 12:52 + grower quoted this session). Readers:
+     868620 drain DIV [rbp+0xce328] @0x140868668 over
+     {arr@+0xce320,cap@+0xce328,head@+0xce32c,count@+0xce330} +
+     8d3fa0 pop @0x140868737, loop while count [rbp+0xce330]!=0
+     @0x14086873c-43. Allocation site (0x10 deploy-record alloc)
+     NOT quoted (bounded residual -- deploy-record ctor is outside
+     this census). */
+
+/* 2026-12-10 ce398/ce3b8+89d4d0/popq census addendum (extends
+   pw_b_host_bb_rings_touched; discharges the 12:54 last-entry
+   priority picks (a)+(c) and attempts (b)):
+   - ce398 timing ring {arr@+0xce398, cap@+0xce3a0, head@+0xce3a4,
+     count@+0xce3a8}, 0x10-byte entries {ms@+0, val@+8}. Born zero
+     in ctor @0x140899650 band @0x140899879-87 (rsi=0 qword/dword
+     stores, same band as ce350/ce368/ce320/ce2f0). Sole grower =
+     85e920 case8 inline append @0x14085ed72-94: LEA RSI,[r12+
+     0xce398]; grow-if-full lea edx,[r8+r8] @0x14085ed86, cmp edx,
+     0x20 @0x14085ed8a, cmovb edx,r13d @0x14085ed8d -> CALL
+     slot_array_resize_16 @0x1408e14a0 @0x14085ed94 (explicit cap);
+     count++ @0x14085eda0-a2; slot DIV @0x14085edae; elem zero +
+     ms=174e40() @0x14085edc2-c7, val=[r14+0x10] @0x14085edc9-cd.
+     Trim while count>0xb4 @0x14085edd1-4d (wrap-once head adv,
+     count==0 free+zero @0x14085ee12-22, else half-shrink EDX=
+     cap>>1 @0x14085ee28-2b -> 8e14a0 @0x14085ee3b). Delta-ring
+     temp is stack-local (grow 8e7fa0 @0x14085eed3 etc.), NOT a
+     permanent ring. Readers: 84cc80 tick-tail delta DIVs
+     @0x14084d122/12d (divisor [r14+0xce3a0]). Caps 0->0x20->0x40
+     pow2 -- MASK PRECONDITION COMPLETE for ce398 (birth + grower
+     + shrink quoted; shrink cap>>1 floor 0x20).
+   - ce3b8 timestamp ring {arr@+0xce3b8, cap@+0xce3c0, head@+
+     0xce3c4, count@+0xce3c8}, 4-byte (dword ms) entries. Born
+     zero @0x140899897-a5 (same ctor band; rate-scale float init
+     [rdi+0xce3b0]=0x41800000 @0x14089988d adjacent). Sole grower =
+     86cfa0 inline append @0x14086d4a4: LEA RBX,[rsi+0xce3b8]
+     @0x14086d47f; grow-if-full max(2cap,0x20) @0x14086d492-9e ->
+     slot_array_resize_4 @0x1408e7fa0 @0x14086d4a4; count++ @0x14086d4b0-
+     b2; slot DIV @0x14086d4be; store [arr+slot*4]=EDI @0x14086d4c4.
+     Trim while count>100 (0x64) @0x14086d4c7-53e (wrap-once adv
+     @0x14086d4e0-f9, count==0 free+zero except head-kept shape
+     @0x14086d502-16 -- free gated cap!=0, qword head-count zero
+     runs both paths per jc target @0x14086d530; half-shrink EDX=
+     cap>>1 @0x14086d518-1b -> 8e7fa0 @0x14086d52b). Interval calc
+     reuses cap DIVs @0x14086d561/56b. Caps 0->0x20->0x40 pow2 --
+     MASK PRECONDITION COMPLETE for ce3b8.
+   - 89d4d0 ce2f0 pop {arr@+0,cap@+8,head@+0xc,count@+0x10}
+     (173 B/9, REA asm ev_7ae24d94... + capstone popq89d4 txt):
+     head DIV @0x14089d4ea; optional 89e050 leg @0x14089d507 +
+     sized-free 0x30 @0x14089d514; wrap-once adv @0x14089d521-33;
+     count-- @0x14089d536; count==0 free+zero arr/cap (head kept)
+     @0x14089d53c-54c; else half-shrink EDX=R9D>>1 @0x14089d55a-5d
+     (R9D=cap reloaded @0x14089d519), gates count<cap>>1 @0x14089d55f-
+     62 + cap>0x20 @0x14089d564-68 -> CALL 8e2260 @0x14089d56d with
+     EDX=cap>>1 LIVE. The 12:30/12:54 "edx unset" note is
+     SUPERSEDED -- cap expr = cap>>1 floor 0x20, same idiom as
+     8d3fa0/868780-pop/ce398/ce3b8 trims. Callers complete =
+     [0x14086a4c0, 0x14086cfa0] (REA ev_30417dbd...); RAW E8
+     fresh x2 [@0x14086ad5f, @0x14086d35d] concurring. Closes the
+     last unread cap expr in the ce-family.
+   - api pop-queue (param_2+0x340) {arr@+0x340,cap@+0x348,head@+
+     0x34c,count@+0x350} tick-server object (param_2 = rsi home,
+     ticket block +0x358): 868780 is the ONLY ring-base former
+     (LEA RBX,[rsi+0x340] @0x140869331 fresh both REA asm
+     ev_00a75dbd... and capstone); fetch DIV MOV R9D,[rbx+0xc]/
+     MOV R10D,[rbx+8]/DIV R10D @0x140869340-4d; wrap-once adv
+     @0x140869357-68; count-- @0x14086936b; count==0 free
+     9b6ac0 + zero arr/cap (head dword kept) @0x140869371-79;
+     else half-shrink EDX=cap>>1 @0x14086937f-82 -> 8e2260
+     @0x140869392 (EDX live); enqueue 236ed0 @0x14086939d; loop
+     while count [rsi+0x350] @0x1408693a2-a9. Birth/grower NOT
+     found: raw LEA[reg+0x340] census x304 binary-wide (popq89d4c
+     txt) -- no other owner pairs ring touches with the
+     {+0x358,+0x3a8,+0x3f0,+0x3f4} ticket block; the api ctor
+     (param_2 class) is unidentified and its +0x340 zero band
+     unquoted. Fetch DIV @0x14086934d STAYS DIV (grow side
+     deduced absent from static evidence -- if a grower exists
+     it uses a computed base, e.g. [holder]+0x340 via a
+     subobject pointer this census cannot follow). */
+
+/* 2026-12-10 13:03 UTC callers84 addendum (extends pw_b_host_bb_rings_touched;
+   discharges the 12:57 priority pick (b) -- both 84cc80 callers priced):
+   - game_state_update_dispatch (84d380, slot6 vt 0x140b104a0+0x30):
+     RSI=game/ R15=ctx(RDX)/ R14=appdata(R8). Legs: 266330 timer svc
+     (rcx=[r8+0x10]; [rsi+0x30/0x34] 2000/60000ms anchors; ring at
+     [rsi+0x18] {arr,cap@+0x20,head@+0x24,count@+0x28} div @266407 --
+     bio tail past @26644f unpriced); 1s crash pair ([0x140cfe394] vs
+     174e40 @84d3b2); 869530 @84d41a unconditional; settings-child
+     6fbc60 @84d43a ([rcx+0xd0]->[+0xa0]->[+0x60] ring div @6fbcae +
+     vcall +0x138); %600 hash leg -> 86d7f0 @84d469 (cef64e byte);
+     84cc80 gate: [rsi+0x350]!=[rsi+0xce190] OR byte[rsi+0x331]==0
+     (@84d475-85 -- worker-live byte==1 with current==sim SKIPS to
+     slot5); slot5 @84d514 ([rsi+0x350] current, vcall +0x28);
+     ce600 drain 694230->7b6060 @84d572 loop; ccf00/ccf08 lazy picks
+     (div [rsi+0xccec0] @84d604 / [rsi+0xccee8] @84d6af -- STAY DIV);
+     sim legs 84df30/84e0f0 start-stop ([331]/sim+0x3010/[rsi+0x330]);
+     7aec00 @84d746 (ce6b8 queue); Steam voice attach/teardown
+     ([0x140cc56c8]/[0x140cc56b0] ctxs); sim+0x1afd one-shot zero
+     band + [sim+0x590/598] destroys ([rax+0x450]); 7a1ea0 tag pick;
+     voice ticket ([rax+0x48] get, >0x100 gate, TLS memcpy, ce368
+     append -> 8e1290 div @84db10 -- 12:52 mask entry); anim-word
+     leg (259450); rotate 84e2b0 @84ddba; 6d2790 @84ddd6; ce5a0
+     walk div @84de07 + 89da60 (STAY DIV); evt slot0 destroy.
+     NO new mask entry (ccf00/ccf08/ce5a0 births unquoted).
+   - update_thread::tick (8496c0, slot1 vt 0x140b581b8 @ app+0xce1a0):
+     r14=self; t0=174e40; ticket on [self+0xa0] (95e8d0/95ec38/
+     95e8f4, serving [rbx+0x98]/next [rbx+0x9c]); CALL 84cc80
+     (rcx=[self+0x88], rdx=[self+0x90], r8=[self+0x98],
+     r9=[self+0x98]+0x280) @84975f; release ([rbx+0x98]++ +
+     95ebc4 broadcast); NAKED SPIN 174e40-sub-cmp0x10-jb @8497a1-ab
+     (16ms floor, ZERO Sleep/pause/yield -- 1 core 100% when
+     [app+0x331]==1). Perf bug; fix shape = Sleep(1) tail or timed
+     cond-wait on the same ticket CV (human patch-batch call; the
+     sibling 0x14018c650 Sleep(1) form is the proven template).
+   - 84cc80 axes separated: caller gate = threading ownership
+     ([331] + current==sim); cef64f byte @84ce76 = heavy/light
+     split (EXIT A 86a4c0 fixed-step vs EXIT B 86cfa0). Independent.
+*/
+
+/* 2026-12-10 13:07 UTC 266330-tail addendum (extends
+   pw_b_host_bb_rings_touched; discharges the 13:03 priority
+   pick (b) -- the last unpriced leg inside the 84d380 dispatch):
+   - timer owner (RSI=RCX, two call sites with distinct rcx
+     provenance: 84d380 rcx=[r8+0x10] settings ptr @84d3ad;
+     83e420 rcx=[r8+0x10] appdata ptr, r8=R12 entry arg2 @83e486/
+     83e49c -- whether the objects share this layout is UNVERIFIED,
+     quoted site-local only): ring1 {arr@+0x00, cap@+0x08,
+     head@+0x0c, count@+0x10} pending-input 8-byte ptrs; ring2
+     {arr@+0x18, cap@+0x20, head@+0x24, count@+0x28} in-flight ops;
+     [owner+0x30] last-move-ms (2000ms gate @266372-75);
+     [owner+0x34] 60s anchor (ratchet @26635a-67, value unused
+     downstream in 266330 -- recorded). Ring1 pick div @266389,
+     ring2 tail-slot div @2663db (after max(2cap,0x20) grow @2663af-
+     ba -> 8e2260), walk-slot div @266407. Births/ctors for both
+     rings UNQUOTED -- divs STAY DIV (no mask entry).
+   - task elem (0xf8 bytes per delete_task sized-free, A:601/
+     G:320): [task+0x08] done/state int (read under [task+0x10]
+     mutex by 17d0a0 @17d0f1); [task+0x10] mutex (ticket block;
+     95e8d0 lock @17d0cc / 95e8f4 unlock @17d0fc, fail->95ef7c);
+     str16 name at +0xe0 {buf@+0xe8, len@+0xf0 (dword at +0x28 of
+     the rsp temp = elem+0xf0), cap@+0xf4}: wait -- the walk reads
+     [elem+0xe0] as the len dword @26641e (cmp [rdi+0xe0],0) and
+     [elem+0xe8] as buf @26644f and [elem+0xf0] as len @266431.
+     Two dword reads 0x10 apart cannot both be the str16 len;
+     recorded VERBATIM as shipped offsets (e0 gate dword, e8 buf
+     ptr, f0 len dword) WITHOUT assigning a str16 layout -- the
+     +0xe0 dword may be a refcount/state field whose zero skips
+     the done branch. delete_task (8de500) frees bufs at +0xe8/
+     +0xc8/+0xb8 (A:601) -- +0xe8 buf is therefore the name buf;
+     +0xe0 vs +0xf0 semantics left open (dynamic settler).
+   - walk dead-copy: stack str16 [rsp+0x20] {buf, len@+0x28}
+     reserve(17ca10 len+1 @266442) + memcpy(9a1120 @26645e) +
+     erase(8d23b0 @26646a) + free(9b6ac0 @266478) with NO read of
+     the temp between copy and free (fresh window @266427-82).
+     Proposed deletion shape recorded in PROGRESS (human
+     patch-batch call; out-of-window consumer must be excluded
+     first). Erase 8d23b0: head div @8d23ca, delete_task @8d23d9,
+     shift 2 divs/step @8d23ff/09, count--, count==0 free+zero
+     (head kept), else half-shrink EDX=cap>>1 -> 8e2260 @8d245c.
+*/
+
+/* 2026-12-10 13:10 UTC popqctor addendum (extends
+   pw_b_host_bb_rings_touched; discharges the 13:07 priority
+   pick (a) -- the pop-queue api ctor; supersedes the 12:57
+   finding-4 "birth not found" note verbatim):
+   - api subobject (owner+0x280; 23e580 called lea rcx,[rdi+0x280]
+     @0x14027a644 by 0x14027a4e0 sole caller; poller 54ba40 site
+     @0x1407b9e7b passes the same +0x280 subobject as rdx):
+     {word@+0x338, tick@+0x33c, pop-queue ring {arr@+0x340,
+     cap@+0x348, head@+0x34c, count@+0x350} born-zero @0x14023e77c-
+     a7 (word@338/dword@33c/[rax]/[rax+8]/dword[rax+0x10] all 0,
+     rbp=0), ticket block at subobj+0x358 (rbx=rax+0x18; 95e8a0
+     edx=2 @0x14023e7c4 + 95ebec @0x14023e7ce + serving dword
+     [rbx+0x98]=0 @0x14023e7d4); sibling ring at +0x3f8 zero
+     @0x14023e7db-f9; [subobj+0x188]=0 @0x14023e6f3; byte
+     [subobj+0x410]=0 @0x14023e7fc}. The 868780 consumer
+     (rsi=rdx home @0x1408687cb per J:1178-class homing) reaches
+     this subobject as param_2; fetch DIV @0x14086934d reads
+     cap@[rbx+8] with rbx=lea[rsi+0x340] @0x140869331.
+   - logic_event_queue_push (236ed0, 287 B/10): ring
+     {arr@+0, cap@+8, head@+0xc, count@+0x10} on rcx (rsi home);
+     ticket at ring+0x18 (rbx=lea[rcx+0x18] @0x140236ee8 --
+     next@[rbx+0x9c]/serving@[rbx+0x98]/cond@[rbx+0x50]; the
+     +0x18 shift of the ticket fields is identical in the
+     ring-relative home (pop-queue: ticket at subobj+0x358 =
+     ring+0x18) and the poller home (rcx=r14+0x340, ticket at
+     +0x358 -- same subobject). Grow-if-full max(2cap,0x20)
+     @0x140236f5d-68 -> ring_realloc_capacity 8e2260
+     @0x140236f6e (EDX live, head=0); slot div r8d @0x140236f88
+     ((head-1+count)%cap); store [rsi][rdx*8]=r14 @0x140236f8e.
+     RAW E8 x379. Sole pop-queue grower (poller @0x14054baec is
+     the only pop-queue push site quoted; 868780's 11 pushes go
+     to the wire dest ring r15, distinct home).
+     Caps 0->0x20->0x40 pow2 (born-0 + this grow + 8e2260
+     head=0 + pop shrink cap>>1 @0x14086937f-82) -- fetch DIV
+     @0x14086934d and push slot div @0x140236f88 (pop-queue
+     instance) MASK-UNBLOCKED.
+   - poller (54ba40, 210 B, user_defined
+     vehicle_load_request_state2_to4_promote): owner ring
+     {arr@+0x320, cap@+0x328, head@+0x32c, count@+0x330}
+     div @0x14054ba8a (STAY DIV -- birth unquoted, different
+     ring); gate byte [rip+0x7a3bad]==0 @0x14054ba9b; promote
+     state 2->4 @0x14054bab7 + 0x18 alloc + stamp
+     [rax+8]=0x29/vptr 0x140b66be0/[rax+0x10]=id + push
+     236ed0(lea[r14+0x340]) @0x14054bae5-ec. Callers x3 fresh:
+     86a4c0 rdx=rdi=[rbp-0x58] @0x14086afaa; 5ebd20 rdx=r12
+     @0x1405eea0b; 7b9d2c rdx=lea[rbp+0x280] (rbp=[rsp+0x180])
+     @0x1407b9e7b. Is_done via 17d0a0 @0x14054baae.
+   - peer-register factory (23d950, 210 B/3): 0xD0 record
+     (alloc @0x14023d966, [rax+8]=3, vptr lea[rip+0x94cbd7]);
+     inline ring born-zero at [r14+0x18] {[rcx]=0/[rcx+8]=0/
+     dword[rcx+0x10]=0 @0x14023d999-a0} + ticket init at
+     rbx=[rcx+0x18] (95e8a0+95ebec+[rbx+0x98]=0 @0x14023d9b7-c7);
+     [r14+0x10]=peer word @0x14023d9ce; inline append into
+     holder ring (grow max(2cap,0x20) -> 8e2260 @0x14023d9f0,
+     div @0x14023da0a); ret record; callers pass [rax+0x18] as
+     the 868780 out-ring (wire queue) -- distinct home from
+     the api subobject +0x340 ring (both recorded; the two
+     +0x18 offsets must not be conflated).
+*/
+
+/* 2026-12-10 13:14 UTC owner266330 addendum (extends
+   pw_b_c_application_data_touched; discharges the 13:10
+   priority pick (a) -- the 266330 owner class; the
+   266330 owner is c_application_data+0x10, the timer
+   ring pair born INLINE in c_application_data_ctor
+   27a4e0 (NOT in 23e580, whose receiver is appdata+0x280):
+   - ring1 {arr@+0x10, cap@+0x18, head@+0x1c, count@+0x20}
+     zero-inline @0x14027a516-51d (rbx=RDI+0x10: [rbx]=0,
+     [rbx+8]=0 cap+head qword, dword [rbx+0x10]=0 count);
+     sibling header +0x18..0x2f zero @0x14027a520-52f;
+     anchors dword [rbx+0x30]=174e40() @0x14027a532-37
+     (appdata+0x40 last-move), dword [rbx+0x34]=174e40()
+     @0x14027a53a-3f (appdata+0x44 60s-ratchet).
+   - ring2 {arr@+0x28, cap@+0x30, head@+0x34, count@+0x38}
+     in 266330 RSI coords {arr@+0x18, cap@+0x20, head@+0x24,
+     count@+0x28} (RSI=appdata+0x10); ring2 grow inline
+     max(2cap,0x20) @2663af-ba -> 8e2260 (head=0).
+   - caller homing: 84d380 rcx=lea[R8+0x10] @0x14084d3ad
+     (R14=R8=c_application_data*); 83e420 rcx=lea[R8+0x10]
+     @0x14083e4a0 (R12=R8, same gate family; R12+0x280 api
+     calls @0x14083e4e5-52a). Slots: game vt @0x140b104a0
+     slot6 @0x140b104d0 (ev_c0942189...); menu vt
+     @0x140b4da60 slot5 @0x140b4da88 (ev_4c920185...).
+   - owner construction: 27a4e0 sole caller 89c3d0
+     (appdata embedded at app+0x13d8: rbx=app+0x13d0
+     @0x14089c3f7, lea rcx,[rbx+8] @0x14089c40d); game
+     ctor 899650 sole caller factory 8978c0 case2
+     (alloc 0xce7c0 @0x140897907, memset, call @0x14089799a).
+   - shrinks quoted fresh: 8d2320 pop-front half-shrink
+     EDX=cap>>1 @0x1408d237f-92 (ev_8d66e742...); 8d23b0
+     erase-at half-shrink EDX=cap>>1 @0x1408d244a-5c
+     (ev_58c76125...); empty-free zeroes arr/cap, head
+     kept (@0x1408d2366/6d, @0x1408d2439/43c).
+   - siblings HELD (births unquoted): 2e7250 owner
+     *(parent+0x660) via 38ba70 tail-jmp @0x14038bc4c
+     (rings owner+0x28/+0x40; move gate count2<4
+     @0x1402e7279-85); 59bca0 owner serializer RSI+0x30
+     @0x1407435ce (rings owner+0x00/+0x18; gate count2<10
+     @0x14059bcbf-d9) + 59c080 @owner+0x68 0x24-entry
+     event ring (realloc 8e1820 stride36 head=0
+     @0x1408e18e5, shrink @0x14059c2b2-c4).
+   Caps 0->0x20->0x40 pow2 for appdata+0x10/+0x28 --
+   divs @266389/3db/407 + 8d2320/8d23b0 instances
+   MASK-UNBLOCKED (instance-scoped; helpers shared).
+*/
+
+/* 2026-12-10 13:17 UTC addendum (38ba70 owner walk): c_microprocessor_lua_script_component
+   layout as quoted this session (plain C, offsets in comments).
+   Component base (self = RCX in slot10 @0x14038ba70):
+     +0x000 vftable (derived 0x140ba7598; COL @-8 = 0x140bd7950 -> TD 0x140ccd338)
+     +0x020 ring8 A {arr@+0x20, cap@+0x28, head@+0x2c, count@+0x30} (ctor appends @0x14038b7d1-d5)
+     +0x038 ring8 B {arr@+0x38, cap@+0x40, head@+0x44, count@+0x48} (ctor appends @0x14038b733-37)
+     +0x148 working-copy SOURCE struct (0x21e B; copied per slot10 call to +0x430)
+     +0x430 working-copy struct (dest of FUN_1402ebfc0 copy; dedup list @+0x450:
+        entries 0x10-stride, count dword @+0x648, present byte @+0x64c)
+     +0x650 name str16 (pw_str_reserve "" in ctor)
+     +0x660 embedded c_microprocessor_lua_script (ctor FUN_14038bde0; see below)
+     +0x9a0 byte (slot10 sets 1 then 0 around the poll)
+     +0x9a8 qword (set by slot8 @0x14038b9b0)
+     +0x9b0 dword (0 idle / 2 failed-onTick state)
+     +0x9b8 str16 (pool-string copy target on onTick fail; len @+0x9c0)
+     +0x9c8 dword (0x140174e40() timestamp on first poll)
+     +0x9d0 dword (0 in ctor; written by slot8 param_3 store)
+   Embedded c_microprocessor_lua_script (base = component+0x660; ctor @0x14038bde0):
+     +0x000 vftable (c_lua_script 0x140b7c028 then derived 0x140b7a3b8)
+     +0x028 ring1 {arr@+0x28, cap@+0x30, head@+0x34, count@+0x38} born-zero @0x14038be22-29;
+        consumed by pop-front 0x1408d2320 in FUN_1402e7250; pusher/grower UNLOCATED (STAY DIV)
+     +0x040 ring2 {arr@+0x40, cap@+0x48, head@+0x4c, count@+0x50} born-zero @0x14038be35-3c;
+        grown inline max(2cap,0x20) by FUN_1402e7250; erased by 0x1408d23b0 (cap>>1)
+        -> ring2 divs MASK-UNBLOCKED (instance-scoped)
+     +0x058 dword anchor = FUN_140174e40() at ctor (@0x14038be44), last-move ms in 2e7250
+     +0x1xx pool ring {arr@+0x10(self-relative reads), cap@+0x18, head@+0x1c, count@+0x20}
+        (38ba70 fail copy index (head % cap) @0x14038bbe3)
+     +0x350 dword onTick state (0 idle / 2 failed; set in slot10)
+     +0x358 str16 name ("" in ctor; pool-string copy target; len dword @+0x360)
+     +0x368 dword = 0 in ctor (@0x14038bf38)
+   Vtable of component (base 0x140ba7598, 18 slots; COL 0x140bd7950):
+     slot0 0x1400d9ec0 | slot1-3 stub 0x1400cee90 | slot4 0x14038bd70 |
+     slot5 0x14038b870 (script save) | slot6-7 stub 0x14008fce0 |
+     slot8 0x14038b9b0 (bind/init) | slot9 0x14038ba60 (tail-jmp [emb vt+8]) |
+     slot10 0x14038ba70 (refresh+poll, tail-jmp FUN_1402e7250) | slot11 0x1401413b0 |
+     slot12 0x14038bc60 ("Edit Script" UI) | slot13 stub | slot14 0x14032b6c0 |
+     slot15 0x1400e7530 | slot16 0x14032b6c0 | slot17 stub 0x1400cee90
+*/
+
+/* 2026-12-10 13:2x UTC 59bca0-owner addendum (extends pw_b_host_bb_rings_touched;
+   discharges the 13:17 priority pick (b) -- the 59bca0/59c080 owner class):
+   - owner = *(holder+0x00)+0x188 (world+0x188), an embedded subobject of the
+     simulation render holder (holder = c_game_state_simulation+0x38, ctor
+     simulation_render_holder_ctor 0x1407418a0 sole caller sim_ctor 0x1407a2a80
+     @0x1407a2ac0; serializer rcx=holder @0x140742625, RSI=[holder]+0x188
+     @0x1407434ff-502; gate byte [holder+0xa69]==0 skips block @0x1407434f1-f9).
+     Holder band +0x188..0x1ff is zeroed by the ctor's long zero run
+     (@0x1407418d5..0x140741bd2 qword/dword/word stores); the two rings below
+     are born-zero there. Their GROWERS both live in the serializer block
+     @0x1407434f1..0x1407435eb (fresh capstone + REA asm ev_b979cd16):
+     @0x14074350f count check, @0x140743520 div-pick per elem, 5d2c40 call
+     @0x140743537, free+zero @0x140743549-59 (arr freed, arr=0, cap=0, head=0).
+     Who FILLS the rings (push) is still unlocated statically -- the only
+     quoted writers are the serializer drain/free legs and 59bca0's inline
+     max(2cap,0x20) grow @0x14059bd1e; a computed-base pusher is the remaining
+     residual (lua httpGet producer family -- dynamic settler).
+   - owner+0x00 ring-A (ptr ring): {arr@+0x00, cap@+0x08, head@+0x0c,
+     count@+0x10}; drained by serializer loop @0x140743520 (div [RSI+0x20]
+     @0x140743527, stride 0x38 events) + freed-zeroed @0x140743543-59.
+   - owner+0x30 ring-B (http-reply task ptrs): {arr@+0x18, cap@+0x20,
+     head@+0x24, count@+0x28}; anchor dword @owner+0x30 (last-submit ms in
+     59bca0). Consumer 59bca0 (see SYMBOLS-B entry). Holder coords: arr@
+     holder+0x1a0, cap@+0x1a8, head@+0x1ac, count@+0x1b0.
+   - owner+0x68 ring-C (event replay): {arr@+0x00, cap@+0x08, head@+0x0c,
+     count@+0x10} stride 0x24. Consumer 59c080 (see SYMBOLS-B entry).
+     Holder coords: arr@holder+0x1d0, cap@+0x1d8, head@+0x1dc, count@+0x1e0.
+   - world ptr-ring walked by 5d2c40: {arr@+0x00, cap@+0x08, head@+0x0c,
+     count@+0x10} on param_2 (world); lua script embed at elem+0x18.
+   DISPOSITION: ring-B grow QUOTED inline in 59bca0 (max(2cap,0x20)) ->
+   its divs are grower-backed; ring-C shrink quoted (8e1820) but grower
+   UNLOCATED -> STAY DIV. Neither ring's born-zero proof is complete
+   (holder ctor zero band is quotable per-field by address but the
+   pushes that set nonzero caps were not isolated) -- do NOT mask
+   either this session. Instance warning stands (helpers shared). */
+
+/* 2026-12-10 13:36 UTC addendum (world+0x188 birth census; discharges 13:22
+   priority pick (a) NEGATIVE with owner identity solved; SUPERSEDES the
+   holder-band sentence in the 13:2x addendum above -- NOT a coexisting claim):
+   CORRECTION: the 13:2x addendum's "Holder band +0x188..0x1ff is zeroed by
+   the ctor's long zero run" is WRONG. Fresh FULL decode of 7418a0
+   (world188a txt) shows the holder zero run covers holder+0x478..0x7d0;
+   holder+0x188..0x1ff is NEVER written by 7418a0 (its only +0x28 call
+   0x140794810 zeroes +0x00..0x160 of the +0x28 subobject). Three coord
+   systems were conflated: holder-relative zero run @+0x478 ("holder coords"
+   below) vs holder+0x188 (unwritten by this ctor) vs world+0x188 (the rings).
+   Identity chain (all fresh-decoded this session):
+   - app object (r14 at sole-caller site) owns:
+       +0x120c0 = WORLD object base (lea r9,[r14+0x120c0] @0x14084ba8f;
+         world is an embedded subobject of app, NOT a heap alloc; the
+         0x3f00 alloc @0x14084ba69 is the sim object -- do not confuse)
+       +0xce150 = sim ptr (stored @0x14084baac) ; +0xce190 = sim ctor ret
+       +0xcdcd0/+0xcdcf0/+0xcdca0 = app-level rings (pass-b window; unrelated)
+   - sim object = 0x3f00 alloc; sim ctor 0x1407a2a80(this=rcx, a2=rdx=[app+0xce5a0],
+     a3=r8=[app+8], a4=r9=[app+0x120c0]) -- sole caller 0x14084b0d0 @0x14084baa4
+     (REArcx=alloc439a69... fresh window); stores [sim+8]=a2, [sim+0x10]=a3 @7a2a99-9d,
+     then add rcx,0x38; rdx=r9; call 7418a0 @7a2ab9-c0.
+   - holder = sim+0x38 (ctor 7418a0): [holder+0x00]=WORLD PTR (=[app+0x120c0]);
+     [holder+0x08]=vtbl 0x140b65220 (lea @7418bd) -- serializer r12=holder+8,
+     vcall [r12 vt]+0x450 @743597-9a; [holder+0x10]=0 byte; [holder+0x18..0x20]=0;
+     subobj @holder+0x28 (794810); flag word @holder+0xa68 (async; +0xa69 gate).
+   - world+0x188 OWNER base: ring-A {arr@+0x188,cap@+0x1a8,head@+0x1ac,
+     count@+0x1b0} (0x38-stride events; serializer @743520 div [RSI+0x20]
+     = world+0x1a8; 741cf0 @742183/ac/1a8/1a0 same coords; arg to 5d2c40 =
+     world+0x188 @7421a2); ring-B {arr@+0x1b8,cap@+0x1c0,head@+0x1c4,
+     count@+0x1c8} + anchor @world+0x1d0 (59bca0 rcx=owner+0x30); ring-C
+     {arr@+0x1f0,cap@+0x1f8,head@+0x1fc,count@+0x200} stride 0x24
+     (59c080 rcx=owner+0x68).
+   Quoted cap-writers (complete binary-wide, pass b/e/f censuses):
+   - ring-B: born-UNQUOTED; grow max(2cap,0x20) in 59bca0 @59bd10-22 ->
+     8e2260 (edx==0 leg zeroes cap @8e2341-53; grow leg head=0 @8e2314);
+     shrink cap>>1 via 8d2320 @8d237f-92 + 8d23b0(erases); empty-free zeros
+     arr/cap head-kept. Push side = 59bca0 move leg itself (pop ring-A ->
+     append ring-B). Grower for ring-A = NONE quoted: only serializer/
+     741cf0 drain free+zero (@743543-59 / @7421bb-de) + 8d2320 pop.
+   - ring-C: born-UNQUOTED; shrink ONLY (8e1820 cap>>1 @59c2b2-c4, incl
+     8e1820 edx==0 zero leg @8e1912-24) + empty-free zero arr/cap head-kept
+     @59c2a9-ac. NO grower, NO pusher found anywhere (see PROGRESS).
+   - world+0x188 band has NO disp32 birth stores: the +0x1a0..0x1b0 band
+     is written only by drain free+zero over [holder]+0x188 bases; every
+     +0x120c0-imm owner binary-wide has ZERO band accesses (pass c: 2 owners).
+   DISPOSITION: all three rings STAY DIV. Mask precondition needs the
+   app+0x120c0 world-ctor zero band (app ctor cluster @0x14084b0d0 head --
+   next session's target (a)) + ring-A/ring-C pushers. Instance warning
+   stands (8d2320/8d23b0/8e2260/8e1820 shared). */
+
+/* 2026-12-10 13:41 UTC addendum (app-world ctor band; discharges 13:36
+   priority pick (a) POSITIVE on born-zero for all three rings):
+   BIRTH SETTLED: world = c_scene embedded at app+0x120c0; its ctor
+   c_scene::c_scene @0x1405e6940 (callers complete [0x1405f4c50,
+   0x140899650] @0x14089971a-721; app ctor sole caller [0x1408978c0])
+   zeroes all three ring headers INLINE at LEA RDI,[RSI+0x188]
+   @0x1405e6b38 (fresh asm ev_3a57e994..., RSI=world RCX):
+   - ring-A world+0x188 {arr@+0x188, cap@+0x1a8(world+0x188+0x20 in
+     owner coords; verbatim ctor: [RDI]=0 @b47, [RDI+8]=0 @b4a
+     (cap+head qword), dword [RDI+0x10]=0 @b4e (count)} -- stride 0x38.
+   - ring-B world+0x1b8 {arr@[RBX]=0 @b6a, cap+head @b6d, count @b71}
+     with RBX=RDI+0x30 @b5e; anchor dword [RBX+0x30]=174e40() @b89-b8e
+     (= world+0x1e8 in world coords -- fresh; do not confuse with
+     world+0x1d0 owner-anchor shorthand).
+   - ring-C world+0x1f0 {arr@[RAX]=0 @b99, cap+head @b9c, count @ba0}
+     with RAX=RDI+0x68 @b91; adjacent [RDI+0x80]=0 @ba4, [RSI+0x210]=0 @bab.
+   DISPOSITION: ring-B MASK-UNBLOCKED (born-zero here + inline grow
+   max(2cap,0x20) @0x14059bd10-22 fresh + cap>>1 shrinks via
+   8d2320/8d23b0 quoted 13:36). Ring-A + ring-C STAY DIV (growers/
+   pushers unlocated; binary-wide disp census worker-B/
+   world120c0_20261210.txt: disp 0x12248 x18 owners only
+   {7425a0 serializer, 59bca0, 59c080}; disp 0x12268/78/88/98/a8/c8 x0).
+   777700 (+0x188 reader) priced as save-serializer reader -- NOT a
+   pusher (see SYMBOLS-B). Instance warning stands (shared helpers
+   8d2320/8d23b0/8e2260/8e1820). */
+
+/* 2026-12-10 13:47 UTC addendum (ring188push census; discharges 13:41
+   priority pick (a) NEGATIVE with census arc closed):
+   - CORRECTS the 13:36 pass-c/e method note: `hasimm(0x188)` there checked
+     imm OPERANDS only; capstone puts lea [reg+disp] disp in mem.disp, so
+     lea formations were invisible (808+ disp-0x188 mem sites exist, 794 in
+     pass a; 265 taint-fmt fns here). The 13:36 "biased census" caveat was
+     understated -- pass c's has120c0 filter had the same blind spot for
+     lea [reg+0x120c0] (those DID appear via disp32 byte census, so the
+     world-coord owners list in world120c0 txt stands; only the
+     owner-coord lea census was blind).
+   - Ring-A (world+0x188 {arr@+0x1a0,cap@+0x1a8,head@+0x1ac,cnt@+0x1b0}):
+     pusher/grower STATICALLY UNLOCATED after lea-fix census (ring188push
+     txt): 0 grower calls with fmt rcx target ring-A; 0 fmt stores to
+     ring-A fields outside c_scene ctor birth (@0x1405e6b47-56) + serializer
+     drain; arg-band intersect = 19 off-world owners (component ctors /
+     evictions / zero-bands). STAY DIV (born-zero @5e6940 stands;
+     precondition = grower identification only -- dynamic settler).
+   - Ring-C (world+0x1f0 {arr@+0x1f0,cap@+0x1f8,head@+0x1fc,cnt@+0x200}):
+     only fmt-grower hit is 3116b0 hp-table append @0x1403118f2 (RBX=
+     [R15+0x1f0], R15=hp table arg r9) -- chain 3116b0 <- 5842b0 (R12=RDX
+     home @0x1405842e2) <- 57da40 (rdx=[rbp+0x2e0] set once @0x14057db00)
+     <- 741cf0 (r9=R13 home @0x140741d11; holder RSI=RCX @d1a; world load
+     R14=[RSI] @0x140741ea3). Worldptr set confined to [holder]=worldptr
+     @7418a0 (13:36) => cannot prove R12==sim+0x38; 3116b0 is a homonymous
+     hp-table ring (stride differs), NOT ring-C. STAY DIV stands.
+   - 88ba90 stack-ring hits ([rbp+0x1b8]/[rbp+0x188] @0x14088e1f1/@571)
+     are frame-local rings (zero-init inline ev_c87ee986) -- recorded so
+     they are never mistaken for world-band growers. Instance warning
+     stands (shared helpers 8e2260/8f4750/8b8fa0/8e1820). */
+
+/* 2026-12-10 13:53 UTC addendum (741cf0 R9-provenance; discharges 13:47
+   priority pick (a) POSITIVE-with-correction; SUPERSEDES the 13:47
+   "R9==holder UNRESOLVED" sentence above where they conflict):
+   - 741cf0 param_4 (R9->R13) = 7a2e40 stale slot1 arg home [rbp+0x2ed8]
+     (SOLE body writer @0x1407ac436 AFTER the call site @0x1407a3004;
+     [rbp+0x2ef0] arg5 home has ZERO writers in body) -- NOT the holder
+     (rcx=lea[sim+0x38] is holder; r9 is a spill home). param_4 object
+     fields: [r13+0x220] gate int, [r13+0x228] counter, [r13+0x4ec0]
+     qword, [r13+0x1dc/0x1e0/0x1e4] ints, [r13+0x22e/0x233] flag bytes
+     {r13=param_4}: a LARGE object, not sim+0x38 (0xca4 B) nor world.
+   - 3116b0 ring POSITIVELY RE-HOMED: arg4 chain 741cf0 stack-arg7
+     (world+0x6378) -> 57da40 [rbp+0x2e0] (sole store @0x14057db00) ->
+     5842b0 RDX -> R12 (sole home @0x1405842e2) -> r9 @0x14058448e ->
+     3116b0 R15 (sole home @0x1403116d6); append target lea[r15+0x1f0]
+     @0x1403118ce = WORLD+0x6568 tile-heightpoint ring. NOT ring-C
+     (world+0x1f0). 5842b0 arg4 (57da40 [rbp+0x10] scratch, 16x rewritten)
+     never reaches 3116b0. RING-C STAY DIV stands (grower static-
+     unreachable; dynamic settler = hw watchpoint [world+0x200]).
+   - NEW bounded question (no disposition change): world+0x6568 hp-ring
+     birth (c_scene ctor @5e6940 band) -- birth census closes the 3116b0
+     append-div mask precondition; next-session priority pick (a).
+   Instance warning stands (shared helpers 8e2260/8d2320/8d23b0). */
+
+/* 2026-12-10 13:53 UTC (hp6568 birth census) addendum -- discharges the
+   13:53 "NEW bounded question: world+0x6568 hp-ring birth" NEGATIVE:
+   - c_scene ctor 0x1405e6940 (fresh REA asm ev_3a57e994... 686 lines +
+     capstone hp6568 txt 685 insns): mem-disp {0x6568,0x6570,0x6574,
+     0x6578} = 0, add-reg imm = 0. Band: 0x6360 triple-zero @6fc6,
+     0x6378 -> CALL 0x140545b10 (tile subobject ctor, its +0x78 ring =
+     world+0x63f0), 0x6478 inline tree (ring @world+0x64a0), 0x64d0 ->
+     CALL 0x1401a2850, 0x66c0 -- NO formation/store at world+0x6568.
+   - 0x140545b10 callees complete = [0x1405e6940, 0x140899440]; body
+     220 B writes only rcx+0x0..0xa8 -- zero +0x1f0/+0x208/+0x6568 forms.
+   - Binary-wide: raw imm32 0x6568 = 0, 0x6574 = 0, 0x6570 = 3x stack
+     (rsp+0x6570 @0x14000978e/@0x14000a0ef + 1 misaligned), 0x6578 = 1
+     (5ef420 lea [rdi+0x6578] @0x1405ef863, RDI=RCX entry-homed object,
+     READ pass -- homonym priced-negative, not world).
+   - 26,482-owner taint sweep (hp6568c): 1 owner with hits (5ef420);
+     ZERO [world+0x6378+0x1f0/+0x208] stores outside 3116b0's own append.
+   DISPOSITION: world+0x6568 hp-ring STAYS DIV (append @0x14031190c
+   grow max(2cap,0x20) @0x1403118e1-f2 fresh-quoted, birth unquoted).
+   Instance warning stands (shared helpers 8e2260/8d2320). */
+
+/* 2026-12-10 14:05 UTC addendum (dispatch790850 cost census; discharges the
+   hp6568 priority pick (b) via (a) -- the 790850 depth-1 fresh surface):
+   - Body 0x140790850..0x14079445e (15375 B/392; capstone 3197 insns +
+     REA asm ev_ed9ed7e8...). Head: R15=RCX holder @0x1407908c5,
+     R12=[rbp+0x380] event @8e0, switch call [rax+8] @8fe, JT RVA
+     0x794460 @915 (67 entries, 66 distinct; types 6+0x24 -> default
+     0x140794405). Rate = per popped ce6b8 event (callers 86a4c0/86cfa0
+     drain loops), zero idle.
+   - Holder field writes (fresh heads): byte [r15+0x49c] type1,
+     [r15+0x49f] type2, [r15+0x7d8] type4, [r15+0x7d9] type0x1a,
+     [r15+0xa68] toggle type0x39, [r15+0xa58..] type0x1b camera copy
+     (2e6e70 into holder+0x7e0 @793422). World deref r15=[holder]
+     base for +0x64b8/+0xbb9f8/+0xbaeb8/+0x17c8 legs.
+   - Ring carriers touched (all divs STAY DIV -- births unquoted):
+     world+0x64b8 {arr@+0x64b8, cap@+0x64c0, head@+0x64c4} stride 0x270
+     (divs @92e7c/@93033/@93dd2/@940a6); +0x6398 ring (div @90f66);
+     +0x4cb0 ring (divs @91125/@93a1c/@93b5c); temp rings at
+     +0xe0/+0xf8 ([r12] type0x2f), +0x30 ([rdi] type0x3b), +0x1c0
+     ([rsi] type0x19), nested +0x408/+0x410 ([rsi] types 0x23/0x3f).
+   DISPOSITION: all 19 intdivs STAY DIV (blocklist); no mask minted.
+   Instance warning stands (shared helpers 95ca68/9b6ac0/17ca10). */
+
+/* 2026-12-10 14:05 UTC addendum (slot107 tick census; discharges the
+   dispatch790850 priority pick (b) RTTI sweep -- fresh in-lane surface found):
+   - Fish-finder slot107 @0x14045a690 (1748B/25): fields self+0x1a8 enable,
+     self+0x170 counter, self+0x184 gain, self+0x148 timer subobj (2f11b0),
+     self+0x26c state, self+0x268 grid cap (DIV carrier @0x14045aaaa --
+     STAY DIV, birth unquoted), output band self+0x1c8..0x248 (flags/angle/
+     len/depth at +0x1c8/1cc/1d0/1d4). vt 0x140b5ea48.
+   - Pump slot107 @0x1403ff670 (1000B/26): enable [+0x160->+0x260], rate
+     fields [+0x200 counter, +0x214 gain, +0x25c scale], emit subobj
+     [+0x280] (290e40/28ff10), timer [+0x1d8], state [+0x2f0], pos
+     [+0x2f8..+0x308], tail [+0x238]=[+0x19c]*60. vt 0x140b67860.
+   - Heater slot107 @0x1403f01f0 (961B/37): counter [+0x1b8]/period
+     [+0x1bc] (strength-reduced /5, NOT a ring), level [+0x1c0], holder
+     shared_ptr [+0x1c8] (310180/8eaef0 attach, 95c65c release), timer
+     [+0x170], smoothing [+0x1d8/d0]. vt 0x140b88db8.
+   - Gyro slot107 @0x1403b4410 (1689B/41): counter [+0x340]/period
+     [+0x344], timer [+0x2c8], inputs [+0x160/180/1a0/1c0], clamped copy
+     [+0x31c..328], outputs [+0x200/238/270/2a8], prev [+0x32c/330/334].
+     vt 0x140b9d330.
+   - Scope slot107 @0x14045e340 (18B): [self+0x3e0] = ([self+0x410]!=0).
+     vt 0x140b78c88. Fire slot107 = stub 0x14008fce0 (vt 0x140b64b00).
+   DISPOSITION: fish DIVs STAY DIV (3 new blocklist sites); pump/heater/
+   gyro/scope BOUNDED O(1), no fix. Instance warning stands. */
+
+/* 2026-12-10 14:10 UTC addendum (slot107 parachute+monitor combined
+   small pass; discharges priority pick (a) -- component-tick class CLOSED):
+   - Parachute slot107 @0x140346170 (1724B/31): pose ints [+0x18/1c/20],
+     dist vec vs [+0x98/a0/9c], latch [+0x16d], seen-bit [+0x16c],
+     anchor [+0x188/190/198], vel [+0x174..], counter [+0x180] (to 30),
+     gain [+0x170] (+/-0.025 clamp [0,1]), spring scale [+0x168],
+     enable byte [+0x160], gated mode [self+8]<=1 (CMOVBE @0x140346219).
+     vt 0x140b98950. intdiv=0 fdiv=9 calls=5 alloc=0 backedges=0.
+     Heavy-only terminal 1a7980 @0x140346759 (cef64f gate).
+   - Monitor slot107 @0x1403682d0 (1009B/27): flag [+0x4b0->+0x4f0],
+     owner ptr [+0x58] (+0xb8 int), timer subobj [+0x160] (2f11b0),
+     sync band [+0x3f8 flags / +0x3fc..410 floats], source ints
+     [+0x148/14c/154/158], gate bytes [+0x150/15c], holder [+0x3f0],
+     pose ints [+0x18/1c/20], height int [+0x188], gain [+0x19c],
+     presence subobj [+0x510] (290e40/28ff10), mode dword [+0x580],
+     ring ptr [+0x578], ring payload [+0x588/590/598], sq-scale [+0x5a0].
+     vt 0x140b7e240. intdiv=0 fdiv=1 calls=5 alloc=0 backedges=0.
+     8cb640 ring push gated ([owner+0x390] && [+0x578] && [+0x580]).
+   DISPOSITION: both BOUNDED O(1); NO fix. Sonar @0x1403c1e80 remains
+   CONFLICTS:1107 D-vs-I held (not priced). Component-tick class CLOSED. */
+
+/* 2026-12-10 14:12 UTC addendum (sim subpass depth-1 helpers priced;
+   fresh seed inside render_simulation_subpass @0x1406aa040):
+   - render_subpass_tile_height_draw @0x1406ae440 (1225B/23): ctx+0x3d0
+     material for draw leg; camera floats +0x248/250 (facing), pos doubles
+     +0x68/78; gate *(ctx+0x4f8) selects clamp vs scale path in b0740.
+     intdiv=0 fdiv=2 calls=15 alloc=0 backedges=6 (16-dword copies).
+   - render_subpass_matrix_place @0x1406b0740 (965B/26): mat16 floats
+     [6]/[7] = offset pair, [0..5] = basis; camera +0x248/250 facing,
+     +0x278/27c/280/284 clamp box, doubles +0x68/78 pos, +0x284 corner.
+     intdiv=0 fdiv=4 calls=9 alloc=0 backedges=4.
+   - render_subpass_matrix_place_inverse @0x1406b0b10 (566B/15): quat-mat
+     inverse via 0x1401779c0 (E float_mat4x4_inverse, 1/det @177d2e, no
+     singular guard); camera pos subtracted from mat[12/14].
+     intdiv=0 fdiv=2 calls=7 alloc=0 backedges=4.
+   - mesh_draw_attrib_uniforms @0x140692300 (400B/1): material uniform
+     locs [[+0x30]+8] matrix, [[+0x40]+8]/[[+0x48]+8]/[[+0x50]+8]/
+     [[+0x58]+8] floats, [[+0x60]+8] float2 (arg9 lo/hi); geometry
+     buffers [+0x60]=ARRAY 8892 / [+100]=ELEMENT 8893 / count [+0x5c];
+     texture [+0x28] on texobj. intdiv=0 fdiv=0 calls=16 backedges=0.
+     Sibling of mesh_draw_color_texture_attrib3 @0x1401bba60 (H:260
+     concurred) -- distinct body, do NOT merge.
+   DISPOSITION: all four BOUNDED O(1) per call (matrix compose + 1 draw
+   for 692300/ae440 legs); NO fix. Subpass caller rates dynamic-sized. */
+
+/* 2026-12-10 14:18 UTC addendum (slot107 remaining sweep priced;
+   machine RTTI sweep vt+0x358 over all 69 component classes -- the
+   "exhausted" class claim CORRECTED: 11 bodies were uninventoried as
+   function entries in every SYMBOLS A-K file):
+   - connector slot107 @0x1403d6790 (978B/45): defmode [def+0xe7c]
+     7/8/5, linked [+0x950] subobj (drives +0xb3c/+0x228/+0x280/+0x358),
+     lamp gate [def+0x2b8]&0x100000, timer [+0x97c], decay counter
+     [+0x930]/gain [+0x944], ce64f-gated pin leg (@+0x58+0xe7c==5 ->
+     1a8670 x2). heavy-only pin apply, same discard family as
+     parachute. intdiv=0 fdiv=1 calls=6 backedges=0. vt 0x140b5bd98.
+   - door slot107 @0x1403da2e0 (1075B/42): pos ints [+0x18/1c/20],
+     door state [+0x1e8], decay [+0x1c8]/gain [+0x1dc], pose point
+     [+0x268..278], presence [+0x1f0] (290e40/28ff10 when mid-band
+     (0.1,0.9) of def-normalized [+0x120] vs [def+0xdfc/e00]*0.25),
+     mode [+0x260/264]. intdiv=0 fdiv=4 calls=9 backedges=2
+     (bounded count loops @3a366/@3a36f tails). vt 0x140b6c110.
+   - door_dock slot107 @0x1403dc970 (1441B): same door skeleton,
+     lamp [+0x570]=[+0x328], normalized angle = [+0x120]/1.5707964
+     (@dcb6a), 1a8cc0 angvel 100.0 vs door 1a8670 10000.0. intdiv=0
+     fdiv=4 calls=9 backedges=0. vt 0x140b05688.
+   - door_manual slot107 @0x1403df1d0 (822B): pose [+0x300..310],
+     1a8cc0 fixed 100.0 (0x42c80000), no 296940 decay leg, presence
+     fixed (1.0,1.0) amps. tJMP tail -> 28ff10 @df501 counted as
+     backedge (tail-call, not a loop). intdiv=0 fdiv=1 calls=3.
+     vt 0x140b19450.
+   - door_manual_sliding slot107 @0x1403dfbe0 (785B): door skeleton
+     via 1a8670 10000.0, sliding norm via def+0xdfc/e00. intdiv=0
+     fdiv=1 calls=5 backedges=0. vt 0x140b19cb8.
+   - flag slot107 @0x14045e990 (2077B/432ins): double-mat point
+     (17a9a0/17a260), fixed do-while x3 vec-init (@eb60/eb70 tails =
+     3-iter vec3 zero), 11 divss (8 in one normalize @efa1-0a0 + 2
+     @ecd5/ee17 + mid-tail @f107 loop to @eed0 -- bounded matrix
+     normalize, NOT ring slot). intdiv=0 divany=11 calls=8
+     alloc=0 backedges=3. vt 0x140afeae8.
+   - friction_block slot107 @0x1403b26e0 (3115B/43): grid walk
+     arr=[rbp-0x40] cap R12D=[rbp-0x38] @2a22, count R11D=[rbp-0x30]
+     @2a35, entries 0x18 stride (lea [r8+r8*2]+add -> *6 qwords),
+     DIV R12D @2a55/@2b14 -- ring-slot class, STAY DIV (birth/
+     grower unquoted; cap from 1a41b0 query @2a1d). 1 free (9b6ac0),
+     ce64f-gated 1a7b20/1a7980 terminal pair (same heavy discard
+     family) + 308c50/8eb510/8ce2d0/3050c0 node legs. intdiv=2
+     fdiv(double)=3 calls=15 backedges=3. vt 0x140b734e0.
+   - rudder slot107 @0x1403e2380 (5407B): input [+0x220] sign
+     [+0x170], PD smooth [+0x270] via 2f11b0 rate 0.0999, output
+     clamped to def [+0xe68..e6c] -> [+0x274], random basis
+     (9d8b80/9dac20) + pose point, 1a7980 x6 terminal fan (heavy
+     terminals, NO cef64f gate quoted in head -- recorded as
+     fan shape, gate question dynamic). intdiv=0 fdiv=5 calls=19
+     alloc=0 backedges=1 (3-iter vec zero). vt 0x140b51b58.
+   - rx slot107 @0x140436770 (1900B): out [+0x908]=0 head, timer
+     [+0x158] (2f11b0), decay [+0x180]/gain [+0x194] -> [+0x9e0],
+     pose doubles [+0x910..920] AND [+0x9b0..9c0] (dual store),
+     trig pack 9d97d8/9d8600/9da6b0. intdiv=0 fdiv=2 calls=18
+     backedges=0 loop-free. vt 0x140b6f4f0.
+   - stabilizer slot107 @0x1403b51b0 (140B): timer [+0x168] (2f11b0
+     gate 0.01), dual-flag gate [DAT_cfe3ac && DAT_cfe3ad] (NOT
+     cef64f -- distinct global pair, recorded), mode [self+8]==0,
+     mat3 17a9a0 + terminal fan. intdiv=0 calls=4 backedges=0.
+     vt 0x140b83450.
+   - winch slot107 @0x1403e60d0 (182B): if [+0x148]!=0:
+     2efde0(pump-emit-shaped) -- one call, zero locals beyond
+     stack packet [rbp-0x88..-0x18] zero-init. intdiv=0 calls=2
+     backedges=0. vt 0x140ba1920.
+   DISPOSITION: connector/door x4/flag/rudder/rx/stabilizer/winch
+   BOUNDED O(1) per tick, NO fix; friction_block 2 intdivs STAY DIV
+   blocklist (1a41b0-query cap, birth unquoted). Nuclear @0x140420410
+   + weapon @0x140429b60 slot107s already SYMBOLS-held (unknown4 /
+   weapon_publish cluster) -- B takes no position; 8 sweep hits
+   size=None = inherited-or-nonentry slots (base/basic/block/
+   basic_dynamic/door_custom/handle/sign -- never claimed as bodies).
+   Component-tick class now CLOSED for real (all 69 vt+0x358 slots
+   machine-classified). Instance warning stands. */
+
+/* pw_b_slot107_indicator_rope (2026-12-10 14:21 addendum): the two
+   rtti107sweep4 residues the 14:18 pass silently absorbed into its
+   "8 size=None" sentence. Both are full .pdata slot107 bodies,
+   inventoried nowhere as function entries before this session.
+   - indicator slot107 @0x1403e8720 (REA-body 2848B/68; .pdata 284B
+     head-frag only; vt 0x140b50450+0x358): mode-dispatched tick.
+     mode [self+8]==0 copy [+0x170]->[+0x148]; mode==1 blink counter
+     [+0x36c] vs [+0x370] -> latch [+0x1b0]->[+0x150]; defmode
+     [[self+0x58]+0xe78] 0..7,9,10,11 fraction leg (2f11b0);
+     mode10 slot fetch 8cc7b0 + 9d97d8 floorf([+0x170]+0.5);
+     modes7/8 + mode11 ([+0x368]+/-0.0035): 296940-decay presence
+     290e40([+0x250]); mode6: 9b379c() % ([[self+0x2b8]+0x30]-1)
+     idiv @0x1403e8ed9 (guarded >1; 16-bit dec bx -- STAY DIV
+     blocklist; divisor is a linked count, NOT a ring cap) ->
+     290020 mode-6 fan-out (3056B/203, depth-2 leaf queued);
+     tail 8cb640 push gated [ctx+0x390]==0&&[+0x2b8]!=0&&[+0x2c0]!=0.
+     intdiv=1 fdiv=3 calls=15 backedges=2.
+   - rope_hook slot107 @0x1403b8850 (1423B/52; vt 0x140b6afe0+0x358):
+     double-mat point -> [+0x1290..12a0]; symmetric link legs via
+     [self+0xa98]/[self+0xaa0] into [+0x1d8]/[+0x220] (mode<5 set,
+     >=5 clear; +0x1f0/+0x1a8 shapes); [+0x3a8]&&defmode==0 ->
+     [+0x1288]=1; defmode==7 wind sample 2bdfd0 -> [+0x12ac];
+     defmode==10 [+0x12b0]=[+0x3a8]; length frac over
+     [+0xcb0/cb4/cb8] divss clamped; 296940 decay; point recomputed
+     fresh; presence 290e40([+0xab0]) gated [+0xb20] in {0,3};
+     tail-JMP 28ff10 @0x1403b8dda. intdiv=0 fdiv=2 calls=4.
+   DISPOSITION: both BOUNDED O(1) per tick, NO fix; indicator
+   mode-6 idiv STAY DIV. Component-tick class now closed for real
+   REALLY (69/69 slots incl. this correction; 10 stub + 8 None +
+   11@14:18 + 2 here + prior bodies + nuclear/weapon held).
+   Instance warning stands. */
+
+/* 2026-12-10 14:31 UTC (worker B): positional-sound play leaf + channel-create touched fields.
+   No new pw_b_ struct; field notes only. Evidence: REA infos ev_24cf0160...(290020) +
+   slot107_fanout{,2,3,4}_20261210.txt (capstone, worker-B/). Audio lane: D owns this family
+   (SYMBOLS-D:149/504/784/792/1017, CONFLICTS:805 D-vs-I); B records the vehicle-lane boundary
+   (indicator mode-6 caller) and the ring-cap shape only.
+   Library entry (0x60 stride, from [lib+0x20] array): {str16 @+0x00 (len@+0x08), str16 @+0x18
+   (len@+0x20), str16 @+0x30 (len@+0x38), pos/dbl @+0x48 (gain factor), float @+0x4c (ratio denom),
+   dword @+0x54 (channel [rax+0x54] min-scan input in create legs)} -- offsets are entry-relative
+   from the div slot base (r13 = array + rem*0x60).
+   Channel (0x70 alloc in 28b2e0): {pos doubles @+0x18/+0x20/+0x28, dist_min @+0x30, dist_max @+0x34,
+   gain @+0x38 (clamp01), pitch-count int @+0x3c =(int)([[entry+0x10]]+8 * pitch), field40 @+0x40,
+   flag44 byte @+0x44, freq int @+0x4c =[[entry+0x10]]+4, byte @+0x50=0, dword @+0x54=0,
+   flag58 byte @+0x58, mgr backptr @+0x60, holder slot @+0x68 (8ec420 key)}.
+   Positional mgr ring (28b2e0 tail): {array@[rbp+0x10], cap@[rbp+0x18], head@[rbp+0x1c],
+   count@[rbp+0x20]} 0x10 entries {holder-ctrl @+0x00, mgr @+0x08}; grow max(2cap,0x20) via
+   ring10_realloc_capacity @0x1408e14a0, slot div r8d @0x14028b559.
+   Emitter (param_1 of 290020): {+0x60 mgr ptr (create arg1), +0x68 library base ptr,
+   +0x70 mode dword (0/1/2/3), +0x74 mid-mode dword, +0x78/80/88 pos doubles,
+   +0x90 gain float, +0x94 pitch/level float, +0x98/+0xc8 blend objs (8d27c0 tick),
+   +0xa8/+0xd8 blend targets, +0xac/+0xdc blend params, +0xb0/+0xe0 zeroed-on-snap,
+   +0xf8 crossfade frac (28ff10 wheel)}.
+   Blend obj (8d27c0): {+0x08/+0x0c stored ints, +0x10 target, +0x14 rate, +0x18 cur,
+   +0x1c max, +0x20 delta, +0x24 err}.
+   Head-div shape (290020 @09b): slot=((head@[lib+0x2c]+idx)%cap@[lib+0x28])*0x60 --
+   THE ONLY int div in 290020; divisor zero guarded only by count [lib+0x30]>idx (cap>=count
+   invariant unquoted; library builder unlocated). STAY DIV (see PROGRESS-B 14:31). */
+
+/* 2026-12-10 14:33 UTC addendum (presence-query mode4 verification): emitter/dst object 290e40
+   {+0x00 holder slot (assign target), +0x08 ctrl word ([rax+8] back-store @f5e),
+   +0x60 mgr ptr (28b2e0 arg1), +0x68 library/container ptr (gate + probe base),
+   +0x70 mode dword (=1 here; 290c10 legs use 3/1), +0x74 kind dword (=4 here),
+   +0x78/80/88 pos doubles (src[0..2] copy), +0x90 scaleA float (xmm2 saved),
+   +0x94 scaleB float (xmm3 saved)}.
+   Library container (r10=[dst+0x68]): {+0x10 f0, +0x14 f1, +0x18 f2, +0x1c flag byte,
+   +0x20 buckets array, +0x28 cap divisor, +0x2c head (idx addend), +0x30 count (290020 only)}.
+   Bucket entry (0x60 stride from array+rem*0x60): {+0x00/+0x08/+0x10 elem64 ptr chain
+   (guards @ecf/edb/ee4), +0x48 gain factor float}.
+   STAY-DIV note: 290e40 div @0x140290eb8 guards on [dst+0x68]!=0 ONLY (no count/cap test);
+   cap==0 faults iff the library builder ever leaves cap 0 with a container present.
+   See PROGRESS-B 2026-12-10 14:33 entry. */
+
+/* worker-B addendum (2026-12-10 14:33 presence sibling verification / audio blend + cef-pair lifecycle):
+ * 2911f0 blend obj touched fields: +0x00 holder A, +0x08 holder B, +0x10 holder C,
+ * +0x18..0x20 copy (param3 triple), +0x78/80/88 pos, +0x90/+0x94 dist bounds,
+ * +0x98/+0x9c smoothed fields, +0xc4 param9, +0xd8 state. 28fd10 emitter pairs:
+ * holders (+0x00,+0x08),(+0x20,+0x28),(+0x40,+0x48),(+0x10,+0x18),(+0x30,+0x38),(+0x50,+0x58), tail +0x70.
+ * 23ff80 scene object: +0x150 gate, +0x188 ring base (+0xd8 sub-ring), +0x190/+0x1a8/+0x1c0/+0x1d8 clears,
+ * +0x1b0/+0x1b4 ring headers, +0x1cc zero form, +0x138/+0x140 refcounted payloads. დაბ
+ */
+struct pw_b_blend_state_2911f0_touched {
+    void *holder00;        /* +0x00 */
+    void *holder08;        /* +0x08 */
+    void *holder10;        /* +0x10 */
+    void *pos18_28[3];     /* +0x18..0x30 copy from param_3 */
+    float gate70;          /* +0x70 */
+    float pos78;           /* +0x78 */
+    float pos80;           /* +0x80 */
+    float pos88;           /* +0x88 */
+    float dist90;          /* +0x90 dist_min */
+    float dist94;          /* +0x94 dist_max */
+    float sm98;            /* +0x98 smoothed */
+    float sm9c;            /* +0x9c smoothed */
+    uint32_t param_c4;     /* +0xc4 stack param9 */
+    uint32_t state_d8;     /* +0xd8 state 0..3 */
+};
+struct pw_b_audio_emitter_pairs_touched {
+    void *hold00, *own08;    /* pair A */
+    void *hold20, *own28;    /* pair B */
+    void *hold40, *own48;    /* pair C */
+    void *hold10, *own18;    /* pair D (out-of-order in body) */
+    void *hold30, *own38;    /* pair E */
+    void *hold50, *own58;    /* pair F */
+    uint32_t tail70;         /* +0x70 zeroed at body tail */
+};
+struct pw_b_scene_render_clear23ff80_touched {
+    void *gate150;           /* +0x150 byte gate */
+    void *ring188;           /* +0x188 ptr (sub-ring at +0xd8) */
+    void *ring190, *ring1a8, *ring1c0, *ring1d8; /* clear targets */
+    uint32_t ring1b0_count;  /* +0x1b0 count dword */
+    uint32_t zero1b4;        /* +0x1b4 */
+    uint32_t zero1cc;        /* +0x1cc */
+    void *payload138;        /* +0x138 refcounted, freed 0x188 */
+    void *payload140;        /* +0x140 refcounted, freed 0x358 */
+    uint8_t heavy_cef64f;    /* global DAT_140cef64f (checked @ffab) */
+    uint8_t heavy_cef64e;    /* global DAT_140cef64e (cleared @019a) */
+};
+
+/* 2026-12-10 cef64e/cef64f writer census CLOSED (B-side decode of the 14:42-flagged
+   6th cef64e writer + 240640/240a70 gloss correction). Globals:
+     DAT_140cef64e (byte) -- 6 writers, ALL quoted:
+       @0x14024019a MOV [cef64e],0        (23ff80 tail clear, imm)
+       @0x14083a849 MOV [cef64e],BL       (fn 0x14083a7b0)
+       @0x14083f22c MOV [cef64e],1        (fn 0x14083e420, imm)
+       @0x14084657c MOV [cef64e],R12B     (fn 0x140846300)
+       @0x14084cb47 MOV [cef64e],BPL      (SRF 0x14084c850, gated [app+0xce390]!=0)
+       @0x14088f9e6 MOV [cef64e],0        (giant FUN_14088ba90 window, imm) -- THIS SESSION
+     DAT_140cef64f (byte) -- writers quoted:
+       @0x1402401a1 MOV [cef64f],0        (23ff80 tail, UNIQUE imm-zero for cef64f)
+       @0x14084cb40 MOV [cef64f],1        (SRF, gated same +0xce390 byte)
+       @0x14088f9df MOV [cef64f],DIL      (giant, register-sourced; DIL live-across-calls hazard
+                                          recorded verbatim -- value dynamic-only)
+       + app-band reg-stores @83a843/83f226/84428e/84434b (14:42 census, not re-derived)
+   Non-writers (full-body scans this session): 0x140240640 (sole ref CMP [cef64f],BL @24066c),
+   0x140240a70 (zero cef stores; ring walk [RSI+0x190] DIV [RSI+0x198] @240ab1).
+   Refresh helper 0x14023ed20 (206 B/7): callers [846300, 84c850, 88ba90]; head calls
+   18d8e0 + 8dae10 on [RSI+0x138]. Distinct from 0x14023edf0 (337 B/1, Steam-ctx lookup). */
+
+/* 2026-12-10 296940 settlement (discharges the 14:42 giant-DIL dynamic settler).
+   singleton object at DAT_140d06810 (lazy thread-safe init via MSVC _Init_thread_*
+   guards at 0x140d0102c; accessor 0x140296940 returns &DAT_140d06810).
+   Giant cef-pair store @0x14088f9df MOV [cef64f],DIL has TWO entries:
+     main block @0x14088f959 and duplicate @0x14088fc7f (jmp @0x14088fce1),
+   both MOV EDI,1 exactly once before the shared store; intervening callees
+   17ca10 (PUSH/POP RDI), 9a1120 (no EDI), 296940 fast path (no EDI) and its
+   first-call init subtree 2963c0 (PUSH/POP RDI in 296ba0/2969a0) all preserve
+   EDI -- so DIL==1 at the store on both paths, static proof, no dynamic needed. */
+
+/* 2026-12-10 rudder slot107 cef64f-gate settlement (discharge of the 14:18
+   finding-3 residual "whether all six 1a7980 sites are cef64f-gated").
+   Body 0x1403e2380 (5407 B, vt 0x140b51b58 slot107 @0x140b51eb0):
+     entry MOV R15,R9 @0x1403e23f4 (bytes 4d8bf9) -- R15B is param_4(a4) low byte,
+     NOT a zero constant; the three CMPs compare [cef64f] against it:
+       A: CMP @0x1403e2b57 (44 38 3d f1ca9000) -> JZ @0x1403e2bb2 ->0x1403e2cdb
+          (+ JNZ @0x1403e2bbf [self+0x178]!=0 -> same) guards CALL 1a7980
+          @0x1403e2c29 (def+0x2cdc==2 arm) and @0x1403e2cd6 (else arm, via
+          JMP @0x1403e2c9d / fallthrough @0x1403e2c9f)
+       B: CMP @0x1403e3133 (44 38 3d 15c59000) -> JZ @0x1403e319e ->0x1403e3350
+          (+ JNZ @0x1403e31ab) guards sequential CALLs @0x1403e324c/@0x1403e32dc/
+          @0x1403e3340 (three terrain-dir appends, then JMP @0x1403e3345)
+       C: CMP @0x1403e376d (44 38 3d dbb9000) -> JZ @0x1403e37e4 ->0x1403e3840
+          (+ JNZ @0x1403e37ed) guards CALL @0x1403e383b
+   Light mode (cef64f==0, R15B left byte compared equal->JZ taken) skips ALL SIX.
+   Pseudocode confirms (bVar11 = DAT_140cef64f != 0; if (bVar11 && [self+0x178]==0)
+   around every FUN_1401a7980 call). 1a7980 = terrain_dir_node_append_30h
+   (G SYMBOLS-G:2203): light-mode rudder ticks emit zero nodes (no alloc).
+   Sibling negative: the serializer http pump 0x14059bca0 contains ZERO
+   cef64e/cef64f references (fresh full-assembly scan); its entry gate is the
+   holder+0xa69 async word (@0x1407434f1), so ring traffic is flag-independent. */
+
+/* 2026-12-10 14:55 UTC addendum (world+0x188 birth B-side RE-VERIFICATION;
+   discharges the 14:51 "owner BIRTH remains the one open leg" residue at the
+   instruction level; SUPERSEDES the SYMBOLS-B:1432 sentence "owner BIRTH
+   (world+0x188 band) remains the one open leg" -- the band IS born in
+   c_scene::c_scene, quoted fresh twice independently (REA asm + capstone)):
+   Identity chain re-verified fresh this session (REA info readbacks:
+   c_scene @0x1405e6940 ev_84fc017c..., simulation_render_holder_ctor
+   @0x1407418a0 ev_f1f16ad0..., sim ctor @0x1407a2a80 ev_a51d7a6c...,
+   factory @0x14084b0d0 ev_829c8138... FUN_ 6006 B):
+   - c_scene::c_scene @0x1405e6940 (3321 B/9; callers complete this session
+     ev_e12900f9... = [0x1405f4c50, 0x140899650]): RSI=RCX=this (world)
+     @0x1405e6959, single `xor r14d,r14d @0x1405e6978` zero source.
+     Pre-band zeros @[RSI+0x140..0x180] qword/dword pairs @af9-b31, then
+     `lea rdi,[rsi+0x188] @0x1405e6b38` (world+0x188 owner base):
+       ring-A {arr@[RDI]=0 @b47, cap@+8=0 @b4a, count dword@+0x10=0 @b4e,
+         extra qword @+0x18=0 @b52 / @+0x20=0 @b56 / dword @+0x28=0 @b5a}
+       (world coords: arr@+0x188 cap@+0x190 head@+0x194 count@+0x198
+        -- CORRECTION to the 13:41 addendum's world-coord labels
+        {cap@+0x1a8,head@+0x1ac,count@+0x1b0}: those are OWNER coords
+        (owner=world+0x188) mixed into world coords; the serializer
+        actually divides by [RSI+0x20] = world+0x1a8 -- see below)
+       ring-B: rbx=rdi+0x30 @b5e (world+0x1b8); {[RBX]=0 @b6a,
+         cap@+8=0 @b6d, count@+0x10=0 @b71} then anchor block
+         rax=rbx+0x18 (world+0x1d0) {[RAX]=0 @b7e,[RAX+8]=0 @b81,
+         [RAX+0x10]=0 @b85}, `call time @b89; [RBX+0x30]=eax @b8e`
+         (world+0x1e8 anchor stamp)
+       ring-C: rax=rdi+0x68 @b91 (world+0x1f0); {[RAX]=0 @b99,
+         cap@+8=0 @b9c, count@+0x10=0 @ba0}; adjacent [RDI+0x80]=0
+         @ba4 (world+0x208), [RSI+0x210]=0 @bab.
+     REA asm ev_70f6c296... (686 lines) + anchored capstone
+     (worker-B/world188birth_20261210.{py,txt} + world188birth2) agree
+     instruction-for-instruction on every store above.
+   - Holder link (unchanged, re-verified): sim ctor ADD RCX,0x38; MOV RDX,R9;
+     CALL holder_ctor @0x1407a2ac0; holder_ctor [rcx]=rdx @0x1407418af
+     (holder+0x00 = *world = app+0x120c0, prior sessions).
+   - Serializer owner formation FRESH (REA asm ev_c25ec3f1... 6158 lines):
+     `CMP byte [R15+0xa69],0 @0x1407434f1 / JZ done @34f9` (R15=holder),
+     `MOV RSI,[R15] @34ff / ADD RSI,0x188 @3502` (RSI = world+0x188),
+     drain loop over ring-A {arr@[RSI+0x18]=world+0x1a0,
+       cap@[RSI+0x20]=world+0x1a8, head@[RSI+0x24], count@[RSI+0x28]}
+       (DIV [RSI+0x20] @3527; free+zero arr/cap/count @3543-59),
+     pop loop ring-B-owner {arr@[RSI], cap@[RSI+8], head@[RSI+0xc],
+       count@[RSI+0x10]} (DIV [RSI+8] @357d),
+     `LEA RCX,[RSI+0x30] @35ce / CALL 59bca0 @35d9` (ring-B base
+       world+0x1b8), `LEA RCX,[RSI+0x68] @35de / CALL 59c080 @35eb`
+       (ring-C base world+0x1f0).
+     Callers complete this session: 59bca0 ev_b094881a... = [0x1407425a0]
+     sole; 59c080 ev_654bab1d... = [0x1407425a0] sole.
+   DISPOSITION: birth leg CLOSED (all three ring headers born-zero in
+   c_scene::c_scene at the quoted stores; caps 0 at birth). Ring-B mask
+   verdict from 13:41 STANDS on this birth (born-zero + inline
+   max(2cap,0x20) grow @0x14059bd10-22 + cap>>1 shrinks). Ring-A/ring-C
+   growers/pushers remain unlocated (13:47/13:53 negatives stand) --
+   STAY DIV. No new mask minted this session. */
+
+/* 2026-12-10 15:01 UTC addendum (2895e0 interior + SYMBOLS repair note):
+   - FUN_1402895e0 (settings mode-apply; sole caller = settings selector
+     289280 per REA callers count 1 this session) now priced head-to-tail:
+     mode field @settings+0x4c (JZ no-op @0x140289610 same-mode exits
+     immediately, zero callees), on transition sets +0x60=0, +0x58 latch,
+     threshold publish via *[settings+0x50]+0x40/+0x54, optional bounded
+     sample-sum loop over table A (count@[A+0x38], cap@[A+0x28] divisor
+     @0x140289695 with NO cap guard, buckets@[A+0x20], head@[A+0x2c],
+     12-byte stride) + 2 import-thunk sample gets, then mode-indexed
+     string copy (len@[settings+mode*16+0x10], src@+8 via 17ca10/9a1120)
+     and playlist create 1ac4f0(rcx=value-ctx+0x2c8) + publish 8d8b90 +
+     temp release 8d8cf0. Steady-state cost O(1) early-out; transition
+     cost O(count). DIV @695 STAYS DIV (builder unlocated, same rule).
+   - SYMBOLS-B.txt format lesson (recorded 15:01): ' | ' inside evidence
+     text splits fields and the 3 wrapped entries (1025/1296/1298) were
+     REJECTED as bad-address; all three re-issued single-line above
+     (last-line-wins). Write evidence with commas/semicolons only.
+   - 48d5b0 census refreshed (callers sole 49a1f0, 22 callees listed in
+     SYMBOLS; decompilation still Backward-normalization-blocked). */
+
+
+/* 2026-12-10 15:04 UTC addendum (REJECTED rows 3-10 repair + boundary verdicts):
+   - Validator form (PhysicsWorks/scripts/symbols.py): function entries must
+     start a .pdata function (owner == va); interior addresses take kind=label.
+     Last line wins per address within a file. Names must pass NAME_RE and
+     avoid DEFAULT_NAME_RE (FUN_/LAB_/DAT_/fcn./sub. etc.).
+   - Repaired pairs (entry function + interior label):
+     0x140463280 microprocessor_slot0_giant_body (46006B/1; callers
+       [0x14046ea00]; does NOT call rebuild_and_collect 0x140394840) +
+       0x14046a110 microprocessor_slot0_giant_midstream (mid-stream bytes,
+       standalone decode adc edx,ecx; never an entry).
+     0x14082be00 c_game_state_mission_editor_mid_tail (1689B/43; callers
+       [0x140824490]) + 0x14082c490 c_game_state_mission_editor_slot_tail
+       (epilogue pops pop rdi/r14/r13/r12, ret @0x14082c498; vtable slot14
+       dispatches into this tail -- shipped shape, no callable claim).
+     0x14026f980 env_packet_slot_append_Bcost (4156B/129; sole caller
+       0x14053a0a0; callees 0x14026cf10/0x1408e7fa0/0x1409b6ac0; two dword
+       ring appends + palette-tail picks) + 0x1402700f0
+       env_packet_slot_palette_tail (mid-leg mov [rbp-0x18],rax).
+     0x1404ac270 vehicle_body_register_component (341B/14; two appends
+       @+0x3f0/+0x408 grow-on-full, DIV-mod slots) + 0x1404ac2fa
+       vehicle_body_arg_ring_append_site (second-append vcall site).
+   - Re-issued accepted names (single-line, last-line-wins):
+     0x140178880 field_60_address_get (5B lea rax,[rcx+0x60]),
+     0x14017b3b0 dereference_first_qword (4B mov rax,[rcx]),
+     0x14048c370 vehicle_body_source_ring_find_node_guarded (202B/12,
+       DIV ESI @0x14048c3c5, 0x18-stride ring, hit-attach @0x14048c42f),
+     0x1408e14a0 ring10_realloc_capacity (255B/10, verbatim-cap, NOT masked).
+   - All int divs at these bodies STAY DIV (temp/ring births unquoted;
+     same standing rule as every prior blocklist entry). */
+
+/* 2026-12-10 15:14 UTC addendum (funnel tile-ctx +0x7d8 writer): tile_state subobject at +0xb6e88 (the funnel r14 = rcx arg; sole funnel caller c_world_editor_render_pass @0x14088a602 rcx=tile+0xb6e88). */
+struct pw_b_tile_ctx_subpack_touched {
+    /* offsets from tile+0xb6e88 base; subpack ptr passed to bind helper = base+0x7d8 */
+    void *target_7c8;    /* +0x7c8: 1b2630(w=[rsi+0x8f0],h=[rsi+0x8f4]) @0x1406dfa35 (df570) / @0x1406e18aa (e1700, rsi=r14) */
+    void *target_7d0;    /* +0x7d0: tower 1b2940 @0x1406dfaf6 (df570) / @0x1406e1998 (e1700) */
+    void *target_7d8;    /* +0x7d8: 1b2630(0x400x0x400,mm_resource_target) @0x1406df8ee SOLE r14-base writer binary-wide */
+    /* +0x7e0: 16-byte matrix constant copy @0x1406df8fd (movdqa [0x140bb5a30]) immediately after +0x7d8 store */
+    void *target_7b0;    /* +0xb0 rel: 1b2630(app dims) @0x1406df969 */
+};
+
+/* 2026-12-10 15:23 UTC addendum (ring-A/C grow census): world ring headers at world+0x188/+0x1b8/+0x1f0
+   (map pw_b_host_bb_rings_touched / app-world band; born-zero in c_scene::c_scene @0x1405e6b47-ba0 per 13:41).
+   Ring-B mask-unblocked (13:41); ring-A/C grow expressions still unlocated (this session's computed-base census
+   found no world-base grower; only stack-local triple in 0x14088ba90 excluded). STAY DIV stands for A/C. */
+
+/* 2026-12-10 15:50 UTC addendum (friction raycast temp ring): stack-local ring30 header
+   {array@+0, cap@+8, head@+0xc, count@+0x10} in three frame-relative homes:
+   friction_block [rbp-0x40] (cap@[rbp-0x38], head@[rbp-0x34], count@[rbp-0x30]),
+   wheel slot107 [rbp-0x28] (cap@[rbp-0x20], head@[rbp-0x1c], count@[rbp-0x18]),
+   env probe [rsp+0x30] (cap@[rsp+0x38], head@[rsp+0x3c], count@[rsp+0x40]).
+   Sole filler = physics_raycast_all_hits_sorted @0x1401a41b0 grow max(2cap,0x20) -> ring30 @0x1408e5280.
+   Born-zero at every home quoted 15:50; head==0 invariant (grower zeroes head, no other head store).
+   Scan divs at friction/wheel/env are mask-unblocked site-by-site (patch pending, see PROGRESS). */
+
+/* 2026-12-10 15:52 UTC addendum (raycast-ring mask JOIN APPLIED): the three stack-local
+   ring30 headers above are now JOINED into the standing mask batch site-by-site
+   (friction divs @0x1403b2a55/@0x1403b2b14, wheel divs @0x1403ad5c9/@0x1403ad69b/
+   @0x1403ad8ba/@0x1403ad991, env div @0x140780352; all div -> and (cap-1), head term
+   retained, al/count guards KEPT, grower @0x1408e5280 NOT masked). Fresh census this
+   session: head refs are load-only + tail-zero at every home (friction [rbp-0x34]:
+   load @0x1403b2a42 + zero @0x1403b329b; wheel [rbp-0x1c]: loads @0x1403ad5b4/@693/
+   @8a9/@989 + tail zero @0x1403af3ce; env [rsp+0x3c]: load @0x140780342 + tail zero
+   @0x1407803b8). Patch terms in SYMBOLS-B 15:52 lines. No struct change. */
+
+/* 2026-12-10 15:58 UTC addendum (wheel tail residual discharged): the 15:52 join's one
+   declared residual -- a possible head store in the wheel tail @0x1403ad9c5..end outside
+   [rbp-0x1c] spelling -- is CLOSED by the fresh body-complete census
+   (worker-B/wheeltail_20261210.{py,txt}, 2222 insns, single ret @0x1403af597). Header
+   {arr@[rbp-0x28],cap@[rbp-0x20],head@[rbp-0x1c],count@[rbp-0x18]} refs are exactly:
+   head loads @0x1403ad5b4/@0x1403ad693/@0x1403ad8a9/@0x1403ad989 + zero stores
+   @0x1403ad86b/@0x1403af3ce; cap stores @0x1403ad420/@0x1403ad868/@0x1403af3ca + loads
+   @0x1403ad5c5/@0x1403ad61e/@0x1403ad8b6/@0x1403ad911; count birth @0x1403ad424 +
+   gates @0x1403ad5aa/@0x1403ad688/@0x1403ad89f/@0x1403ad97e. No [reg-0x28..0x18] alias
+   stores, no [rsp+0x88..0xd0] band refs, no movss/movaps stores land on the header.
+   Head==0 at every div is proven over the whole body (not only to @0x1403ad991).
+   The 15:52 patch terms unchanged; no struct change. */
+
+/* 2026-12-10 16:03 UTC addendum (26f980 packet-slot cap provenance): the three
+   stack-temp dword rings in env_packet_slot_append @0x14026f980 are
+   {arr,cap,head,count} at [rbp-0x38] (cap@[rbp-0x30],head@[rbp-0x2c],count@[rbp-0x28]),
+   [rbp-0x50] (cap@[rbp-0x48],head@[rbp-0x44],count@[rbp-0x40]) and [rbp-0x20]
+   (cap@[rbp-0x18],head@[rbp-0x14],count@[rbp-0x10]). All born-zero (xor rcx @0x14026f9a3 /
+   xor eax @0x14026ff28 per instantiation); sole grower slot_array_resize_4
+   @0x1408e7fa0 via max(2cap,0x20) (edi=0x20 seed @0x14026f9bb, cmovb clamp; first-grow
+   mov edx,edi). 65 cap divs mask-unblocked with head term retained (ring@-0x50 head
+   advances manually @0x14026fe8b); 3 data/count divs (@0x14026fe41/@0x14026fe59/
+   @0x14026fee1, dividend=[rbp+0x48]) STAY DIV. Grower NOT masked. No struct change. */
+
+/* 2026-12-10 16:53 UTC addendum (bb-ring family JOIN): the host bb-ring headers
+   walked by the 613b90/7d2510/7bd840/7d1b40 readers are {arr,cap,head,count}
+   dword rings at host+0xbb5d0 (cap@+0xbb5d8,head@+0xbb5dc,count@+0xbb5e0),
+   host+0xbb5e8 (cap@+0xbb5f0,head@+0xbb5f4,count@+0xbb5f8), host+0xbb738
+   (cap@+0xbb740,head@+0xbb744,count@+0xbb748) and registry+0xf8
+   (cap@+0x100,head@+0x104,count@+0x108 rel). All born-zero (c_scene ctor
+   @0x1405e7507-21 for bb5 pair; 5f4760 @0x1405f47be-c5/@47de-ec for bb738/+0xf8)
+   and grown only via max(2cap,0x20) -> ring_realloc_capacity @0x1408e2260
+   (file_register @0x140393b7b-8c, csv_register @0x140393d63-75,
+   471a50 @0x140471ae9-afb, 4715a0 @0x140471766-778, 4714b0 @0x1404714e7-f8),
+   so caps are pow2-or-0 and every reader div ((head+idx)%cap) is maskable
+   with the head term retained. 613b90 (57 insns) and 471180 (133 insns)
+   bodies are header-store-free (heads load-only). Excluded: 7bd840 clear-leg
+   ring @[rcx+0x74a8], 7d2510 inner [rbp-0x70] stack ring, 7d1b40 non-bb divs.
+   Getter 8bac00 masked for the bb738 instance only (ring-identity gated).
+   Patch terms in SYMBOLS-B bbjoin lines. No struct change. */
+
+/* 2026-12-10 17:0x UTC addendum (proven-but-unjoined audit join): 8bd970's
+   callee 8e82f0 append div @0x1408e83e3, drop-insert 494c40 divs
+   @0x140494e96/@0x140495016 (dedup) + @0x1404950ad/@0x140495106 (appends),
+   fire-maintenance 493ba0 sample-leg appends @0x14049442d/@0x140494508/
+   @0x140494553, and enumerate out-ring divs @0x1404a366b/@0x1404a5006/
+   @0x1404a5069 are MASK-UNBLOCKED + JOINED (head term retained everywhere;
+   grower NOT masked). Proofs re-verified fresh this session: 8bd970
+   out-ring born-zero at all 7 caller sites incl. back-edge re-zeros;
+   494c40 cell rings born-zero at both 0x28 allocs (creator 8bdbf0 never
+   touches the cell header) + host ring born-zero in ctor_fields holder
+   band @0x14049a85d-868; 493ba0 heads load-only body-wide (sole [rdi+0xc]/
+   [r9+0xc] refs are the three append loads) with host-ring erase divs
+   explicitly EXCLUDED (cap stores @0x140493cf7/eb7 write a computed
+   shrink cap, unproven pow2); 4a4ee0 out-ring born-zero per 4a3590 call.
+   Driver L1/L2/L3/FIRE/LAST + 301900 remain STAY DIV (no grower quoted;
+   301900 head moves on pop). Patch terms in SYMBOLS-B audit lines. */
+
+/* 2026-12-10 17:17 UTC (worker B): 266330/2e7250 ring2 + 8d23b0 erase instances
+   JOINED. Ring2 layouts: 266330 owner {arr@+0x18,cap@+0x20,head@+0x24,count@+0x28}
+   born-zero in 27a4e0; 2e7250 owner+0x40 {arr@+0x40,cap@+0x48,head@+0x4c,count@+0x50}
+   born-zero in 38bde0 (embedded lua_script at component+0x660). Heads load-only
+   in both pollers and in 8d23b0; growers 8e2260 max(2cap,0x20) quoted fresh.
+   59bca0 instance EXCLUDED (grower head=0 leg unquoted). Patch terms in
+   SYMBOLS-B 17:17 lines. */
+
+/* 2026-12-10 17:16 UTC: vehicle octree node (alloc 0x438 in
+   vehicle_octree_create_node_in_span @0x1408e8e50; find twin
+   vehicle_octree_find_node_in_span @0x1408e9030 never allocs).
+   Children ptrs at +0x00..+0x38 (idx bits z:0x08/y:0x10/x:0x20),
+   refcount int @+0x40, depth int @+0x44, zero band +0x48..0x88,
+   float 1.0 @+0x90, weights float[58] @+0x98 (0xe8 B),
+   positions float3*58 @+0x180 (0x2b0 B); total 0x438. These are
+   the arrays fa90/air read per admitted node (weights >1e-5 gate;
+   positions stride 12). Written once per slot at build by the
+   three slot_weights_build* fns; zero-born here/ctor. */
+typedef struct pw_b_vehicle_octree_node_touched {
+    uint8_t  children_000[0x40];      /* +0x00..0x38 8 child ptrs */
+    int32_t  refcount_040;            /* +0x040 incremented on create-descend */
+    int32_t  depth_044;               /* +0x044 */
+    uint8_t  pad_048[0x90 - 0x48];
+    float    unit_090;                /* +0x090 = 1.0f at alloc */
+    uint8_t  pad_094[0x98 - 0x94];
+    float    weights_098[58];         /* +0x098..0x17f (0xe8 B) */
+    float    positions_180[58 * 3];   /* +0x180..0x42f (0x2b0 B) */
+} pw_b_vehicle_octree_node_touched;
+
+/* 2026-12-10 17:20 UTC worker B session: sim render core depth-1 camera/overlay touched fields only (no new pw_b_ struct).
+   depth-1 callee indexes of simulation_render_submit_core @0x1407b01a0 (59 callees): camera trio @this+0xce8
+   (0x14071b630 freefly / 0x14071a170 orbit / 0x14071be90 status-event -- already in TYPES-B), crosshair
+   @0x140712710 (0 resolved callees; DIV-mod header +0xf8 read-only noted 17:20 finding 4), timing overlay
+   @0x14066cbb0 (bars at self+0x30/+0x58 rings, labels via pw_string_copy_from_entry @0x14066c580), subpass
+   wrapper @0x1407b5fd0 {+0x3c80 subobj, +0x2b18 owner} -> render_simulation_subpass @0x1406aa040,
+   debug overlay @0x1406a9930 (flag bits 0x20000/0x40000/0x40), world debug overlay @0x1405f1c10 (flags
+   0x1000/0x200/0x10000/0x4000/0x400/0x8000/0x100000/0x200000/0x400000/0x80000).
+   camera object @this+0xce8 (touched this session): mode bytes +0x1a0..+0x1a8 (orbit flags), yaw +0x2a0,
+   pitch +0x2a4, pos doubles +0x1e0/+0x1e8/+0x1f0, smoothed pos +0x280/+0x288/+0x290, fov smoothing
+   +0x214/+0x218/+0x21c, view mat +0x220, bank objs -8 at +0x328/+0x828/+0x5a8/+0xaa8, bank state +0x330..+0x3a0.
+   Fresh mat helpers this session: camera_controller_bank_update @0x140719f50, camera_controller_compose_bank
+   @0x14071c210, matrix3x3_double_to_quaternion_f @0x1408f2da0, quaternion_to_matrix3x3_d @0x14017af50,
+   double_vec3_normalize_in_place @0x140175fb0, value_noise_sample_2d @0x1401e6ed0,
+   pw_string_copy_from_entry @0x14066c580, float_mat3x3_mul_compose @0x1401773a0 (103 callers, CONFLICTS:164 held). */
+
+/* 2026-12-10 17:20 UTC worker B session: sim render core depth-1 camera/overlay touched fields only (no new pw_b_ struct).
+   depth-1 callee indexes of simulation_render_submit_core @0x1407b01a0 (59 callees): camera trio @this+0xce8
+   (0x14071b630 freefly / 0x14071a170 orbit / 0x14071be90 status-event -- already in TYPES-B), crosshair
+   @0x140712710 (0 resolved callees; DIV-mod header +0xf8 read-only noted 17:20 finding 4), timing overlay
+   @0x14066cbb0 (bars at self+0x30/+0x58 rings, labels via pw_string_copy_from_entry @0x14066c580), subpass
+   wrapper @0x1407b5fd0 {+0x3c80 subobj, +0x2b18 owner} -> render_simulation_subpass @0x1406aa040,
+   debug overlay @0x1406a9930 (flag bits 0x20000/0x40000/0x40), world debug overlay @0x1405f1c10 (flags
+   0x1000/0x200/0x10000/0x4000/0x400/0x8000/0x100000/0x200000/0x400000/0x80000).
+   camera object @this+0xce8 (touched this session): mode bytes +0x1a0..+0x1a8 (orbit flags), yaw +0x2a0,
+   pitch +0x2a4, pos doubles +0x1e0/+0x1e8/+0x1f0, smoothed pos +0x280/+0x288/+0x290, fov smoothing
+   +0x214/+0x218/+0x21c, view mat +0x220, bank objs -8 at +0x328/+0x828/+0x5a8/+0xaa8, bank state +0x330..+0x3a0.
+   Fresh mat helpers this session: camera_controller_bank_update @0x140719f50, camera_controller_compose_bank
+   @0x14071c210, matrix3x3_double_to_quaternion_f @0x1408f2da0, quaternion_to_matrix3x3_d @0x14017af50,
+   double_vec3_normalize_in_place @0x140175fb0, value_noise_sample_2d @0x1401e6ed0,
+   pw_string_copy_from_entry @0x14066c580, float_mat3x3_mul_compose @0x1401773a0 (103 callers, CONFLICTS:164 held). */
+
+/* 2026-12-10 17:32 UTC worker B session: subpass grid-draw touched fields (no new pw_b_ struct).
+   render_subpass_grid_draw @0x1406ae910 (sole caller render_simulation_subpass @0x1406aa040):
+   camera floats +0x278/+0x27c (X span min/max) and +0x280/+0x284 (Z span) -- same ortho-camera
+   block noted at TYPES-B:295 (holder+0xa58..0xa64 = cam+0x278..0x284); pos doubles +0x68 (X) /
+   +0x78 (Z) added to spans. Draw ctx chain: ctx+0x3d0 (mesh ctx), ctx+0x500 -> +0x2e0/+0x410
+   objects (FUN_1401bba60 args 2/3). draw helper @0x1401be220 (CONFLICTS:473 held, note-only):
+   attrib array ctx+0x1258 stride 0x10 count ctx+0x12d0, uniforms via ctx+0x13a0/+0x13a8/+0x13b0/+0x13b8,
+   VBO ctx+0xddc. */
+/* worker-B 2026-12-10 17:3x UTC touched-fields addendum (no new pw_b_ struct):
+ * [owner+0xf8]+0x78 T4 selector ring {entries@+0x60 (stride 4), cap@+0x68, head@+0x6c,
+ *   count@+0x70, cursor@+0x94} -- sole growers 0x1408a9850/0x1408a9260 max(2cap,0x20)
+ *   -> resize4 0x1408e7fa0; reader 0x140712710 div @0x140712793 JOINED (head retained).
+ * c_ui_debug_graphics_profiler self rings {arr@+0x30 cap@+0x38 head@+0x3c count@+0x40}
+ *   and {arr@+0x58 cap@+0x60 head@+0x64 count@+0x68} -- append divs @0x14066cf3d/@0x14066cf96
+ *   JOINED (grow-first max(2cap,0x20) -> 8e2260); source ring [self+0x50] read div
+ *   @0x14066ce0b STAYS DIV (grower unquoted). */
+
+/* 2026-12-10 worker B (timing source-ring grower census): c_ui_debug_graphics_profiler
+ * [self+0x50] = renderstate+0x2c10 source ring {arr@+0x2c10, cap@+0x2c18, head@+0x2c1c,
+ * count@+0x2c20} (ptr-elems, 8B). Born-zero in render_state_ctor 0x140898600
+ * (@0x14089927e/281/285, r9=0). Assigned at sim-core lazy-init:
+ * [profiler+0x50] = lea [renderstate+0x2c10] @0x1407b04fd. Readers: 66cbb0 read div
+ * @0x14066ce0b + slot3 66d120 divs @0x14066d180/@0x14066d1dc (all STAY DIV).
+ * Sole clear: 0x14089a760 head (add rcx,0x2c10 -> 8b0ba0). Grower/pusher UNLOCATED
+ * binary-wide (33 lea formations, 3 non-world pairs -- see PROGRESS-B 17:39 entry).
+ * Timestamp owner (ctx+0x1a0) is a DIFFERENT object: {arr@+0x18, count@+0x20,
+ * mutex@+0x28, 0x58-stride channels}; its family never touches +0x50. */
+
+/* 2026-12-10 17:5x UTC (worker B) timing source-ring (renderstate+0x2c10) join addendum:
+   ring {arr@+0x2c10, cap@+0x2c18, head@+0x2c1c, count@+0x2c20} (ptr elems).
+   Birth: render_state ctor 0x140898600 zero triplet @0x14089927e-285 (fresh ~17:5x).
+   Sole pusher: 6d30e0 via 66c5e0 (grow max(2cap,0x20) -> 8e2260 @0x14066c663, div @0x14066c67d),
+   gated by 6d4de0 [rcx+0x2bf0]!=0 @0x1406d4e59; identity via sim-core R13=R8
+   (lea[R13+0x2c10] -> [elem+0x50] @0x1407b04f6/fd; call RCX=R13 @0x1407b09a4).
+   Readers joined: 66cbb0 @0x14066ce0b + slot3 @0x14066d180/@0x14066d1dc (AND cap-1, head retained).
+   Destroyer 8b0ba0 via 0x14089a760 stands (17:47). Supersedes the 17:47 born-zero-only note. */
+
+/* 2026-12-10 18:0x UTC (worker B) T4 sibling-ring (+0x78) join addendum:
+   selector pair-object {T4 ring@+0x60 {entries@+0x60 (4B), cap@+0x68, head@+0x6c, count@+0x70},
+   T8 ring@+0x78 {entries@+0x78 (8B), cap@+0x80, head@+0x84, count@+0x88}, livecount@+0x90}.
+   Birth: child ctor 0x1408c7760 zeroes both headers qword-wise (r8=0 @0x1408c77a6:
+   [rcx+0x60/68/70/78/80/88] @0x1408c7817-82e) -- heads born 0, ZERO head stores in either
+   appender (8a9850 int / 8a9260 float twin, full dumps worker-B/sibling_ring_20261210.txt).
+   Growers KEPT verbatim: T8 -> ring_realloc_capacity 0x1408e2260 (head=0 @0x1408e2314 fresh
+   REA ev_33b8e357...); T4 -> FUN_1408e7fa0 (head=0 @0x1408e8054 fresh REA ev_68d0f463...).
+   Append divs JOINED (AND cap-1, head retained, grow-first kept): 8a9850 @0x1408a99d7/@0x1408a9a15,
+   8a9260 @0x1408a93e4/@0x1408a9422. CONFLICTS:2248/:2265 held untouched. */
+/* 2026-12-10 18:0x UTC addendum (worker B): vehicle_body_slot_ring_node_attach @0x1402f5860
+   rings joined this session (28 append divs; 13 T56 fixed-table divs excluded).
+   Per-block 0x70 geometry block: dword counter @+0x20, T28 vertex ring @+0x10
+   {arr@+0x10,cap@+0x18,head@+0x1c,count@+0x20} stride 0x1c, T2 idx ring @+0x28
+   {arr@+0x28,cap@+0x30,head@+0x34,count@+0x38} stride 2; ptr-ring @rbx
+   {arr@[rbx],cap@[rbx+8],head@[rbx+0xc],count@[rbx+0x10]} stride 8.
+   Heads load-only in 2f5860 (zero ring-head stores); resizer head=0 legs:
+   resize8 @0x1408e2314, resize_T2 @0x1408ed47d, resize_T28 @0x1408e978e (fresh REA).
+   T56 singleton table @0x140d04b60 (58 entries, stride 0x38) is NOT a ring home. */
+
+/* 2026-12-10 18:28 UTC (worker B) ring1 grower addendum:
+   embedded c_microprocessor_lua_script (component+0x660) ring1
+   {arr@+0x28,cap@+0x30,head@+0x34,count@+0x38} (8B ptr elems).
+   Birth: ctor 0x14038bde0 @0x14038be22-29 (fresh). Grower/pusher:
+   microprocessor_logic_csv_register @0x140393c80 (sole caller
+   microprocessor_logic_file_refresh_callback @0x140394140 param_2):
+   dedup walk head%cap @0x140393cc9, grow max(2cap,0x20) @d63-d75
+   -> 8e2260 KEPT, append dec-in-reg div @d92. Caps pow2-or-0.
+   Consumer: async_timer_move_walk @0x1402e7250 read div @0x1402e7294
+   (count!=0 gate) + pop-front slot_array8_pop_front_advance
+   @0x1408d2320 head-advance @0x1408d2355 + halve-shrink @2389-92.
+   VERDICT: head advances normally -> ring1 divs STAY DIV (do not
+   mask; 17:17 per-instance exclusion confirmed). Census:
+   worker-B/ring1_pusher_20261210.txt. */
+
+
+/* 2026-12-10 19:05 UTC (worker B) 5618d0 birth addendum: T8 append ring
+   {arr@[rbx],cap@[rbx+8],head@[rbx+0xc],count@[rbx+0x10]} is world+0x1728
+   {arr@+0x1728,cap@+0x1730,head@+0x1734,count@+0x1738} (rbx=[rbp+0x90]+0x2d0
+   @0x14056235d-64; [rbp+0x90]=arg8=world+0x1458 via 563f40 [rsp+0x100]->
+   [rsp+0x38] @0x140563fc4 + tick-all lea r15,[r13+0x1458] @0x1405ec443).
+   Birth: world ctor 0x1405e6940 builds +0x1458 (lea @0x1405e6d9c, [rbx]=0
+   @6da7, [rbx+8]=1.0f bits @6daa, subobjs +0x10/+0x130/+0x250, +0x17c8);
+   header fields +0x1728..+0x1738 have NO explicit store in ctor (fresh
+   census: zero hits) -- alloc-zero only (fresh alloc 0xbbbe0 @0x1405f4ca1
+   plain, no memset; app-embedded lea [rdi+0x120c0] @0x14089971a).
+   Grower: 5618d0 append @0x140562385 max(2cap,0x20) is the sole located
+   grower (r15d=0x20 @0x14056232c fresh); heads load-only, grower head=0.
+   VERDICT: append divs @0x14056239f/@0x1405623ce JOINED (AND cap-1, head
+   retained, grow-first kept; 8e2260 NOT masked). Supersedes the STAY DIV
+   sentence in pw_b_audio_spawner5618d0_touched above for these two divs. */
+
+/* 2026-12-10 19:13 UTC (worker B): world+0xbb3a0 ring census-negative note.
+   Layout (563f40 rcx = lea [world+0xbb3a0] @0x1405ec4fc):
+     +0xbb3a0 arr (qword)   +0xbb3a8 cap (dword)   +0xbb3ac head (dword)
+     +0xbb3b0 count (dword)  element stride 0x110
+   Birth: world ctor @0x1405e6940 lea rax,[rsi+0xbb3a0] @0x1405e7332;
+   [rax]=r14 @0x1405e733d; [rax+8]=r14 @0x1405e7340; dword [rax+0x10]=r14d
+   @0x1405e7344 (r14=0).
+   Grower census (worker-B/bb3a0grower_20261210.txt): 3060 E8 sites to
+   ring_realloc_capacity 0x1408e2260 (0 with bb3a0 window) + 55 disp
+   touches binary-wide, all reads, zero header stores outside birth.
+   Read divs: 563f40 @0x140563fab + loop2 @0x140564035 + clear callee
+   0x1405641d0 div @0x140564216 (callers 563f40-loop2 + 0x1405e5820
+   @0x1405e58fa). VERDICT: STAY DIV (caps unproven; computed-base bulk
+   fill formally unexcluded). */
+struct pw_b_world_bb3a0_ring_touched {
+    /* offsets +0xbb3a0.. relative to world base; see comment above */
+    void *arr;        /* +0xbb3a0 */
+    uint32_t cap;     /* +0xbb3a8 */
+    uint32_t head;    /* +0xbb3ac */
+    uint32_t count;   /* +0xbb3b0 */
+};
+
+/* 2026-12-10 19:45 UTC (worker B): game+0xce130 int-ring layout (game_state_tick_update drain).
+   Ring: { arr@+0xce130 (dword codes, stride 4), cap@+0xce138, head@+0xce13c, count@+0xce140 }.
+   Birth: factory memset 0xce7c0 (J:1108, cited); grower slot15 appender
+   @0x14084f230 max(2cap,0x20) -> resize4 0x1408e7fa0 (verbatim-cap, head=0 @0x1408e8054).
+   Drain: 869530 div [R14+0xce138] @0x14086967b JOINED (AND cap-1, head retained,
+   count gate KEPT); tail free+zero arr/cap/head @0x1408696a6-c9, count KEPT.
+   Voice-ring divs by [R8+0x68] x10 in the same body EXCLUDED (settings-holder rings,
+   births unquoted -- not this layout). */
+struct pw_b_game_ce130_ring_touched {
+    uint32_t *arr;    /* +0xce130 */
+    uint32_t cap;     /* +0xce138 */
+    uint32_t head;    /* +0xce13c */
+    uint32_t count;   /* +0xce140 */
+};
+
+/* 2026-12-10 19:51 UTC (worker B): voice-ring holder layout (869530 census-negative).
+   Holder = [game+0xce2e0] == ui_root([game+0xce150]) + 0xa8, sole store @0x14084ba62
+   in factory FUN_14084b0d0. Children +0xd8+{0x88..0xd0} each carry a ring descriptor
+   at child+0x78: { arr@+0x60, cap@+0x68, head@+0x6c, count@+0x70, cursor@+0x94 }
+   (descriptor-relative; child-relative arr at child+0x78+0x60). Reads: slot =
+   (cursor+head) % cap -> arr[slot] into [tick+0x56..0x208] fields x10. Holder+0xc0
+   sibling object feeds blend_clamp_snap_value reads (+0xf8/+0x100/+0x108 -> +0x90).
+   VERDICT: STAY DIV (grower/birth unlocated on all static routes; caps unproven).
+   Leaf sibling 6fbc60 walks {arr@[R9+0x78],cap@[+0x80],head@[+0x84],count@[+0x88]}
+   via holder+0xd0 -> +0xa0 -> +0x60 -- same header family, different base view. */
+struct pw_b_voice_holder_ring_touched {
+    uint32_t *arr;    /* desc+0x60 */
+    uint32_t cap;     /* desc+0x68 */
+    uint32_t head;    /* desc+0x6c */
+    uint32_t count;   /* desc+0x70 */
+    uint32_t cursor;  /* desc+0x94 */
+};
+
+/* 2026-12-10 20:56 UTC (worker B) prepare ctx rings (render_subcontext 0x988 / whole ctx):
+   27 ring headers read by simulation_camera_render_prepare @0x1406d3860, each
+   { arr@cap-8 (qword), cap@cap (dword), head@cap+4 (dword), count@cap+8 (dword) }
+   for cap in {0x140,0x158,0x170,0x188,0x1a0,0x1b8,0x1e8,0x230,0x248,0x260,0x278,
+   0x3b0,0x3c8,0x3e0,0x3f8,0x458,0x488,0x4a0,0x4b8,0x4d0,0x4e8,0x500,0x518,0x560,
+   0x578,0x590,0x5a8}. Strides vary per ring (0xe8/0xf0/0xf8/0x118/0x70/0xb8/0xd8/
+   0x80/0x3c...). Birth: render_subcontext_init @0x1406e8bc0 zeroes all headers
+   (cap qword covers cap+head). Grow: reserve @0x14066fcb0 next-pow2 for 19 of
+   them; traversal pushers max(2cap,0x20) for the other 8 (arr +0x270/+0x450/
+   +0x498/+0x4b0/+0x4c8/+0x4e0/+0x4f8/+0x510). Heads load-only in prepare
+   (counters at ctx+0x8d8/ctx+0x8dc). Caps pow2-or-0, heads==0. Window 0x1406d3860. */
+
+/* 2026-12-11 02:52 UTC (worker-B): stepSimulation per-call neighbor fields quoted
+   fresh this session (REAs ev_4b4dfe0a 0x140134890 body, ev_eb543263 0x140133a60 body).
+   Addenda only -- existing pw_b_bt_dynamics_world_touched fields stand. */
+/* pw_b_bt_activation_pass_touched: per-body fields touched by slot35
+   btDiscreteDynamicsWorld::update_activation_states @0x140134890 (rigid bodies,
+   count [world+0x1c4] array [world+0x1d0] 8-byte stride). */
+struct pw_b_bt_activation_pass_touched {
+    /* 0x1a0 */ uint32_t body_flags;        /* bit0/1 gate ([body+0x1a0] and 3) */
+    /* 0x1b0 */ int32_t  activation_state;  /* 0..5; ==2 idle-skip, ==4 skip, ==5 sticky */
+    /* 0x1b8 */ double   idle_time;         /* += dt while moving-test passes; zeroed when still; >2.0 defers wake */
+    /* 0x248 */ int32_t  deactivation_count;/* +=2 on the activation==2 zero-transform path */
+    /* 0x390..0x3e0 */ double transform_a[6]; /* sqrlen vs [body+0x4d8] gate; zeroed on deactivation */
+    /* 0x4d8 */ double   a_speed_sq;        /* compared vs sqrlen(+0x390) */
+    /* 0x4e0 */ double   b_speed_sq;        /* compared vs sqrlen(+0x3b0) */
+    /* 0x460..0x4a0 */ uint64_t force_block_qwords[8]; /* slot29 clear_force_accumulators zeroes; slot43 accumulates +0x460/+0x470 */
+};
+/* pw_b_bt_dynamics_world_touched addendum fields (slot4 post_step_world_dispatch):
+   +0x80   ptr arg2 forwarded to per-item [item]+0x10 calls (world field, unread semantics)
+   +0x21c  int32 action_count; +0x228 ptr action_array (8-byte stride) */
+/* Global: byte 0x140cef5ed = slot13 bit4 of slot4-returned object:
+   written in stepSimulation @0x140134077 (SHR 4 / AND 1), read once per
+   update_activation_states call @0x1401348c4. Nonzero forces activation:=1. */
+
+/* 2026-12-11 (worker-B): btDiscreteDynamicsWorld / btSoftRigidDynamicsWorld
+   vtable slot numbering RESOLVED (supersedes the 02:35 off-by-two dispute).
+   True bases (ctor-stamped): discrete vptr @0x140ae7058 (COLptr
+   [0x140ae7050]=0x140bbf970, TD @0x140cc9140 .?AVbtDiscreteDynamicsWorld@@),
+   soft vptr @0x140ae7710 (COLptr [0x140ae7708]=0x140bc0000, TD
+   @0x140cc9398 .?AVbtSoftRigidDynamicsWorld@@). Index = (addr-base)/8.
+   Key occupants (both worlds unless noted): slot4(+0x20) get_collision_
+   configuration 0x1400d9bc0 (MOV RAX,[RCX+0x80];RET, inherited from
+   btDynamicsWorld vt @0x140ae6f40 COL 0x140bbfa40 TD .?AVbtDynamicsWorld@@);
+   slot5(+0x28) post_step_world_dispatch disc 0x140133a60 / soft 0x14015a040;
+   slot12(+0x60) stepSimulation 0x140133e90 (dyn slot12 = purecall
+   0x1409a09cc); slot19(+0x98) synchronizeMotionStates 0x140133dd0;
+   slot25(+0xc8) get_collision_object_array_size 0x140138f50 ([world+0x1a4]);
+   slots26/27(+0xd0/+0xd8) get_collision_object_by_index 0x140138f60
+   ([world+0x1b0][idx]); slot28(+0xe0) disc 0x1400e8110 (MOV EAX,2) / soft
+   0x140159b30 (MOV EAX,4); slot29(+0xe8) clear_force_accumulators
+   0x140133ba0; slot34(+0x110) disc 0x1401364b0 / soft 0x140159e30;
+   slot38(+0x130) update_activation_states 0x140134890;
+   slot39(+0x138) internalSingleStep disc 0x1401341a0 / soft 0x140159e80;
+   slot41(+0x148) apply_swapped_transforms 0x140133860;
+   slot42(+0x150) apply_late_update_to_bodies 0x140136570 (10,567 B);
+   slot43(+0x158) apply_gravity_damping 0x140133c10;
+   slot45(+0x168) updateActions thunk 0x140132ae0 -> 0x140134810.
+   Soft-only diffs vs discrete: slots 0,5,7,9,11,28,34,39. */
+struct pw_b_bt_world_vtable_touched {
+    void *slot00_dtor;              /* +0x00 disc 0x140133620 / soft 0x140159d10 */
+    void *slot04_get_collision_configuration; /* +0x20 0x1400d9bc0: return [this+0x80] */
+    void *slot05_post_step_world_dispatch;    /* +0x28 disc 0x140133a60 / soft 0x14015a040 */
+    void *slot12_step_simulation;   /* +0x60 0x140133e90 (inherited, both) */
+    void *slot19_synchronize_motion_states; /* +0x98 0x140133dd0 */
+    void *slot25_get_collision_object_array_size; /* +0xc8 0x140138f50: [this+0x1a4] */
+    void *slot26_27_get_collision_object_by_index; /* +0xd0/+0xd8 0x140138f60: [this+0x1b0][idx] */
+    void *slot29_clear_force_accumulators; /* +0xe8 0x140133ba0 */
+    void *slot38_update_activation_states; /* +0x130 0x140134890 */
+    void *slot39_internal_single_step; /* +0x138 disc 0x1401341a0 / soft 0x140159e80 */
+    void *slot41_apply_swapped_transforms; /* +0x148 0x140133860 */
+    void *slot42_apply_late_update_to_bodies; /* +0x150 0x140136570 */
+    void *slot43_apply_gravity_damping; /* +0x158 0x140133c10 */
+    void *slot45_update_actions_thunk; /* +0x168 0x140132ae0 -> 0x140134810 */
+};
+/* btDynamicsWorld fields touched by the slots above (addenda to
+   pw_b_bt_dynamics_world_touched): +0x80 collision_configuration ptr
+   (getter slot4 returns it; dyn ctor zeroes @0x140132a25, disc ctor does
+   not store it in-window -- writer unlocated); +0x1a4 collision-object
+   count (slot25); +0x1b0 collision-object array (slots26/27). */
+/* 2026-12-11 cfg80 leg addenda (worker-B). btCollisionConfiguration @0x140ae55f0
+   (COL 0x140bbd900, TD .?AVbtCollisionConfiguration@@) and
+   btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48): COLLISION-
+   CONFIG vtables. Their slot13 (+0x68) = factory/membership bodies
+   0x1400f1620 / 0x1400d8730, slot25 (+0xc8) = shared 0x1400d8e30.
+   [world+0x80] (btCollisionWorld field): getter idx4 0x1400d9bc0 /
+   setter idx3 0x1400d9bb0 on btCollisionWorld+btDynamicsWorld(+disc/soft
+   inherited); dyn ctor zero @0x140132a25; setter has no static callers. */
+struct pw_b_bt_collision_configuration_touched {
+    void *slot13_create_collision_algorithm; /* +0x68 base 0x1400f1620 / default 0x1400d8730 */
+    void *slot25_create_collision_algorithm2; /* +0xc8 shared 0x1400d8e30 */
+};
+
+/* 2026-12-11 08:00 UTC +0x68/c8 correction block (supersedes slot-numbering in pw_b_bt_collision_configuration_touched above; offsets are vtable byte offsets, not object fields).
+   True vptr bases file-read (pefile COL-chain): btCollisionConfiguration @0x140ae55f0 (COL 0x140bbd900), btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48),
+   btCollisionWorld @0x140ae4fb0 (COL 0x140bbc240), btDynamicsWorld @0x140ae6f40 (COL 0x140bbfa40), btDiscreteDynamicsWorld @0x140ae7058 (COL 0x140bbf970), btSoftRigidDynamicsWorld @0x140ae7710 (COL 0x140bc0000).
+   idx13 (+0x68): base-cfg=0x1400f1620 factory; def-cfg=0x1400d8730 membership; coll=0x1400de1a0 scalar-deleting dtor; dyn=_guard_check_icall stub; disc/soft=0x140134a60 add_collision_object.
+   idx25 (+0xc8): both cfg classes=0x1400d8e30 create_collision_algorithm; disc/soft=0x140138f50 get count [RCX+0x1a4]; coll=0x140bbcc50 (RTTI-adjacent data, not code -- table boundary). */
+struct pw_b_bt_vtable_idx13_idx25_census_touched {
+    void *idx13_cfg_base;   /* +0x68 base @0x140ae5658 -> 0x1400f1620 */
+    void *idx13_cfg_def;    /* +0x68 def  @0x140ae56a0 -> 0x1400d8730 */
+    void *idx13_world_disc; /* +0x68 disc @0x140ae70c0 -> 0x140134a60 */
+    void *idx25_world_disc; /* +0xc8 disc @0x140ae7120 -> 0x140138f50 */
+    void *idx25_cfg_both;   /* +0xc8 base @0x140ae56b8 / def @0x140ae56c0 -> 0x1400d8e30 */
+};
+/* 2026-12-11 03:01 UTC idx15 (+0x78) census block (worker-B). True vptr bases file-read (TD names at TD+0x10):
+   btCollisionConfiguration @0x140ae55f0 (COL 0x140bbd900), btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48),
+   btCollisionWorld @0x140ae4fb0 (COL 0x140bbc240), btDynamicsWorld @0x140ae6f40 (COL 0x140bbfa40),
+   btDiscreteDynamicsWorld @0x140ae7058 (COL 0x140bbf970), btSoftRigidDynamicsWorld @0x140ae7710 (COL 0x140bc0000).
+   idx15 (+0x78): base-cfg=0x1400f1790 scalar-deleting dtor (47 B, stamps 0x140ae4620);
+   def-cfg=0x1400d8b20 clone/initialize (772 B, RCX src/RDX dst/R8 factory, stamps 0x140ae4a58);
+   coll=0x1400ddb90 convex-cast-filtered (200 B, threshold-gated stack struct + [[world+0x1b0]]+0x10 call);
+   dyn=0x1409a09cc purecall stub (25 B); disc/soft=0x140134c20 addAction (254 B, action-array append).
+   apply_late [+0x78]: 12 sites, all call [r8+0x78] with RCX=[+0x20] result, RDX=[rbp-0x20] ptr, XMM2 double
+   (first site @0x14013677f unguarded by r12b; other 11 r12b-gated). None of the six satisfies the site contract
+   as a config-class receiver; receiver identity stays with the dynamic [world+0x80] read. */
+struct pw_b_bt_vtable_idx15_census_touched {
+    void *idx15_cfg_base;   /* +0x78 base @0x140ae5668 -> 0x1400f1790 dtor */
+    void *idx15_cfg_def;    /* +0x78 def  @0x140ae56b0 -> 0x1400d8b20 clone */
+    void *idx15_world_coll; /* +0x78 coll  @0x140ae5028 -> 0x1400ddb90 cast */
+    void *idx15_world_dyn;  /* +0x78 dyn   @0x140ae6fb8 -> 0x1409a09cc purecall */
+    void *idx15_world_disc; /* +0x78 disc  @0x140ae70d0 -> 0x140134c20 addAction (soft @0x140ae7788 same) */
+};
+/* 2026-12-11 slot4 phase-ii idx2 census block (worker-B). True vptr bases file-read (TD names at TD+0x10):
+   btCollisionConfiguration @0x140ae55f0 (COL 0x140bbd900), btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48),
+   btCollisionWorld @0x140ae4fb0 (COL 0x140bbc240), btDynamicsWorld @0x140ae6f40 (COL 0x140bbfa40),
+   btDiscreteDynamicsWorld @0x140ae7058 (COL 0x140bbf970), btSoftRigidDynamicsWorld @0x140ae7710 (COL 0x140bc0000).
+   idx2 (+0x10): base-cfg=0x1409a09cc purecall stub; def-cfg=0x1400f0770 4-byte getter (MOV RAX,[RCX+0x20];RET);
+   coll/dyn/disc/soft=0x1400da7f0 shared forwarder (43 B live body: CALL [[this+0x78]]+0x38 with RDX=[this+0x28],
+   telemetry begin @0x140163430 / end jmp @0x140163350; ignores incoming RDX).
+   slot4 phase-ii @0x140133b57 CALL [RAX+0x10]: RCX=[world+0x228] array item, RDX=[world+0x80] DIRECT read
+   (bypasses [+0x20] getter); item class has NO COL/vptr for btCollisionObject/btRigidBody/btSoftBody in this
+   binary (TD strings orphaned @0x140cc7308/@0x140cc90c0/@0x140cc92f0, zero COL RVA refs, worker-B/slot4phase2d) --
+   receiver identity stays with the dynamic [world+0x80] read. */
+struct pw_b_bt_vtable_idx2_census_touched {
+    void *idx2_cfg_base;   /* +0x10 base @0x140ae5600 -> 0x1409a09cc purecall */
+    void *idx2_cfg_def;    /* +0x10 def  @0x140ae5648 -> 0x1400f0770 get [this+0x20] */
+    void *idx2_world_coll; /* +0x10 coll @0x140ae4fc0 -> 0x1400da7f0 idx7-forward (dyn/disc/soft same) */
+};
+/* 2026-12-11 apply_late kind-arms census block (worker-B). Jump table @0x140138eb8 (10 dwords rel):
+   kind3->0x14013668b, 4->0x140136877, 5->0x140136fff, 6/9->0x140137ff7, 7->0x140138a5d,
+   8/10/11->0x140138e29 epilogue, 12->0x14013852a. Per-arm census (fresh capstone, kindarms_20261211.txt):
+   kind4: 2x(0x1400d4970+0x1400cb690) legs, 3x[+0x20] fetch, 2x[+0x78] (@0x140136bb4/@0x140136ef4);
+   kind5: 4 legs, 2x call r10 via [rcx+0x20], 5 fetches, 0x[+0x78];
+   kind7: counted cb690 loop x3 + 2 cb690 sites, 4 fetches, 2 r10 (+0x20 idx4, +0x80 idx17);
+   kind12: counted loop, 1 cb690 site, 6 fetches, 3 r10 (+0x88 idx18, +0x80 idx17, +0x90 idx19).
+   Whole body: 28 fetches, 0 null-tested; tail @0x140138dc9 unchecked [rcx+0x80] (idx17).
+   Receiver constraint set = {idx4, idx13, idx15, idx17, idx18, idx19, idx25} on the [+0x20] result;
+   all settle on the single dynamic [world+0x80] read. Helpers: 0x1400cb690 identity (MOV RAX,RCX;RET),
+   0x1400d4970 3x3 matrix-pair builder. Arm entries are interior to 0x140136570 (no per-arm functions). */
+struct pw_b_bt_apply_late_kind_arms_census_touched {
+    void *kind4_entry;    /* @0x140136877 2 legs, 3 fetches, 2x [+0x78] */
+    void *kind5_entry;    /* @0x140136fff 4 legs, 2 r10([rcx+0x20]), 5 fetches */
+    void *kind7_entry;    /* @0x140138a5d counted loop, r10 idx4+idx17 */
+    void *kind12_entry;   /* @0x14013852a counted loop, r10 idx18+idx17+idx19 */
+    void *tail_dispatch;  /* @0x140138e26 call r10 via [rcx+0x80] idx17, scale @0x140bb47b0 */
+    void *helper_id;      /* 0x1400cb690 identity RCX */
+    void *helper_builder; /* 0x1400d4970 matrix-pair builder (207 B) */
+};
+/* 2026-12-11 [+0x18] setter-hunt census block (worker-B/indirect setter leg).
+   Validated [+0x18] call/jmp census: 197 = 195 call + 2 jmp @0x1408ee990/@0x1408fdab7;
+   byte-pattern and sweep censuses agree (192 in-both, 5 REX-framed each way).
+   Bands: Bullet-band 115, vehicle-band 2 (@0x1404bae6b/@0x1404bb625), app-band 2
+   (@0x1408441db/@0x14084e363), other 78. Register-loaded variant: 11 hits, all
+   Bullet factory-tag shapes (sentinel R8D=1). wrapper_init @0x1401a36a0 bounded
+   body: [+0x18] calls 0, +0x80 stores 0 (indirects: [rip+IAT], [rax], [r8],
+   [rax+0x88] @0x1401a3864, [rax+0x90] @0x1401a3957). No site provably has a world
+   receiver; [world+0x80] stays ctor-zero on static evidence. */
+struct pw_b_bt_setter18_hunt_census_touched {
+    void *setter;          /* 0x1400d9bb0 idx3 (+0x18) cells @0x140ae4fc8/@0x140ae6f58/@0x140ae7070/@0x140ae7728 */
+    void *wrapper_init;    /* 0x1401a36a0: callers @0x1405e7c20/@0x1405f5d4f/@0x140815fa6/@0x140889cb5 */
+    void *vehiclesites;    /* @0x1404bae6b @0x1404bb625 (vptr-load provenance, no world) */
+    void *appsites;        /* @0x1408441db @0x14084e363 (same) */
+};
+
+/* 2026-12-11 03:22 UTC disc-ctor fallback-solver block (worker-B). Full-body
+   read of btDiscreteDynamicsWorld ctor @0x1401333f0 (547 B, 113 insns
+   ev_d39b094c...): fallback window @0x1401334dc-0x140133522. R10=R9 @0x1401333fc
+   is stored [RBX+0x190] @0x140133433 (=caller solver); CMP [RBX+0x190],0
+   @0x1401334dc (bytes 4839b390010000): nonzero -> JNZ 0x140133520 (XOR AL,AL ->
+   [RBX+0x211]=0 @0x140133522 supplied-solver flag); zero -> INC [0x140cef654]
+   @0x1401334e5, 0x180 alloc CALL [0x140cc36d8] @0x1401334f3, CALL solver ctor
+   0x1401281c0 @0x14013350b, MOV [RBX+0x190],RAX @0x140133515, MOV AL,1
+   @0x14013351c -> [RBX+0x211]=1 (fallback-built flag). CORRECTION: the 0x180
+   object is the btSequentialImpulseConstraintSolver (0x1401281c0 stamps
+   0x140ae6c70 then 0x140ae6c08), NOT a dispatcher -- supersedes SYMBOLS-B:79
+   gloss "dispatcher alloc 0x180 -> world+0x190". Next block unconditional:
+   0x70 island-mgr alloc @0x14013352e-36, vptr 0x140ae5790 @0x140133541 ->
+   [RBX+0x198] @0x14013357c; 0x98 callback alloc @0x14013358a-9a, stamps
+   0x140ae6f28 then 0x140ae6f10, copies [RBX+0x190]->[RAX+0x10] @0x1401335a5/c4
+   (solver backref), RDI(=RDX arg)->[RAX+0x30] @0x1401335d3 -> [RBX+0x188].
+   COL/TD file-verified (COL+0xc TD RVA): 0x140ae6c70=.?AVbtConstraintSolver@@
+   (COL 0x140bbf750, TD RVA 0xcc9050), 0x140ae6c08=
+   .?AVbtSequentialImpulseConstraintSolver@@ (COL 0x140bbf710, TD RVA 0xcc9010).
+   The +0x188/+0x190/+0x198 offsets are world fields, NOT vtable indices
+   (idx49/50/51 qwords are RTTI-name bytes). Soft ctor @0x140159b40 passes
+   R9=[wrapper+0x18] (wrapper path dead fallback); direct R9==0 caller none
+   located this session. */
+struct pw_b_bt_disc_ctor_fallback_touched {
+    void *solver_field_190;   /* +0x190 solver ptr (R9-supplied or fallback-built 0x1401281c0) */
+    uint8_t solver_defaulted_211; /* +0x211 =1 iff fallback built the solver, 0 iff supplied */
+    void *island_mgr_198;     /* +0x198 island-manager ptr (0x70 alloc, vptr 0x140ae5790) */
+    void *solver_callback_188;/* +0x188 callback obj (0x98 alloc; +0x10 solver backref, +0x30=RDX arg) */
+    void *solver_ctor;        /* 0x1401281c0 btSequentialImpulseConstraintSolver ctor (0x180 object) */
+};
+/* FUN_140815f50 bounded census (2026-12-11 03:26 UTC): full 37996 B linear decode
+   (worker-B/f815f50_20261211.py/.txt). Zero direct calls to disc ctor 0x1401333f0,
+   setter 0x1400d9bb0, getter 0x1400d9bc0, soft ctor 0x140159b40, solver ctor
+   0x1401281c0; one wrapper_init call @0x140815fa6 (rcx=this+0x688, r8d=0, r9d=0);
+   zero [mem+0x18] indirect branches; zero qword-ptr indirect calls; sole +0x80
+   store is stack-local [rbp+0x80] @0x1408179c4. Checkpoint FUN_ left. */
+struct pw_b_bt_f815f50_wrapper_caller_touched {
+    void *wrapper_subobject_688; /* rcx=this+0x688 at the wrapper_init call @0x140815fa6 */
+};
+
+
+/* Solver-ctor caller census (2026-12-11 03:35 UTC, B-side REA-verified):
+   Resolved direct callers of btSequentialImpulseConstraintSolver ctor @0x1401281c0
+   are exactly two (procedure_callers complete ev_f7176cba...):
+     - btDiscreteDynamicsWorld ctor @0x1401333f0, call site @0x14013350b (fallback solver-install; world+0x190)
+     - physics_scene_wrapper_init @0x1401a36a0 (wrapper+0x18 solver build)
+   Disc-ctor resolved callers (procedure_callers complete ev_0cf0d454...):
+     exactly { soft ctor @0x140159b40 } sole -- passes R9=[wrapper+0x18] (supplied solver),
+   so the disc-ctor fallback branch is dead on every resolved path. */
+struct pw_b_bt_solver_ctor_callers_touched {
+    void *disc_ctor_fallback_site;  /* 0x14013350b inside @0x1401333f0 */
+    void *wrapper_init_site;        /* inside @0x1401a36a0 */
+};
+
+/* pw_b_mission_editor_state_touched -- append 2026-12-11 (FUN_140815f50 identity leg):
+   owner c_game_state_mission_editor, vtable @0x140af1010 (COL @0x140af1008=0x140be6a60,
+   TD .?AUc_game_state_mission_editor@@ @0x140ce5b88). slot_1_init @0x140815f50 (37996 B)
+   touches (offsets VERIFIED in pseudocode head/tail this session; sizes are minima):
+     +0x00 vptr (slot array above)
+     +0x08 ptrA (passed to mesh/UI helpers as *(this+8))
+     +0x10 ptrB (passed as *(this+0x10))
+     +0x3b8..0x3c8  matrix-copy dest (copied from +0x5e8..0x5f8)
+     +0x5bc float scaled *0.25; +0x5c0 = 20000.0f; +0x5c8 = ~1.22f
+     +0x5e8..0x5f8  matrix-copy src (3 qwords)
+     +0x688 physics wrapper embedded (physics_scene_wrapper_init target; 0x1e8+ size per wrapper struct)
+     +0xd0 mesh_A slot (unit_cube_centred.mesh load dest)
+     +0x4040 subobject (FUN_1402bd5a0 target)
+     +0x10064 = 1.2f; +0x10068 = 3.0f; +0x1006c = tiny float
+     +0xb7be0..0xb7bf4 six scaled-float stores (FUN_1409bdfc0 pairs)
+     +0xb8598 mesh slot (sky_sphere.mesh)
+     +0xb85c0 ptr read at head (lVar2)
+     +0xb86f0 = param_5 stored verbatim
+     +0xb86f8 registry ptr (FUN_1408f6930 arg; also *(ui_obj+0x20))
+     +0xb8728 ring header (array+8/cap+8? ring_realloc_capacity push of ui_obj)
+     +0xb8730 cap; +0xb8734 start; +0xb8738 count
+     +0xb8748 occluder/registry object (FUN_1402628d0 + FUN_1401deeb0 targets)
+     +0xb8bc8 ui_mission_editor_interface object ptr (0x168 alloc)
+     +0xb8c08 lookup result (FUN_1408f6930); +0xb8c10/+0xb8c18 = +0x58-offset guarded copies
+     +0xb8c28 subobject (FUN_1407216d0 target)
+     +0xb8e18 mesh slot (rotation_widget.mesh); +0xb8e24.. flags (word 0x101 at +0xb8e28)
+     +0xb8e70..0xb8ef8 32 double constants (identity/+-1.05 pattern)
+     +0xb9000 mesh slot (unit_cube_centred.mesh #2)
+     +0xb9210..0xb9240 seven widget-id slots (0x96,0x97,0x98,0x99,0x9a,0x9b,0x92b)
+   NOTE: object spans at least to +0xb9248 (~756KB) -- a very large game-state object.
+   The 0x168 UI object's own vtable stamps (mm_ui_element/composite/ext/mission_editor_interface)
+   and its +0x158=param_2 backptr addr are recorded in SYMBOLS-B 0x140815f50 UPDATE line.
+*/
+
+/* --- appended 2026-12-11 03:40 UTC (slot_1_init unresolved-call leg) --- */
+/* c_ui_mission_editor_interface 0x168 object built in slot_1_init:
+   vtable stamps mm_ui_element(0x140b93570) -> mm_ui_element_composite(0x140babb70)
+   -> c_ui_element_composite_ext(0x140b92b70) -> c_ui_mission_editor_interface(0x140ba6628);
+   slot1 (+0x8) = 0x14066a050(this, this+0xb8748). Field +0x108 = sub-object ptr
+   (written only inside 0x14066a050 @0x14066aedb); field +0x158 = param_2 (r14).
+   c_ui_mission_editor_load_vehicle_view (the +0x108 sub-object, 0x170 alloc):
+   vtable 0x140b04768 COL 0x140bf5030; slot1 = 0x140620d50, slot39 (+0x138) = 0x140621580. */
+
+/* --- appended 2026-12-11 05:10 UTC (cea00-owner birth leg) ---
+ * bf060 owner (rcx=r14, field-deref [owner+8] at both callers
+ * @0x140549f2b / @0x1405de3ba): vehicle-shaped ring owner with
+ * outer ptr-ring {array@+0x00,cap@+0x08,head@+0x0c,count@+0x10}
+ * (8B elems, div [r14+8] @bf0e2/@bf298/@bf343) and per-elem
+ * A3 body-ring @+0x408 {array,cap@+0x410,head@+0x414,count@+0x418}
+ * (divs @bf10a/@bf133/@bf368/@bf450/@bf492/@bf5f4 -- SAME headers
+ * as the 23:20 A2/A3/A4 JOIN set; bf060 itself does not touch the
+ * 648/7A0 bands). Its ctor (pair-ring band zeroing) NOT located:
+ * the vehicle_body_ctor_fields @0x14049a390 band (+0x310..+0x400)
+ * belongs to the 0x14f8 vehicle alloc (tick subobj @+0x738 built
+ * @a817) -- qword zero runs @a510-a564 + MOVUPS @a56e-a583 zero
+ * heads of rings @+0x348..+0x3f0, but ring@+0x318 cap@+0x320 is
+ * OVERWRITTEN by qword 0x3f800000 @a4d4 (cap born 1073741824,
+ * head@+0x324 zeroed as its high dword) and rings @+0x330/+0x344
+ * carry 1.0f-bits array words -- float-default field pattern, NOT
+ * ring headers. Do not cite vehicle_ctor_fields as the cea00
+ * owner's birth basis. cea00 pair-rings (0x10 elems):
+ *   base+0x318 cap+0x320 head+0x324 count+0x328
+ *   base+0x330 cap+0x338 head+0x33c count+0x340
+ *   base+0x348 cap+0x350 head+0x354 count+0x358
+ *   base+0x360 cap+0x368 head+0x36c count+0x370
+ *   base+0x378 cap+0x380 head+0x384 count+0x388
+ *   base+0x390 cap+0x398 head+0x39c count+0x3a0
+ *   base+0x3a8 cap+0x3b0 head+0x3b4 count+0x3b8
+ *   base+0x3c0 cap+0x3c8 head+0x3cc count+0x3d0
+ *   base+0x3d8 cap+0xe0  head+0x3e4 count+0x3e8  (cap@+0x3e0)
+ *   base+0x3f0 cap+0x3f8 head+0x3fc count+0x400
+ * Growers: resize16 @0x1408e14a0 verbatim-cap head=0 (cea00 legs);
+ * bf060 outer/A3 readers/grower ring8 @0x1408e2260 (@bf16e append).
+ */
