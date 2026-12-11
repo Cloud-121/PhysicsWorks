@@ -16044,3 +16044,1609 @@ struct e_volcano_halo_fields {
    after s478: legs at 3b1210 (993B i7819) / 3b15f1 (1430B i7820) /
    3b1b87 (52B i7821) of the OWNED 3b0de0 head (slot143_pose_project,
    x3) -- census/walk s479 first (walk the 3b0de0 joint first). */
+
+/* E s479 (2026-12-11 00:47 UTC): CORRECTION to s478 frontier note --
+   3b0de0 is SELF-CONTAINED (1067B i7818, single ret @3b120a; whole-span
+   0xc3 x3 = ret + operand bytes @3b0fe7/@3b1057), NOT fused with
+   3b1210: the 5B int3 pad @3b120b..3b1210 separates them and 3b1210
+   carries its own wheel_advanced vt home @0x140b8e110 = slot87.
+   Walked 3b1210 fused run RECORD-ONLY (993+1430+52=2475B, ONE logical
+   body headed at the unowned 3b1210 begin, single ret @3b1bba in leg
+   3b1b87; leg 3b15f1 entered by fall-through mid-packet with delayed
+   xmm7/9/10/11/13/14/15 parks; head ja @3b15e1 -> leg-begin 3b1b87
+   shared epilogue; cookie @[rbp+0x2f0]; NO strict owner for any frag).
+   Walked 3b1bc0 (2069B i7822, vt home slot67 @0x140b8e070, single ret
+   @3b23d4, ownersx0 -- a7/a10/a/release-heavy string lane, census only
+   s479). Gap bodies: 3b23e0 (I-owned wheel_tail_leaf_thread x2 strict,
+   4 rets, census-confirm only) and 3b2610 (12B live tail-jmp to
+   ring_quad_clear_free 2f13e0, 3 qword homes, ownersx0) -- both
+   RECORD-ONLY. NO new struct (heads owned by other lanes or unowned
+   pending owner-lane call -- handled in PROGRESS-E s479 findings 1-4).
+   Validator watch s479: no new check-in since 2026-12-10 21:45:38 UTC;
+   both 2bf4e0 names stand REJECTED unusable, address has no accepted
+   name (see PROGRESS-E s479 finding 1). Hosts census-check ONLY s479
+   (all three still ownersx0; next DUE ~s480). Next unowned frontier
+   after s479: begins 3b2450 (189B i7823, vt slot0 home, ownersx0) /
+   3b2510 / 3b2560 / 3b2620 (190B i7826, ownersx0) before owned
+   3b26e0 friction_block slot107 (x6) -- census/walk s480 first (walk
+   the 3b2450 joint first; DUE hosts re-check s480). */
+
+/* E s480 (2026-12-11 00:48 UTC): DUE hosts re-check year (s450/s460/s470/s480
+   all ownersx0; next DUE ~s490). Validator NEW check-in processed s480
+   (2026-12-11 00:43:29 UTC; REJECTED 609 lines / PW symbols 11319 /
+   CONFLICTS 2954): BOTH 2bf4e0 ptr_buf names still REJECTED unusable
+   (REJECTED.txt:537 ptr_buf_gated_free, :585 ptr_buf_release_if_nonnull;
+   0 PW-symbols hits) -- address has NO accepted name, carried OPEN; no
+   third guess appended s480 (standing rule: needs validator rule or
+   human-supplied accepted name).
+   Walked band 3b2450..3b2620 RECORD-ONLY (FOUR separate ret-terminated
+   bodies, NOT one fused run: 3B int3 pads between 3b2450/3b2510/3b2560;
+   25B gap holding 3b2610 between 3b2560 and 3b2620; 2B pad before owned
+   3b26e0; each frag ends ret + fresh prolog at next begin, s479
+   ret-boundary lesson applied): 3b2450 (189B i7823, wheel_advanced vt
+   slot0 home @0x140b8de58, single ret @3b250c, ownersx0); 3b2510 (77B
+   i7824, dual-ret gated-free leaf @3b254d/@3b255c, NO vt home, E9x4
+   thunk-region inbound, ownersx0); 3b2560 (167B i7825, friction_block
+   ctor: stores vt @0x140b734e0, zeroes +0x148..168, [this+0x170]=1.0f,
+   E8x2 factory inbound incl 0x1404bb9f0, ownersx0); 3b2620 (190B i7826,
+   friction_block vt slot76 home @0x140b73740, single ret @3b26dd,
+   ownersx0). NO mints s480 (wheel_advanced/friction_block slots owned
+   by G/B/I lanes; E record-only).
+   Gap refinement s480: 3b2610 (12B tail-jmp to ring_quad_clear_free
+   2f13e0) IS friction_block slot120 ((0x140b738a0-0x140b734e0)/8 = 120)
+   -- CORRECTS s479 "slot math negative" note (that was vs wheel_advanced
+   base only); its other two qword homes @0x140b62b88/@0x140b64ec0 sit in
+   two related base vtables with identical neighbour sequences (prev
+   32d2a0 / next 08fce0) -- base classes unidentified, do not cite slot
+   numbers for them. Gap 3b23e0 census-confirm (I-owned x2, byte-identical
+   dump). Retained gap dumps byte-identical s480 (17 windows diff-verified).
+   Next unowned frontier after s480: 3b3310 (246B i7828, friction_block
+   slot67 home @0x140b736f8, ownersx0 -- head-only dump s480) / 3b3410 /
+   3b3470 (534B; PW factory row cites it as gyro ctor) / 3b3690 / 3b388d
+   (gap0 after 3b3690 -- check ret at joint first) -- census/walk s481
+   (walk the 3b3310 joint first; s481 is census-check hosts year). */
+
+/* E s481 (2026-12-11 00:54 UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; s481 census-check DONE; next DUE ~s490).
+   Validator watch s481: NO new check-in past 2026-12-11 00:43:29 UTC
+   (mtimes at watermark exactly; REJECTED 609 / PW symbols 11319 /
+   CONFLICTS 2954 unchanged) -- watch carried, 2bf4e0 ptr_buf names
+   stay REJECTED across the two processed check-ins (REJECTED.txt:537
+   ptr_buf_gated_free, :585 ptr_buf_release_if_nonnull; 0 PW hits),
+   address has NO accepted name, carried OPEN; no third guess s481.
+   Walked band 3b3310..3b3b37 RECORD-ONLY: 3b3310 (246B i7828,
+   friction_block slot67 home @0x140b736f8, single ret @3b3405,
+   ownersx0); 3b3410 (91B i7829, friction_block slot0 home
+   @0x140b734e0 = vt base, single ret @3b346a, ownersx0); 3b3470
+   (534B i7830, gyro ctor: stores vt @0x140b9d330, E8x2 factory
+   inbound incl 0x1404bbd0c, ownersx0); 3b3690+3b388d+3b3b37 (509B
+   i7831 + 682B i7832 + 135B i7833 = 1326B FUSED single logical body
+   headed at gyro slot76 home @0x140b9d590, gap0 fall-through joints,
+   ZERO 0xc3 across first two legs, single ret @3b3bbd; ownersx0).
+   3B-adjacent ret-boundary joints 3b3310/3b3410/3b3470 are separate
+   heads (ret + int3 pad 10B/5B/10B + fresh prolog). Gap body 3b3bc0
+   (30B live NOENTRY, zero [rcx+0x31c..0x334], ret @3b3bdd) IS gyro
+   slot121 ((0x140b9d6f8-0x140b9d330)/8 = 121). NO mints s481
+   (friction_block slots owned by B/I/J/G lanes; gyro lane owns
+   3b3470/3b3690; E record-only). Retained gap dumps byte-identical
+   s481 (18 windows + 3b26e0 head diff-verified vs s480). s480's
+   3b3310 head window was a mid-decode artifact -- s481 full-frag
+   dump decodes cleanly from the begin (do not cite the s480 window
+   garbage). Next unowned frontier after s481: 3b3be0 (749B i7834,
+   gyro slot120 home @0x140b9d6f0, ownersx0 -- head-only dump s481) /
+   3b3ed0 / 3b40a0 / 3b44e3 (gap0 after 3b4410 -- check ret at joint
+   first) -- census/walk s482 (walk the 3b3be0 joint first; s482 is a
+   census-check hosts year). */
+
+/* E s482 (2026-12-11 01:0x UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s482 DONE; next DUE
+   ~s490). Validator watch s482: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the two
+   processed check-ins (REJECTED.txt:537 ptr_buf_gated_free, :585
+   ptr_buf_release_if_nonnull; 0 PW hits), address has NO accepted
+   name, carried OPEN; no third guess s482.
+   Walked band 3b3be0..3b4aa9 RECORD-ONLY: 3b3be0 (749B i7834,
+   gyro slot120 home @0x140b9d6f0, single ret @3b3ecc, ownersx0);
+   3b3ed0 (459B i7835, gyro slot3 home @0x140b9d348, single ret
+   @3b409a, ownersx0); 3b40a0 (873B i7836, gyro slot67 home
+   @0x140b9d548, single ret @3b4408, ownersx0);
+   3b4410+3b44e3+3b47d6+3b489f+3b48c2+3b4a7a (211B i7837 + 755B
+   i7838 + 201B i7839 + 35B i7840 + 440B i7841 + 47B i7842 =
+   1689B FUSED single logical body headed at OWNED gyro slot107
+   home @0x140b9d688, gap0 fall-through joints, ZERO 0xc3 across
+   first four legs, single ret @3b4aa8; head x3 owners B/I,
+   legs x0). Gap bodies 3b4ab0 (67B live NOENTRY, gyro slot64
+   home @0x140b9d530, ret @3b4af2) + 3b4b00 (25B live NOENTRY,
+   gyro slot75 home @0x140b9d588, own probe, rets @3b4b15/
+   @3b4b18) walked s482. NO mints s482 (gyro slots owned by
+   B/I/J/G lanes; E record-only). Retained gap dumps
+   byte-identical s482 (19 windows + 3b26e0 head diff-verified
+   vs s481; 3b3be0 head prefix-identical, length-extended
+   only). Next unowned frontier after s482: 3b4b20 (821B i7843,
+   gyro slot74 home @0x140b9d580, ownersx0 -- head-only dump
+   s482) / 3b4e60 (gyro slot0 home @0x140b9d330) / 3b4f40 /
+   3b4fe0 (stabl slot76 home @0x140b836b0) / 3b5070 (stabl
+   slot120 home @0x140b83810) / 3b5150 (stabl slot3 home
+   @0x140b83468) / 3b523c (gap0 after owned stabl slot107 head
+   3b51b0 -- check ret at joint first) -- census/walk s483
+   (walk the 3b4b20 joint first; s483 is a census-check hosts
+   year). */
+
+/* E s483 (2026-12-11 01:1x UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s483 DONE; next DUE
+   ~s490). Validator watch s483: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the processed
+   check-ins (REJECTED ptr_buf hits x2 = SYMBOLS-E.txt:4379/:4459
+   lines; 0 PW hits, 0 CONFLICTS hits), address has NO accepted
+   name, carried OPEN; no third guess s483.
+   Walked band 3b4b20..3b5783 RECORD-ONLY: 3b4b20 (821B i7843,
+   gyro slot74 home @0x140b9d580, single ret @3b4e54, ownersx0);
+   3b4e60 (218B i7844, gyro slot0 home @0x140b9d330 = vt base,
+   single ret @3b4f39, ownersx0); 3b4f40 (146B i7845, stabilizer
+   ctor: stores vt @0x140b83450 @3b4f5a, E8 factory inbound x2
+   @0x140460fd4/@0x1404bc343, single ret @3b4fd1, ownersx0);
+   3b4fe0 (127B i7846, stabl slot76 home @0x140b836b0, single
+   ret @3b505e, ownersx0); 3b5070 (213B i7847, stabl slot120
+   home @0x140b83810, single ret @3b5144, ownersx0);
+   3b5150 (94B i7848, stabl slot3 home @0x140b83468, single ret
+   @3b51ad, ownersx0); 3b51b0+3b523c+3b5762 (140B i7849 + 1318B
+   i7850 + 33B i7851 = 1491B FUSED single logical body headed at
+   OWNED stabl slot107 home @0x140b837a8, gap0 fall-through joint,
+   ZERO 0xc3 across head+leg, single ret @3b5782; head x3
+   owners B/I, legs x0). Gap bodies 3b5060 (6B live NOENTRY,
+   mov $0x3c,%eax; ret @3b5065, stabl slot6 home @0x140b83480
+   + 2 cross-vt homes) + 3b5790 (67B live NOENTRY, stabl slot64
+   home @0x140b83650, ret @3b57d2) + 3b57e0 (25B live NOENTRY
+   dual-ret, stabl slot75 home @0x140b836a8, rets @3b57f5/
+   @3b57f8) walked s483. NO mints s483 (gyro/stabilizer slots
+   owned by B/I/J/G lanes; E record-only). Retained gap dumps
+   byte-identical s483 (20 windows + 3b4b20/3b51b0 head dumps
+   diff-verified vs s482; 3b4410 head dump new s483, head-only).
+   Next unowned frontier after s483: 3b5800 (821B i7852,
+   stabl slot74 home @0x140b836a0, ownersx0 -- head-only dump
+   s483) / 3b5b40 (1715B i7853, ownersx0) / 3b6200 (57B i7854,
+   stabl slot0 home @0x140b83450, ownersx0) / 3b6240 (1417B
+   i7855, ownersx0) -- census/walk s484 (walk the 3b5800 joint
+   first; s484 is a census-check hosts year). */
+
+/* E s484 (2026-12-11 01:17 UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s484 DONE; next DUE
+   ~s490). Validator watch s484: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the processed
+   check-ins (REJECTED ptr_buf hits x2 = SYMBOLS-E.txt:4379/:4459
+   lines; 0 PW hits, 0 CONFLICTS hits), address has NO accepted
+   name, carried OPEN; no third guess s484.
+   Walked band 3b5800..3b69a4 RECORD-ONLY: 3b5800 (821B i7852,
+   stabilizer slot74 home @0x140b836a0, single ret @3b5b34,
+   ownersx0); 3b5b40 (1715B i7853, stabilizer slot68 home
+   @0x140b83670, single ret @3b61f2, ownersx0); 3b6200 (57B i7854,
+   stabilizer slot0 home @0x140b83450 = vt base, single ret
+   @3b6238, ownersx0); 3b6240 (1417B i7855, rope_hook ctor:
+   stores vt @0x140b6afe0 @3b6282, E8 factory inbound x2
+   @0x140460dd4/@0x1404bc157, single ret @3b67c8, ownersx0);
+   3b67d0 (269B i7856, E-owned voxel_grid_find_voxel_at_world_pos,
+   x2 owners, dual exit ret @3b68be + tail-jmp @3b68d6,
+   census-confirm s484 -- full dump byte-identical to s54 minus
+   pad); 3b68e0 (196B i7857, E-owned
+   voxel_grid_find_nearest_to_world_pos, x2 owners, single ret
+   @3b69a3, census-confirm s484 -- full dump byte-identical to
+   s54). Gap bodies 3b69b0 (56B live NOENTRY, rope_hook slot121
+   home @0x140b6b3a8, double-zero superset, ret @3b69e7) + 3b69f0
+   (35B live NOENTRY, rope_hook slot148 home @0x140b6b480, ret
+   @3b6a12) + 3b6a20 (35B live NOENTRY, rope_hook slot149 home
+   @0x140b6b488, ret @3b6a42) + 3b8820 (46B live NOENTRY,
+   E-owned rope_hook::set_damage_int x2, slot4 home @0x140b6b000,
+   ret @3b884d, census-confirm s484) walked s484. NO mints s484
+   (stabilizer/rope_hook slots owned by B/I/J/G lanes; E voxel
+   pair census-confirm only). Retained gap dumps byte-identical
+   s484 (20 windows + 3b5783 window diff-verified vs s483;
+   3b67d0/3b68e0 full dumps diff-verified vs s54). Next unowned
+   frontier after s484: 3b6a50 (289B i7858, rope_hook slot67
+   home @0x140b6b1f8, ownersx0 -- head-only dump s484) / 3b6b80
+   (1133B i7859, ownersx0) / 3b6ff0 (1440B i7860, ownersx0,
+   gap0 after 3b6b80) / 3b7590 (689B i7861, ownersx0, gap0 after
+   3b6ff0) -- census/walk s485 (walk the 3b6a50 joint first;
+   s485 is a census-check hosts year). */
+
+/* E s485 (2026-12-11 ~01:33 UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s485 DONE; next DUE
+   ~s490). Validator watch s485: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the processed
+   check-ins (REJECTED ptr_buf hits x2 = SYMBOLS-E.txt:4379/:4459
+   lines; 0 PW hits, 0 CONFLICTS hits), address has NO accepted
+   name, carried OPEN; no third guess s485.
+   Walked band 3b6a50..3b7841 RECORD-ONLY: 3b6a50 (289B i7858,
+   rope_hook slot67 home @0x140b6b1f8, single ret @3b6b70, ownersx0,
+   mode==3 gated %-format UI lane: 32b800 pre-call + [rbx+0x58]->e74
+   cmp3 + 17ca10/9a1120(dst=0x140b12bf4 "%.1f") + 20e550 localize +
+   8b8230 publish with 1.0f [0x140bb434c] / 0.1f [0x140bb3f50] /
+   [this+0xcb0..0xcb8] packet); 3b6b80 (1133B i7859, rope_hook
+   slot76 home @0x140b6b240, single ret @3b6fec, ownersx0,
+   load+drain: 32d590 pre-call + flag&1 lane + [rbx+0x20] mode
+   dispatch (0: 8f3de0 input_velocity @0x140b6c710 guarded by
+   [rsi+0xcb0]!=0.0f; 1: ring 4B move [rdx+8]/[rdx+0x10]) + flag&4
+   XML/property publish x20 calls (90db30 rope_slot @0x140b73d68 /
+   rope_slot_secondary @0x140b73d50, 9059d0 x12, 192ce0 bool lanes
+   cd8/cd9, 9060a0/905e60/908480/9086c0 lanes on this+0x148..0xa70));
+   3b6ff0 (1440B i7860, rope_hook slot3 home @0x140b6aff8, single
+   ret @3b758f, ownersx0, unconditional 324a70 slot-fetch front
+   x8 then [rbx+0xe74] mode dispatch ==3 / 5-or-8 / 9 / other(!=7)/
+   7 with 28x 324a70 total + mode-9 2x 95ca68 alloc 0x40 +
+   2e4360 + 8c2f10 + 17ca10/9a1120 Electric Node 1/2 strings
+   @0x140b73fa8/@0x140b74100); 3b7590 (689B i7861, rope_hook
+   slot134 home @0x140b6b410, single ret @3b779b, ownersx0,
+   GAP0 joint after 3b6ff0-ret (true boundary: prev ret @3b758f +
+   fresh prolog @3b7590): [this+0x58]+0x39c * 0.0002f [0x140bb3d24]
+   -> [this+0xcbc] + winch/snap string interning x2 (17ca10 reserve
+   6/5 + 9a1120 copy from @0x140b73fc8 "winch" / @0x140b74124 "snap")
+   + TWO ring scans over [rdi+0x240..0x250] (div %r15d slot modulo,
+   0x38-stride buckets, 9a1850 memcmp; hit je -> mid-tail publish
+   @3b779c/@3b77ee with UNGUARDED divl [r8+0x28] @3b7821-class
+   + 0x60-stride lane -> [this+0xb64]/[this+0xc64]).
+   Gap bodies census-confirm s485: 3b69b0/3b69f0/3b6a20 (zero-lane
+   trio, rope slots 121/148/149, byte-identical to s484);
+   3b8820 (46B live NOENTRY, E-owned rope_hook::set_damage_int x2,
+   slot4 home @0x140b6b000, ret @3b884d, census-confirm s485);
+   3b9600 (80B live NOENTRY, rope_hook slot75 home @0x140b6b238,
+   mode==2/3 probe on [this+0x1c0]/[this+0x1b0]/[this+0xa28]/
+   [this+0xa50] -> al 1/0, rets @3b9644/@3b9647, walked s485 as
+   downstream neighbour RECORD-ONLY).
+   Downstream census s485 (heads only): 3b7850 (70B i7862,
+   rope_hook slot135 home @0x140b6b418, ownersx0, full-dump census:
+   28fd10 x2 on this+0xab0/0xbb0 + zero [this+0xb18]/[this+0xc18],
+   single ret @3b7895; sec-E cond8 x1 @0x1403b7806 is an operand
+   0x78 byte inside `mov 0x78(%rsp),%rax @3b7802`, NOT a branch --
+   zero branch hits true); 3b78a0 (1815B i7863, rope_hook slot120
+   home @0x140b6b3a0, ownersx0, head-only); 3b7fc0 (2132B i7864,
+   OWNED x3 clear_linked_partner_pair_fields_twin, E-vs-I conflict
+   open, head byte-identical to s484); 3b8850 (1423B i7865,
+   rope_hook slot107 OWNED x3 B-vs-I conflict open, head-only);
+   3b8de0 (1757B i7866, rope_hook slot108 home @0x140b6b340,
+   ownersx0, head-only [this+0xa08..0xa68] lane).
+   NO mints s485 (rope_hook slots owned by B/I/J/G lanes; E voxel
+   pair 3b67d0/3b68e0 census-confirm only, byte-identical retained
+   gaps vs s484: 20 windows + 3b5783 window + 3b69a4 window +
+   3b7fc0 head). Next unowned frontier after s485: 3b7850 (70B
+   i7862, slot135 -- census only s485, walk s486 if owner lane
+   calls) / 3b78a0 (1815B i7863, slot120) / 3b8de0 (1757B i7866,
+   slot108) / 3b94c0 (308B i7867) / 3b9650 (1506B i7868, slot74
+   home @0x140b6b230) -- census/walk s486 (walk the 3b7850 joint
+   first; the owned heads 3b7fc0/3b8850 + gap 3b8820 are
+   census-confirm only; s486 is a census-check hosts year). */
+
+/* E s486 (2026-12-11 ~01:30 UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s486 DONE; next DUE
+   ~s490). Validator watch s486: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the processed
+   check-ins (REJECTED ptr_buf hits x2 = SYMBOLS-E.txt:4379/:4459
+   lines; 0 PW hits, 0 CONFLICTS hits), address has NO accepted
+   name, carried OPEN; no third guess s486.
+   Walked band 3b7850..3b9c32 RECORD-ONLY: 3b7850 (70B i7862,
+   rope_hook slot135 home @0x140b6b418, single ret @3b7895, ownersx0,
+   byte-identical to s485 census dump: 28fd10 x2 on this+0xab0/0xbb0
+   + zero [this+0xb18]/[this+0xc18]); 3b78a0 (1815B i7863, rope_hook
+   slot120 home @0x140b6b3a0, single ret @3b7fb6, ownersx0: mode==9
+   gated clear (2ec300 x2 on this+0xce0/0xf00 + 9b6ac0 frees of
+   [this+0x1120]/[this+0x1150] gated by counts [this+0x1128]/
+   [this+0x1158] + zero block [this+0x1160..0x1280]) then 18x ring
+   appends (2f13e0 clear + 2f1370 push x2 + 8e2260 grow x18 + 18x
+   `div %r8d/%r9d` by [ring+0x8] -- [this+0x1a8]/[this+0x1f0]/
+   [this+0x918]/[this+0x950] into [this+0x100] ring, 14x leas
+   0x238..0x9f8 into [this+0xb8] ring); 3b8de0 (1757B i7866,
+   rope_hook slot108 home @0x140b6b340, single ret @3b94bc, ownersx0:
+   0xc0-cookie frame; [this+0xa58]/[this+0xa30]-gated byte copies
+   a38->a40/a60->a68; [this+0xa10] clamped [-1.0f,1.0f] ->
+   [this+0xa18] (1.0f [0x140bb434c] / -1.0f [0x140bb50b0]); partner
+   lanes on [this+0xa98] (this-goes-first) and [this+0xaa0]
+   (partner-goes-first): mode-9 byte latch cd9/cd8/3c8 + struct copy
+   2ebfc0(struct_block_copy_unrolled NOENTRY x2 owners) x6 + 2ec510
+   (slot_vector_copy_and_grow) x9 + movups block copy ([this+0x1204
+   ..0x1278] / [this+0x250..0x2c4] / [this+0x1180..0x11f4] -> partner
+   +0x1204/+0x250/+0x1180 fields at +0x00..0x74) + terrain publish
+   2efde0 (terrain_slot_pair_blend) x2 gated by [this+0x938]/
+   [this+0x970] + [this+0xaa8]/[this+0xaa9] with 1.0f/0.5f
+   [0x140bb413c] scale + delay lane 296940 singleton + divss by
+   300.0f [0x140bb4c80] -> zero a40/a68); 3b94c0 (308B i7867,
+   rope_hook slot64 home @0x140b6b1e0, single ret @3b95f3, ownersx0,
+   0-call leaf: mode==2 -> [this+0x1b0] += (r9b?+1:-1) gated by
+   [this+0x1c0] id+triple match; mode==3 -> same + [this+0xa28]=r9b
+   gated by [this+0xa30] + [this+0xa50]=r9b gated by [this+0xa58]);
+   3b9650 (1506B i7868, rope_hook slot74 home @0x140b6b230, single
+   ret @3b9c31, ownersx0: lazy [this+0x90]/[this+0x98] UI alloc
+   95ca68 x2 (0xa8/0xc8) + 247fa0 tooltip ctor + 8fade0 attach +
+   246ab0 label ctor "Error" @0x140b17290 + 248890 attach; message
+   build (17ca10 reserve + 9a1120 copy from 0x140ae18ee fmt-tail)
+   + 4 status lanes (mode2/mode3 [this+0x1b0]==0 -> 22B "Electric
+   not connected" @0x140b6bde8 / 24B "\n..." @0x140b6be00;
+   [this+0xa28]==0 -> 19B "Missing Down Input" @0x140b74148 / 20B
+   "\n..." @0x140b74110; [this+0xa50]==0 -> 17B "Missing Up Input"
+   @0x140b74168 / 18B "\n..." @0x140b74130; each 9a1850 memcmp-gated
+   equal/alt) + rebuild-if-changed (17ca10/9a1120 into
+   [this+0x98]+0x58 string + 247140 marker apply) + 248900 layout;
+   floats 0.1f/0.6f/-0.0525f/0.05f/0.7f/0.00035f/0.25f bytes-verified).
+   Gap bodies census-confirm s486: 3b69b0/3b69f0/3b6a20 (zero-lane
+   trio, rope slots 121/148/149, byte-identical to s485);
+   3b8820 (46B live NOENTRY, E-owned rope_hook::set_damage_int x2,
+   slot4 home @0x140b6b000, ret @3b884d, census-confirm s486);
+   3b9600 (80B live NOENTRY, rope_hook slot75 home @0x140b6b238,
+   census-confirm s486).
+   Downstream census s486 (heads only): 3b9c40 (52B i7869,
+   rope_hook slot0 home @0x140b6afe0, ownersx0: call 3b9c80 worker +
+   flag&1 sized-delete 95c65c size 0x12b8, single ret @3b9c73);
+   3b9c80 (527B i7870, ownersx0, head-only [this+0x1150] ring-clear);
+   3b9e90 (740B i7871, OWNED x3 radar_ctor, census-confirm only).
+   NO mints s486 (rope_hook slots owned by B/I/J/G lanes; E voxel
+   pair 3b67d0/3b68e0 census-confirm only, byte-identical retained
+   gaps vs s485: 20 windows + 3b5783 window + 3b69a4 window +
+   3b7fc0/3b8850 heads + 3b8820 window). Next unowned frontier
+   after s486: 3b9c40 (52B i7869, slot0 -- head-only census s486,
+   walk s487 if owner lane calls) / 3b9c80 (527B i7870) / 3ba180
+   (382B i7872) / 3ba320 (575B i7873) / 3ba560 (371B i7874) --
+   census/walk s487 (walk the 3b9c40 joint first; s487 is a
+   census-check hosts year). */
+
+/* E s487 (2026-12-11 ~01:35 UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s487 DONE; next DUE
+   ~s490). Validator watch s487: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the processed
+   check-ins (REJECTED ptr_buf hits x2 = SYMBOLS-E.txt:4379/:4459
+   lines; 0 PW hits, 0 CONFLICTS hits), address has NO accepted
+   name, carried OPEN; no third guess s487.
+   Walked band 3b9c40..3ba6d3 RECORD-ONLY: 3b9c40 (52B i7869,
+   rope_hook slot0 home @0x140b6afe0, single ret @3b9c73, ownersx0,
+   byte-identical to s486 head census: call 3b9c80 worker + flag&1
+   sized-delete 95c65c size 0x12b8 -- MSVC scalar-deleting-dtor
+   wrapper, full walk s487); 3b9c80 (527B i7870, NO vt home, ZERO
+   instruction rets -- 5B tail-jmp to 33da90
+   scene_microcomp_clear_and_tail @3b9e8a, ownersx0: rope dtor-clear
+   worker -- gated 9b6ac0 frees of [this+0x1150]/[this+0x1120] rings
+   (count-gated, null-gated) + 8c2f10 x2 on [this+0xcd0]/[this+0xcc8]
+   + 3458f0 (scene_comp_blend_value_init_triple) x2 on
+   [this+0xbb0]/[this+0xab0] + gated frees at [this+0x9c0+0x20]/
+   [this+0x988+0x20]/[this+0x8b8+0x48]/+0x18-ring/[this+0x870+..]/
+   [this+0x620+0x238]/[this+0x3b0+0x20]/[this+0x2d8+0xa0]; sole E8
+   inbound from 3b9c40); 3ba180 (382B i7872, NO vt home, ZERO rets --
+   tail-jmp 33da90 @3ba2f9, ownersx0: radar dtor-clear worker --
+   vt restamp 0x140b9f438 @3ba197 + gated 9b6ac0 frees:
+   [this+0x4c8]/[0x4d0], [0x4b0]/[0x4b8], [0x478]/[0x480],
+   [0x440]/[0x428] null-gated rings, [0x2c0+0xa0]/[0x208+0xa0]
+   count-gated, [0x1d0+0x20] count-gated; sole E8 inbound from
+   3c0fe0 radar slot0); gap body 3ba300 (18B live NOENTRY, radar
+   slot121 home @0x140b9f800, ownersx0, single ret @3ba311:
+   `movl $0,0x468(%rcx); movb $0,0x4ac(%rcx); ret` -- 2B int3 pad
+   before it, 14B pad after; walked s487); 3ba320 (575B i7873,
+   radar slot120 home @0x140b9f7f8, single ret @3ba55e, ownersx0:
+   2f13e0 clear [this+0xb8] ring + 7 append lanes (6x `div %r9d` by
+   [ring+0x8] into [this+0xb8]: [this+0x190]/[this+0x1d0]/[this+0x1b0]/
+   [this+0x208]/[this+0x2c0]/[this+0x378] + 1x `div %r8d` preset
+   [this+0x148] (vt-ish preset mov [rbp+0x10]=rdi, movb 0,[rbp+0x38]
+   @3ba42f/433) into [this+0x100] ring; 8e2260 grow-check x7);
+   3ba560 (371B i7874, radar slot3 home @0x140b9f450, single ret
+   @3ba6d2, ownersx0: 7x 324a70 (component_table_find_slot x7
+   owners) lookups into [this+0x1a0]/[this+0x1e0]/[this+0x1c0]/
+   [this+0x160]/[this+0x218]/[this+0x2d0]/[this+0x388] + float lane
+   ([this+0x41c]*[this+0x418] denom -- UNGUARDED divss @3ba68e;
+   xmm0=[owner+0x2cac]*0.02f [0x140bb3e30]^2 / denom -> [this+0x470];
+   /2000.0f [0x140bb4cfc] +0.5f [0x140bb413c] + floor 9d97d8 +
+   clamp>=1 -> [this+0x464]).
+   Gap bodies census-confirm s487: 3b69b0/3b69f0/3b6a20 (zero-lane
+   trio, rope slots 121/148/149, byte-identical to s486);
+   3b8820 (46B live NOENTRY, E-owned rope_hook::set_damage_int x2,
+   slot4 home @0x140b6b000, ret @3b884d, census-confirm s487);
+   3b9600 (80B live NOENTRY, rope_hook slot75 home @0x140b6b238,
+   census-confirm s487).
+   Downstream census s487 (heads only): 3b9e90 (740B i7871, OWNED
+   x3 radar_ctor, census-confirm only; vt store 0x140b9f438
+   @3b9ecb-ed2 proves radar vt base); 3ba6e0 (1679B i7875,
+   radar slot76 home @0x140b9f698, ownersx0, head-only);
+   3bad70 (1540B i7876, radar slot67 home @0x140b9f650, ownersx0,
+   head-only).
+   NO mints s487 (rope_hook slot0 + radar slots owned by B/I/J/G
+   lanes; E voxel pair 3b67d0/3b68e0 census-confirm only,
+   byte-identical retained gaps vs s486: 20 windows + 3b5783 window
+   + 3b69a4 window). Next unowned frontier after s487: 3ba6e0
+   (1679B i7875, radar slot76 -- head-only census s487, walk s488
+   if owner lane calls) / 3bad70 (1540B i7876, radar slot67) /
+   3bb380 (137B i7877) / 3bb409 gap0 chain (33B/13B/544B/1225B/
+   74B/2678B i7878-i7883) -- census/walk s488 (walk the 3ba6e0
+   joint first; s488 is a census-check hosts year). */
+
+/* E s488 (2026-12-11 ~01:40 UTC): census-check hosts year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s488 DONE; next DUE
+   ~s490). Validator watch s488: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the processed
+   check-ins (REJECTED ptr_buf hits x2 = SYMBOLS-E.txt:4379/:4459
+   lines; 0 PW hits, 0 CONFLICTS hits), address has NO accepted
+   name, carried OPEN; no third guess s488.
+   Walked band 3ba6e0..3bc5e0 RECORD-ONLY: 3ba6e0 (1679B i7875,
+   radar slot76 home @0x140b9f698, single ret @3bad6e (0xc3 span x2
+   = ret + operand @3bad09), ownersx0: serialise-fields body --
+   32d590 (component_custom_name_and_children_load x6) prolog-call
+   then per-field [this+0x418]/[0x41c]/[0x420] float lanes
+   (8f3de0 xml_attr_get_float_default x5), [this+0x428]/[0x440]
+   mirror lanes (908240 serialise_field_find_mirror x2),
+   [this+0x458] float lane, [this+0x45c] int lane (94ffe0
+   xml_settings_int_field_m_sweep_mode_ffe0 x2), [this+0x4ad] bool
+   lane (192ce0 apply_named_bool_field x2), [this+0x460] int lane
+   (8f36c0 settings_int_get_set_defaulted x1), [this+0x468] float
+   lane, [this+0x46c] bool lane + [this+0x45c] re-read lane, then
+   9059d0 (named_slot_lookup_dispatch x2) x6 on
+   input_on_off/input_float/input_float_2/output_composite (+9060a0
+   xml_field_dispatch_2f0fb0 x1 on input_electric)/
+   output_composite_2/input_composite; strings m_fov_x/m_fov_y/
+   m_pitch_angle/m_sweep_limit/m_sweep_speed/m_range_factor/
+   is_infrared/m_interval_counter/m_sweep_angle/
+   m_sweeping_clockwise verified s488);
+   3bad70 (1540B i7876, radar slot67 home @0x140b9f650, single ret
+   @3bb373, ownersx0: UI-build body -- 32b800 (unnamed) prolog-call,
+   [vehicle+0x2ccc]==2 gate (20e550 localize_string_by_id +
+   8ca8e0 unnamed, frees via 9b6ac0), 17ca10 (pw_str16_reserve_pow2)
+   x12 + 9a1120 (crt_memcpy x2) x12 dropdown lanes
+   (90dd70 property_entry_create_dropdown_radar_sweep x1 on
+   "Sweep Mode" + 8c23d0 unnamed x5 on Static/Clockwise/
+   Anticlockwise/Sweep/Manual), lookup loop
+   (div %r11d @3bb075 + divl [rbx+0xc0] @3bb09a + 246f00
+   ui_label_set_text_guarded x1), %.f%% + Sweep Speed / %1.2f% +
+   Sweep Limit / Pitch Angle lanes (8cab20 unnamed x2 + 8ca9d0
+   unnamed x1 + 8b8230 unnamed x1; [verify B0: 8ca8e0/8c23d0/
+   8cab20/8ca9d0/8b8230/32b800 all ownersx0]);
+   FUSED slot68 six-frag body 3bb380..3bc5df (4704B, single logical
+   body headed at radar slot68 home @0x140b9f658 3bb380 (137B i7877)
+   + legs 3bb409 (33B i7878) / 3bb42a (13B i7879) / 3bb437 (544B
+   i7880) / 3bb657 (1225B i7881) / 3bbb20 (74B i7882, loop head) /
+   3bbb6a (2678B i7883), ownersx0 each, qword homes x0 for legs,
+   ZERO instruction rets across head+first five frags (span 0xc3 x28
+   all operand bytes), single instruction ret @3bc5df in last frag;
+   head prolog (-0x308 rbp frame, xmm6-15 parks, [rbp+0x210] cookie
+   @3bb3e8) + mode-gate je->3bb74b (from 3bb651) / cmp-je->3bb74b
+   (from 3bb65a) + mid-leg join @3bb82c + [this+0x2ccc]==1 je->
+   3bbfd9 (from 3bbb64/3bbb6d) + mid-leg join @3bc554; trig pairs
+   9d8600/9da6b0 x4 (bb657) + 9d8b80/9dac20 x8 (bbb6a, +/- arms) +
+   17a260 matrix4_mul_compose x3 + 175500 vec3_zero_12b loop x3
+   (bbb20, cond8-only inbound) + 1be220 draw_submit_3pt_with_colour
+   x10 (657 x2 + bbb6a x8) + 1bfdb0 unnamed x1 + divl [this+0x4b8]/
+   [this+0x4d0] @3bb982/3bba01 + cookie failfast 95c3a0 @3bc588;
+   neighbours slot66=0x14033a2d0 @0x140b9f648 / slot67=3bad70 /
+   slot69=0x1401413b0).
+   Gap bodies census-confirm s488: 3b69b0/3b69f0/3b6a20 (zero-lane
+   trio, rope slots 121/148/149, byte-identical to s487);
+   3b8820 (46B live NOENTRY, E-owned rope_hook::set_damage_int x2,
+   slot4 home @0x140b6b000, ret @3b884d, census-confirm s488);
+   3b9600 (80B live NOENTRY, rope_hook slot75 home @0x140b6b238,
+   census-confirm s488); 3ba300 (18B live slot121 leaf, radar
+   slot121-refined s487, census-confirm s488).
+   Downstream census s488 (heads only): 3bc5e0 (11419B i7884,
+   OWNED x9 radar slot107 @0x140b9f790, census-confirm only; fresh
+   -0x448 prolog, NO CONFLICTS-row change s488: CONFLICTS pat x1
+   (B tick_slot107_write_surface_rings vs I/J thread rows) stands);
+   3c0630 (55B i7886 -- 3bf280 is i7885 OWNED at/after, census-only
+   s488; 3c0630 gap0 successor to 3c0667 leg, walk s489).
+   NO mints s488 (radar slots owned by B/I/J/G lanes; E voxel
+   pair 3b67d0/3b68e0 census-confirm only, byte-identical retained
+   gaps vs s487: 20 windows + 3b5783 window + 3b69a4 window).
+   Next unowned frontier after s488: 3c0630 (55B i7886, gap0) /
+   3c0667 (842B i7887, gap0 leg) / 3c09b1 (132B i7888, gap0 leg) /
+   3c0a40 (1054B i7889) -- census/walk s489 (walk the joints first,
+   predecessor-ret check per gap0; s489 is a census-check hosts
+   year, DUE next ~s490). */
+
+/* E s489 (2026-12-11 01:44 UTC): hosts census-check year (DUE years
+   s450/s460/s470/s480 DONE; census-check s471-s489 DONE all-x0;
+   next DUE ~s490). Validator watch s489: NO new check-in past
+   2026-12-11 00:43:29 UTC (mtimes at watermark exactly; REJECTED
+   609 / PW symbols 11319 / CONFLICTS 2954 unchanged) -- watch
+   carried, 2bf4e0 ptr_buf names stay REJECTED across the processed
+   check-ins (REJECTED ptr_buf hits x2 = SYMBOLS-E.txt:4379/:4459
+   lines; 0 PW hits, 0 CONFLICTS hits), address has NO accepted
+   name, carried OPEN; no third guess s489.
+   Walked band 3c0630..3c0a35 + 3c0a40 RECORD-ONLY: FUSED slot142
+   three-frag body 3c0630..3c0a34 (1029B, single logical body headed
+   at radar slot142 home @0x140b9f8a8 3c0630 (55B i7886 unw
+   0x140c419b0) + legs 3c0667 (842B i7887 unw 0x140c419c8) / 3c09b1
+   (132B i7888 unw 0x140c419e8), ownersx0 each, qword homes x0 for
+   legs, ZERO instruction rets in head + first leg (span 0xc3 x0/x0),
+   single instruction ret @3c0a34 in last frag; head prolog
+   (-0x1c8 rbp frame, [rbp+0x160] cookie @3c064f, [0x140bb5630]
+   movaps (f64 1.0,0) park, rdi=[rcx+0x58] @3c0660, rbx=rcx
+   @3c0664) + calibrated r14/r15/xmm6/xmm7 parks @3c0667-3c06bb +
+   mode gate on [rdi+0x2ccc] (sub1 je->3c0703 / cmp1 je->3c0747) +
+   [this+0x468] trig pair (9d8600 crt_cos x2 + 9da6b0 crt_sin x2,
+   sign-flip xorps [0x140bb6380] (-0.0f) on the mode==1 arm) +
+   [veh+0x7b0..0x7ec] 16-float -> double widen into [rbp-0x80..-0x28]
+   / stack packet @3c0802-3c0855 + 17a260 matrix4_mul_compose
+   (x9 owners) x4 @3c085a/3c086a/3c095c/3c096d (two [rdi+0x7b0] /
+   [this+0x58+0x7b0] matrix builds) + gate cmpl $0x0,[rbx+0x8]
+   @3c0972 / cmpb $0x0,[rbp+0x208] @3c0986 (je->3c09b1 @3c09af) +
+   jmp @3c09bc -> 3c09c8; second matrix = [veh+0x7b0] packet by
+   rdi (veh ptr) vs first by rbx (this); publish call
+   2cdf10 (definition_mesh_append_one_pair_to_extract_variant,
+   E-owned x3) @3c0a15 with r9=[r10]+0x520 @3c09d9 /
+   r11=[r9]+0x4e0 @3c09a8 / [r10+0x7f0] byte @3c09ef + cookie
+   failfast 95c3a0 @3c0a24 + ret @3c0a34. Predecessor OWNED
+   3bf280 (radar slot108, x5 owners) ret @3c0620 + 15B int3 pad =
+   TRUE boundary (3c0630 fresh head, verified s489).
+   Separate leaf 3c0a40 (1054B i7889 unw 0x140c3f984, x0 owners,
+   qword homes x4 incl radar slot74 @0x140b9f688 + three sibling
+   vt ctxs @0x140b5a650/@0x140b5ec98/@0x140b8ffc8 (same neighbours
+   328160/3639d0), single ret @3c0e5d): UI-build body -- 95ca68
+   crt_malloc_throwing_wrapper_f x2 (0xa8/0xc8) + 247fa0
+   c_ui_element_capsule_tooltip::ctor x1 + 8fade0
+   ui_child_register_and_attach x1 @3c0ae0 + 17ca10
+   pw_str16_reserve_pow2 x9 + 9a1120 crt_memcpy x5 (0x140b17290
+   "Error" string @3c0b2c) + 246ab0 ui_label_element_ctor x1
+   @3c0b92 + 248890 c_ui_element_button_container_attach_child
+   x1 @3c0bae + 9a1850 memcmp_impl x3 + 9b6ac0 crt_aligned_free
+   x3 + 247140 marker_text_apply_to_draw x1 @3c0e1b + 248900
+   c_ui_element_button_container_layout x1 @3c0e2a; 11B int3 pad
+   before it (ret-terminated boundary, verified s489).
+   Gap bodies census-confirm s489: 3b69b0/3b69f0/3b6a20 (zero-lane
+   trio, rope slots 121/148/149, byte-identical to s488);
+   3b8820 (46B live NOENTRY, E-owned rope_hook::set_damage_int x2,
+   slot4 home @0x140b6b000, ret @3b884d, census-confirm s489);
+   3b9600 (80B live NOENTRY, rope_hook slot75 home @0x140b6b238,
+   census-confirm s489); 3ba300 (18B live slot121 leaf, radar
+   slot121-refined s487, census-confirm s489).
+   Downstream census s489 (heads only): 3c0e60 (378B i7890, radar
+   slot133 home @0x140b9f860, ownersx0, census-confirm head only);
+   3c0fe0 (52B i7891, radar slot0 home @0x140b9f438, ownersx0 --
+   slot0 dtor-shaped leaf @3c0fef calls 3ba180 + 95c65c sized-free
+   0x4e0, census-confirm head only); 3c1020 (383B i7892, sonar
+   ctor per PW data row vt_c_scene_vehicle_component_sonar
+   @0x140b8fd78 -- stores sonar vt @3c1033 + 33d820 base call,
+   ownersx0 function rows, census-confirm head only); 3c11a0
+   (381B i7893, sonar dtor-clear head -- stores sonar vt
+   @3c11b7 + [rcx+0x3e8] free via 9b6ac0 @3c11d2, ownersx0,
+   census-confirm head only); 3c1320 (79B i7894, sibling-ctx
+   home @0x140b90140, ownersx0); 3c1380 (437B i7895, sibling-ctx
+   home @0x140b90138, ownersx0); 3c1540 (209B i7896, ownersx0) /
+   3c1620 (230B i7897, ownersx0) / 3c1710 (164B i7898, ownersx0) /
+   3c17c0 (1309B i7899, ownersx0) / 3c1ce0 (403B i7900, ownersx0).
+   17B gap after 3c1320 holds an 8B live NOENTRY tail
+   (@3c1370: 48 89 91 98 03 00 00 c3 -- stores rax->[rcx+0x398],
+   ret; oob/census only s489, walk s490).
+   NO mints s489 (radar slots owned by B/I/J/G lanes; E voxel
+   pair 3b67d0/3b68e0 census-confirm only, byte-identical retained
+   gaps vs s488: 20 windows + 3b5783 window + 3b69a4 window).
+   CORRECTION s489 (s488 J-row lag): SYMBOLS-J.txt gained rows
+   :1779/:1780/:1781 (radar_virtual_608/536/544_ring_screen) for
+   3ba6e0/3bad70/3bb380 since the s488 scan -- owners now x1 each
+   (append-staleness, recorded not joined; band still RECORD-ONLY).
+   Next unowned frontier after s489: 3c0e60 (378B i7890, radar
+   slot133) / 3c0fe0 (52B i7891, radar slot0) / 3c1020 (383B i7892,
+   sonar ctor) / 3c11a0 (381B i7893) / 3c1320 (79B i7894) /
+   3c1380 (437B i7895) -- census/walk s490 (walk joints first,
+   predecessor-ret check per gap; s490 is a hosts DUE year). */
+/* s490 band 3c0e60..3c1e73 walked (RECORD-ONLY, no new struct; all
+   x0 owners, ret/tail-jmp terminated, int3 pads between):
+   3c0e60 (378B i7890 unw 0x140c419f8, radar slot133 + 4 sibling vt
+   homes @0x140b58000/@0x140b5a828/@0x140b8f350/@0x140b901a0,
+   single ret @3c0fd8, vt-dispatch string-build via [rax+0x2b0]/
+   [rax+0x2a8]/[rax+0x420] + str16 reserve/memcpy) /
+   3c0fe0 (52B i7891 unw 0x140bf87f0, radar slot0 home @0x140b9f438,
+   single ret @3c1013, dtor leaf: call 3ba180 + sized-free 0x4e0
+   via 95c65c gated on edx&1) /
+   3c1020 (383B i7892 unw 0x140c41a3c, NO vt home, factory E8-inbound
+   x2, sonar ctor: base ctor 33d820 + stores sonar vt @0x140b8fd78
+   + zero-init 0x150..0x3f8 + 2x composite ctor 2eca80, ret @3c119e) /
+   3c11a0 (381B i7893 unw 0x140c41a9c, NO vt home, factory/3c4b00
+   E8-inbound, sonar dtor-clear: stores sonar vt @3c11be + 7x
+   gated aligned-free lanes + tail-jmp 33da90 @3c1318, ZERO rets) /
+   3c1320 (79B i7894 unw 0x140bf87f0, sibling-ctx home @0x140b90140,
+   single ret @3c136e, gated-clear [this+0x380/388/38c/374]) /
+   gap leaf 3c1370 (8B live NOENTRY, sibling-ctx home @0x140b901a8,
+   mov %rdx,0x398(%rcx); ret @3c1377) /
+   3c1380 (437B i7895 unw 0x140bf9a28, sibling-ctx home @0x140b90138,
+   single ret @3c1534, ring-push x5 to [this+0xb8]+[this+0x100]
+   rings with div/modulo indexing, UNGUARDED div) /
+   3c1540 (209B i7896 unw 0x140bf93f4, sibling-ctx home @0x140b8fd90,
+   single ret @3c1610, 5x component_table_find_slot via
+   [this+0x58] stored to +0x1a0/1c0/160/1e0/298) /
+   3c1620 (230B i7897 unw 0x140bf88e4, sibling-ctx home @0x140b8ffd8,
+   single ret @3c1705, [rdx+0x10]&4-gated 5x named-slot dispatch
+   9059d0/9060a0 on [this+0x148/190/1b0/1d0/288]) /
+   3c1710 (164B i7898 unw 0x140bf8a04, sibling-ctx home @0x140b900c0,
+   single ret @3c17b3, dual ring-push of rcx to [rdx]+[rdx+0x18]) /
+   3c17c0 (1309B i7899 unw 0x140c41b1c, sibling-ctx home @0x140b8ff98,
+   single ret @3c1cdc, sonar tick: veh [this+0x58]+0x40 flag cmova
+   gates + mat3 compose x3 + UNGUARDED divl x2 loops over
+   [this+0x3b8/3e8] rings + draw submits) /
+   3c1ce0 (403B i7900 unw 0x140c41b4c, sibling-ctx home @0x140b900c8,
+   single ret @3c1e72, [this+0x375]-gated: alloc 0x20 + int-vec
+   0.25f-scale transform via [r8] matrix + ring-push via
+   [this+0x300] + 8c7860 publish).
+   NO mints s490 (radar slot133/0 owned by B/I/J + sonar ctor/dtor
+   + sibling-ctx slots owned by B/J lanes; E voxel pair
+   3b67d0/3b68e0 census-confirm only, byte-identical retained
+   gaps vs s489: 20 windows + 3b5783 window + 3b69a4 window).
+   Sonar vt @0x140b8fd78 qwords: [-1]=0x140be0328 (COL),
+   [0]=0x1403c4b00 (dtor), [1]=0x140327dd0, [2]=0x140327f60 --
+   census-only s490, walk s491.
+   Next unowned frontier after s490: 3c1e80 is OWNED x3 (D/I,
+   holder_ratio_scan) -- first unowned begins at/after 3c1e80:
+   3c4850 (686B i7902) / 3c4b00 (52B i7903) / 3c4b40 (2496B i7904) --
+   census/walk s491 (walk joints first, predecessor-ret check per
+   gap; hosts DUE push to ~s500). */
+/* s492 band after 3c72c0 (logic-gate slot107 OWNED x2, census-confirm only):
+   FUSED 3cbc10 (1686B logical: head 83B + parks 8B + body 1181B + flag-clear
+   leg 27B + publish legs 363B + epilogue 24B; logic-gate vt slot108 HEAD home
+   @0x140b75370, ownersx0, single ret @3cc2a5) / 3cc2b0 (82B, NO vt home,
+   E8-inbound x10 from 3c72c0, ownersx0, dual rets @3cc2eb+3cc301) /
+   3cc310 (82B, NO vt home, E8-inbound x1 from 3c72c0, ownersx0, dual rets
+   @3cc34b+3cc361) / OWNED 3cc370 (286B, network_outgoing_state_serializer_b
+   _inline_87_producer_owner_thread x2 symbols.txt:4590 + SYMBOLS-I.txt:2464,
+   census-confirm only) / gap leaves 3cc490 (42B live NOENTRY, logic-gate
+   vt slot128 home @0x140b75410, dual rets @3cc4b6+3cc4b9) / 3cc4c0 (99B live
+   NOENTRY, logic-gate vt slot129 home @0x140b75418, single ret @3cc522) /
+   FUSED 3cc530 (1970B logical head 137B + leg 682B + leg 1151B, logic-gate
+   vt slot68 HEAD home @0x140b75230, ownersx0, single ret @3ccce1) /
+   3cccf0 HEAD (137B prolog + mode dispatch, logic-gate vt slot142 home
+   @0x140b75480, ownersx0, jumps to 3ce1e3 / 3cd98c / 3cd697 / 3ccfe4 /
+   3cd62d mid-legs -- head+successors ONE logical body, walk s493).
+   Legs 3cbc63/3cbc6b/3cc108/3cc123 NEVER mint separately;
+   successors 3ccd79..3ce1e3 stay RECORD-ONLY s492 (owner-lane handoff,
+   do NOT mint s493 without that lane's call).
+   Next unowned frontier after s492: 3ccd79 (2244B i7934) -- census/walk
+   s493 (3cccf0 dispatch joints first). */
+/* s493 band after 3cc530 (logic-gate slot68 fused, RECORD-ONLY s492):
+   FUSED 3cccf0 (6548B logical: head 137B + leg 2244B + epilogue leg 90B +
+   leg 1077B + leg 871B + leg 944B + last frag 1185B; logic-gate vt slot142
+   HEAD home @0x140b75480, ownersx0, single instruction ret @3cd696 in
+   epilogue leg 3cd63d, last frag 3ce1e3 exits via tail-jmp @3ce67f ->
+   epilogue leg 3cd63d (SHARED unwind 0x140c4228c with epilogue leg)).
+   Head/arm map (veh [veh+0xe70] mode): 0x17 -> last frag 3ce1e3 (euler
+   [this+0x8c0/8c4] sign-flip/mulss-pi + [veh+0x2b8] 0x40000/0x8000000 gates
+   + [this+0x691/692] byte gates + alloc/copy/publish + matmul);
+   0x1f -> mid-leg @3cd98c in leg 3cd697 (cmpb [rbp+0x4e0] gate +
+   comisd bounds [r8+0x60/68] -> mid-leg @3cdf6e in leg 3cde33);
+   0x29 -> leg-begin 3cd697 (cmpb [rbp+0x4e0] gate + identity-row/
+   mulss-by-2pi publish); 0x2a -> mid-leg @3ccfe4 in leg 3ccd79
+   (veh [veh+0x7b0..0x7ec] widen -> packet + publish lanes);
+   0x3a -> fall-through copy lanes (quad-copy loops + 323360 publish) /
+   identity-row build (17a260 + 9a1120 + 323360 publish).
+   Leg-enter branch hits: 3cd63d x4 from last frag 3ce1e3 (@3ce2b8
+   jbe-8000000 / @3ce2c6 je-691 / @3ce2d1 jne-mode / @3ce67f tail-jmp);
+   3cd697 x1 (chained je @3ccd8d); 3ce1e3 x1 (head je @3cccd73);
+   3ccd79/3cdacc/3cde33 x0 (pure fall-through).
+   Legs 3ccd79/3cd63d/3cd697/3cdacc/3cde33 NEVER mint separately;
+   last frag 3ce1e3 NEVER mint separately (RECORD-ONLY s493,
+   owner-lane handoff, do NOT mint s493 without that lane's call).
+   Next unowned frontier after s493: 3cec70 (4819B i7941) -- census/
+   walk s494 (3cec10 live-gap leaf (101B gap after owned 3ce690)
+   jointly with 3ce690 census-confirm tail first). */
+/* s494 band after owned 3ce690 (logic-gate slot87, G-owned x2, census-confirm
+   only s494):
+   gap leaf 3cec10 (96B live NOENTRY 3cec10..3cec69, logic-gate slot5 home
+   @0x140b75038, ownersx0, dual rets @3cec50+3cec68, bool gate:
+   [veh+0x2b8] 0x2000/0x8000000 bits + [veh+0xe70] mode bt-masks
+   0xb81120097810 (<=0x2f) / 0x609000000000000 (<=0x3a)).
+   3cec70 (4819B i7941, logic-gate slot67 home @0x140b75228, ownersx0, single
+   instruction ret @3cfeb8; live code ..3cfeb8 + 138B jump-table tail to
+   3cff43 (index table @3cff0c + dword RVA table @3cfebc) -- NOT code past
+   the ret). 3cff50 (4651B i7942, logic-gate slot76 home @0x140b75270,
+   ownersx0, single ret @3d117a). 3d1180 (1747B i7943, logic-gate slot133
+   home @0x140b75438, HOSTS DUE body, ownersx0, single ret @3d1851).
+   sea 3d1860 (640B live NOENTRY 3d1860..3d1ad2, logic-gate slot64 home
+   @0x140b75210, ownersx0, dual rets @3d1ace+3d1ad1, +0x350/+0x5f0
+   match-increment lanes). 3d1ae0 (1598B i7944, logic-gate slot74 home
+   @0x140b75260, ownersx0, single ret @3d211d). 3d2120 (52B i7945,
+   logic-gate slot0 home @0x140b75010, ownersx0, dual rets @3d2135(operand)/
+   3d2153 -- vector-deleting-dtor wrapper: call 3d2160 + gated sized-free
+   0xa58 via 95c65c). 3d2160 (914B i7946, NO vt home, ownersx0, ZERO rets +
+   tail-jmp @3d24ed -> 33da90).
+   3d2500 (23B i7947, NO vt home, E8-inbound only from 3c72c0 @3c930d) /
+   3d2520 (23B i7948, NO vt home, E8-inbound only from 3c72c0 @3ca935) --
+   23B rcx-forward wrappers to 8eae40/8eab10, dual operand+ret c3 each.
+   3d2540 (97B i7949, vt home @0x140b0ce98) / 3d25b0 (111B i7950, home
+   @0x140b0cff8) / 3d2620 (52B i7951, home @0x140b0cc50) / gap leaf 3d2660
+   (32B live NOENTRY, home @0x140b0cf90) / 3d2680 (177B i7952, NO vt home,
+   E9-inbound tail x2 from 5401cc/54039c) -- all ownersx0, ret-terminated
+   (3d2620/3d2680 single ret; 3d2540/3d25b0 single ret).
+   FUSED 3d2740 (270B logical: head 33B + leg 75B + leg 126B + leg 36B +
+   epilogue leg 5B, gap0 throughout, ownersx0, ZERO rets across head+leg
+   3d2761; rets @3d27ab in leg + @3d2829 in leg + @3d2852 in epilogue leg;
+   NO vt home; E8-inbound x6 into head; leg-begin hits 3d27ac x1
+   (je @3d278b), 3d282a x1 (jne @3d27fa), 3d284e x1 (cond32 je @3d2754);
+   3d2761 x0 pure fall-through).
+   3d2860 (52B i7958, home @0x140b0cc38, ownersx0, dual rets @3d2875(operand)/
+   3d2893 -- vector-deleting-dtor wrapper twin of 3d2120: call 3d28a0 +
+   gated sized-free 0x198 via 95c65c). 3d28a0 (126B i7959, NO vt home,
+   ownersx0, ZERO rets + tail-jmp @3d2919 -> 33da90; E8-inbound x1 self-arm
+   @3d286f + E9 x6 incl x4 NOENTRY-gap @a1a425..).
+   3d2920 (1061B i7960, connector ctor, NO vt home, ownersx0, dual rets
+   @3d2d19(operand)/3d2d44; vt stores 0xb0cc38 then 0xb5bd98) / gap leaf
+   3d2d50 (32B live NOENTRY, home @0x140b5c160) / 3d2d70 (985B i7961, home
+   @0x140b5c158) / 3d3150 (526B i7962, home @0x140b5bdb0) / 3d3360 (352B
+   i7963, home @0x140b5c1c8, gap0 successor) / 3d34c0 (46B i7964, home
+   @0x140b5c1d0) / gap leaf 3d34f0 (16B live NOENTRY, home @0x140b5bdc0) /
+   3d3500 (1446B i7965, home @0x140b5bfb0) -- all ownersx0.
+   Owned successor 3d3ab0 (404B i7966, E/I-owned clear_linked_partner_pair_
+   fields_v2 x3, census-confirm only s494; CONFLICTS pat x1 E-vs-I).
+   Legs 3d2761/3d27ac/3d282a/3d284e NEVER mint separately;
+   next-frag 3d3c44 (711B i7967, ownersx0) stays RECORD-ONLY s494
+   (owner-lane handoff, do NOT mint s494 without that lane's call).
+   Next unowned frontier after s494: 3d3c44 (711B i7967) -- census/walk
+   s495 (3d3ab0 census-confirm tail + 10B pad joint first). */
+/* s495 band after owned 3d3500 tail (connector slot67 home @0x140b5bfb0, s494):
+   OWNED 3d3ab0 (404B i7966, clear_linked_partner_pair_fields_v2 x3,
+   census-confirm only s495; CONFLICTS pat x1 E-vs-I) is the HEAD of a fused
+   3-frag gap0 body (404+711+325B spans; live ..ret @3d4024 + 40B jump table
+   @3d4028..3d404f) -- heads/mode dispatch on [veh+0xe7c] (<=9 -> table
+   3d4028, default -> 3d3efa), legs 3d3c44 (711B i7967, ownersx0, qword
+   homes x0, branch-hits x0: 1a6280/1a6420/1a69e0/1a67f0 unlink arms +
+   ring-scan/remove divs, 0 instruction rets) / 3d3f0b (325B i7968,
+   ownersx0, qword homes x0, branch-hits x0: ctx-clear 290c10 + mode-6
+   ring-clear with 3x divl 0x9a0(%rbx) @3d3f6a/3f93/3fbc; single
+   instruction ret @3d4024 in epilogue; bare-enter at legs crash-shaped).
+   3d3c44/3d3f0b NEVER mint separately -- cite the 3d3ab0 head row
+   (SYMBOLS-E:1063) together (s93 extent 3d3ab0..3d4024 confirmed s495).
+   3d4050 (10036B span i7969, ownersx0, NO vt home, qword homes x0,
+   E8-inbound x1 from 54a6ee: calibrated frame -0x318(%rbp) sub 0x3e0 +
+   xmm6-15 parks + cookie @[rbp+0x230]; partner-link gate [part+0x950];
+   veh-mode 0xe7c computed dispatch @3d434c..436d (cmp 9 -> ja 3d66f9;
+   table @3d675c) + 17a9a0 x21 publish lanes; ring-append divs
+   div %r8d @3d4dfb (cap=[r13+0x38], grow 8e2260 precedes) / @3d5cb5
+   (cap=[rbx+8]) -- capacity never zero-tested in-span; single ret
+   @3d675a; live code ..3d675a + 40B jump table @3d675c..3d6783 -- NOT
+   code past the ret). 12B int3 pad @3d6784..3d678f before owned
+   successor 3d6790 (978B i7970, connector slot107 home @0x140b5c0f0,
+   B/I-owned x3, census-confirm only s495; CONFLICTS pat x1 B-vs-I).
+   Next unowned frontier after s495: 3d6b70 (3304B i7971, connector
+   slot108 home @0x140b5c0f8, ownersx0) -- census/walk s496 (14B pad
+   joint after owned 3d6790 first). */
+/* s496 band after owned 3d6790 tail (connector slot107 home @0x140b5c0f0,
+   s495): OWNED 3d6790 (978B i7970, connector slot107_tick_Bcost x3,
+   census-confirm only s496; CONFLICTS pat x1 B-vs-I) ends ret @3d6b61 +
+   14B int3 pad -- TRUE boundary before 3d6b70.
+   3d6b70 (3304B i7971, connector slot108 home @0x140b5c0f8, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140c42a08: calibrated frame
+   -0x60(%rbp) sub 0x160 + xmm6-15 parks + cookie @[rbp-0x50]; veh-pos
+   loads [veh+0xe80..0xe94] + 17a9a0 publish x3; veh-mode [veh+0xe7c]
+   zero-test @3d7092 -> nonzero arm @3d7412 (cmp 2), zero arm = 4x
+   175500 vec3-zero lanes; ring-index divl 0x9f0(%rsi) @3d6efb (index
+   [rsi+0x9f4]+r14d, count-gate cmp [rsi+0x9f8]=0x9f8 @3d6ec3 jbe
+   3d7086, NO cap zero-test in-span) + divl 0xa08(%rsi) @3d727c/@3d75fc
+   (index [rsi+0xa0c]+r12d, count [rsi+0xa10]); float divss sites
+   @3d6e97 (300.0 const) / @3d6fc7 / @3d7348 / @3d76c8 (soft -- no
+   #DE); ring frees 9b6ac0 x2 + zero hdrs @3d77a0/3d77ce; single ret
+   @3d7857). 24B gap after it holds live NOENTRY leaf 3d7860 (9B,
+   connector slot148 home @0x140b5c238, ownersx0: movss [0x140bb4cb8]
+   =500.0f + ret @3d7868 -- census-confirm s496, first walk s496).
+   FUSED slot142 body headed at 3d7870 (connector slot142 home
+   @0x140b5c208, ownersx0, qword homes x1, branch-hits x0; HEAD prolog
+   complete: mov %rbx,0x18(%rsp) @3d7870 + push r13/r14/r15 + sub
+   0x70; stack-byte gates [rsp+0xc0]/[rsp+0xc8] je/jne -> epilogue
+   3d79c9; ZERO instruction rets in head; delayed rsi park in leg
+   3d78a7 @3d78a7; linked-flag test [rsi+0x2b8] & 0x100000 ja ->
+   3d79c1; byte gates [rcx+0x971]/[rsp+0xb8] je -> 3d79c1; body leg
+   3d78ea: 296940 + divss-vs-300.0/maxss/mulss [rbx+0x944] +
+   323cc0 publish; leg 3d79c1 = 8B rsi-restore fall-through; epilogue
+   leg 3d79c9 (19B, single ret @3d79db) -- all FIVE frags ONE logical
+   body 364B (55+67+215+8+19 spans, live ..ret @3d79db; bare-enter at
+   any leg crash-shaped); NEVER mint legs separately, cite the
+   3d7870 head begin together). 4B pad after it, then:
+   3d79e0 (905B i7977, ownersx0, connector slot76 home @0x140b5bff8,
+   qword homes x1, branch-hits x0, unw 0x140bf88e4: fresh prolog
+   (parks rbx/rbp/rsi @[rsp+8/0x10/0x18], push rdi, sub 0x30);
+   testb $4,[rbp+0x10] @3d7a05 jbe -> 3d7cc0 (flag-off arm); 9059d0
+   x6 publish lanes over fields +0x198/+0x1b8/+0x248/+0x1d8/+0x210/
+   +0x268 + 905c20/9060a0 aux lanes; [rbx+0x20]/[rbx+0x24] mode lanes
+   -> 192ce0 bit-lane @3d7b44/@3d7c58; bit-queue pop/push lanes
+   [rcx+8]/[rcx+0x10] guarded by cmp4 (jb skip -- NO div); 8f3de0 +
+   950b70 tail lanes; single ret @3d7d68). 7B pad, then:
+   FUSED slot68 body headed at 3d7d70 (887B i7978, connector slot68
+   home @0x140b5bfb8, ownersx0, qword homes x1, branch-hits x0,
+   unw 0x140c42af4: COMPLETE fresh prolog -- calibrated frame
+   -0x148(%rbp) sub 0x210 + xmm6/7/11/12 parks + cookie @[rbp+0x98];
+   vec3 zero/init lanes (movsd [0x140bb4640]=1.0f64 @3d7db9 + 175500
+   x1 in 3x12B loop @3d7df8); publish 17a9a0 x2 + 1773a0 x1; matmul/
+   addsd lanes over [r13+0x18..0x88]; veh-mode dispatch tail
+   (movslq [veh+0xe7c] @3d805b; cmp 8 @3d80de; ja -> epilogue-leg
+   3d87a7 @3d80e1 -- ZERO instruction rets in head, falls/jumps to
+   leg 3d80e7 mid-expression (xmm8 park) with NO fresh prolog;
+   dispatch leg 3d80e7 (1728B i7979, ownersx0, qword homes x0,
+   branch-hits x0, unw 0x140c42b28: case-index jmp *rcx @3d8114 via
+   dword table @3d87e8 (9 live entries @3d87e8..3d880b: 0->3d86ac /
+   1,4,5->3d878c-epilogue / 2->3d8116 / 3,7,8->3d86ac / 6->3d840f);
+   1bec10 x6 + 1c0d20 x3 lanes; divl 0x9a0(%rdi) @3d8541 (index
+   [rdi+0x9a4]+ebx, NO cap zero-test in-span) + divss @3d858a; case
+   converges jmp -> 3d878c xmm-restore; ZERO rets in leg) into
+   epilogue leg 3d87a7 (101B i7980, ownersx0, qword homes x0,
+   branch-hit x1 cond32-ja from head @3d80e1, unw 0x140c42b44:
+   cookie 95c3a0 + calibrated pops + single ret @3d87e4; span
+   ..3d880c with nopl @3d87e5 + dword table @3d87e8..3d880b DATA --
+   NOT code; bare-enter at legs 3d80e7/3d87a7 crash-shaped) --
+   all THREE frags ONE logical body 2716B spans (887+1728+101),
+   live ..ret @3d87e4 + table -- NEVER mint legs separately, cite
+   the 3d7d70 head begin together). 180B gap after the table:
+   live NOENTRY body 3d8810 (connector slot64 home @0x140b5bf98,
+   ownersx0, qword homes x1: [this+0x920] identity gate + int
+   add-to-[this+0x910] lane @3d884f + [this+0x1a8] identity ->
+   [this+0x1a0]=r9b store @3d8883; single ret @3d888a) + live NOENTRY
+   leaf 3d8890 (connector slot75 home @0x140b5bff0, ownersx0 s496:
+   [this+0x920]/[this+0x910] + [this+0x1a8]/[this+0x1a0] bool lanes,
+   dual rets @3d88b8/@3d88bb) + 4B int3 pad @3d88bc..3d88bf before
+   3d88c0 (1054B i7981, connector slot74 home @0x140b5bfe8, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140c3f984: fresh prolog
+   (parks + sub 0x90); alloc-gated lanes 95ca68(0xa8) @3d8907 +
+   95ca68(0xc8) @3d8971 + 17ca10/9a1120 string lanes + 9b6ac0 frees
+   x3; single ret @3d8cdd) -- census/walk s497 (3d8ce0 onward).
+   Next unowned frontier after s496: 3d8ce0 (52B i7982, ownersx0)
+   -- census/walk s497 (180B-gap leaf census-confirm first). */
+/* s497 band after 3d88c0 (connector slot74, walked s496; census-confirm
+   only s497 -- 96B head byte-identical to s496 body dump, verify sec K):
+   3d88c0 ends single ret @3d8cdd + 2B int3 pad -- TRUE boundary.
+   3d8ce0 (52B i7982, connector slot0 home @0x140b5bd98, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140bf87f0: fresh prolog
+   (park rbx @[rsp+8], push rdi, sub 0x20); call 3d8d20 @3d8cef;
+   test $1,%bl @3d8cf4 je skip; mov $0xb40,%edx + call 95c65c (sized
+   free, alloc 0xb40 = CONNECTOR factory size); restore rbx; ret
+   @3d8d13 -- scalar-deleting-dtor wrapper over 3d8d20; span 0xc3 x2 =
+   operand inc %ebx @3d8cf5 + the ret). 12B pad, then:
+   3d8d20 (403B i7983, ownersx0, qword homes x0, branch-hit x1 E8 from
+   3d8ce0 @3d8cef, unw 0x140c42b54: NO complete prolog at head --
+   opens `mov %rbx,0x18(%rsp) @3d8d20; mov %rsi,0x20(%rsp); mov
+   %rcx,0x8(%rsp); push rdi; sub 0x20` then `call 3458f0(rcx+0xa38)
+   @3d8d3e`; seven count-gated free+zero lanes (9b6ac0 x8: rings
+   a00/a08, 9e8/9f0, 998/9a0, +0x238/+0x240@+0x630, +0xa0/+0xa8@+0x340,
+   +0x20/+0x28@+0x268, +0x20/+0x28@+0x210, +0x20/+0x28@+0x1d8);
+   tailrestores rbx/rsi then `jmp 3d28a0 @3d8eae` -- ZERO instruction
+   rets in span (0xc3 x0); entered ONLY via 3d8ce0 call; tail target
+   3d28a0 is a .pdata begin (s494 band) -- cite 3d8ce0+3d8d20 together).
+   13B pad, then OWNED neighbour:
+   3d8ec0 (304B i7984, OWNED x3 I/J -- symbols.txt:4594 + SYMBOLS-I:2456
+   + SYMBOLS-J:599; CONFLICTS pat x1 I-vs-J s497; census-confirm +
+   joint-walk only s497, NOT walked as E body): fresh prolog (parks
+   rbx/rbp/rsi/rdi/r12-r15, sub 0x20); ring loop over [rdx+0x1c0/1c8/
+   1cc/1d0] with divl 0x1c8(%r15) @3d8f05 -- divisor NEVER zero-tested
+   in-span (count cmp [0x1d0] r12d @3d8ef1 tested, capacity 0x1c8 not);
+   95ca68(0x20) alloc @3d8f38 + 0x85-tagged event build (alloc 0x20,
+   [rax+8]=0x85, vt [rax]=0x140b64690) + ring push via [rbx+0x18]
+   (8e2260 x1); single ret @3d8fef. The gap0 joint 3d8ec0->3d8ff0 is a
+   TRUE boundary (predecessor ends in ret @3d8fef, successor opens
+   with COMPLETE fresh prolog -- gap0 alone does NOT make 3d8ff0 a leg;
+   the branch-census "cond8-77 @3d8e96" hit into 3d8ec0 is a FALSE
+   positive: byte 0x77 @3d8e96 is the DISPLACEMENT byte (mid-insn) of
+   `mov %rsi,0x20(%rdi) @3d8e91` in 3d8d20 -- no real cond8 reaches
+   3d8ec0; real inbound = E8 x3 from 0x14049e850 @49ee70/49f099/
+   49f265). 3d8ff0 (133B i7985, ownersx0, qword homes x0, branch-hits
+   x2 E8 from factory 4605a0 @460c4e + 4bb890 @4bbf6b, unw 0x140c42c38:
+   fresh prolog (park rcx @[rsp+8], push rbx, sub 0x20); base ctor
+   33d820 @3d8ffd; stores door_custom vt 0x140bb10b8 (PW data row
+   vt_c_scene_vehicle_component_door_custom, factory id30 alloc 0x1a8)
+   @3d900a + zero inits +0x148/+0x158/+0x160/+0x168 + subobj vt
+   0x140b7f8e8 @+0x150 (input-bool) + subobj @+0x170 (vt 0x140b696f8/
+   0x140b5f458 double-store) -- DOOR_CUSTOM ctor; single ret @3d9074;
+   span 0xc3 x2 = operand @3d906e mov %rbx,%rax + ret). 11B pad, then:
+   3d9080 (188B i7986, door_custom slot120 home @0x140bb1478, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140bf8a04: fresh prolog
+   (parks rbx/rsi, push rdi, sub 0x20; rbx=rcx+0xb8 subobj); 2f13e0
+   @3d909c + 8e2260 x2 grow gates (cmp cap-vs-count, cmovb min 0x20);
+   ring pushes of lea [rdi+0x150] @3d90cd + lea [rdi+0x170] @3d9110
+   with div %r9d @3d90df/@3d9127 / r9d=[rbx+8] cap dword -- NO cap
+   zero-test in-span (grow gate tests count==cap, divisor is cap);
+   single ret @3d913b). 4B pad, then:
+   3d9140 (101B i7987, door_custom slot3 home @0x140bb10d0, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140bfc3fc: rex push rdi +
+   sub 0x30 (no parks); [rcx+0x148]=0 @3d9149; 324a70 x2 (r8=0 then
+   r8=1, r9=0) -> [rdi+0x180] @3d9183 + [rdi+0x160] @3d9198; single
+   ret @3d91a4). 11B pad, then:
+   3d91b0 (130B i7988, door_custom slot76 home @0x140bb1318, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140bf88e4: fresh prolog
+   (parks rbx/rbp/rsi, push rdi, sub 0x30); 32d590 @3d91d0;
+   testb $4,[rbx+0x10] @3d91d5 jbe -> epilogue @3d921d; 9059d0 x2
+   publish lanes (subobj +0x150 w/ tag vt 0x140b6c730 @3d91f7 +
+   subobj +0x170 w/ tag vt 0x140b756d0 @3d9218); single ret @3d9231;
+   span 0xc3 x2 = operand inc %ebx @3d97aa-shape... (byte @3d9209 =
+   modrm of inc %ebx @3d9208) + ret). 78B gap after it: 14B int3 +
+   live NOENTRY body 3d9240 (door_custom slot107 home @0x140bb1410,
+   ownersx0, qword homes x1, branch-hits x0: [rcx+0x148] gate je ->
+   ret @3d924a; [rax+0xe08]==4 ne -> ret @3d9257; [rdx+0x7b]=[rcx+
+   0x168]b @3d9260; [rcx+0x188]=([rax+0x7a]==0) @3d926e-71; single
+   ret @3d9277) + 8B int3 pad before 3d9280. 8B pad, then:
+   3d9280 (104B i7989, door_custom slot0 home @0x140bb10b8, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140c42c74: fresh prolog
+   (parks rbx/rcx, push rbp/rsi/rdi, sub 0x20); free+zero lane over
+   subobj +0x170 (cmp [rdi+0x28] @3d92a4, 9b6ac0 @3d92ad); 33da90
+   @3d92c0; test $1,%sil @3d92c5 je skip; mov $0x1a8,%edx + 95c65c
+   (sized free, alloc 0x1a8 = DOOR_CUSTOM factory size) @3d92d3;
+   single ret @3d92e7; span 0xc3 x2 = operand inc %ebx-shape @3d92da
+   (ff c3) + ret -- scalar-deleting-dtor over the +0x170 lane).
+   23B gap after 3d92f0 (below): 7B int3 + live NOENTRY leaf 3d93e0
+   (door slot121 home @0x140b6c4d8 + door_manual slot121 @0x140b19818 +
+   door_manual_sliding slot121 @0x140b1a080, ownersx0, qword homes x3,
+   branch-hits x0: movb $0,[rcx+0x1e8] @3d93e0 + ret @3d93e7 -- 8B;
+   the +0x1e8 byte 3d9540 tests/writes). 3d92f0 (233B i7990, door
+   ctor, ownersx0, qword homes x0, branch-hits x7 E8 from factory
+   4605a0 @46098a/460e23/460e89 + 461360 @46138d + 4bb890 @4bbca6/
+   4bc19e/4bc1fb, unw 0x140c42cb4: fresh prolog (parks rbx/rcx, push
+   rdi, sub 0x20); base ctor 33d820 @3d9302; stores door vt 0x140b6c110
+   (PW vt_c_scene_vehicle_component_door, factory id13 alloc 0x2f8 --
+   SAME begin is ctor for door id13 + door_manual id50 + door_manual_
+   sliding id51, all alloc 0x328 except door alloc 0x2f8) @3d930f +
+   zero inits +0x148..+0x1e8 + subobj vts 0x140b7f8e8 @+0x180 (input-
+   bool) / 0x140b894d8 @+0x1a0 (electric) @3d9373 + 28fbc0(this+0x1f0)
+   @3d93be + [rbx+0x2f0]=0 @3d93c4; single ret @3d93d8; span 0xc3 x2 =
+   operand @3d93cd mov %rbx,%rax + ret). 11B pad, then:
+   3d93f0 (213B i7991, door slot120 home @0x140b6c4d0, ownersx0, qword
+   homes x1, branch-hits x0, unw 0x140bf88f8: fresh prolog (parks
+   rbx/rbp/rsi, push rdi, sub 0x20; rbx=rcx+0xb8); 2f13e0 @3d9411 +
+   8e2260 x2 grow gates; TWO ring pushes (lea [rdi+0x180] + lea
+   [rdi+0x1a0] w/ [rsi+0x10]=rdi + [rsi+0x38]=0 stores) with div %r9d
+   @3d945b (r9d=[rbx+8] cap) + div %r8d @3d94ab (r8d=[rbx+8] cap of
+   SECOND ring @+0x100) -- NO cap zero-test in-span at either site;
+   inter-push stores [rsi+0x10]=rdi @3d946c / [rsi+0x38]=0 @3d9470
+   (rsi=lea [rdi+0x1a0] @3d944b); single ret @3d94c4). 9B pad, then:
+   3d94d0 (103B i7992, door slot3 home @0x140b6c128, ownersx0, qword
+   homes x1, branch-hits x0, unw 0x140bfc3fc: rex push rdi + sub 0x30;
+   324a70 x2 (r8=1/r9=0 then r8=1/r9=4) -> [rdi+0x190] @3d9506 +
+   [rdi+0x1b8] @3d951f; [rdi+0x2f0]=0 @3d9526; single ret @3d9536 --
+   twin of 3d9140 w/ door field offsets +0x190/+0x1b8). 9B pad, then:
+   3d9540 (423B i7993, door slot76 home @0x140b6c370, ownersx0, qword
+   homes x1, branch-hits x0, unw 0x140c42ce8: fresh prolog (parks
+   rbx/rbp/rsi/rdi, push r14, sub 0x40); 32d590 @3d9566; testb $4,
+   [rsi+0x10] jbe -> @3d964f; publish lanes 9059d0 (subobj +0x180,
+   tag vt 0x140b6adc8) @3d9591 + 9060a0 (subobj +0x1a0, tag vt
+   0x140b73158) @3d95af; [rbx+0x20] mode lane: ==0 -> cmpb $1,
+   [rbx+0x24] + [rdi+0x1e8] cmp -> 192ce0 bit-lane @3d95e7 (r9=lea
+   [rdi+0x1e8], r8=vt 0x140b5eef4) / ==1 -> bit-queue pop/push lanes
+   over [rcx+8]/[rcx+0x10] guarded by cmp4 (jb skip -- NO div) +
+   [rdi+0x1e8]=sete @3d9649; testb $2,[rsi+0x10] arm:
+   [rdi+0x170] null-gated 17ca10(0xd)/9a1120/21c920 string lane
+   @3d967f-9b2; single ret @3d96e6). 12B pad, then:
+   3d96f0 (340B i7994, door slot134 home @0x140b6c540, ownersx0, qword
+   homes x1, branch-hits x0, unw 0x140c39e30: fresh prolog (parks
+   rbx/rdx, push rbp/rsi/rdi/r12-r15, sub 0x30); 17ca10(5) + 9a1120
+   head @3d9734/9751; ring scan over [rdi+0x240/248/24c/250] (rdi=
+   [rcx+0x58]): count r14d=[rdi+0x250] @3d9759 ZERO-tested je ->
+   epilogue @3d9763; body div %r15d @3d9784 (r15d=[rdi+0x248] CAP --
+   NEVER zero-tested in-span; only count 0x250 is tested) + 9a1850
+   tag cmp; hit leg @3d97f8: second div %r15d @3d9800 + divl
+   0x28(%r8) @3d9827 (idx=[r8+0x2c], cap=[r8+0x28] -- NO cap zero-test
+   in-span; je @3d981f tests FLAGS not divisor) -> [rsi+0x2a4];
+   single instruction ret @3d97f7 (span 0xc3 x3 = operand inc %ebx
+   @3d97aa + operand @3d97fd?? -- bytes ff c3 @3d97aa + c3 @3d97f7
+   (ret) + operand @3d97fd?? byte-verified: 0xc3 @3d97aa is inside
+   `inc %ebx @3d97aa`, @3d97f7 is the ret, @3d97fd is displacement
+   byte of `add %ebx,%eax @3d97fc`?? -- cite counts only s497).
+   13B pad, then:
+   3d9850 (35B i7995, door slot135 home @0x140b6c548, ownersx0, qword
+   homes x1, branch-hits x0, unw 0x140bf87fc: rex push rbx + sub 0x20;
+   lea [rcx+0x1f0] + 28fd10 call @3d9860; [rbx+0x68]=0 @3d9865
+   (=[rcx+0x258]); single ret @3d9872 -- subobj clear leaf).
+   3B pad, then:
+   3d9880 (1773B i7996, door slot92 home @0x140b6c3f0 + door_manual_
+   sliding slot92 home @0x140b19f98, ownersx0, qword homes x2,
+   branch-hits x0, unw 0x140c42d1c: calibrated frame -0x228(%rbp)
+   sub 0x2f0 + xmm6-10 parks + cookie @[rbp+0x198]; veh-pos lanes
+   ([rcx+0x18] movups + [rcx+0x28] movsd + 0.25f mulss @[0x140bb403c]
+   + 17a9a0 publish @3d9974) + mat lanes (1.0f64 @[0x140bb4640] seed
+   @3d98fa w/ xmm10 zero lanes +0x8/+0x28/+0x48) + 175500 x2 zero
+   lanes @3d9c09/9c89 + 9a1120 x2 @3d9a3a/9c7d + 1773a0 @3d9d3b +
+   1a4d30/1a6b20/1a66a0/1a84f0/1a85b0/1a8670 lanes + cookie 95c3a0
+   @3d9f39; f32 consts [0x140bb6380]=-0.0f (xorps @3d9a65) /
+   [0x140bb413c]=0.5f (addss @3d9a69) / [0x140bb50b0]=-1.0f /
+   [0x140bb4d44]=10000.0f; single ret @3d9f6c (span 0xc3 x3 = modrm
+   cvtps2pd @3d99c9 + modrm cvtss2sd @3d9da1 + ret) -- door tick pose
+   lane twin of connector 3d6b70 @3d9f07-2a). 3B pad before successor
+   3d9f70 (100B i7997, ownersx0) -- census/walk s498.
+   Next unowned frontier after s497: 3d9f70 (100B i7997 unw
+   0x140bf87f0, ownersx0) / 3d9fe0 (122B i7998 unw 0x140c38e7c, x0) /
+   3da080 (595B i7999 unw 0x140c42d50, x0) / 3da7d0 (1078B i8001 unw
+   0x140c39b84, x0; predecessor 3da2e0 i8000 OWNED -- census-confirm
+   only s498) -- census/walk s498 (door-vt slot census first). */
+/* s498 band after 3d9880 (door slot92, walked s497; census-confirm
+   only s498 -- 96B head byte-identical to s497 body dump, verify sec K):
+   3d9880 ends single ret @3d9f6c + 3B int3 pad -- TRUE boundary.
+   3d9f70 (100B i7997, door slot93 home @0x140b6c3f8 + door_manual_
+   sliding slot93 home @0x140b19fa0, ownersx0, qword homes x2,
+   branch-hits x0, unw 0x140bf87f0: fresh prolog (park rbx @[rsp+8],
+   push rdi, sub 0x20; rdi=rdx ctx, rbx=rcx this); [rcx+0x158]=0
+   @3d9f7d; lane-1 [rcx+0x178] test je -> lane-2 @3d9faa; rcx=rdi;
+   call 1a67f0 @3d9f9a; [rbx+0x178]=0 @3d9f9f; lane-2 [rbx+0x170]
+   test je -> epilogue; rcx=rdi; call 1a4ec0 @3d9fb9; [rbx+0x170]=0
+   @3d9fbe; single ret @3d9fd3; span 0xc3 x1 = the ret -- subobj ptr
+   clear lane). 12B pad, then:
+   3d9fe0 (122B i7998, slot103 homes x4 (door/manual/manual_sliding/
+   door_dock), ownersx0, qword homes x4, branch-hits x0, unw
+   0x140c38e7c: fresh prolog (park rbx @[rsp+0x20], push rdi, sub
+   0xb0; cookie @3d9ff7; rax=r8 carry, rdi=rdx, rbx=rcx); [rcx+0x170]
+   r8 test je -> epilogue @3da039; r8+0x18; rcx=lea [rsp+0x20];
+   rdx=rax; call 17a260 @3da020; rdx=[rbx+0x170]; r8=lea [rsp+0x20];
+   rcx=rdi; call 1a6b20 @3da034; cookie 95c3a0 @3da044; single ret
+   @3da059 -- publish lane gated on +0x170 ptr). 38B gap after it:
+   6B int3 + live NOENTRY body 3da060 (slot104 homes x4, ownersx0,
+   qword homes x4: mov %rdx,%rax @3da060; [rcx+0x170] test je ->
+   ret @3da077; mov %rax,%rcx; jmp 1a6c40 @3da072; single ret
+   @3da077) + 8B int3 pad before 3da080. 13B pad, then:
+   3da080 (595B i7999, door slot142 home @0x140b6c580 +
+   door_manual_sliding slot142 home @0x140b1a128, ownersx0, qword
+   homes x2, branch-hits x0, unw 0x140c42d50: calibrated prolog
+   (push rbp/rbx/rsi/rdi/r14, lea -0x60(%rsp),%rbp, sub 0x160;
+   cookie @[rbp+0x50] @3da09d; rdi=rdx, r14=r9, rsi=r8, rbx=rcx);
+   primary arm [rcx+0x170] test je -> alt @3da19d: copies 0x80B pose
+   block ([rdx+0x18..88] movups x8 @3da0bd-110) + call 9a1120(r8=0x80)
+   @3da111; delta lanes ([r14+0x60/68/70]-[rsi+0x60/68/70]) @3da116-
+   163 + seta from cmpl [rbx+8] @3da130-138; flag [rbp+0xc8] branch
+   @3da13c: set -> jmp 3da28f w/ lea [rbp+0xd8] @3da16a; else lea
+   [rbx+0x64/68] + rbx+=0x60 @3da188; converge @3da28f + call 323360
+   @3da2b4; alt arm @3da19d ([rbp+0xb8] je -> cookie): veh gates
+   [rax+0xe04] picks [rax+0xe00/dfc] @3da1ae-b7; seed lanes
+   (movaps [0x140bb5630]=1.0f64 @3da1c9, xorps -0.0f @3da1d5, mulss
+   0.25f @3da1e0, movaps [0x140bb60c0] @3da1f3, movsd 1.0 @3da206);
+   call 17a260 @3da23a + 9a1120(r8=0x80) @3da24d then same converge
+   (lea [rbp+0xd8] vs [rbx+0x64/68+0x60] @3da267-286) -> 323360;
+   cookie 95c3a0 @3da2c0; single ret @3da2d2; span 0xc3 x3 =
+   operand bytes @3da192/@3da288 + ret).
+   13B pad, then OWNED neighbour:
+   3da2e0 (1075B i8000, OWNED x3 B/I -- symbols.txt:4595 +
+   SYMBOLS-B:1400 c_scene_vehicle_component_door::slot107_tick_Bcost
+   + SYMBOLS-I:2606 slot107_tick_thread; CONFLICTS pat x1 B-vs-I
+   s498; census-confirm + joint-walk only s498, NOT walked as E body):
+   calibrated prolog (parks rbx/rsi @[rax+8/0x10], push rdi, sub
+   0xb0; xmm6-11 parks @3da309-320; edi from [rcx+0x198] w/ cmova 1);
+   +0x1e8 flag lane (cmp je -> store @3da345; else call 1a7810
+   @3da340); [rbx+0x1e8]=dil @3da351; veh gate [rax+0xe04] @3da358 +
+   296940 x3 float lanes ([0x140bb434c]=1.0f @3da349,
+   [0x140bb50b0]=-1.0f @3da366, [0x140bb4c80]=300.0f @3da374,
+   [0x140bb4d44]=10000.0f @3da3be, divss @3da39e/433/499/4d1 --
+   SAFE float divs, NOT int ring divs) + call 1a8670 @3da3da;
+   ratio lane ([rcx+0xdfc/e00] x 0.25f @3da419/41e, divss @3da433,
+   comiss vs 0.9/0.1 -> [rdx+0x7a]=al @3da44f + call 2f11b0
+   @3da46b); pose build (cvtsi2ssl [rbx+0x1c/20/18] x 0.25f
+   @3da53f-56b, mulsd mat [rcx+0x18..88] @3da573-5fe); mode lanes
+   ([rdi+0x70/74] -> call 290e40 @3da621 / store @3da642); publish
+   call 28ff10 @3da669; tail-link (call 8cb640 @3da699 + stores
+   @3da6a5-db); single ret @3da712; span 0xc3 x3 = operand
+   @3da584/@3da5aa + ret. Door slot107 home @0x140b6c468 only.
+   189B gap after it: 13B int3 + live NOENTRY body 3da720 (slot64
+   homes x4, ownersx0, qword homes x4: [rcx+0x1b8] r10 test je ->
+   seg2 @3da766; tag chain cmp %r8d,0x34(%r10) + (%rdx)/+4/+8 vs
+   0x20/24/28(%r10) jne seg2; hit test %r9b cmovne add %eax,
+   0x1a8(%r11) @3da75f; seg2 [r11+0x190] rcx mirror chain -> hit
+   [r11+0x188]=r9b @3da793; single ret @3da79a) + 5B int3 + live
+   NOENTRY body 3da7a0 (slot64 homes x4, ownersx0, qword homes x4:
+   [rcx+0x1b8]==0 je @3da7b3 / [rcx+0x1a8]==0 jbe -> al=1 @3da7c6;
+   @3da7b3 [rcx+0x190]==0 je -> al=0 / [rcx+0x188]>0 ja -> al=0;
+   dual ret @3da7c8/@3da7cb) + 4B int3 pad before 3da7d0.
+   3da7d0 (1078B i8001, slot74 homes x4, ownersx0, qword homes x4,
+   branch-hits x0, unw 0x140c39b84: fresh prolog (park rbx, push
+   rbp/rsi/rdi/r12-r15, lea -0x27(%rsp),%rbp, sub 0x90; r12=r8,
+   r14=rcx, rbx=[rcx+0x88]); alloc lane (test je -> @3dabeb; cmp
+   [rcx+0x90] jne -> build @3da943; mov $0xa8,%ecx + call 95ca68
+   @3da817 + seeds 0xff00ebff/1.0/0.1f/0.6f/-0.0525f/0.05f +
+   247fa0 @3da85f + 8fade0 @3da870 + mov $0xc8 + 95ca68 @3da881 +
+   0xeb141616 seed + 17ca10(6)/9a1120 @3da8b0/c7 + 246ab0 @3da922 +
+   248890 @3da93e); key build (17ca10(1) @3da958 + 9a1120
+   @3da972); slot64 consume-1 ([r14+0x1b8]==0 / [r14+0x1a8]>0 ja ->
+   @3daa69 @3da978-98e); probe-1 (17ca10(1)+9a1120+cmp+9a1850 ->
+   tors [0x140b6bde8/bf00] @3da9f2-a41, edi+=0x16/17); slot64
+   consume-2 ([r14+0x190]==0 / [r14+0x188]>0 @3daa69-77); probe-2
+   (mirror, tors [0x140b6bf78/bf88] @3daae7-b22, edi+=0xd/e);
+   tail publish (r13=[r14+0x98]: [r13+0x60] cmp/9a1850 miss ->
+   17ca10+9a1120 @3dab9b/af -> [r13+0x60]=edi @3dabb4 + 247140
+   @3dabc3; 248900 @3dabd2; 9b6ac0 free @3dabe0); single ret
+   @3dac05; span 0xc3 x2 = operand @3daa39 + ret).
+   10B pad, then:
+   3dac10 (73B i8002, door slot0 home @0x140b6c110, ownersx0, qword
+   homes x1, branch-hits x0, unw 0x140c42d98: fresh prolog (parks
+   rbx/rcx, push rdi, sub 0x20; ebx=edx delete-flag, rdi=rcx);
+   rcx+=0x1f0; call 3458f0 @3dac2b; call 33da90 @3dac34; test $1,%bl
+   je skip; mov $0x2f8,%edx + call 95c65c (sized free, alloc 0x2f8 =
+   DOOR factory id13 size) @3dac46; rax=rdi; single ret @3dac58;
+   span 0xc3 x2 = operand test-modrm @3dac3a + ret --
+   scalar-deleting-dtor). 7B pad, then:
+   3dac60 (39B i8003, ownersx0, qword homes x0, branch-hits x7 E9
+   from 0x140a2xxxx glue, unw 0x140c42db8: park rcx, push rbx, sub
+   0x20; rbx=rcx; rcx+=0x1f0; call 3458f0 @3dac74; rcx=rbx; add
+   $0x20; pop rbx; jmp 33da90 @3dac82 -- ZERO instruction rets in
+   span (0xc3 x0); entered ONLY via the 7 E9 glue hits -- cite
+   3dac10+3dac60 together). 25B gap after it: 9B int3 + live
+   NOENTRY leaf 3dac90 (door_dock slot121 home @0x140b05a50,
+   ownersx0, qword homes x1, branch-hits x0: movb $0,0x1e8(%rcx)
+   @3dac90 + movb $0,0x570(%rcx) @3dac97 + ret @3dac9e -- 15B;
+   the +0x1e8/+0x570 bytes 3db110 compares/writes) + 1B int3 pad
+   before 3daca0. 3B pad, then:
+   3daca0 (749B i8004, door_dock slot120 home @0x140b05a48, ownersx0,
+   qword homes x1, branch-hits x1 FALSE (cond8-70 @3dac99 is the
+   displacement byte of movb @3dac97 inside the 3dac90 leaf -- no
+   real cond8 reaches 3daca0), unw 0x140bf88f8: fresh prolog (parks
+   rbx/rbp/rsi, push rdi, sub 0x20; rbx=lea [rcx+0xb8]); 2f13e0
+   @3dacc1 + TEN push lanes (8e2260 grow-gate x10: pushes of
+   +0x180/+0x310/+0x330/+0x368/+0x388/+0x3c0/+0x3e0/+0x418/+0x4b8
+   w/ div %r9d @3dad04/47/8a/cd/10/53/96/d9/f23 (r9d=[rbx+8] cap)
+   + inter-push [rsi+0x10]=rdi/[rsi+0x38]=0 (rsi=lea [rdi+0x1a0])
+   @3daf34-38 + ring-2 rbx=lea [rdi+0x100] @3daf29 w/ div %r8d
+   @3daf73 (r8d=[rbx+8] cap ring-2) store rsi -- NO cap zero-test
+   in-span at any of the 10 sites); single ret @3daf8c). 3B pad,
+   then:
+   3daf90 (376B i8005, door_dock slot3 home @0x140b056a0, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140bf93f4: fresh prolog
+   (parks rbx/rsi, push rdi, sub 0x30; rbx=[rcx+0x58], rdi=rcx);
+   TEN 324a70 fetch+store lanes (args edx/r8d/r9d over 0/1/2/4/5)
+   -> [rdi+0x190] @3dafce + [rdi+0x320] @3dafef + [rdi+0x340]
+   @3db00f + [rdi+0x378] @3db031 + [rdi+0x398] @3db055 +
+   [rdi+0x3d0] @3db076 + [rdi+0x3f0] @3db097 + [rdi+0x4c8] @3db0b7
+   + [rdi+0x428] @3db0d7 + [rdi+0x1b8] @3db0fb; single ret @3db107;
+   span 0xc3 x2 = operand @3db0a9 + ret -- pair-fetch x10).
+   8B pad, then:
+   3db110 (776B i8006, door_dock slot76 home @0x140b058e8, ownersx0,
+   qword homes x1, branch-hits x0, unw 0x140c42dd4: fresh prolog
+   (parks rbx/rbp/rsi/rdi, push r14, sub 0x40; rdi=r9, rbx=r8,
+   rsi=rdx flag word, rbp=rcx); 32d590 @3db136; testb $4,[rsi+0x10]
+   jbe -> @3db380; SEVEN 9059d0 publishes (+0x180/+0x310/+0x330/
+   +0x368/+0x388/+0x3c0/+0x3e0 w/ tags 0x140b6adc8/756e0/75708/
+   756f8/75730/75718/75758 @3db161/182/1a3/1c4/1e5/206/227) +
+   9060a0 (+0x1a0/0x140b73158) @3db245; dual flag lanes over
+   +0x1e8 (192ce0 @3db27d vt 0x140b5eef4 / queue pop-push guarded
+   cmp @3db2a4/2c2) + +0x570 (192ce0 @3db318 vt 0x140b75748 /
+   queue @3db33f/35d); testb $2 arm (17ca10(0xd)/9a1120/21c920/
+   9b6ac0 @3db3b0-e3f3); single ret @3db417; span 0xc3 x2 =
+   operand @3db319 + ret). 8B pad, then:
+   3db420 (2817B i8007, door_dock slot92 home @0x140b05968 +
+   door_manual slot92 home @0x140b19730, ownersx0, qword homes x2,
+   branch-hits x1 FALSE (cond8-74 @3db3fa is the SIB byte of
+   mov %r14,0x38(%rsp) @3db3f8 in 3db110 -- no real cond8 reaches
+   3db420), unw 0x140c42e08: calibrated frame -0x278(%rbp) sub
+   0x340 + xmm6-15 parks + cookie @[rbp+0x198]; pose seed
+   ([rcx+0x18] movups + [rcx+0x28] movsd + 17a9a0 publish @3db4b9);
+   mat zero loops (175500 x3 @3db4d3 + x3 @3db905/933);
+   const seeds (movss [0x140bb51c4]=-pi/2 @3db4e2 w/ 9d8b80/
+   9dac20 @3db4ed/f9; xorps [0x140bb6380]=-0.0f @3db506/519;
+   movss [0x140bb44f8]=pi/2 @3db51d; testb $2,[rax+0x40] -> 176f20
+   @3db571; movsd [0x140bb4640]=1.0 @3db576/b8); 1773a0 @3db5be;
+   mat unpack lanes (movsd/cvtss2sd/shufps @3db5cb-694) + veh-pos
+   (cvtdq2ps x 0.25f [0x140bb403c] @3db5c3 mulss @3db6a7/ab/dd +
+   subss [r15+0/4/8] @3db6af/ba/e1 -> [rbp+0xa0/a8/b0] @3db6c2/d5/ea);
+   17a260 @3db6f2; veh fields ([rcx+0xdf0/df4/df8] x 0.25f x 0.5f
+   [0x140bb413c] -> [rsp+0x40/44/48] @3db713-764; global byte
+   [0x140cef64f] cmp jne @3db781 -> [rsp+0x28/20] 0xa0/0x80 vs 0
+   @3db791-7bd); 1a4d30 @3db7c4; [r14+0x170]=rax @3db7c9; copies
+   [r13+0xc0] -> [r14+0x148] @3db7d7-804; [r14+0x158]=r14 @3db804;
+   1a6b20 @3db81c; hinge lanes ([rax+0x340/344/348] x [rbp+0x10..30]
+   mulss @3db83f-b8 + cvtsi2ssl [r14+0x18/1c/20] x 0.25f + subss
+   [r15] @3db871/c9/ef -> [-0x80(%rbp)] + [rsp+0x40/50] @3db89e/fc);
+   flag lanes ([rax+0x40] movzbl @3db96b ebx&=4 edi&=2; 176f20
+   @3db974; 9d8b80/9dac20 @3db97d/98a; 1.0f seeds; and $2 je ->
+   @3dba5b / test ebx jne -> @3dba63; zero-arm 9d8b80 @3db9d7 +
+   9dac20 @3db9e3 + mulss @3dba06-b51 -> jmp @3dbc25; flag-arm
+   9d8b80 @3dba67 + 9dac20 @3dba74 + mulss @3dba80-bf2 -> converge
+   @3dbbf7 xorps -0.0f); second pose (17a9a0 @3dbc53 + 1773a0
+   @3dbc63/d74 + mat2 unpack @3dbc7c-ddf); tail (movsd
+   [0x140bb5218]=-0.5f64 @3dbe61; 1a6890 @3dbe78; [r14+0x2f8]=rax
+   @3dbe81; 1a8c00 @3dbe92; movss [0x140bb434c]=1.0f @3dbe97 +
+   [0x140bb4c18]=100.0f @3dbea2 [rsp+0x20] @3dbeb4 + 1a8cc0
+   @3dbeba); cookie 95c3a0 @3dbec9; single ret @3dbf20 (span 0xc3
+   x12 = operand bytes @3db4da/636/846/88f/90c/93a/a21/ade/b72/cf0/
+   dfb + ret) -- door_dock/manual slot92 tick pose lane).
+   15B pad before successor 3dbf30 (100B i8008, ownersx0) --
+   census/walk s499.
+   Next unowned frontier after s498: 3dbf30 (100B i8008 unw
+   0x140bf87f0, ownersx0) / 3dbfa0 (90B i8009 unw 0x140c42e54, x0) /
+   3dbffa (388B i8010 unw 0x140c42e78, x0) / 3dc17e (895B i8011 unw
+   0x140c42e8c, x0) / 3dc500 (1122B i8012 unw 0x140c42e9c, x0) /
+   3dc970 (1441B i8013, x0?) / 3dcf20 (2366B i8014 unw 0x140c42f00,
+   x0) -- census/walk s499 (door_dock vt slot census first). */
+/* s499 band after 3db420 (door_dock/manual slot92 tick giant, walked
+   s498; census-confirm tail only s499 -- last-96B byte-identical to
+   s498 body dump, verify sec K):
+   3db420 ends single ret @3dbf20 + 15B int3 pad -- TRUE boundary.
+   3dbf30 (100B i8008, door_dock slot93 home @0x140b05970 +
+   door_manual slot93 home @0x140b19738, ownersx0, qword homes x2,
+   branch-hits x0, unw 0x140bf87f0: fresh prolog (park rbx, push rdi,
+   sub 0x20; rdi=rdx ctx, rbx=rcx this); [rcx+0x158]=0 @3dbf3d;
+   lane-1 [rcx+0x2f8] test je -> lane-2 @3dbf6a; rcx=rdi; call 1a69e0
+   @3dbf5a; [rbx+0x2f8]=0 @3dbf5f; lane-2 [rbx+0x170] test je ->
+   epilogue; rcx=rdi; call 1a4ec0 @3dbf79; [rbx+0x170]=0 @3dbf7e;
+   single ret @3dbf93; span 0xc3 x1 = the ret -- subobj ptr clear
+   lane twin of 3d9f70). 12B pad, then:
+   FUSED 3-frag gap0 body headed at 3dbfa0 (door_dock slot142 home
+   @0x140b05af8, ownersx0, qword homes x1 outer, branch-hits x0 at
+   every frag begin, unw 0x140c42e54/0x140c42e78/0x140c42e8c per frag;
+   LOGICAL 1373B 3dbfa0..3dc4fd, ZERO instruction rets across
+   head+legs 3dbffa/3dc17e; single instruction ret @3dc4fc in the
+   last frag; span 0xc3 x0/x0/x3):
+   -- frag head 3dbfa0 (90B i8009, door_dock slot142 home
+   @0x140b05af8 ONLY -- qword homes x1 (slot142 door_dock); NO door /
+   door_manual / door_manual_sliding home this band): calibrated
+   prolog (r11=rsp, push rbp/rbx/rsi/rdi/r13/r14/r15, lea
+   -0x178(%r11),%rbp, sub 0x240; xmm8 park @3dbfbb; cookie
+   [rbp+0x118] @3dbfca; rdi=[rcx+0x170] @3dbfd1; r13=r9, r15=r8,
+   rsi=rdx, rbx=rcx; [rsp+0x68]=rdx @3dbfdb); null-ptr gate (test rdi
+   je -> MID-LEG @3dc380 inside leg 3dc17e SKIPS the primary body --
+   a DISTINCT entry edge, NOT a leg-begin hit (branch-hits x0 at
+   3dc17e still); rets/flags @3dc380-3e9 mirror the primary converge
+   w/ rsi=[rsp+0x68]; falls to converge @3dc3e0 call 323360);
+   primary: lea [rdi+0x18] 9a1120 x2 (r8=0x80) @3dc009/01c into
+   [-0x10(%rbp)] + [rbp+0x70]; delta lanes ([r13+0x60/68/70]-
+   [r15+0x60/68/70] subsd @3dc021-062 into [rbp+0xd0/e0] addpd/addsd);
+   FALL-THROUGH into leg 3dbffa mid-expression (leg opens `movaps
+   %xmm7,-0x48(%r11)` @3dbffa then `mov $0x80,%r8d` @3dbfff -- the
+   r8=0x80 setup the head's lea consumed; bare-enter at 3dbffa
+   crash-shaped (live r11/rbp, no prolog));
+   -- leg 3dbffa (388B i8010, qword homes x0, branch-hits x0):
+   mid-expression continuation (delta-add stores @3dc068-073; 175500
+   x3 loop @3dc080 (rsi=lea [-0x60(%rbp)], edi=3); pack lanes
+   (movsd/cvtpd2ps @3dc092-10f into [-0x60..-0x40(%rbp)]); 175500 x3
+   loop @3dc114 (rsi=lea [-0x38(%rbp)], edi counter @3dc037 -- the
+   counter's FIRST use; bare-enter loses edi); const seeds (movss
+   [0x140bb44f8]=pi/2 @3dc126/136 + 9d8b80/9dac20 @3dc12e/13e + stores
+   [-0x24/-0x28/-0x18/-0x1c(%rbp)] + xorps -0.0f [0x140bb6380] @3dc153);
+   veh gate (rax=[rbx+0x58] @3dc143; movaps [0x140bb54d0]=1.0f @3dc147;
+   testb $2,[rax+0x40] jbe -> @3dc197 @3dc17c) FALLS THROUGH into
+   leg 3dc17e mid-expression (leg opens `movss [0x140bb51c4]=-pi/2]
+   @3dc17e` -- flag-arm operand; no prolog, xmm7/xmm8/rax live;
+   bare-enter at 3dc17e crash-shaped);
+   -- epilogue leg 3dc17e (895B i8011, qword homes x0, branch-hits x0):
+   flag-arm (176f20 @3dc192, skipped on jbe -> @3dc197 MID-LEG join);
+   1773a0 x2 @3dc1a6/260; mat unpack (movsd/cvtss2sd/shufps @3dc1b6-327
+   into [rbp+0x0..0xc0] + [rsp+0x78]); converge-A (`je @3dc32f ->
+   @3dc348` picking lea [rbp+0x1c8] x3 vs lea [rbx+0x68/64/60] @3dc331-
+   350 -> `jmp @3dc354` converge: [rsp+0x68] rsi restore @3dc354 +
+   [rsp+0x30/28/20] stores + call-site prep -> `jmp @3dc3e0`);
+   null-arm converge-B @3dc380-3e0 (cmpb [rbp+0x1a8] je -> @3dc3e9
+   SKIPS the 323360 call; else mirrored lea pick @3dc39a/b1 +
+   [rsp+0x68] rdx += 8 @3dc3c2 -> converge @3dc3e0 call 323360
+   @3dc3e4); tail gates (cmpb [rbx+0x570] je -> @3dc3fc @3dc3f0;
+   cmpq [rbx+0x300]==0 je -> @3dc409 @3dc3fa -- SKIPS the [rbp+0x1a8]
+   re-test + 296940 lane); 296940 lane (cmpl [rbx+8] seta %r14b
+   @3dc409-411 + call 296940 @3dc415 + cmpb [rax+0x33]/
+   [rbp+0x1a8] jne -> @3dc45a; float lane cvtsi2ss [rbx+0x1c8] subss/
+   divss [0x140bb4c80]=300.0f @3dc446 + maxss + mulss [rbx+0x1dc]
+   @3dc44f -> jmp @3dc463; alt movss [0x140bb434c]=1.0f @3dc45a);
+   publish tail (@3dc463: rax=[rbx+0x58]; rdx=lea [rsi+8]; mulss
+   [0x140bb4960] @3dc46b; r9=r13; r8=r15; rcx=rdi (rehomed rsi);
+   [rsp+0x60]=0xffffffff; r10=([rax]+0x5f0); [rsp+0x48]=xmm8;
+   [rsp+0x38/30/28]=lea [rsp+0x60/64/68]; [rsp+0x20]=r10;
+   [rsp+0x64/68]=0xffffffff @3dc4be/c6; call 323ff0 @3dc4ce);
+   cookie check (mov [rbp+0x118],%rcx @3dc4d3 + xor + call 95c3a0
+   @3dc4dd); xmm8 restore + pops + SINGLE ret @3dc4fc. Span 0xc3 x3 =
+   operand bytes @3dc211/@3dc2be + ret. Outgoing real (sec D s499,
+   per frag): head x0 (no completes in head span) + leg 9a1120 x2 +
+   9d8b80 x1 + 9dac20 x1 (+ 175500 x2 non-begin) + epilogue 176f20 x1 +
+   1773a0 x2 + 296940 x1 + 323360 x1 + 323ff0 x1 + 95c3a0 x1 (all
+   begins). Cite the three frags as ONE logical body headed at
+   3dbfa0 -- do NOT mint 3dbffa/3dc17e as heads (bare-enter
+   crash-shaped; qword x0 / branch x0 at both leg begins;
+   door_dock slot142 home is the head ONLY).
+   3B pad, then:
+   3dc500 (1122B i8012, door_dock slot68 home @0x140b058a8 +
+   door_manual slot68 home @0x140b19670, ownersx0, qword homes x2,
+   branch-hits x0, unw 0x140c42e9c: calibrated prolog (rax=rsp,
+   push rbp/rbx/rsi/rdi/r12/r14/r15, lea -0xe8(%rax),%rbp, sub 0x1b0;
+   xmm6-9 parks @3dc51b-528; cookie [rbp+0x68] @3dc537; movsd
+   [0x140bb4640]=1.0 @3dc53b -> [rbp+0x38]; zero lanes xmm9 (-0x28/
+   -0x8/+0x18); r12=r8, r15=rdx, r14=rcx; edi=3; 175500 x3 loop
+   @3dc570 (rbx=lea [rbp-0x68]); rsi=[rbp+0x110] @3dc582; copy lane
+   ([rsi+0x18..0x68] movsd/cvtpd2ps @3dc592-60b -> [-0x68..-0x48(%rbp)]);
+   17a9a0 @3dc610 + 1773a0 @3dc620 (rcx=lea [rbp+0x40], rdx=lea
+   [rbp-0x68], r8=rax); mat unpack (rax=[r14+0x58] @3dc625; movsd/
+   cvtss2sd/shufps @3dc630-6d2 into [rbp-0x40..+0x10] + [rsp+0x68/50/78]
+   + [rsp+0x48/70]); 17a9a0 @3dc6e7 (rcx=lea [r14+0x30]); veh-field
+   lanes ([rbx+0xe84/e80] movss x 0.25f [0x140bb403c] @3dc6ec-f7);
+   veh-pos lanes (cvtdq2ps [rbp-0x20/-0x1c/-0x18] x 0.25f + subss
+   [r15+0/4/8] -> [rbp+0xa0/a8/b0]); second 1773a0-class unpack +
+   tail: 1bec10 x2 @3dc8b2/927 (veh lanes [rax+0xe9c/ea0/ea4] movss/
+   cvtps2pd @3dc8d9-914 + [rsp+0x40]=0xff007fff @3dc8ce + [rsp+0x48]=0
+   movups @3dc922); cookie 95c3a0 @3dc933; xmm6-9 restores;
+   single ret @3dc961; span 0xc3 x6 = operand bytes
+   @3dc57a/@3dc686/@3dc757/@3dc79a/@3dc7be + ret -- door_dock/manual
+   slot68 pose lane). 14B pad, then OWNED neighbour:
+   3dc970 (1441B i8013, OWNED x3 B/I -- symbols.txt:4596 +
+   SYMBOLS-B:1401 c_scene_vehicle_component_door_dock::slot107_
+   tick_Bcost + SYMBOLS-I:2607 slot107_tick_thread; CONFLICTS pat x1
+   B-vs-I s499; census-confirm + joint-walk only s499, NOT walked as
+   E body): calibrated prolog (rax=rsp, parks rbx/rbp/rsi
+   @[rax+8/0x10/0x18], push rdi/r14/r15, sub 0xb0; cmpl [rcx+8] @3dc98b;
+   cvtsi2ssl [rcx+0x1c/20/18] x 0.25f [0x140bb403c] @3dc9c9-d7 +
+   subss [r15+0/4/8]; xmm6-11 parks @3dc9aa-c9e2); +0x1e8 flag lane
+   (call 1a7810 @3dcac7); veh gate [rax+0xe04] + 296940 x3 float
+   lanes (@3dcaf6/bad/be6) + divss %xmm6 @3dcb25/bd0/c06 + divss
+   [0x140bb44f8] @3dcb6a (SAFE float divs, NOT int ring divs) + call
+   1a8cc0 @3dcb56 + 2f11b0 @3dcba3; pose build + mode lanes (call
+   290e40 @3dcd51); publish call 28ff10 @3dcd99; tail-link (call
+   8cb640 @3dcdc9 + copies [rbx+0x430..4a4] -> [rcx+0x4d0] @3dce4c-eb6;
+   [rbx+0x1d0]=lea [rcx+0x1a0] @3dcec8; [rcx+0x1d0]=r14 @3d2cf); single
+   ret @3dcf10; span 0xc3 x3 = operand bytes @3dccd7/@3dccfd + ret.
+   Door_dock slot107 home @0x140b059e0 only. 15B pad, then:
+   3dcf20 (2366B i8014, door_dock slot108 home @0x140b059e8,
+   ownersx0, qword homes x1, branch-hits x0, unw 0x140c42f00:
+   calibrated prolog (rax=rsp, park rbx @[rax+0x10], push
+   rbp/rsi/rdi/r12-r15, lea -0x60(%rsp),%rbp, sub 0x160; xmm6-15 parks
+   @3dcf3e-78; cookie [-0x48(%rbp)] @3dcf8a; r13=r8, rsi=rcx,
+   rbx=[rcx+0x58] @3dcf94); 17a9a0 @3dcfa1; pose/seed lanes
+   (divsd [0x140bb4a08] @3dd1e1; divss %xmm4 x3 @3dd357-35f);
+   ring-A integer div (eax=[rsi+0x5bc]+r14d + xor edx + divl
+   [rsi+0x5b8] @3dd26e -- DIVISOR NEVER ZERO-TESTED in-span; grow
+   gate `jbe -> @3dd3f8` on count @3dd24f, cap @+0x5b8 untested;
+   remainder -> ecx @3dd274 + store via rdx=[rsi+0x5b0]); divss
+   %xmm7 x3 second leg @3dd6d6-de; ring-B integer div (eax=
+   [rsi+0x5d4]+r12d + xor edx + divl [rsi+0x5d0] @3dd5e4 -- divisor
+   never zero-tested; gate `je -> @3dd7f4` on count @3dd7cc, cap
+   @+0x5d0 untested; remainder -> store via rdx=[rsi+0x5c8]);
+   alloc lanes (95ca68 x2 @3dd39b/71a + 8f4750 x2 @3dd3e3/773 +
+   175500 x1 @3dd405 non-begin); stores [rsi+0x5bc]=0 @3dd7ba /
+   [rsi+0x5d0 cmp] @3dd7c5 -> free 9b6ac0 x2 @3dd7a8/d5 + stores
+   [rsi+0x5c8]=rbx + [rsi+0x5d0 qword]=0 + [rsi+0x5d8]=ebx @3dd7da-ec
+   / alt [rsi+0x5d4 qword]=0 @3dd7f4; cookie 95c3a0 @3dd806;
+   xmm6-15 restores; single ret @3dd85d; span 0xc3 x5 = operand
+   bytes @3dd083/@3dd191/@3dd40c/@3dd560 + ret -- door_dock slot108
+   publish lane with TWO unguarded-capacity integer divs (distinct
+   rings, do not merge; do NOT join to s387/s394/s495/s496/s497/s498
+   -- ring-seeding proof rides with the owner lane)).
+   2B pad before successor 3dd860 (343B i8015 unw 0x140c42f84, ownersx0,
+   door_dock slot134 home @0x140b05ab8, qword homes x1) -- census/walk
+   s500 (DUE year).
+   Next unowned frontier after s499: 3dd860 (343B i8015 unw
+   0x140c42f84, ownersx0) / 3dd9c0 (52B i8016 unw 0x140bf87f0, x0) /
+   3ddaa00-OWNED (42B i8017 unw 0x140bf90e0, E-owned
+   clear_linked_partner_pair_fields x2 -- census-confirm only s500) /
+   3dda2a (399B i8018 unw 0x140c42fbc, x0) / 3ddbb9 (6B i8019 unw
+   0x140c42fd0, x0) / 3ddbc0 (117B i8020 unw 0x140c42fe0, x0) /
+   3ddc35 (8B i8021 unw 0x140c42ffc, x0) / 3ddc3d (46B i8022 unw
+   0x140c43010, x0) / 3ddc6b (1509B i8023 unw 0x140c43038, x0) --
+   census/walk s500 (DUE year: hosts census-check DUE + door_dock vt
+   slot census first). */
+/* s501 band (E500-frontier successor): 3de9f0 slot120 ring-push (this+0xb8
+   subobj {buckets@+0, cap@+8, head@+0xc, count@+0x10} in 3de9f0; elem
+   lea [this+0x180]; ONE integer div %r9d(cap) @3dea4a unguarded-by-zero in-span)
+   / 3dea60 slot3 pair-fetch ([this+0x190]=rax from 324a70(veh=[this+0x58])) /
+   3deaa0 slot76 publish (mode byte-lanes on [this+0x1e8] and [this+0x320])
+   / FUSED 3decd0 pose tick (head rbx=[rcx+0x170]; legs 3ded18 memcpy 0x80 x2
+   + delta [r12.*]-[r15.*]; 3dee43 euler pi/2 [0x140bb44f8] + sign mask
+   [0x140bb6380] + 1.0f [0x140bb54d0]; 3deeb5 publish 323360 x2 + 323ff0 x1
+   with [0x140bb4960]=5.0f @3df142; single ret @3df1cb; ZERO int divs)
+   / OWNED 3df1d0 door_manual slot107 tick (B/I census-confirm; pose
+   [rcx+0x300/308/310] doubles; xmm1 divss by pi/2 @3df369 SAFE float div;
+   tail-JMP 28ff10 @3df501, ZERO rets) / 3df510 slot134 ring-fetch twin
+   (veh=[rcx+0x58] ring {entries@[rdi+0x240], cap@[rdi+0x248], head@[rdi+0x24c],
+   count@[rdi+0x250]}; THREE integer divs @3df5a4/@3df628/@3df64a
+   unguarded-by-zero in-span -- record-only, J birth proof for door_dock
+   ring NOT extended) / 3df670 slot135 pc-clear ([this+0x258]=0,
+   [this+0x318]=0) / 3df6b0 slot133 string-build (vtable [this]+0x2a8/0x2b0/
+   0x420 sub-fetches; 17ca10/9a1120/9b6ac0 lanes) / OWNED 3dfbe0
+   door_manual_sliding slot107 tick (B/I census-confirm; [rax+0xdfc/e00]
+   sliding norm divss @3dfce2 SAFE float div; single ret @3dfef0)
+   / successor OWNED 3dff00 ctor band-zero (vt stamps [this]=0x140b0cc38
+   then 0x140af4400 magall; band zeros +0x148..+0x394).
+   Next frontier after s501: 3e0090 (347B i8041 unw 0x140bf88f8) /
+   3e01f0 (179B i8042 unw 0x140bf93f4) / 3e02b0 (856B i8043 unw
+   0x140c432f8) / 3e0610 (79B i8044 unw 0x140bf87f0) / 3e0660 (352B
+   i8045 unw 0x140c3adec, gap0 to 3e07c0) / 3e07c0 (46B i8046 unw
+   0x140bf87fc) / 3e07f0 (2636B i8047 unw 0x140c43360) -- census/walk
+   s502 (hosts census-check NOT DUE (next DUE ~s510); door_manual/
+   sliding vt slot census first). */
+
+/* s502 band census comment (magall vt 0x140af4400 + rudder vt
+   0x140b51b58 heads; see PROGRESS-E s502 for walks):
+   gap leaf 3e0080 slot121 clear-tail ([rcx+0x391]=0; ret) /
+   3e0090 slot120 quad-ring-push (FOUR div sites @3e00f4/137/181/d1;
+   rings [this+0xb8] + [this+0x100]; elems +0x198/1b8/1f0 + link
+   subobj +0x228) / 3e01f0 slot3 quad-fetch (324a70 x4 ->
+   [this+0x1a8/1c8/200/240]; [this+0x1d0]=0) / 3e02b0 slot92 tick
+   (0.25f pose + Bullet alloc 0x70 stamps + 1a5ff0/1a8370/1a6e10
+   publishes; [this+0x270] link) / 3e0610 slot93 clear-pair
+   (1a60a0 on [this+0x270] + fused 3e1240 on [this+0x278]) /
+   3e0660 slot134 ring-fetch (THREE div sites @3e0704/781/a3
+   divisors [veh+0x248] cap + [row+0x28] -- unguarded-by-zero
+   in-span -- record-only) / 3e07c0 slot135 pc-clear
+   ([this+0x288]=0 via 28fd10 on [this+0x290]) / OWNED 3e07f0
+   slot107 tick (I census-confirm; FIVE div sites @3e0aa9/b84/ca6/
+   e3a/1048 + divss x2 SAFE) / fused-3e1240 (427B logical:
+   head 3e1240 flag-gate -> alt-tail 3e13dd; legs 3e1261/3e128c
+   search+shift div x3 @3e12b5/1301/130b divisor [ring+0x8] cap;
+   publish leg 3e136f) / gap leaf 3e13f0 flag-word getter
+   (tail-jmp 3e1240) / fused-3e1410 (345B logical: head 3e1410
+   magall slot142, stack gates -> epilogue leg 3e1556; leg 3e146b
+   divss @3e14b8 SAFE + 323cc0 publish) / 3e1570 slot76 publish
+   (9059d0 x3 + 9060a0 mode lane -> [this+0x391]) / gap leaves
+   3e16d0 slot64 dual-cmp ([this+0x230] counter + [this+0x1a0] byte)
+   + 3e1750 slot75 dual-ret predicate ([this+0x230]/[this+0x1a0]
+   reads) / 3e1780 slot74 string-state (alloc 0xa8+0xc8 @95ca68;
+   dual counter lanes 0x240/230 + 0x1a8/1a0; 17ca10 x9) /
+   3e1bc0 slot0 dtor (3458f0 + dual string clears + 3d28a0 +
+   sized-delete 0x398) / 3e1c60 rudder ctor (vt 0x140b51b58 stamp;
+   [this+0x180]=1.0f; sub-vt 0x140b51918 @+0x208) / gap leaf
+   3e1da0 rudder slot121 midpoint ([veh+0xe68/e6c] avg -> [this+0x274]) /
+   3e1de0 rudder slot120 dual-push (TWO div sites @3e1e4b/9b) /
+   3e1ec0 rudder slot67 describe (20e550 + 8b8230) / gap leaf
+   3e1fc0 rudder slot5 predicate ([veh+0x2cdc]==2) / 3e1fd0 rudder
+   slot101 fetch-store (32bac0 -> [this+0x178]) / successor 3e2000
+   rudder slot3 (324a70 x2 + sign lanes -> [this+0x170]).
+   Next frontier after s502: 3e2000 (252B i8063 unw 0x140bf9404) /
+   3e2100 (186B i8064 unw 0x140bfc0a8) / 3e21ba (423B i8065 unw
+   0x140c43524, gap0 to 3e2361) / 3e2361 (21B i8066 unw 0x140c43538) /
+   3e2380 (5407B i8067 unw 0x140c43548) -- census/walk s503. */
+
+/* s326 re-verification (this session, duplicate-window guard): window i24437..i24516
+   @0x140a63080 was ALREADY recorded as PROGRESS-E session 326 (2026-12-10 12:11 UTC,
+   PROGRESS-E.md line 168806) with full mechanical carry; this session re-ran e326_*
+   (e325->e326 carry) and reproduced every figure exactly (41 sized + 17 flag + 22 vector;
+   flag words +0xb4/+0xe8 NEW s326, cumulative 31 mechanical / 31 prose; meets recorded
+   entry). NO new TYPES-E struct, NO SYMBOLS-E row. See PROGRESS-E re-verification entry
+   (session 503 window) item 0. Mech-glob caution: e326_mech.py glob now also matches
+   e327+..e351 extract2 files on disk (41-word contamination) -- cite the restricted
+   <=s326 recount (31 words), not a fresh unpatched mech run. */
+
+/* s326 re-verification (this session, duplicate-window guard): window i24437..i24516
+   @0x140a63080 was ALREADY recorded as PROGRESS-E session 326 (2026-12-10 12:11 UTC,
+   PROGRESS-E.md line 168806) with full mechanical carry; this session re-ran e326_*
+   (e325->e326 carry) and reproduced every figure exactly (41 sized + 17 flag + 22 vector;
+   flag words +0xb4/+0xe8 NEW s326, cumulative 31 mechanical / 31 prose; meets recorded
+   entry). NO new TYPES-E struct, NO SYMBOLS-E row. See PROGRESS-E re-verification entry
+   (session 503 window) item 0. Mech-glob caution: e326_mech.py glob now also matches
+   e327+..e351 extract2 files on disk (41-word contamination) -- cite the restricted
+   <=s326 recount (31 words), not a fresh unpatched mech run. */
+
+/* s504 band census comment (rudder vt 0x140b51b58 heads in
+   3e2000..3e38a0; see PROGRESS-E s504 for walks):
+   3e2000 slot3 dual-fetch census-confirm (324a70 x2 -> [this+0x218/240];
+   sign lanes -> [this+0x170]; THREE rets) / fused-3e2100 (662B
+   logical: head 3e2100 slot76 publish (32d590; [this+0x180] stream/mode
+   lanes; jbe32 -> epilogue-leg 3e2361) + leg 3e21ba (9059d0 on
+   [this+0x208] + 9060a0 on [this+0x228] + 8f3de0 x3 on
+   [this+0x274/270/1d0]; ZERO rets -- fall-through into epilogue) +
+   epilogue leg 3e2361 (single ret @3e2375)) / OWNED 3e2380 slot107
+   tick giant census-confirm (B/I/J x6; 1a7980 x6 height publishes +
+   9bdfc0 x2 atan + 9d8b80/9dac20 trig + sqrtss/9db3e4; five divss
+   SAFE) / successor 3e38a0 slot142 tick-head census-confirm.
+   ZERO live NOENTRY gap bodies this band.
+   Next frontier after s504: 3e38a0 (1870B i8068 unw 0x140c43594) /
+   3e3ff0 (64B i8069 unw 0x140c435cc, gap0 to 3e4030) /
+   3e4030 (1450B i8070 unw 0x140c435e8, gap0 to 3e45da) /
+   3e45da (554B i8071 unw 0x140c43628, gap0 to 3e4804) /
+   3e4804 (28B i8072 unw 0x140c4364c, gap176 to 3e48d0) /
+   3e48d0 (1078B i8073 unw 0x140c39b84) -- census/walk s505
+   (hosts census-check NOT DUE (next DUE ~s510); rudder vt slot
+   census first). */
+
+/* s505 band census comment (rudder vt 0x140b51b58 + winch vt 0x140ba1920
+   heads in 3e38a0..3e5320; see PROGRESS-E s505 for walks):
+   3e38a0 slot142 tick-head (1870B, calibrated prolog; 175500 x3 +
+   9d8b80/9dac20 x2 rotation-build + 1773a0/17a260 x2 + 323360 publish;
+   single ret @3e3fed) / fused-3e3ff0 (64+1450+554+28=2096B logical
+   across 4 frags headed at rudder slot68 3e3ff0 (prolog + je32
+   @3e402a -> epilogue-leg 3e4804; delayed xmm6-15 parks in leg 3e4030
+   @3e4041-7d bare-enter crash-shaped; rotation-build + 1be220 x6;
+   leg 3e45da jne @3e45d8 SKIPS -> @3e45e2) + epilogue leg 3e4804
+   (cookie check + 95c3a0 + single ret @3e481f)) / gap bodies
+   3e4820 (122B live NOENTRY rudder slot64 @0x140b51d58: dual-lane
+   [rcx+0x240]/[rcx+0x218] match gates -> [this+0x230]+=(-1|1) /
+   [this+0x210]=movzbl r9b; ret @3e489a) + 3e48a0 (44B live NOENTRY
+   predicate: [rcx+0x240]/[rcx+0x218] presence gates -> ret al;
+   rets @3e48c8/@3e48cb) then OWNED-adjacent 3e48d0 slot74 string-state
+   (1078B, ret @3e4d05) / 3e4d10 rudder slot0 scalar-deleting dtor
+   (57B: 33da90 + flag-gated 95c65c 0x278; ret @3e4d48) / 3e4d50 winch
+   ctor (265B: vptr=winch vt 0x140ba1920; call 358a20 base + 28fbc0 on
+   [this+0x588]; ret @3e4e58) / gap body 3e4e60 (133B live NOENTRY
+   winch slot120 @0x140ba1ce8: zero-init incl subobj derefs
+   [this+0x428]/[this+0x430] -> *(inner)=0; ret @3e4ee5) /
+   3e4ef0 winch slot134 ring-fetch (340B: 17ca10/9a1120/9a1850; TWO
+   integer div r15d sites + ONE divl [r8+0x28] -- r15d=[veh+0x248] /
+   [r8+0x28]=[slot+0x28] ring capacity, RECORD-ONLY not joined) /
+   3e5050 winch slot135 pc-clear (35B: 28fd10 on [this+0x588] +
+   movq $0,[rbx+0x68]; ret @3e5072) / 3e5080 winch slot120 ring-push
+   (448B: 2f13e0 + 8e2260 x5 grow lanes; FIVE integer div sites
+   [rdi/rbx+0x8] capacity -- RECORD-ONLY) / OWNED 3e5240 winch slot3
+   five-fetch (209B, B/I/J x5, 324a70 x5 -> [this+0x4b0/4d8/500/248/280];
+   ret @3e5310) / successor 3e5320 winch slot76 publish-head
+   census-confirm (490B unw 0x140c436a4; 35b660 + 9059d0 on
+   [this+0x4a0]). TWO live gap-head regions (3e4820 sea 176B with two
+   bodies + 3e4e60 sea 151B with one body); FOUR integer-div sites
+   in 3e4ef0 + FIVE in 3e5080 recorded-not-joined; ZERO float divss
+   this band. NO new struct, NO SYMBOLS-E row (all ownersx0 strict
+   except OWNED 3e5240 x5 B/I/J + predecessor 3e2380 x6 B/I/J).
+   Next frontier after s505: 3e5320 (490B i8080 unw 0x140c436a4) /
+   3e5510 (436B i8081 unw 0x140c436d8, gap44 to 3e56f0) /
+   3e56f0 (2198B i8082 unw 0x140c43728) -- census/walk s506
+   (hosts census-check NOT DUE (next DUE ~s510)). */
+
+/* E s506 (census/walk 0x1403e5320..0x1403e60d0, RECORD-ONLY, no mint):
+   ZERO fused gap0 bodies; FIVE separate unw heads (all ownersx0 strict):
+   3e5320 winch slot76 publish (490B unw 0x140c436a4; 35b660 +
+   9059d0 x3/905e60/9060a0 publish flags 4|2 + 17ca10/9a1120/21bd80
+   rope leg; ret @3e5509) / 3e5510 winch slot89 mesh-build caller
+   (436B unw 0x140c436d8; 20ff20 + 9b6adc 0x1680/0x1b0 allocs + quad
+   fill + 90f030/8da750/3e6d00; ret @3e56c3) / gap body 3e56d0
+   (18B live NOENTRY winch slot90 tail-jmp: (rcx,rdx)->(rdx,rcx+0x530)
+   jmp 8f75c0; ZERO rets) / 3e56f0 winch slot94 transform+publish
+   (2198B unw 0x140c43728; 17a9a0 + *0.25f [0x140bb403c] basis lanes +
+   8e13a0 ring pushes w/ TWO integer div r9d sites @3e5c75/@3e5d16 +
+   1a5db0 -> [this+0x498]; ret @3e5f85) / 3e5f90 winch slot95 clear-pair
+   (69B unw 0x140bf87fc; 1a5f50 on [this+0x498] + zero [this+0x498]/
+   [this+0x160]; rets @3e5fc5/@3e5fd4) / 3e5fe0 winch slot105
+   triple-ring-push (238B unw 0x140bf88f8; 8e2260 x3 grow +
+   THREE integer div r8d sites @3e6032/@3e6070/@3e60b8; ret @3e60cd) /
+   successor OWNED 3e60d0 winch slot107 tick (182B unw 0x140c4378c,
+   B/I x3, census-confirm s506 ONLY). TWO integer-div sites in 3e56f0 +
+   THREE in 3e5fe0 recorded-not-joined; ZERO float divss/divsd this
+   band. NO new struct, NO SYMBOLS-E row (all ownersx0 strict except
+   OWNED successor 3e60d0 x3 B/I + predecessor 3e5240 x5 B/I/J).
+   Next frontier after s506: OWNED 3e60d0 (182B i8085 unw
+   0x140c4378c) / 3e6190 (11B i8086, gap0 to 3e619b) / 3e619b (208B
+   i8087, gap0 to 3e626b) / 3e626b (880B i8088, gap0 to 3e65db) --
+   census/walk s507 (hosts census-check NOT DUE (next DUE ~s510)). */
+
+/* E s507 (census/walk 0x1403e60d0..0x1403e7910, RECORD-ONLY, no mint):
+   TWO fused gap0 bodies + separate/owned heads + two live gap bodies:
+   OWNED 3e60d0 winch slot107 tick (182B unw 0x140c4378c, B/I x3,
+   2efde0 emit -> this+0x230; ret @3e6185) / fused-3e6190 winch slot108
+   cable-pose tick (1842B logical across 7 frags 3e6190+3e619b+3e626b+
+   3e65db+3e6615+3e677a+3e6858, head-only home, ownersx0; 2f11b0 x2 +
+   9db318 + 2bdfd0/1a81f0/1a8140 + 296940 + 290e40/28ff10 + 8cb640;
+   THREE divss sites @3e647a/@3e660b/@3e6667; ret @3e68c1) / gap body
+   3e68d0 (15B live NOENTRY winch slot109 cable-mesh gate:
+   cmpq $0,[rcx+0x498]; jne -> 3e6d00; ret @3e68de) / 3e68e0 winch
+   slot40 string-build (272B unw 0x140c43898; 32b800 + 17ca10/9a1120
+   "%.1f" + 20e550 + 8b8230; ret @3e69ef) / fused-3e69f0 winch slot142
+   pose-publish (900B logical across 3 frags 3e69f0+3e6a2f+3e6c50,
+   OWNED x2 G head; 8cffc0 ring + 9a1120 x2 + 95c3a0; ret @3e6c73) /
+   gap body 3e6c80 (114B live NOENTRY winch slot145 bbox-expand:
+   6-qword zero-init + +/-0x39c-delta bbox lanes; ret @3e6cf1) /
+   E-owned 3e6d00 cable-mesh builder (3084B unw 0x140c4391c, E-owned
+   x2, NO vt home; 9b6adc 0x1680 + 9db3e4 x2 sqrtf + 95ca68/8f4750 +
+   9b6ac0; SIX divss sites @3e6ee8/@3e6ef1/@3e6efa/@3e6fd8/@3e6fdc/
+   @3e6fe0; ret @3e790b) / successor 3e7910 winch slot0 dtor (161B unw
+   0x140c439b0, ownersx0; 3458f0 [this+0x588] + 9b6ac0 x2 + 35c1d0 +
+   95c65c delete 0x688; ret @3e79b0). NINE float divss sites
+   recorded-not-joined; ZERO integer div sites in-band bodies s507.
+   NO new struct, NO SYMBOLS-E row (all ownersx0 strict except OWNED
+   3e60d0 x3 B/I + OWNED 3e69f0 x2 G + E-owned 3e6d00 x2).
+   Next frontier after s507: 3e7910 (161B i8098 unw 0x140c439b0, gap15
+   to 3e79c0) upward -- census/walk s508 (hosts census-check NOT DUE
+   (next DUE ~s510)). */
+
+/* E s508 (census/walk 0x1403e7910..0x1403e9359, RECORD-ONLY, no mint):
+   ONE fused gap0 body + calibrated slot142 head split + separate/
+   owned heads + two live gap bodies:
+   3e7910 winch slot0 dtor (161B unw 0x140c439b0, ownersx0;
+   3458f0 [this+0x588] + 9b6ac0 x2 + 35c1d0 + 95c65c delete 0x688;
+   ret @3e79b0) / OWNED 3e79c0 indicator ctor (578B unw 0x140c43a00,
+   D x3, NO vt home; 33d820 base + vt 0x140b50450 + 17ca10/9a1120 x4
+   "cable_position"/"1.0"/warning-alarm/"warning1" + 2de4d0 x2 +
+   28fbc0; ret @3e7c01) / gap body 3e7c10 (16B live NOENTRY indicator
+   slot121 clear-tail: xor eax + [rcx+0x148/150] clear + ret @3e7c1f) /
+   3e7c20 indicator slot120 ring-push (347B unw 0x140bf88f8, ownersx0;
+   2f13e0 + 8e2260 x4; FOUR integer div r9d/r8d sites @3e7c84/@3e7cc7/
+   @3e7d11/@3e7d61; ret @3e7d7a) / OWNED 3e7d80 indicator slot3 (262B
+   unw 0x140bf93f4, D x2; 324a70 x4 + 908ae0; ret @3e7e85) / OWNED
+   3e7e90 indicator slot91 register-sounds (109B unw 0x140bf87fc,
+   D x2; 3252e0; ONE integer divl [r8+0x28] @3e7edd; ret @3e7efc) /
+   3e7f00 indicator slot134 ring-fetch (473B unw 0x140c43a5c, ownersx0;
+   "horn" + 17ca10/9a1120 + 9a1850 + 9b6ac0 + 3252e0; FOUR integer div
+   sites @3e7fc4/@3e8093/@3e80b9/@3e8054; ret @3e808a) / 3e80e0
+   indicator slot135 pc-clear (46B unw 0x140bf87fc, ownersx0; 28fd10;
+   ret @3e810d) / OWNED 3e8110 indicator slot76 serialize (1544B unw
+   0x140c43a94, D x4; 32d590 + 8f36c0/8f3de0/192ce0/9059d0/9060a0/
+   908240/8f7410 emit lanes; ZERO div sites; ret @3e8717) /
+   fused-3e8720 indicator slot107 tick (2550B logical across 6 frags
+   3e8720+3e883c+3e88f9+3e8baf+3e8de2+3e8fcf, OWNED x3 B/I head;
+   2f11b0 + 17a9a0/8cc7b0 + 296940/290e40 x3 + 290020 + 9b379c +
+   28ff10/8cb640/95c3a0; THREE divss @3e8d29/@3e8f19/@3e90df + ONE
+   idiv-word @3e8ed9; ret @3e923f) / gap body 3e9270 (45B live NOENTRY
+   indicator slot5 predicate: [veh+0x2b8]&0x2000 OR [veh+0xe78] in
+   bt-mask 0xc69; rets @3e9299/@3e929c) / 3e92a0-head slot142 frags
+   (72B head + 113B frag, ownersx0, indicator slot142 home head ONLY;
+   ZERO rets in frags; fall-through to 3e9359) / successor 3e9359
+   slot142 dispatch body (10256B unw 0x140c43b88, ownersx0, head window
+   only s508; jump-table [0x1403ebba4]; full walk s509). ELEVEN integer
+   div/idiv sites + THREE float divss sites recorded-not-joined.
+   NO new struct, NO SYMBOLS-E row (all ownersx0 strict except OWNED
+   3e79c0 x3 D + 3e7d80 x2 D + 3e7e90 x2 D + 3e8110 x4 D + OWNED-head
+   3e8720 x3 B/I).
+   Next frontier after s508: 3e9359 (10256B i8114 unw 0x140c43b88,
+   gap0 to 3eebb69) upward -- census/walk s509 (hosts census-check
+   NOT DUE (next DUE ~s510)). */

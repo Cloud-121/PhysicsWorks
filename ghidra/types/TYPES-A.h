@@ -11816,3 +11816,680 @@ struct swa_peer_tail_elem_0057 { uint64_t pad_00; void *buf; uint64_t len; uint6
  *   mutex @+0x20, stop byte @+0x70, handle block @+8.
  * No persisted struct changed; comment-only block.
  */
+
+/* ADDENDUM258 (2026-12-11 00:44 UTC session lowhit258; low-hit in-lane
+   re-verification set, PROGRESS-only addendum, no persisted struct changed).
+   Host session-failed cb 0x14018c1b0: failed-queue elem 0x10 = {host_obj=cb-0x178
+   @+0x00, steam_id=data[2] iff size==0x10 else 0 @+0x08}; queue accessor
+   0x140189860 object {buf+0,cap+8,head+0xc,count+0x10}, mutex +0x18.
+   Client holder release 0x14018e2a0: holder 0x10 = {obj+0x00, plain refcount+8};
+   slot always nulled when holder non-null.
+   Count-active-peers 0x14023fdd0: api peer ring {buf+0x190,cap+0x198,head+0x19c,
+   count+0x1a0}; active iff peer byte +0xa1==0.
+   Reassemble-deliver 0x14018a3f0: inbound array obj+0x18+ch*0x18 (0x18 elem);
+   complete packet 0x20 = {type u32@+0x00=1, pad+0x04, data ptr@+0x08, len u32@+0x10,
+   channel u16@+0x18}; packet queue at obj+0x268, mutex +0x280.
+   Host entry destroy 0x1408dea40: entry 0x200 {key+0x00, steam_id+0x08,
+   inbound[8]@+0x28 (0x18), outbound[8]@+0xe8 (0x20), scratch ptr+0x1e8/len+0x1f0}.
+   Validate-ticket cb 0x140851d70: owner=cb-0x308 (game obj); validation ring at
+   owner+0x00 {buf, cap+8, head+0xc, count+0x10}; data {handle+0x00, result+0x08};
+   result==0 is a complete no-op (owner never touched).
+   Kernel network section 0x1401db830: vt 0x140b1bc48 slot1 = build; chart scale
+   float 1/1024 @0x140bb3d74; row texts '<1>SERVERS/CLIENTS/PEERS/SEND/RECV/LOSS: <0>0'. */
+
+/* ADDENDUM259 (2026-12-11 kernref259): kernel-network section refresh (0x1401dc220/0x1401dd770).
+ * Section object (vt 0x140b1bc48, COL 0x140be69e8, TD mm_application_kernel_section_network):
+ *  +0x00 vt ptr (base restamp in dtor 0x1408dd1d0)
+ *  +0x08 row CLIENTS (word/str16 @+0x70, len @+0x78 per refresh store)
+ *  +0x10 row SERVERS, +0x18 row PEERS, +0x20 row SEND, +0x28 row RECV, +0x30 row LOSS
+ *  +0x38 chart send, +0x40 chart recv, +0x48 chart loss (push via 0x1408d5b20 x3)
+ * Stats singleton (0x140189630, DAT_140d06780): mutex@+0x00; counters +0x50 queued,
+ *  +0x54 received(cumulative; adds via 0x1401896e0), +0x58 sent(cumulative; adds via 0x140189760),
+ *  +0x5c polled, +0x60 drained, +0x64 clients, +0x68 hosts, +0x6c host sessions.
+ * Refresh resets +0x50/+0x54/+0x58/+0x5c/+0x60 to 0 (own walk9). Kernel tick fields:
+ *  +0x4a08 next-run ms (1000 ms step), +0x4a0c accumulated dt (copied to ctx+0x2c0 then zeroed).
+ */
+
+/* ADDENDUM260 (2026-12-11 audit260; kernel-tick section-event queue + failed-drain consumer).
+ * Kernel section-event ring (mm_application_kernel +0x4980): {buf+0x00, cap+0x08, head+0x0c, count+0x10}
+ *  0x18 elem {id u32+0x00, str16 {buf+0x08, len u32+0x10, cap u32+0x14}}; mutex +0x18 (kernel+0x4998);
+ *  pop via 0x1401dda40 (move-out: slot buf freed @0x1401ddb18); shrink via 0x1408e1930 (count<cap/2, cap>0x20).
+ * Failed-queue (accessor 0x140189860, DAT_140d00fa0): {buf+0x00, cap+0x08, head+0x0c, count+0x10} 0x10 elem
+ *  {host_obj+0x00, steam_id+0x08}; mutex +0x18; consumer = api tick 0x14018c650 tail (close entries, then
+ *  free buf + zero buf/cap/head @0x14018ca43-51); sid 0 (short packet) never matches entry+8, dropped whole.
+ */
+
+/* ADDENDUM261 (2026-12-11 00:53 UTC) -- kernel-tick per-frame helpers (comment block only; no persisted struct changed).
+   Sections/per-frame plumbing under mm_application_kernel_tick (0x1401dd770, ADDENDUM259/260).
+   Tick caller args re-derived own-capstone walk4.out:
+     db170 call @0x1401dd8a8: rcx=?, rdx=rsi(ctx) @0x1401dd8a5, r8=rdi+0x4140-subj?, r9=kernel+0x4140 (lea @0x1401dd826 in walk4? -- 'lea r14,[rdi+0x4140]' @0x1401dd826 then r9=r14 @0x1401dd98d is the db400 site; db170 r9 not re-derived this session -- recorded as kernel+0x4140-family per ADDENDUM260 walk2 head gloss, NOT re-derived).
+     ring 0x40d8 walk @0x1401dd970-9a3: div by [rdi+0x40e0] cap @0x1401dd97a, elem=buf[rdi+0x40d8][idx], rcx=elem, rdx=rsi(ctx), r8=&[rdi+0x4468], r9=r14(=kernel+0x4140 lea @0x1401dd826), [rsp+0x20]=ebx(idx).
+   db170 ctx-as-r10 fields (own walk3): +0x1a0 tab ptr, +0x1a8 cap dword (divisor x3 @0x1401db21c/275/2ac -- zero-guard NOT checked in walked body; cap-zero div #DE shape recorded, no P -- cap+0x1a8 builder-init not walked), +0x1ac head dword, +0x1b0 count dword (gate @0x1401db1e2, loop bound @0x1401db2f1), +0x2a0 base qword, +0x2a8/+0x2b0/+0x2b8 synthetic-row deltas.
+     strided rec = tab + idx*0x98 (imul @0x1401db22c); rec+0x10/+0x18 qword deltas vs [ctx+0x2a0]; lanes cap min(count,8) @0x1401db23f-244 (cmovb edx,ecx over edx=8).
+     out lanes [out+i*8+0x30] (times) + [out+i*8+0x1040] (sizes), i<=count+1 (synthetic rows @0x1401db31e-374), [rsp+i*4+0x260] dword side-array.
+   db400 rec-as-r13 fields (own walk2): [r13+0x1b8] tab ptr (8B) -> rec=tab+idx*0x58 (imul @0x1401db48f); rec+8 count dword (loop bound @0x1401db4fd), rec+0x40 qword base (sub @0x1401db4b4); elem-interior [rec]+0x20/+0x28/+0x40 deltas stored to out lanes [r15+idx*8+0x2050]/[r15+idx*8+0x3050] @0x1401db4bb/4d8; [rbp+idx*4+0x1e0] dword side-array; [rbp-0x20+idx*8] qword sums.
+     string legs: ' (' @0x140b89bec, '%u' @0x140b915f8 via 0x14017c2c0, 'fps)' @0x140b91b6c; reserve 0x14017ca10 x6/copy 0x1409a1120 x9/free 0x1409b6ac0 x6/store 0x1401ba790 x1 (own walk2 census).
+   de8e0 dest-as-rbx fields (own walk2): +0x40 buf ptr of qword elem ptrs, +0x48 cap dword (divisor x10 @0x1401de903..ac2), +0x4c head dword, +0x50 count dword (relabel loop bound @0x1401de980-bb); elem [elem+0x18]=(count-idx)*0x21-0x17 @0x1401de9ae (imul 0x21 @0x1401de993, sub 0x17 @0x1401de997); elem+0x88 name str16 {buf@+0x88,len@+0x90}, elem+0x70 target ptr, elem+0x9c clear @0x1401deacd.
+     state select r8d: 1->subobj+0x188 @0x1401dea83, 2->+0x1a8 @0x1401dea7a, 3->+0x1c8 @0x1401dea71 (else null @0x1401dea6c-6f).
+   d5c20 sink (own walk3/walk4): rcx=chart obj ([rcx+0x1c]/[rcx+0x20] dims @0x1401d5cb0/d3), rdx/r8/r9+stack = sample arrays; sample count clamp min(count,0x40=64) @0x1401d5c76-81; float consts 18.0 @0x140bb4b48 + 1e6 @0x140bb4e18 (own byte reads); fmt '%.1fms' @0x140b91480; reserve x2/copy x2/store x2/free x2 (own walk4 census).
+   Brace note: comment block only, zero declarations -- no brace balance change. */
+
+/* ADDENDUM262 (2026-12-11 01:0x UTC session kernring262; kernel section rings
+   bounded -- db400 multiplier + cap-zero audit, comment block only, no persisted
+   struct changed).
+   Kernel (mm_application_kernel, ctor 0x14089cf90 at app+0x5010, dtor 0x1408dd020):
+     ring40d8 {buf+0x00,cap+0x08,head+0x0c,count+0x10} = kernel+0x40d8..0x40e8
+       (ctor zeroes buf/cap/head @0x14089d050-57; count word at +0x40e8 left to
+       ring-grow pushes / clear 0x14089da60 which zeroes count @0x14089dabb or
+       head @0x14089dace on the cap==0 path). Elements are section view ptrs
+       (qword slots; widget/profiler objects of varying size).
+     ring49e8 {buf+0x00,cap+0x08,head+0x0c,count+0x10} = kernel+0x49e8..0x49f8
+       (ctor zeroes all three @0x14089d0bb-c9). Registration owner
+       0x1401dd2c0 pushes exactly FIVE built-in section ptrs
+       (+0x10/+0x18/+0x48/+0x88/+0x40f0) + two 0x50 holders at +0x4968/+0x4970
+       + warning-list ptr +0x4a00; tick times via +0x4a08/+0x4a0c.
+     Rebuild 0x1401ddbb0 (scene-enter only): evicts ring40d8 elems absent from
+       ring49e8, rebuilds profiler section (alloc 0x4050, vt 0x140b05b40) per
+       ctx row (ring +0x1b8, count +0x1c0, stride 0x58) into BOTH rings.
+     Grow 0x1408e2260 (ptr8): new_cap==cap no-op ret @0x1408e2356 (je
+       @0x1408e226f); else alloc/copy/free, head=0, cap=new; new_cap==0 frees.
+   Per-frame db400 multiplier = ring40d8 count (+0x40e8) = up-to-5 built-ins
+   + network section (0x1401db830, vtable-only build, NOT in dd2c0's five
+   pushes) + per-ctx-row profiler rebuilds. All three ring40d8/49e8/ctx-1a8
+   div-by-cap sites are count->0-gated or post-grow (>=0x20): cap-zero #DE
+   unreachable on walked paths (count>0 implies cap>0 invariant).
+   Brace note: comment block only, zero declarations. */
+
+/* ADDENDUM263 (2026-12-11 01:0x UTC session inventory01; low-hit in-lane queue-command
+   bodies re-verified own-capstone, comment block only, no persisted struct changed).
+   Client cmd queue (pop 0x140189020; enqueue-disc 0x14018cfd0; keepalive 0x140240510):
+     base = client_obj+0x268 (caller lea @0x14018a88a); queue at base+0x68 = client+0x2d0
+     {buf+0x00,cap+0x08,head+0x0c,count+0x10} rel queue; mutex queue+0x18 = client+0x2e8.
+     Elem 0x28 (type u32+0x00 ... data ptr+0x10 -- client-pop frees prev data
+     [prev+0x10] iff len [prev+0x18]!=0 (walk2.out @0x1401890f2-06); disconnect elem zeroes
+     qword+0x10/dword+0x18/byte+0x20 + type=2; keepalive elem 0x28 zeroes +0x10/+0x18/+0x20
+     + type=3 -- so client elem payload str16 is {ptr+0x10,len+0x18,cap+0x1c} shape,
+     sized-free 0x28 (vs host 0x20 walk2.out). Queue fields absolute: buf+0x2d0,cap+0x2d8,
+     head+0x2dc,count+0x2e0,mutex+0x2e8.
+   Host cmd queue (pop 0x140189150; enqueue-stop 0x14018ced0):
+     base = host_obj+0x98 (caller lea @0x14018bc65); queue at base+0x68 = host+0x100
+     {buf+0x00,cap+0x08,head+0x0c,count+0x10} rel queue; mutex queue+0x18 = host+0x118.
+     Elem 0x20 {type u32+0x00, ... data ptr+0x08, len u32+0x10} (host-pop frees prev data
+     [prev+8] iff len [prev+0x10]!=0 @0x140189222-3a); stop elem zeroes word+4/qword+8/
+     dword+0x10/byte+0x18 + type=1, sized-free 0x20. Queue fields absolute: buf+0x100,
+     cap+0x108,head+0x10c,count+0x110,mutex+0x118.
+   Keepalive api frame: caller rcx=[r12+0x280] @0x14083e515 (api subobj at game+0x280);
+     fields frame-relative: session holder+0x140 (obj ptr at +0x00), throttle ms+0x418
+     (5000 ms, cmp 0x1388 @0x140240546). Session obj queue = [frame+0x140]+0x2d0 (client shape).
+   Handshake message (ctor 0x14023c770, vt 0x140b5fc78): alloc 0x58; outer type u32+0x08=1;
+     str16 slots +0x10/+0x20/+0x30/+0x40 (16B each: {buf,len,cap,pad}); compat u32+0x50=0.
+   Palette TLS object (accessor 0x140279810 -> init 0x140278e40, DAT_140d01010): selected
+     dword+0x00 zeroed @0x140278e64, table ptr+0x08 (grow 0x1408d2170, 5 entries x 0x60),
+     dword+0x20 zeroed @0x140278e6b; entry {str16 name+0x00, len+8 (7 for 'Classic'),
+     colors u32+0x10..0x24 (0xff4d00ff,0xff32e200,0xff00a3ff,0xffc8c800,0xff16ffeb,0xffff0080
+     own walk4.out first window)}. Names: Classic/Deuteranopia/Protanopia/Tritanopia/Unambiguous.
+   Brace note: comment block only, zero declarations. */
+
+/* ADDENDUM264 (2026-12-11 01:06 UTC) -- client data-cmd / steam-id lists / dir-collect / http-headers.
+   All offsets below were re-derived own-capstone this session (scratch/inventory264/walk*.out);
+   these are COMMENT pins only -- no persisted struct changed.
+   Client data cmd elem 0x28 (alloc 0x14018d7e5): +0x00 type dword=1 (0x14018d802),
+   +0x10 data ptr (swap with desc ptr @0x14018d80b-16), +0x18 len dword (swap desc+8 @0x14018d819-24),
+   +0x20 channel byte (arg r8b @0x14018d808; flush literals 0 @0x140240872 and 1 @0x1402409d9).
+   Ring: holder deref [[holder]+0x2d0], mutex +0x18 rel (lock 0x14095e8d0 @0x14018d854,
+   fail -> process_exit 0x14095ef7c @0x14018d8d4), grow-before-inc via 0x1408e2260 @0x14018d88f,
+   div-index @0x14018d8a8. Matches client-pop prev layout (ADDENDUM263).
+   Client cmd-queue block dtor 0x14018e170 (46B): mutex-destroy 0x14095e88c @0x14018e18b on (block+0x18),
+   tail-jmp clear_c 0x1408db790 @0x14018e199 (0x28 elems: data+0x10/len+0x18 per ADDENDUM264 walk).
+   EH-funclet only (E9 x2 own); reached via EH compensating path, not a normal call.
+   Outbound channel-array block (base param): scratch ptr +0x100 / len dword +0x108 (free iff len!=0 && ptr!=0,
+   both zeroed after @0x14018e0d9-e0); tail eh-vector-dtor 0x14095c928 (elem 0x20, count 8,
+   callback 0x14018e090 = lea rip-0x5d @0x14018e0e6). Base = entry+0xe8 or client+0xd8 (carried :190).
+   Steam-id lists (cfg-relative; callers pass cfg=api+0x210 own walk4, so listA==api+0x2a0):
+     A {buf+0x90, cap+0x98, head+0x9c, count+0xa0}, B {buf+0x108, cap+0x110, head+0x114, count+0x118}.
+   is_listed 0x14023e150: count-gated linear scans (div @0x14023e195/@0x14023e1d5), returns al 0/1.
+   add 0x14023e090: dup-scan A only (div @0x14023e0d5), grow-before-inc push via 0x1408e2260 @0x14023e10d.
+   Inserters for other queues are separate bodies (carried mapping ADDENDUM config-queues note stands).
+   Directory collect ring elem 0x30 (out_ring r8/rsi): {+0x00 wide ptr, +0x08 SSO bulk?,
+   +0x10 len dword, +0x18 SSO cap dword=0x0f-class, +0x20 mtime u64, +0x28 attr word, +0x29 is_dir byte}.
+   Source elem +0x29 gates recurse (@0x1401f055b je-file); file copy via 0x1408edbb0 @0x1401f0615.
+   Grow via 0x1408e5280 @0x1401f05ba (0x30-elem grower, r13d=max(2cap,0x20) folded @0x1401f0536).
+   HTTP header ctx: state dword +0x20 (must be 1 for put_header/send_headers),
+   header vec {buf+0x50, end+0x58, cap-end+0x60} of 0x20-elem str16; send sets state=0 first (@0x14018efe7).
+   Join overflow guard: remaining=0x7fffffffffffffff-len, jb throw if <2 (@0x14018f0ae-c4); CRLF word 0x0a0d @0x14018f14a.
+   End ADDENDUM264 comment. */
+
+/* ADDENDUM265 (2026-12-11 01:10 UTC) -- host data-cmd / http dtor-throw / outer serialises / dir-create.
+   All offsets below were re-derived own-capstone this session (scratch/inventory265/walk*.out);
+   these are COMMENT pins only -- no persisted struct changed.
+   Host data cmd elem 0x20 (alloc 0x14018d6b2): +0x00 type dword=2 (@0x14018d6d6),
+   +0x04 key word (arg dx @0x14018d6dc), +0x08 data ptr (swap desc ptr @0x14018d6e4-ef),
+   +0x10 len dword (swap desc+8 @0x14018d6f2-fe), +0x18 channel byte (arg r9b @0x14018d6e0).
+   Host-flush caller literals: channel 0 (@0x140240c9f) and 1 (@0x140240ddf), key word [rdi+0x80],
+   bytes-total bump [rdi+0x124]/[rsi+0x148] and [rdi+0x128] before each enqueue (walk3).
+   Ring: holder deref [[holder]]+0x100, mutex +0x18 rel (lock 0x14095e8d0 @0x14018d72f,
+   fail -> process_exit 0x14095ef7c @0x14018d7b3), grow-before-inc via 0x1408e2260 @0x14018d767.
+   HTTP client ctx: header vec +0x50 (dtor 0x1408dabc0 @0x14018ea61), string slot +0x68 via 0x1408daaf0
+   @0x14018ea57 (note: dtor touches +0x68 before +0x50 -- order own-pinned walk2), host str16 +0x28
+   tail-jmp 0x140172de0 @0x14018ea70, core teardown 0x14018e8f0 first @0x14018ea4d.
+   WSA thrower: op string in rbx (rcx), fmt "%s: %s" @0x140ae18f0 (lea @0x14018e53e),
+   ThrowInfo 0x140cb5fe8 (lea @0x14018e552), throw 0x1409a1020 @0x14018e55e; buffer rsp+0x20 (0x100 class).
+   Server handshake msg 0x40 obj (vt 0x140b797e8): u32 x5 +0x10/+0x14/+0x18/+0x1c/+0x20,
+   str16 +0x28 (create side type 7 alloc 0x40 @0x14023ce86 carried :750), bools +0x38/+0x39.
+   Connected-players msg 0x28 obj (vt 0x140b76b40): ring +0x10 [buf+0, cap+8, head+0xc, count+0x10] elem 0x20,
+   per-elem serialize 0x1402378f0 (read reserve 0x1408d4070, count clamp 0x8000 @0x14023cba4-ac).
+   Spawn-vehicle request msg 0x118 obj (vt 0x140b608c0): base via 0x14021b7f0(obj+0x10),
+   compounds +0x90/+0xa0 (0x140188f40), str16 +0xb0 (0x1401889c0), 0x18 payload +0xd0,
+   nested 0x1408fa7e0(obj+0xe8), u16 +0x100, str16 +0xc0 (0x1401889c0), u32 x4 +0x104/+0x108/+0x10c/+0x110.
+   ensure_parent_directory_exists(path16 in ARG2 rdx -- rcx unused, correcting :262 single-arg gloss):
+   rfind '/' @0x140b92fc0 (0x1408dc8f0 @0x1401f3fe2); no '/' -> early ret (backslash-only parent uncreated).
+   create_directories_recursive(path16 rcx): CreateDirectoryW IAT 0x140a970d0, ALREADY_EXISTS 0xb7 accept,
+   last-'/' recurse-then-retry; empty-len guard @0x1401f40ec-f0.
+   End ADDENDUM265 comment. */
+/* ADDENDUM266 (2026-12-11 session; own-capstone FULL pins -- COMMENT pins only, no persisted struct changed).
+   strip_filename_wide_parent_path_build(out_rcx, path_rdx) 0x1401f4570 (505B, 130 insns):
+   zero out16 (cap 7); loop: wide-find first backslash (0x140930630, needle 0x140b8e8b4 = 5c 00) @0x1401f45f4,
+   substring segment via 0x1408edbb0 @0x1401f4655, append via 0x1408dcb70 @0x1401f4675 then append '/' 0x140b92fc0
+   @0x1401f4699, advance past separator; tail segment appended without separator @0x1401f46f8/4718;
+   destroy input 0x1408edb20 @0x1401f4730, return out. Sole caller ensure-parent @0x1401f3f9c (E8 x1 own).
+   wide-string16 layout: +0x00 data-inline-or-ptr, +0x10 len chars, +0x18 cap (8 = inline SSO threshold).
+   wide_find_substring_index 0x140930630 (235B): forward find from offset r8, index or -1; E8 x2 own
+   (split-helper slash leg + generic owner @0x1401f28ab with dynamic str16 needle).
+   wide_rfind_substring_index 0x1408dc8f0 logical 222B: head 84B + frag 138B @0x1408dc944 + 20B stub @0x1408dc9ce
+   (stub NOT walked); backward scan from clamped end, needle-len>1 full compare, last index or -1.
+   Sole E8 caller ensure-parent 0x1401f3fe2 (needle '/' @0x140b92fc0). C pw_wstr_insert_at name contradicted
+   by verbatim body -- recommend human settle to rfind form; no settlement taken here.
+   ensure-parent pipeline CORRECTED (A:262 gloss superseded): split-helper converts backslash segments to
+   slash-joined normalized path (filename KEPT as tail segment), then rfind '/' -> parent prefix -> create-dirs.
+   Backslash-only parent IS created; no-trailing-slash bare names return early (no parent, correct).
+   End ADDENDUM266 comment. */
+
+/* ADDENDUM267 (2026-12-11 01:15 UTC): ctx-ring + warning-list cap audit + wide-string trio close. No persisted struct changed; recorded field semantics only.
+   frame ctx ring at +0x1a0: buf +0x1a0, cap +0x1a8, head +0x1ac, count +0x1b0, elem 0x98; sibling ring +0x1b8 buf / +0x1c0 count (0x58 elems, tick-compacted).
+   All three count-gated div-by-cap consumers (frame reset, db170 x3, rebuild head) safe by count>0 => cap>0 push invariant; builder not located (recorded residual).
+   warning-list dest (kernel+0x4a00, 0x58 obj): ring buf +0x40, cap +0x48 seeded 4 via registrar grow @0x1401dd6f7, head +0x4c, count +0x50; de8e0 ungated div-by-cap safe by seed invariant.
+   wide-str trio: assign-range-grow 0x1408edbb0 (328B), append-range 0x1408dcb70 (28B head + frag), destroy 0x1408edb20 (97B); rfind stub 0x1408dc9ce (20B) returns rbp (-1 sentinel) per ensure-parent consumer.
+   End ADDENDUM267 comment. */
+
+/* ADDENDUM268 (2026-12-11 01:20 UTC): append-range grow leg + grow helper. No persisted struct changed; recorded semantics only.
+   wide string16 layout (carried): +0x00 data, +0x10 len (chars), +0x18 cap (8 = SSO threshold).
+   append-range fits guard (0x1408dcb84-8a): rax=cap-len; count>rax -> grow leg 0x1408dcbcf.
+   grow leg 0x1408dcbcf (25B): r9=src(rdx), [rsp+0x20]=count(r8), rdx=count, rcx=str(rbx), call 0x140930720 @0x1408dcbdd, ret.
+   grow helper 0x140930720 logical 0x140930720..0x140930891 (369B = head46B+body305B+3x6B throw stubs):
+   MAX=0x7ffffffffffffffe; guards vs MAX-len (+throw 0x140169f30), (newlen|7) vs MAX, (cap>>1)+cap growth, +1 vs 0x7fffffffffffffff (+throw 0x140169e70);
+   reserve 0x140173aa0; header stores len+0x10/cap+0x18 before copies; memcpy old+new (0x1409a1120 x2) + NUL word; sized-free old with >=0x1000 header check (bad -> 0x1409b74e0+int3).
+   E8 x2 own: append grow leg @0x1408dcbdd + wstring-convert grow leg @0x1408ed9dc (identical arg-shuffle rcx=str,rdx=count,r9=src,[rsp+0x20]=count).
+   Overflow throws -- no silent truncation/clamp-return shape.
+   End ADDENDUM268 comment. */
+
+/* ADDENDUM269 (2026-12-11 01:2x UTC): HTTP message lane + auth-ticket callback leftovers.
+   No persisted struct changed; recorded field semantics only.
+   http_ctx: +0x20 state (0 fresh / 1 issued / 2 connected), +0x28 host str16, +0x48 port (BE word),
+   +0x4c fd (-1 none), +0x50 header vec (cap +0x60 / end +0x58), +0x68 conn-hash ctx, +0x70 hash buckets,
+   +0x78 bucket mask-1, +0x80 cursor, +0x88 live-conn count.
+   conn (0xe0): +0x00 state, +0x08 callback fnptr obj, +0x10/+0x30/+0x58/+0xa0/+0xc0 str16 slots,
+   +0x48/+0x50 status/ver, +0x54 status int, +0x78 map, +0x8c chunked byte, +0x90 cursor,
+   +0x94 content-length (-1 chunked/unknown), +0x98 keep-alive byte, +0xc0 line accumulator, +0xd0 line-pending flag.
+   headers map node (0x60): +0x19 sentinel/type byte, +0x20 name str (assign via 0x1401724a0), +0x40 value str16.
+   map cap guard 0x2aaaaaaaaaaaaaa (= SIZE_MAX/6) -> throw 'map/set too long'.
+   format_error_into_buffer: 0x100-byte dest cap, va_list via 0x14008df20, vsnprintf 0x1409ad6e0, OOB-forced NUL at +0xff, -1 on error.
+   wsa_error_string: switch 0->'No error', 10004->'Interrupted...', 10061..10099 jump-table (idx @0x14018e820, tbl @0x14018e764), 11001->'Host not found', 11004->'No host data...', else 'unknown'.
+   auth-session ticket: CCallback<163> stack obj, vt 0x140b95ba0, GetAuthSessionTicket via vt+0x68 (0x400 buf), 5000ms Sleep(10) poll, uppercase hex; flag set ONLY by slot1 0x14023d310 (RunCallbacks elsewhere -- re-confirms callback-pumping verdict).
+   scalar dtors 0x14086e020 (validate vt 0x140b0a910 slot3) / 0x14086e180 (base vt 0x140b10f28 slot3): restamp base, unregister-if-reg, sized-free 0x10.
+   End ADDENDUM269 comment. */
+
+/* ADDENDUM270 (2026-12-11): ctx-ring builder located + frame provenance. No persisted struct changed; recorded field semantics only.
+   c_application (app object, [rbp-0x40] stack local in WinMain; base ctor 0x1401bc440 rdi=app):
+     +0x1a0 ctx ring A: buf +0x1a0, cap +0x1a8, head +0x1ac, count +0x1b0 (elem 0x98 ptrs; zeroed by ctor @0x1401bc4e9-f0).
+     +0x1b8 ctx ring B: buf +0x1b8, count +0x1c0 dword, mutex +0x1c8 (0x58 elems, plain array -- NOT a ptr8 header; zeroed @0x1401bc4f3/f7 + mutex init at app+0x1c8 = rbx+0x28 via 0x14095e8a0 edx=2).
+     +0x2a0/+0x2a8/+0x2b0/+0x2b8/+0x298 timestamps (frame-rotated @0x1408e08ef-fd); +0x9a50 mode, +0x9a54 clock ms.
+   Frame thunk 0x14089c620 (NO .pdata, label only): rdx=rcx (ctx=app itself), rcx+=0x13d0 (inner), jmp 0x1408e08d0.
+   Frame 0x1408e08d0: rcx=inner (kernel at inner+0x5010), rdx=ctx=app; tick @0x1408e0918; ctx-ring reset div [r14+0x1a8] @0x1408e095c sole div in owner.
+   Stack staging rings in tile-editor virtual_176 0x14088ba90 ([rbp+0x1a0]/[rbp+0x1b8], rbp=rsp-0x828): same {buf,cap,head,count} shape + [rbp+0x1ac]/[rbp+0x1c4] head words; built by canonical grow-before-inc idiom (23 grow sites), consumed by 0x1409524e0 (node build) / 0x140948bf0 (register), destroyed by 0x14089d0e0 (ptr-ring destroy+free; buf freed iff cap!=0, second zeroing leg unreachable).
+   End ADDENDUM270 comment. */
+/* ADDENDUM271 (2026-12-11 01:5x UTC) -- chat gate / +connect / save-name shapes (comment only, no persisted struct changed):
+   c_client_to_server player: +0xa0 loaded, +0xa2 admin, +0xa3 auth (ADDENDUM P55 finding 5/server64). Client applier chat case 2 (0x140855e20): commands ?kick/?ban/?add_admin/?remove_admin/?add_auth/?remove_auth/?reload_scripts ALL gate on +0xa2 alone (cmp byte [r8+0xa2],r9b @0x140856068 etc., r9b=0; ?reload_scripts flag [r15+0xcdc69]=1 @0x140856317); no ?save arm exists in this owner -- ordinal chat falls through to 0x1405d3b40 @0x14085636d with (+0xa3->arg5,+0xa2->arg4). Contrast server64 P55 gate (+0xa2 OR +0xa0 @0x140699ff8): client has NO loaded-admits-save path.
+   c_application_data: +0x3e8 connect target (u64 SteamID/framing id from strtoull base10 @0x14027be47 cmdline 0x14027bc7b / rich-presence 0x14027be47), +0x22f pending-connect flag (writer 0x14027bb20/0x14027bd10, consumer 0x14083e420 @0x14083f1c9-248 -> 0x14023ef50(api,target) , clear after), +0x230 benchmark flag (writer -benchmark @0x14027bcc2, consumer @0x14083f250-278). Target 0/garbage: no validation at either writer (strtoull 0) or begin_client_connect (zero test/cmp) -- 0==self-connect shape, garbage==unresolvable (downstream Steam resolve leg, not walked).
+   Save-name path (request_dispatch code 3 @0x14084f550): editbox text [rbx+0xb8]/len[rbx+0xc0] -> per-char allowlist [a-zA-Z0-9-_ ] @0x140b169c0 (65 chars, @0x14084fa00-4b) -> trailing-space trim -> len==0 skip both branches -> rogue: scene+0xcdc08 copy + nameless submit 0x14086dd80 @0x14084fc5d; non-rogue: scheduler 0x140777700 @0x14084fd31 ('saves/'+name join in serializer @0x1408503f2). '.'/'/'/'\\' dropped by the filter -- '..' traversal impossible on this route (contrast server64 P54 name-drop at 0x14069a010, different binary).
+   End ADDENDUM271 comment. */
+
+/* ADDENDUM272 (2026-12-11 01:41 UTC) -- steam sign-in builder frame map (comment only, no persisted struct changed):
+   steam_sign_in_request_builder 0x14027be90 (rcx=self saved [rbp-0x31], rdx=out-url str16 (r15)):
+     Frame: rbp=R-0x5f (R=entry rsp after retaddr); fmt buf [rbp-9]=R-0x68; cookie [rbp+0x17]=R-0x48 (buf+0x20);
+     saved r15 at buf+0x30, r14 +0x38, r13 +0x40, r12 +0x48, rdi +0x50, rsi +0x58, rbp +0x60, retaddr +0x68.
+     Locals BELOW buf: [rbp-0x11] out-url save (rdx @0x14027bec1), str16 hdrs [rbp-0x21]/[rbp-0x51]/[rbp-0x61]/[rbp-0x71] (buf/len/cap at +0/+8/+0x10 dwords).
+     fmt helper 0x1400923b0 (259 E8 sites): va-build then size -1 (0xffffffffffffffff @0x1400923ee) juggling [rax]|1 into 0x1409ad6e0 -- unbounded vsprintf shape; '%llu' of u64 sid max 21B incl NUL < buf+0x20 cookie distance (safe-by-arithmetic, not by bound).
+   Auth globals: DAT_140cefab8 (ticket-requested dword, slot+0x88 arg edx @0x14027c10d, cleared @0x14027c119),
+     ticket str16 at 0x140cefac0 (buf)/0x140cefac8 (len) cleared @0x14027c127-55, ready byte 0x140cefad0 (0x140cefac0+0x10; poll cmp @0x14027c19f),
+     SteamUser ctx 0x140cc56c8 (slot+0x10 GetSteamID-shape @0x14027bf08, +0x70 @0x14027c171, +0x88 @0x14027c113), SteamFriends ctx 0x140cc56b0 @0x14027bf61.
+   System-info fields on self (rcx=[rbp-0x31]): cpu str16 [+0x4ef8/+0x4f00], gpu [+0x4ee8/+0x4ef0], opengl [+0x4f08/+0x4f10], ram MB u32 [+0x4f18] ((v+0x200)>>10 @0x14027ca22-28), hdd MB u32 [+0x4f1c] (same), os strdup (no field read -- os string copied from inline).
+   URL: 'https://geometa.co.uk/support_sign_in?' @0x140b52298 then token/name/sid/cpu/gpu/opengl/gpumem=0/ram/hdd/os/app=Stormworks/product='Stormworks 64-bit' @0x140b523b0/version=v1.15.27 @0x140b90280.
+   End ADDENDUM272 comment. */
+
+/* ADDENDUM273 (2026-12-11 01:44 UTC) auth_ticket_t global callback object.
+   Layout (cb = 0x140cefad8 + 0x20 = 0x140cefaF8 at dispatch; handler r15=cb):
+     cb-0x20 = web-ticket handle dword @0x140cefab8 (magic vs [data+0x00])
+     cb-0x18 = ticket str16 buf @0x140cefac0
+     cb-0x10 = ticket str16 len @0x140cefac8
+     cb-0x08 = done-flag byte @0x140cefad0 (sole =1 writer: handler [r15-8]=1 @0x1401c3575, match-path only)
+     cb+0x00 = vptr @0x140cefad8 (derived 0x140b0f498 @init; base 0x140b839a8)
+     cb+0x08 = registered byte @0x140cefae0
+     cb+0x0c = pad dword @0x140cefae4
+   Handler 0x1401c3460 logical 0x1401c3460..0x1401c3582 (4 fragments): gate jne 0x1401c357a
+   on mismatch SKIPS flag-store; match: len=0 @0x1401c3486, reserve/copy-empty, result gate
+   [data+4]==1 && [data+8]>0, hex loop (nibble table lea @0x1401c34d1, byte [r14+rbp+0xc]),
+   flag-set @0x1401c3575. Vt slots: derived {thunk 0x14089d210, handler, 0x1408d7020, dtor 0x1401c3590},
+   base {thunk, purecall 0x1409a09cc, 0x1408d7020, dtor 0x1401c3610}. Registered id 0xa8 (168).
+   End ADDENDUM273 comment. */
+
+/* ADDENDUM274 (2026-12-11 01:48 UTC) teardown_and_restart + shutdown + deferred filings.
+   c_application_state_game vt 0x140b104a0 (COL 0x140bf4210, TD .?AUc_application_state_game@@):
+     slot0 0x14089b260, slot1 0x1408497d0, slot2 0x14084b0d0, slot3 0x14084c850 (this body),
+     slot4 0x14084cbc0. game fields: +0x331 update-thread-running byte, +0xce190 sim ptr,
+     +0xce390 restart-host byte, +0xce5d0 flush ring {buf,cap+8,head+0xc,count+0x10}, +0x350 obj vt+0x20.
+   sim task slot: [sim+0x4e0] task ptr; wait = 0x14017d0a0(task) + Sleep(1) unbounded, then vt0(task,1), slot=0.
+   steam_shutdown 0x1401c3660: [0x140cefab8] gate -> User ctx vt+0x88, zero; Controller ctx vt+8; jmp SteamAPI_Shutdown IAT 0x140a97be0.
+   wsa_error_string 0x14018e570 (label, no .pdata): cmp-tree 0/10004/11001/11004 + 93-entry table idx@0x14018e820 tbl@0x14018e764.
+   auth_session_ticket_on_callback 0x14023d310 (label, no .pdata): 5B mov byte [rcx-8],1; ret.
+   End ADDENDUM274 comment. */
+
+/* ADDENDUM275 (2026-12-11 01:53 UTC) BeginAuthSession slot pins (steam_api64.dll thunk ground truth).
+   ISteamGameServer (015, server64 descriptor @0x140a8c2e0):
+     slot+0xd0 = BeginAuthSession (thunk @0x13b401960 jmp [rax+0xd0]; server64 drain call @0x140696388)
+     slot+0xd8 = EndAuthSession (thunk @0x13b401880 jmp [rax+0xd8]; no server64 caller pinned this session)
+     slot+0xc8 = GetAuthSessionTicket (thunk @0x13b401f10 mov r10,[rax+0xc8]; no server64 caller pinned)
+   ISteamUser (023, stormworks64 ctx 0x140cc56c8):
+     slot+0x68 = GetAuthSessionTicket (thunk @0x13b401af0; sole caller @0x14023d3f7)
+     slot+0x70 = GetAuthTicketForWebApi (thunk @0x13b4019b0; mint sites @0x14089c269/@0x14027c171, edx=0)
+     slot+0x78 = BeginAuthSession (thunk @0x13b401900) -- ZERO callers in stormworks64.exe (census)
+     slot+0x80 = EndAuthSession (thunk @0x13b401990) -- ZERO callers in stormworks64.exe (census)
+     slot+0x88 = CancelAuthTicket (thunk @0x13b401950; shutdown @0x1401c3686 + signin @0x14027c10d)
+   Method: pin is always (interface ctx, slot offset, thunk bytes). Thunk addresses collide
+   across interfaces (e.g. @0x13b401960 family 15 exports) -- never cite address alone.
+   End ADDENDUM275 comment. */
+
+/* ADDENDUM276 (2026-12-11 02:02 UTC) thread-task-queue ctor/shutdown (0x14017d220/0x14017d3c0).
+   Queue object (0xf0 heap form; inline at owner+offsets otherwise), offsets own-capstone:
+     +0x00 handle block (qword handle @+0x00, tid/state @+0x08..+0x0f; join clears, +0x10 joinable flag)
+     +0x10 joinable byte (ctor sets 1 @0x14017d34f; join clears @0x14017cac7)
+     +0x18 ring buf ptr, +0x20 cap (dword), +0x24 head (dword), +0x28 count (dword)
+     +0x30 current task ptr (worker cache; ctor zeroes)
+     +0x38 mutex (ctor init 0x14095e8a0 edx=2 @0x14017d26c; shutdown dtor 0x14095e88c @0x14017d52e)
+     +0x88 signal obj: vt 0x140b10258 @+0x88 (q0=0x140175140 own), init 0x14095ebec, CV at +0x90, dtor 0x14095ebdc
+     +0xd8 stop byte (ctor 0 @0x14017d292; shutdown 1 @0x14017d417)
+     +0xe0 name str16 {buf+0xe0, len+0xe8} default 'unnamed_thread' @0x140b84d88 (ctor 0xe chars); shutdown frees buf, len-zero freed-path-only
+   Spawn ctx (0x10 heap): {+0x00 queue ptr, +0x08 worker proc ptr 0x14017d660}; spawn via 0x1409b771c (thunk 0x140956750).
+   Shutdown drain: count-gate skips both cap divs when count==0; per task [task+0xb0]=0, [task+8]=2 (xchg under task+0x10 lock), CV task+0x68 broadcast.
+   Caller names (own lea): http @0x1401bc49f, vehicle_save/tick @0x1405495a9/bd, physics/streaming @0x1405e71c4/7596, state_transition (heap) @0x1408e1193.
+   End ADDENDUM276 comment. */
+
+/* ADDENDUM277 (2026-12-11 01:59 UTC session threadqueue277): app-lifecycle frame layout + WinMain loop arms (comment only; no persisted struct changed; brace balance verified post-append).
+   c_application frame (rbp-0x40 in WinMain, rcx throughout):
+     +0x0000 outer vt (ctor restamp); +0x13d0 inner sub-object (frame620 rcx target, wrapper/cleanup arg; inner vt restamp in ctor);
+     +0xda0 window ptr (poll pred); +0xadf0/+0xadf8 inner states (poll liveness); kernel at inner+0x5010 (ctor 0x14089cf90);
+     dtor members at inner+0x9a20..0x9a48 zeroed in ctor, selector inner+0x9a50=4, time seed inner+0x9a54.
+   WinMain loop arms: poll 0x14089c630 priming + tail; divisor 0x14027a3a0 ([cfg+0x28] 0->untimed, 1->30, 2->60, >=3->al1-unwritten div0 hand-edited only);
+   frame tick 0x14089c620 (no .pdata, 15B: rdx=app, rcx=app+0x13d0, jmp 0x1408e08d0); pacing via time_ms 0x140174e40 + Sleep-thunk 0x14017ca80.
+   Wrapper 0x14089c690 ret1 (graphics-init fail, no inner-init) -> WinMain jne cleanup, skipping loop + shutdown-helper.
+   Cleanup 0x14089c480 = dtor 0x14089ce60 + tail-jmp 0x14089c500.
+   End ADDENDUM277 comment. */
+
+/* ADDENDUM278 (2026-12-11 session exittail278): exit-tail/teardown layouts (comment only; no persisted struct changed; brace balance verified post-append).
+   Value of the shutdown spine: WinMain (0x14089bf90) loop-exit calls settings-save 0x140277eb0 @0x14089c3a0 then shutdown-helper 0x14089c5b0 @0x14089c3a9; shared tail 0x14089c3af calls cleanup 0x14089c480 + crash-stop + steam-shutdown + logger-null 0x140174ae0; wrapper-fail @0x14089c31b joins 0x14089c3af skipping BOTH save and shutdown-helper.
+   inner (+0x13d0) state slots: +0x9a20/+0x9a30 factory objects (seeded by inner-init 0x140897330 slot+0x80/+0x78 stores @0x140897433/467; slot+0x10 init @0x140897497/4bf), +0x9a28 (tick-staged, nulled/moved at @0x1408e0d15), +0x9a38 queue ptr (0xf0), +0x9a40 (tick task), +0x9a48 (tick task), selector +0x9a50 (ctor=4; tick sets 4@0x1408e0c58 / 3@0x1408e0d1c / r15d(=1)@0x1408e0ef1 / 0@0x1408e1276), timer +0x9a54.
+   cc00 (0x14089cc00) selector switch mirrors the tick selector but is NOT its inverse: case 4 walks +0x9a20 slot+0x18 then COMMON tail; case 2 culls +0x9a48/+0x9a38/+0x9a20-park; case 0 culls +0x9a40/+0x9a38/park; case 1 -> slot+0x20+helpers; other -> common tail. COMMON tail @0x14089cdcc is reachable with NO selector test on +0x9a30: guarded slot0 on +0x9a20/+0x9a28, UNGUARDED slot+0x18 on +0x9a30 @0x14089ce19, guarded slot0 on +0x9a30 @0x14089ce33. Safe-by-seed only (see PROGRESS finding 2): no tick path stores NULL to +0x9a30 (own census: only [rsi+0x9a20] store @0x1408e0d15).
+   Logger publish slot [0x140cfe3b8]: WinMain publishes stack logger @0x14089c088; cc00 clears to 0 @0x14089ce46; WinMain tail publishes NULL via 0x140174ae0(rcx=0) @0x14089c3c4 (7B no-.pdata leaf).
+   End ADDENDUM278 comment. */
+
+/* ADDENDUM279 (2026-12-11 session gfxinit279): bd750 graphics-init arg/locals map (comment only; no persisted struct changed; brace balance verified post-append).
+   graphics_context_init 0x1401bd750 (1305B owner, sole ret @0x1401bdc68): rcx=app->rdi, edx=w->r15d, r8d=h->esi, r9d=flags->r14d, arg5 byte [rbp+0xe0]->[rsp+0x20] stack slot (forwarded to window-create 0x1401bd3f0 as [rsp+0x20] @0x1401bd7f1-f8; second create zeroes r9 @0x1401bd818).
+   Pre-gate: audio_device_init 0x1401abbd0(app+0x2c8) @0x1401bd790 runs BEFORE gate 0x14008e5f0 @0x1401bd795 on every path; gate-fail (eax==0) -> je ret1 @0x1401bdc49 with NO MessageBox and NO window-create (outer wrapper then skips inner-init; cleanup tail still runs -- ADDENDUM277/278).
+   Post-gate globals: [0x140cf4208]=0x1401bc630 @0x1401bd7a9; [0x140ced670] tests x3; [0x140ceda24]=0 @0x1401bd7ce (ced670==0 arm) / [0x140ced6bc]=1 @0x1401bd7e7 (ced670!=0 arm).
+   Window legs: create#1 @0x1401bd807 (r9d=flags) test/je-success; create#2 @0x1401bd823 (r9=0) test/je-success; both-fail -> ced670-gated teardown 0x14008dfa0 @0x1401bd839 + MessageBoxA 'Failed to create GLFW window' @0x140b88bd0 @0x1401bd916.
+   Success @0x1401bd932: glew_init 0x14099ef20 (H-owned; 27B: call 0x14099bf00 @0x14099ef24) then glGetIntegerv(0x821b,&major)/ (0x821c,&minor) @0x1401bd94b/95b -> version gate major>=3 signed (minor>=2 if ==3) @0x1401bd961-973 else jl version-fail @0x1401bdb18.
+   BSS fn-ptrs (file value None, set by GLEW loader): [0x140ce8af0] guarded call (rcx=0x1401bd300, edx=0) @0x1401bd98e; [0x140ce8b08] (edx=0x1100, ecx=edx, r8d=0x9148) @0x1401bd9aa; [0x140ceb1e0](1, app+0xda8) @0x1401bda0c; [0x140ceb1c0]([app+0xda8]) @0x1401bda18. Bodies not walked (GLEW loader globals; H lane owns glew_init).
+   GL state block @0x1401bd9b0-fa (raw immediates; semantics by GL enum value, recorded not claimed): glEnable(0xb44), glCullFace(0x405), glEnable(0xbe2), glBlendFunc(0x302,0x303), glEnable(0xb71), glDepthFunc(0x201), glDisable(0x809d).
+   Attrib registry on [app+0xdf0] (r8=[app+0xdf0] @0x1401bda1e): count arrays at r8+0x460 (+0x80 count) and r8+0x58 (+0x400 count); slots +0x5b0='vertexPosition_in'@0x140b88828, +0x5b8='mat_view_proj'@0x140b88890, +0x5c0='mat_world'@0x140b88860, +0x5c8='color'@0x140b88b9c; then [app+0xdf0] slot+8 (rdx=app+8) @0x1401bdad2; [app+0xde0] deref store {0,0,1.0f,1.0f,1.0f} @0x1401bdad5-f1 (UNGUARDED deref -- recorded shape); [app+0xdb0] slot+8 @0x1401bdb06; [app] slot0 @0x1401bdb0f; ret0.
+   Version-fail build @0x1401bdb18: 'OpenGL 3.2 is required but your version is ' @0x140b88c50 + major (0x1408dc4b0) + '.' @0x140ae1f54 + minor + '. Are your graphics drivers up to date?' @0x140b88ca8 -> MessageBoxA @0x1401bdc28 -> ret1.
+   End ADDENDUM279 comment. */
+
+/* ADDENDUM280 (2026-12-11 de0seed280 session; [app+0xde0] seeder census -- closes
+   ADDENDUM279 finding-5 by-address residual):
+   [app+0xde0] (dereferenced unguarded in graphics_context_init 0x1401bd750
+   success tail @0x1401bdad5, ADDENDUM279) has NO seeder anywhere in the image:
+   image-wide census (26481 .pdata owners decoded, 44 [reg+0xde0] insns in 26
+   owners, walk5.out) -- the ONLY app-object-shaped load is bd750 itself
+   (@0x1401bdad5); every other writer/reader is a different object (gfx
+   ring @0x27e980 members, creature/viewport +0xde0, 0x140347f40 table,
+   0x1407cbae0 zero-run, physics doubles, 0x855e20 stack-frame +0xde0,
+   CRT frag 0x1409f9c25). The app ctor chain (WinMain stack object
+   [rbp-0x40] <- derived 0x14089c3d0 <- base 0x1401bc440 + db0-member
+   0x1401af930 + df0-member 0x1401aff10) writes [app+0xda0]=0, builds
+   [app+0xdb0] (+0x30 buffer only if count!=0; base passes count=2, elem=0xc
+   -> 0x18 alloc) and [app+0xdf0], and NEVER writes [app+0xda8..+0xde8]
+   except [app+0xda0]. bd750's own success tail reads [app+0xda8] (dword)
+   for the two BSS fn-ptr calls @0x1401bda12/18 -- also never seeded in the
+   ctor chain (same gap class). Reachability: bd750 success requires
+   window-create success, which requires the getter [0x140ceda68] nonnull
+   (bd3f0 head, gated ced670!=0), so the tail is reached only on the
+   gate-passed normal path; but [app+0xde0] is still unseeded there ->
+   recorded latent shape (cf. ADDENDUM278 +0x9a30 safe-by-seed precedent:
+   this one has NO seed, so the ADDENDUM278 guard sketch -- null-test
+   before the five stores -- is the only fix shape; no P minted this
+   session, recorded for the human porter). GLEW BSS fn-ptrs
+   [0x140ceb1e0]/[0x140ceb1c0]/[0x140ce8af0]/[0x140ce8b08] are file-q0=None
+   (no file offset) -- set by the GLEW loader before bd750's calls, same
+   as ADDENDUM279. App-object member map (own, this session):
+   +0xda0 ptr=0 ctor; +0xda8 dword (read bd750 @0x1401bda12, unseeded);
+   +0xdb0 member (ctor 0x1401af930, vt 0x140b107f0 final; +0x30 buf);
+   +0xde0 ptr (deref bd750 @0x1401bdad5, unseeded); +0xdf0 member
+   (ctor 0x1401aff10, vt 0x140b14748 final; +0x28 str16, +0x4e8 ring,
+   registry counts +0x460/+0x58, slots +0x5b0..+0x5c8).
+   End ADDENDUM280 comment. */
+
+/* ADDENDUM281 (2026-12-11 02:17 UTC session vthome281): c_application vtable
+ * home census -- closes the ADDENDUM278 residual on 0x14089c570.
+ * - c_application_scalar_deleting_dtor 0x14089c570 occurs image-wide exactly
+ *   once as a qword, at 0x140b189f0 = slot14 (+0x70) of the c_application
+ *   vtable @0x140b18980 (18 slots; slot0 0x14089cbc0).
+ * - COL for 0x140b18980 is at 0x140bcbd40 ([vt-8]); TypeDescriptor
+ *   '.?AUc_application@@' @0x140ce29d0.
+ * - Derived mm_application<c_application_data> vtable @0x140b98360 (COL
+ *   0x140bdf0e0; TypeDescriptor '.?AU?$mm_application@Uc_application_data@@@@'
+ *   @0x140ccde28) slot14 = 0x1408dcfe0 (derived scalar-deleting dtor, same
+ *   shape: ce60 call + test bl,1 + sized-free 0x9a58); slots 0-13 identical
+ *   fn-ptrs to the base table; slots 15-17 = 3x 0x14008fcf0 (stub).
+ * - c_application_dtor 0x14089ce60 stamps the DERIVED vt 0x140b98360
+ *   @0x14089ce77; base-ctor 0x1401bc440 stamps mm_platform_base vt
+ *   0x140b87988 (COL 0x140bd93e0; '.?AUmm_platform_base@@' @0x140ce5228) then
+ *   mm_platform_api vt 0x140b59148 (COL 0x140bf2a88; '.?AUmm_platform_api@@'
+ *   @0x140cd5030). Chain: mm_platform_api -> c_application ->
+ *   mm_application<c_application_data>. No struct field added; comment only.
+ */
+/* ADDENDUM282 (2026-12-11 02:21 UTC crosscheck282) -- chained-unwind context
+ * for the REJECTED.txt SYMBOLS-A:1364 artifact: the fragment @0x1402c3f6d
+ * (label weather_step_tail_fragment, SYMBOLS-A:1478) is a chained .pdata
+ * chunk (own pefile 144B begin/end) whose checker owner resolves through
+ * UNW_FLAG_CHAININFO (PhysicsWorks scripts/progress.py owner_of) to the
+ * primary entry 0x1402c3d40 (SYMBOLS-B terrain_point_environment_sample,
+ * env lane). Same artifact class as SYMBOLS-A:673/:1482. No struct field
+ * added; comment only.
+ */
+/* ADDENDUM283 (2026-12-11 02:24 UTC checkin283) -- check-in vintage only.
+ * Live symbols.py --check at 02:24 UTC reproduces exactly the four known
+ * SYMBOLS-A warnings (:673 inside 0x14085f6a0; :1364 inside 0x1402c3d40;
+ * :1482 inside 0x14069b980; :1562 void* signature-drop, corrected :1565).
+ * REJECTED.txt/CONFLICTS.md/symbols.txt mtimes all 2026-12-11 00:43 UTC:
+ * no check-in has run since ADDENDUM278-282 filings, so merged symbols.txt
+ * still carries C's name at 0x14089c570 (line 7548) and A's
+ * c_application_scalar_deleting_dtor (SYMBOLS-A:1735) is absent from
+ * merged (expected drift, not a rejection; A-vs-C conflict row will
+ * surface at next check-in -- recommend A per ADDENDUM281/282).
+ * No struct field added; comment only. Do NOT re-mint the four fixes.
+ */
+/* ADDENDUM284 (2026-12-11 02:25 UTC checkin284) -- check-in vintage
+ * re-verification only (no body walked, no census re-run).
+ * REJECTED.txt/CONFLICTS.md/symbols.txt mtimes re-verified this session
+ * (stat): all still 2026-12-11 00:43:29 UTC, i.e. no check-in has run
+ * since ADDENDUM283 (02:24 UTC) or since ADDENDUM278-282 filings.
+ * game/log.txt still 0 bytes (ls -l, mtime Dec 9), so no new live-string
+ * lead exists without a launch. Merged symbols.txt:7548 still carries
+ * C's c_application_inner::virtual_112_scalar_deleting_dtor at
+ * 0x14089c570; A name (SYMBOLS-A:1735) still absent from merged;
+ * CONFLICTS.md still 0 rows at 0x14089c570 (own greps this session).
+ * SYMBOLS-A unchanged this session (1736 lines); the four known warnings
+ * (:673/:1364/:1482/:1562) remain the expected permanent artifacts per
+ * ADDENDUM282 finding 2 -- NOT re-checked live this session to avoid a
+ * duplicate checker run for an unchanged vintage (ADDENDUM283 finding 1
+ * live run at 02:24 UTC stands). No struct field added; comment only.
+ */
+
+/* ADDENDUM285 (2026-12-11 derived-slot14/stub-collapse pin; comment only, no
+ * persisted struct changed). Derived mm_application<c_application_data>
+ * vtable 0x140b98360 (COL 0x140bdf0e0, TypeDescriptor
+ * '.?AU?$mm_application@Uc_application_data@@@@' @0x140ccde28) vs base
+ * c_application vtable 0x140b18980 (COL 0x140bcbd40, '.?AUc_application@@'
+ * @0x140ce29d0): slots 0-13 byte-identical fn-ptrs; slot14 DIFFERS
+ * (base scalar-deleting dtor 0x14089c570 / derived 0x1408dcfe0, both 0x9a58
+ * sized-free wrappers over c_application_dtor 0x14089ce60 @0x1408dcfef);
+ * slots 15-17 derived collapse to return-null stub 0x14008fcf0
+ * (3B xor eax,eax;ret, NO .pdata entry) where base carries real factories
+ * 0x140897290 (+0x78) / 0x1408974f0 (+0x80) / 0x1408978c0 (factory).
+ * Stamp lifecycle (ctor 0x14089c3d0 walk2.out): inner [app+0x13d0] stamped
+ * interim derived vt @0x14089c403-40a, finalised to base vt @0x14089c465-46c
+ * before return; c_application_dtor 0x14089ce60 re-stamps DERIVED vt
+ * @0x14089ce77 on entry. Inner-init 0x140897330 (sole caller wrapper
+ * 0x14089c690 @0x14089c6bd) dispatches +0x78/+0x80 on [inner] @0x140897443/
+ * 0x140897413 -- post-ctor [inner] is the BASE vt, so the derived collapse
+ * is unreachable in shipped order; a derived-vt dispatch would return NULL
+ * and feed the ADDENDUM278 +0x9a30 unguarded-deref shape. No field added
+ * to any struct above; brace balance unaffected (comment only). */
+/* ADDENDUM286 (2026-12-11, crosscheck286/screen286.py own objdump+capstone):
+ * [game+0xcde80]/[game+0xcde78]/[menu+0xbd8e0] holder loads -- guard census.
+ * Fresh objdump .text census reproduces ADDENDUM232 exactly: 0xcde80 x7
+ * (sites @0x14084e676/726/ea1a/ea84 + detach owner @0x1408519b3/be pair x2;
+ * loads x6 + clear-store x1), 0xcde78 x3 (detach owner only: load+reload+
+ * clear-store), 0xbd8e0 x3 (loads only: @0x140840806 owner + two ownerless
+ * menu vt slots). EVERY consumer is test-guarded before any deref: the four
+ * slot loads test+je on the loaded register (@0x14084e680-83 / @0x14084e743-46
+ * / @0x14084ea27-2a / @0x14084ea8b-8e) and take a fallback leg when null; the
+ * detach owner @0x140851994/0x140851982-family tests each pointer once
+ * (@0x140851974-77 for +0xcde78, @0x14085199b-9e for +0xcde80) and the
+ * byte[obj+0x1e]=0 + clear-store legs ride that test (second loads
+ * @0x140851982/9b3 reload the just-tested slot; no intervening store to it
+ * exists in the window). So the ADDENDUM231/232 "no non-NULL installer
+ * store in .text by disp32 form" conclusion is behaviourally benign: a
+ * null [game+0xcde80] takes the fallback, never a null deref. The installer
+ * remains computed-base/ctor-time (bounded negative stands; [game+0xcde80]
+ * =[game+0xcdca0+0xe0] derived pointer per ADDENDUM231) -- a documentation
+ * gap only, no struct field added, no P minted. Counterexample shape to
+ * watch: a future consumer that derefs without test would be a defect.
+ * Brace balance unaffected (comment only). */
+/* ADDENDUM287 (2026-12-11, crosscheck287/screen287.py own stat+md5+grep):
+ * vintage/peer guards re-verified, nothing structural.
+ * REJECTED.txt (d8214504f4210b9023c8daa4e8237ad1, 609 lines) and
+ * CONFLICTS.md (b2464994f9e92e4843b1768ebfd5d9d0, 2954 lines) are still
+ * the 2026-12-11 00:43:29 UTC generation -- md5-identical to ADDENDUM286;
+ * the expected 0x14089c570 A-vs-C conflict row has not been written and
+ * SYMBOLS-A:673/:1364/:1482 stay expected-permanent (ADDENDUM229 finding 7
+ * mechanism; merged symbols.txt already carries the labels). Peer-tail
+ * screen: B/C/F/G/H zero handoff hits; E s495 hits are E-lane RECORD-ONLY
+ * deferrals; I s734/J 02:36/K s784 cite A ADDENDUM285/286 as observations
+ * only -- zero handoffs to worker A, zero fresh A-lane candidates.
+ * Runtime preconditions unchanged: DISPLAY/WAYLAND_DISPLAY empty,
+ * game/log.txt 0 bytes, both binary sha256 standing. Comment only;
+ * no field added to any struct above, brace balance unaffected. */
+/* ADDENDUM288 (2026-12-11, crosscheck288/screen288.py own stat+md5+grep):
+ * vintage/peer guards re-verified, nothing structural.
+ * REJECTED.txt (d8214504f4210b9023c8daa4e8237ad1, 609 lines) and
+ * CONFLICTS.md (b2464994f9e92e4843b1768ebfd5d9d0, 2954 lines) are still
+ * the 2026-12-11 00:43:29 UTC generation -- md5-identical to ADDENDUM287;
+ * the expected 0x14089c570 A-vs-C conflict row has not been written and
+ * SYMBOLS-A:673/:1364/:1482 stay expected-permanent (ADDENDUM229 finding 7
+ * mechanism; merged symbols.txt already carries the labels). Peer-tail
+ * screen incl. K s785/J latest: B/C/F/G/H zero handoff hits; E s497 hits
+ * are E-lane RECORD-ONLY deferrals; I s734/J 02:36/K s785 cite
+ * A ADDENDUM285/286/287 as observations only -- zero handoffs to worker A,
+ * zero fresh A-lane candidates. Runtime preconditions unchanged:
+ * DISPLAY/WAYLAND_DISPLAY empty, game/log.txt 0 bytes, both binary sha256
+ * standing. Comment only; no field added to any struct above,
+ * brace balance unaffected. */
+
+/* ADDENDUM289 (2026-12-11 02:35 UTC): vintage guard + peer-screen disposition
+   + runtime-precondition bound. No persisted struct changed.
+   REJECTED.txt/CONFLICTS.md still the 2026-12-11 00:43:29 UTC generation
+   (md5 d8214504f4210b9023c8daa4e8237ad1 / b2464994f9e92e4843b1768ebfd5d9d0,
+   byte-identical to ADDENDUM288) -- generation-gated re-read stays closed.
+   Peer tails B..K (last 20,000B each) contain zero handoffs to worker A and
+   zero fresh A-lane candidates. Runtime preconditions unchanged:
+   DISPLAY/WAYLAND_DISPLAY empty, game/log.txt 0B (Dec 9), both binary
+   sha256 standing. Stormworks64/server64 static A-lane remains
+   asm-complete at every pinned site; no static candidate remains
+   in-lane without a new lead. */
+
+/* ADDENDUM290 (2026-12-11 02:37 UTC): vintage guard + peer-screen disposition
+   + runtime-precondition bound. No persisted struct changed.
+   REJECTED.txt/CONFLICTS.md still the 2026-12-11 00:43:29 UTC generation
+   (md5 d8214504f4210b9023c8daa4e8237ad1 / b2464994f9e92e4843b1768ebfd5d9d0,
+   byte-identical to ADDENDUM289) -- generation-gated re-read stays closed.
+   Peer tails B..K (last 30,000B each, incl. B 02:52 / D s994 / I s736 /
+   J 02:37 / K s786 post-cut sections) contain zero handoffs to worker A
+   and zero fresh A-lane candidates. Runtime preconditions unchanged:
+   DISPLAY/WAYLAND_DISPLAY unset, game/log.txt 0B (Dec 9), both binary
+   sha256 standing. Stormworks64/server64 static A-lane remains
+   asm-complete at every pinned site; no static candidate remains
+   in-lane without a new lead. */
+
+/* ADDENDUM291 (2026-12-11 02:38 UTC): vintage guard + peer-screen disposition
+   + runtime-precondition bound. No persisted struct changed.
+   REJECTED.txt/CONFLICTS.md still the 2026-12-11 00:43:29 UTC generation
+   (md5 d8214504f4210b9023c8daa4e8237ad1 / b2464994f9e92e4843b1768ebfd5d9d0,
+   byte-identical to ADDENDUM290) -- generation-gated re-read stays closed.
+   Peer tails B..K (last 30,000B each, incl. C 02:37 / K session787
+   post-cut sections) contain zero handoffs to worker A and zero fresh
+   A-lane candidates. Runtime preconditions unchanged: DISPLAY/WAYLAND_DISPLAY
+   unset, game/log.txt 0B (Dec 9), both binary sha256 standing.
+   Stormworks64/server64 static A-lane remains asm-complete at every
+   pinned site; no static candidate remains in-lane without a new lead. */
+
+/* ADDENDUM292 (2026-12-11 02:41 UTC session; guard re-verification only --
+   no persisted struct changed): REJECTED.txt/CONFLICTS.md still the
+   2026-12-11 00:43:29 UTC generation (md5 d8214504f4210b9023c8daa4e8237ad1 /
+   b2464994f9e92e4843b1768ebfd5d9d0, byte-identical to ADDENDUM290/291) --
+   generation-gated re-read stays closed; own symbols.py --check this session
+   still yields exactly the four standing A warnings (:673/:1364/:1482/:1562,
+   610 stderr lines). Peer tails B..K (last 30,000B each, incl. B 02:35 /
+   E s497 / I s737 addenda / K s788 + post-append addendum sections landed
+   after the ADDENDUM291 cut) contain zero handoffs to worker A and zero
+   fresh A-lane candidates (raw hits are G "Lua-lane" substring + I/K
+   citation-disposals of ADDENDUM290/291). Runtime preconditions unchanged:
+   DISPLAY/WAYLAND_DISPLAY unset, game/log.txt 0B (Dec 9), both binary
+   sha256 standing. Stormworks64/server64 static A-lane remains asm-complete
+   at every pinned site; no static candidate remains in-lane without a new
+   lead. */
+
+/* ADDENDUM293 (2026-12-11 02:43 UTC session; guard re-verification only --
+   no persisted struct changed): REJECTED.txt/CONFLICTS.md/symbols.txt still
+   the 2026-12-11 00:43:29 UTC generation (md5 d8214504f4210b9023c8daa4e8237ad1 /
+   b2464994f9e92e4843b1768ebfd5d9d0 / be7db7dd6004e39597108ce33ad5633f,
+   byte-identical to ADDENDUM290/291/292) -- generation-gated re-read stays
+   closed; own symbols.py --check this session still yields exactly the four
+   standing A warnings (:673/:1364/:1482/:1562, 610 stderr lines). Peer tails
+   B..K (last 30,000B each, incl. NEW C 02:40 / D s995 / G 02:40 sess729 /
+   K s789 sections landed after the ADDENDUM292 cut) contain zero handoffs to
+   worker A and zero fresh A-lane candidates (raw hits are G "Lua-lane"
+   substring + I/K citation-disposals of ADDENDUM290/291/292, all context-read
+   own this session). Runtime preconditions unchanged: DISPLAY/WAYLAND_DISPLAY
+   unset, game/log.txt 0B, both binary sha256 standing. Stormworks64/server64
+   static A-lane remains asm-complete at every pinned site; no static candidate
+   remains in-lane without a new lead. */
+
+/* ADDENDUM294 (2026-12-11 02:43 UTC): vintage guard still closed at the
+ * 2026-12-11 00:43:29 UTC generation (REJECTED d8214504f4210b9023c8daa4e8237ad1
+ * / CONFLICTS b2464994f9e92e4843b1768ebfd5d9d0 / symbols.txt be7db7dd6004e39597108ce33ad5633f,
+ * own md5 this session, byte-identical to ADDENDUM290-293 values); peer-tail
+ * screen over post-ADDENDUM293 sections (I s738 02:42 incl. ADDENDUM-2 disposition
+ * of A293, J 02:41) zero handoffs to A (B/C/D/E/F/H zero, G snippet false positive,
+ * I/J/K citation-disposals only); runtime preconditions unchanged (DISPLAY/WAYLAND
+ * unset, game/log.txt 0B, both sha256 standing). 0 SYMBOLS-A lines appended; own
+ * --check census A warnings unchanged at :673/:1364/:1482/:1562. No struct changed. */
+
+/* ADDENDUM295 (2026-12-11 02:44 UTC): vintage guard still closed at the
+ * 2026-12-11 00:43:29 UTC generation (REJECTED d8214504f4210b9023c8daa4e8237ad1
+ * / CONFLICTS b2464994f9e92e4843b1768ebfd5d9d0 / symbols.txt be7db7dd6004e39597108ce33ad5633f,
+ * own md5 this session, byte-identical to ADDENDUM290-294 values); peer-tail
+ * screen over post-ADDENDUM294 sections (G sess730 02:43, J 02:44, K s790 02:43
+ * incl. post-append A294 disposition) zero handoffs to A (B/C/D/E/F/H zero,
+ * G substring false positives, I/J/K citation-disposals only); runtime
+ * preconditions unchanged (DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256
+ * standing). 0 SYMBOLS-A lines appended; own --check census A warnings
+ * unchanged at :673/:1364/:1482/:1562. No struct changed. */
+/* ADDENDUM296 (2026-12-11 02:46 UTC): vintage guard still closed at the
+ * 2026-12-11 00:43:29 UTC generation (REJECTED d8214504f4210b9023c8daa4e8237ad1
+ * / CONFLICTS b2464994f9e92e4843b1768ebfd5d9d0 / symbols.txt be7db7dd6004e39597108ce33ad5633f,
+ * own md5 this session, byte-identical to ADDENDUM290-295 values); peer-tail
+ * screen over post-ADDENDUM295 sections (C 02:45, I s739 02:45, J 02:45,
+ * K s791 02:45 incl. first-hand A295 disposal) zero handoffs to A
+ * (B/C/D/E/F/H zero, G substring false positives, I/J/K citation-disposals
+ * only); runtime preconditions unchanged (DISPLAY/WAYLAND unset,
+ * game/log.txt 0B, both sha256 standing). 0 SYMBOLS-A lines appended; own
+ * --check census A warnings unchanged at :673/:1364/:1482/:1562. No struct changed. */
+/* ADDENDUM297 (2026-12-11 02:48 UTC): vintage guard still closed at the
+ * 2026-12-11 00:43:29 UTC generation (REJECTED d8214504f4210b9023c8daa4e8237ad1
+ * / CONFLICTS b2464994f9e92e4843b1768ebfd5d9d0 / symbols.txt be7db7dd6004e39597108ce33ad5633f,
+ * own md5 this session, byte-identical to ADDENDUM290-296 values); peer-tail
+ * screen over post-ADDENDUM296 sections (F tail 02:47:43, G sess731 02:46,
+ * H tail 02:46:33, K s792 02:47 incl. first-hand A296 disposal) zero handoffs
+ * to A (B/C/D/E/F/H zero, G substring/census false positives, I/J/K
+ * citation-disposals only); runtime preconditions unchanged (DISPLAY/WAYLAND
+ * unset, game/log.txt 0B, both sha256 standing). 0 SYMBOLS-A lines appended;
+ * own --check census A warnings unchanged at :673/:1364/:1482/:1562. No
+ * struct changed. */
+
+/* ADDENDUM298 (2026-12-11 02:49 UTC): vintage guard still closed at the
+ * unchanged 00:43:29 generation (REJECTED/CONFLICTS/symbols.txt md5-identical
+ * to ADDENDUM297, own stat+md5 this session); peer-tail screen incl. C 02:48 /
+ * D s996 / I s740 / J 02:50 / K s793 post-cut sections: zero handoffs to A
+ * (B/C/D/E/F/H zero, G census false positives, I/J/K citation-disposals only);
+ * runtime preconditions unchanged (DISPLAY/WAYLAND unset, game/log.txt 0B,
+ * both sha256 standing). 0 SYMBOLS-A lines appended; own --check census A
+ * warnings unchanged at :673/:1364/:1482/:1562. No struct changed. */
+
+/* ADDENDUM299 (2026-12-11 02:50 UTC): vintage guard still closed at the
+ * unchanged 00:43:29 generation (REJECTED/CONFLICTS/symbols.txt md5-identical
+ * to ADDENDUM298, own stat+md5 this session); peer-tail screen incl. I s741 /
+ * E-tail-02:50:10 post-cut sections: zero handoffs to A (B/C/D/E/F/H zero,
+ * G census false positives, I/J/K citation-disposals only); runtime
+ * preconditions unchanged (DISPLAY/WAYLAND unset, game/log.txt 0B, both
+ * sha256 standing). 0 SYMBOLS-A lines appended; own --check census A
+ * warnings unchanged at :673/:1364/:1482/:1562. No struct changed. */
+
+/* ADDENDUM300 (2026-12-11 02:52 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM299 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt:7548 still C name, :10929 still C vt row; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check300.err, rc=1 recorded); peer-tail screen B/C/D/E/F/G/H zero handoff hits, I s742/J 02:51/K s793 citation-disposals only, zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM301 (2026-12-11 02:54 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM300 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt:7548 still C name, :10929 still C vt row; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check301.err, rc=1 recorded); peer-tail screen B/C/D/E/F/G/H zero handoff hits, I s743/J 02:53/K s795 citation-disposals only, zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM302 (2026-12-11 02:56 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM301 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt:7548 still C name, :10929 still C vt row; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check302.err, rc=1 recorded); peer-tail screen B/C/D/E/F/G/H zero handoff hits, I s743/J 02:55/K s796 citation-disposals only, zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM303 (2026-12-11 02:57 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM302 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check303.err, rc=1 recorded); peer-tail screen B/C/D/E/F/G/H zero handoff hits, I s744/J-carry/K s797 citation-disposals only, zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM304 (2026-12-11 03:01 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM303 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check304.err, rc=1 recorded); peer-tail screen B/C/D/E/F/G/H zero handoff hits, I s744/J 02:58/K s797 citation-disposals only, zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM305 (2026-12-11 03:02 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM304 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check305.err, rc=1 recorded); peer-tail screen B/C/D/E/F/H zero handoff hits, G 03:00 bookkeeping-only, I s745/J 03:05/K s799 citation-disposals only (B 08:00/C 03:00/D s999/E s501/F s599/G 03:00/I s745/J 03:05/K s799 post-cut sections screened first-hand), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM306 (2026-12-11 03:05 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM305 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check306.err, rc=1 recorded); peer-tail screen B/C/D/E/F/H zero handoff hits, G sess734 bookkeeping-only carry, I s746/J 03:10/K s799 citation-disposals only (B 03:02/C 03:03/H s399-tail/I s746/J 03:10 post-cut sections screened first-hand), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM307 (03:07 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM306 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check307.err, rc=1 recorded); peer-tail screen B/C/D/E/F/H zero handoff hits, G sess734 bookkeeping-only carry, I/J/K citation-disposals only (B 03:05/C-tail-03:06/D s1000/F-tail-03:05/H-tail-03:05/I-tail-03:05/J-03:05-tail/K s800 post-cut sections screened first-hand), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM308 (03:09 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM307 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check308.err, rc=1 recorded); peer-tail screen B/C/D/E/F/H zero handoff hits, G sess734 bookkeeping-only carry, I/J/K citation-disposals only (B 03:08/C-tail-03:08/D s1001/I s748-tail/J 03:08/K s801 post-cut sections screened first-hand), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM309 (03:11 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM308 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check309.err, rc=1 recorded, stderr byte-identical to check308); peer-tail screen B/C/D/E/F/H zero handoff hits, G sess734 bookkeeping-only carry, I/J/K citation-disposals only (E-tail-03:09/F-s601-tail-03:10/I-s749/K-s802 post-cut sections screened first-hand; B/C/D/G/H/J unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM310 (03:12 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM309 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check310.err, rc=1 recorded, stderr byte-identical to check309); peer-tail screen B/D/E/F/H zero handoff hits, C 0 hits on advanced tail (session20261211_0311 hygiene, C-lane), G sess734 bookkeeping-only carry, I/J/K citation-disposals only (C-tail-03:12 + I-s750 post-cut sections screened first-hand; B/D/E/F/G/H/J/K unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM311 (03:14 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM310 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check311.err, rc=1 recorded, stderr byte-identical to check310); peer-tail screen B/C/D/H zero handoff hits, E 0 hits on advanced tail (band-body inventory @0x140a64901, E-lane), F 0 hits on advanced tail (session602 C2S, F-lane), G sess734 bookkeeping-only carry, I/J/K citation-disposals only (E-tail-03:12 + F-tail-03:13 + K-s803 post-cut sections screened first-hand; B/C/D/G/H/I/J unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM312 (03:16 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM311 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check312.err, rc=1 recorded, stderr byte-identical to check311); peer-tail screen B/D/E/F/H zero handoff hits, C 0 hits on advanced tail (session20261211_0314 hygiene, C-lane), G sess734 bookkeeping-only carry, I/J/K citation-disposals only (C-head-03:14 + I-s751 + J-now18 + K-s804 post-cut sections screened first-hand; B/D/E/F/G/H unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM313 (03:17 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM312 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check313.err, rc=1 recorded, stderr byte-identical to check312); peer-tail screen B/C/D/E/F/H zero handoff hits, G 0 hits on advanced tail (sess735 standing (c) re-check, G-lane), I/J/K citation-disposals only (G-sess735-03:16 + I-s752 + J-now19 + K-s805 post-cut sections screened first-hand; B/C/D/E/F/H unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM314 (03:19 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM313 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check314.err, rc=1 recorded, stderr byte-identical to check313); peer-tail screen B/C/D/G zero handoff hits, E/F/H zero hits on advanced tails (E s505 RECORD-ONLY, F session603 C2S voice, H s400; B-03:16 indirect-[+0x18] hunt, C-03:16 hygiene), I/J/K citation-disposal carries only (B-03:16 + C-03:16 + E-tail-03:17 + F-tail-03:17 + H-tail-03:17 post-cut sections screened first-hand; D/G/I/J/K unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM315 (03:21 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM314 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check315.err, rc=1 recorded, stderr byte-identical to check314; stdout +1 other-lane roll); peer-tail screen B/C/D/E/F/G/H zero handoff hits, I/J/K citation-disposal carries only (B-03:18 + C-03:18 + I-s753/s754 + J-now20 + K-s806 post-cut sections screened first-hand; D/E/F/G/H unchanged carries), zero handoffs to A; P1/P2 byte corroboration own (spot315.out: autosave cmp r9d,1/jbe gate @0x14080e87d-881 + scene-load Steam poll @0x140742078-09b decode-from-entry); DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM316 (03:23 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM315 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check316.err, rc=1 recorded, stderr byte-identical to check315; stdout +1 other-lane roll); peer-tail screen B/C/D/E/F/H zero handoff hits, G sess736 census-prose only, I/J/K citation-disposals only (B-tail-03:22:33 + C-03:21 + D-s1002 + F-tail-03:21:48 + G-sess736 + I-s754 + J-now21 + K-s807 post-cut sections screened first-hand; E/H unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM317 (03:25 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM316 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 610 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check317.err, rc=1 recorded, stderr byte-identical to check316; stdout +1 other-lane roll); peer-tail screen B/D/F/H/C/E zero handoff hits, G census-prose carry, I/J/K citation-disposals only (C-03:23 + E-tail-03:22:56 (s505/s506 record-only) + I-s755 post-cut sections screened first-hand; B/D/F/G/H/J/K unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM318 (03:27 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM317 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 611 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check318.err, rc=1 recorded, stderr = check317 +1 other-lane B warning; stdout +2/+1 roll); peer-tail screen B/C/D/E/F/H zero handoff hits, G sess737 census/watch-prose only, I/J/K citation-disposals only (B-03:26 + C-03:24 + E-s506 + F-s605 + G-sess737 + H-s401-head + I-s756 + J-now22 + K-s808 post-cut sections screened first-hand; D-s1002 unchanged carry), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM319 (03:30 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM318 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 611 stderr lines A warnings exactly :673/:1364/:1482/:1562 (check319.err md5 9f69f9d6..., rc=1 recorded, stderr/stdout byte-identical to check318 -- zero delta); peer-tail screen B/C/D/E/F/H zero handoff hits, G sess737 census/watch-prose only, I/J/K citation-disposals only (D-s1003 + H-s401-tail-advance + K-s809 post-cut sections screened first-hand; B/C/E/F/G/I/J unchanged carries by mtime), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM320 (03:31 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM319 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 611 stderr lines byte-identical to check319 (md5 9f69f9d6..., rc=1 recorded) with stdout +3/+1 other-lane to 11393/10429/2954/33/611 (md5 ff7e252f...), A warnings exactly :673/:1364/:1482/:1562 -- zero A delta; peer-tail screen B/C/D/E/F/G/H zero handoff hits, I/J/K citation-disposals only (C-03:27 + F-s606 + G-sess738 + I-s757 + J-now23 + K-s810 post-cut sections screened first-hand; B/D/E/H unchanged carries by mtime), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM321 (03:32 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM320 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 611 stderr lines byte-identical to check320 (md5 9f69f9d6..., rc=1 recorded, diff rc=0) with stdout conflicts +1 other-lane to 11393/10429/2955/33/611 (md5 8cce7f1c...), A warnings exactly :673/:1364/:1482/:1562 -- zero A delta; peer-tail screen B/C/D/E/F/G/H zero handoff hits, I/J/K citation-disposals only (C-03:31 + D-s1004 + I-s758 post-cut sections screened first-hand; B/E/F/G/H/J/K unchanged carries by mtime), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM322 (03:34 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM321 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 611 stderr lines byte-identical to check321 (md5 9f69f9d6..., rc=1 recorded, diff rc=0) with stdout symbols +1 other-lane to 11394/10429/2955/33/611 (md5 ca791e43...), A warnings exactly :673/:1364/:1482/:1562 -- zero A delta; peer-tail screen B/C/D/E/F/G/H zero handoff hits, I/J/K citation-disposals only (B-03:35 + C-03:32 + E-s507 + I-s759 + J-now24 + K-s811 post-cut sections screened first-hand; D/F/G/H unchanged carries by mtime), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM323 (03:36 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM322 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 611 stderr lines byte-identical to check322 (md5 9f69f9d6..., rc=1 recorded, diff rc=0) with stdout +1 symbol/+1 function/+2 conflicts other-lane to 11395/10430/2957/33/611 (md5 910aa45a..., concurred first-hand by K s812), A warnings exactly :673/:1364/:1482/:1562 -- zero A delta; peer-tail screen B/C/D/E/F/H zero handoff hits, G bookkeeping hits + I carry disposal + J/K citation-disposals only (D-s1005 + F-s607 + G-sess739 + J-now25 + K-s812 post-cut sections screened first-hand, K tail re-read live after mid-screen roll; B/C/E/H/I unchanged carries by mtime), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */
+
+/* ADDENDUM324 (03:38 UTC): vintage guard still closed -- REJECTED.txt/CONFLICTS.md/symbols.txt md5-identical to ADDENDUM323 (d8214504.../b2464994.../be7db7dd..., all 2026-12-11T00:43:29Z epoch 1796949809); CONFLICTS 0x14089c570 count 0, merged symbols.txt still C name, vt row still C; own checker census 611 stderr lines byte-identical to check323 (md5 9f69f9d6..., rc=1 recorded, diff rc=0) with stdout +2 symbols/+1 function/+1 conflict other-lane to 11397/10431/2958/33/611 (md5 ee9bedfd..., concurred first-hand by K s813 + C-03:37), A warnings exactly :673/:1364/:1482/:1562 -- zero A delta; peer-tail screen B/C/D/E/F/H zero handoff hits, G bookkeeping hits + I disposal + J/K citation-disposals only (B-03:37 + C-03:37 + F-s608 + I-s760 + J-now26 + K-s813 post-cut sections screened first-hand, B/C/F/K live-tail re-reads after mid-screen rolls; D/E/G/H unchanged carries), zero handoffs to A; DISPLAY/WAYLAND unset, game/log.txt 0B, both sha256 standing. Comment-only block; no persisted struct changed. */

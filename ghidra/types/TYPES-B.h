@@ -7365,3 +7365,254 @@ struct pw_b_voice_holder_ring_touched {
    them; traversal pushers max(2cap,0x20) for the other 8 (arr +0x270/+0x450/
    +0x498/+0x4b0/+0x4c8/+0x4e0/+0x4f8/+0x510). Heads load-only in prepare
    (counters at ctx+0x8d8/ctx+0x8dc). Caps pow2-or-0, heads==0. Window 0x1406d3860. */
+
+/* 2026-12-11 02:52 UTC (worker-B): stepSimulation per-call neighbor fields quoted
+   fresh this session (REAs ev_4b4dfe0a 0x140134890 body, ev_eb543263 0x140133a60 body).
+   Addenda only -- existing pw_b_bt_dynamics_world_touched fields stand. */
+/* pw_b_bt_activation_pass_touched: per-body fields touched by slot35
+   btDiscreteDynamicsWorld::update_activation_states @0x140134890 (rigid bodies,
+   count [world+0x1c4] array [world+0x1d0] 8-byte stride). */
+struct pw_b_bt_activation_pass_touched {
+    /* 0x1a0 */ uint32_t body_flags;        /* bit0/1 gate ([body+0x1a0] and 3) */
+    /* 0x1b0 */ int32_t  activation_state;  /* 0..5; ==2 idle-skip, ==4 skip, ==5 sticky */
+    /* 0x1b8 */ double   idle_time;         /* += dt while moving-test passes; zeroed when still; >2.0 defers wake */
+    /* 0x248 */ int32_t  deactivation_count;/* +=2 on the activation==2 zero-transform path */
+    /* 0x390..0x3e0 */ double transform_a[6]; /* sqrlen vs [body+0x4d8] gate; zeroed on deactivation */
+    /* 0x4d8 */ double   a_speed_sq;        /* compared vs sqrlen(+0x390) */
+    /* 0x4e0 */ double   b_speed_sq;        /* compared vs sqrlen(+0x3b0) */
+    /* 0x460..0x4a0 */ uint64_t force_block_qwords[8]; /* slot29 clear_force_accumulators zeroes; slot43 accumulates +0x460/+0x470 */
+};
+/* pw_b_bt_dynamics_world_touched addendum fields (slot4 post_step_world_dispatch):
+   +0x80   ptr arg2 forwarded to per-item [item]+0x10 calls (world field, unread semantics)
+   +0x21c  int32 action_count; +0x228 ptr action_array (8-byte stride) */
+/* Global: byte 0x140cef5ed = slot13 bit4 of slot4-returned object:
+   written in stepSimulation @0x140134077 (SHR 4 / AND 1), read once per
+   update_activation_states call @0x1401348c4. Nonzero forces activation:=1. */
+
+/* 2026-12-11 (worker-B): btDiscreteDynamicsWorld / btSoftRigidDynamicsWorld
+   vtable slot numbering RESOLVED (supersedes the 02:35 off-by-two dispute).
+   True bases (ctor-stamped): discrete vptr @0x140ae7058 (COLptr
+   [0x140ae7050]=0x140bbf970, TD @0x140cc9140 .?AVbtDiscreteDynamicsWorld@@),
+   soft vptr @0x140ae7710 (COLptr [0x140ae7708]=0x140bc0000, TD
+   @0x140cc9398 .?AVbtSoftRigidDynamicsWorld@@). Index = (addr-base)/8.
+   Key occupants (both worlds unless noted): slot4(+0x20) get_collision_
+   configuration 0x1400d9bc0 (MOV RAX,[RCX+0x80];RET, inherited from
+   btDynamicsWorld vt @0x140ae6f40 COL 0x140bbfa40 TD .?AVbtDynamicsWorld@@);
+   slot5(+0x28) post_step_world_dispatch disc 0x140133a60 / soft 0x14015a040;
+   slot12(+0x60) stepSimulation 0x140133e90 (dyn slot12 = purecall
+   0x1409a09cc); slot19(+0x98) synchronizeMotionStates 0x140133dd0;
+   slot25(+0xc8) get_collision_object_array_size 0x140138f50 ([world+0x1a4]);
+   slots26/27(+0xd0/+0xd8) get_collision_object_by_index 0x140138f60
+   ([world+0x1b0][idx]); slot28(+0xe0) disc 0x1400e8110 (MOV EAX,2) / soft
+   0x140159b30 (MOV EAX,4); slot29(+0xe8) clear_force_accumulators
+   0x140133ba0; slot34(+0x110) disc 0x1401364b0 / soft 0x140159e30;
+   slot38(+0x130) update_activation_states 0x140134890;
+   slot39(+0x138) internalSingleStep disc 0x1401341a0 / soft 0x140159e80;
+   slot41(+0x148) apply_swapped_transforms 0x140133860;
+   slot42(+0x150) apply_late_update_to_bodies 0x140136570 (10,567 B);
+   slot43(+0x158) apply_gravity_damping 0x140133c10;
+   slot45(+0x168) updateActions thunk 0x140132ae0 -> 0x140134810.
+   Soft-only diffs vs discrete: slots 0,5,7,9,11,28,34,39. */
+struct pw_b_bt_world_vtable_touched {
+    void *slot00_dtor;              /* +0x00 disc 0x140133620 / soft 0x140159d10 */
+    void *slot04_get_collision_configuration; /* +0x20 0x1400d9bc0: return [this+0x80] */
+    void *slot05_post_step_world_dispatch;    /* +0x28 disc 0x140133a60 / soft 0x14015a040 */
+    void *slot12_step_simulation;   /* +0x60 0x140133e90 (inherited, both) */
+    void *slot19_synchronize_motion_states; /* +0x98 0x140133dd0 */
+    void *slot25_get_collision_object_array_size; /* +0xc8 0x140138f50: [this+0x1a4] */
+    void *slot26_27_get_collision_object_by_index; /* +0xd0/+0xd8 0x140138f60: [this+0x1b0][idx] */
+    void *slot29_clear_force_accumulators; /* +0xe8 0x140133ba0 */
+    void *slot38_update_activation_states; /* +0x130 0x140134890 */
+    void *slot39_internal_single_step; /* +0x138 disc 0x1401341a0 / soft 0x140159e80 */
+    void *slot41_apply_swapped_transforms; /* +0x148 0x140133860 */
+    void *slot42_apply_late_update_to_bodies; /* +0x150 0x140136570 */
+    void *slot43_apply_gravity_damping; /* +0x158 0x140133c10 */
+    void *slot45_update_actions_thunk; /* +0x168 0x140132ae0 -> 0x140134810 */
+};
+/* btDynamicsWorld fields touched by the slots above (addenda to
+   pw_b_bt_dynamics_world_touched): +0x80 collision_configuration ptr
+   (getter slot4 returns it; dyn ctor zeroes @0x140132a25, disc ctor does
+   not store it in-window -- writer unlocated); +0x1a4 collision-object
+   count (slot25); +0x1b0 collision-object array (slots26/27). */
+/* 2026-12-11 cfg80 leg addenda (worker-B). btCollisionConfiguration @0x140ae55f0
+   (COL 0x140bbd900, TD .?AVbtCollisionConfiguration@@) and
+   btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48): COLLISION-
+   CONFIG vtables. Their slot13 (+0x68) = factory/membership bodies
+   0x1400f1620 / 0x1400d8730, slot25 (+0xc8) = shared 0x1400d8e30.
+   [world+0x80] (btCollisionWorld field): getter idx4 0x1400d9bc0 /
+   setter idx3 0x1400d9bb0 on btCollisionWorld+btDynamicsWorld(+disc/soft
+   inherited); dyn ctor zero @0x140132a25; setter has no static callers. */
+struct pw_b_bt_collision_configuration_touched {
+    void *slot13_create_collision_algorithm; /* +0x68 base 0x1400f1620 / default 0x1400d8730 */
+    void *slot25_create_collision_algorithm2; /* +0xc8 shared 0x1400d8e30 */
+};
+
+/* 2026-12-11 08:00 UTC +0x68/c8 correction block (supersedes slot-numbering in pw_b_bt_collision_configuration_touched above; offsets are vtable byte offsets, not object fields).
+   True vptr bases file-read (pefile COL-chain): btCollisionConfiguration @0x140ae55f0 (COL 0x140bbd900), btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48),
+   btCollisionWorld @0x140ae4fb0 (COL 0x140bbc240), btDynamicsWorld @0x140ae6f40 (COL 0x140bbfa40), btDiscreteDynamicsWorld @0x140ae7058 (COL 0x140bbf970), btSoftRigidDynamicsWorld @0x140ae7710 (COL 0x140bc0000).
+   idx13 (+0x68): base-cfg=0x1400f1620 factory; def-cfg=0x1400d8730 membership; coll=0x1400de1a0 scalar-deleting dtor; dyn=_guard_check_icall stub; disc/soft=0x140134a60 add_collision_object.
+   idx25 (+0xc8): both cfg classes=0x1400d8e30 create_collision_algorithm; disc/soft=0x140138f50 get count [RCX+0x1a4]; coll=0x140bbcc50 (RTTI-adjacent data, not code -- table boundary). */
+struct pw_b_bt_vtable_idx13_idx25_census_touched {
+    void *idx13_cfg_base;   /* +0x68 base @0x140ae5658 -> 0x1400f1620 */
+    void *idx13_cfg_def;    /* +0x68 def  @0x140ae56a0 -> 0x1400d8730 */
+    void *idx13_world_disc; /* +0x68 disc @0x140ae70c0 -> 0x140134a60 */
+    void *idx25_world_disc; /* +0xc8 disc @0x140ae7120 -> 0x140138f50 */
+    void *idx25_cfg_both;   /* +0xc8 base @0x140ae56b8 / def @0x140ae56c0 -> 0x1400d8e30 */
+};
+/* 2026-12-11 03:01 UTC idx15 (+0x78) census block (worker-B). True vptr bases file-read (TD names at TD+0x10):
+   btCollisionConfiguration @0x140ae55f0 (COL 0x140bbd900), btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48),
+   btCollisionWorld @0x140ae4fb0 (COL 0x140bbc240), btDynamicsWorld @0x140ae6f40 (COL 0x140bbfa40),
+   btDiscreteDynamicsWorld @0x140ae7058 (COL 0x140bbf970), btSoftRigidDynamicsWorld @0x140ae7710 (COL 0x140bc0000).
+   idx15 (+0x78): base-cfg=0x1400f1790 scalar-deleting dtor (47 B, stamps 0x140ae4620);
+   def-cfg=0x1400d8b20 clone/initialize (772 B, RCX src/RDX dst/R8 factory, stamps 0x140ae4a58);
+   coll=0x1400ddb90 convex-cast-filtered (200 B, threshold-gated stack struct + [[world+0x1b0]]+0x10 call);
+   dyn=0x1409a09cc purecall stub (25 B); disc/soft=0x140134c20 addAction (254 B, action-array append).
+   apply_late [+0x78]: 12 sites, all call [r8+0x78] with RCX=[+0x20] result, RDX=[rbp-0x20] ptr, XMM2 double
+   (first site @0x14013677f unguarded by r12b; other 11 r12b-gated). None of the six satisfies the site contract
+   as a config-class receiver; receiver identity stays with the dynamic [world+0x80] read. */
+struct pw_b_bt_vtable_idx15_census_touched {
+    void *idx15_cfg_base;   /* +0x78 base @0x140ae5668 -> 0x1400f1790 dtor */
+    void *idx15_cfg_def;    /* +0x78 def  @0x140ae56b0 -> 0x1400d8b20 clone */
+    void *idx15_world_coll; /* +0x78 coll  @0x140ae5028 -> 0x1400ddb90 cast */
+    void *idx15_world_dyn;  /* +0x78 dyn   @0x140ae6fb8 -> 0x1409a09cc purecall */
+    void *idx15_world_disc; /* +0x78 disc  @0x140ae70d0 -> 0x140134c20 addAction (soft @0x140ae7788 same) */
+};
+/* 2026-12-11 slot4 phase-ii idx2 census block (worker-B). True vptr bases file-read (TD names at TD+0x10):
+   btCollisionConfiguration @0x140ae55f0 (COL 0x140bbd900), btDefaultCollisionConfiguration @0x140ae5638 (COL 0x140bbda48),
+   btCollisionWorld @0x140ae4fb0 (COL 0x140bbc240), btDynamicsWorld @0x140ae6f40 (COL 0x140bbfa40),
+   btDiscreteDynamicsWorld @0x140ae7058 (COL 0x140bbf970), btSoftRigidDynamicsWorld @0x140ae7710 (COL 0x140bc0000).
+   idx2 (+0x10): base-cfg=0x1409a09cc purecall stub; def-cfg=0x1400f0770 4-byte getter (MOV RAX,[RCX+0x20];RET);
+   coll/dyn/disc/soft=0x1400da7f0 shared forwarder (43 B live body: CALL [[this+0x78]]+0x38 with RDX=[this+0x28],
+   telemetry begin @0x140163430 / end jmp @0x140163350; ignores incoming RDX).
+   slot4 phase-ii @0x140133b57 CALL [RAX+0x10]: RCX=[world+0x228] array item, RDX=[world+0x80] DIRECT read
+   (bypasses [+0x20] getter); item class has NO COL/vptr for btCollisionObject/btRigidBody/btSoftBody in this
+   binary (TD strings orphaned @0x140cc7308/@0x140cc90c0/@0x140cc92f0, zero COL RVA refs, worker-B/slot4phase2d) --
+   receiver identity stays with the dynamic [world+0x80] read. */
+struct pw_b_bt_vtable_idx2_census_touched {
+    void *idx2_cfg_base;   /* +0x10 base @0x140ae5600 -> 0x1409a09cc purecall */
+    void *idx2_cfg_def;    /* +0x10 def  @0x140ae5648 -> 0x1400f0770 get [this+0x20] */
+    void *idx2_world_coll; /* +0x10 coll @0x140ae4fc0 -> 0x1400da7f0 idx7-forward (dyn/disc/soft same) */
+};
+/* 2026-12-11 apply_late kind-arms census block (worker-B). Jump table @0x140138eb8 (10 dwords rel):
+   kind3->0x14013668b, 4->0x140136877, 5->0x140136fff, 6/9->0x140137ff7, 7->0x140138a5d,
+   8/10/11->0x140138e29 epilogue, 12->0x14013852a. Per-arm census (fresh capstone, kindarms_20261211.txt):
+   kind4: 2x(0x1400d4970+0x1400cb690) legs, 3x[+0x20] fetch, 2x[+0x78] (@0x140136bb4/@0x140136ef4);
+   kind5: 4 legs, 2x call r10 via [rcx+0x20], 5 fetches, 0x[+0x78];
+   kind7: counted cb690 loop x3 + 2 cb690 sites, 4 fetches, 2 r10 (+0x20 idx4, +0x80 idx17);
+   kind12: counted loop, 1 cb690 site, 6 fetches, 3 r10 (+0x88 idx18, +0x80 idx17, +0x90 idx19).
+   Whole body: 28 fetches, 0 null-tested; tail @0x140138dc9 unchecked [rcx+0x80] (idx17).
+   Receiver constraint set = {idx4, idx13, idx15, idx17, idx18, idx19, idx25} on the [+0x20] result;
+   all settle on the single dynamic [world+0x80] read. Helpers: 0x1400cb690 identity (MOV RAX,RCX;RET),
+   0x1400d4970 3x3 matrix-pair builder. Arm entries are interior to 0x140136570 (no per-arm functions). */
+struct pw_b_bt_apply_late_kind_arms_census_touched {
+    void *kind4_entry;    /* @0x140136877 2 legs, 3 fetches, 2x [+0x78] */
+    void *kind5_entry;    /* @0x140136fff 4 legs, 2 r10([rcx+0x20]), 5 fetches */
+    void *kind7_entry;    /* @0x140138a5d counted loop, r10 idx4+idx17 */
+    void *kind12_entry;   /* @0x14013852a counted loop, r10 idx18+idx17+idx19 */
+    void *tail_dispatch;  /* @0x140138e26 call r10 via [rcx+0x80] idx17, scale @0x140bb47b0 */
+    void *helper_id;      /* 0x1400cb690 identity RCX */
+    void *helper_builder; /* 0x1400d4970 matrix-pair builder (207 B) */
+};
+/* 2026-12-11 [+0x18] setter-hunt census block (worker-B/indirect setter leg).
+   Validated [+0x18] call/jmp census: 197 = 195 call + 2 jmp @0x1408ee990/@0x1408fdab7;
+   byte-pattern and sweep censuses agree (192 in-both, 5 REX-framed each way).
+   Bands: Bullet-band 115, vehicle-band 2 (@0x1404bae6b/@0x1404bb625), app-band 2
+   (@0x1408441db/@0x14084e363), other 78. Register-loaded variant: 11 hits, all
+   Bullet factory-tag shapes (sentinel R8D=1). wrapper_init @0x1401a36a0 bounded
+   body: [+0x18] calls 0, +0x80 stores 0 (indirects: [rip+IAT], [rax], [r8],
+   [rax+0x88] @0x1401a3864, [rax+0x90] @0x1401a3957). No site provably has a world
+   receiver; [world+0x80] stays ctor-zero on static evidence. */
+struct pw_b_bt_setter18_hunt_census_touched {
+    void *setter;          /* 0x1400d9bb0 idx3 (+0x18) cells @0x140ae4fc8/@0x140ae6f58/@0x140ae7070/@0x140ae7728 */
+    void *wrapper_init;    /* 0x1401a36a0: callers @0x1405e7c20/@0x1405f5d4f/@0x140815fa6/@0x140889cb5 */
+    void *vehiclesites;    /* @0x1404bae6b @0x1404bb625 (vptr-load provenance, no world) */
+    void *appsites;        /* @0x1408441db @0x14084e363 (same) */
+};
+
+/* 2026-12-11 03:22 UTC disc-ctor fallback-solver block (worker-B). Full-body
+   read of btDiscreteDynamicsWorld ctor @0x1401333f0 (547 B, 113 insns
+   ev_d39b094c...): fallback window @0x1401334dc-0x140133522. R10=R9 @0x1401333fc
+   is stored [RBX+0x190] @0x140133433 (=caller solver); CMP [RBX+0x190],0
+   @0x1401334dc (bytes 4839b390010000): nonzero -> JNZ 0x140133520 (XOR AL,AL ->
+   [RBX+0x211]=0 @0x140133522 supplied-solver flag); zero -> INC [0x140cef654]
+   @0x1401334e5, 0x180 alloc CALL [0x140cc36d8] @0x1401334f3, CALL solver ctor
+   0x1401281c0 @0x14013350b, MOV [RBX+0x190],RAX @0x140133515, MOV AL,1
+   @0x14013351c -> [RBX+0x211]=1 (fallback-built flag). CORRECTION: the 0x180
+   object is the btSequentialImpulseConstraintSolver (0x1401281c0 stamps
+   0x140ae6c70 then 0x140ae6c08), NOT a dispatcher -- supersedes SYMBOLS-B:79
+   gloss "dispatcher alloc 0x180 -> world+0x190". Next block unconditional:
+   0x70 island-mgr alloc @0x14013352e-36, vptr 0x140ae5790 @0x140133541 ->
+   [RBX+0x198] @0x14013357c; 0x98 callback alloc @0x14013358a-9a, stamps
+   0x140ae6f28 then 0x140ae6f10, copies [RBX+0x190]->[RAX+0x10] @0x1401335a5/c4
+   (solver backref), RDI(=RDX arg)->[RAX+0x30] @0x1401335d3 -> [RBX+0x188].
+   COL/TD file-verified (COL+0xc TD RVA): 0x140ae6c70=.?AVbtConstraintSolver@@
+   (COL 0x140bbf750, TD RVA 0xcc9050), 0x140ae6c08=
+   .?AVbtSequentialImpulseConstraintSolver@@ (COL 0x140bbf710, TD RVA 0xcc9010).
+   The +0x188/+0x190/+0x198 offsets are world fields, NOT vtable indices
+   (idx49/50/51 qwords are RTTI-name bytes). Soft ctor @0x140159b40 passes
+   R9=[wrapper+0x18] (wrapper path dead fallback); direct R9==0 caller none
+   located this session. */
+struct pw_b_bt_disc_ctor_fallback_touched {
+    void *solver_field_190;   /* +0x190 solver ptr (R9-supplied or fallback-built 0x1401281c0) */
+    uint8_t solver_defaulted_211; /* +0x211 =1 iff fallback built the solver, 0 iff supplied */
+    void *island_mgr_198;     /* +0x198 island-manager ptr (0x70 alloc, vptr 0x140ae5790) */
+    void *solver_callback_188;/* +0x188 callback obj (0x98 alloc; +0x10 solver backref, +0x30=RDX arg) */
+    void *solver_ctor;        /* 0x1401281c0 btSequentialImpulseConstraintSolver ctor (0x180 object) */
+};
+/* FUN_140815f50 bounded census (2026-12-11 03:26 UTC): full 37996 B linear decode
+   (worker-B/f815f50_20261211.py/.txt). Zero direct calls to disc ctor 0x1401333f0,
+   setter 0x1400d9bb0, getter 0x1400d9bc0, soft ctor 0x140159b40, solver ctor
+   0x1401281c0; one wrapper_init call @0x140815fa6 (rcx=this+0x688, r8d=0, r9d=0);
+   zero [mem+0x18] indirect branches; zero qword-ptr indirect calls; sole +0x80
+   store is stack-local [rbp+0x80] @0x1408179c4. Checkpoint FUN_ left. */
+struct pw_b_bt_f815f50_wrapper_caller_touched {
+    void *wrapper_subobject_688; /* rcx=this+0x688 at the wrapper_init call @0x140815fa6 */
+};
+
+
+/* Solver-ctor caller census (2026-12-11 03:35 UTC, B-side REA-verified):
+   Resolved direct callers of btSequentialImpulseConstraintSolver ctor @0x1401281c0
+   are exactly two (procedure_callers complete ev_f7176cba...):
+     - btDiscreteDynamicsWorld ctor @0x1401333f0, call site @0x14013350b (fallback solver-install; world+0x190)
+     - physics_scene_wrapper_init @0x1401a36a0 (wrapper+0x18 solver build)
+   Disc-ctor resolved callers (procedure_callers complete ev_0cf0d454...):
+     exactly { soft ctor @0x140159b40 } sole -- passes R9=[wrapper+0x18] (supplied solver),
+   so the disc-ctor fallback branch is dead on every resolved path. */
+struct pw_b_bt_solver_ctor_callers_touched {
+    void *disc_ctor_fallback_site;  /* 0x14013350b inside @0x1401333f0 */
+    void *wrapper_init_site;        /* inside @0x1401a36a0 */
+};
+
+/* pw_b_mission_editor_state_touched -- append 2026-12-11 (FUN_140815f50 identity leg):
+   owner c_game_state_mission_editor, vtable @0x140af1010 (COL @0x140af1008=0x140be6a60,
+   TD .?AUc_game_state_mission_editor@@ @0x140ce5b88). slot_1_init @0x140815f50 (37996 B)
+   touches (offsets VERIFIED in pseudocode head/tail this session; sizes are minima):
+     +0x00 vptr (slot array above)
+     +0x08 ptrA (passed to mesh/UI helpers as *(this+8))
+     +0x10 ptrB (passed as *(this+0x10))
+     +0x3b8..0x3c8  matrix-copy dest (copied from +0x5e8..0x5f8)
+     +0x5bc float scaled *0.25; +0x5c0 = 20000.0f; +0x5c8 = ~1.22f
+     +0x5e8..0x5f8  matrix-copy src (3 qwords)
+     +0x688 physics wrapper embedded (physics_scene_wrapper_init target; 0x1e8+ size per wrapper struct)
+     +0xd0 mesh_A slot (unit_cube_centred.mesh load dest)
+     +0x4040 subobject (FUN_1402bd5a0 target)
+     +0x10064 = 1.2f; +0x10068 = 3.0f; +0x1006c = tiny float
+     +0xb7be0..0xb7bf4 six scaled-float stores (FUN_1409bdfc0 pairs)
+     +0xb8598 mesh slot (sky_sphere.mesh)
+     +0xb85c0 ptr read at head (lVar2)
+     +0xb86f0 = param_5 stored verbatim
+     +0xb86f8 registry ptr (FUN_1408f6930 arg; also *(ui_obj+0x20))
+     +0xb8728 ring header (array+8/cap+8? ring_realloc_capacity push of ui_obj)
+     +0xb8730 cap; +0xb8734 start; +0xb8738 count
+     +0xb8748 occluder/registry object (FUN_1402628d0 + FUN_1401deeb0 targets)
+     +0xb8bc8 ui_mission_editor_interface object ptr (0x168 alloc)
+     +0xb8c08 lookup result (FUN_1408f6930); +0xb8c10/+0xb8c18 = +0x58-offset guarded copies
+     +0xb8c28 subobject (FUN_1407216d0 target)
+     +0xb8e18 mesh slot (rotation_widget.mesh); +0xb8e24.. flags (word 0x101 at +0xb8e28)
+     +0xb8e70..0xb8ef8 32 double constants (identity/+-1.05 pattern)
+     +0xb9000 mesh slot (unit_cube_centred.mesh #2)
+     +0xb9210..0xb9240 seven widget-id slots (0x96,0x97,0x98,0x99,0x9a,0x9b,0x92b)
+   NOTE: object spans at least to +0xb9248 (~756KB) -- a very large game-state object.
+   The 0x168 UI object's own vtable stamps (mm_ui_element/composite/ext/mission_editor_interface)
+   and its +0x158=param_2 backptr addr are recorded in SYMBOLS-B 0x140815f50 UPDATE line.
+*/

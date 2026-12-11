@@ -3867,3 +3867,381 @@ typedef int pw_j_2300_note_t; /* placeholder anchor (comment-only session note) 
    instances at api+0x190/+0x1d8/+0x1c0, born-zero per ctor @0x14023e580;
    peer-record 0x1a8 rings @+0xc0/+0xd8/+0xf0 born-zero per @0x14023f780;
    bodies' network semantics are A/H-lane, recorded in findings 2 only). */
+
+/* 00:44 addendum (comment only -- no new struct body; F s566/s567 idx158/idx148
+   helpers+codecs carry NO ring traffic (own censuses 0 intdivs); queued makers
+   @0x140230c80/@0x14022bb40 append divs RECORDED-NOT-JOINED envelope terms;
+   E s478 slot142 fused run @0x1403afe20 zero intdivs (run body is one logical
+   pose-publish, afl-fused); H s381 api admin-action divs RECORDED instance-
+   scoped on api ctor born-zero bands (finding 5); A 00:44 push legs
+   @0x14018a50f/@0x140851dc5 RECORDED-NOT-JOINED envelope terms.
+   pw_j_ring_array covers all T8/T4 headers. */
+
+/* 00:50 J addendum (comment only, no new struct body): chart-history object
+   {hist0@+0x100,hist1@+0x110,counts@+0x108/+0x118} behind
+   chart_history_push_and_rebuild @0x1408d5b20 is a PLAIN dword-array chart
+   container with a running max @+0x12c -- NOT a pw_j_ring_array (shift-push,
+   no cap/head). Kernel refresh/tick @0x1401dc220/@0x1401dd770 touch no ring
+   header. pw_j_ring_array covers all ring headers. */
+
+/* 00:53 J addendum (comment only, no new struct body): F s568 idx162
+   helper @0x1408f9ab0 + next-helper @0x1408f9b20 + codec @0x140226190
+   carry NO ring traffic (fresh censuses 0 intdivs); queued maker
+   @0x140230d30 append div @0x140230e1f RECORDED-NOT-JOINED envelope
+   terms (grow max(2cap,0x20) @0x140230df4-05, head LOAD-only @0x140230e16,
+   0 head stores). E s480 frag heads @0x1403b2450/2560/2620 zero-traffic
+   census-confirm only. pw_j_ring_array covers all ring headers. */
+
+/* 00:54 J addendum (comment only, no new struct body): A 00:51 kernel rings
+   kernel+0x4980 (section-event T24 pop ring, head advances @0x1401ddb39),
+   kernel+0x40d8 / kernel+0x49e8 (tick walk rings, divs @0x1401dd97a/@0x1401dd9ca)
+   and H s382 global scissor ring @0x140cefe28 {buf,cap@+8,head@+0xc,count@+0x10}
+   T16 are pw_j_ring_array instances; src ring in scissor pop_push likewise.
+   H s382 dtors/codecs + A close-notify carry no ring traffic. */
+
+/* 00:56 J addendum (comment only, no new struct body): A 00:54 tick
+   helper rings -- timing ring @app+0x1a0 {entries@+0x1a0,cap@+0x1a8,
+   head@+0x1ac,count@+0x1b0} T152 (db170 divs @0x1401db21c/275/2ac,
+   standing J line @0x1401db170; birth/grower per timing152 census,
+   heads load-only) and de8e0 dest 4-slot ring {buf@[rbx],cap@[rbx+0x48]}
+   (div x10, birth uncensused -- keep (head+i), no mask join). db400 +
+   sink @0x1401d5c20 carry no ring-header traffic (sink [+0xc] stores are
+   sample-entry fields). F s569 payloads are F-lane. pw_j_ring_array
+   covers all ring headers. */
+
+/* 01:00 addendum -- F s570/H s383/E s481 screens are owner-lane (packets/UI/kernel are
+   F/H/E/A-lane); no new struct body minted. Recorded ring facts only:
+   (a) envelope maker @0x140230e50 + push @0x1408f4750 are pw_j_ring_array appends
+       {items@+0,cap@+8,head@+0xc,count@+0x10} on standing envelope terms
+       (RECORDED-NOT-JOINED; caller birth uncensused).
+   (b) texture atlas index @0x140244e40: modulo over a plain atlas table
+       {count-subject@rbp+0x154, base@rbp+0x148} -- NOT pw_j_ring_array, no mask item.
+   (c) E s481 fused friction_block body @0x1403b3690.. (legs 3b388d/3b3b37) -- no
+       pw_j_ring_array header read/written in walked extents; no struct body.
+   See PROGRESS-J 2026-12-11 01:00 findings 2-4. */
+
+/* 01:32 addendum (comment only, no new struct body): A ADDENDUM270 ctx
+   rings -- app+0x1a0 ringA {buf@+0x1a0,cap@+0x1a8,head@+0x1ac,count@+0x1b0}
+   T152 elem 0x98 (birth app base ctor @0x1401bc440 zero @0x1401bc4dd-f0,
+   sole E8 @0x14089c3e7) + app+0x1b8 ringB {buf@+0x1b8,count@+0x1c0} plain
+   array (mutex @0x1401bc4fa) are pw_j_ring_array instances (ringB has no
+   div-by-cap consumer). Frame sole div [r14+0x1a8] @0x1408e095c +
+   db170 divs @0x1401db21c/275/2ac + rebuild div @0x1401ddc5b now
+   count<=cap proven (ctor-zero + grow-before-inc); mask-eligible with
+   (head+i) retained, RECORDED-NOT-JOINED. Tile-editor stack staging
+   rings [rbp+0x1a0]/[rbp+0x1b8] are separate instances (zero @0x14088d153-61,
+   grow @0x14088d1ad, destroy @0x14089d0e0 @0x14088d287); do not fuse.
+   F s578 codec @0x140226980 + H s388 app-data bodies are owner-lane.
+   See PROGRESS-J 2026-12-11 01:32 findings 2-5. */
+
+/* 01:39 addendum (comment only, no new struct body): F s579/s580
+   delegates @0x1408fa500/@0x1408f9ee0 are packet factories (no ring).
+   Maker @0x140231230 envelope append is pw_j_ring_array (caller birth
+   uncensused, RECORDED-NOT-JOINED). H s389 audio-library hash ring
+   {buckets@+0x2f70,cap@+0x2f78,head@+0x2f7c,count@+0x2f80} elem 0x18:
+   probes @0x14027e514/@0x14027e744 count-gated, STAY DIV (grower
+   0x1408d1f50 unquoted J-side). E s487 @0x1403ba320 appends join the
+   +0xb8 clear-first family (@0x1402f13e0 @0x1403ba347, divs
+   @0x1403ba38d/@0x1403ba3d2) on J 01:16 finding-2 terms.
+   See PROGRESS-J 2026-12-11 01:39 findings 2-5. */
+
+/* 2026-12-11 01:42 addendum: E s488 radar frag ring headers at
+   comp+0xa0 {entries@+0xa0,cap@+0xa8,head@+0xac,count@+0xb0} (T4, div
+   @0x1403bb075) and comp+0xb8 {entries@+0xb8,cap@+0xc0,head@+0xc4} (T16,
+   @0x1403bb09a) and comp+0x4b0/+0x4c8 ring walks (@0x1403bb982/@0x1403bba01)
+   are pw_j_ring_array instances; births uncensused, STAY DIV. D s978
+   audio #DE div @0x1401ab833 over {entries@[rsi-0x20..] chan ring} is the
+   standing voice-history ring. See PROGRESS-J 2026-12-11 01:42 findings 2-3. */
+
+/* 2026-12-11 01:50 addendum (comment only, no new struct body):
+   Audio-library cell ring @holder+0x2f70 {buckets@+0x2f70, cap@+0x2f78,
+   head@+0x2f7c, count@+0x2f80}, elem 0x18 (T24): born-zero in holder-init
+   @0x14028984e-5c (map ctor 0x14095c9f8(holder+0x20,0x18,0x1fa=506));
+   per-cell grower slot_array24_append_init_audio_cell @0x1408d1f50
+   (resize24 max(2cap,0x20), heads loaded only); clear sibling
+   @0x1408d1fe0 frees/writes head=0 only on cap==0 leg (asymmetric shape).
+   Covered by pw_j_ring_array. F idx176 queued-builder append ring is an
+   ordinary T8 queue ring (grow quoted @0x1402313e8-f9), caller birth
+   uncensused -- recorded in findings only. */
+
+/* 01:52 addendum (no new struct body; findings 2-5 only):
+   F s582 idx177 delegate/codec zero-traffic; inline append @0x1404f23ce and
+   callee walks @0x1407775d8/@0x1407776c6 recorded on standing envelope terms;
+   H s390 positional ring @mgr+0x10 joins stand (J :1253/:1264/:1397 lines);
+   routing divs @0x14028a6cf/@0x14028a778 STAY DIV (hash-ring birth uncensused);
+   E s489 frag heads zero-traffic census-confirms. Covered by pw_j_ring_array. */
+
+/* 2026-12-11 now addendum (comment only, no new struct body):
+   A274 teardown app+0xce5d0 transfer ring: exec appends @0x14084c9a3 /
+   @0x14084ca23 + walk div [rdi+0x340] @0x14084ca82 stay on standing
+   envelope terms (ring drains via pop-front, head live -- masking wrong
+   without head term; standing J lines @0x14084c850 x3 cover). D981
+   playlist timer +0x5c is a plain mgr scalar (not a ring header; recipe
+   #24 v2 stores [rbp+0x5c]=0 @0x140289650 before the bail). Voice-history
+   ring in @0x1401ab5e0: {entries=rbx-base, cap@+8, head@+0xc, count@+0x10},
+   T16 stride shl 4, grow resize16 @0x1408e14a0; birth uncensused,
+   recorded-not-joined. Covered by pw_j_ring_array. */
+
+/* 2026-12-11 01:55 addendum (comment only, no new struct body):
+   F idx178 inline maker @0x140231520 appends to caller ring r14
+   {entries@[r14],cap@[r14+8],head@[r14+0xc],count@[r14+0x10]} (grow
+   resize8 @0x140231598, div r8d @0x1402315b5) -- RECORDED-NOT-JOINED
+   envelope, caller birth uncensused. E s490 sibling @0x1403c1380
+   appends to the same-shaped rings rbx/rdi (5 resize8-div appends,
+   heads loaded only) -- RECORDED, births uncensused. Covered by
+   pw_j_ring_array. */
+
+/* 2026-12-11 ~02:00 addendum (comment only, no new struct body):
+   A ADDENDUM276 thread-task-queue pair re-confirmed ring-side (fresh
+   size-bounded censuses): ctor @0x14017d220 birth ring {entries@+0x18,
+   cap@+0x20, head@+0x24, count@+0x28} all zero (qword cap+head @0x14017d250);
+   shutdown @0x14017d3c0 cancel-drain divs @0x14017d457/470 count-gated
+   (cap==0 unreachable), teardown head-zero only @0x14017d54b. Queue ring
+   remains POP-FRONT (worker @0x14017d660 advances head live @0x14017d73c,
+   re-censused fresh: 1 div @0x14017d714, 1 store [rbx+0x24] @0x14017d73c,
+   shrink resize8 @0x14017d771) -- all queue divs STAY DIV. Covered by
+   pw_j_ring_array. */
+
+/* 2026-12-11 ~02:05 addendum (comment only, no new struct body; covered by
+   pw_j_ring_array): H s391 profiler build ring @this+0x30 {entries@[+0x30],
+   cap@[+0x38], head@[+0x3c], count@[+0x40]} T8 -- ctor @0x14028c790 zeroes
+   {buf=0 @0x14028c7ef, cap+head qword @0x14028c7f2, count @0x14028c7f6};
+   appends grow resize8 max(2cap,0x20) + div-append @0x14028cae2, heads
+   loaded only. D s983 destroy vecs: tile-vec T24 @0x1408d4d90 (divs
+   @0x1408d4db7/@e47) + history-vec T16 @0x1408d8e40 (div @0x1408d8e67) --
+   count-gated walks, free-if-empty else head-zero tail; STAY DIV terms. */
+
+/* 2026-12-11 ~02:01 addendum (comment only, no new struct body; covered by
+   pw_j_ring_array): E s491 logic-gate slot120 ring at [self+0xb8] (T8 ptr,
+   clear @0x1402f13e0 zeroes head @0x1402f1402; 19x rebuild appends grow
+   resize8 max(2cap,0x20), heads loaded only) + slot106 ring at
+   deref([rsp+0x78]+0x300) T8 (grow resize8, head loaded only) + slot101
+   read ring on arg r8 (birth uncensused, STAY DIV). F s584 delegate
+   @0x1408fa5b0 zero ring traffic. */
+
+/* 2026-12-11 ~02:06 addendum (comment only, no new struct body; covered by
+   pw_j_ring_array): F s585 delegate @0x1408fa640 zero ring traffic (codec
+   @0x1402288e0 also zero). D s984 poolB ring at mgr+0x30 {buf@[+0x30],
+   cap@[+0x38], head@[+0x3c], count@[+0x40]} -- count-gated div @0x1401a9d17,
+   birth/grower still owed, STAY DIV per-instance. */
+
+/* 2026-12-11 ~02:10 addendum (comment only, no new struct body; covered by
+   pw_j_ring_array): F s586 delegate @0x1408f92a0 + codec @0x1402201c0 zero
+   ring traffic (maker @0x14022d860 append standing envelope). H s392 audio
+   container at [emitter+0x68] {entries@[+0x20],cap@[+0x28],head@[+0x2c]} T60
+   (stride *3<<5) -- STAY DIV (birth uncensused). E s492 logic-gate slot108
+   ring at [rbp+0x118] {entries@[+0x50],cap@[+0x58],head@[+0x5c],count@[+0x60]}
+   T20 (shl 5) + slot370-owned T8 read ring {+0x1c0/+0x1c8/+0x1cc/+0x1d0} --
+   both STAY DIV (birth uncensused). A278 teardown pointer slots +0x9a20/28/30
+   are NOT a ring header; window-state clear @0x1408c74c0 is standard T32
+   clear_all (covered). */
+
+/* 2026-12-11 (comment only, no new struct body; covered by pw_j_ring_array):
+   H s393 ring instances: block+0x38 byte ring at [rsi+0x38] {entries@[+0x38],
+   cap@[+0x40],head@[+0x44],count@[+0x48]} T8 -- STAY DIV (grower unquoted);
+   bone-name table ring {buf@[+0x50],cap@[+0x58],head@[+0x5c],count@[+0x60]}
+   T8 -- append RECORDED envelope-shape, resolve scans STAY DIV; UI-property
+   rings at [rdi+0x28]/head[+0x34], [r14]/head[+0xc] (29ead0/2a1570/2a2500/
+   2a61a0/2a7670 appends all RECORDED envelope-shape, births uncensused);
+   cached-container twin scan rings at +0x20/+0x38 -- STAY DIV; scene-object
+   children ring at node+0x1c0 {entries@[+0x1c0],cap@[+0x1c8],head@[+0x1cc],
+   count@[+0x1d0]} T8 -- STAY DIV. F s587 delegate @0x1408f9350 zero ring
+   traffic. E s493 fused band @0x1403cccf0..0x1403ce684 zero divs (no header). */
+
+/* 2026-12-11 02:41 addendum (comment only, no new struct body; covered by
+   pw_j_ring_array): F s593 idx188 group -- delegate @0x1408fa270 zero ring
+   traffic (alloc 0x70 stamp 0xbd); codec @0x140227a20 zero-traffic stream
+   lanes; inline owner @0x1405223b0 T8 append queue (resize8 grows quoted,
+   queue birth uncensused -- appends RECORDED envelope-shape, scans STAY DIV
+   per finding in PROGRESS-J 02:41). */
+
+/* 2026-12-11 02:44 addendum (comment only, no new struct body; covered by
+   pw_j_ring_array): no new ring surface this session -- A ADDENDUM293 +
+   C 02:42 + G sess729/I s738/K s789 tails carry zero pw_j_ring_array
+   header traffic (guard/hygiene/bookkeeping only; see PROGRESS-J 02:44). */
+
+/* 2026-12-11 now7 addendum (comment only, no new struct body): H s397 spawn/collect
+   ring appends + gizmo/collect in-ring walks screened (findings 3); F s594 idx189
+   delegate/codec/leg zero-div in extent (finding 2). Ring headers at spawn rsi/r14,
+   gizmo rcx/rsi, collect rcx/r12 + out rbx are pw_j_ring_array-shaped; births
+   uncensused -- RECORDED/STAY DIV per findings, no header invariant change. */
+
+/* 2026-12-11 02:47 addendum (comment only, no new struct body): E s498 band
+   @0x1403d9f70..0x1403db420 bounded-censused ring-side -- only @0x1403daca0
+   carries ring traffic (T8 append ring at comp+0xb8, ten inline appends,
+   RECORDED envelope-shape, birth uncensused); other nine bodies 0 intdivs.
+   D s994/s995 streaming-lane div EDX==0 pins concurred fresh (resume/history/
+   tile divs STAY DIV, divisor-half only -- see PROGRESS-J 02:47). */
+
+/* J 02:50 addendum (F s595 idx190 screen): delegate @0x1408fa380 + codec @0x140227630
+   + leg @0x140867ae1 carry 0 intdivs / 0 head stores in their FULL extents (delegate
+   31 lines/2 calls; codec 323 lines/0 calls; leg 139 lines/22 calls) -- no ring terms.
+   Inline owner @0x14052ef40 window @0x140530900..b00: one QUEUED T8 append on queue
+   rbx=[rsp+0x78] {buf,cap+0x8,head+0xc load-only,count+0x10}, div @0x140530a4b
+   RECORDED-NOT-JOINED envelope-shape (birth uncensused). Next delegate @0x1408fa400
+   (wire 0xc0) + memnext @0x1408fa6a0 (wire 0xc2) censused 0 intdivs/2 calls this session
+   (boundary only -- not claimed as walks; F s596 owns idx191 on landing). */
+
+/* 2026-12-11 02:51 addendum (comment only, no new struct body): E s499 band
+   @0x1403dbf30..0x1403dd860 bounded-censused ring-side -- only @0x1403dcf20
+   (door_dock slot108 publish) carries ring traffic: two (head+idx)%cap walks
+   over owner rings at rsi+0x5b0 ({buf,cap+0x5b8,head+0x5bc,count+0x5c0}, 32B
+   stride) and rsi+0x5c8 ({buf,cap+0x5d0,head+0x5d4,count+0x5d8}) -- STAY DIV
+   (births cap-pow2 unproven; tail stores are a clear). Other six bodies
+   0 intdivs. F s596 idx191/0xc0 delegate+codec+leg zero-div in extent;
+   inline A/B QUEUED appends RECORDED envelope-shape -- see PROGRESS-J
+   2026-12-11 02:51 findings 2-3. */
+
+/* 2026-12-11 now12 addendum (comment only, no new struct body): F s597 idx192
+   delegate @0x1408fa480 (34 lines, 0 intdivs/2 calls) + codec @0x140227a20
+   (386 lines, 0 calls) + leg @0x140867edd (107 lines, 10 calls) zero-traffic;
+   inline owner @0x1405223b0 tail append div @0x140522aa2 RECORDED envelope
+   (grow max(2cap,0x20) quoted @0x140522a76-88, head load-only @0x140522a99,
+   birth uncensused -- third leg of the s593 owner). E s500 slot134 fetch
+   @0x1403dd860 walks the definition SFX56 ring (owner+0x240, stride 0x38):
+   divs @0x1403dd8f4/@0x1403dd978 mask-eligible (pow2/head==0 per loader),
+   inner [entry+0x28] div @0x1403dd99a STAYS DIV (content count, not cap).
+   See PROGRESS-J now12. */
+
+/* 2026-12-11 now13 addendum (comment only, no new struct body): H s398 pool
+   @0x1402b1040..0x1402b40a0 -- only @0x1402b2400 (two_pos anim_update_objects)
+   carries ring traffic: one (head+idx)%cap div @0x1402b24a0 over the rcx ring
+   {entries@[r14],cap+0x8,head+0xc,count+0x10} (idx esi, xor-edx), 0 head stores,
+   count-gated @0x1402b2451/jbe + loop @0x1402b278a. STAY DIV (ring birth/grower
+   uncensused; wrap-once valid). Other 19 H-bodies 0 intdivs fresh (H s398
+   censuses). F idx193 boundary delegate @0x1408fa500 (wire 0xaf, 0x18 alloc)
+   0 intdivs/2 calls -- boundary census only, F owns idx193 on landing.
+   Covered by pw_j_ring_array; no new struct body. See PROGRESS-J now13. */
+
+/* now14 addendum (2026-12-11): F s598 idx193/0xc2 group screened ring-side --
+   delegate @0x1408fa6a0 0 intdivs/0 head stores (zero ring traffic);
+   queued builder @0x1402317f0 inline T8 append div @0x1402318f5 (envelope-shape,
+   queue birth uncensused); codec @0x140225610 0 intdivs (stream lanes only).
+   Covered by pw_j_ring_array; no new struct body. See PROGRESS-J now14. */
+
+/* now15 (2026-12-11): E s501 first head @0x1403de9f0 envelope append on ring {entries@[rbx],cap@[rbx+8],head@[rbx+0xc],count@[rbx+0x10]} at body+0xb8 (RECORDED, birth uncensused); F s599 delegate @0x1408fa720 zero ring traffic. Covered by pw_j_ring_array; no new struct body. */
+
+/* now16 (2026-12-11): H s399 pool heads @0x1402b4320..0x1402b6570 screened ring-side -- 18 ret-terminated heads 0 intdivs; tail-jmp dtors @0x1402b6470/@0x1402b6570 0 in-extent intdivs. Gap-neighbour @0x1402b6650 c_scene_object_logic_audio::spawn_construct carries a T8 envelope append on ring {entries@[r14],cap+8,head+0xc,count+0x10} (grow quoted @0x1402b66fd-70e, div @0x1402b672b; birth embed lea [rbx+0x168] @0x140568581, ctor uncensused) RECORDED-NOT-JOINED. Covered by pw_j_ring_array; no new struct body. See PROGRESS-J now16. */
+
+/* now17 (2026-12-11): F s600 idx195/0xc4 delegate @0x1408fa780 zero ring traffic
+   (0 intdivs/0 head stores, SERIALIZED-immediately); inline owner @0x14073b700
+   carries scan div [rbp+0x1c8] @0x14073b793 STAY DIV (birth uncensused) + queued
+   inline append div @0x14073b84c (grow max(2cap,0x20) quoted @0x14073b823-32,
+   head load-only @0x14073b843) RECORDED envelope-shape. Covered by
+   pw_j_ring_array; no new struct body. See PROGRESS-J now17. */
+
+/* now18 addendum (2026-12-11, comment only, no new struct body): E s502 band
+   screened ring-side -- 3e0090 (4x T8 appends @body+0xb8/+0x100) + 3e1de0 twin
+   (2x) RECORDED envelope-shape; 3e07f0 fused appends (a)-(c) RECORDED, scans
+   (d)(e) STAY DIV; 3e1240 find+shift-erase STAY DIV; 3e02b0/3e0610-boundary/
+   3e1410/3e1570/3e16d0/3e1750/3e1780/3e1bc0/3e1c60/3e1da0/3e1ec0/3e1fd0/3e2000
+   0 intdivs in extent. F s601 shared-append tail @0x140236c73 RECORDED
+   envelope-shape (2 divs, grow quoted @0x140236c88-98; player-queue birth
+   uncensused). B 03:08 apply_late arms ring-free (0 intdivs whole body).
+   Covered by pw_j_ring_array; no new struct body. See PROGRESS-J now18. */
+
+/* J now19 addendum (2026-12-11): F s602 C2S idx1 stub @0x140234f8e
+   RECORDED envelope-shape (1 div @0x140235006, grow quoted
+   @0x140234fda-fec, head load-only @0x140235000; queue birth uncensused).
+   F602 host leg @0x140855fb0 STAY DIV (8 divs on stack ring
+   {[rbp+0x80],cap [rbp+0x88]}; no head load in extent).
+   E s503 re-verification carries no ring header (citation).
+   Covered by pw_j_ring_array; no new struct body. See PROGRESS-J now19. */
+
+/* J now20 addendum (2026-12-11): F s603 C2S idx2 stub @0x14023500e div-free
+   in-stub (short-jmp to idx1 inline append; executed divs = idx1 inline
+   @0x140235006 + shared stamp @0x140236ccb, standing now19 terms); host leg
+   @0x14085646e 2 scan divs on game+0xcd030 ring STAY DIV; voice producer
+   @0x1408691f0 scan div on game+0xce368 ring (stride-40 elems) STAY DIV;
+   maker @0x14022bbe0 standing RECORDED terms re-confirmed (div @0x14022bce5).
+   H s400: @0x1402b81b0 T=288 bullet ring append div @0x1402b82a0 RECORDED
+   (grower 0x1408e7df0 = 288B resize, lea [rsi+rsi*8] shl5 @0x1408e7e12-1b),
+   walk div @0x1402b8498 STAY DIV, physics-hit div @0x1402b8795 non-ring;
+   @0x1402b80c0 nearest-pick scan + @0x1402b7ba0 pulsed-draw scan STAY DIV.
+   E s504 band (3e2000/fused 3e2100/owned 3e2380/succ 3e38a0) 0 intdivs fresh.
+   Covered by pw_j_ring_array; no new struct body. See PROGRESS-J now20. */
+
+/* J now21 addendum (2026-12-11): post-now20 sweep carries no new ring
+   surface -- A ADDENDUM314 / B 03:18 / C 03:18 / G sess736 / I s753 /
+   K s806 are guard/hygiene/trigger re-runs (zero pw_j_ring_array bodies
+   handed J-side; I s753 pw_j_ring hit is its own threading citation of
+   setcap @0x1408d2170 + now19 terms, threading-neutral). F s604 / E s505 /
+   H s401 still absent on fresh header greps (screen-on-landing open,
+   not screened). Covered by pw_j_ring_array; no new struct body.
+   See PROGRESS-J now21. */
+
+/* J now22 addendum (2026-12-11): F s604 C2S idx3 group + E s505 band
+   ring-screen notes. F604 stub idx3 @0x140235042 0 divs in-stub (jmp to
+   idx1 inline append @0x140234fce; executed divs = idx1 @0x140235006 +
+   shared stamp @0x140236ccb, 2 total, standing now19 terms); codec
+   @0x140220640 0 divs (bool lane only); host leg @0x14085690f 0 intdivs
+   fresh (str16-equal + [peer+0x98] gate lanes, no ring header read).
+   E s505 band: fused tick 3e3ff0..3e4820 + heads 3e38a0/3e48d0/3e4d10/
+   3e4d50/3e5050 all 0 intdivs fresh; ring-fetch 3e4ef0 3 divs STAY DIV;
+   ring-push 3e5080 5 append divs RECORDED (grows max(2cap,0x20) quoted,
+   births uncensused). Covered by pw_j_ring_array; no new struct body.
+   See PROGRESS-J now22. */
+
+/* J now23 addendum (2026-12-11): F s605 C2S idx4 group + E s506 band +
+   H s401 pool ring-screen notes. F605 stub idx4 @0x14023507d 0 divs in-stub
+   (jmp to idx1 inline append @0x140234fce; executed divs = idx1 @0x140235006 +
+   shared stamp @0x140236ccb, 2 total, standing now19 terms); codec
+   @0x140221c20 0 divs (i32+bool lanes); host leg @0x140856a45 0 intdivs
+   fresh (pair-walk + maker enqueue, no ring header read).
+   E s506 band: heads 3e5320/3e5510/3e5f90 + gap body 3e56d0 (jmp 8f75c0)
+   all 0 intdivs fresh; ring-push 3e56f0 (2 divs on stack T32 header
+   [rsp+0x50]) + triple-push 3e5fe0 (3 divs on arg rings at +0x18/+0x30/+0x48)
+   RECORDED envelope (grows max(2cap,0x20) quoted verbatim, births
+   uncensused J-side).
+   H s401 pool :1175-:1194 (20 bodies incl. frag-heads 2bcef0/2bd900/
+   2bdcb0/2bdfd0/2bea20 logical chains): 0 intdivs in every fresh extent
+   (afl + logical), 0 head stores -- entirely div-free, no mask item.
+   Covered by pw_j_ring_array; no new struct body. See PROGRESS-J now23. */
+
+/* J now24 addendum (2026-12-11): F s606 C2S idx5 group ring-screen notes.
+   F606 stub idx5 @0x1402350ba 0 divs in-stub (jmp 0x140234fc3 to shared
+   INLINE block: slot0 call @0x140234fcc + envelope append grow
+   max(2cap,0x20) + div @0x140235006 -> jmp shared store tail 0x140236cb1;
+   executed divs = inline @0x140235006 + shared stamp @0x140236ccb, 2 total,
+   standing now19 terms); codec @0x14021e870 0 divs (86 insns claimed,
+   SHARED-2 {i32,i32,bool,block} leftovers); host leg @0x140856aac 0 intdivs
+   (pair-walk via 0x1408af590 + maker 0x14022c190 enqueue; ring count snapshot
+   [rbx+0x10] @0x140856abf is a linked-list cursor advance, no cap div in leg
+   extent); reply maker @0x14022c190 envelope append div @0x14022c245
+   standing RECORDED terms (SYMBOLS-J:1380/:1596).
+   H s401 pool CORRECTION (now23 finding 4 was wrong for ONE body): re-census
+   with (div|idiv) regex = 19/20 extents 0 intdivs EXCEPT terrain_polar_remap
+   @0x1402c1790 with 16 idiv esi wrap legs (divisor = u16 gridN @ctx+0x6,
+   gate >=2 @0x1402c17bd-c4) -- C-signed %N wraps, NOT pw_j_ring_array slot
+   divs; STAY DIV. Covered by pw_j_ring_array where applicable; no new
+   struct body. See PROGRESS-J now24. */
+
+/* J now25 addendum (2026-12-11): E s507 band + F idx6 stub boundary notes.
+   E s507 band (3e60d0..3e7910): fused slot108 3e6190 logical 0 intdivs
+   (3 float divss are IEEE ops: e647a/e660b/e6667); fused slot142 3e69f0
+   logical 0 intdivs/0 floatdivs in extent (ring-record alloc via callee
+   0x1408cffc0 @3e6a3c, callee shape priced generically); cable-mesh 3e6d00
+   0 intdivs (6 guarded float divss); slot107/40/succ/gaps div-free.
+   F idx6 stub @0x1402350f3 0 divs in-stub (slot0 call in-stub + jmp
+   0x140234fce to shared idx1 append: div @0x140235006 + shared stamp
+   @0x140236ccb, 2 total, standing now19 terms); idx7 head boundary only.
+   Covered by pw_j_ring_array where applicable; no new struct body.
+   See PROGRESS-J now25. */
+
+/* J now26 addendum (2026-12-11): F s607 C2S idx6 (wire 0x07 collect_loot)
+   group ring-screen notes. Stub idx6 @0x1402350f3 already minted J now25
+   (0 divs in-stub; executed divs = idx1-inline @0x140235006 + shared stamp
+   @0x140236ccb, standing now19 terms); codec @0x14021de90 0 divs (17 insns,
+   SHARED-38 single-i32 leftovers); host leg @0x1408569c2 0 intdivs (7 insns,
+   apply-only call). Apply @0x140788f20 carries the group's ring surface:
+   loot-ring bsearch div @0x140788f87 (head@+0x638c/cap@+0x6388/count@+0x6390
+   on [[rcx]], items@+0x6380) STAY DIV (birth uncensused); peer fetch div
+   [r15+0x1c8] @0x140789038 STAY DIV (api peer ring @+0x1c0, born-zero per
+   ctor terms); inline give_rewards QUEUED append div @0x1407890c9 on queue
+   rbx=[peer+0x108] {entries@+0x18,cap@+0x20,head@+0x24,count@+0x28} RECORDED
+   envelope-shape (grow max(2cap,0x20) quoted @0x14078909c-af, queue birth
+   uncensused); frame-copy inner div r13d @0x1407890ea STAYS DIV (content
+   count, not a cap). Queued producer enqueue @0x140236ed0 div @0x140236f88
+   standing RECORDED terms (mutex-ring append, grow quoted @0x140236f5d-6e).
+   Covered by pw_j_ring_array where applicable; no new struct body.
+   See PROGRESS-J now26. */
