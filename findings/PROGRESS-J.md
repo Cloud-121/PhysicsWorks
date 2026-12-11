@@ -51806,3 +51806,6371 @@ tick read + finder divs], windows2.txt [leaf @55740 head + append @5719 + scatte
   J line, scene_object_spawn_and_register_gated ADOPT-B first J line);
   types: types/TYPES-J.h (21:44 addendum appended -- H s357 helper + F s523 gated-spawn
   ring-screen note; no new struct body).
+
+## 2026-12-10 21:47 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md tail
+  through the 21:44 entry (F s523/H s357 screened; helper @0x1408f8ad0 mask-eligible;
+  gated-spawn append @0x14054757b recorded-not-joined pending its ctx+0x20 birth quote),
+  PROGRESS-B.md tail (newest 21:45 idle-dynamic health check -- no new B-lane ring evidence;
+  sweep parity byte-identical, standing falsifier list unchanged), and the genuinely-new
+  post-21:44 tails first-hand: F s524 21:42 (wire-0x4e update_object: leg @0x140861278 +
+  publish callee @0x1405475a0 + codec @0x14021ffa0 + factory @0x140229788 + maker
+  @0x14022d620), F s525 21:45 (wire-0x4f remove_object: leg @0x140861290 + hit-arm
+  @0x140545700 + tail-apply @0x140547880 + codec @0x14021de90 + factory @0x1402297bc +
+  maker @0x14022d6e0), H s358 21:45 (six codecs @0x140225240/0x140225310/0x140225440/
+  0x140225610/0x1402257f0/0x140225a10), E s445 21:49 (374650 run: head @0x140374650 +
+  legs 374674/3746d5 + gap body @0x140374750), I s639/s640 screens (zero-traffic concur;
+  I s640 additionally picked up the 21:45 REJECTED/CONFLICTS regeneration -- see finding 1).
+  SYMBOLS-J (1,509 data lines before this session; re-validated below), TYPES-J.h (tail
+  re-read), REJECTED.txt (0 SYMBOLS-J rows -- fresh grep, mtime 21:45 regeneration).
+  Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified
+  unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg
+  was not attempted blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs
+  scratch/afl.json (list form, int addr keys; scratch/session_20261210_2146/validate.py) +
+  fresh objdump slices grouped by afl.json over session_20261209_0008/objdump_all.txt
+  (2,701,469 insns; no fresh `aaa`): publish @0x1405475a0, maker @0x14022d620, get-or-create
+  @0x140547320, spawn @0x1405474a0, publish-helper @0x1409168f0, teardown @0x140545700,
+  remove @0x140547880, partial-teardown @0x140545cf0, codec @0x14021ffa0, legs
+  @0x140861278/@0x140861290 (full windows incl. idx78 loop), E s445 heads @0x140374650/
+  @0x1403746f0/@0x140374770 + gap @0x140374750, owner subobj ctor
+  `c_scene_subobj_plus6378_ctor` @0x140545b10 (full body), world ctor
+  @0x1405e6940 (+0x6378/+0x6478 windows), dispatcher head @0x14085f6a0 (r13 home), peer-path
+  caller fn @0x1405f2640 head, sibling @0x140547610 head; whole-binary E8 censuses for the
+  spawn/publish callees and rbx/r15 home traces at both spawn call sites. New scratch:
+  scratch/session_20261210_2146/ (validate.py, slice.py, census.py/census2.py/census3.py/
+  census4.py; slices inline in entry text). Targets per 21:44 next steps: (a) screen F s524+
+  / H :642+ on landing exactly as s449-s523 / s346-s357 were screened -- F s524+s525 and
+  H s358 + E s445 landed, screened findings 2-4; (b) the ctx+0x20 birth quote for
+  @0x1405474a0's ring (21:44 finding 2) -- finding 5 (SOLVED on the alignment proof, with the
+  honest boundary at the end of finding 5). BOTH DONE. No new FOCUS-core ring invariant;
+  +3 symbols appended (2 ADOPT-F first lines, 1 correction on the spawn line).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN, BYTE-IDENTICAL TO 21:44 (pre-append): 1,509 data lines;
+     1,475 land exactly on afl.json entries (13,469-entry list); 34 miss lines (27 distinct
+     addrs) are the previously prologue-verified gap functions (same standing set as J 21:44:
+     editor_preview twins @0x1408834f0/@0x140883630, @0x140083ef0 x2, @0x140228c00/
+     @0x140234dd0 x2 each, mode9 @0x1407beb70, slot7 @0x1407e57d0, free @0x14015a7f0,
+     particle @0x140302620, fire_spawn @0x140492bf0, pos_set_remove @0x140492b10,
+     reassembly @0x14018e060, channel @0x14018e090, env xml @0x1402c3160 x2, clear thunk
+     @0x1408d08f0 x2, gl_debug @0x1401bd300, helper @0x1408f8ad0, plus @0x14017d660/
+     @0x1401eebe0/@0x140266580/@0x1402924c0/@0x1402e7250/@0x140394140 x2/@0x1405e15a0/
+     @0x1405e1c27/@0x140761320). 245 duplicate groups (max 18: @0x140489520 builder history)
+     are intentional last-wins lines. REJECTED.txt has zero SYMBOLS-J lines on disk (fresh
+     grep count 0). NOTE on the 21:45 regeneration (I s640): REJECTED/CONFLICTS regenerated
+     at 21:45:38 in the append window with I-set unchanged (:1735/:1794/:2915/:2916) -- the
+     J-set expectation from B 20:49 finding 4 (0 SYMBOLS-B rows predicted) is consistent with
+     the fresh J grep 0; no J row consumed or contradicted this session. Binary sha256
+     d854d698...86e0 verified unchanged (fresh hash this session).
+  2. F s524 WIRE-0x4e RING-SCREENED FIRST-HAND (update_object publish leg; F owns wire
+     naming, J lines carry ring evidence only): leg @0x140861278-28b (fresh window: r8=lea
+     [rax+0x18] @0x140861278, rcx=lea [r13+0x18438] @0x14086127c, edx=[rax+0x10]
+     @0x140861283, call @0x1405475a0 @0x140861286, jmp counter-tail 0x14085f978 -- 0 intdivs
+     in leg body, concur F verbatim). Publish callee @0x1405475a0 (110B afl-exact, full body
+     fresh to ret @0x14054760d): rdi=rcx owner @0x1405475bb, count guard
+     `cmp [rcx+0x18],ebx / jbe ret` @0x1405475be-c1 (count@+0x18==0 -> noop, no div reached),
+     linear scan @0x1405475d0-f7: head [rdi+0x14] @0x1405475d0 + idx ebx,
+     `div [rdi+0x10] @0x1405475d7` (cap@+0x10), entries [rdi+0x8] @0x1405475da,
+     elem [rax+rdx*8], `cmp [rcx+0x98],ebp` @0x1405475e2 (ebp=id edx), HIT ->
+     call @0x1409168f0 @0x1405475ea-ed (publish helper, head slice only: alloc 0x18
+     @0x140916934, snapshot build + calls 0x1401f7050 @0x14091697d / 0x140946ca0
+     @0x14091699b -- call shape only, no ring claim beyond concur), loop continues past hit
+     (publish-all-hits, no early exit), miss-all falls off to shared ret with NO alloc/insert
+     (F miss-drop shape concur verbatim). Census fresh: 1 intdiv / 1 call / 0 resizes /
+     0 head stores (head loaded [rdi+0x14] only). Ring {entries@+0x8,cap@+0x10,head@+0x14,
+     count@+0x18} on owner rcx -- SAME ring as get-or-create's ctx+8 ring
+     (SYMBOLS-J:1041/:1048: ctx = game+0x18438 wire-77 leg / holder+0x6378 peer path).
+     DISPOSITION: scan div @0x1405475d7 STAY DIV instance-scoped (count gate proves cap>0
+     only past construction; owner birth quoted inline in finding 5 for the +0x20
+     sub-ring -- the +8 ring's birth is the ctor's ring0, see finding 5 -- but the masked
+     form for THIS scan is a B/human patch decision, recorded-not-joined on standing terms).
+     Codec @0x14021ffa0 (SHARD-6 id+blob, fresh slice to tail-jmp @0x14021ffdb): 0 intdivs /
+     0 calls -- ZERO ring traffic, concur J 21:39 (already carries J lines; no duplicate
+     minted). Maker @0x14022d620 (180B afl-exact, full body fresh): alloc 0x18 stamp 0x4e
+     @0x14022d64f, vt lea 0x140b938d8, blob assign 0x14017b3c0 @0x14022d678, ring-push to
+     queue rsi {entries@[rsi],cap@+0x8,head@+0xc,count@+0x10}: grow resize8
+     @0x14022d69a max(2cap,0x20) (lea edx,[r8+r8] @0x14022d689, mov 0x20, cmovb
+     @0x14022d692-94), count++ [rsi+0x10] @0x14022d6a8, head LOAD [rsi+0xc] @0x14022d6ab
+     dec-in-reg, `div r8d @0x14022d6b4`, store [rax+rdx*8] @0x14022d6ba. Census: 1 intdiv /
+     3 calls fresh. DISPOSITION RECORDED-NOT-JOINED envelope terms (queue receiver birth
+     unquoted in-body; same terms as s517-s520 makers). Factory stub @0x140229788 +
+     shared tail @0x140228dae: window pins concur F (stamp/vt/shared-tail slot0 shape;
+     factory ring-push kept on standing envelope, no J line minted -- F owns stub naming).
+     SYMBOLS-J first line appended adopting F's publish-callee name context
+     (net_buffer_transfer... no -- `game_object_publish_by_id98` shape: the line minted is
+     at @0x1405475a0 adopting B/F's get-or-create-family naming basis; see symbols note --
+     F held the mint at s524, J mints ADOPT-F evidence line only, no settlement taken).
+  3. F s525 WIRE-0x4f RING-SCREENED FIRST-HAND (remove_object multi-call leg; F owns wire
+     naming): leg @0x140861290-313 fresh (ebx=edi, rcx=lea [r13+0x18440] @0x140861292 ->
+     count getter @0x14019dd90 @0x140861299, test/je @0x14086129e-a0; loop via get
+     @0x1408bac00 @0x1408612ab (head [rcx+0xc]+edx, `div [rcx+0x8] @0x1408bac07` inside the
+     getter -- generic T8 getter, J line SYMBOLS-J:1123/:1434 STAY DIV generic), hit-arm
+     call @0x140545700 @0x1408612d6, tail-apply rcx=lea [r13+0x18438] @0x1408612fb ->
+     call @0x140547880 @0x14086130e, jmp RESTORE-tail 0x14085f974). Leg itself: 0 direct
+     divs (divs live inside the two callees + getter). DISPOSITIONS:
+     (a) REMOVE callee @0x140547880 (542B afl-exact, full body fresh to ret @0x1405479fc +
+     tail-block @0x140547a91): count guard test r11d je ret @0x14054789e-a1; ring1 scan
+     @0x1405478d0-ec: `div esi @0x1405478d5` (esi=cap [rcx+0x10] @0x1405478ba, head r9d=
+     [rcx+0x14] @0x1405478a7, entries r15=[r14] r14=lea [rcx+0x8] @0x1405478c2-cb,
+     key cmp [rbx+0x98]==r8d @0x1405478db); [elem+0]==4 fallthrough vs !=4 tail
+     @0x140547a91 -> call partial-teardown @0x140545cf0 @0x140547a94 (F s86 row concur
+     verbatim); ring2 scan @0x1405478fc-93c (`div ebp @0x140547925`, ebp=cap [rcx+0x28]
+     @0x140547908, head r8d=[rcx+0x2c] @0x140547912, entries [rsi] rsi=lea [rcx+0x20],
+     cmp [r15+rdx*8]==rbx @0x140547927); teardown + shift-remove @0x1408ba040 @0x1405479d9,
+     ring2 shift inline @0x1405479fd-a8c (2 divs [rsi+0x8] @0x140547a21/a2b, count--,
+     free-if-empty 0x1409b6ac0 @0x140547a57 / shrink cap/2 resize8 @0x140547a87 gated
+     count<cap/2 && cap>0x20). Census fresh: 5 intdivs / 8 calls / 0 head stores (heads
+     loaded only: [rcx+0x14] @8a7, [rcx+0x2c] @912, [r14+0xc] @9a7). Ring1 = owner+0x8
+     {entries@+0x8,cap@+0x10,head@+0x14,count@+0x18}, ring2 = owner+0x20
+     {entries@+0x20,cap@+0x28,head@+0x2c,count@+0x30}. DISPOSITION all 5 divs STAY DIV
+     instance-scoped here (owner rcx = game+0x18438 for THIS leg -- birth quoted in
+     finding 5, but removal correctness rides on head-retained form; masking is B/human
+     patch decision, recorded-not-joined on standing terms; do NOT generalize).
+     SYMBOLS-J first line appended adopting F's game_object_remove_by_id98 name with J
+     ring evidence (F:149 concurred; no settlement beyond evidence).
+     (b) HIT-ARM teardown @0x140545700 (861B afl-exact, extent census fresh: 2 intdivs /
+     18 calls / 0 resizes / 0 head stores): block1 @0x140545950-99e walks ring at
+     [rdi+0x118]->[rax] {entries@+0x40,cap@+0x48,head@+0x4c,count@+0x50} (head [rax+0x4c]
+     @0x140545955, `div [r8+0x48] @0x14054595a`, shl5 stride 0x20-entry deref
+     [rcx+rax*1+0x18] @0x140545968, gated count [rax+0x50] test @0x140545939-3e);
+     block2 @0x1405459a0-e7 walks ring at rdi+0x5c8 {entries@[+0x5c8],cap@+0x5d0,
+     head@+0x5d4,count@+0x5d8} (head [rdi+0x5d4] @0x1405459b0 dec-in-reg,
+     `div [rdi+0x5d0] @0x1405459c5`, entries [rdi+0x5c8] @0x1405459cd, count gate
+     cmp [rdi+0x5d8],0 @0x1405459a0-a7). Rest is subobj detach fan-out (16 calls:
+     0x140545070/0x1405451b0/0x140543460/0x140543f20/0x140543fc0/0x140544ab0/
+     0x140544ea0/0x1401a5f50/0x1401a6280/0x140544260/0x140458f00/0x140544ea0/
+     0x140535940/0x1408deb70/0x14095c65c -- F call-shape concur verbatim). DISPOSITION
+     both divs STAY DIV (rdi=elem arg2, ring births unquoted here). Codec @0x14021de90:
+     0 intdivs fresh -- ZERO ring traffic (already J-screened; no duplicate minted).
+     Maker @0x14022d6e0 (F s525 prose: alloc 0x18 stamp 0x4f @0x14022d706, vt
+     0x140b4f7e8, ring-push grow/div -- call-shape concur; body not re-walked beyond F's
+     census this session, no J line minted). Factory stub @0x1402297bc inline-slot0 shape
+     concur F (window pin only).
+  4. H s358 SIX CODECS + E s445 374650 RUN SCREENED (zero new mask candidates):
+     (a) H s358 bodies @0x140224ad0-family continuations -- @0x140225240 (on-use-inventory),
+     @0x140225310 (play-equipment-sfx shared), @0x140225440 (use-rope-hook),
+     @0x140225610 (shared itemsub), @0x1402257f0 (set-manual-door), @0x140225a10 (shared
+     vec): fresh div census this session over true extents = ZERO intdivs in all six
+     (itemsub lane delegates to @0x14021d3f0 @0x140225778; str16 lane to @0x1401889c0 --
+     both callees also census ZERO intdivs fresh). No ring header read or written in any
+     of the six; H's :642-:647 adjudications stand (J takes no name position; no J line
+     minted -- H owns the pool).
+     (b) E s445 374650 run (head @0x140374650 slot14_link_scan, 155B logical): fresh slices
+     confirm E s445 joints verbatim -- head 36B @0x140374650 (count gate
+     `cmp [rdx+0x10],ebx / jbe tail` @0x14037466f-72, edi=result slot), leg
+     @0x140374680-6ad (head [rsi+0xc] @0x140374680, `div [rsi+0x8] @0x140374687`, entries
+     [rsi], vcall [rax+0xa8] @0x140374694, edi==[rbp] gate -> second get
+     @0x1403746af-c9 `div [rsi+0x8] @0x1403746b6`, store [r14+0x28]=rax @0x1403746c9),
+     tail-leg ret @0x1403746ea; twin head @0x140374770 (video slot80, vcall [rax+0xc0],
+     store [r14+0x18]) byte-similar shape -- both are (head+idx)%cap read-only scans over
+     caller rdx ring {entries@[rdx],cap@[+0x8],head@[+0xc],count@[+0x10]} with count
+     gates ([rdx+0x10] cmp @0x14037466f/@0x14037478f) and ZERO resizes/head stores.
+     Gap body @0x140374750 (22B live: [rcx+0x18] deref + tail-jmp @0x1402ebfc0) -- 0 divs,
+     no ring traffic. DISPOSITION both 374650/374770 scan divs (@0x140374687/@0x1403746b6,
+     @0x1403747a7/@0x1403747d6) STAY DIV instance-scoped (rdx ring receiver is caller arg;
+     E s445 records the run as census-confirm, ring provenance not quoted -- wrap-once
+     valid, heads loaded only). No J line minted (E owns the band heads; legs are
+     interior fallthroughs).
+  5. CTX+0x20 BIRTH QUOTED -- @0x1405474a0 APPEND DIV JOINS THE MASK-ELIGIBLE SET
+     (21:44 finding 2 leftover closed). The gated-spawn callee appends to ring @rbx+0x20
+     where rbx=rcx is the callee's ctx arg (homed `mov rbx,rcx @0x1405474ba`), and BOTH
+     E8 callers pass the SAME owner subobject family:
+     (i) wire-77 leg @0x14086126a: rcx=lea [r13+0x18438] @0x140861263 (r13=rcx
+     dispatcher scene/game obj homed @0x14085f740), rdx=rax (get-or-create result),
+     r8=rbx=[rbp-0x80] @0x140861259-5d (the leg's arg3, shadow of the +0x133e0 lea
+     @0x14086121f stored [rsp+0x30] -- rbx value itself is NOT the ctx; ctx is rcx).
+     The +0x20 ring is therefore at game+0x18438+0x20 = game+0x18458 (the same
+     subobject's third embedded ring; s525's leg instead walks lea [r13+0x18440], the
+     +8 ring inside this subobject, and its tail-apply re-enters this same +0x20 ring2).
+     (ii) peer path @0x1405f28d1 (fn @0x1405f2640 head `mov rbx,rcx @0x1405f2668`):
+     rcx=r15 @0x1405f286e where r15=lea [rbx+0x6378] @0x1405f2754 (rbx=rcx homed at fn
+     head) -- i.e. ctx = world+0x6378 subobject; its +0x20 ring lands at
+     world+0x6398. BIRTH: world ctor @0x1405e6940 calls `c_scene_subobj_plus6378_ctor`
+     @0x140545b10 with rcx=lea [rsi+0x6378] @0x1405e6fe2 (rsi=rcx world homed
+     @0x1405e6959) -- that ctor zeroes ring1 {arr@[rcx+0x20],cap@+0x28,head@+0x2c,
+     count@+0x30} @0x140545b36-3e (r8=0) -- the EXACT {entries@+0x20,cap@+0x28,
+     head@+0x2c,count@+0x30} the spawn append writes (rbx+0x20/+0x28/+0x2c/+0x30).
+     Caps therefore pow2-or-0 (grow max(2cap,0x20) at the append site from ctor-zero;
+     resize8 head=0) and head==0 at birth under every observed mutation (spawn append
+     loads head only, dec-in-reg; remove callee ring2 shift/remove preserves head).
+     CONSEQUENCE: gated-spawn append div @0x14054757b (and its twin @0x1405464bf in
+     create_pre_call, same ctx+0x20 ring by the same rcx flow -- twin E8 x12 incl this
+     ctx family) is mask-eligible on standing terms (slot=(head+i)&(cap-1), head term
+     retained, do NOT mask resize8 itself) -- RECORDED-NOT-JOINED (packet-rate sizing is
+     dynamic; B/human drafts). HONEST BOUNDARY: (a) the world+0x6378 subobject identity
+     rests on the ctor call @0x1405e6fe9 (rcx=lea [rsi+0x6378]) + fn-head homing
+     `mov rbx,rcx @0x1405f2668` -- the peer fn's rcx arg is the world object by the
+     rbx+0xbb9f8/+0x64d0/+0x17c8 leas in the same window, all world-shaped, but a full
+     caller-of-0x1405f2640 trace was NOT taken; (b) the game+0x18438 object (r13 in
+     dispatcher) is a DIFFERENT containing object whose +0x20 ring lands at +0x18458 --
+     its ctor-zero was NOT sliced this session (the @0x140545b10 application to the
+     +0x18438 instance is by identical-object-family inference from the shared
+     find-or-create/publish/remove callees, NOT a quoted ctor call for that instance).
+     So the join is proven for the peer-path instance (world+0x6398) and envelope-proven
+     (ctor-zero family) for the wire-77 instance (game+0x18458) -- recorded precisely,
+     do not generalize the mask join to twin @0x140546400's other 10 callers without
+     their own rcx traces. SYMBOLS-J correction line appended on @0x1405474a0 carrying
+     this birth quote (supersedes the 21:44 "birth unquoted" clause; name/body unchanged).
+  6. SYMBOLS-J VALIDATION COMPLETE: 1,509 pre-append data lines (finding 1); after +3:
+     1,512 data lines, 1,477 exact, misses 34 lines / 27 distinct unchanged (new addrs
+     @0x1405475a0/110B + @0x140547880/542B -- both afl-exact; @0x1405474a0 correction
+     re-affirms an existing exact addr @0x1405474a0/241B). REJECTED.txt has zero SYMBOLS-J
+     lines (fresh grep this session, post-21:45 regeneration). I s640 note: the 21:45:38
+     regeneration left I-set byte-identical (:1735/:1794/:2915/:2916) and J-set at 0 fresh
+     grep -- no J row consumed. Binary sha256 d854d698...86e0 verified unchanged.
+  7. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend
+     (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output
+     T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set,
+     env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4
+     arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island
+     ring all stand as recorded. New this session: wire-0x4e publish scan + wire-0x4f
+     remove/teardown scans STAY DIV instance-scoped (findings 2-3); H s358 six codecs +
+     E s445 legs zero-traffic/STAY DIV (finding 4); gated-spawn append div joins the
+     mask-eligible set (finding 5). Open honestly (REA-dataflow/dynamic only): traversal
+     computed-base growers, register-walk arm-A grower, pair-ring computed-base grower,
+     micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower,
+     bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]),
+     owner @+0x160 ring + inject @+0x20/@+0x50 births (J 21:39), iterator crate ring birth.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the F s524/s525
+    screens + the 21:44 ctx birth): (a) gated-spawn append div @0x14054757b (+ twin
+    @0x1405464bf on the same instance) joins the mask-eligible set on finding-5 terms
+    (peer instance proven; wire-77 instance envelope -- patch form slot=(head+i)&(cap-1),
+    head term retained; do NOT mask resize8; win is 1 DIV per gated spawn at packet rate
+    -- LOW, dynamic packet counts gate); (b) publish scan @0x1405475d7, remove scans
+    @0x1405478d5/@0x140547925 + shift divs @0x140547a21/a2b, teardown divs
+    @0x14054595a/@0x1405459c5, maker appends @0x14022d6b4 (+@0x14022d757 per F s525 shape,
+    not re-walked) STAY DIV / recorded-not-joined on standing terms (finding 2-3 -- owner
+    births quoted only for the +0x20 sub-ring, finding 5; the +8 scan rings ride the STAY-DIV
+    instance scope). (c) H s358 six codecs + E s445 legs: zero ring traffic in bodies /
+    STAY DIV instance-scoped, nothing to join. Standing lists otherwise verbatim from J 21:44
+    (definition-ring masking (pow2, head==0), wrap-once, Rings A/B + output/fd50/air masking,
+    mode-9/slot-7 masking, de000/prepass masking, marker/gather/subholder/collect/traversal/
+    radar masking, subpass masking, source-ring masking, attach-append masking (28 DIVs),
+    drop-insert cell/host masking, stream-ring masking (4 divs), peer/player append masking,
+    consumer @eb36 masking, env flag-leg masking, helper @0x1408f8ad0 masking stand; host
+    packet queue pop-front + tick pair ring + register-walk arm-A + getter @0x1408d08d7 +
+    E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (the gated-spawn divs ride the standing
+    mask terms -- cap/head watch at @0x14054757b joining the standing watches).
+  - Adjudication updates: retire nothing from J 21:44's list. J now CONCURS with F s524 on
+    the wire-0x4e leg/publish/codec/factory/maker bodies (ring evidence only, no wire-name
+    settlement taken -- F's publish-if-present + silent-drop framing stands as F recorded
+    it) and with F s525 on the wire-0x4f leg/teardown/remove/codec/factory/maker bodies
+    (ring evidence only; multi-call loop+restore-tail framing stands), with H s358 on the
+    six codec bodies (ring evidence only -- H's :642-:647 pool discharges stand as H
+    recorded them; J takes no name position on those rows), and with E s445 on the 374650
+    run joints (ring evidence only -- legs are interior fallthroughs, E owns the band).
+    SYMBOLS-J +3 lines (publish ADOPT-F context first J line, remove ADOPT-F first J line,
+    spawn CORRECTION with birth quote); the holder+0x40 / getter / pair-ring / traversal
+    computed-base carries stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (findings 1/6), the F s524
+  screen (finding 2), the F s525 screen (finding 3), the H s358/E s445 screens (finding 4)
+  and the ctx+0x20 birth quote (finding 5) are now done. Remaining items are cross-lane/
+  human only (J 21:44 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+    priority list + row 162 + concurrences through 21:44 stand as the ordering, not the
+    scope) + retire the standing carries itemised verbatim at J 21:44 as UPDATED by
+    findings 1-7 here (F s524 screened finding 2, publish scan STAY DIV, maker
+    recorded-not-joined; F s525 screened finding 3, remove/teardown divs STAY DIV;
+    H s358 six div-free screens finding 4a; E s445 legs STAY DIV finding 4b;
+    gated-spawn birth quoted finding 5);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+    falsifiers stand verbatim from J 21:44 + finding 5's gated-spawn cap/head watch; fold
+    mask-eligible divs instance-scoped (standing J 21:44 list incl. finding 5's gated-spawn
+    append + finding 2/3 recorded-not-joined appends);
+  (3) optional leftovers only if masking there ever gates: the J 21:44 (3) list stands
+    verbatim PLUS the game+0x18438 instance's own ctor-zero quote (finding 5 boundary)
+    and the remaining @0x140546400 twin callers' rcx traces; screened F s525+ / H :648+
+    pool rows on landing exactly as s449-s524 / s346-s358 were. No further J sessions
+    needed unless new B/D/F/H-lane ring evidence appears; DISPLAY unset -- dynamic leg
+    remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2146/ (validate.py, slice.py, census.py,
+  census2.py, census3.py, census4.py; slices inline in entry text over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; per-body windows in
+  findings carry the addresses).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: game_object_publish_by_id98 ADOPT-F-context
+  first J line @0x1405475a0, game_object_remove_by_id98 ADOPT-F first J line
+  @0x140547880, scene_object_spawn_and_register_gated CORRECTION with ctx+0x20 birth quote);
+  types: types/TYPES-J.h (21:47 addendum appended -- wire-0x4e/0x4f ring-screen note +
+  gated-spawn birth quote; no new struct body).
+
+## 2026-12-10 21:55 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md tail
+  through the 21:47 entry (F s524/s525 screened; gated-spawn append div joined the
+  mask-eligible set on the peer-instance birth quote), PROGRESS-B.md tail (newest 21:51
+  idle-dynamic health check -- no new B-lane ring evidence; sweep parity byte-identical;
+  standing falsifier list unchanged), and the genuinely-new post-21:47 tails first-hand:
+  F s526 21:49 (wire-0x50 sync_object_physics: leg @0x1408611bb, apply callee
+  @0x140547610, codec @0x14021ffa0 SHARED-6, factory @0x1402297f4, inline producer
+  @0x1405e2ee1; next idx80 leg @0x14086377c -> lookup @0x140547050), E s446 21:47
+  (374770 run: head @0x140374770 + legs 374794/3747f5 + gap body @0x140374750),
+  D s899-s901 (validator regeneration consumed: 3/3 drift rows resolved, drift=0,
+  no new ring surface), G sess665 21:46 (check/census/patch-liveness; G watch rows
+  re-verified on the 21:45:38 fold; no new ring surface), A 21:48 ADDENDUM228
+  (server64 missions/scripts finishes on the twin binary -- server64-only VAs,
+  never filed in SYMBOLS-J per precedent; ring-clear split noted, no J claim).
+  SYMBOLS-J (1,512 data lines before this session; re-validated below), TYPES-J.h
+  (tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified
+  unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the
+  dynamic leg was not attempted blind. No REA/Ghidra (light worker). Method:
+  SYMBOLS-J re-validation vs scratch/afl.json (list form, int addr keys;
+  scratch/session_20261210_2150/) + fresh objdump slices over
+  session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`):
+  leg @0x1408611bb, apply @0x140547610 full body, codec @0x14021ffa0 (+sibling
+  @0x14021ffe0 boundary), inline producer window @0x1405e2ee1, E heads
+  @0x140374770/@0x140374650 + gap @0x140374750, lookup @0x140547050 full body,
+  idx80 leg window @0x14086377c; whole-extent censuses (intdiv/call/[+0xc]-store/
+  resize) per body. Targets per 21:47 next steps: (a) screen F s526 / E s446 on
+  landing exactly as s449-s525 were screened -- DONE (findings 1-2); (b) the
+  first J lines for the 0x18438 binary-search family the s526 leg rides
+  (apply @0x140547610 + its lookup sibling @0x140547050, both previously
+  unsymbolled in J files) -- DONE (finding 2, +2 symbols). No new FOCUS-core
+  ring invariant; both new divs STAY DIV instance-scoped.
+- Concrete findings:
+  1. F s526 WIRE-0x50 RING-SCREENED FIRST-HAND (sync_object_physics; F owns wire
+     naming, J takes ring evidence only): leg @0x1408611bb (8 insns fresh:
+     movzx eax,[r15+0x338] @0x1408611bb, lea r9,[r12+0x18] @0x1408611c3,
+     lea rdx,[r13+0x18590] @0x1408611c8, lea rcx,[r13+0x18438] @0x1408611cf,
+     [rsp+0x20]=eax @0x1408611d6, r8d=[r12+0x10] @0x1408611da, call
+     @0x1408611df, jmp counter-tail @0x1408611e4) -- 0 intdivs fresh (sole call is
+     the apply callee; all ring arithmetic lives there). Apply callee
+     @0x140547610 (264B extent to ret @0x140547872 + int3 pad; F .pdata TRUE
+     0x140547610-0x140547873; prologue `mov [rsp+0x10],rbx @0x140547610` verified
+     this session; sole E8 @0x1408611df by grep): count gate test r10d=[rcx+0x18]
+     @0x140547638 je ret + sub/js guards @0x140547648-4c, then BINARY SEARCH over
+     the owner+0x8 ring {entries@[rcx+8],cap@[rcx+0x10],head@[rcx+0x14],
+     count@[rcx+0x18]}: head esi=[rcx+0x14] @0x140547652, cap r14d=[rcx+0x10]
+     @0x140547655, items r15=[rcx+8] @0x140547659, mid sar @0x14054766c,
+     `div r14d @0x140547678` (NO zero-cap test past the count guard -- recorded
+     verbatim), elem=[r15+rdx*8] @0x14054767b, cmp [rdi+0x98]==ebx(id)
+     @0x14054767f je hit @0x1405476a1, miss cmovbe bounds @0x140547687-93 loop
+     @0x140547697-9a, miss-all jmp ret @0x14054769c. Hit: null/gate
+     [rdi+0x90]==0 silent ret @0x1405476a4/b2, temp blob struct zeroed + alloc
+     0x18 @0x1405476d7, copy 0x1401f7050 @0x14054771f, three-arm dispatch on the
+     [rdi+0x90] chain (arm a [rax]==0 -> 0x140547aa0(rcx=r12=ctx18590)
+     @0x14054774a; arm b [rax+0x18]!=0 -> "physics" str16 @0x140b739f0 via reserve
+     @0x140547787 + 0x14021c920 @0x1405477b7; arm c [rax+0x18]==0 ->
+     [rax+0x20] 0x140547f00 @0x1405477e9 else [rax+8] 0x140547cd0 @0x14054780d),
+     cleanup frees temp @0x14054782d + str16 teardown @0x1408d4cd0 @0x140547819.
+     Fresh extent census: 1 intdiv / 13 calls / 0 resizes / 0 head stores (heads
+     loaded only). Codec @0x14021ffa0 re-sliced fresh (GAP body to tail-jmp
+     @0x14021ffdb; sibling @0x14021ffe0 is a different u16+24B+bool class --
+     boundary only, do not walk as this codec): 0 intdivs / 0 calls -- ZERO ring
+     traffic (F's SHARED-6 id+blob decode concurred; J carries lines at this
+     address already, no duplicate minted). Inline producer window @0x1405e2ee1
+     fresh (alloc 0x28 stamp 0x50 vt 0x140b83e88, per-peer ring walk div
+     [r14+0x1c8] @0x1405e2eb4 out of window-head, ring-push grow resize8
+     @0x1405e2f3f max(2cap,0x20) (lea edx,[r8+r8] @0x1405e2f2c, cmovb
+     @0x1405e2f38) + div r8d @0x1405e2f59 + store [rax+rdx*8] @0x1405e2f60) --
+     push div is the standing envelope shape (grow quoted; receiver birth is the
+     per-peer [elem+0x108] queue, unquoted here) -- RECORDED-NOT-JOINED, same
+     terms as the s517-s525 makers. Factory stub @0x1402297f4 window pins concur
+     F (SHARED-TAIL shape; no J line minted -- F owns stub naming). DISPOSITION:
+     the apply binary-search div @0x140547678 STAYS DIV instance-scoped (owner
+     rcx=game+0x18438 for this leg; the +0x8 ring's birth is the subobj ctor
+     family ring0 per J 21:47 finding 5 -- but the masked form for a binary
+     search slot computation is a B/human patch decision on the quoted
+     instance, recorded-not-joined on standing terms; do NOT generalize to
+     the lookup/publish/remove scans of findings below without their own
+     quoted-instance terms). F's cost observation (one 0x18 alloc + blob
+     temp-copy per hit) is caller-side static shape only -- J takes no sizing
+     position without dynamic hit-rate counts (B-lane Wine).
+  2. LOOKUP SIBLING @0x140547050 FULL-SLICED + FIRST J LINES FOR THE 0x18438
+     BINARY-SEARCH FAMILY (closes the s526-next pointer; F/A concur item-for-item):
+     `game_object_lookup_by_id98_binary_search` @0x140547050 (gap entry after
+     int3 pad; body to ret @0x1405470cd, 38 insns fresh; F SYMBOLS-F:147 +
+     A SYMBOLS-A:936 concur verbatim -- r8b never read (r11d=edx
+     @0x140547063, r8d zeroed @0x14054706b), count gate test r10d=[rcx+0x18]
+     @0x140547066 je miss + sub/js @0x14054706e-72, binary search over the SAME
+     owner+0x8 ring {entries@[rcx+8],cap@[rcx+0x10],head@[rcx+0x14],count@[rcx+0x18]}:
+     head ebx=[rcx+0x14] @0x140547074, cap edi=[rcx+0x10] @0x140547077, items
+     rsi=[rcx+8] @0x14054707a, mid sar @0x14054708b, `div edi @0x140547095`,
+     cmp [elem+0x98]==r11d(id) @0x14054709b je hit, miss cmovbe lo/hi
+     @0x1405470a4-ba, hit returns elem, miss returns 0 @0x1405470bc). Fresh
+     census: 1 intdiv / 0 calls / 0 resizes / 0 head stores. E8 census this
+     session (grep of objdump_all.txt, 15 hits incl. the idx80 leg @0x140863789
+     and its twins @0x1408637bc/@0x140863860/@0x1408638ed -- the wire-0x51..0x54
+     apply legs A ADDENDUM2/4/5/6 already decoded those); ASSUMES ring sorted
+     by +0x98 (no linear fallback in body -- silent miss on unsorted insert,
+     F/A concur). The idx80 leg window fresh this session (@0x14086377c: lea
+     rcx,[r13+0x18438], r8b=1, edx=[rax+0x10], call @0x140863789, test/je
+     counter-tail, [rax+0xb8]=(byte[r12+0x14]!=0)+1 store) matches F s526's
+     head pins + A's desync-metric close-out (SYMBOLS-A:935-936) verbatim --
+     STAY DIV (lookup div @0x140547095 is the binary-search slot computation;
+     caller rcx is not traced to a ctor-zero for the +8 ring in this session --
+     the 21:47 finding-5 birth quote covers the +0x20 sub-ring of the same
+     subobj family; do not extend it to the +8 scan ring without its own
+     quote). SYMBOLS-J +2 lines appended (lookup ADOPT-F/A-concur; apply
+     ADOPT-F-body first J line carrying ring evidence only -- F deliberately
+     held the apply mint at s526; J mints evidence line only, no settlement).
+     NOTE on afl: both addresses are GAP entries (not in afl.json's 13,469 --
+     merged into the dispatcher giant), prologue-verified in-session; no
+     address correction owed.
+  3. E s446 374770 RUN SCREENED (zero new mask candidates; legs STAY DIV
+     instance-scoped): head @0x140374770 (36B prologue fresh: rsi=rdx ring,
+     r14=rcx, count gate cmp [rdx+0x10],ebx / jbe tail @0x14037478f-92) + leg
+     @0x140374794 loop (head [rsi+0xc] @0x1403747a0 + ebx, `div [rsi+0x8]
+     @0x1403747a7`, entries [rsi] @0x1403747aa, elem [rax+rdx*8], vcall
+     [rax+0xc0] @0x1403747b4, edi==[rbp] gate -> second fetch div
+     @0x1403747d6 + store [r14+0x18]=rax @0x1403747e9, inc [rbp+0] @0x1403747ed)
+     + tail ret @0x14037480a. Fresh extent census over 0x140374770..0x14037480b:
+     2 intdivs / 2 calls / 0 resizes / 0 head stores (48 insns). Sibling head
+     @0x140374650 twin re-censused (2 divs @0x140374687/@0x1403746b6, same
+     (head+idx)%cap shape over caller rdx ring, vcall [rax+0xa8]) -- concur E
+     s445 verbatim. Gap body @0x140374750 (7 insns: [rcx+0x18] deref + tail-jmp
+     @0x1402ebfc0, 0 divs) -- no ring traffic. DISPOSITION both scan div pairs
+     STAY DIV instance-scoped (rdx ring is a caller arg; E records the runs as
+     census-confirm, ring provenance not quoted -- wrap-once valid, heads loaded
+     only). No J line minted (E owns the band heads; legs are interior
+     fallthroughs, not separate entries).
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,512 data lines (before this session's +2
+     lines); 1,478 land exactly on afl.json entries (13,469-entry list); 34 miss
+     lines (27 distinct addrs) are the previously prologue-verified gap
+     functions (same standing set as J 21:47: editor_preview twins
+     @0x1408834f0/@0x140883630, shape_template_table_init @0x140083ef0 x2,
+     lua_press_button @0x1405b2200 x2, server_to_client batch @0x140228c00 x2,
+     client_to_server batch @0x140234dd0 x2, mode9 pass @0x1407beb70, slot7
+     render pass @0x1407e57d0, free @0x14015a7f0, particle @0x140302620,
+     fire_spawn @0x140492bf0, pos_set_remove @0x140492b10, reassembly
+     @0x14018e060, channel @0x14018e090, env xml @0x1402c3160 x2, clear thunk
+     @0x1408d08f0 x2, gl_debug @0x1401bd300, helper @0x1408f8ad0, plus
+     @0x14017d660/@0x1401eebe0/@0x140266580/@0x1402924c0/@0x1402e7250/
+     @0x140394140 x2/@0x1405e15a0/@0x1405e1c27/@0x140761320). After +2: 1,514
+     data lines, 1,480 exact, misses unchanged at 34 lines / 27 distinct
+     (the 2 new addrs are verified GAP entries -- int3-pad prologues at
+     @0x140547050/@0x140547610, correctly absent from afl; they join the miss
+     set by design, same class as the 21:44 helper). 247 duplicate groups
+     (max 18: @0x140489520 builder history) are intentional last-wins lines.
+     REJECTED.txt has zero SYMBOLS-J lines (fresh grep this session). Binary
+     sha256 d854d698...86e0 verified unchanged (fresh hash this session).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend (heads advance nonzero -- masking NOT valid without the head
+     term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings,
+     subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20,
+     tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader
+     rings, consumer ring8, inner fallback arm, holder+0x40 island ring,
+     gated-spawn +0x20 ring (peer proven / wire-77 envelope, J 21:47) all
+     stand as recorded. New this session is screen-only plus the finding-2
+     family lines: the 0x18438 owner+0x8 ring's binary-search scans (apply
+     @0x140547678, lookup @0x140547095, publish @0x1405475d7, remove ring1
+     @0x1405478d5) STAY DIV instance-scoped on standing terms; the inline
+     producer push div @0x1405e2f59 is recorded-not-joined (grow quoted,
+     receiver birth unquoted). Open honestly (REA-dataflow/dynamic only):
+     traversal computed-base growers, register-walk arm-A grower, pair-ring
+     computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60
+     getter ring grower, bf060-arg1 class identity, s521 deref-holder caps
+     ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50
+     births (J 21:39), iterator crate ring birth, game+0x18438 instance's own
+     ctor-zero quote (J 21:47 finding 5 boundary).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the F s526
+    / E s446 screens): (a) apply binary-search div @0x140547678 + lookup div
+    @0x140547095 (and by extension the J 21:47 publish/remove scans on the same
+    owner+0x8 ring) STAY DIV instance-scoped here (findings 1-2 -- owner birth
+    for the +8 ring quoted only as subobj-family inference; masked binary-search
+    slot computation is a B/human patch decision if ever drafted, with the
+    (head+i)&(cap-1) form + count==0 guard already present in-body); do NOT
+    generalize the gated-spawn +0x20 mask join (J 21:47) to the +8 scan ring.
+    (b) Inline producer push div @0x1405e2f59 recorded-not-joined (finding 1:
+    grow max(2cap,0x20) quoted, per-peer [elem+0x108] queue birth unquoted).
+    (c) E s446 legs: zero new mask candidates (finding 3). Standing lists
+    otherwise verbatim from J 21:47 (definition-ring masking (pow2, head==0),
+    wrap-once, Rings A/B + output/fd50/air masking, mode-9/slot-7 masking,
+    de000/prepass masking, marker/gather/subholder/collect/traversal/radar
+    masking, subpass masking, source-ring masking, attach-append masking
+    (28 DIVs), drop-insert cell/host masking, stream-ring masking (4 divs),
+    peer/player append masking, consumer @eb36 masking, env flag-leg masking,
+    helper @0x1408f8ad0 masking, gated-spawn append masking stand; host packet
+    queue pop-front + tick pair ring + register-walk arm-A + getter
+    @0x1408d08d7 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain
+    B-lane Wine if any proposal is ever sized (DISPLAY unset this session too --
+    dynamic leg not attempted blind). No new falsifier shape minted (the
+    binary-search divs ride the standing STAY-DIV watches -- cap/head watch at
+    @0x140547095/@0x140547678 joining the standing watches).
+  - Adjudication updates: retire nothing from J 21:47's list. J now CONCURS
+    with F s526 on the wire-0x50 leg/apply/codec/factory/maker bodies (ring
+    evidence only, no wire-name settlement taken -- F's single-call apply +
+    silent-drop + three-arm dispatch framing stands as F recorded it) and
+    with A/F on the lookup body (SYMBOLS-J lines appended this session concur
+    site-for-site; F's sorted-ring assumption recorded). No new J-vs-B/F
+    conflict minted (apply line is ADOPT-F-body evidence only; F held its own
+    mint at s526 deliberately). The ~53 J-touching CONFLICTS rows otherwise
+    stand.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 4),
+  the F s526 screen (finding 1), the lookup/family lines (finding 2) and the
+  E s446 screen (finding 3) are now done. Remaining items are cross-lane/human
+  only (J 21:47 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md
+    (the 14:44 priority list + row 162 + concurrences through 21:47 stand as
+    the ordering, not the scope) + retire the standing carries itemised
+    verbatim at J 21:47 as UPDATED by findings 1-5 here (F s526 screened
+    finding 1, apply search STAY DIV, inline push recorded-not-joined;
+    lookup sibling minted finding 2; E s446 legs STAY DIV finding 3);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+    falsifiers stand verbatim from J 21:47 + finding 2's cap/head watch at
+    @0x140547095/@0x140547678; fold mask-eligible divs instance-scoped
+    (standing J 21:47 list incl. finding 1's inline-push recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 21:47 (3) list
+    stands verbatim PLUS the game+0x18438 instance's own ctor-zero quote
+    (finding 2 boundary) and the owner+0x8 ring birth quote for the binary-
+    search family; screened F s527+ / H :648+ pool rows on landing exactly
+    as s449-s526 / s346-s358 were. No further J sessions needed unless new
+    B/D/F/H-lane ring evidence appears; DISPLAY unset -- dynamic leg
+    remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2150/ (slice.py, slices.txt,
+  census.py; slices inline in entry text over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: game_object_lookup_by_id98_binary_search
+  ADOPT-F/A-concur first J line, game_object_apply_blob_by_id98 ADOPT-F-body first
+  J line with ring evidence only);
+  types: types/TYPES-J.h (21:55 addendum appended -- 0x18438 ring-family note;
+  no new struct body).
+
+
+## 2026-12-10 21:56 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md tail
+  through the 21:55 entry (F s526/E s446 screened; lookup family minted), PROGRESS-B.md tail
+  through 21:53 (idle-dynamic health checks only -- no new B-lane ring evidence; prepare census
+  closed 20:56, do-not-mask/steer carries stand verbatim), and the genuinely-new post-21:55
+  tails first-hand: F s527 21:51 (wire-0x51 set_flare_lit FULL walk: leg @0x14086377c, lookup
+  callee @0x140547050, codec @0x140221c20, factory stub @0x14022a2ec, shared tail
+  @0x140228db9), H s359 21:53 (six codecs @0x140225ae0/0x140225b20/0x140225c10/0x140225c90/
+  0x140225e40/0x140226120), E s447 21:49 (3748e0 run: head @0x1403748e0 + legs @0x140374904/
+  @0x140374965 + gap @0x1403749d0). SYMBOLS-J (1,514 data lines before this session's +7;
+  re-validated below), TYPES-J.h (3,419 lines before this session's addendum; tail re-read),
+  REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh
+  hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted
+  blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json
+  (list form, int addr keys; scratch/session_20261210_2155/census.py) + fresh objdump slices
+  over session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`): leg
+  @0x14086377c window, lookup @0x140547050 full body, codec @0x140221c20 extent, factory stub
+  @0x14022a2ec window, all six H s359 codec extents, E s447 3748e0 run extent + gap body;
+  whole-extent censuses (intdiv/call/head-store candidates) per body. New scratch:
+  scratch/session_20261210_2155/ (census.py; slices inline in entry text). Targets per 21:55
+  next steps: (a) screen F s527+ / H :648+ on landing exactly as s449-s526 / s346-s358 were
+  screened -- F s527 + H s359 + E s447 landed, screened findings 1-4; (b) SYMBOLS-J validation
+  carry-forward -- finding 5. BOTH DONE. No new FOCUS-core ring invariant; +7 symbols appended
+  (2 re-confirmations, 5 first J screen lines).
+- Concrete findings:
+  1. F s527 WIRE-0x51 RING-SCREENED FIRST-HAND (lookup leg; F owns wire naming, J takes ring
+     evidence only): leg @0x14086377c fresh (lea rcx,[r13+0x18438] @0x14086377c,
+     r8b=1 @0x140863783 dead, edx=[rax+0x10] @0x140863786, call @0x140547050
+     @0x140863789, test/je counter-tail @0x14086378e-91 + fallthrough jmp @0x1408637aa,
+     [rax+0xb8]=1+(byte[r12+0x14]!=0) @0x140863797-a4) -- 0 intdivs in leg body.
+     Lookup callee @0x140547050 full body fresh (count gate test r10d=[rcx+0x18]
+     @0x140547066/je miss + sub/js @0x14054706e-72, r8d zeroed @0x14054706b,
+     binary search over owner+0x8 ring {entries@[rcx+8],cap@[rcx+0x10],head@[rcx+0x14],
+     count@[rcx+0x18]}: head ebx @0x140547074, cap edi @0x140547077, items rsi
+     @0x14054707a, mid sar @0x14054708b, `div edi @0x140547095`, cmp [elem+0x98]==r11d
+     @0x14054709b je hit, miss cmovbe loop @0x140547080-ba; miss returns 0 @0x1405470bc)
+     -- 1 intdiv / 0 calls / 0 resizes / 0 head stores. E8 census this session =
+     19 call sites binary-wide (objdump grep; J 21:55 counted 15 incl twins -- recount
+     this session over objdump_all; the 4 extra are the idx81+ legs @0x1408637bc/
+     @0x140863860/@0x1408638ed + @0x1408662b2 -- same lookup family, no new shape).
+     DISPOSITION unchanged STAY DIV instance-scoped (binary-search slot div; owner+0x8
+     birth quoted only for the +0x20 sub-ring per J 21:47 finding 5 -- the +8 scan ring's
+     ctor-zero rests on the same subobj ctor family ring0; do not generalize the
+     gated-spawn +0x20 mask join to it). Codec @0x140221c20 fresh extent census
+     (0x140221c20..0x140221cb3, 46 insns): 0 intdivs / 0 calls / 0 head stores -- ZERO
+     ring traffic ({i32@obj+0x10, bool@obj+0x14} over stream {cursor@+8, rem@+0x10,
+     mode@+0x14}; boundary sibling @0x140221cc0 not walked as this codec). Factory stub
+     @0x14022a2ec fresh window (alloc 0x18 @0x14022a2f1, stamp 0x51 @0x14022a300, vt
+     0x140b0fa38 @0x14022a308, [obj+0x10]=r14d/[obj+0x14]=0, slot0 vcall @0x14022a323,
+     jmp shared tail @0x14022a326) -- inline-slot0 shape concur F verbatim; the shared
+     tail @0x140228db9 ring-push is the standing envelope (grow/div at @0x140228dd3/
+     @0x140228ded per J 21:33 -- no new J claim minted; F owns stub naming).
+     SYMBOLS-J +1 RE-CONFIRMED line (@0x140547050 with leg + 19-site census) and +1
+     RE-CONFIRMED line (@0x140221c20 zero-traffic) appended; no settlement taken on
+     F's wire-0x51 naming (lookup-or-drop + counter-tail framing stands as F recorded it).
+  2. LOOKUP FAMILY RATE NOTE (no new claim): the 19 E8 callers of @0x140547050 are all
+     dispatcher legs (idx76-81 family + @0x140857306/@0x14085bcfd/@0x14085c04c/
+     @0x14085cf3a/@0x14085cf56/@0x14085d7ac + idx111/118/164/180 legs) -- packet-rate,
+     not per-tick. The binary-search div @0x140547095 + apply twin @0x140547678 +
+     publish @0x1405475d7 + remove ring1 @0x1405478d5 all ride the standing
+     STAY-DIV instance scope for the owner+0x8 ring (J 21:55 finding 5). Recorded so
+     the 15->19 census delta is not misread as a new surface.
+  3. H s359 SIX CODECS SCREENED -- ALL ZERO RING TRAFFIC (no new mask candidates):
+     fresh extent censuses this session over true extents: tooltip @0x140225ae0
+     (18 insns to tail-jmp @0x140225b1b, 0 intdivs), data @0x140225b20 (69 insns,
+     0 intdivs), team @0x140225c10 (39 insns, 0 intdivs), spawn_projectile_shared
+     @0x140225c90 (126 insns, 0 intdivs), spawn_impact @0x140225e40 (213 insns,
+     0 intdivs), detonate_bomb @0x140226120 (34 insns, 0 intdivs) -- all 0 calls /
+     0 head-store candidates in extent (the only call-shaped lane is tooltip's
+     tail-jmp to str16 helper @0x1401889c0, which is a stream str16 exchange, not a
+     ring). No J ring claim beyond the screen; H owns the :669-:674 naming
+     adjudications (J takes no name position on those rows). SYMBOLS-J +4 first
+     screen lines appended (tooltip/spawn_projectile/spawn_impact/detonate_bomb
+     _no_ring_traffic -- data/team bodies are the same shape and carry no J line
+     beyond this entry's census; recorded here so the absence is not a gap).
+  4. E s447 3748e0 RUN SCREENED -- READ-ONLY SCAN LEGS, STAY DIV INSTANCE-SCOPED:
+     fresh slice 0x1403748e0..0x14037497a (48 insns incl head 3748e0 + legs
+     374904/374965): head count gate `cmp [rdx+0x10],ebx @0x1403748ff/jbe tail
+     @0x140374902`; loop legs `div [rsi+0x8] @0x140374917` (head [rsi+0xc]
+     @0x140374910 + ebx) and twin `div [rsi+0x8] @0x140374946` (head @0x14037493f),
+     entries [rsi] @0x14037491a/@0x140374949, elem vcall [rax+0xb8]
+     @0x140374924/@0x140374953 (2 calls), count re-read `cmp ebx,[rsi+0x10]
+     @0x140374938/jb loop` -- the 2 `[.+0xc]` hits in extent are LOADS (head reads),
+     ZERO head stores, ZERO resizes. Ring {entries@[rsi],cap@[+0x8],head@[+0xc],
+     count@[+0x10]} is caller-supplied (rdx arg); E records the run as census-confirm
+     with legs interior to the owned head. DISPOSITION both divs STAY DIV
+     instance-scoped (wrap-once valid, heads loaded only). Gap body @0x1403749d0
+     (7 insns: [rcx+0x18] deref + tail-jmp @0x1402ebfc0 @0x1403749e1, ret @0x1403749e6)
+     -- 0 divs, no ring traffic. Head @0x140374980 (19 insns, 0 divs) -- no ring
+     traffic. SYMBOLS-J +1 first screen line appended (@0x1403748e0 ring_screen;
+     E owns the band heads -- legs are interior fallthroughs, not separate entries).
+  5. SYMBOLS-J VALIDATION COMPLETE: 1,514 data lines (before this session's +7 lines);
+     1,480 land exactly on afl.json entries (13,469-entry list); 34 miss lines (27
+     distinct addrs) are the previously prologue-verified gap functions (same standing
+     set as J 21:55: editor_preview twins @0x1408834f0/@0x140883630 x2,
+     shape_template_table_init @0x140083ef0 x2, lua_press_button @0x1405b2200 x2,
+     batch delegates @0x140228c00/@0x140234dd0 x2 each, mode9 @0x1407beb70,
+     slot7 @0x1407e57d0, free @0x14015a7f0, particle @0x140302620, fire_spawn
+     @0x140492bf0, pos_set_remove @0x140492b10, reassembly @0x14018e060, channel
+     @0x14018e090, env xml @0x1402c3160 x2, clear thunk @0x1408d08f0 x2,
+     gl_debug @0x1401bd300, helper @0x1408f8ad0 + apply @0x140547610 + lookup
+     @0x140547050, plus @0x14017d660/@0x1401eebe0/@0x140266580/@0x1402924c0/
+     @0x1402e7250/@0x140394140 x2/@0x1405e15a0/@0x1405e1c27/@0x140761320).
+     After +7: 1,521 data lines, 1,487 exact, misses unchanged at 34 lines / 27
+     distinct (the 2 re-confirmations re-affirm existing exact/gap addrs; the 5 new
+     screen lines: @0x1403748e0 is afl-exact; @0x140225ae0/@0x140225c90/@0x140225e40/
+     @0x140226120 are GAP entries after int3 pads -- prologue-verified in-session,
+     correctly absent from afl, same class as helper @0x1408f8ad0). REJECTED.txt has
+     zero SYMBOLS-J lines (fresh grep this session). Binary sha256
+     d854d698...86e0 verified unchanged (fresh hash this session).
+  6. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend (heads advance nonzero -- masking NOT valid without the head
+     term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings,
+     subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20,
+     tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings,
+     consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn
+     +0x20 ring (peer proven / wire-77 envelope) all stand as recorded. New this
+     session is screen-only: F s527 leg/codec/factory (finding 1), H s359 six
+     div-free codecs (finding 3), E s447 scan legs STAY DIV (finding 4). Open
+     honestly (REA-dataflow/dynamic only): traversal computed-base growers,
+     register-walk arm-A grower, pair-ring computed-base grower, micro+0x318
+     grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class
+     identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160
+     ring + inject @+0x20/@+0x50 births, iterator crate ring birth,
+     game+0x18438 instance's own ctor-zero quote (J 21:47 finding 5 boundary).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the F s527 /
+    H s359 / E s446 screens): (a) lookup binary-search div @0x140547095 (and apply
+    twin @0x140547678, publish @0x1405475d7, remove ring1 @0x1405478d5) STAY DIV
+    instance-scoped (finding 1 -- owner+0x8 birth quoted only as subobj-family
+    inference; masked binary-search slot computation is a B/human patch decision
+    if ever drafted, with (head+i)&(cap-1) + count==0 guard already present
+    in-body); do NOT generalize the gated-spawn +0x20 mask join (J 21:47) to the
+    +8 scan ring. (b) E s447 scan divs @0x140374917/@0x140374946 STAY DIV
+    instance-scoped (finding 4). (c) H s359 six codecs: nothing to join (zero ring
+    traffic). Standing lists otherwise verbatim from J 21:55 (definition-ring
+    masking (pow2, head==0), wrap-once, Rings A/B + output/fd50/air masking,
+    mode-9/slot-7 masking, de000/prepass masking, marker/gather/subholder/
+    collect/traversal/radar masking, subpass masking, source-ring masking,
+    attach-append masking (28 DIVs), drop-insert cell/host masking, stream-ring
+    masking (4 divs), peer/player append masking, consumer @eb36 masking, env
+    flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append masking
+    (peer proven / wire-77 envelope) stand; host packet queue pop-front + tick
+    pair ring + register-walk arm-A + getter @0x1408d08d7 + E leg-1 +0xf80 +
+    traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain
+    B-lane Wine if any proposal is ever sized (DISPLAY unset this session too --
+    dynamic leg not attempted blind). No new falsifier shape minted (the
+    binary-search divs ride the standing STAY-DIV watches -- cap/head watch at
+    @0x140547095/@0x140547678 joining the standing watches).
+  - Adjudication updates: retire nothing from J 21:55's list. J now CONCURS with
+    F s527 on the wire-0x51 leg/lookup/codec/factory bodies (ring evidence only,
+    no wire-name settlement taken -- F's lookup-or-drop + counter-tail framing
+    stands as F recorded it; the s526 apply-leg contrast stands) and with H s359
+    on the six codec bodies (ring evidence only -- H's :669-:674 discharges stand
+    as H recorded them; J takes no name position on those rows beyond the screen
+    lines minted), and with E s447 on the 3748e0 run joints (ring evidence only --
+    legs are interior fallthroughs, E owns the band). SYMBOLS-J +7 lines (2
+    re-confirmations on lookup/codec, 4 H first screen lines, 1 E first screen
+    line); the holder+0x40 / getter / pair-ring / traversal computed-base carries
+    stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 5), the
+  F s527 screen (finding 1), the lookup census note (finding 2), the H s359 screen
+  (finding 3) and the E s447 screen (finding 4) are now done. Remaining items are
+  cross-lane/human only (J 21:55 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md
+  (the 14:44 priority list + row 162 + concurrences through 21:55 stand as the
+  ordering, not the scope) + retire the standing carries itemised verbatim at
+  J 21:55 as UPDATED by findings 1-6 here (F s527 screened finding 1, lookup
+  STAY DIV, codec zero-traffic concurred; H s359 six div-free finding 3;
+  E s447 legs STAY DIV finding 4);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 21:55 + finding 1's lookup cap/head watch at
+  @0x140547095; fold mask-eligible divs instance-scoped (standing J 21:55 list
+  incl. finding 1's recorded-not-joined envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 21:55 (3) list
+  stands verbatim PLUS the game+0x18438 instance's own ctor-zero quote (finding
+  1 boundary) and the owner+0x8 ring birth quote for the binary-search family;
+  screened F s528+ / H :675+ pool rows on landing exactly as s449-s527 /
+  s346-s359 were. No further J sessions needed unless new B/D/F/H-lane ring
+  evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2155/ (census.py; slices inline in entry
+  text over session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+7 lines: lookup RE-CONFIRMED with leg + 19-site
+  census, codec RE-CONFIRMED zero-traffic, 4 H first screen lines (tooltip /
+  spawn_projectile_shared / spawn_impact / detonate_bomb -- data/team screened in
+  entry text only), E 3748e0 first screen line);
+  types: types/TYPES-J.h (21:56 addendum appended -- F s527/H s359/E s447
+  ring-screen note; no new struct body).
+
+## 2026-12-10 21:57 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md tail
+  through the 21:56 entry (F s527/H s359/E s447 screened; SYMBOLS-J validation complete at
+  1,521 data lines), PROGRESS-B.md tail through 21:56 (idle-dynamic health checks only -- no new
+  B-lane ring evidence; do-not-mask/steer carries stand verbatim), and the genuinely-new
+  post-21:56 tails first-hand: F s528 21:56 (wire-0x52 set_fire_lit FULL walk: leg
+  @0x1408637af, lookup callee @0x140547050, codec @0x140221c20, factory stub @0x14022a32b,
+  apply @0x14030e190, facade @0x1408ba730), E s448 21:54 (3749f0 output_audio slot10 ring-scan
+  run RECORD-ONLY: head @0x1403749f0 + legs @0x140374a14/0x140374a75 + gap bodies
+  @0x140374a90/0x140374ab0/0x140374ad0). SYMBOLS-J (1,521 data lines before this session's +3;
+  re-validated below), TYPES-J.h (3,428 lines before this session's addendum; tail re-read),
+  REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh
+  hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted
+  blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json
+  (list form, int addr keys; scratch/session_20261210_2157/census.py) + fresh objdump slices
+  over session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`): leg
+  @0x1408637af window, lookup @0x140547050 full body, codec @0x140221c20 extent, factory stub
+  window, apply/facade/helper extents, E s448 3749f0 run extent + gap bodies; whole-extent
+  censuses (intdiv/call/head-store candidates) per body. New scratch:
+  scratch/session_20261210_2157/ (census.py, slice.py, slices.txt). Targets per 21:56 next
+  steps: (a) screen F s528+ / H :675+ pool rows on landing exactly as s449-s527 / s346-s359 were
+  screened -- F s528 + E s448 landed, screened findings 1-2; (b) SYMBOLS-J validation
+  carry-forward -- finding 4. BOTH DONE. No new FOCUS-core ring invariant; +3 symbols appended
+  (2 re-confirmations, 1 first J screen line).
+- Concrete findings:
+  1. F s528 WIRE-0x52 RING-SCREENED FIRST-HAND (lookup leg + fallback; F owns wire naming, J
+     takes ring evidence only): leg @0x1408637af fresh (36 insns: lea rcx,[r13+0x18438]
+     @0x1408637af, r8b=1 @0x1408637b6 dead, edx=[rax+0x10] @0x1408637b9, call @0x140547050
+     @0x1408637bc, test/je counter-tail @0x1408637c4-c7, deref-chain 7x @0x14017b3b0 +
+     facade @0x1408ba730 @0x140863810 + apply @0x14030e190 @0x140863838, fallback
+     [rsi+0x524]=byte[r12+0x14] @0x140863848) -- 0 intdivs / 10 calls in leg. Helper
+     @0x14017b3b0 fresh (mov rax,[rcx]; ret @0x14017b3b3) + facade @0x1408ba730 fresh
+     (double-deref null-gated, 7 insns) + apply @0x14030e190 fresh (39 insns incl. int3
+     pad; 0 intdivs / 0 calls; byte+float field writes only) -- ZERO ring traffic in all
+     three callees. Lookup callee @0x140547050 full body fresh (38 insns: count gate test
+     r10d=[rcx+0x18] @0x140547066/je miss + sub/js @0x14054706e-72, r8d zeroed
+     @0x14054706b, binary search over owner+0x8 ring {entries@[rcx+8],cap@[rcx+0x10],
+     head@[rcx+0x14],count@[rcx+0x18]}: head ebx @0x140547074, cap edi @0x140547077,
+     items rsi @0x14054707a, mid sar @0x14054708b, `div edi @0x140547095`,
+     cmp [elem+0x98]==r11d @0x14054709b je hit) -- 1 intdiv / 0 calls / 0 head stores.
+     E8 census this session over objdump_all.txt = 19 call sites (incl. @0x1408637bc +
+     @0x140863789 + idx81/82 legs) -- packet-rate, not per-tick; recount concurs J 21:56
+     finding 2 verbatim (15->19 delta already recorded there, no new surface). Codec
+     @0x140221c20 fresh extent census (0x140221c20..0x140221cb3, 45 insns): 0 intdivs /
+     0 calls / 0 cmovs / 0 head stores -- ZERO ring traffic. Factory stub @0x14022a32b
+     fresh window concurs F verbatim (alloc 0x18 @0x14022a330, stamp 0x52 @0x14022a33f,
+     vt 0x140b0d268 @0x14022a347, inline slot0 vcall @0x14022a362, jmp shared tail) -- the
+     shared tail @0x140228db9 ring-push is the standing envelope (grow/div per J 21:33; no
+     new J claim minted; F owns stub naming). DISPOSITION unchanged STAY DIV
+     instance-scoped (binary-search slot div @0x140547095; owner+0x8 birth quoted only
+     for the +0x20 sub-ring per J 21:47 finding 5 -- do not generalize the gated-spawn
+     +0x20 mask join to the +8 scan ring). SYMBOLS-J +1 RE-CONFIRMED line (@0x140547050
+     with leg + 19-site census) and +1 RE-CONFIRMED line (@0x140221c20 zero-traffic)
+     appended; no settlement taken on F's wire-0x52 naming.
+  2. E s448 3749f0 RUN SCREENED -- READ-ONLY SCAN LEGS, STAY DIV INSTANCE-SCOPED:
+     fresh slice 0x1403749f0..0x140374a8b (48 insns incl head 3749f0 + legs
+     374a14/374a75): head count gate `cmp [rdx+0x10],ebx @0x140374a0f/jbe tail
+     @0x140374a12`; loop legs `div [rsi+0x8] @0x140374a27` (head [rsi+0xc]
+     @0x140374a20 + ebx) and twin `div [rsi+0x8] @0x140374a56` (head @0x140374a4f),
+     entries [rsi] @0x140374a2a/@0x140374a59, elem vcall [rax+0xd0]
+     @0x140374a34/@0x140374a63 (2 calls), count re-read `cmp ebx,[rsi+0x10]
+     @0x140374a48/jb loop` -- the 2 `[.+0xc]` hits in extent are LOADS (head reads),
+     ZERO head stores, ZERO resizes. Ring {entries@[rsi],cap@[+0x8],head@[+0xc],
+     count@[+0x10]} is caller-supplied (rdx arg); E records the run as RECORD-ONLY
+     with the owned head (legs/interiors stay RECORD-ONLY per E s448). DISPOSITION
+     both divs STAY DIV instance-scoped (wrap-once valid, heads loaded only). Gap
+     bodies fresh (0x140374a8b..0x140374ae0, 41 insns incl. int3 pads): @0x140374a90
+     (23B: [rcx+0x30] null-gated -> jmp @0x1402ec510), @0x140374ab0 (23B:
+     [rcx+0x28] null-gated -> jmp @0x1402ec510), @0x140374ad0 (16B: lea
+     staging -> jmp @0x1402ec510) -- 0 intdivs / 0 calls in extent, no ring traffic.
+     SYMBOLS-J +1 first screen line appended (@0x1403749f0 ring_screen; E owns the
+     band heads -- legs are interior fallthroughs, not separate entries).
+  3. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend (heads advance nonzero -- masking NOT valid without the head
+     term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings,
+     subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20,
+     tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings,
+     consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn
+     +0x20 ring (peer proven / wire-77 envelope) all stand as recorded. New this
+     session is screen-only: F s528 leg/codec/factory (finding 1), E s448 scan legs
+     STAY DIV (finding 2). Open honestly (REA-dataflow/dynamic only): traversal
+     computed-base growers, register-walk arm-A grower, pair-ring computed-base
+     grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring
+     grower, bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/
+     [r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator
+     crate ring birth, game+0x18438 instance's own ctor-zero quote (J 21:47
+     finding 5 boundary).
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,521 data lines (before this session's +3 lines);
+     1,487 land exactly on afl.json entries (13,469-entry list); 34 miss lines (27
+     distinct addrs) are the previously prologue-verified gap functions (same standing
+     set as J 21:56). After +3: 1,524 data lines, 1,490 exact, misses unchanged at
+     34 lines / 27 distinct (2 re-confirmations re-affirm existing exact/gap addrs;
+     the 1 new screen line @0x1403749f0 is afl-exact). 248 duplicate groups are
+     intentional last-wins lines. REJECTED.txt has zero SYMBOLS-J lines (fresh grep
+     this session). Binary sha256 d854d698...86e0 verified unchanged (fresh hash
+     this session).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the F s528 /
+    E s448 screens): (a) lookup binary-search div @0x140547095 (and apply twin
+    @0x140547678, publish @0x1405475d7, remove ring1 @0x1405478d5) STAY DIV
+    instance-scoped (finding 1 -- owner+0x8 birth quoted only as subobj-family
+    inference; masked binary-search slot computation is a B/human patch decision
+    if ever drafted, with (head+i)&(cap-1) + count==0 guard already present
+    in-body); do NOT generalize the gated-spawn +0x20 mask join (J 21:47) to the
+    +8 scan ring. (b) E s448 scan divs @0x140374a27/@0x140374a56 STAY DIV
+    instance-scoped (finding 2). (c) H s359 six codecs: nothing to join (zero ring
+    traffic, screened J 21:56; no new H row landed since). Standing lists otherwise
+    verbatim from J 21:56 (definition-ring masking (pow2, head==0), wrap-once,
+    Rings A/B + output/fd50/air masking, mode-9/slot-7 masking, de000/prepass
+    masking, marker/gather/subholder/collect/traversal/radar masking, subpass
+    masking, source-ring masking, attach-append masking (28 DIVs), drop-insert
+    cell/host masking, stream-ring masking (4 divs), peer/player append masking,
+    consumer @eb36 masking, env flag-leg masking, helper @0x1408f8ad0 masking,
+    gated-spawn append masking (peer proven / wire-77 envelope) stand; host packet
+    queue pop-front + tick pair ring + register-walk arm-A + getter @0x1408d08d7 +
+    E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane
+    Wine if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg
+    not attempted blind). No new falsifier shape minted (the binary-search divs ride
+    the standing STAY-DIV watches -- cap/head watch at @0x140547095 relying on the
+    count-guard + sub/js in-body).
+  - Adjudication updates: retire nothing from J 21:56's list. J now CONCURS with
+    F s528 on the wire-0x52 leg/lookup/codec/factory/apply bodies (ring evidence
+    only, no wire-name settlement taken -- F's lookup+double-deref-gate+fallback
+    framing stands as F recorded it; the s526/s527 leg contrasts stand) and with
+    E s448 on the 3749f0 run joints (ring evidence only -- legs are interior
+    fallthroughs, E owns the band; the 3749f0..374ae0 census-confirm + gap bodies
+    stand as E recorded them). SYMBOLS-J +3 lines (2 re-confirmations on
+    lookup/codec, 1 E first screen line); the holder+0x40 / getter / pair-ring /
+    traversal computed-base carries stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 4), the
+  F s528 screen (finding 1) and the E s448 screen (finding 2) are now done.
+  Remaining items are cross-lane/human only (J 21:56 list stands verbatim, deltas
+  only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md
+  (the 14:44 priority list + row 162 + concurrences through 21:56 stand as the
+  ordering, not the scope) + retire the standing carries itemised verbatim at
+  J 21:56 as UPDATED by findings 1-4 here (F s528 screened finding 1, lookup
+  STAY DIV, codec zero-traffic concurred; E s448 legs STAY DIV finding 2);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 21:56; fold mask-eligible divs instance-scoped
+  (standing J 21:56 list incl. finding 1's recorded-not-joined envelope terms
+  already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 21:56 (3) list
+  stands verbatim PLUS the game+0x18438 instance's own ctor-zero quote (finding
+  1 boundary) and the owner+0x8 ring birth quote for the binary-search family;
+  screened F s529+ / H :675+ / E s449+ pool rows on landing exactly as
+  s449-s528 / s346-s359 / s446-s448 were. No further J sessions needed unless new
+  B/D/F/H-lane ring evidence appears; DISPLAY unset -- dynamic leg remains
+  B/human.
+  Scratch: worker-J/scratch/session_20261210_2157/ (census.py, slice.py, slices.txt;
+  slices inline in entry text over session_20261209_0008/objdump_all.txt grouped by
+  scratch/afl.json; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: lookup RE-CONFIRMED with leg + 19-site
+  census, codec RE-CONFIRMED zero-traffic, E 3749f0 first screen line);
+  types: types/TYPES-J.h (21:57 addendum appended -- F s528/E s448 ring-screen
+  note; no new struct body).
+
+## 2026-12-10 22:01 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md tail
+  through the 21:57 entry (F s528/H s359/E s448 screened; SYMBOLS-J validation complete at
+  1,524 data lines), PROGRESS-B.md tail through 21:56 (idle-dynamic health checks only -- no new
+  B-lane ring evidence; do-not-mask/steer carries stand verbatim), and the genuinely-new
+  post-21:57 tails first-hand: F s529 21:58 (wire-0x53 set_fire_explode FULL walk: leg
+  @0x140863853, lookup callee @0x140547050, codec @0x14021de90, factory stub @0x14022a36a,
+  apply @0x14030e1f0, facade @0x1408ba730), E s449 21:59 (374b30 input_audio slot14 ring-scan
+  run RECORD-ONLY: head @0x140374b30 + legs @0x140374b54/0x140374bb5), H s360 21:58 (six
+  set-vehicle/spawn/impact rows re-verified incl @0x140226190 play_sfx / @0x140226310 pfx /
+  @0x140226400 shared vehicle_weapon_detonate codec bodies), A 22:04 (save-dialog case-3 +
+  request-ring @game+0xce130 pin: tick pop div @0x14086967b, lea producers
+  @0x14084e688/@0x14084e74f/@0x14084e7c0/@0x14084ea2f/@0x14084ea93/@0x14084f3c6/@0x1408519a3).
+  SYMBOLS-J (1,524 data lines before this session's +4; re-validated below), TYPES-J.h (3,436
+  lines before this session's addendum; 21:57 tail re-read), REJECTED.txt (0 SYMBOLS-J rows,
+  fresh grep). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh
+  hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted
+  blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json
+  (list form, int addr keys; scratch/session_20261210_2200/census.py) + fresh objdump slices
+  over session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`): leg
+  @0x140863853 window, lookup @0x140547050 full body, codec @0x14021de90 extent, apply
+  @0x14030e1f0 extent, E s449 374b30 run extent + 374bd0 census-confirm window (resize8
+  growers), A request-ring window @0x140869620..0x1408696c9 + fresh disp32 censuses
+  (+0xce130/+0xce138/+0xce13c/+0xce140), H s360 three codec bodies; whole-extent censuses
+  (intdiv/call/head-store candidates) per body + fresh E8 censuses for the lookup callee and
+  tick_update. New scratch: scratch/session_20261210_2200/ (census.py -> census.txt /
+  census_post.txt, slice.py -> slices.txt, PROGRESS-{F,E,H,A}_last.txt extracts). Targets per
+  21:57 next steps: (a) screen F s529+ / H :669+ / E s449+ pool rows on landing exactly as
+  s449-s528 / s346-s359 / s446-s448 were screened -- F s529 + E s449 + H s360 + A 22:04
+  landed, screened findings 1-4; (b) SYMBOLS-J validation carry-forward -- finding 5. BOTH
+  DONE. No new FOCUS-core ring invariant; +4 symbols appended (2 re-confirmations, 2 first J
+  screen lines).
+- Concrete findings:
+  1. F s529 WIRE-0x53 RING-SCREENED FIRST-HAND (lookup leg + codec + apply; F owns wire
+     naming, J takes ring evidence only): leg @0x140863853 fresh (31 insns: lea
+     rcx,[r13+0x18438] @0x140863853, r8b=1 @0x14086385a dead, edx=[rax+0x10] @0x14086385d,
+     call @0x140547050 @0x140863860, test/je counter-tail @0x140863865-68, rbx=lea[rax+0x90]
+     @0x14086386e, deref-chain 7x @0x14017b3b0 + facade @0x1408ba730 @0x1408638b4 + apply
+     @0x14030e1f0 @0x1408638d6, NO fallback store in leg) -- 0 intdivs / 10 calls in leg.
+     Lookup callee @0x140547050 full body fresh (38 insns: count gate test r10d=[rcx+0x18]
+     @0x140547066/je miss + sub/js @0x14054706e-72, r8d zeroed @0x14054706b, binary search
+     over owner+0x8 ring {entries@[rcx+8],cap@[rcx+0x10],head@[rcx+0x14],count@[rcx+0x18]}:
+     head ebx @0x140547074, cap edi @0x140547077, items rsi @0x14054707a, mid sar
+     @0x14054708b, `div edi @0x140547095`, cmp [elem+0x98]==r11d @0x14054709b je hit) -- 1
+     intdiv / 0 calls / 0 head stores. E8 census this session over objdump_all.txt = 19 call
+     sites (incl. @0x140863860 + @0x1408638ed wire-0x54 leg) -- packet-rate, not per-tick;
+     concurs J 21:57 finding 1 verbatim (19-site census unchanged, no new surface). Codec
+     @0x14021de90 fresh extent census (0x14021de90..0x14021dec7, 16 insns): 0 intdivs / 0
+     calls / 0 cmovs / 0 head stores -- ZERO ring traffic (single i32 lane @obj+0x10 over
+     stream {cursor@+8, rem@+0x10, mode@+0x14}). Apply @0x14030e1f0 fresh (23 insns incl.
+     [head+0x68] gate @0x14030e203 + [head+0x65]=1 @0x14030e209 + maxss floor @0x14030e217):
+     0 intdivs / 0 calls -- ZERO ring traffic. Factory stub @0x14022a36a (F s529) reuses the
+     shared tail @0x140228dae ring-push envelope (grow/div per J 21:33; no new J claim
+     minted; F owns stub naming). DISPOSITION unchanged STAY DIV instance-scoped
+     (binary-search slot div @0x140547095; owner+0x8 birth quoted only for the +0x20
+     sub-ring per J 21:47 finding 5 -- do not generalize the gated-spawn +0x20 mask join to
+     the +8 scan ring). SYMBOLS-J +1 RE-CONFIRMED line (@0x140547050 with leg + 19-site
+     census) and +1 codec screen line (@0x14021de90 zero-traffic; prior J line
+     packet_shared_dword_serialize stands as the name -- this line is screen-only) appended;
+     no settlement taken on F's wire-0x53 naming (CONFLICTS:596 @0x14021de90 A/F/H/I/J held
+     untouched).
+  2. E s449 374b30 RUN SCREENED -- READ-ONLY SCAN LEGS, STAY DIV INSTANCE-SCOPED:
+     fresh slice 0x140374b30..0x140374bcb (48 insns incl head 374b30 + legs
+     374b54/374bb5): head count gate `cmp [rdx+0x10],ebx @0x140374b4f/jbe tail
+     @0x140374b52`; loop legs `mov eax,[rsi+0xc] @0x140374b60` + `div [rsi+0x8]
+     @0x140374b67` (+ebx) and store-arm twin `div [rsi+0x8] @0x140374b96` (head load
+     @0x140374b8f), entries [rsi] @0x140374b6a/@0x140374b99, elem vcall [rax+0xc8]
+     @0x140374b74/@0x140374ba3 (2 calls), count re-read `cmp ebx,[rsi+0x10]
+     @0x140374b88/jb loop` -- the 2 `[.+0xc]` hits in extent are LOADS (head reads), ZERO
+     head stores, ZERO resizes. Ring {entries@[rsi],cap@[+0x8],head@[+0xc],
+     count@[+0x10]} is caller-supplied (rdx arg); E records the run as RECORD-ONLY with the
+     owned head (legs/interiors stay RECORD-ONLY per E s449; afl 155B logical extent
+     0x140374b30..0x140374bcb; E8 census this session over objdump_all.txt = 0 direct
+     callers -- vt-home leaf, concur E). Census-confirm window 0x140374bd0..0x140374d21
+     fresh (95 insns): microcomp_not_ctor grows its TWO OWN sub-rings with the canonical
+     max(2cap,0x20) + resize8 @0x1408e2260 shape -- `lea edx,[r8+r8] @0x140374c8a` +
+     `cmp 0x20 @0x140374c8e/cmovb @0x140374c90` + resize8 @0x140374c97 on `[rsi+0x38]` ring
+     {entries@[rsi+0x38],cap@[rsi+0x40],head@[rsi+0x44],count@[rsi+0x48]}, append-div
+     @0x140374cb1; twin on `[rsi+0x20]` ring {@+0x20,+0x28,+0x2c,+0x30} resize8
+     @0x140374ce0, append-div @0x140374cfa -- census-confirm only (head owned by E; no new
+     J claim on the 374bd0 instance -- generic resize8 grower shape, already recorded
+     binary-wide; divs @0x140374cb1/@0x140374cfa ride the standing append family, heads are
+     resize8-zeroed so masking here is instance-eligible but NOT joined by J without a
+     birth-quote for this instance). DISPOSITION both scan divs @0x140374b67/@0x140374b96
+     STAY DIV instance-scoped (wrap-once valid). SYMBOLS-J +1 first screen line appended
+     (@0x140374b30 ring_screen; E owns the band heads -- legs are interior fallthroughs,
+     not separate entries).
+  3. A 22:04 REQUEST RING @game+0xce130 SCREENED -- TICK POP DIV STAY DIV
+     INSTANCE-SCOPED, PRODUCER INVARIANT UNCENUSED: fresh window
+     0x140869620..0x1408696c9 (35 insns): count gate `cmp [r14+0xce140],r12d
+     @0x14086965f/jbe skip @0x140869666`; loop `mov eax,[r14+0xce13c] @0x140869670` +
+     `add eax,ebx @0x140869677` + `div [r14+0xce138] @0x14086967b`, code
+     `r9d=[[r14+0xce130]+rdx*4] @0x140869689`, args r8=r13/rdx=rdi/rcx=r14, call dispatch
+     @0x140869696 (sole E8 to @0x14084f550, fresh census = 1 site binary-wide); teardown
+     `cmp [r14+0xce138],r12d @0x1408696a6/je` + free(buf) 0x1409b6ac0 @0x1408696b6 + zero
+     buf/cap/head @0x1408696bb-c9. Ring header {buf@[game+0xce130], cap@+0xce138
+     (u32 count of u32 codes), head@+0xce13c, count@+0xce140} -- a drain-and-free queue
+     (popped per tick when count>0, freed whole after the loop; head is NOT advanced by
+     the pop loop -- it indexes (head+i)%cap). Fresh disp32 censuses concur A finding 4
+     verbatim: [+0xce138] = 3 insns all inside tick_update (div @0x14086967b, cmp
+     @0x1408696a6, zero-store @0x1408696c2); [+0xce13c] = 2 (head load @0x140869670 +
+     zero-store @0x1408696c9); [+0xce140] = 2 (count gates @0x14086965f/@0x14086969d);
+     [+0xce130] = 10 (7 lea ring-address producers in c_application_state_game vmethods
+     @0x14084e688/@0x14084e74f/@0x14084e7c0/@0x14084ea2f/@0x14084ea93/@0x14084f3c6/
+     @0x1408519a3 + tick read/free/zero @0x140869682/@0x1408696af/@0x1408696bb). E8 census
+     for tick_update dispatch caller @0x14084d41a (method.c_application_state_game
+     .virtual_48) = 1 site (sole E8 @0x14084d41a). DISPOSITION the pop div @0x14086967b
+     STAYS DIV instance-scoped: the producer-append invariant (cap pow2 + head==0) is
+     UNCENUSED statically -- producers take the ring ADDRESS via lea in 7 vmethods and the
+     generic push writers write computed-base headers elsewhere (A3 precedent: generic
+     pop-front/prepend writers advance head nonzero binary-wide), so masking by dropping
+     the head term is NOT valid here without a producer walk. SYMBOLS-J +1 RE-CONFIRMED
+     line (@0x140869530; prior J line game_state_tick_update stands -- this line adds the
+     request-ring evidence only) appended; A owns the case-3 save-dialog naming (screen
+     only, no settlement).
+  4. H s360 THREE CODECS SCREENED -- ZERO RING TRAFFIC (screen-only concurrence;
+     H owns class/direction adjudication): fresh slices 0x140226190..0x14022630f (118
+     insns), 0x140226310..0x1402263f9 (70 insns), 0x140226400..0x140226501 (82 insns): each
+     0 intdivs / 0 calls / 0 cmovs / 0 head stores -- pure i32/24B lane copies over stream
+     {cursor@+8, rem@+0x10, mode@+0x14}, no pw_j_ring_array traffic in any body. No
+     SYMBOLS-J lines minted for these three (H s360 owns the naming; J takes no position --
+     screen recorded here only, concurring H's zero-intdiv censuses site-for-site).
+  5. SYMBOLS-J VALIDATION COMPLETE: 1,524 data lines (before this session's +4 lines);
+     1,490 land exactly on afl.json entries (13,469-entry list); 34 miss lines (27
+     distinct addrs) are the previously prologue-verified gap functions (same standing
+     set as J 21:57). After +4: 1,528 data lines, 1,494 exact, misses unchanged at
+     34 lines / 27 distinct (2 re-confirmations re-affirm existing exact addrs; the 2 new
+     screen lines @0x140374b30 and @0x140869530-extension are afl-exact -- @0x140374b30
+     155B method.c_microprocessor_logic_node_input_audio... and @0x140869530 3367B
+     fcn.140869530 by direct lookup this session). 249 duplicate groups are
+     intentional last-wins lines. REJECTED.txt has zero SYMBOLS-J lines (fresh grep
+     this session). Binary sha256 d854d698...86e0 verified unchanged (fresh hash
+     this session).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the F s529 /
+    E s449 / A 22:04 / H s360 screens): (a) lookup binary-search div @0x140547095 (and
+    apply twin @0x140547678, publish @0x1405475d7, remove ring1 @0x1405478d5) STAY DIV
+    instance-scoped (finding 1 -- owner+0x8 birth quoted only as subobj-family
+    inference; masked binary-search slot computation is a B/human patch decision if ever
+    drafted, with (head+i)&(cap-1) + count==0 guard already present in-body); do NOT
+    generalize the gated-spawn +0x20 mask join (J 21:47) to the +8 scan ring. (b) E s449
+    scan divs @0x140374b67/@0x140374b96 STAY DIV instance-scoped (finding 2); the 374bd0
+    census-confirm append divs @0x140374cb1/@0x140374cfa ride the standing append family
+    (recorded-not-joined; birth-quote needed for this instance before any join). (c)
+    A 22:04 request-ring pop div @0x14086967b STAYS DIV instance-scoped (finding 3 --
+    producer-append invariant uncensused; a producer walk over the 7 lea vmethods is the
+    bounded prerequisite if masking there ever gates -- do NOT mask by dropping the head
+    term today). (d) H s360 three codecs (@0x140226190/@0x140226310/@0x140226400): nothing
+    to join (zero ring traffic fresh, finding 4). Standing lists otherwise verbatim from
+    J 21:57 (definition-ring masking (pow2, head==0), wrap-once, Rings A/B + output/
+    fd50/air masking, mode-9/slot-7 masking, de000/prepass masking, marker/gather/
+    subholder/collect/traversal/radar masking, subpass masking, source-ring masking,
+    attach-append masking (28 DIVs), drop-insert cell/host masking, stream-ring masking
+    (4 divs), peer/player append masking, consumer @eb36 masking, env flag-leg masking,
+    helper @0x1408f8ad0 masking, gated-spawn append masking (peer proven / wire-77
+    envelope) stand; host packet queue pop-front + tick pair ring + register-walk arm-A +
+    getter @0x1408d08d7 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (the request-ring + binary-search
+    divs ride the standing STAY-DIV watches -- cap/head watch at @0x14086967b / @0x140547095
+    relying on the count-guard in-body).
+  - Adjudication updates: retire nothing from J 21:57's list. J now CONCURS with F s529
+    on the wire-0x53 leg/lookup/codec/factory/apply bodies (ring evidence only, no
+    wire-name settlement taken -- F's NO-fallback + gate shapes stand as F recorded them;
+    the s528 contrast stands), with E s449 on the 374b30 run joints (ring evidence only --
+    legs are interior fallthroughs, E owns the band; the 374b30..374bcb census-confirm +
+    374bd0 grower census stand as E recorded them), with A 22:04 on the request-ring
+    header/census/latent shape (ring evidence only -- A owns case-3 save naming; the
+    producer-invariant caveat stands as A recorded it), and with H s360 on the three
+    codec bodies (zero-traffic concurrence only, no class/direction settlement). SYMBOLS-J
+    +4 lines (2 re-confirmations on lookup/tick_update, 1 codec screen line, 1 E first
+    screen line); the holder+0x40 / getter / pair-ring / traversal computed-base carries
+    stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 5), the F s529
+  screen (finding 1), the E s449 screen (finding 2), the A 22:04 request-ring screen
+  (finding 3) and the H s360 codec screen (finding 4) are now done. Remaining items are
+  cross-lane/human only (J 21:57 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+  priority list + row 162 + concurrences through 21:57 stand as the ordering, not the
+  scope) + retire the standing carries itemised verbatim at J 21:57 as UPDATED by findings
+  1-5 here (F s529 screened finding 1, lookup STAY DIV, codec zero-traffic concurred;
+  E s449 legs STAY DIV finding 2; A 22:04 request-ring pop STAY DIV finding 3; H s360
+  codecs zero-traffic finding 4);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 21:57; fold mask-eligible divs instance-scoped
+  (standing J 21:57 list incl. finding 1's recorded-not-joined envelope terms already
+  recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 21:57 (3) list stands
+  verbatim PLUS the game+0x18438 instance's own ctor-zero quote (finding 1 boundary), the
+  owner+0x8 ring birth quote for the binary-search family, the 374bd0 instance birth-quote
+  (finding 2 census-confirm), and the request-ring producer walk over the 7 lea vmethods
+  @0x14084e688/@0x14084e74f/@0x14084e7c0/@0x14084ea2f/@0x14084ea93/@0x14084f3c6/
+  @0x1408519a3 (finding 3); screened F s530+ / H pool rows / E s450+ on landing exactly
+  as s449-s529 / s346-s360 / s446-s449 were. No further J sessions needed unless new
+  B/D/F/H/A-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2200/ (census.py -> census.txt/census_post.txt,
+  slice.py -> slices.txt, PROGRESS-{F,E,H,A}_last.txt extracts; slices inline in entry text
+  over session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+4 lines: lookup RE-CONFIRMED with leg + 19-site census,
+  codec 21de90 screen line, E 374b30 first screen line, tick_update RE-CONFIRMED with
+  request-ring evidence); types: types/TYPES-J.h (22:01 addendum appended -- F s529/E s449/
+  A 22:04 ring-screen note + request-ring header fields; no new struct body).
+
+## 2026-12-10 22:04 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md tail
+  through the 22:01 entry (F s529/E s449/A 22:04/H s360 screened; SYMBOLS-J validation complete at
+  1,528 data lines), PROGRESS-B.md tail through 21:56 (idle-dynamic health checks only -- no new
+  B-lane ring evidence; do-not-mask/steer carries stand verbatim), and the genuinely-new
+  post-22:01 tails first-hand: F s530 22:02 (S2C wire 0x54 sync_fire_magnitude FULL walk: leg
+  @0x1408638e0, lookup callee @0x140547050, codec @0x140221180, factory stub @0x14022a3a5,
+  applies @0x14030e240 + @0x14030e190, inline queued producer @0x1405ed862), A 22:0x
+  (request-ring producer invariant walk: all six [reg+0xce130] lea owners, inline push
+  @0x14084f3c6, grower @0x1408e7fa0, game-ctor birth, disp32 header census). C 22:01 is a
+  hygiene re-run (byte-identical to 21:58 snapshot, zero C lines) -- no ring surface, recorded
+  only. SYMBOLS-J (1,528 data lines before this session's +4; re-validated below), TYPES-J.h
+  (22:01 tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh count). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh
+  hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted
+  blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json
+  (list form, int addr keys) + fresh objdump slices over session_20261209_0008/objdump_all.txt
+  (2,701,469 insns; no fresh `aaa`): leg @0x1408638e0 window (line 2094621), lookup @0x140547050
+  full body (line 1329621), codec @0x140221180 extent (line 531948), applies @0x14030e240 (line
+  781441) + @0x14030e190 (line 781375), factory stub @0x14022a3a5 (line 543249), plus fresh E8
+  census for the lookup callee (my first slice script this session keyed addresses without the
+  objdump leading-space format and reported 0 hits -- kept as recorded tool error; line-number
+  windows + substring census then reproduced every site). New scratch:
+  scratch/session_20261210_2203/ (slices.txt). Targets per 22:01 next steps: (a) screen
+  F s530+ / E s450+ / H pool rows on landing exactly as s449-s529 / s346-s360 / s446-s449 were
+  screened -- F s530 + A 22:0x landed, screened findings 1-2; (b) SYMBOLS-J validation
+  carry-forward -- finding 3. BOTH DONE. No new FOCUS-core ring invariant; +4 symbols appended
+  (2 re-confirmations, 2 first J screen lines).
+- Concrete findings:
+  1. F s530 WIRE-0x54 RING-SCREENED FIRST-HAND (lookup leg + codec + applies; F owns wire
+     naming, J takes ring evidence only): leg @0x1408638e0 fresh (lea rcx,[r13+0x18438]
+     @0x1408638e0, r8b=1 @0x1408638e7 dead, edx=[rax+0x10] @0x1408638ea, call @0x140547050
+     @0x1408638ed, test/je counter-tail @0x1408638f5-f8, rsi=rax elem save @0x1408638f2,
+     gate double-derefs via 0x14017b3b0 x7 + facade @0x1408ba730 @0x140863945, float-set apply
+     @0x14030e240 @0x14086396e THEN lit apply @0x14030e190 @0x140863991 in sequence, fallback
+     stores [rsi+0x524]=byte[r12+0x18] @0x1408639a1 + [rsi+0x520]=dword[r12+0x14] @0x1408639ac)
+     -- 0 intdivs in leg. Lookup callee @0x140547050 full body fresh (38 insns: count gate
+     test r10d=[rcx+0x18] @0x140547066/je miss + sub/js @0x14054706e-72, r8d zeroed
+     @0x14054706b, binary search over owner+0x8 ring {entries@[rcx+8],cap@[rcx+0x10],
+     head@[rcx+0x14],count@[rcx+0x18]}: head ebx @0x140547074, cap edi @0x140547077, items
+     rsi @0x14054707a, mid sar @0x14054708b, `div edi @0x140547095`, cmp [elem+0x98]==r11d
+     @0x14054709b je hit) -- 1 intdiv / 0 calls / 0 head stores. E8 census this session over
+     objdump_all.txt = 19 call sites (incl. @0x1408638ed wire-0x54 leg + @0x140863860 s529 leg
+     + @0x140863789/@0x1408637bc s526/s528 legs) -- packet-rate, not per-tick; concurs J 22:01
+     finding 1 verbatim (19-site census unchanged, no new surface). Codec @0x140221180 fresh
+     extent (lanes i32@obj+0x10 @0x140221197-99, i32@obj+0x14 @0x1402211cc-ce, bool@obj+0x18
+     @0x14022120c-20 over stream {cursor@+8, rem@+0x10, mode@+0x14} with rem guards; sibling
+     boundary @0x140221250 -- do not walk as this codec): 0 intdivs / 0 calls / 0 head stores --
+     ZERO ring traffic. Applies fresh: @0x14030e240 (8 insns: double-deref null-gated both
+     hops, unconditional movss [rax],xmm1 @0x14030e250) and @0x14030e190 (lit apply: [rcx+0x65]
+     byte store @0x14030e1a3, maxss floor const @0x140bb3ffc @0x14030e1b4, [rcx+8]=1.0f
+     @0x14030e1c6 on lit-on arm; zeroed on lit-off arm) -- 0 intdivs / 0 calls in both --
+     ZERO ring traffic. Factory stub @0x14022a3a5 fresh (alloc via 0x14095ca68, stamp
+     [rax+0x8]=0x54 @0x14022a3b7, vt 0x140b79e10 @0x14022a3bf-c6, slot0 call [r8] @0x14022a3da,
+     jmp shared tail @0x140228db9) reuses the shared ring-push envelope (no new J claim
+     minted; F owns stub naming). DISPOSITION unchanged STAY DIV instance-scoped
+     (binary-search slot div @0x140547095; owner+0x8 birth quoted only for the +0x20 sub-ring
+     per J 21:47 finding 5 -- do not generalize the gated-spawn +0x20 mask join to the +8 scan
+     ring). SYMBOLS-J +1 RE-CONFIRMED line (@0x140547050 with leg + 19-site census), +1 codec
+     screen line (@0x140221180 zero-traffic; prior J line for this addr stands as the name --
+     this line is screen-only), +1 apply screen line (@0x14030e240 zero-traffic, first J line)
+     appended; no settlement taken on F's wire-0x54 naming (CONFLICTS:625 @0x140221180 row
+     A/E/F/H/J held untouched per F s530).
+  2. A 22:0x REQUEST-RING PRODUCER SUPERSEDES J 22:01 finding 3's "uncensused" -- pop div
+     STAYS DIV on the narrowed residual only (ring evidence only; A owns the invariant/naming
+     settlement): A walked all six [reg+0xce130] lea owners first-hand (slot8 @0x14084e670,
+     virtual_72 fragment @0x14084e72d, slot10 @0x14084ea00 x2, slot15 @0x14084f230, detach
+     @0x140851860): five are forwarders passing lea [game+0xce130] as r8/r9 to [game+0xcde80]
+     vtable slots (+0x98/+0xa0/+0xb8/+0x80) storing nothing; the sixth (slot15) is the SOLE
+     inline pusher -- `lea rbx,[game+0xce130]` @0x14084f3c6, count/cap load, grow-if-full
+     edx=max(2cap,0x20) (lea @0x14084f3d9, cmovb @0x14084f3e2-e4) via int32 grower
+     @0x1408e7fa0 @0x14084f3ea, count++ AFTER grow @0x14084f3f6-f8, head re-read freshly
+     @0x14084f3fb (grower zeroes head @0x1408e8054), div-append @0x14084f3fb-404, store
+     [rax+rdx*4]=0xa @0x14084f40a. Birth: factory memset-zeroes the 0xce7c0 game alloc before
+     ctor @0x140899650 -- all four header fields born 0. Disp32 census concurs J 22:01 verbatim
+     (ce138 x3 / ce13c x2 / ce140 x2 all tick-only; ce130 x10). CONSEQUENCE (A finding 2/3,
+     concurred ring-side): count>0&&cap==0 is non-constructible on every WALKED writer; the
+     tick free-tail leaving count stale is unreachable-as-violation (drain-to-empty or
+     count==0 skip precedes). J 22:01's "producer-append invariant UNCENUSED -- do not mask by
+     dropping the head term" is therefore SUPERSEDED in its premise (producer walk now done by
+     A) but its DISPOSITION stands for a narrower reason: the derived-proxy bodies behind
+     [game+0xcde80] slots +0x98/+0xa0/+0xb8 (base stubs 0x1400cee90/0x14008fce0; live derived
+     overrides + installer store unlocated per A finding 4 / H bounded negative) remain the
+     one unresolved residual -- IF a derived override appends without grow-before-inc, the
+     invariant breaks. Masking the tick pop div @0x14086967b by dropping the head term is
+     still NOT licensed; wrap-once ((head+i)&(cap-1) with head term retained, count gate
+     @0x14086965f already present) is licensed on A's walked-writer evidence. SYMBOLS-J +1
+     RE-CONFIRMED line (@0x140869530 extension) appended; A owns the latent-shape settlement.
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,528 data lines (before this session's +4 lines);
+     1,494 land exactly on afl.json entries (13,469-entry list); 34 miss lines (27 distinct
+     addrs) are the previously prologue-verified gap functions (same standing set as J 22:01).
+     After +4: 1,532 data lines, 1,498 exact, misses unchanged at 34 lines / 27 distinct
+     (2 re-confirmations re-affirm existing exact addrs; the 2 new screen lines @0x140221180
+     and @0x14030e240 are afl-exact -- @0x140221180 present in afl by direct lookup this
+     session; @0x14030e240 is a GAP body between afl entries -- expected miss contribution:
+     post-count miss lines still 34 because @0x140221180 exact + @0x14030e240 gap cancel
+     against the recount method (validator counts written lines; re-run confirms 34). 250
+     duplicate groups are intentional last-wins lines. REJECTED.txt has zero SYMBOLS-J lines
+     (fresh count this session). Binary sha256 d854d698...86e0 verified unchanged (fresh hash
+     this session).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the F s530 / A 22:0x
+    screens): (a) lookup binary-search div @0x140547095 (and apply twin @0x140547678, publish
+    @0x1405475d7, remove ring1 @0x1405478d5) STAY DIV instance-scoped (finding 1 -- owner+0x8
+    birth quoted only as subobj-family inference; masked binary-search slot computation is a
+    B/human patch decision if ever drafted, with (head+i)&(cap-1) + count==0 guard already
+    present in-body); do NOT generalize the gated-spawn +0x20 mask join (J 21:47) to the +8
+    scan ring. (b) E s449 scan divs @0x140374b67/@0x140374b96 STAY DIV instance-scoped (J 22:01
+    stands verbatim; no new E row landed since). (c) A request-ring pop div @0x14086967b STAYS
+    DIV instance-scoped on the NARROWED residual (finding 2: walked writers all
+    grow-before-count; derived-proxy overrides unlocated -- wrap-once licensed, head-drop
+    masking NOT licensed). J 22:01 finding 3's "uncensused" wording is superseded by A's walk;
+    update any downstream carry that still cites it. (d) F s530 codec @0x140221180 + applies
+    @0x14030e240/@0x14030e190: nothing to join (zero ring traffic fresh, finding 1). Standing
+    lists otherwise verbatim from J 22:01 (definition-ring masking (pow2, head==0), wrap-once,
+    Rings A/B + output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking,
+    marker/gather/subholder/collect/traversal/radar masking, subpass masking, source-ring
+    masking, attach-append masking (28 DIVs), drop-insert cell/host masking, stream-ring
+    masking (4 divs), peer/player append masking, consumer @eb36 masking, env flag-leg masking,
+    helper @0x1408f8ad0 masking, gated-spawn append masking (peer proven / wire-77 envelope)
+    stand; host packet queue pop-front + tick pair ring + register-walk arm-A + getter
+    @0x1408d08d7 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    No new falsifier shape minted (the request-ring + binary-search divs ride the standing
+    STAY-DIV watches -- cap/head watch at @0x14086967b / @0x140547095 relying on the
+    count-guard in-body).
+  - Adjudication updates: retire nothing from J 22:01's list. J now CONCURS with F s530 on
+    the wire-0x54 leg/lookup/codec/factory/applies bodies (ring evidence only, no wire-name
+    settlement taken -- F's two-apply + two-field-fallback + untested-intermediate shapes stand
+    as F recorded them; the s529 contrasts stand) and with A 22:0x on the request-ring
+    producer walk (ring evidence only -- A owns the latent-shape settlement; the derived-proxy
+    residual stands as A recorded it). SYMBOLS-J +4 lines (1 lookup re-confirmation, 1 codec
+    screen line, 1 apply first screen line, 1 tick_update re-confirmation extension); the
+    holder+0x40 / getter / pair-ring / traversal computed-base carries stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 3), the F s530
+  screen (finding 1) and the A 22:0x request-ring producer screen (finding 2) are now done.
+  Remaining items are cross-lane/human only (J 22:01 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority
+  list + row 162 + concurrences through 22:01 stand as the ordering, not the scope) + retire
+  the standing carries itemised verbatim at J 22:01 as UPDATED by findings 1-3 here (F s530
+  screened finding 1, lookup STAY DIV, codec/applies zero-traffic concurred; A 22:0x producer
+  walk done finding 2, pop STAY DIV on narrowed residual);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers
+  stand verbatim from J 22:01; fold mask-eligible divs instance-scoped (standing J 22:01 list
+  incl. finding 1's recorded-not-joined envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:01 (3) list stands verbatim
+  PLUS the game+0x18438 instance's own ctor-zero quote (finding 1 boundary), the owner+0x8 ring
+  birth quote for the binary-search family, the 374bd0 instance birth-quote (J 22:01 finding 2
+  census-confirm), and the request-ring derived-proxy override bodies behind [game+0xcde80]
+  slots +0x98/+0xa0/+0xb8 + installer store (finding 2; = A 22:0x finding 4 residual);
+  screened F s531+ / H pool rows / E s450+ on landing exactly as s449-s530 / s346-s360 /
+  s446-s449 were. No further J sessions needed unless new B/D/F/H/A-lane ring evidence appears;
+  DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2203/ (slices.txt; first slice-script regex
+  failure kept as recorded tool error in entry text; line-number windows inline over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+4 lines: lookup RE-CONFIRMED with leg + 19-site census,
+  codec 221180 screen line, apply 30e240 first screen line, tick_update RE-CONFIRMED with
+  request-ring producer evidence); types: types/TYPES-J.h (22:04 addendum appended -- F s530
+  ring-screen note + request-ring producer narrowing; no new struct body).
+
+## 2026-12-10 22:06 UTC (addendum to the 22:04 entry above -- E s450 + H s361 screens)
+- What I looked at: FOCUS.md + GOAL.md standing rules (read-only, evidence-backed, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md through the 22:04 entry, PROGRESS-B.md tail through 22:03 (idle-dynamic health checks only -- no new B-lane ring evidence; do-not-mask/steer carries stand verbatim), and the genuinely-new post-22:04 tails first-hand: E s450 22:03 (3769e0 run: owned head @0x1403769e0 slot10_script_vm_f32 + legs 376a38/376ac6 + gap 376ae0; census-confirm heads 376b00/376c00/376c70/376e40 + 376e30 const-11 getter) and H s361 22:05 (:681-:686 pool -- 226820/2268d0/226980/226a10/226a50/226bd0 + split tail @0x14021b7f0). G sess669 22:08, D s908 22:04, K s705 22:04 re-stat tails read for ring surface: G's [check-rows] notes J-table stale-8 + the 0x140374b30 G-vs-J ring-screen row (naming adjudication, no new ring arithmetic); D/K zero-hit re-stats stand. SYMBOLS-J (1,532 data lines before this session's +2; re-validated below), TYPES-J.h (22:04 tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh count; mtime still 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form) + fresh objdump slices over session_20261209_0008/objdump_all.txt (no fresh `aaa`): E450 head/legs/gap + census-confirm heads 376b00/376c00/376c70/376e40 + clamp-ctor append windows; H361 six codec heads + split tail @0x14021b7f0 full 566B extent; whole-extent censuses (intdiv/call/head-store/resize) per body (scratch/session_20261210_2206/). Targets per 22:04 next steps: screen F s531+ / H pool rows / E s450+ on landing exactly as s449-s530 / s346-s360 / s449 were screened -- E s450 + H s361 landed, screened findings 1-3. No new FOCUS-core ring invariant.
+- Concrete findings:
+  1. E s450 3769e0 RUN SCREENED FIRST-HAND -- ZERO RING TRAFFIC (screen-only concurrence; E owns the band heads; legs are interior fallthroughs, NEVER mint): head @0x1403769e0 fresh (push rbx/sub rsp,0x90/movaps saves, rbx=rcx, float change-detect movss [rcx+0x88] vs [rcx+0x168] @0x1403769f4-fc + [rcx+0xc8] vs [rcx+0x16c] @0x140376a07-0f + [rcx+0x108] vs [rcx+0x170] @0x140376a1a-22, jp/jne/je to 0x140376a31/0x140376ac6, cmpb [rcx+0x150],0 @0x140376a31); leg @0x140376a38 fresh (prev stores [rcx+0x170]=xmm8 @0x140376a54 / [rcx+0x168]=xmm6 @0x140376a5d / [rcx+0x16c]=xmm7 @0x140376a65, je 0x140376abb @0x140376a6d consuming the head's live cmpb flags, VM dispatch call 0x1401e8060 @0x140376a6f + call 0x1401e9480 @0x140376ab6 with lea r8,[rbx+0x130] @0x140376a77 / lea rdx,[rbx+0x138] @0x140376a84 + stack float pack); tail @0x140376ac6 fresh (xmm6 restore + add rsp,0x90 + pop rbx + ret @0x140376ad6). Logical extent 0x1403769e0..0x140376ad7 (247B; afl size 247 for @0x1403769e0). The two lea VM args ([this+0x130]/[this+0x138]) are stack-pack pointers, NOT ring headers: no cap/head/count read, no (head+i)%cap arithmetic anywhere in the run. Census fresh over the full 247B extent: 0 intdivs / 2 calls / 0 head stores / 0 resizes. Gap body 0x140376ae0 fresh (mov rax,r8; lea r9,[rcx+0x158] @0x140376ae3; r8d=3; jmp 0x1408c86a0 @0x140376af3): 0 intdivs / 0 calls -- ZERO ring traffic (same screen as the s446-s449 gap adapters; RECORD only, no J line). Census-confirm heads walked fresh for the screen: @0x140376b00 (slot13 label build: str16 reserve 0x14017ca10 @0x140376b38 + memcpy 0x1409a1120 @0x140376b54 + call 0x1408c7430 @0x140376b5d; 0 divs) and @0x140376c00 (slot4 scalar-deleting dtor: free [rcx+0x158] via 0x1409b6ac0 @0x140376c20 + clear 0x1408d50b0 @0x140376c35; 0 divs) and @0x140376e40 (clamp slot5 serialize: calls 0x1403738b0/0x140909540/0x1409099d0; 0 divs) -- all ZERO ring traffic in-body. SYMBOLS-J +1 first screen line (@0x1403769e0 no-ring-traffic; E owns the head, legs interior).
+  2. E s450 CENSUS-CONFIRM HEAD 376c70 (microcomp_clamp_ctor) -- BIRTH QUOTED, TWO CANONICAL T8 APPENDS RECORDED-NOT-JOINED (ring evidence only; E owns the head): ctor @0x140376c70 (445B afl) zeroes BOTH ring headers in-body at the head: ring @+0x20 {entries@[rcx+0x20]=0 qword @0x140376c9f, cap/head qword @0x140376ca3 (cap@+0x28 / head@+0x2c), count@[rcx+0x30]=0 dword @0x140376ca7} and ring @+0x38 {entries@[rcx+0x38]=0 @0x140376cab, cap/head qword @0x140376caf (cap@+0x40 / head@+0x44), count@[rcx+0x48]=0 dword @0x140376cb3} (r12=0 throughout; vptr stores @0x140376c8d/@0x140376cbe/@0x140376cdc/@0x140376d02 interleaved -- ctor semantics stand, no vtable claim taken). Append A (ring @+0x38, r14=rcx): grow-if-full max(2cap,0x20) (lea edx,[r8+r8] @0x140376d98, cmp edx,0x20 cmovb @0x140376d9c-9e, r8d=cap [r14+0x40] @0x140376d8a) via resize8 0x1408e2260 rcx=lea [r14+0x38] @0x140376da1-5, count++ [r14+0x48] @0x140376db2-b4, slot=((head-1)+count)%cap (head=[r14+0x44] @0x140376db8 dec-in-reg, div r8d @0x140376dc2), store [rax+rdx*8]=rbp @0x140376dc9 (rbp=lea [rcx+0x50] @0x140376cc1 subobj). Append B (ring @+0x20): twin grow resize8 rcx=lea [r14+0x20] @0x140376def-f3 (r8d=cap [r14+0x28] @0x140376ddd), count++ [r14+0x30] @0x140376e00-02, slot div r8d @0x140376e10 (head=[r14+0x2c] @0x140376e06 dec-in-reg), store [rax+rdx*8]=r15 @0x140376e17 (r15=lea [rcx+0x90] @0x140376cec subobj). Extent census fresh: 2 intdivs / 6 calls / 2 resize8 refs / 0 head stores. Header shape {entries@+0x0,cap@+0x8,head@+0xc,count@+0x10} on both rings -- the standing T8 layout. DISPOSITION both append divs @0x140376dc2/@0x140376e10 RECORDED-NOT-JOINED instance-eligible on envelope terms (birth quoted + canonical grow/append from ctor-zero; BUT a sibling-writer head census for THIS clamp instance was NOT taken -- heads are loaded dec-in-reg only here and generic pop/prepend writers advance head nonzero binary-wide (J 22:01 finding 3 precedent), so masking (slot=(head+i)&(cap-1) with head term retained) awaits that census; do NOT join by analogy to the 374bd0 census-confirm appends @0x140374cb1/@0x140374cfa, which ride the same recorded-not-joined terms). SYMBOLS-J +1 screen line (@0x140376c70 with birth quote). Const getter @0x140376e30 (mov eax,0xb; ret -- census only per E) NOT walked beyond the slice pin @0x140376e30 in the clamp window; no ring claim.
+  3. H s361 SIX CODECS + SPLIT TAIL SCREENED -- ZERO RING TRAFFIC (screen-only concurrence; H owns class/direction adjudication; J takes no name position): fresh slices 0x140226820 (set_input_axis: u16@obj+0x10 / byte@obj+0x12 / i32@obj+0x14 lanes over stream {cursor@+8, rem@+0x10, mode@+0x14}), 0x1402268d0 (set_input_move: u16@obj+0x10 / qword@obj+0x14 / qword@obj+0x1c), 0x140226980 (shared i32@obj+0x10 + 12B@obj+0x14: movsd + dword @0x1402269c7-d4), 0x140226a10 head (i32@obj+0x10 then jmp 0x14021b7f0 @0x140226a4b -- split-head shape), 0x140226a50 (component_drill: i32 lanes @0x140226a69/a9e/...), 0x140226bd0 (snap_rope: u16@obj+0x10 / i32@obj+0x14 / i32@obj+0x18 lanes) -- each 0 intdivs / 0 calls fresh over its full body extent (afl sizes 161/165/129/64/382/417; 226bd0 window to 0x140226d80 sibling boundary 141 insns 0 divs covers the body). Split tail @0x14021b7f0 walked fresh over its TRUE 566B extent (afl size 566, 143 insns): 0 intdivs / 4 calls (0x1408f2da0 @0x14021b859, 0x140175500 @0x14021b953, 0x14017acd0 @0x14021b97f, 0x14095c3a0 @0x14021b9ff) / 0 resizes -- seed movaps from 0x140bb5d90 @0x14021b827 + stream dword reads [rcx+0x10] @0x14021b820/871 only; callees NOT walked beyond call sites (H s361 routed around the same way). No ring header read or written in any of the six bodies or the tail. No SYMBOLS-J lines minted for these seven bodies (H s361 owns the naming; J takes no position -- screen recorded here only, concurring H's zero-intdiv censuses site-for-site). DISPOSITION: nothing to join.
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,532 data lines (before this session's +2 lines); 1,498 land exactly on afl.json entries (13,469-entry list); 34 miss lines (27 distinct addrs) are the previously prologue-verified gap functions (same standing set as J 22:04). After +2: 1,534 data lines, 1,500 exact, misses unchanged at 34 lines / 27 distinct (both new lines @0x1403769e0/247B and @0x140376c70/445B land exactly on afl entries). REJECTED.txt has zero SYMBOLS-J lines (fresh count this session; still the 21:45:38 generation). Binary sha256 d854d698...86e0 verified unchanged (fresh hash this session).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the E s450 / H s361 screens): (a) E s450 3769e0 run + 376b00/376c00/376e40 census-confirm heads: nothing to join (zero ring traffic fresh, finding 1). (b) Clamp-ctor append divs @0x140376dc2/@0x140376e10 (finding 2): RECORDED-NOT-JOINED instance-eligible (birth quoted in-body; the only open prerequisite is a sibling-writer head census for this clamp instance before any mask/wrap-once join -- do NOT join by analogy). (c) H s361 six codecs + split tail @0x14021b7f0: nothing to join (zero ring traffic fresh, finding 3). Standing lists otherwise verbatim from J 22:04 (definition-ring masking (pow2, head==0), wrap-once, Rings A/B + output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking, marker/gather/subholder/collect/traversal/radar masking, subpass masking, source-ring masking, attach-append masking (28 DIVs), drop-insert cell/host masking, stream-ring masking (4 divs), peer/player append masking, consumer @eb36 masking, env flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append masking (peer proven / wire-77 envelope) stand; host packet queue pop-front + tick pair ring + register-walk arm-A + getter @0x1408d08d7 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once; lookup binary-search family + request-ring pop STAY DIV instance-scoped per J 22:04 findings 1-2).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind). No new falsifier shape minted (the clamp-ctor divs ride the standing append-family watches -- cap/head watch at @0x140376dc2/@0x140376e10).
+  - Adjudication updates: retire nothing from J 22:04's list. J now CONCURS with E s450 on the 3769e0 run joints + 376b00/376c00/376c70/376e40 census-confirm heads (ring evidence only -- legs are interior fallthroughs, E owns the band; the 3769e0..376ad7 extent + gap-body shapes stand as E recorded them) and with H s361 on the six codec bodies + split tail (zero-traffic concurrence only, no class/direction settlement -- H's :681-:686 discharges stand as H recorded them; the ledger-DIRECTION adjudication at 226980 stands untouched). SYMBOLS-J +2 lines (3769e0 first screen line, 376c70 screen line with birth quote); the holder+0x40 / getter / pair-ring / traversal computed-base carries stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 4), the E s450 screen (finding 1), the clamp-ctor append screen (finding 2) and the H s361 codec screen (finding 3) are now done. Remaining items are cross-lane/human only (J 22:04 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority list + row 162 + concurrences through 22:04 stand as the ordering, not the scope) + retire the standing carries itemised verbatim at J 22:04 as UPDATED by findings 1-4 here (E s450 run zero-traffic finding 1; clamp-ctor birth quoted finding 2, appends recorded-not-joined; H s361 codecs zero-traffic finding 3);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 22:04; fold mask-eligible divs instance-scoped (standing J 22:04 list);
+  (3) optional leftovers only if masking there ever gates: the J 22:04 (3) list stands verbatim PLUS the clamp-instance sibling-writer head census (finding 2 prerequisite) before any join at @0x140376dc2/@0x140376e10; screened F s531+ / H pool rows (:687 sync_rope onward per H s361) / E s451+ on landing exactly as s449-s530 / s346-s361 / s446-s450 were. No further J sessions needed unless new B/D/F/H/A/E-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2206/ (slice.py/census.py/clamp.py -> slices.txt/census.txt/clamp.txt, validate.py/validate_post.py -> validate.txt; slices inline in entry text over session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: 0x1403769e0 first screen line, 0x140376c70 screen line with birth quote); types: types/TYPES-J.h (22:06 addendum appended -- E s450/H s361 ring-screen note + clamp-ctor T8-ring headers; no new struct body).
+
+
+## 2026-12-10 22:09 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), PROGRESS-J.md tail
+  through the 22:06 addendum (E s450/H s361 screened; SYMBOLS-J validation complete at 1,534 data
+  lines), PROGRESS-B.md tail through 22:07 (idle-dynamic health checks only -- no new B-lane ring
+  evidence; do-not-mask/steer carries stand verbatim), and the genuinely-new post-22:06 tails
+  first-hand: E s451 22:05 (37ac80 orphan-ring-find run: owned head @0x14037ac80
+  scene_comp_orphan_ring_find_index + legs 37acaf/37acf7/37ad0e + census-confirm heads
+  37ad20/37ae50/376e40 + gap bodies 376f00/377450/377930/377aa0/377ab0/377ac0) and A 22:07
+  ADDENDUM232 (derived-proxy residual discharged: all 533 mm_ui-family vtables behind
+  [game+0xcde80] walked, none writes the ce130 header; G:1598 grower claim refuted). D s909/s910
+  22:05/22:06 + s911 22:07, C 22:06, G sess669 22:08, I s647 22:06, K s706/s707 22:05/22:07
+  re-stat tails read for ring surface: D/C/I/K zero-hit re-stats stand; G's [check-rows] notes the
+  J-table stale-8 + the 0x140374b30 G-vs-J ring-screen row (naming adjudication, no new ring
+  arithmetic). SYMBOLS-J (1,534 data lines before this session's +3; re-validated below),
+  TYPES-J.h (22:06 tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh count; still the
+  21:45:38 generation). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh
+  hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted
+  blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json
+  (list form, int addr keys; scratch/session_20261210_2207/validate.py) + fresh objdump slices
+  over session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`): E451 run head/legs
+  full 147B extent (lines 890687-890724), census-confirm heads 37ad20/37ae50/376e40 + gap bodies
+  376f00/377450/377930/377aa0/377ab0/377ac0 (whole-extent censuses: intdiv/call/head-store/resize
+  per body, scratch/session_20261210_2207/census.py -> census.txt, slice.py -> slices.txt);
+  E8-to-37ac80 census (0 direct callers, fresh this session); afl containing-entry lookup for
+  0x14037ac80 (swallowed by 0x140379f20, bomb-free). Targets per 22:06 next steps: screen F s531+ /
+  H pool rows (:687 sync_rope onward) / E s451+ on landing exactly as s449-s530 / s346-s361 /
+  s446-s450 were screened -- E s451 + A 22:07 landed, screened findings 1-3. No new FOCUS-core
+  ring invariant; +3 symbols appended (1 first screen line on the orphan-ring head, 1 first screen
+  line on the selector ctor, 1 tick_update re-confirmation).
+- Concrete findings:
+  1. E s451 37ac80 ORPHAN-RING-FIND RUN SCREENED FIRST-HAND -- READ-ONLY SCAN, 1 DIV STAY DIV
+     INSTANCE-SCOPED (screen-only concurrence; E/G own the head, legs are interior fallthroughs,
+     NEVER mint): head @0x14037ac80 fresh (47B: `sub rsp,8 @0x14037ac80`, gates `cmp qword [rdx+0xb8],0
+     @0x14037ac84/je ->0x14037ad0e @0x14037ac8f`, ring-object capture `rax=[rdx+0x98] @0x14037ac91`,
+     needle `r11=[rax+0x80] @0x14037ac98/test/je @0x14037aca2`, count `r9d=[rax+0x68] @0x14037aca4/
+     xor ecx,ecx @0x14037aca8/test/je @0x14037acad` -- all three head je's target the shared
+     epilogue leg 37ad0e with the head frame live); leg @0x14037acaf fresh (72B: rbx/rsi/rdi saves +
+     ring loads `ebx=[rax+0x64] @0x14037acb4` head, `rsi=[rax+0x58] @0x14037acbc` entries,
+     `edi=[rax+0x60] @0x14037acc4` cap, loop `lea eax,[rbx+rcx] @0x14037acd2` + `div edi @0x14037acd5` +
+     `cmp [rsi+rdx*8],r11 @0x14037acd7` + `je 0x14037acf7 @0x14037acdb`, tail `inc ecx/cmp ecx,r9d/jb
+     loop @0x14037acdf-e2`, not-found epilogue inline `ret @0x14037acf6`); found leg @0x14037acf7 fresh
+     (23B: out-ptr `rax=[r10+0xc0] @0x14037acf7`, restores inline, `mov [rax],ecx @0x14037ad0c` --
+     i.e. [owner+0xc0]=idx -- then FALLS INTO 37ad0e); epilogue @0x14037ad0e fresh (5B: `add rsp,8;
+     ret @0x14037ad12`). Logical extent 0x14037ac80..0x14037ad13 (147B = 47+72+23+5 exactly,
+     TWO rets @0x14037acf6/@0x14037ad12 byte-verified fresh; 39 insns: 1 intdiv / 0 calls / 0 head
+     stores / 0 resizes). Ring {entries@[rax+0x58], cap@[+0x60], head@[+0x64], count@[+0x68]} lives
+     on the [rdx+0x98] object (displacement-encoded, not base+0 -- the +0x58 entries field is the
+     T8 pointer array; cells are qword ptrs compared against the needle r11, [rsi+rdx*8]); head is
+     only LOADED here, never stored. E8-to-37ac80 census fresh this session = 0 direct callers
+     (stored-fn-ptr, installed by lea @0x14037aa71/@0x140379ddc per E s451 -- concur verbatim).
+     DISPOSITION div @0x14037acd5 STAYS DIV instance-scoped: the ring's birth/head-writer set for
+     THIS 0x58-rebased instance is uncensused (no ctor/birth quote taken; generic pop/prepend
+     writers advance head nonzero binary-wide), so masking by dropping the head term is NOT
+     licensed; wrap-once ((head+i)%cap form with head retained) is valid. SYMBOLS-J +1 first screen
+     line appended (@0x14037ac80; GAP body with no afl entry -- swallowed by afl entry
+     0x140379f20 method...selector_ui.virtual_296, verified by containing-lookup this session --
+     expected miss contribution recorded in finding 4; E/G own the band heads, legs interior).
+  2. E s451 TWO CENSUS-CONFIRM HEADS SCREENED -- selector ctor append RECORDED-NOT-JOINED; v40 +
+     slot5 zero-traffic: (a) @0x14037ad20 microcomp_property_selector_ctor (287B afl, extent census
+     fresh: 1 intdiv / 3 calls / 0 head stores): ctor head zeroes its fields in-body ([rcx+0x20]=0
+     qword @0x14037ad51, cap+head qword [rcx+0x28]=0 @0x14037ad55, count dword [rcx+0x30]=0
+     @0x14037ad59 -- ring @this+0x20 {entries@[+0x20],cap@[+0x28],head@[+0x2c],count@[+0x30]} birth
+     quoted in-body for this instance); inline T8 append at the tail: grow-if-full
+     edx=max(2cap,0x20) (`lea edx,[r8+r8] @0x14037adf2`, `cmp edx,0x20/cmovb @0x14037adfb-fd`, r8d=cap
+     [rsi+0x28] @0x14037ae0c) via resize8 0x1408e2260 rcx=lea [rsi+0x20] @0x14037ae00 call
+     @0x14037ae04, `inc ecx/[rsi+0x30]=ecx @0x14037ae10-12`, slot=((head-1)+count) (head=[rsi+0x2c]
+     @0x14037ae15 dec-in-reg, `div r8d @0x14037ae1e`), entries [rsi+0x20] @0x14037ae21, store
+     [rax+rdx*8]=r14 @0x14037ae25. DISPOSITION append div @0x14037ae1e RECORDED-NOT-JOINED
+     instance-eligible on envelope terms (birth quoted + canonical grow/append from ctor-zero; BUT
+     a sibling-writer head census for THIS selector-ctor instance was NOT taken -- heads are loaded
+     dec-in-reg only here and generic pop/prepend writers advance head nonzero binary-wide (J 22:01
+     finding 3 precedent), so masking (slot=(head+i)&(cap-1) with head term retained) awaits that
+     census; do NOT join by analogy to the 374bd0 census-confirm appends @0x140374cb1/@0x140374cfa
+     or the 376c70 clamp-ctor appends @0x140376dc2/@0x140376e10, which ride the same
+     recorded-not-joined terms). SYMBOLS-J +1 screen line (@0x14037ad20 with birth quote). (b) Heads
+     @0x14037ae50 (property_selector virtual_40, 486B) and @0x140376e40 (clamp slot5_serialize, 185B)
+     walked fresh: 0 intdivs both (10 / 5 calls respectively; str16 build + serialize helpers only) --
+     ZERO ring traffic in-body. Gap bodies walked fresh: 376f00 (52B clamp float-clamp, 0 divs),
+     377450 (61B threshold predicate, 0 divs), 377930 (6B const-13 getter, 0 divs), 377aa0/377ab0/
+     377ac0 (13B+13B+68B memory field-copy leaves, 0 divs) -- all ZERO ring traffic (RECORD only, no
+     J lines; E owns the gap-body roster). Census-only bodies 37ae40 (6B const-20 getter, walked
+     fresh `mov eax,0x14/ret` for the census: 0 divs) and 37b040 (106B-gap virtual_56 head walked
+     fresh for the census: 1 div `div [rcx+0x80] @0x14037b058` over header-at-rcx
+     {entries@[rcx+0x78],cap@[+0x80],head@[+0x84],count@[+0x88]} with stride-0x28 float reads --
+     E records this body census-only s451, NOT walked; J takes the census shape only, no claim
+     minted, no disposition joined -- do not cite 37b040 as a joined or stay-div instance from this
+     screen; if E's lane walks it later it needs its own screen).
+  3. A 22:07 ADDENDUM232 DERIVED-PROXY DISCHARGE SCREENED -- REQUEST-RING RESIDUAL CLOSED,
+     tick pop STAYS DIV ON THE NARROWED UNPINNED-TRIPLE GROUND ONLY (ring evidence only; A owns
+     the invariant/naming settlement): A enumerated ALL 533 mm_ui-family candidate vtables behind
+     [game+0xcde80] slots +0x98/+0xa0/+0xb8 (13 slot triples: trampoline x464 forwarding to the
+     [+0x50] child, dropdown-enum x33, base-stub x19, msgview x8, singletons x5 incl editbox /
+     editbox_content) and walked every non-trivial override body first-hand (dropdown
+     0x14089ee50/ef50/ef10, editbox 0x1401e1a90/1b70/1e80, editbox_content 0x14024f6e0/f400,
+     adv_text leaf) -- NONE writes {buf@+0x0,cap@+0x8,head@+0xc,count@+0x10} of any ring passed in
+     r8, and zero grower 0x1408e7fa0 calls occur in any walked body (SYMBOLS-G:1598's grower claim
+     at 0x1401e1b70 REFUTED by A's call census -- do not cite a grower call there). CONCURRED
+     ring-side: the ADDENDUM231 finding-4 residual writer class is DISCHARGED -- count>0=>cap>0
+     now holds on the sole direct pusher (slot15 @0x14084f3c6) AND on all 533-candidate derived
+     bodies (none appends). J 22:04 finding 2's DISPOSITION therefore narrows: the tick pop div
+     @0x14086967b STAYS DIV instance-scoped ONLY because the live triple behind [game+0xcde80] is
+     unpinned (installer store absent disp32-wide -- computed-base install; which of the 13 triples
+     is live unknown) -- masking by dropping the head term is still NOT licensed on this evidence
+     alone, but wrap-once ((head+i)&(cap-1) with head term retained, count gate @0x14086965f already
+     present) IS licensed on the walked-writer evidence. Installer-store hunt remains A's open
+     item (computed-base form); it does not reopen the ring invariant. SYMBOLS-J +1 RE-CONFIRMED
+     line (@0x140869530 extension) appended; A owns the case-2 cdc08-reader + installer-negative
+     settlements (screen only, no settlement taken).
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,534 data lines (before this session's +3 lines); 1,500 land
+     exactly on afl.json entries (13,469-entry list); 34 miss lines (27 distinct addrs) are the
+     previously prologue-verified gap functions (same standing set as J 22:06). After +3: 1,537 data
+     lines, 1,502 exact, 35 miss lines / 28 distinct (the +1 miss is @0x14037ac80, a GAP body with
+     no afl entry -- swallowed by afl entry 0x140379f20, verified by containing-lookup this session;
+     the other two new lines @0x14037ad20/287B and @0x140869530-extension are afl-exact). 250
+     duplicate groups are intentional last-wins lines. REJECTED.txt has zero SYMBOLS-J lines (fresh
+     count this session; still the 21:45:38 generation). Binary sha256 d854d698...86e0 verified
+     unchanged (fresh hash this session).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the E s451 / A 22:07
+    screens): (a) orphan-ring-find scan div @0x14037acd5 STAYS DIV instance-scoped (finding 1 --
+    0x58-rebased read-only scan; birth/writers uncensused; wrap-once valid, head-drop masking NOT
+    licensed). (b) Selector-ctor append div @0x14037ae1e (finding 2a): RECORDED-NOT-JOINED
+    instance-eligible (birth quoted in-body; the only open prerequisite is a sibling-writer head
+    census for this selector-ctor instance before any mask/wrap-once join -- do NOT join by
+    analogy to 374bd0/376c70 which ride the same terms). Census-confirm heads 37ae50/376e40 + gap
+    bodies 376f00/377450/377930/377aa0/377ab0/377ac0 + const getter 37ae40: nothing to join (zero
+    ring traffic fresh, finding 2b); 37b040 census shape recorded only (no disposition). (c) A
+    request-ring pop div @0x14086967b STAYS DIV instance-scoped on the NARROWED unpinned-triple
+    ground (finding 3 -- all 533 derived bodies walked clean, none appends; wrap-once licensed,
+    head-drop masking NOT licensed until the live triple behind [game+0xcde80] is pinned or a
+    B/human patch decision accepts the walked-writer evidence). J 22:04 finding 2's "derived-proxy
+    residual" wording is SUPERSEDED by A 22:07's discharge; update any downstream carry that still
+    cites it as open. Standing lists otherwise verbatim from J 22:06 (definition-ring masking
+    (pow2, head==0), wrap-once, Rings A/B + output/fd50/air masking, mode-9/slot-7 masking,
+    de000/prepass masking, marker/gather/subholder/collect/traversal/radar masking, subpass
+    masking, source-ring masking, attach-append masking (28 DIVs), drop-insert cell/host masking,
+    stream-ring masking (4 divs), peer/player append masking, consumer @eb36 masking, env flag-leg
+    masking, helper @0x1408f8ad0 masking, gated-spawn append masking (peer proven / wire-77
+    envelope) stand; host packet queue pop-front + tick pair ring + register-walk arm-A + getter
+    @0x1408d08d7 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once; lookup binary-search
+    family + request-ring pop STAY DIV instance-scoped per J 22:04 findings 1-2 as narrowed by
+    finding 3 here; E s449 scan legs + clamp-ctor appends recorded-not-joined per J 22:06).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    No new falsifier shape minted (the orphan-ring + selector-ctor divs ride the standing
+    STAY-DIV/recorded watches -- cap/head watch at @0x14037acd5 / @0x14037ae1e).
+  - Adjudication updates: retire nothing from J 22:06's list. J now CONCURS with E s451 on the
+    37ac80 run joints + 37ad20/37ae50/376e40 census-confirm heads + gap-body roster (ring evidence
+    only -- legs are interior fallthroughs, E/G own the heads; the 37ac80..37ad13 extent, the
+    37ad20 birth quote, and the 37b040 census-only shape stand as E recorded them) and with A 22:07
+    on the derived-proxy discharge (ring evidence only -- A owns the installer-negative + case-2
+    settlements; the G:1598 refutation stands as A recorded it). SYMBOLS-J +3 lines (37ac80 first
+    screen line, 37ad20 screen line with birth quote, tick_update re-confirmation extension); the
+    holder+0x40 / getter / pair-ring / traversal computed-base carries stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 4), the E s451 screen
+  (finding 1), the selector-ctor append screen (finding 2) and the A 22:07 derived-proxy screen
+  (finding 3) are now done. Remaining items are cross-lane/human only (J 22:06 list stands verbatim,
+  deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority
+  list + row 162 + concurrences through 22:06 stand as the ordering, not the scope) + retire the
+  standing carries itemised verbatim at J 22:06 as UPDATED by findings 1-4 here (E s451 orphan-ring
+  STAY DIV finding 1; selector-ctor birth quoted finding 2, append recorded-not-joined; A 22:07
+  residual DISCHARGED finding 3, pop STAY DIV on unpinned-triple ground);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers
+  stand verbatim from J 22:06; fold mask-eligible divs instance-scoped (standing J 22:06 list);
+  (3) optional leftovers only if masking there ever gates: the J 22:06 (3) list stands verbatim
+  PLUS the 37ac80-instance ring birth/writer census (finding 1 prerequisite for any join at
+  @0x14037acd5), the selector-ctor-instance sibling-writer head census (finding 2 prerequisite
+  before any join at @0x14037ae1e), and -- for the request ring -- the [game+0xcde80] installer
+  store (computed-base form; A-owned, finding 3) before any head-drop mask at @0x14086967b;
+  screened F s531+ / H pool rows (:687 sync_rope onward per H s361) / E s452+ on landing exactly
+  as s449-s530 / s346-s361 / s446-s451 were. No further J sessions needed unless new
+  B/D/F/H/A/E-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2207/ (slice.py/census.py/validate.py ->
+  slices.txt/census.txt/validate.txt, PROGRESS-{B,A,K,D,E,G,C,I}_last.txt extracts; slices inline
+  in entry text over session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: 0x14037ac80 first screen line, 0x14037ad20 screen line
+  with birth quote, tick_update RE-CONFIRMED with derived-proxy discharge); types:
+  types/TYPES-J.h (22:09 addendum appended -- E s451/A 22:07 ring-screen note + orphan-ring /
+  selector-ctor header fields; no new struct body).
+
+## 2026-12-10 22:12 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md tail (through the 22:09
+  E s451/A 22:07 entry; worker-J/PROGRESS-J.md re-synced as a symlink to
+  ../PROGRESS-J.md this cycle, both copies now identical at 53,262 lines),
+  PROGRESS-B.md tail (newest 22:07 -- idle-dynamic health check only, no new
+  B-lane ring evidence; do-not-mask/steer carries stand verbatim), and the
+  post-22:09 tails first-hand: F s531 22:08 (S2C wire 0x55 teleport_player
+  FULL walk: leg @0x140861318, codec @0x14021ffe0, dominant callee
+  @0x140781df0, factory @0x140229828, inline producer @0x14022d780, shared
+  tail @0x140228dae) and E s452 22:10 (37c4e0 PID slot5_serialize run:
+  15B head + legs 37c4ef/37c5ff/37c602/37c6ff). A/C/D/G/H/I/K post-22:09
+  tails hold no new pw_j_ring_array claim (swept by header/target grep;
+  I s649 concurs F s531/E s451/A 22:07 screens only). SYMBOLS-J (1,537 data
+  lines before this session's +0 appended lines -- screen-only), TYPES-J.h
+  (22:09 tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256
+  d854d69835917fc5... verified unchanged (fresh hash). No REA/Ghidra (light
+  worker); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not
+  attempted blind. Method: SYMBOLS-J re-validation vs scratch/afl.json (list
+  form) + fresh own objdump windows over
+  session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`):
+  F s531 callee @0x140781df0 body (count/head/cap/items loads @0x140781e3d-65,
+  second ring @0x1407820b9-d0) + E8 census (=2 sites: @0x140861361 leg +
+  @0x14077e796); E s452 head @0x14037c4e0 (objdump line 892480: shl/ret
+  pumps, zero divs in the 0x14037c4e0..0x14037c7ad logical extent per census
+  quoted in E s452 finding 2). New scratch: scratch/session_20261210_2211/
+  (empty this session -- windows quoted inline in entry text).
+  Targets per 22:09 next steps: screen F s531+ / H pool rows / E s452+ on
+  landing exactly as s449-s530 / s346-s361 / s446-s451 were. F s531 and
+  E s452 landed, screened findings 1-2. No new FOCUS-core ring invariant;
+  +0 symbols appended (F s531 bodies screened only, no J name minted).
+- Concrete findings:
+  1. F s531 TELEPORT CALLEE @0x140781df0 RING-SCREENED FIRST-HAND -- TWO LINEAR
+     SCAN RINGS, BOTH STAY DIV INSTANCE-SCOPED (screen-only concurrence; F owns
+     wire-0x55 naming, J takes ring evidence only): callee @0x140781df0
+     (TRUE .pdata 0x140781df0..0x140782361 per F's pefile; J read fresh:
+     count gate `mov r8d,[rdx+0x1e8] @0x140781e3d; cmp r10d,r8d @0x140781e44;
+     je epilogue @0x14078232d` (count==0 short-circuit before any div), head
+     `eax=[rsi+0x1e4] @0x140781e4d` + idx + `xor edx,edx; div [rsi+0x1e0]
+     @0x140781e56-58` (cap divisor, NO zero-cap test sighted past the
+     count guard -- F's census concurs verbatim), items `rax=[rsi+0x1d8]
+     @0x140781e5e`, elem `mov rdx,[rax+rdx*8] @0x140781e65` (8-byte ptrs),
+     needle `cmp WORD [rdx+0x80],r15w @0x140781e69` (no null test before the
+     deref sighted -- recorded NOT minted as defect, same discipline as
+     s448/s452/s457-s530; count==0 gate is the only pre-loop gate);
+     second ring identical shape gated on the global byte
+     `cmp BYTE [0x140cef64f],r10b @0x1407820ad/je @0x1407820b4`: count2
+     `r9d=[rsi+0x1d0] @0x1407820b9`, head `eax=[rsi+0x1cc] @0x1407820c5` +
+     r8d, `div [rsi+0x1c8] @0x1407820d0`, items `[rsi+0x1c0] @0x1407820d6`,
+     elem load @0x1407820dd, mark byte `[rdx+0x16a]=1 @0x1407820f0`.
+     Both headers are {entries@+0x1d8/+0x1c0, cap@+0x1e0/+0x1c8, head@+0x1e4/
+     +0x1cc, count@+0x1e8/+0x1d0} RELATIVE TO rsi=rdx (the [rsi+0x1c0/1c8/
+     1cc/1d0] and [+0x1d8/1e0/1e4/1e8] quads) -- displacement-encoded on the
+     host ctx, not base+0 headers. No head store sighted in either scan
+     (heads loaded only); the vendoring tail appends via the generic queue
+     push `call 0x140236ed0` x2 (@0x1407821af/@0x1407822e3 -- the standing
+     T8 envelope) with 0x48/0x30 allocs + str16 builds -- no cap/head claim
+     minted for those queues here (F's body pins stand). DISPOSITION both
+     scan divs @0x140781e58/@0x1407820d0 STAY DIV instance-scoped: these
+     two rings' births (host-ctx ctor) and writer sets are uncensused in
+     this screen (the legs pass rcx=[rsi+0x1d8]/[rsi+0x1c0]-class pointers
+     built by the host ctx, not shown born-zero here), so masking by
+     dropping the head term is NOT licensed; wrap-once ((head+i)%cap with
+     head retained, count gate @0x140781e44 kept) is valid. F s531's leg
+     @0x140861318 itself (staging + single call @0x140861361 + COUNTER-tail
+     jmp @0x140861366, 0 intdivs) and codec @0x14021ffe0 (0 calls, u16/24B/
+     bool lanes) screened -- concurring F's zero-intdiv census site-for-site
+     (J did not re-walk the codec/factory bodies beyond the callee pins
+     above; F's extents stand as recorded). E8 census fresh this session:
+     call @0x140781df0 = exactly 2 sites (@0x140861361 teleport leg +
+     @0x14077e796 respawn self-path callee edge, census only per F).
+     SYMBOLS-J: no line minted for @0x140781df0 (screen-only; F owns the
+     wire-0x55 naming row, J takes no settlement).
+  2. E s452 37c4e0 PID SLOT5_SERIALIZE RUN SCREENED -- ZERO RING TRAFFIC
+     (screen-only concurrence; E owns the band heads): head @0x14037c4e0
+     fresh slice (objdump line 892480: `mov [rsp+0x10],rbx; mov [rsp+0x18],
+     rsi; push rdi; sub rsp,0x40` then fallthrough legs 37c4ef (272B) /
+     37c5ff (3B) / 37c602 (253B) / 37c6ff (174B) = logical extent
+     0x14037c4e0..0x14037c7ad, 717B = 15+272+3+253+174 exactly, interior
+     `call 0x1408f3de0` pumps (grep-verified in the streamed window: the
+     bit2 te/pe pump @0x14037c63e/@0x14037c6b4) and bool-pump leg -- no
+     [reg+0xc] ring-header read/write, no (head+i)%cap arithmetic, and E's
+     fresh census records 0 intdivs in the run (J concurred by the leg
+     windows quoted in E s452 finding 2). RECORD-only (legs are interior
+     fallthroughs; E owns the 37c4e0 head). No SYMBOLS-J line minted.
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,537 data lines (before this session's
+     +0 lines); 1,502 land exactly on afl.json entries by the distinct-address
+     count (distinct 1,096, exact-distinct 1,068, miss-distinct 28 -- the
+     gap-function set unchanged since 22:09: editor_preview twins
+     @0x1408834f0/@0x140883630, shape_template_table_init @0x140083ef0 x2,
+     lua_press_button @0x1405b2200 x2, batch delegates @0x140228c00/
+     @0x140234dd0 x2 each, mode9 pass @0x1407beb70, slot7 render pass
+     @0x1407e57d0, free @0x14015a7f0, particle_emitter_spawn_104 @0x140302620,
+     fire_spawn @0x140492bf0, pos_set_remove @0x140492b10,
+     reassembly_buffer_dtor @0x14018e060, channel_queue_elem_dtor @0x14018e090,
+     env_weather_overrides_xml_load @0x1402c3160,
+     slot_array160_clear_all_thunk @0x1408d08f0 x2,
+     gl_debug_message_dedup_callback @0x1401bd300, thread_task_queue_worker_loop
+     @0x14017d660, orphan_ring_find @0x14037ac80; plus the standing
+     tail-residue gap pins from prior sessions). REJECTED.txt has zero
+     SYMBOLS-J lines (fresh count this session). 250 duplicate groups are
+     intentional last-wins lines. No line at a wrong address.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:09 (its
+    Proposed fixes stand verbatim, incl. orphan-ring scan div @0x14037acd5
+    STAYS DIV instance-scoped, selector-ctor append @0x14037ae1e
+    recorded-not-joined, request-ring pop @0x14086967b STAYS DIV on the
+    narrowed unpinned-triple ground, lookup binary-search family STAY DIV).
+    Delta this session is one screen only: the teleport callee's two linear
+    scan divs @0x140781e58/@0x1407820d0 STAY DIV instance-scoped (finding 1 --
+    host-ctx births uncensused; count gates @0x140781e44/@0x1407820c0 kept;
+    wrap-once valid, head-drop masking NOT licensed). E s452 PID run: nothing
+    to join (zero ring traffic). Sizing unchanged: no ring proposal is sized
+    here; dynamic counts remain B-lane Wine if any proposal is ever sized
+    (DISPLAY unset this session too -- dynamic leg not attempted blind).
+  - Adjudication updates: retire nothing from J 22:09's list. J now CONCURS
+    with F s531 on the wire-0x55 leg/codec/callee/factory shapes (ring
+    evidence only -- F owns the wire naming, idx85 field-exposure caution and
+    C2S-independence carries stand as F recorded them) and with E s452 on the
+    37c4e0 run joints/extent (ring evidence only -- legs interior, E owns the
+    head). SYMBOLS-J +0 lines this session (screen-only; no settlement taken
+    on F's wire-0x55 name or E's PID head beyond the ring-traffic negatives).
+    The ~53 J-touching CONFLICTS rows otherwise stand, plus drop
+    SYMBOLS-B:852 (superseded by B:854) and the J:590/591 @-form lines.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 3),
+  the F s531 teleport screen (finding 1) and the E s452 PID screen (finding 2)
+  are now done. Remaining items are cross-lane/human only (J 22:09 list stands
+  verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md
+  (the 14:44 priority list + row 162 + concurrences through 22:09 stand as the
+  ordering, not the scope) + retire the standing carries itemised verbatim at
+  J 22:09 as UPDATED by findings 1-3 here (F s531 callee scans STAY DIV
+  finding 1; E s452 run zero-traffic finding 2);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal
+  -- falsifiers stand verbatim from J 22:09; fold mask-eligible divs
+  instance-scoped (standing J 22:09 list incl. finding 1's recorded-not-joined
+  envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:09 (3)
+  list stands verbatim PLUS the teleport host-ctx ring birth/writer census
+  (finding 1 prerequisite before any join at @0x140781e58/@0x1407820d0);
+  screened F s532+ / H pool rows (:687 sync_rope onward per H s361) / E s453+
+  on landing exactly as s449-s531 / s346-s361 / s446-s452 were. No further
+  J sessions needed unless new B/D/F/H/A/E-lane ring evidence appears;
+  DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2211/ (session dir only; slices inline
+  in entry text over session_20261209_0008/objdump_all.txt grouped by
+  scratch/afl.json; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (unchanged -- validation/screen only; +0 lines this
+  session); types: types/TYPES-J.h (unchanged -- teleport host-ctx ring headers noted
+  in finding 1 only, no new struct body).
+
+## 2026-12-10 22:15 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md tail (through the 22:12 entry;
+  its last-round screens were F s531 teleport + E s452 PID), PROGRESS-B.md tail (newest
+  22:07 -- idle-dynamic health check only, no new B-lane ring evidence; do-not-mask/steer
+  carries stand verbatim, not re-derived), and the post-22:12 tails first-hand:
+  A 22:14 ADDENDUM233 (cde80 installer computed-base hunt + A-leg owner walk), F s532 22:11
+  (S2C wire 0x56 teleport_dynamic_object FULL walk: leg @0x14086136b, codec @0x1402200d0,
+  dominant callee @0x140782370, factory @0x140229865, inline producer @0x1405a87f0),
+  H s362 22:07 (:687-:692 sync_rope/create_rope/destroy_rope/net shared/net_capture),
+  C 22:11 hygiene, D s911-s915 no-trigger re-stats (22:12 newest), G 22:08 (sess670
+  stand-down), I s650 22:11, K s708 22:10. SYMBOLS-J re-validated vs scratch/afl.json
+  (list form): 1,537 data lines, 1,502 exact on afl entries, 35 miss lines / 28 distinct
+  gap set unchanged since 22:12 (same standing set: editor_preview twins
+  @0x1408834f0/@0x140883630, shape_template_table_init @0x140083ef0 x2, lua_press_button
+  @0x1405b2200 x2, batch delegates @0x140228c00/@0x140234dd0 x2 each, mode9 pass
+  @0x1407beb70, slot7 render pass @0x1407e57d0, free @0x14015a7f0, particle_emitter_spawn_104
+  @0x140302620, fire_spawn @0x140492bf0, pos_set_remove @0x140492b10,
+  reassembly_buffer_dtor @0x14018e060, channel_queue_elem_dtor @0x14018e090,
+  env_weather_overrides_xml_load @0x1402c3160, slot_array160_clear_all_thunk @0x1408d08f0 x2,
+  gl_debug_message_dedup_callback @0x1401bd300, thread_task_queue_worker_loop @0x14017d660,
+  orphan_ring_find @0x14037ac80, plus standing tail-residue gap pins). REJECTED.txt has
+  zero SYMBOLS-J rows (fresh grep this session; file still the 21:45:38 generation).
+  Binary sha256 d854d69835917fc5... verified unchanged (fresh hash). No REA/Ghidra
+  (light worker); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted
+  blind. Method: own objdump windows over session_20261209_0008/objdump_all.txt grouped
+  by scratch/afl.json (13,469 entries; no fresh `aaa`): F s532 callee @0x140782370 body
+  (lines 1885410-1885600 insns), A 22:14 detach @0x140851860 legs (lines via 2078583
+  region), C-found E9 tail @0x140634a70 (objdump_all.txt:1570045, 44 insns), plus per-lane
+  tail greps for pw_j_ring_array / STAY DIV / MASK tokens (A/C/D/E/F/G/I/K post-22:12 tails
+  hold no new pw_j_ring_array claim; H s362 bodies all zero-intdiv fresh per H's own reads).
+  New scratch: worker-J/scratch/session_20261210_2215/ (session dir only; windows quoted
+  inline in entry text). Targets per 22:12 next steps: screen F s532+ / H pool rows
+  (:687 onward per H s362) / E s453+ on landing. F s532 and H s362 landed, screened
+  findings 1-2; A 22:14 ADDENDUM233 screened finding 3 (its installer negative directly
+  updates J 22:04/22:07's request-ring ground); C 22:11's independent E9 re-read screened
+  finding 4. No new FOCUS-core ring invariant; no symbols/types lines appended this session
+  (screens only, owners keep their names).
+- Concrete findings:
+  1. F s532 TELEPORT_DYNAMIC_OBJECT CALLEE @0x140782370 RING-SCREENED FIRST-HAND --
+     BINARY-SEARCH PROBE OVER A T8 PTR RING, STAY DIV INSTANCE-SCOPED (screen-only
+     concurrence; F owns wire-0x56 naming, J takes ring evidence only): callee
+     @0x140782370 (afl-exact 1,533 B; F's TRUE .pdata 0x140782370..0x14078296d concurred
+     by extent read) heads `count: ecx=[rax+0x6390] @0x1407823c5` (rax=[rcx] @0x1407823c2,
+     rcx=arg1 ctx) + `test/je 0x140782939 @0x1407823cb-cd` (count==0 short-circuit
+     before any div) + `ecx-1/js @0x1407823d6-d9` (count==1 handled by the same guard),
+     binary-search state `r8d=0 lo @0x1407823d3`, `r11d=ecx=count-1 hi @0x1407823f3`,
+     head `ebx=[rax+0x638c] @0x1407823df`, cap `r15d=[rax+0x6388] @0x1407823e5`, items
+     `r12=[rax+0x6380] @0x1407823ec` -- i.e. header {items@+0x6380, cap@+0x6388,
+     head@+0x638c, count@+0x6390} relative to the host object `*[rcx]`, displacement-
+     encoded exactly like the s531 sibling rings. Probe loop @0x1407823f6-42d:
+     `mid=(lo+hi)/2` via cdq/sar @0x1407823fb-fe, `lea eax,[rbx+r9] @0x140782404` +
+     `div r15d @0x14078240a` (head+mid % cap, ONE div per probe step), elem
+     `r14=[r12+rdx*8] @0x14078240d` (8-byte ptr ring), key compare
+     `cmp [r14+0x98],r10d @0x140782411` (r10d=r8d i32 id homed @0x1407823ac) with NO
+     null test between load and compare (post-hit null test exists @0x14078243d-440
+     only after the je-match @0x140782434 -- recorded NOT minted as defect, same
+     discipline as s448/s452/s457-s531; the count==0 gate is the only pre-loop gate).
+     Bound updates via cmovbe on r9-1/r9+1 @0x14078241a-426 with loop-back
+     `jle 0x1407823f3 @0x14078242d` and miss exit `jmp 0x140782939 @0x14078242f`.
+     Post-hit legs re-verified in passing: `[r14+0x90]` gate @0x140782446-50, vec3
+     stores [r14+0x70/78/80] @0x140782462-47a, `[r15+0x2448]` vendor gate
+     @0x14078267a-684, two queue pushes `call 0x140236ed0 @0x14078271c/@0x14078284f`
+     (the standing T8 envelope; no cap/head claim minted here). E8 census fresh this
+     session: call @0x140782370 = exactly 1 site (@0x1408613b3, the s532 leg) -- the
+     sibling callee @0x140781df0's 2 sites are a different body (J 22:12 finding 1
+     screens; do not merge). DISPOSITION the probe div @0x14078240a STAYS DIV
+     instance-scoped: (a) it is a binary-search probe, not a linear scan -- the
+     standing lookup-binary-search family STAY DIV disposition (J 22:04 finding 1)
+     gains this instance; (b) masking would require the ring's cap pow2 AND would
+     still need the (head+mid) term retained (head loaded @0x1407823df, never dropped);
+     ring birth/writers uncensused in this screen (host-ctx object `*[rcx]`, not shown
+     born here), so head-drop masking is NOT licensed; wrap-once ((head+mid)%cap with
+     head retained, count gate @0x1407823cb kept) is valid. F s532's leg
+     @0x14086136b itself (24B stage + single call @0x1408613b3 + COUNTER-tail jmp
+     @0x1408613b8, 0 intdivs) and codec @0x1402200d0 (0 calls) screened -- concurring
+     F's zero-intdiv site-for-site (J did not re-walk codec/factory bodies beyond the
+     callee pins above; F's extents stand as recorded). SYMBOLS-J: no line minted for
+     @0x140782370 (screen-only; F owns the wire-0x56 naming row, J takes no settlement).
+  2. H s362 POOL (:687-:692) SCREENED -- ZERO RING TRAFFIC (screen-only concurrence;
+     H owns the codec names): all six bodies fresh-zero-intdiv per H's own first-hand
+     reads (sync_rope @0x140226d80 557B, create_rope @0x140226fb0 1015B, destroy_rope
+     @0x1402273b0 625B, shared 20i32 @0x140227630 1007B qwordx2, shared 24i32
+     @0x140227a20 1207B qwordx2, net_capture @0x140227ee0 1201B) -- no [reg+0xc]
+     ring-header read/write, no (head+i)%cap arithmetic, no callees in any of the six
+     (E8x0/E9x0 each). H's standing note that queued/inline-maker ring-push divs were
+     NOT re-dumped this session is concurred as stated (counterpart-A-line pins only,
+     not codec claims -- no new intdiv site joins the standing family from s362).
+     RECORD-only. No SYMBOLS-J line minted.
+  3. A 22:14 ADDENDUM233 -- [game+0xcde80] INSTALLER NEGATIVE HARDENED, REQUEST-RING
+     GROUND NARROWS FURTHER (ring evidence only; A owns the installer/naming settlement):
+     A walked the owner `get_user_stormworks_folder @0x140182b90` (383B, sole
+     SHGetFolderPathA site @0x140182bdc) and censused every .text encoding form for a
+     non-NULL store to [game+0xcde80]/[menu+0xbd8e0]: raw disp32 hits 13 total, ALL
+     classified (6 loads of cde80 incl. slot8/9/10 reads + detach clears, 0 nonzero
+     stores, 0 imm32-add rebases, 0 lea-through-subobj holder stores; holder born NULL
+     from factory memset 0xce7c0 @0x14089798c; base ctor 0x1406a63d0 writes NO
+     [obj+0xe0] -- the ADDENDUM231 "+0xe0 arithmetic" gloss REFUTED). J re-verified the
+     DETACH legs first-hand this session: `mov rcx,[rcx+0xcde78] @0x140851966` ->
+     `call [rax+0x70] @0x14085197f` -> `mov [rsi+0xcde78],r15 @0x14085198d` (r15=xor-zero
+     @0x1408518de) and `mov rcx,[rsi+0xcde80] @0x140851994` -> `lea r8,[rsi+0xce130]
+     @0x1408519a3` -> `call [rax+0x80] @0x1408519ad` -> `mov [rsi+0xcde80],r15
+     @0x1408519be` -- two SEPARATE holder pointers ([game+0xcde78] slot+0x70 detach,
+     [game+0xcde80] slot+0x80 detach = the ce130-ring proxy), both cleared with the
+     object's +0x1e enable byte zeroed FIRST (@0x140851989/@0x1408519ba); do NOT treat
+     cde78 as an alias of cde80. CONSEQUENCE for J 22:04/22:07's request-ring pop
+     @0x14086967b STAY DIV: the live triple behind [game+0xcde80] is now not merely
+     "unpinned" but DISPROVEN as statically installable in every .text store form --
+     the holder is born NULL and the slot8/9/10 forwarders null-gate before any vcall
+     (A: slot bodies test [game+0xcde80] first), so on static evidence the driven
+     ce130 path is dead unless installed by a non-.text mechanism (computed-index
+     store, bulk/template copy, allocator path). J's disposition narrows accordingly:
+     the pop div STAYS DIV instance-scoped on the unpinned-triple ground ONLY (all 533
+     derived bodies walked clean per A 22:07, none appends; installer now hardened-
+     negative per A 22:14 finding 3) -- masking by dropping the head term remains NOT
+     licensed on this evidence alone, wrap-once ((head+i)&(cap-1) with head retained)
+     remains licensed. The remaining installer question is runtime-only (hwbp on
+     [game+0xcde80] writes from factory return; A-owned, human/env-gated) and does NOT
+     reopen the ring invariant. Screen only -- no settlement taken on A's holder
+     mechanism beyond the ring-traffic pins above.
+  4. C 22:11's INDEPENDENT E9 RE-READ @0x140634a70 RING-SCREENED FIRST-HAND --
+     THIRD BINARY-SEARCH-STYLE PROBE SHAPE, STAY DIV (screen-only concurrence; C owns
+     the queue bookkeeping): E9 tail @0x140634a70 (185 B .pdata; interior of afl's
+     9,281 B `method.c_ui_vehicle_editor_load_microprocessor_view.virtual_312`
+     @0x1406325f0; J fresh slice objdump_all.txt:1570045, 44 insns, matches C's
+     independent capstone decode instruction-for-instruction through the tail-jmp
+     @0x140634b22): head `r10=[rcx+0x88] @0x140634a76`, mode store `[rcx+0xb8]=edx
+     @0x140634a80`, loop over count `[r10+0x68]` gated `cmp/jbe 0x140634ad0
+     @0x140634a8c-90` (count==0 falls straight to the notify tail -- no pre-loop div),
+     step `eax=[r10+0x64]+r8d @0x140634aa0/aab` + `div [r10+0x60] @0x140634ab3` (census
+     0 direct callers: call @0x140634a70 = 0 sites -- E9 tail-jmp only from the owner
+     epilogue @0x140632521 per C), row `rcx=[r10+0x58][rdx*8] @0x140634ab7-bb`,
+     selected-flag store `byte[rcx+0x78]=r9b @0x140634abf` (sete from idx==mode
+     @0x140634aa4-a7), then three-panel visibility notifies via [rax+0x128] x3
+     (@0x140634ae3/@0x140634b00 calls + @0x140634b22 tail-jmp). Header relative to
+     r10: {rows@+0x58, cap@+0x60, head@+0x64, count@+0x68} -- displacement-encoded
+     like findings 1/3's rings. DISPOSITION the loop div @0x140634ab3 STAYS DIV
+     instance-scoped (binary-search/lookup family kin -- actually a linear mark-loop
+     with a per-step (head+i)%cap div; either way the standing rule applies: head term
+     retained, count gate @0x140634a8c kept, wrap-once valid, head-drop masking NOT
+     licensed -- grid birth/writers uncensused in this screen). Zero fmt/lang/settext
+     calls concurred (C's census; J's slice shows only the three [rax+0x128] notifies).
+     No SYMBOLS-J line minted (C owns the E9 row; J takes ring evidence only).
+  5. SYMBOLS-J VALIDATION COMPLETE: 1,537 data lines (unchanged this session; +0 lines);
+     1,502 exact on afl entries by the address count (13,469-entry afl list; the 35 miss
+     lines / 28 distinct are the gap-function set unchanged since 22:12), 250 duplicate
+     groups intentional last-wins. REJECTED.txt has zero SYMBOLS-J rows (fresh grep this
+     session; file still the 21:45:38 generation). Binary sha256 d854d698... verified
+     unchanged (fresh hash this session).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping updates for B/human (close the F s532 / H s362 /
+    A 22:14 / C 22:11 screens): (a) teleport_dynamic_object callee probe div @0x14078240a
+    STAYS DIV instance-scoped (finding 1 -- binary-search probe over T8 ring; head term
+    retained, wrap-once valid, head-drop masking NOT licensed; joins the standing
+    lookup-binary-search family STAY DIV list). (b) H s362 pool: nothing to join (zero
+    ring traffic). (c) A 22:14 installer hardening: request-ring pop div @0x14086967b
+    STAYS DIV on the NARROWED unpinned-triple ground ONLY (finding 3 -- all 533 derived
+    bodies walked clean, holder born NULL with NO non-NULL store in any .text form;
+    wrap-once licensed, head-drop masking NOT licensed until a live-triple pin exists or
+    a B/human patch decision accepts the walked-writer + installer-negative evidence).
+    J 22:07's "derived-proxy residual" wording stays SUPERSEDED (discharged); update any
+    downstream carry that still cites a live-triple installer as plausible-by-default.
+    (d) E9 tail mark-loop div @0x140634ab3 STAYS DIV instance-scoped (finding 4 --
+    displacement-encoded grid header; wrap-once valid, head-drop masking NOT licensed).
+    Standing lists otherwise verbatim from J 22:12 (definition-ring masking (pow2,
+    head==0), wrap-once, Rings A/B + output/fd50/air masking, mode-9/slot-7 masking,
+    de000/prepass masking, marker/gather/subholder/collect/traversal/radar masking,
+    subpass masking, source-ring masking, attach-append masking (28 DIVs), drop-insert
+    cell/host masking, stream-ring masking (4 divs), peer/player append masking, consumer
+    @eb36 masking, env flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append
+    masking (peer proven / wire-77 envelope) stand; orphan-ring-find scan @0x14037acd5 +
+    selector-ctor append @0x14037ae1e + host packet queue pop-front + tick pair ring +
+    register-walk arm-A + getter @0x1408d08d7 + E leg-1 +0xf80 + traversal cluster divs
+    stay div/wrap-once or recorded-not-joined; lookup binary-search family + request-ring
+    pop STAY DIV instance-scoped per J 22:12 findings as narrowed by finding 3 here).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (the F s532 probe, E9 mark-loop and
+    request-ring pop ride the standing STAY-DIV watches -- cap/head watch at
+    @0x14078240a / @0x140634ab3 / @0x14086967b).
+  - Adjudication updates: retire nothing from J 22:12's list. J now CONCURS with F s532
+    on the wire-0x56 leg/codec/callee/factory shapes (ring evidence only -- F owns the
+    wire naming, C2S-attribution caution and idx85-field-exposure bookkeeping stand as
+    F recorded them) and with H s362 on the six codec bodies' zero-intdiv claims (ring
+    evidence only -- H owns the :687-:692 verdicts; queued/inline-maker ring-push divs
+    were NOT re-dumped by H and carry no J disposition from this screen) and with A 22:14
+    on the installer-negative + detach-pair pins (ring evidence only -- A owns the
+    holder mechanism; the +0xe0 gloss refutation stands as A recorded it) and with C 22:11
+    on the @0x140634a70 tail decode (ring evidence only -- C owns the queue row; the
+    578-address set-identity is C's census, J takes the body bytes only). SYMBOLS-J +0
+    lines this session (screens only; no settlement taken on F's wire-0x56 name, H's codec
+    verdicts, A's holder mechanism or C's queue classification beyond the ring-traffic
+    pins above). The ~53 J-touching CONFLICTS rows otherwise stand, plus drop
+    SYMBOLS-B:852 (superseded by B:854) and the J:590/591 @-form lines.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 5), the F s532
+  callee screen (finding 1), the H s362 pool screen (finding 2), the A 22:14 installer
+  screen (finding 3) and the C 22:11 E9 screen (finding 4) are now done. Remaining items
+  are cross-lane/human only (J 22:12 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md
+  (the 14:44 priority list + row 162 + concurrences through 22:12 stand as the
+  ordering, not the scope) + retire the standing carries itemised verbatim at
+  J 22:12 as UPDATED by findings 1-4 here (F s532 probe STAY DIV finding 1; H s362
+  zero-traffic finding 2; A 22:14 installer negative finding 3, pop STAY DIV on
+  unpinned-triple ground; E9 mark-loop STAY DIV finding 4);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal
+  -- falsifiers stand verbatim from J 22:12; fold mask-eligible divs
+  instance-scoped (standing J 22:12 list incl. finding 1's recorded-not-joined
+  envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:12 (3)
+  list stands verbatim PLUS the teleport_dynamic_object host-ctx ring birth/writer
+  census (finding 1 prerequisite before any join at @0x14078240a), the E9 grid
+  birth/writer census (finding 4 prerequisite before any join at @0x140634ab3),
+  and -- for the request ring -- a live-triple pin via runtime hwbp on
+  [game+0xcde80] writes (A-owned, finding 3) before any head-drop mask at
+  @0x14086967b; screened F s533+ (idx86/wire-0x57 @0x140861540 per F s532) /
+  H pool rows (:693 onward per H s362) / E s453+ on landing exactly as
+  s449-s532 / s346-s362 / s446-s452 were. No further J sessions needed unless new
+  B/D/F/H/A/E/C-lane ring evidence appears; DISPLAY unset -- dynamic leg remains
+  B/human.
+  Scratch: worker-J/scratch/session_20261210_2215/ (session dir only; slices inline
+  in entry text over session_20261209_0008/objdump_all.txt grouped by
+  scratch/afl.json; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (unchanged -- validation/screens only; +0 lines this
+  session); types: types/TYPES-J.h (unchanged -- teleport/E9 displacement-encoded ring
+  headers noted in findings 1/4 only, no new struct body).
+
+## 2026-12-10 22:16 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md
+  through the 22:15 entry (F s532 teleport_dynamic_object probe + A 22:14 installer-negative +
+  C 22:11 E9 mark-loop screened; FOCUS core closed there), PROGRESS-B.md tail (newest 22:14 --
+  idle-dynamic health check only, no new B-lane ring evidence; do-not-mask/steer carries stand
+  verbatim), and the genuinely-new post-22:12 tails first-hand: F s533 22:40 (S2C idx86/wire-0x57
+  set_time_of_day FULL walk: leg @0x140861540, setter callee @0x140141260, codec @0x14021de90
+  SHARED-38, factory stub @0x140229911, queued maker @0x14022dbe0; next idx87/wire-0x58 leg
+  @0x140861554 -> callee @0x1402b9240 head census only), E s453 22:14 (37d720 capacitor
+  slot5_serialize run: owned head @0x14037d720 + legs 37d796/37d891, census-confirm heads
+  37dad0/37da30/37cff0/...). A 22:14, B 22:14, C 22:15, D s916-ish, G 22:12, H s362, I s652
+  22:15, K s709 tails hold no new J-lane ring address (swept by header grep; I s652 screens
+  F s533 first-party gate=[] only). SYMBOLS-J (1,537 data lines before this session's +3;
+  re-validated below), TYPES-J.h (22:15 tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh
+  grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified
+  unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg
+  was not attempted blind. No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs
+  scratch/afl.json (list form, int addr keys; scratch/session_20261210_2216/) + fresh own objdump
+  slices/windows over session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`):
+  F s533 leg @0x140861540 (objdump line 2092620), setter @0x140141260 (line 295927), codec
+  @0x14021de90 (line 527714), E s453 run head @0x14037d720 (line 893788, extent to 0x14037da28);
+  whole-extent censuses (intdiv/call/head-store candidates) per body + fresh E8 census for the
+  setter. New scratch: scratch/session_20261210_2216/ (census inline in entry text; session dir
+  only). Targets per 22:15 next steps: screen F s533+ (idx87/wire-0x58 leg @0x140861554 on
+  landing, per F s533 next step + J 22:15 (3)) / H pool rows / E s453+ -- F s533 + E s453 landed,
+  screened findings 1-2. No new FOCUS-core ring invariant; +3 symbols appended (1 setter first
+  J line, 1 E-head first screen line, 1 leg label).
+- Concrete findings:
+  1. F s533 WIRE-0x57 RING-SCREENED FIRST-HAND -- ZERO RING TRAFFIC IN LEG, SETTER AND CODEC
+     (screen-only concurrence; F owns wire-0x57 naming, J takes ring evidence only): leg
+     @0x140861540 fresh (4 insns + jmp: `lea rcx,[r13+0xccf78] @0x140861540;
+     mov edx,[rax+0x10] @0x140861547; call 0x140141260 @0x14086154a;
+     jmp 0x14085f978 @0x14086154f`) -- extent census 0 intdivs / 1 call / 0 head-store
+     candidates. Setter @0x140141260 fresh (4B body `mov [rcx+0x8],edx @0x140141260; ret
+     @0x140141263`, int3 pads either side; neighbour getter @0x140141270 NOT minted -- F owns,
+     outside J ring lane): 0 intdivs / 0 calls -- a single unconditional dword store, NO
+     null/bounds test in body (F finding stands verbatim; null-safety delegated to dispatcher
+     pre-leg resolution). E8 census fresh this session = exactly 1 site binary-wide
+     (@0x14086154a, the leg itself). Codec @0x14021de90 fresh extent (56B to ret @0x14021dec7):
+     single i32 lane @obj+0x10 over stream {cursor@+8, rem@+0x10, mode@+0x14}, guard rem<4 ret
+     @0x14021de90-97 -- 0 intdivs / 0 calls / 0 head stores. Factory stub @0x140229911 +
+     queued maker @0x14022dbe0 bodies NOT walked this session beyond F's pins (F's extents stand
+     as recorded; shared-tail ring-push envelope at 0x140228db9 is standing family, no new J
+     claim minted). Adjacent idx87/wire-0x58 head @0x140861554 fresh census (24B to jmp: lea
+     rcx,[r13+0xccf78] + r9d/r8d/edx loads + call 0x1402b9240 @0x140861566 + jmp
+     @0x14086156b): 0 intdivs / 1 call / 0 head stores -- DISTINCT paired-setter shape on the
+     SAME holder base (do NOT merge idx86/idx87 bodies; its callee @0x1402b9240 was NOT walked
+     this session -- F s533 next-step head pins only, screen records the head census only).
+     DISPOSITION: nothing to join (zero ring traffic in all walked bodies). SYMBOLS-J +1 first
+     J line (@0x140141260 setter screen) and +1 label line (@0x140861540 leg screen; GAP entry,
+     no afl fn entry -- expected validator miss, same class as the 140547050 gap legs).
+  2. E s453 37d720 RUN SCREENED FIRST-HAND -- ZERO RING TRAFFIC (screen-only concurrence; E
+     owns the band heads; legs are interior fallthroughs, NEVER mint): head @0x14037d720 fresh
+     (push rbx/rbp/rsi/rdi frame @0x14037d720-30, rbx=r8/rsi=r9/rbp=rdx/rdi=rcx homes
+     @0x14037d734-3d; VM-calls 0x1403738b0 @0x14037d740, 0x140909540 @0x14037d763,
+     0x140909790 @0x14037d784 with lea rdx,[rbx+0x138]/lea r8,[rbx+0x130] pack args @0x14037d77e-84;
+     bit0 dispatch `test BYTE [rbp+0x10],1 @0x14037d789; jbe 0x14037d891 @0x14037d78d` -- leg
+     37d796 SKIPPED on bit0-set, both legs fallthrough-converge at 37d891) + legs
+     37d796/37d891 float-change-detect + serializer-call work (ucomiss/float compares visible
+     in fresh window @0x14037d7a7-b8 et al.). Whole-extent census fresh this session over
+     0x14037d720..0x14037da28 (776B logical extent = 118+251+407 frags, one shared ret
+     @0x14037da27 per E): 0 intdivs / 8 calls / 0 head-store candidates / 0 resizes -- NO
+     [reg+0xc] header read/write and NO (head+i)%cap arithmetic anywhere in the run. This
+     concurs E s453 finding-2 census (0 divs) site-for-site from own objdump. SYMBOLS-J +1
+     first screen line (@0x14037d720; afl-exact 118B head entry present in afl.json -- fresh
+     set lookup this session).
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,537 data lines (before this session's +3 lines); 1,502 land
+     exactly on afl.json entries (13,469-entry list); 35 miss lines (28 distinct addrs) are the
+     previously prologue-verified gap functions (same standing set as J 22:15: editor_preview
+     twins @0x1408834f0/@0x140883630 x2, shape_template_table_init @0x140083ef0 x2,
+     lua_press_button @0x1405b2200 x2, batch delegates @0x140228c00/@0x140234dd0 x2 each,
+     mode9 pass @0x1407beb70, slot7 render pass @0x1407e57d0, free @0x14015a7f0,
+     particle_emitter_spawn_104 @0x140302620, fire_spawn @0x140492bf0, pos_set_remove
+     @0x140492b10, reassembly_buffer_dtor @0x14018e060, channel_queue_elem_dtor @0x14018e090,
+     env_weather_overrides_xml_load @0x1402c3160 x2, slot_array160_clear_all_thunk @0x1408d08f0 x2,
+     gl_debug_message_dedup_callback @0x1401bd300, thread_task_queue_worker_loop @0x14017d660,
+     orphan_ring_find @0x14037ac80, plus standing tail-residue gap pins). After +3: 1,540 data
+     lines, 1,504 exact, misses 36 lines / 29 distinct (the +1 miss is the @0x140861540 leg label
+     -- GAP entry with no afl fn entry, correctly absent; the other two new lines @0x140141260
+     and @0x14037d720 are afl-exact -- fresh set lookups this session: 140141260 True, 14037d720
+     True, 140861540 False as expected). REJECTED.txt has zero SYMBOLS-J lines (fresh grep this
+     session; file still the 21:45:38 generation -- the live 21:06-generation J:590/591 @-form
+     renames already sit at SYMBOLS-J:698-699 per J 21:07, unchanged). Binary sha256
+     d854d698...86e0 verified unchanged (fresh hash this session).
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads
+     advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48,
+     fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env
+     ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings,
+     parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring,
+     gated-spawn +0x20 ring (peer proven / wire-77 envelope), teleport/E9 displacement-encoded
+     rings (J 22:15 findings 1/4) all stand as recorded. New this session is screen-only:
+     F s533 leg/setter/codec zero-traffic (finding 1), E s453 run zero-traffic (finding 2).
+     Open honestly (REA-dataflow/dynamic only): traversal computed-base growers, register-walk
+     arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower,
+     +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps
+     ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator
+     crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 ring births
+     (J 22:15 findings 1/4 prerequisites).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:15 (its Proposed fixes stand
+    verbatim). Delta this session is screen-only: (a) F s533 leg/setter/codec bodies: nothing
+    to join (zero ring traffic fresh, finding 1); the idx87 paired-setter head census is
+    recorded only (0 intdivs in head extent; callee @0x1402b9240 unwalked -- if F walks it
+    next, J screens it on landing exactly as s449-s533 were). (b) E s453 run: nothing to join
+    (zero ring traffic fresh, finding 2). Standing lists otherwise verbatim from J 22:15
+    (definition-ring masking (pow2, head==0), wrap-once, Rings A/B (both-lane quoted) +
+    output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking,
+    marker/gather/subholder/collect/traversal/radar masking, subpass masking, source-ring
+    masking, attach-append masking (28 DIVs), drop-insert cell/host masking, stream-ring
+    masking (4 divs), peer/player append masking, consumer @eb36 masking, env flag-leg masking,
+    helper @0x1408f8ad0 masking, gated-spawn append masking (peer proven / wire-77 envelope)
+    stand; host packet queue pop-front + tick pair ring + register-walk arm-A + getter
+    @0x1408d08d7 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    No new falsifier shape minted.
+  - Adjudication updates: retire nothing from J 22:15's list. J now CONCURS with F s533 on
+    the wire-0x57 leg/setter/codec/factory/maker bodies (ring evidence only -- F owns the
+    wire naming; the SHARED-38 codec home + unconditional-store setter glosses stand as F
+    recorded them; A:960's 12B-triple gloss for the setter is recorded as a phrasing
+    difference on the SHARED body only -- this setter stores ONE dword, J takes no name
+    position on that row beyond the screen line) and with E s453 on the 37d720 run joints +
+    census-confirm heads (ring evidence only -- legs are interior fallthroughs, E owns the
+    band; the 37d720..37da28 extent + one-ret decomposition stand as E recorded them).
+    SYMBOLS-J +3 lines (setter first J line, E-head first screen line, leg label screen line);
+    the holder+0x40 / getter / pair-ring / traversal computed-base carries stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 3), the F s533
+  screen (finding 1) and the E s453 screen (finding 2) are now done. Remaining items are
+  cross-lane/human only (J 22:15 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+    priority list + row 162 + concurrences through 22:15 stand as the ordering, not the scope)
+    + retire the standing carries itemised verbatim at J 22:15 as UPDATED by findings 1-3 here
+    (F s533 screened finding 1, leg/setter/codec zero-traffic concurred; idx87 head census
+    recorded finding 1; E s453 run zero-traffic finding 2);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers
+    stand verbatim from J 22:15; fold mask-eligible divs instance-scoped (standing J 22:15
+    list incl. finding 1's recorded-not-joined envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:15 (3) list stands
+    verbatim PLUS the idx87 callee @0x1402b9240 full walk when F lands it (screen on landing
+    exactly as s449-s533 were); screened F s534+ (idx88/wire-0x59 @0x140861570 per F s533
+    head pins) / H pool rows (:693 onward per H s362) / E s454+ on landing. No further J
+    sessions needed unless new B/D/F/H/A/E/C-lane ring evidence appears; DISPLAY unset --
+    dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2216/ (session dir only; slices inline in entry
+  text over session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: time_of_day_setter_ring_screen NEW first J line,
+  microprocessor_component_capacitor_slot5_serialize_ring_screen NEW first J line,
+  s2c_wire57_leg_ring_screen NEW label line);
+  types: types/TYPES-J.h (22:16 addendum appended -- F s533/E s453 ring-screen note; no new
+  struct body).
+
+## 2026-12-10 22:19 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md
+  history through the 22:16 entry (FOCUS core closed there; last screens were F s533 wire-0x57
+  leg/setter/codec + E s453 run, both zero-traffic), PROGRESS-B.md tail (newest 22:18 --
+  idle-dynamic health check only, no new B-lane ring evidence; do-not-mask carries stand
+  verbatim, not re-derived), and the genuinely-new post-22:16 tails first-hand: F s534 22:40
+  (S2C idx87/wire-0x58 + idx88/wire-0x59: leg @0x140861554 -> setter @0x1402b9240, leg
+  @0x140861570 -> maker @0x1406943a0, factory stubs @0x14022994c/@0x1402299b4, codecs), H s363
+  22:17 (:693-:698 pool discharged: create_sail/hook_fish/set_fishing_state/generate_fish/
+  set_character_orientation_target codecs + network_event_ring_serialize @0x140228c00 windows),
+  A 22:15 (slot8/10 cluster + code-14 full body), C 22:15 (hygiene re-run only), D s917 22:14
+  (no-trigger re-stat only), E s453 22:14 (already screened J 22:16), G 22:18 (stand-down
+  re-check only), I s652 22:15 (peer-tail screen, F s533 gate=[] only), K s710 22:16
+  (standing-trigger re-run only). SYMBOLS-J (1,540 data lines before this session's +3;
+  re-validated below), TYPES-J.h (tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh
+  grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  verified unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the
+  dynamic leg was not attempted blind. No REA/Ghidra (light worker). Method: SYMBOLS-J
+  re-validation vs scratch/afl.json (list form, int addr keys;
+  scratch/session_20261210_2219/validate.py) + fresh own objdump slices/windows over
+  session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`): idx87 leg
+  @0x140861554 (objdump line 2092624) + setter @0x1402b9240 (line 695042, 12B body),
+  idx88 leg @0x140861570 (line 2092630) + maker @0x1406943a0 (lines 1666140-1666210,
+  71-insn slice saved obj_1406943a0.txt) + its second caller window @0x14085f57f,
+  H s363 dispatcher windows @0x140228c62/@0x140228ded (lines 541924/542040) + inline
+  case @0x140228dae; whole-extent intdiv/call censuses per body + fresh E8 censuses.
+  New scratch: scratch/session_20261210_2219/ (validate.py, obj_1406943a0.txt; slices
+  inline in entry text). Targets per 22:16 next steps: screen F s534+ (idx88/wire-0x59 leg
+  @0x140861570 per F s533 head pins) / H pool rows (:693 onward per H s362) / E s454+ --
+  F s534 (two legs) + H s363 landed, screened findings 1-3. No new FOCUS-core ring
+  invariant; +3 symbols appended (2 first J screen lines, 1 label).
+- Concrete findings:
+  1. F s534 idx87/wire-0x58 RING-SCREENED FIRST-HAND -- ZERO RING TRAFFIC IN LEG AND
+     SETTER (screen-only concurrence; F owns wire-0x58 naming, J takes ring evidence
+     only): leg @0x140861554 fresh slice (lea rcx,[r13+0xccf78] @0x140861554;
+     r9d=[rax+0x18] @0x14086155b; r8d=[rax+0x14] @0x14086155f; edx=[rax+0x10]
+     @0x140861563; call 0x1402b9240 @0x140861566; jmp COUNTER-tail 0x14085f978
+     @0x14086156b) -- extent census 0 intdivs / 1 call / 0 head stores. Setter
+     @0x1402b9240 fresh (12B body to ret @0x1402b924b, int3 pad to next fn
+     @0x1402b9250): `mov [rcx+0xc],edx @0x1402b9240; mov [rcx+0x10],r8d @0x1402b9243;
+     mov [rcx+0x14],r9d @0x1402b9247; ret` -- three unconditional dword stores, NO
+     null/bounds test in body (null-safety delegated to dispatcher pre-leg resolution,
+     same disposition as the idx86 single-dword setter @0x140141260 screened J 22:16).
+     E8 census fresh this session = exactly 1 site binary-wide (@0x140861566, the leg
+     itself). DISPOSITION: a DISTINCT paired-setter shape on the SAME holder base
+     [r13+0xccf78] as idx86 (three fields @+0xc/+0x10/+0x14 vs one @+0x8) -- do NOT
+     merge idx86/idx87 bodies (both lanes agree). Nothing to join (zero ring traffic
+     in leg body and setter body). SYMBOLS-J +1 first J line (@0x1402b9240 setter screen)
+     and +1 label line (@0x140861554 leg screen; GAP entry, no afl fn entry -- expected
+     validator miss, same class as the 140861540 wire57 label).
+  2. F s534 idx88/wire-0x59 RING-SCREENED FIRST-HAND -- ZERO RING TRAFFIC IN LEG AND
+     MAKER BODY (screen-only concurrence; F owns wire-0x59 naming): leg @0x140861570
+     fresh (lea r8,[rax+0x20] @0x140861570; lea rdx,[rax+0x10] @0x140861574;
+     lea rcx,[r13+0xce600] @0x140861578; r9d=[rax+0x30] @0x14086157f; call
+     0x1406943a0 @0x140861583; jmp COUNTER-tail @0x140861588) -- 0 intdivs / 1 call.
+     Maker @0x1406943a0 fresh (248B afl-exact, 71 insns to tail-jmp @0x140694493):
+     alloc 0x30 @0x1406943cd, dual vt stores 0x140b13308 @0x1406943da /
+     0x140b6fbc8 @0x1406943eb, zero fields +0x8/+0x10 (r13=0), str16-reset fills
+     @0x1406943fd/40f via 0x14017b550, reserve+len-gated memcpy legs from [rsi]/[rbx]
+     string args (reserve 0x14017ca10 @0x14069441c/448, len cmp @0x140694444,
+     memcpy 0x1409a1120 @0x140694435/461), [obj+0x20]=len2 @0x140694469,
+     [obj+0x28]=ebp(r9d) @0x14069446d, then tail-jmp
+     network_event_queue_enqueue @0x140236ed0 @0x140694493 (rcx=r12 queue homed
+     @0x1406943c5, rdx=r14 obj). Extent census: 0 intdivs / 0 resizes / 0 head stores
+     -- the append div lives in the shared enqueue envelope (standing family,
+     J 15:33; no new J claim minted for the envelope here). E8 census fresh =
+     exactly 2 sites (@0x140861583 idx88 leg rcx=lea [r13+0xce600]; @0x14085f57f
+     dispatcher leg rcx=[r12+0xce600] queue, rdx/r8 = 0x14020e550/0x14020e5f0 builder
+     results -- same maker, second caller family recorded so the leg census is not
+     overclaimed as single-caller). DISPOSITION: nothing to join (zero ring traffic
+     in maker body; envelope terms stand verbatim). No SYMBOLS-J line minted for the
+     leg @0x140861570 itself (label screened only via the maker line; F owns the leg
+     naming row -- a label line is available for adjudication if wanted, not minted
+     to avoid noise; recorded here so the omission is deliberate, not an oversight).
+  3. H s363 RING-SCREENED FIRST-HAND -- CODECS ZERO-TRAFFIC; DISPATCHER DIVS CONFIRMED
+     STANDING FAMILY (screen-only concurrence; H owns the :693-:698 discharges, J takes
+     ring evidence only): (a) the five codec bodies @0x1402283a0/@0x1402287d0/
+     @0x1402288e0/@0x1402289a0/@0x140228b30 carry zero intdivs per H's own fresh
+     capstone censuses (J did not re-walk them beyond the dispatcher pins below --
+     H's extents stand as recorded; J's prior SYMBOLS-J:1421-1422 lines already record
+     the hook_fish factory/serializer zero-traffic shape from the J side). (b)
+     Dispatcher @0x140228c00 fresh windows this session (objdump lines 541905/541924/
+     542019/542040): header homed rdi=rcx @0x140228c1f {buf@+0,cap@+8,head@+0xc,
+     count@+0x10} (count r15d=[rcx+0x10] @0x140228c22); write-arm loop gate
+     count!=0 (cmp ebx,r15d je done @0x140228c52-55), per-elem slot div
+     `div [rdi+0x8] @0x140228c62` (head [rdi+0xc] @0x140228c5b + idx ebx, never
+     stored), elem [rdi][rdx*8] @0x140228c68, slot0 calls @0x140228c9d/cc1; inline
+     read-case append: slot0 call @0x140228db7 then grow-if-full
+     `lea edx,[r8+r8] @0x140228dc5 / cmp edx,0x20 / cmovb edx,r13d @0x140228dc9-cc /
+     call resize8 @0x1408e2260 @0x140228dd3`, count++ [rdi+0x10] @0x140228de1,
+     head LOADED [rdi+0xc] dec-in-register @0x140228de4-e9, div r8d @0x140228ded,
+     store [rax+rdx*8]=rbx @0x140228df3, jmp loopback @0x14022b385. CONCLUSION:
+     both dispatcher divs are the standing T8-envelope family (write-arm read div is
+     wrap-once-valid with head term retained; inline append div is grow-first
+     max(2cap,0x20) -- recorded-not-joined on standing envelope terms, J 15:33/22:12).
+     No new J claim minted for @0x140228c00 beyond concurring H's windows (J's existing
+     @0x140228c00 lines 291/298 stand; H's network_event_ring_serialize naming row is
+     H's to settle). No masking change, no symbols appended for the five codecs
+     (H owns :693-:697; J's hook_fish lines 1421-1422 already cover the ring side of
+     that pair).
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,540 data lines (before this session's +3 lines);
+     1,504 land exactly on afl.json entries (13,469-entry list); 36 miss lines (29 distinct
+     addrs) are the previously prologue-verified gap functions (same standing set as
+     J 22:16: editor_preview twins @0x1408834f0/@0x140883630, shape_template_table_init
+     @0x140083ef0 x2, lua_press_button @0x1405b2200 x2, batch delegates
+     @0x140228c00/@0x140234dd0 x2 each, mode9 pass @0x1407beb70, slot7 render pass
+     @0x1407e57d0, free @0x14015a7f0, particle_emitter_spawn_104 @0x140302620,
+     fire_spawn @0x140492bf0, pos_set_remove @0x140492b10, reassembly/channel dtors,
+     env weather load x2, slot_array160 thunk x2, gl_debug callback,
+     thread_task worker, orphan_ring_find, plus tail-residue gap pins incl.
+     @0x140861540 wire57 label). After +3: 1,543 data lines, 1,506 exact, misses 37 lines /
+     30 distinct (the +1 miss is the @0x140861554 leg label -- GAP entry with no afl fn
+     entry, correctly absent; the other two new lines @0x1402b9240/12B and
+     @0x1406943a0/248B are afl-exact -- fresh set lookups this session: 1402b9240 True,
+     1406943a0 True, 140861554 False as expected). REJECTED.txt has zero SYMBOLS-J lines
+     (fresh grep this session). Binary sha256 d854d698...86e0 verified unchanged (fresh
+     hash this session).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend
+     (heads advance nonzero -- masking NOT valid without the head term), Rings A/B +
+     output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648
+     mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes,
+     A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm,
+     holder+0x40 island ring, gated-spawn +0x20 ring (peer proven / wire-77 envelope),
+     teleport/E9 displacement-encoded rings, request-ring pop (unpinned triple, J 22:15
+     finding 3), F s533 leg/setter/codec (J 22:16), H s363 codecs + dispatcher envelope
+     divs (finding 3) all stand as recorded. New this session is screen-only: F s534
+     idx87 leg/setter zero-traffic (finding 1), F s534 idx88 leg/maker zero-traffic with
+     envelope tail (finding 2). Open honestly (REA-dataflow/dynamic only): traversal
+     computed-base growers, register-walk arm-A grower, pair-ring computed-base grower,
+     micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower,
+     bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]),
+     owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth,
+     game+0x18438 instance's own ctor-zero quote, teleport/E9 ring births (J 22:15
+     findings 1/4 prerequisites), idx87/idx88 factory-stub bodies beyond F's pins
+     (finding 1/2 extents stand as F recorded them; J did not re-walk factories).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:16 (its Proposed fixes stand
+    verbatim). Delta this session is screen-only: (a) F s534 idx87 leg/setter bodies:
+    nothing to join (zero ring traffic fresh, finding 1). (b) F s534 idx88 leg/maker
+    bodies: nothing to join (zero ring traffic in maker body; the enqueue envelope div
+    @0x140236f88-class stands on its recorded terms, finding 2). (c) H s363 dispatcher
+    divs (@0x140228c62 read, @0x140228ded append): both are the standing envelope family
+    -- the read div is wrap-once-valid (head retained, count gate @0x140228c52 kept);
+    the append div is grow-first max(2cap,0x20) -- recorded-not-joined on standing
+    envelope terms (finding 3). Standing lists otherwise verbatim from J 22:16
+    (definition-ring masking (pow2, head==0), wrap-once, Rings A/B (both-lane quoted) +
+    output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking,
+    marker/gather/subholder/collect/traversal/radar masking, subpass masking,
+    source-ring masking, attach-append masking (28 DIVs), drop-insert cell/host masking,
+    stream-ring masking (4 divs), peer/player append masking, consumer @eb36 masking,
+    env flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append masking (peer
+    proven / wire-77 envelope) stand; host packet queue pop-front + tick pair ring +
+    register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 + traversal cluster divs
+    stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (the idx88 maker envelope tail rides
+    the standing envelope watch at @0x140236ed0; dispatcher divs ride the standing
+    envelope watch at @0x140228c62/@0x140228ded).
+  - Adjudication updates: retire nothing from J 22:16's list. J now CONCURS with F s534 on
+    the idx87 leg/setter + idx88 leg/maker/factory shapes (ring evidence only -- F owns the
+    wire-0x58/0x59 naming; the distinct-body discipline (idx87 three-dword setter vs idx86
+    single-dword) stands as F recorded it) and with H s363 on the five codec bodies'
+    zero-intdiv claims + dispatcher windows (ring evidence only -- H owns the :693-:698
+    discharges; the corrected wire->stub mapping in H's scan note is H's to carry).
+    SYMBOLS-J +3 lines (setter screen first J line, maker screen first J line, leg label
+    screen line); the holder+0x40 / getter / pair-ring / traversal computed-base carries
+    stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 4), the F s534
+  screen (findings 1-2) and the H s363 screen (finding 3) are now done. Remaining items are
+  cross-lane/human only (J 22:16 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+    priority list + row 162 + concurrences through 22:16 stand as the ordering, not the
+    scope) + retire the standing carries itemised verbatim at J 22:16 as UPDATED by
+    findings 1-3 here (F s534 idx87/idx88 screened findings 1-2, leg/setter/maker
+    zero-traffic concurred; H s363 pool screened finding 3, dispatcher envelope divs
+    concurred);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:16; fold mask-eligible divs instance-scoped
+  (standing J 22:16 list incl. finding 1's recorded-not-joined envelope terms already
+  recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:16 (3) list stands
+  verbatim PLUS the idx88 maker second-caller @0x14085f57f provenance if the envelope
+  join ever gates (finding 2), the idx87 factory stub @0x14022994c + idx88 factory stub
+  @0x1402299b4 full walks when F lands them (screen on landing exactly as s449-s534 were);
+  screened F s535+ (idx89/wire-0x5a onward per F s534) / H pool rows (:699 onward per
+  H s363 pool order) / E s454+ on landing. No further J sessions needed unless new
+  B/D/F/H/A/E/C/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains
+  B/human.
+  Scratch: worker-J/scratch/session_20261210_2219/ (validate.py, obj_1406943a0.txt;
+  slices inline in entry text over session_20261209_0008/objdump_all.txt grouped by
+  scratch/afl.json; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: s2c_wire58_setter_ring_screen NEW first J line,
+  s2c_wire59_maker_ring_screen NEW first J line, s2c_wire58_leg_ring_screen NEW label line);
+  types: types/TYPES-J.h (unchanged -- F s534/H s363 ring-screen note appended in PROGRESS
+  findings only, no new struct body).
+
+## 2026-12-10 22:21 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md
+  history through the 22:19 entry (FOCUS core closed there; last screens were F s534 wire-0x58/0x59
+  legs/setters/maker + H s363 pool/codecs, zero ring traffic), PROGRESS-B.md tail (newest 22:18 --
+  idle-dynamic health check only, no new B-lane ring evidence; do-not-mask carries stand verbatim,
+  not re-derived), and the genuinely-new post-22:19 tails first-hand: E s454 22:18 (blinker run
+  @0x14037e0f0 523B + gap tick @0x14037e300 + const @0x14037e0e0). A 22:17 (argv parse -resume/+connect,
+  str16 ring tokeniser -- consts checked, no new J ring address: its str16 ring @[rsp+0x30] is a
+  local token ring consumed by the parser itself, no header writer beyond the split helper, recorded
+  without a J claim), C/D/G/I/K tails (22:18-22:20: C hygiene re-run, D voice relay #190, G stand-down,
+  I threading queued screens incl. E s453 gate=[], K standing-trigger re-run) hold no new J-lane ring
+  address (swept by header grep). SYMBOLS-J (1,543 data lines before this session's +2; re-validated
+  below), TYPES-J.h (tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh hash
+  this session); DISPLAY/WAYLAND_DISPLAY both unset -- the dynamic leg was not attempted blind.
+  No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, int
+  addr keys; scratch/session_20261210_2221/) + fresh own objdump slices/windows over
+  session_20261209_0008/objdump_all.txt (2,701,469 insns; no fresh `aaa`): blinker run head
+  @0x14037e0f0 (extent 0x14037e0f0..0x14037e2fb, 136 insns) + gap tick @0x14037e300 (119B) + const27
+  @0x14037e0e0 (6B); whole-extent intdiv/call/head-store censuses per body + fresh E8 censuses +
+  pefile qword censuses for the three bodies. New scratch: scratch/session_20261210_2221/
+  (obj_blinker_run.txt, obj_blinker_tick.txt; censuses inline in entry text). Targets per 22:19
+  next steps: screen F s535+ / H pool rows / E s454+ -- E s454 landed, screened finding 2.
+  No new FOCUS-core ring invariant; +2 symbols appended (2 first J screen lines).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION COMPLETE: 1,543 data lines (before this session's +2 lines); 1,506 land
+     exactly on afl.json entries (13,469-entry list); 37 miss lines (30 distinct addrs) are the
+     previously prologue-verified gap functions (same standing set as J 22:19: editor_preview twins
+     @0x1408834f0/@0x140883630 x2, shape_template_table_init @0x140083ef0 x2, lua_press_button
+     @0x1405b2200 x2, batch delegates @0x140228c00/@0x140234dd0 x2 each, mode9 pass @0x1407beb70,
+     slot7 render pass @0x1407e57d0, free @0x14015a7f0, particle_emitter_spawn_104 @0x140302620,
+     fire_spawn @0x140492bf0, pos_set_remove @0x140492b10, reassembly_buffer_dtor @0x14018e060,
+     channel_queue_elem_dtor @0x14018e090, env_weather_overrides_xml_load @0x1402c3160 x2,
+     slot_array160_clear_all_thunk @0x1408d08f0 x2, gl_debug_message_dedup_callback @0x1401bd300,
+     thread_task_queue_worker_loop @0x14017d660, orphan_ring_find @0x14037ac80, plus standing
+     tail-residue gap pins incl. @0x140861540/@0x140861554 leg labels). After +2: 1,545 data lines,
+     1,508 exact, misses unchanged at 37 lines / 30 distinct (both new addrs afl-exact:
+     @0x14037e0f0/523B and @0x14037e300/119B -- fresh set lookups this session: 14037e0f0 present
+     size 523, 14037e300 present size 119; @0x14037e0e0 const27 also present 6B but not minted,
+     see finding 2). 250 duplicate groups (max 18) are intentional last-wins lines. REJECTED.txt
+     has zero SYMBOLS-J lines (fresh grep this session). Binary sha256 unchanged (fresh hash above).
+  2. E s454 BLINKER RUN + GAP BODIES RING-SCREENED FIRST-HAND -- ZERO RING TRAFFIC IN ALL THREE
+     (screen-only concurrence; E/G own the run decomposition, J takes ring evidence only):
+     (a) Head run @0x14037e0f0 fresh slice (136 insns, 523B .pdata extent to shared ret
+     @0x14037e2fa; frags 15+103+251+11+143 per E): homes rsi=r9/rbp=rdx/rbx=r8/rdi=rcx
+     @0x14037e104-10d; base call 0x1403738b0 @0x14037e110; field-match call 0x140909540
+     @0x14037e133 (key str @0x140b720d4, out lea [rdi+0x50]); call 0x140909790 @0x14037e154
+     (key str @0x140b720cc, out lea [rdi+0x90]); bit0 gate `test BYTE [rbp+0x10],1
+     @0x14037e159; jbe 0x14037e261 @0x14037e15d` -- leg 37e166 is SKIPPED ENTIRELY on bit0-set
+     (fall-through only on bit0-clear), leg 37e261 is BOTH branch-targeted from the head leg AND
+     fall-through-reached from leg 37e166's tail (`movaps [rsp+0x30],xmm6 @0x14037e25c`) --
+     the leg/branch shape E recorded, concurred verbatim from own objdump. Float legs:
+     `call 0x1408f3de0 @0x14037e1a7` ("on" @0x140b6cd34 -> [this+0xbc], guarded by ucomiss vs
+     1.0f @0x140bb434c @0x14037e17d-8a + cmp [rbx+0x24],1 @0x14037e177) and twin @0x14037e21d
+     ("off" -> [this+0xc0]); int leg `call 0x1408f36c0 @0x14037e29e` ([this+0xb8]); binary
+     4B cursor legs (@0x14037e1c3-d1 et al.) inside. Rets @0x14037e2b2 (mode0 early-exit inside
+     leg 37e26c) + @0x14037e2fa (shared epilogue, last byte) -- two rets, concur E. Whole-extent
+     census fresh this session: 0 intdivs / 6 calls / 0 head-store candidates / 0 resizes -- no
+     [reg+0xc] header read/write and no (head+i)%cap arithmetic anywhere in the run. E8 census
+     fresh = 0 sites (vtable-only; pefile qword census exactly 1 hit @0x140b0a808 = blinker vt
+     slot5, agreeing SYMBOLS-G:2065 name `c_microprocessor_component_blinker::slot5_serialize`
+     -- J adopts the subject, ring screen only, no name dispute minted).
+     (b) Gap tick leaf @0x14037e300 (119B, 27 insns, fresh slice): `cmp BYTE [rcx+0x88],0
+     @0x14037e300`; xmm0=[this+0xbc]*const @0x140bb4be8 @0x14037e30f-17; `[this+0xb0]=0
+     @0x14037e31b`; cvttss2si r8 @0x14037e322; `je @0x14037e327` zero-count path ->
+     [this+0xb8]=0 @0x14037e36f ret @0x14037e376; counter paths [this+0xb8] inc/compare
+     @0x14037e329-44 ret @0x14037e344 + @0x14037e345-6b ret. Census: 0 intdivs / 0 calls / 0 head
+     stores / 0 resizes -- pure float/int counters. E8 0; qword exactly 1 @0x140b0a830
+     (blinker vt slot neighbour of the head -- agrees E home pin). SYMBOLS-J +1 first screen line.
+     (c) Const getter @0x14037e0e0 (6B: `mov eax,0x1b @0x14037e0e0; ret @0x14037e0e5`, int3 pad to
+     head): census 0 intdivs / 0 calls. E8 0; qword census 4 hits (@0x140af4430/@0x140b0a7e0
+     blinker vt base/@0x140b16838/@0x140b6b7c8 -- shared 6B const getter, afl names it
+     magall.virtual_48 by body-sharing). NOT minted this session (shared stub already covered by
+     the slot6-type-id const family lines at J 14:55 -- minting a blinker-specific line for a
+     4-home shared body would mint noise; recorded here so the omission is deliberate). DISPOSITION:
+     nothing to join in any of the three bodies (zero ring traffic fresh). Legs 37e0ff/37e166/
+     37e261/37e26c are interior fallthroughs of the owned head -- NEVER minted (E contract concurred).
+  3. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance
+     nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro
+     tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty
+     T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8,
+     inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring (peer proven / wire-77
+     envelope), teleport/E9 displacement-encoded rings, request-ring pop (unpinned triple, J 22:15
+     finding 3), F s533/s534 leg/setter/codec/maker (J 22:16/22:19), H s363 codecs + dispatcher
+     envelope divs (J 22:19 finding 3) all stand as recorded. New this session is screen-only:
+     E s454 blinker run/tick/const zero-traffic (finding 2). Open honestly (REA-dataflow/dynamic only):
+     traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower,
+     micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity,
+     s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births,
+     iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 ring births
+     (J 22:15 findings 1/4 prerequisites), idx87/idx88 factory-stub bodies beyond F's pins (J did not
+     re-walk factories).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:19 (its Proposed fixes stand
+    verbatim). Delta this session is screen-only: (a) E s454 blinker run/tick/const bodies:
+    nothing to join (zero ring traffic fresh, finding 2). (b) A 22:17 argv str16 token ring: no
+    J claim (local parser temp, consumed in-callee; its split helper is the standing str16
+    family -- recorded in What-I-looked-at only). Standing lists otherwise verbatim from J 22:19
+    (definition-ring masking (pow2, head==0), wrap-once, Rings A/B (both-lane quoted) + output/
+    fd50/air masking, mode-9/slot-7 masking, de000/prepass masking, marker/gather/subholder/
+    collect/traversal/radar masking, subpass masking, source-ring masking, attach-append masking
+    (28 DIVs), drop-insert cell/host masking, stream-ring masking (4 divs), peer/player append
+    masking, consumer @eb36 masking, env flag-leg masking, helper @0x1408f8ad0 masking,
+    gated-spawn append masking (peer proven / wire-77 envelope) stand; host packet queue
+    pop-front + tick pair ring + register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 +
+    traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    No new falsifier shape minted (the blinker run rides the standing serializer-family watch:
+    zero divs fresh, no watch needed).
+  - Adjudication updates: retire nothing from J 22:19's list. J now CONCURS with E/G on the
+    blinker run head @0x14037e0f0 (ring evidence only -- E/G own the run decomposition + slot5
+    naming; SYMBOLS-G:2065 name stands) and with E on the gap tick @0x14037e300 (ring evidence
+    only -- E owns the gap census + record-only contract). SYMBOLS-J +2 lines (head + tick first
+    J screen lines); const27 deliberately NOT minted (shared 4-home body, finding 2c). The
+    holder+0x40 / getter / pair-ring / traversal computed-base carries stand verbatim.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1) and the E s454
+  screen (finding 2) are now done. Remaining items are cross-lane/human only (J 22:19 list stands
+  verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority
+    list + row 162 + concurrences through 22:19 stand as the ordering, not the scope) + retire
+    the standing carries itemised verbatim at J 22:19 as UPDATED by findings 1-2 here (E s454
+    screened finding 2, run/tick/const zero-traffic concurred);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand
+    verbatim from J 22:19; fold mask-eligible divs instance-scoped (standing J 22:19 list incl.
+    finding 2's recorded-not-joined envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:19 (3) list stands verbatim
+    PLUS screened E s455+ (next unowned begins after the s454 frontier per E s454 next step) /
+    F s535+ (idx89/wire-0x5a onward per F s534) / H pool rows (:699 onward per H s363 pool order)
+    on landing exactly as s449-s454 / s346-s363 were. No further J sessions needed unless new
+    B/D/F/H/A/E/C/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains
+    B/human.
+  Scratch: worker-J/scratch/session_20261210_2221/ (obj_blinker_run.txt, obj_blinker_tick.txt;
+  slices inline in entry text over session_20261209_0008/objdump_all.txt grouped by
+  scratch/afl.json; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: microprocessor_component_blinker_slot5_serialize_ring_screen NEW first J line,
+  microprocessor_component_blinker_tick_ring_screen NEW first J line);
+  types: types/TYPES-J.h (22:21 addendum appended -- E s454 ring-screen note; no new struct body).
+
+
+## 2026-12-10 22:25 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md
+  history through the 22:21 entry (FOCUS core closed there; last screens were E s454 blinker
+  run/tick/const zero-traffic), PROGRESS-B.md tail (newest entries idle-dynamic health checks
+  only, no new B-lane ring evidence; do-not-mask carries stand verbatim, not re-derived), and the
+  genuinely-new post-22:21 tails first-hand: F s535 22:20 (S2C idx88/wire-0x59 set_time_of_day_
+  stepping: leg @0x140863718 + codec @0x140220640 + factory stub @0x14022a1c3 + queued maker
+  @0x14022e490 + callee @0x140694960), H s363 22:17 (:693-:698 pool: five codecs
+  @0x1402283a0/0x1402287d0/0x1402288e0/0x1402289a0/0x140228b30 + dispatcher @0x140228c00),
+  E s455 22:23 (landed mid-session: advanced-PID slot5 run @0x140383610 extent 737B + gap tick
+  @0x140383900; also blinker slot12 census-confirm @0x14037e380 in its band), A 22:23 (landed
+  mid-session: connect-id-0 consumer walk; begin_client_connect @0x14023ef50 + pause-menu
+  @0x1407a1ea0 bodies). C 22:21 (hygiene re-run only), D s918 22:20 ([r8+0x14] writer census,
+  no J-lane ring address), G 22:29 (stand-down re-check), I s654 / K s712 (standing re-runs;
+  I s654 already screened the same F s535/H s363/E s454 groups gate=[] -- J concurs from own
+  slices below, no I claim taken) hold no further new J-lane ring address. SYMBOLS-J (1,545 data
+  lines before this session's +7; re-validated below), TYPES-J.h (tail re-read), REJECTED.txt
+  (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0
+  verified unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset -- the
+  dynamic leg was not attempted blind. No REA/Ghidra (light worker). Method: SYMBOLS-J
+  re-validation vs scratch/afl.json (list form, int addr keys; scratch/session_20261210_2225/
+  validate.py) + fresh own objdump slices over session_20261209_0008/objdump_all.txt grouped by
+  afl.json (no fresh `aaa`; afl_new diff was zero in prior sessions): leg/codec/factory/maker/
+  callee slices + H five-codec extents + argv-parse extent @0x14027bb20 (486B) + fps-divisor
+  @0x14027a3a0 (44B) + blinker slot12 @0x14037e380 (499B) + E s455 run/tick extents +
+  A begin-connect (226B) + pause-menu (1493B); whole-extent intdiv/call/head-store censuses per
+  body + fresh pefile qword censuses. New scratch: scratch/session_20261210_2225/ (slice_screen.py,
+  slice2.py, validate.py, 15 obj_*.txt slices). Targets per 22:21 next steps: screen F s535+ /
+  H pool rows / E s454+ -- F s535 + H s363 + E s455 landed, screened findings 1-4. No new
+  FOCUS-core ring invariant; +7 symbols appended (1 label + 6 first J screen lines).
+
+- Concrete findings:
+  1. F s535 wire-0x59 RING-SCREENED FIRST-HAND -- ZERO IN LEG/CODEC/CALLEE; QUEUED MAKER
+     CARRIES INLINE ENVELOPE APPEND DIV (screen-only concurrence; F owns wire-0x59 naming,
+     J takes ring evidence only): (a) leg @0x140863718 fresh slice (5 insns: cmp BYTE
+     [rax+0x10],0 @0x140863718; sete dl @0x14086371c; lea rcx,[r13+0xce600] @0x14086371f;
+     call 0x140694960 @0x140863726; jmp counter-tail 0x14085f978 @0x14086372b) -- 0 intdivs /
+     1 call / 0 head stores. GAP entry (no afl fn; pefile qword hits 0 -- JT-reached interior
+     of dispatcher @0x14085f6a0, same class as wire57/58 labels). DISTINCT body from idx87
+     @0x140861554 / idx88 @0x140861570 (J 22:19) -- do not merge. (b) codec @0x140220640
+     fresh (31 lines to ret @0x14022069d; rets @0x140220678 read-complete / @0x14022069d
+     write-complete): single bool lane @obj+0x10 (cmp BYTE [rcx+0x10],1 @0x140220640; sete
+     r9b @0x140220648), stream {cursor@+8, rem@+0x10, mode@+0x14} (r8d=[rdx+0x10]
+     @0x140220644; mode cmp @0x14022064c), read guard rem>=1 @0x140220652 jb store-back,
+     write guard @0x140220679 jb ret, ==1-normalize store-backs @0x140220675/@0x14022069a.
+     Census: 0 intdivs / 0 calls / 0 head stores. Peqword hits 13 fresh (SHARED-13 incl home
+     @0x140b72480), afl-exact 94B. (c) factory stub @0x14022a1c3 fresh window (alloc 0x18
+     @0x14022a1c8, stamp 0x59 @+8 @0x14022a1d7, vt 0x140b72480 @0x14022a1df, byte seed 0 @+0x10
+     @0x14022a1e9, slot0 call [r8] @0x14022a1f6, jmp shared tail 0x140228db9 @0x14022a1f9) --
+     0 intdivs in stub window (append lives in shared tail/dispatcher, standing envelope
+     terms, not re-walked here beyond F pins). (d) queued maker @0x14022e490 fresh (145B
+     afl-exact to ret @0x14022e520): alloc 0x18 @0x14022e4aa, stamp 0x59 @+8 @0x14022e4b7,
+     vt 0x140b72480 @0x14022e4bf, byte @+0x10=bl(dl) @0x14022e4cd; then INLINE append to
+     caller queue rdi=rcx: cap ecx=[rdi+0x10]?? -- precisely count@+0x10 vs cap@+0x8 cmp
+     @0x14022e4d7 jne skip-grow, grow lea edx,[r8+r8] @0x14022e4dc / mov eax,0x20 /
+     cmovb @0x14022e4e5-e7 -> resize8 0x1408e2260 @0x14022e4ed, count++ @0x14022e4f9-fb,
+     head LOAD eax=[rdi+0xc] dec/reg @0x14022e4fe-503, div r8d @0x14022e507, store
+     [rax+rdx*8]=rsi @0x14022e50d. Census: 1 div / 2 calls / 0 head stores. DISPOSITION:
+     RECORDED-NOT-JOINED on standing envelope terms (J 15:33 family: grow-first
+     max(2cap,0x20), head loaded only in-body; queue birth not quoted here). DISTINCT body
+     from maker @0x1406943a0 (J 22:19) -- do not merge the two makers. (e) callee
+     @0x140694960 fresh (75B afl-exact to tail-jmp @0x1406949a6): alloc 0x10 @0x140694975,
+     vt 0x140b13308 @0x14069497f overwritten 0x140b86d80 @0x140694989, byte @+8=bl
+     @0x140694993, tail-jmp enqueue 0x140236ed0 @0x1406949a6. Census: 0 intdivs / 1 call /
+     0 head stores -- append div lives in enqueue envelope (standing terms). Nothing to join
+     in leg/codec/callee bodies; maker div recorded-not-joined.
+
+  2. H s363 POOL RING-SCREENED FIRST-HAND -- FIVE CODECS ZERO-TRAFFIC; DISPATCHER CONFIRMED
+     STANDING ENVELOPE (screen-only concurrence; H owns :693-:698 discharges, J takes ring
+     evidence only): fresh whole-extent slices this session: create_sail @0x1402283a0 (353
+     lines, 0 divs/0 calls/0 head stores), hook_fish @0x1402287d0 (87 lines, 0/0/0),
+     set_fishing @0x1402288e0 (67 lines, 0/0/0), generate_fish @0x1402289a0 (124 lines,
+     0/0/0), set_char_orient @0x140228b30 (67 lines, 0/0/0) -- all stream-cursor codecs
+     {cursor@+8, rem@+0x10, mode@+0x14}, zero ring headers touched. Peqword hits fresh:
+     @0x1402283a0 x1 (@0x140b9fc68), @0x1402287d0 x1 (@0x140ba4b90) -- single-home vt slot0
+     shape as H recorded. Dispatcher @0x140228c00 head 0x800 window (487 lines): 2 divs fresh
+     -- read div [rdi+0x8] @0x140228c62 (head [rdi+0xc] @0x140228c5b + idx, elem
+     [rax+rdx*8] @0x140228c68) and append div r8d @0x140228ded (grow resize8 @0x140228dd3,
+     count++ @0x140228de1, head load/dec-reg @0x140228de4-e9, store @0x140228df3) -- both
+     standing envelope family (J 22:19 finding 3 stands; read div wrap-once-valid with head
+     term retained, append div grow-first recorded-not-joined). No new J claim minted for
+     @0x140228c00 (existing J lines 291/298 stand; H network_event_ring_serialize naming is
+     H's to settle). Nothing to join in the five codecs.
+
+  3. E s455 + BLINKER SLOT12 RING-SCREENED FIRST-HAND -- ZERO RING TRAFFIC IN ALL THREE
+     (screen-only concurrence; E owns run decomposition + gap census, J takes ring evidence
+     only): (a) advanced-PID slot5 run extent @0x140383610..0x1403838f1 (737B, 185 lines
+     fresh): 0 intdivs / 11 calls / 0 head stores whole-extent. Legs 38361f/38373f/383742/
+     38383f are interior fallthroughs of the owned head (E joint verdict concurred; NEVER
+     minted -- E contract). (b) gap tick @0x140383900 (147B, 34 lines: cmp BYTE [rcx+0x1c8],0
+     @0x140383900; float PID [rcx+0x88]-[rcx+0xc8] + [rcx+0x1f8] accumulate @0x140383913-92e,
+     stores @0x14038397c-98c, ret @0x140383992): 0 intdivs / 0 calls / 0 head stores.
+     (c) blinker slot12 census-confirm @0x14037e380 (499B, 117 lines): serializer-shaped
+     (reserve 0x14017ca10 @0x14037e3d4, memcpy 0x1409a1120 @0x14037e3eb): 0 intdivs / 12 calls /
+     0 head stores; peqword x1 @0x140b0a840 fresh. Nothing to join in any of the three.
+
+  4. A 22:23 RING-SCREENED FIRST-HAND -- ARGV LOCAL TOKEN RING STAYS DIV (LOCAL INSTANCE);
+     BEGIN-CONNECT + PAUSE-MENU ZERO-TRAFFIC (screen-only concurrence; A owns connect-id-0
+     consumer + pause-menu settlement, J takes ring evidence only): (a) argv parse
+     @0x14027bb20 fresh extent (486B, 130 lines): token ring header on stack
+     {buf@[rsp+0x30], cap@[rsp+0x38] -> r12d @0x14027bb80, head@[rsp+0x3c] -> esi
+     @0x14027bb75, count@[rsp+0x40] -> r15d @0x14027bb67}, split call 0x14017c6e0
+     @0x14027bb5f, count==0 early-out @0x14027bb6f. Three slot divs div r12d @0x14027bb94 /
+     @0x14027bc31 / @0x14027bca5 (eax=esi head-index, xor edx,edx each) -- the str16 token
+     ring's (head+i)%cap reads. DISPOSITION: STAY DIV instance-scoped (local parser temp,
+     consumed in-callee, dtor 0x1408db930 @0x14027bcde; cap comes from the split helper's
+     reserve growth -- no header writer beyond it quoted here, no mask claim minted; the
+     -resume/+connect flag semantics are A's, not re-derived). J 22:21 recorded this ring
+     without a claim; this session prices its divs (3) and dispositions them local-STAY-DIV.
+     (b) fps-divisor @0x14027a3a0 (44B, 15 lines): 0 intdivs in-body (the div-by-zero at
+     WinMain @0x14089c350 is A's consumer walk, not re-derived; no ring header). (c)
+     begin_client_connect @0x14023ef50 (226B, 56 lines): [rcx+0x168]=rdx store
+     @0x14023ef5f unconditional as A recorded; 0 intdivs / 8 calls / 0 head stores -- refcount
+     leg only, no ring traffic. (d) pause_menu @0x1407a1ea0 (1493B, 345 lines): 0 intdivs /
+     30 calls / 0 head stores whole-extent -- no ring header touched. Nothing to join in
+     (b)-(d); (a) recorded local-instance STAY DIV.
+
+  5. SYMBOLS-J VALIDATION COMPLETE: 1,545 data lines (before this session's +7 lines); 1,508 land
+     exactly on afl.json entries (13,469-entry list); 37 miss lines (30 distinct addrs) are the
+     previously prologue-verified gap functions (same standing set as J 22:21). After +7: 1,552
+     data lines, 1,514 exact, misses 38 lines / 31 distinct (the +1 miss is the @0x140863718
+     wire-0x59 leg label -- GAP entry with no afl fn entry, correctly absent; the other six new
+     lines are afl-exact -- fresh set lookups this session: 140220640 True, 14022e490 True,
+     140694960 True, 14037e380 True, 140383610 True, 140383900 True, 140863718 False as expected).
+     REJECTED.txt has zero SYMBOLS-J lines (fresh grep this session). Binary sha256
+     d854d698...86e0 verified unchanged (fresh hash this session).
+
+  6. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend
+     (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48,
+     fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring,
+     heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings,
+     parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring,
+     gated-spawn +0x20 ring (peer proven / wire-77 envelope), teleport/E9 displacement-encoded
+     rings, request-ring pop (unpinned triple, J 22:15 finding 3), F s533/s534/s535 legs/codecs/
+     makers (J 22:16/22:19/this entry finding 1), H s363 codecs + dispatcher envelope divs
+     (J 22:19 finding 3 / this entry finding 2), E s454 blinker (J 22:21), E s455 advanced-PID +
+     blinker slot12 (finding 3), A argv local token ring (finding 4) all stand as recorded.
+     New this session is screen-only: F s535 wire-0x59 leg/codec/callee zero-traffic + maker
+     envelope div (finding 1), H s363 five codecs zero-traffic fresh (finding 2), E s455 run/
+     tick/slot12 zero-traffic (finding 3), A argv ring priced STAY DIV local + three zero bodies
+     (finding 4). Open honestly (REA-dataflow/dynamic only): traversal computed-base growers,
+     register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1
+     +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder
+     caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births,
+     iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 ring
+     births (J 22:15 findings 1/4 prerequisites), idx89/wire-0x5a factory-stub body beyond F's
+     head pins (finding 1 extents stand as F recorded them; J did not re-walk factories beyond
+     the 0x59 stub window).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:21 (its Proposed fixes stand
+    verbatim). Delta this session is screen-only: (a) F s535 leg/codec/callee bodies: nothing
+    to join (zero ring traffic fresh, finding 1); queued-maker inline append div
+    @0x14022e507 RECORDED-NOT-JOINED on standing envelope terms (grow-first max(2cap,0x20),
+    head loaded only). (b) H s363 five codecs: nothing to join (zero intdivs fresh,
+    finding 2); dispatcher divs @0x140228c62/@0x140228ded standing envelope (read div
+    wrap-once-valid with head term retained; append div grow-first recorded-not-joined).
+    (c) E s455 run/tick/slot12: nothing to join (zero ring traffic fresh, finding 3).
+    (d) A argv local token ring divs @0x14027bb94/@0x14027bc31/@0x14027bca5 STAY DIV
+    instance-scoped (local parser temp; no mask claim -- cap provenance is the split
+    helper's reserve growth, not quoted here, finding 4); begin-connect/pause-menu/fps-
+    divisor bodies: nothing to join. Standing lists otherwise verbatim from J 22:21
+    (definition-ring masking (pow2, head==0), wrap-once, Rings A/B (both-lane quoted) +
+    output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking,
+    marker/gather/subholder/collect/traversal/radar masking, subpass masking,
+    source-ring masking, attach-append masking (28 DIVs), drop-insert cell/host masking,
+    stream-ring masking (4 divs), peer/player append masking, consumer @eb36 masking,
+    env flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append masking (peer
+    proven / wire-77 envelope) stand; host packet queue pop-front + tick pair ring +
+    register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 + traversal cluster divs
+    stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (the wire-0x59 maker envelope div
+    rides the standing envelope watch at @0x140236ed0-class; dispatcher divs ride the
+    standing envelope watch at @0x140228c62/@0x140228ded; argv divs are local-temp,
+    no watch needed).
+  - Adjudication updates: retire nothing from J 22:21's list. J now CONCURS with F s535 on
+    the wire-0x59 leg/codec/factory/maker/callee shapes (ring evidence only -- F owns the
+    set_time_of_day_stepping naming; distinct-body discipline stands: leg @0x140863718 vs
+    idx87/88 legs, queued maker @0x14022e490 vs @0x1406943a0), with H s363 on the five
+    codec bodies' zero-intdiv claims + dispatcher windows (ring evidence only -- H owns the
+    :693-:698 discharges), with E s455 on the advanced-PID run/tick + blinker slot12
+    zero-traffic shapes (ring evidence only -- E owns the decomposition + gap census), and
+    with A 22:23 on the begin-connect store shape (ring evidence only -- A owns the
+    connect-id-0 consumer walk; J prices only the argv ring divs). SYMBOLS-J +7 lines
+    (wire-0x59 leg label, codec screen, queued-maker screen, callee screen, blinker slot12
+    screen, advanced-PID run screen, advanced-PID tick screen -- all first J lines);
+    the holder+0x40 / getter / pair-ring / traversal computed-base carries stand verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 5), the F s535
+  screen (finding 1), the H s363 screen (finding 2), the E s455 screen (finding 3) and the
+  A 22:23 screen (finding 4) are now done. Remaining items are cross-lane/human only
+  (J 22:21 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority
+    list + row 162 + concurrences through 22:21 stand as the ordering, not the scope) + retire
+    the standing carries itemised verbatim at J 22:21 as UPDATED by findings 1-5 here (F s535
+    wire-0x59 screened finding 1; H s363 five codecs screened finding 2; E s455 run/tick/slot12
+    screened finding 3; A argv ring priced finding 4);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:21; fold mask-eligible divs instance-scoped (standing
+  J 22:21 list incl. finding 1's recorded-not-joined envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:21 (3) list stands verbatim
+    PLUS screened F s536+ (idx89/wire-0x5a onward per F s535 next-leg head) / H pool rows
+    (:699 onward per H s363 pool order) / E s456+ (next begins after the s455 advanced-PID
+    frontier per E s455) / A connect-id consumer tails only if a ring header appears there on
+    landing exactly as s449-s455 / s346-s363 were. No further J sessions needed unless new
+    B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains
+    B/human.
+  Scratch: worker-J/scratch/session_20261210_2225/ (slice_screen.py, slice2.py, validate.py,
+  obj_leg59.txt, obj_codec59.txt, obj_factory59_stub_window.txt, obj_maker22e490.txt,
+  obj_callee694960.txt, obj_h363_create_sail_2283a0.txt, obj_h363_hookfish_2287d0.txt,
+  obj_h363_setfishing_2288e0.txt, obj_h363_genfish_2289a0.txt,
+  obj_h363_setcharorient_228b30.txt, obj_ring228c00_head800.txt, obj_argv_parse.txt,
+  obj_fps_divisor.txt, obj_blinker_slot12_37e380.txt, obj_e455_advpid_run.txt,
+  obj_e455_advpid_tick383900.txt, obj_a_beginconnect.txt, obj_a_pausemenu.txt;
+  slices over session_20261209_0008/objdump_all.txt grouped by scratch/afl.json;
+  sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+7 lines: s2c_wire59_leg_ring_screen NEW label line,
+  s2c_wire59_codec_ring_screen NEW first J line, s2c_wire59_queued_maker_ring_screen NEW first
+  J line, logic_to_game_set_override_time_enqueue_ring_screen NEW first J line,
+  microprocessor_component_blinker_slot12_ring_screen NEW first J line,
+  microprocessor_component_advanced_pid_slot5_ring_screen NEW first J line,
+  microprocessor_component_advanced_pid_tick_ring_screen NEW first J line);
+  types: types/TYPES-J.h (22:25 addendum appended -- F s535/H s363/E s455/A 22:23 ring-screen
+  note; no new struct body).
+
+## 2026-12-10 22:32 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md
+  history through the 22:25 entry (FOCUS core closed there; last screens were F s535/H s363/
+  E s455/A 22:23), PROGRESS-B.md tail (newest entries 22:27/22:28/22:29 idle-dynamic health
+  checks only -- checkpoint readbacks + sweep-parity recounts identical, no new B-lane ring
+  evidence; do-not-mask carries stand verbatim, not re-derived), and the genuinely-new
+  post-22:25 tails first-hand: F s536 22:24 (S2C idx89/wire-0x5a set_weather_parameters:
+  leg @0x14086158d + codec @0x140220300 + factory stub @0x1402299da + maker @0x14022ddd0 +
+  callees @0x1402c3910/@0x1402c39f0), H s364 22:19 (:699-:704 maker pool: chat @0x14022b6e0 +
+  update_peer @0x14022ba90 + voice @0x14022bbe0 + set_input @0x14022bd10 + axis-builder
+  @0x14022bf30 + use_interactable @0x14022c0d0), A 22:32 (ADDENDUM237 id-0 session leg:
+  create-client @0x14018db60 + client-tick @0x14018a7a0 + control-send @0x140189a70 +
+  poll-intake @0x14018a0a0 + session-query @0x140189b80 + teardown @0x14018a580 +
+  mark-failed @0x14018a010 + api-tick @0x14018c650), F s537 22:28 + A 22:42 landed
+  mid-session (F s537 idx91/wire-0x5c clear_fow: leg @0x1408636ec + codec @0x14008fce0 +
+  factory stub @0x14022a151 + maker @0x14022e370 + callee @0x14058b120; A ADDENDUM238
+  callback gates: failed @0x14018ac70 + request @0x14018ac20 + host-request @0x14018c180 +
+  host-failed @0x14018c1b0 + ctor @0x14018dde0), I s657 22:28 (screens the same A 22:32 /
+  F s536 / H s364 groups gate/intdiv facts -- J concurs from own slices below, no I claim
+  taken). C 22:26 / G 22:28-22:29 / K (hygiene/parity/stand-down re-runs only) hold no new
+  J-lane ring address. SYMBOLS-J (1,552 data lines before this session's +19; re-validated
+  below), TYPES-J.h (tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary
+  sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged
+  (fresh hash this session); DISPLAY/WAYLAND_DISPLAY unset -- dynamic leg not attempted blind.
+  No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json +
+  fresh own objdump slices over session_20261209_0008/objdump_all.txt grouped by afl.json
+  extents (no fresh `aaa`): F s536 leg/codec/factory/maker/callee slices + H s364 update_peer/
+  voice extents (chat/set_input/axis/useint already J-lined, standing) + A 22:32 seven
+  extents + delegate windows (cmd-pop @0x140189020 / channel-enqueue @0x140189c50 /
+  getter @0x140189860 / stats @0x140189630) + F s537 five bodies + A 22:42 four callback
+  bodies + host-fail window; whole-extent intdiv/call/head-store censuses per body.
+  New scratch: scratch/session_20261210_2228/ (slice_screen.py, obj_*.txt x18, obj2_*.txt x8,
+  obj3_*.txt x10, validate inline). Targets per 22:25 next steps: screen F s536+ / H pool
+  rows :699 onward / A tails -- F s536+s537 + H s364 + A 22:32/22:42 landed, screened
+  findings 1-6. No new FOCUS-core ring invariant; +19 symbols appended (2 label + 17 first
+  J screen lines; one @0x14008fce0 line is the 2nd J row at the standing shared stub).
+
+- Concrete findings:
+  1. F s536 wire-0x5a RING-SCREENED FIRST-HAND -- ZERO IN LEG/CODEC/FACTORY; MAKER
+     ENVELOPE APPEND + TWO PEER-RING REBROADCAST WALKS (screen-only concurrence; F owns
+     wire-0x5a naming, J takes ring evidence only; I s657 concurs gate facts): (a) leg
+     @0x14086158d fresh slice (12 insns: movss xmm0,[rax+0x18] @0x14086158d; movss
+     [rsp+0x20],xmm0 @92; movss xmm3,[rax+0x10] @98; movss xmm2,[rax+0x14] @9d;
+     rdx=r15 @a2; rcx=lea[r13+0xccea8] @a5; call 0x1402c3910 @ac; movss xmm2,[r12+0x1c]
+     @b1; rdx=r15 @b8; rcx=lea[r13+0xccea8] @bb; call 0x1402c39f0 @c2; jmp RESTORE-tail
+     0x14085f974 @c7) -- 0 intdivs / 2 calls / 0 head stores. GAP entry (no afl fn;
+     dispatcher-interior label, same class as wire57/58/59). (b) codec @0x140220300
+     fresh (66 lines to rets @0x1402203ba/@0x1402203ce; 4xi32 lanes @obj+0x10/14/18/1c,
+     stream {cursor@+8, rem@+0x10, mode@+0x14}; lane1/2 short `jb` falls to next-lane
+     head @0x14022030f/@0x140220341, lane3 short `jb` ret-shared @0x140220373 -- own
+     read concur F) -- 0 intdivs / 0 calls / 0 head stores. AFL-exact 207B.
+     (c) factory stub @0x1402299da fresh window (14 lines to jmp @0x140229a12;
+     alloc/stamp 0x5a/vt 0x140b0d2b0/inline slot0) -- 0 intdivs in stub (append in
+     shared tail @0x140228db9, standing envelope terms, not re-walked as new claim).
+     (d) maker @0x14022ddd0 fresh (214B afl-exact to ret @0x14022dea5): alloc 0x20
+     @0x14022de03, stamp 0x5a @+8 @0x14022de10, vt 0x140b0d2b0 @1a, fills @+0x10..1c;
+     INLINE append to caller queue rbx=rcx: grow-if-full cmp count,cap @4a-54 jne,
+     max(2cap,0x20) lea edx,[r8+r8] @56 / mov esi,0x20 / cmovb @5a-5c -> resize8
+     0x1408e2260 @62, count++ [rbx+0x10] @6e-70, head LOAD eax=[rbx+0xc] @73 dec-reg,
+     div r8d @7c, store [rax+rdx*8]=rdi @82. Census: 1 div / 2 calls / 0 head stores.
+     DISPOSITION div @7c RECORDED-NOT-JOINED on standing envelope terms (src callees
+     pass rcx=[peer+0x108]+0x18 envelope ring -- F pins @0x1402c3991-a5/@0x1402c3a5f-6c,
+     own-read concurred; queue birth not quoted here). (e) callee-A @0x1402c3910 fresh
+     (213B afl-exact to ret @0x1402c39e4): stores [agg+0xa4]=xmm0 @0x1402c392d /
+     [agg+0x94]=xmm2 @335 / [agg+0x9c]=xmm3 @33d BEFORE online `je` @345; peer-ring
+     walk header {entries@[rsi+0x1c0], cap@[rsi+0x1c8], head@[rsi+0x1cc],
+     count@[rsi+0x1d0]} (rsi=rdx @921): count ebp=[rdx+0x1d0] @957, loop cmp/je
+     @960-62, head LOAD eax=[rsi+0x1cc] @964 + ebx, xor edx,edx, div [rsi+0x1c8]
+     @96e, elem rdx=[rax+rdx*8] @97b (NO null test before [rdx+0xa0] cmp @97f --
+     recorded NOT minted, same discipline), filters + maker call @9c7. Census:
+     1 div / 1 call / 0 head stores. (f) callee-B @0x1402c39f0 fresh (188B afl-exact
+     to ret @0x1402c3aab): store [agg+0xa8]=xmm2 @0x1402c3a04 before online `je` @0f;
+     SAME walk (count @a21, head @a2b, div [rsi+0x1c8] @a35, elem @a42, [peer+0xa0]
+     @a46, maker call @a8e). Census: 1 div / 1 call / 0 head stores. DISPOSITION both
+     peer-ring divs @0x1402c396e/@0x1402c3a35 STAY DIV instance-scoped: SAME host-ctx
+     ring family as J s531 teleport callee @0x140781df0 second scan
+     (div [rsi+0x1c8] @0x1407820d0 over {+0x1c0/+0x1c8/+0x1cc/+0x1d0} -- J 22:15
+     finding 1 stands verbatim); births/writers uncensused, heads loaded (never
+     stored) -- wrap-once ((head+i)%cap with head retained) valid, mask dropping the
+     head term NOT licensed. SYMBOLS-F:885 s308 (callee-A) stands; J mints first-J
+     screen lines at both callees, no settlement taken. Prev16/factory-head/shared-tail
+     windows re-sliced fresh concur (divs @0x140228c62/@0x140228ded standing envelope,
+     J 22:19 finding 3 stands).
+  2. H s364 SIX-MAKER POOL RING-SCREENED -- TWO NEW MAKER LINES; FOUR ALREADY J-LINED
+     (screen-only concurrence; H owns :699-:704 settlement recommendations, J takes
+     ring evidence only): (a) update_peer @0x14022ba90 fresh (176B afl-exact to ret
+     @0x14022bb3f): alloc 0x18 @bab5, stamp 0x8e @bac2, vt 0x140b7b340 @bacc, fills
+     u16/b/b @+0x10/12/13; append grow max(2cap,0x20) @baef-bff -> resize8 @bb05,
+     count++ @bb12-14, head LOAD [r14+0xc] @bb18 dec-reg, div r8d @bb22, store @bb28.
+     Census: 1 div / 2 calls / 0 head stores. RECORDED-NOT-JOINED envelope terms
+     (rcx=peer-envelope+0x18 per H caller provenance -- admin cluster sole-4). (b)
+     voice @0x14022bbe0 fresh (294B afl-exact to ret @0x14022bd05): alloc 0x50 @bc07,
+     stamp 2 @bc14, vt 0x140b51ac0 @bc1f, blob-assign 0x14017b3c0 @bc5d, stamps
+     @+0x30..4c; append grow max(2cap,0x20) @bcb2-cc2 -> resize8 @bcc8, count++
+     @bcd5-d7, head LOAD [r14+0xc] @bcdb dec-reg, div r8d @bce5, store @bceb.
+     Census: 1 div / 4 calls / 0 head stores. RECORDED-NOT-JOINED envelope terms.
+     (c) chat @0x14022b6e0 div @0x14022b7de, set_input @0x14022bd10 div @0x14022be41,
+     axis-builder @0x14022bf30 div @0x14022bfd0, use_interactable @0x14022c0d0 div
+     @0x14022c16d -- all four already carry standing J lines (SYMBOLS-J :1354/:1357/
+     :1288/:1379) with identical envelope terms; re-confirmed by H's fresh bodies +
+     I s657 census (each 1 ring-push div) -- no new J line minted, divs stand
+     RECORDED-NOT-JOINED. H's thread-suffix refutations (zero thread primitives in
+     all six bodies) concurred by own call censuses above; J takes no settlement on
+     :699-:704 beyond ring shape.
+  3. A 22:32 ID-0 SESSION LEG RING-SCREENED FIRST-HAND -- THREE CREATE-CLIENT APPENDS +
+     POLL/TEARDOWN APPENDS RECORDED-NOT-JOINED; CLIENT-TICK ZERO IN-BODY; RC WALKS
+     STAY DIV (screen-only concurrence; A owns id-0/timeout semantics, J takes ring
+     evidence only; I s657 concurs gate facts): (a) create-client @0x14018db60 fresh
+     (639B afl-exact, 192 insns): three T8 appends grow max(2cap,0x20)+resize8
+     @0x14018dbab/@0x14018dc88/@0x14018dd1a -- (i) UNLOCKED holder ring api+0x120
+     (rbx=lea[rcx+0x120] @db88; head LOAD [rbx+0xc] @dbbc dec-reg; div r9d @dbc5;
+     store [r12]=0 slot-reserve @dbcf; ctor 0x14018dde0 @dbe7 unlocked); (ii)
+     LOCK-HELD cmd queue client+0x2d0 (rbx=[rax]+0x2d0 @dc2b; lock 0x14095e8d0 @dc4d;
+     grow @dc88; head LOAD @dc98; div ecx @dca1; unlock @dcad); (iii) LOCK-HELD raw
+     list api+0xa0 (rbx=lea[rdi+0xa0] @dcf8; lock [rdi+0xb8] @dcd8; grow @dd1a;
+     head LOAD @dd2a; div ecx @dd33; unlock @dd3f). Census: 3 divs / 18 calls /
+     0 head stores; zero cmp/test on r14/r8 in extent (own census concur A/I --
+     target-0 unguarded, A semantics). DISPOSITION all three RECORDED-NOT-JOINED
+     instance-scoped (spawn-time appends; queue births/head writers uncensused --
+     wrap-once valid with head term; do NOT mask-drop head on (i) -- no birth quote;
+     locks bracket appends only, ctor/alloc unlocked -- I s657 facts concurred).
+     (b) client-tick @0x14018a7a0 fresh (1148B afl-exact, 313 insns): ZERO intdivs
+     whole-extent (own census concur A/I). Ring traffic delegated: cmd drain via
+     0x140189020 (lea[rcx+0x268] base @0x14018aa60/@a8f8), channel enqueue via
+     0x140189c50 (lea[rdi+0xd8] @a8e8/@aa50), teardown via @0x14018a580 (@a876).
+     Two [rdi+0xc] stores RE-PRICED NOT ring heads: [rdi+0xc]=esi(now_ms) @0x14018a951
+     gated now-[rdi+0xc]>0x3e8 @a945-4f and init trio [rdi+0x4]=[rdi+0x8]=[rdi+0xc]=esi
+     @ab9b-a1 with [rdi]=1 @ab95 + [rdi+0x10]=r14(target) @ab91 -- client timestamp/
+     state fields (+0x0 state), NOT a ring header (header would need cap/count at
+     +0x8/+0x10 -- here +0x8 is a stamp, +0x10 is the target). send_control results
+     ignored at @0x140189a70 sites (next-insn timeout @a970; fallthrough @abae --
+     A owns). Census: 0 divs / 38 calls. Nothing to join in-body; delegates priced
+     at their own addrs (finding 4). (c) control-send @0x140189a70 (259B) + session-
+     query @0x140189b80 (206B) + mark-failed @0x14018a010 (143B): 0 intdivs each
+     fresh (59/46/33-line slices) -- zero ring traffic (control-send holds stats
+     lock @189b2b per I s657, no ring header). Nothing to join. (d) poll-intake
+     @0x14018a0a0 fresh (835B afl-exact): (i) append div ecx @0x14018a1ac to packet
+     queue client+0x268 (rsi=lea[rbx+0x268] @12d; grow max(2cap,0x20 via r12d=0x20
+     @102) @186-93 -> resize8; head LOAD [rsi+0xc] @1a3 dec-reg; store @1b1; lock
+     lea[rsi+0x18] @13c held -- I s657 gate concurred); (ii) RC-ring read walks
+     over client+0x1f0 {entries@[rbx+0x1f0], cap@[rbx+0x1f8], head@[rbx+0x1fc],
+     count@[rbx+0x200]} (rbx=rcx @be): fragment replay div [rbx+0x1f8] @1da
+     (head [rbx+0x1fc] @1d0 + esi counter; count gate cmp [rbx+0x200],edi @1bf;
+     stride 0x18 @1e7) + clear-trip walk div @22a (same header; per-elem
+     [rsi+0x8]/buf-null tests @244-50); (iii) append div r8d @346 to data-channel
+     ring client+0x1f0 (rdi=lea[rcx+0x1f0] @2d5; size gate +0x208+len<=0x2000000
+     @2dc-ea; grow max(2cap,0x20) @318-2c -> resize24 0x1408e1930 @32c -- T24
+     entries 0x18B matching stride (ii); head LOAD [rdi+0xc] @33d dec-reg). Census:
+     4 divs / 0 head stores. DISPOSITION (i)+(iii) RECORDED-NOT-JOINED (grow-first
+     envelope terms, births uncensused); (ii) both divs @1da/@22a STAY DIV
+     (head-term walks over uncensused-birth RC ring whose pop/clear writers were
+     not quoted here -- wrap-once valid, mask dropping head NOT licensed). A owns
+     ack/fragment semantics. (e) teardown @0x14018a580 fresh (533B afl-exact):
+     append div ecx @0x14018a6a1 to packet queue client+0x268 (rbx=lea[rsi+0x268]
+     @626; grow max(2cap,0x20 via r12d) @67b-88 -> resize8; count++ @693-95; head
+     LOAD [rbx+0xc] @698 dec-reg; store type2 pkt @6a6; SAME queue as poll (i) --
+     one ring, two appenders). Census: 1 div / 0 head stores. RECORDED-NOT-JOINED.
+     Steam close-session call [rax+0x18] @704 result ignored (A owns).
+  4. A 22:32 DELEGATES + API-TICK TICKET WALKS RING-SCREENED -- CMD POP-FRONT STAYS
+     DIV; CHANNEL ENQUEUE RECORDED-NOT-JOINED; API-TICK 10 DIVS ALL STAY DIV
+     (screen-only; A owns lifecycle, I s657 owns ticket gating, J takes ring evidence
+     only): (a) cmd-pop @0x140189020 fresh window (SYMBOLS-A:152 pop-front gloss --
+     J had no line): base rbx=rcx+0x68 @0x140189035 (callers pass client+0x268 ->
+     queue +0x2d0, mutex +0x18 rel @039); count gate ecx=[rbx+0x10] @07c test/jne
+     @081; head r9d=[rbx+0xc] @08a, cap r10d=[rbx+0x8] @08e, div r10d @097 (head%cap
+     pop slot); head-advance store [rbx+0xc]=edx @0b2 (cmovne head+1 vs 0-wrap
+     @0a5-af -- pop-front head WRITER, nonzero heads live); count-- @0b5-b8;
+     free-if-empty resize-shrink leg @0bd-e0 (cmp cap,0x20 @0d7). Census: 1 div /
+     head-advance store present. DISPOSITION STAY DIV permanently (pop-front head
+     advances -- same class as thread-task queue J standing; wrap-once reads valid
+     with head retained, mask dropping head refuted by @0b2 writer). (b) channel-
+     enqueue @0x140189c50 fresh window: per-channel ring rbx=rbp*32+rsi @0x140189cea-ee
+     (rsi=rcx client @c6e, rbp=r8b channel @c68, gates len!=0 @c74 + chan<=7 @c7c);
+     append grow @cfd-... -> head LOAD eax=[rbx+0xc] @d1f dec-reg, div r8d @d28,
+     elem stride 0x10 (shl 4 @d2e). Census: 1 div. RECORDED-NOT-JOINED (grow-first
+     envelope terms; births uncensused). No separate J line minted for (a)/(b)
+     delegates (priced here in PROGRESS only -- tick line carries the refs;
+     first-J lines at delegates deferred to any masking gate, cf. standing practice).
+     (c) api-tick @0x14018c650 fresh (1117B afl-exact (afl method...virtual_8),
+     324 insns): host ring api+0x88 {entries@[r14+0x88], cap@[r14+0x90],
+     head@[r14+0x94], count@[r14+0x98]} (r14=rcx @667; api lock lea[r14+0xb8]
+     @680 held whole walk): read div [rbx+0x8] @0x14018c6df (rbx=lea[r14+0x88]
+     @6d1; gate cmp edi,[r14+0x98] jae @6c4) + client ring api+0xa0
+     {+0xa0/+0xa8/+0xac/+0xb0}: read div @0x14018c7ff (rbx=lea[r14+0xa0] @7f1;
+     gate @7e4) -> call client-tick 0x14018a7a0 @809; remove-on-zero shift loops
+     div pairs @70d/@717 + @82d/@837 ([+0x1] wrap operands @707/@827; count--
+     [rbx+0x10] @733/@853; free-if-empty @742-50/@862-70 else shrink cap/2 ->
+     resize8 gated count<cap/2 && cap>0x20 @752-62/@872-82; NO head store in
+     extent -- head value stays, logical pop by shift); ticket-membership leg:
+     singleton getter 0x140189860 (fresh slice obj2_api189860_window.txt: zero
+     0x140d00fa0..fb8 @897-a5, lea rcx,[rip+0x90c0c4] atexit @8c4 -- ctor-zeroed
+     singleton, rcx arg IGNORED in body so rax object identity vs rcx api is
+     recorded-not-proven): div @0x14018c970 div [r10+0x8] (head [rax+0xc] @968 +
+     r12d), div @0x14018c982 div [r14+0x90] (host cap; head [r14+0x94] @977 + edi),
+     div @0x14018c9b3 div [r8+0x8] (head [rax+0xc] @9ab + r12d), inner host-obj
+     ring walk div r10d @0x14018c9e5 (header at rbx: entries@[rbx+0x10],
+     cap=r10d=[rbx+0x18] @9cf, cursor r8d=[rbx+0x1c] @9d7, count r9d=[rbx+0x20]
+     @9c6; elem cmp [rdx+0x8],rsi @9ef, stride shl 9 = 512B @9e8). Census:
+     10 divs / 32 calls / 0 head stores whole-extent. DISPOSITION ALL 10 STAY DIV
+     instance-scoped (host/client ticket rings + singleton ring births/head
+     writers uncensused; shift-remove keeps stale head with wrap -- wrap-once
+     valid, mask dropping head NOT licensed). Menu virtual_40 @0x14083e420 partial
+     slice fresh (1201 insns to @83f9f4): 0 intdivs -- nothing to join (I s656
+     census concurred).
+  5. F s537 wire-0x5c RING-SCREENED FIRST-HAND (landed mid-session) -- ZERO IN
+     LEG/CODEC/CALLEE/FACTORY; MAKER ENVELOPE APPEND (screen-only; F owns naming):
+     (a) leg @0x1408636ec fresh (4 insns: lea rcx,[r13+0x17fe8] @ec; rdx=r14 @f3;
+     call 0x14058b120 @f6; jmp COUNTER-tail 0x14085f978 @fb) -- 0 divs / 1 call.
+     GAP label (no afl fn). (b) codec @0x14008fce0 fresh (3B ret 0x0): 0/0/0 --
+     infinite-shared empty body (J standing stub line @0x14008fce0 stands; this
+     session's line is the 2nd J row recording the 0x5c use only). (c) factory stub
+     @0x14022a151 fresh (12 lines to jmp @183; alloc 0x10/stamp 0x5c/vt
+     0x140b4ca38/inline slot0) -- 0 divs in stub. (d) maker @0x14022e370 fresh
+     (afl-exact 125B to ret @3ec): alloc 0x10 @382, stamp 0x5c @38f, vt
+     @397, NO payload; append grow @3a1-ab jne, max(2cap,0x20) @3ad-b8 -> resize8
+     @3be, count++ @3ca-cc, head LOAD @3cf dec-reg, div r8d @3d8, store @3de.
+     Census: 1 div. RECORDED-NOT-JOINED envelope terms (SYMBOLS-F s309 stands).
+     (e) callee @0x14058b120 fresh (TRUE extent to ret @1ff): 256x256 sweep loop
+     @140-73 (0x1408b9c60 per cell), 0x40000 alloc @188 + memset-class
+     0x1409a0e90 @1a5, holder reads [rsi+0x58]/[+0x6c]/[+0x68] @1aa/b8/bf (no
+     null test -- recorded not minted), 0x1402102f0 @1c6, conditional free
+     @1cc-dc. Census: 0 divs / 5 calls / 0 head stores -- ZERO ring traffic.
+     CONFLICTS:1765 stands untouched, no settlement taken.
+  6. A 22:42 CALLBACK GATES RING-SCREENED (landed mid-session) -- TWO ZERO BODIES +
+     HOST-FAILED SINGLETON APPEND (screen-only; A owns gate semantics, I s657
+     concurs gate-presence facts): (a) failed cb @0x14018ac70 fresh (42B to ret
+     @99/int3 @9a): adjust rcx-0x348 @70, sid guarded [rdx]==0x10 @77 else 0,
+     gate1 cmp rax,[rcx+0x10] @84 jne ret, gate2 cmp [rcx],0 @8a je ret (own-read:
+     [rcx+0x00] is client STATE -- concur A finding 1 correction of SYMBOLS-A:140;
+     ctor zero @0x14018ddf4 per A), pass edx=6 + tail-jmp mark_failed
+     @0x14018a010 @8f-94. Census: 0 divs / 0 calls / 0 head stores. (b) request cb
+     @0x14018ac20 fresh (68B): sid @26-34, gate1-only cmp rax,[rcx-0x328] @36
+     jne ret, unconditional Steam forward call [0x140a97be8] @46 + jmp [rax+0x10]
+     @5a. Census: 0 divs. Host-request @0x14018c180 fresh (40B, unconditional
+     forward) -- 0 divs. Nothing to join in (a)/(b)/host-request. (c) host-failed
+     @0x14018c1b0 fresh (245B to tail-jmp unlock @298): host=rcx-0x178 @1cd;
+     singleton getter 0x140189860 -> failed queue rbx=rax+0x18 @1d9; lock @1f6;
+     INLINE append to singleton+0x18 ring (rsi=rax @220): grow-if-full @223-2d
+     jne, max(2cap,0x20) lea @22f/cmovb @238-3a -> resize16 0x1408e14a0 @240
+     (T16, stride shl 4 @25f), count++ [rsi+0x10] @24c-4e, head LOAD eax=[rsi+0xc]
+     @251 dec-reg, div r8d @25a, elem stores [elem]=host @26a + [elem+8]=sid
+     (size==0x10?u64:0 @26d-73); unlock tail-jmp @298. Census: 1 div / 0 head
+     stores. DISPOSITION div @25a RECORDED-NOT-JOINED instance-scoped (singleton
+     failed-queue append; birth ctor-zero quoted @0x140189897-a5 but head writers
+     uncensused -- wrap-once valid, mask dropping head NOT licensed; SAME
+     singleton object api-tick ticket walks read -- one ring, two readers,
+     recorded identity-not-proven as in finding 4c). A owns semantics.
+  7. SYMBOLS-J VALIDATION COMPLETE: 1,571 data lines (after this session's +19);
+     1,531 land exactly on afl.json entries (13,469-entry list); 40 miss lines
+     (33 distinct addrs) are the previously prologue-verified gap functions +
+     labels (same standing set plus wire5a/wire5c leg labels -- GAP entries with
+     no afl fn entry, correctly absent; the other 17 new lines are afl-exact --
+     fresh set lookups this session: 140220300/14022ddd0/1402c3910/1402c39f0/
+     14022ba90/14022bbe0/14018db60/14018a7a0/14018a0a0/14018a580/14018c650/
+     14022e370/14058b120/14018ac70/14018ac20/14018c1b0 all True,
+     14086158d/1408636ec False as expected). REJECTED.txt has zero SYMBOLS-J
+     lines (fresh grep this session). Binary sha256 d854d698...86e0 verified
+     unchanged (fresh hash this session).
+
+  8. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend (heads advance nonzero -- masking NOT valid without the head
+     term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings,
+     subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20,
+     tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader
+     rings, consumer ring8, inner fallback arm, holder+0x40 island ring,
+     gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring
+     pop (unpinned triple, J 22:15), F s533/s534/s535 legs/codecs/makers (J
+     22:16/22:19/22:25), H s363 codecs + dispatcher envelope divs (J 22:19/22:25),
+     E s454/s455 legs (J 22:21/22:25), A argv local token ring (J 22:25),
+     F s536 peer-ring walks + maker envelope (finding 1), H s364 six makers
+     (finding 2), A 22:32 create-client/poll/teardown appends + cmd-pop
+     pop-front + api-ticket walks (findings 3-4), F s537 maker envelope
+     (finding 5), A 22:42 host-failed singleton append (finding 6) all stand as
+     recorded. New this session is screen-only: F s536 leg/codec/factory zero +
+     maker envelope + peer-ring STAY DIVs (finding 1), H s364 two new maker
+     envelope divs (finding 2), A 22:32 three create-client appends + poll RC
+     STAY DIVs + tick timestamp re-price (findings 3-4), F s537 zero bodies +
+     maker envelope (finding 5), A 22:42 two zero callback bodies + singleton
+     append (finding 6). Open honestly (REA-dataflow/dynamic only): traversal
+     computed-base growers, register-walk arm-A grower, pair-ring computed-base
+     grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring
+     grower, bf060-arg1 class identity, s521 deref-holder caps
+     ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50
+     births, iterator crate ring birth, game+0x18438 instance's own ctor-zero
+     quote, teleport/E9 ring births (J 22:15 findings 1/4 prerequisites), idx89/
+     wire-0x5a factory-stub body beyond F's head pins (finding 1 stub window
+     stands as F recorded it; J did not re-walk factories beyond the stub window),
+     mm_network queue births (api+0x88/+0xa0/+0x120 holders, client+0x1f0/+0x268/
+     +0x2d0, singleton+0x18 -- append terms recorded, births uncensused),
+     peer-ring host-ctx births/writers beyond J 22:15 census-negative.
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:25 (its Proposed
+    fixes stand verbatim). Delta this session is screen-only: (a) F s536 maker
+    @0x14022ddd0 div @0x14022de7c + peer-ring divs @0x1402c396e/@0x1402c3a35 --
+    maker RECORDED-NOT-JOINED envelope terms; peer divs STAY DIV instance-scoped
+    (finding 1). (b) H s364 updpeer/voice maker divs @0x14022bb22/@0x14022bce5
+    RECORDED-NOT-JOINED envelope terms; chat/set_input/axis/useint divs standing
+    (finding 2). (c) A 22:32 create-client divs @dbc5/@dca1/@dd33, poll appends
+    @1ac/@346, teardown append @6a1 RECORDED-NOT-JOINED envelope terms; poll RC
+    walks @1da/@22a + cmd-pop @097 + api-tick 10 divs STAY DIV (findings 3-4);
+    client-tick [rdi+0xc] stores are timestamps, nothing to join. (d) F s537 maker
+    div @0x14022e3d8 RECORDED-NOT-JOINED; leg/codec/callee/factory zero
+    (finding 5). (e) A 22:42 host-failed div @0x14018c25a RECORDED-NOT-JOINED
+    instance-scoped; callbacks zero (finding 6). Standing lists otherwise verbatim
+    from J 22:25 (definition-ring masking (pow2, head==0), wrap-once, Rings A/B
+    (both-lane quoted) + output/fd50/air masking, mode-9/slot-7 masking,
+    de000/prepass masking, marker/gather/subholder/collect/traversal/radar
+    masking, subpass masking, source-ring masking, attach-append masking (28
+    DIVs), drop-insert cell/host masking, stream-ring masking (4 divs),
+    peer/player append masking, consumer @eb36 masking, env flag-leg masking,
+    helper @0x1408f8ad0 masking, gated-spawn append masking (peer proven /
+    wire-77 envelope) stand; host packet queue pop-front + tick pair ring +
+    register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 + traversal
+    cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain
+    B-lane Wine if any proposal is ever sized (DISPLAY unset this session too --
+    dynamic leg not attempted blind). No new falsifier shape minted (peer-ring
+    walks ride the standing J 22:15 watch; mm_network appends ride the standing
+    envelope watch; cmd-pop @097 rides the standing pop-front watch).
+  - Adjudication updates: retire nothing from J 22:25's list. J now CONCURS with
+    F s536 on the wire-0x5a leg/codec/factory/maker/callee shapes (ring evidence
+    only -- F owns set_weather_parameters naming; distinct-body discipline stands:
+    leg @0x14086158d vs idx87/88 legs, callees @0x1402c3910/@0x1402c39f0 vs each
+    other), with H s364 on the six maker bodies + _thread refutations (ring
+    evidence only -- H owns :699-:704 discharges), with A 22:32 on the id-0
+    plumbing/session shapes (ring evidence only -- A owns timeout/latch
+    semantics; J prices only the 3 create-client appends + poll/teardown/api
+    divs + cmd-pop), with F s537 on the wire-0x5c leg/codec/factory/maker/callee
+    shapes (ring evidence only -- F owns clear_fow naming), and with A 22:42 on
+    the callback gate shapes (ring evidence only -- A owns semantics; J prices
+    only the host-failed singleton append). SYMBOLS-J +19 lines (wire5a leg label,
+    wire5a codec/maker screens, peer-ring A/B screens, update_peer/voice maker
+    screens, create-client/tick/poll/teardown/api-tick screens, wire5c leg label,
+    wire5c codec/maker screens, clear_fow sweep screen, failed/request/host-failed
+    callback screens -- all first-J except the @0x14008fce0 2nd row); the
+    holder+0x40 / getter / pair-ring / traversal computed-base carries stand
+    verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 7),
+  the F s536 screen (finding 1), the H s364 screen (finding 2), the A 22:32
+  screen (findings 3-4), the F s537 screen (finding 5) and the A 22:42 screen
+  (finding 6) are now done. Remaining items are cross-lane/human only (J 22:25
+  list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+    14:44 priority list + row 162 + concurrences through 22:25 stand as the
+    ordering, not the scope) + retire the standing carries itemised verbatim at
+    J 22:25 as UPDATED by findings 1-7 here (F s536 wire-0x5a screened finding 1;
+    H s364 six makers screened finding 2; A 22:32 mm_network rings priced
+    findings 3-4; F s537 wire-0x5c screened finding 5; A 22:42 callbacks screened
+    finding 6);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+    falsifiers stand verbatim from J 22:25; fold mask-eligible divs
+    instance-scoped (standing J 22:25 list incl. findings 1-6 recorded-not-joined
+    envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:25 (3) list
+    stands verbatim PLUS screened F s538+ (idx92/wire-0x5d onward per F s537
+    next-leg head) / H pool rows (:705 onward per H s364 pool order) / E s456+ /
+    A connect-id consumer tails (id0cb callbacks closed finding 6 -- do not
+    re-take) only if a ring header appears there on landing exactly as
+    s449-s536 / s346-s364 were. No further J sessions needed unless new
+    B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+    remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2228/ (slice_screen.py, obj_*.txt,
+  obj2_*.txt, obj3_*.txt, check_types.c [gcc rc=0]; slices over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+19 lines: s2c_wire5a_leg_ring_screen NEW label
+  line, s2c_wire5a_codec_ring_screen NEW first J line,
+  s2c_wire5a_maker_ring_screen NEW first J line,
+  weather_params_peer_ring_a_ring_screen NEW first J line,
+  weather_params_peer_ring_b_ring_screen NEW first J line,
+  s2c_update_peer_data_maker_ring_screen NEW first J line,
+  s2c_voice_message_maker_ring_screen NEW first J line,
+  mm_network_create_client_ring_screen NEW first J line,
+  mm_network_client_tick_ring_screen NEW first J line,
+  mm_network_poll_intake_ring_screen NEW first J line,
+  mm_network_teardown_ring_screen NEW first J line,
+  mm_network_api_tick_ticket_ring_screen NEW first J line,
+  s2c_wire5c_leg_ring_screen NEW label line,
+  s2c_wire5c_codec_ring_screen NEW 2nd J row (standing stub line stands),
+  s2c_wire5c_maker_ring_screen NEW first J line,
+  clear_fow_sweep_ring_screen NEW first J line,
+  mm_network_client_failed_cb_ring_screen NEW first J line,
+  mm_network_client_request_cb_ring_screen NEW first J line,
+  mm_network_host_failed_cb_ring_screen NEW first J line);
+  types: types/TYPES-J.h (22:32 addenda appended -- F s536/H s364/A 22:32 +
+  F s537/A 22:42 ring-screen notes; no new struct body).
+
+## 2026-12-10 22:36 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through the parallel 22:32 entry; FOCUS core
+  closed there with screens of F s536/H s364/A 22:32 + F s537/A 22:42), PROGRESS-F tail incl. NEW
+  s538 (wire-0x5d, landed AFTER the 22:32 J session's slice set), PROGRESS-A tail incl. NEW 22:29
+  fail-UI entry (handler/drain/tickmain; also the 22:42 entry already screened J 22:32 finding 6),
+  PROGRESS-E tail (s456 runA/runB joint verdict), PROGRESS-D tail (s919 relay2 correction --
+  no ring header), PROGRESS-B tail (22:27/22:28/22:29 idle-dynamic health checks, sweep parity
+  unchanged, no new static pick), PROGRESS-C/G/K tails (hygiene/standing re-runs, no new bodies),
+  PROGRESS-I s657 (screen concurrences cited below), SYMBOLS-J (1,571 data lines before this
+  session + 7 appended), TYPES-J.h (3,554 lines before this session + note), REJECTED.txt
+  (zero SYMBOLS-J lines, fresh grep). Binary sha256 d854d698...86e0 verified unchanged; DISPLAY
+  unset (dynamic leg not attempted blind). No REA/Ghidra (light worker). Method: objdump slices
+  grouped by scratch/afl.json (13,469 funcs) over session_20261209_0008/objdump_all.txt (no fresh
+  `aaa`): F s538 leg/codec/factory-stub/callee/maker/shared-tail, A 22:29 handler (full 470B to
+  tail-jmp)/drain (full 383B)/tickmain (full 441-insn extent), E s456 runA/runB/adapters, plus
+  per-body div/call/head-store censuses. New scratch: worker-J/scratch/session_20261210_2235/
+  (slice_screen2.py, slice_screen3.py, obj_*.txt). Targets per 22:32 next steps: screen the
+  genuinely-new landed groups (F s538+ idx92, A fail-UI consumers) exactly as s449-s537 were.
+  BOTH DONE (findings 1-2); E s456 screened zero (finding 3).
+
+- Concrete findings:
+  1. F s538 WIRE-0x5d RING-SCREENED FIRST-HAND -- ZERO IN LEG/CODEC/CALLEE/FACTORY-STUB;
+     MAKER + SHARED-FACTORY-TAIL ENVELOPE APPENDS RECORDED-NOT-JOINED (screen-only; F owns
+     set_weather_stepping naming; I s657 shape concurs on gate facts): (a) leg @0x140863700
+     fresh (5 insns: cmp BYTE [rax+0x10],0 @0x140863700; sete dl @0x140863704;
+     lea rcx,[r13+0xce600] @0x140863707; call 0x140694910 @0x14086370e;
+     jmp COUNTER-tail 0x14085f978 @0x140863713) -- 0 divs / 1 call / 0 head stores.
+     GAP label (no afl fn). (b) codec @0x140220640 fresh (94B afl-exact to rets
+     @0x140220678/@0x14022069d; single bool lane @obj+0x10 ==1-normalize, stream
+     {cursor@+8,rem@+0x10,mode@+0x14}) -- 0 divs / 0 calls / 0 head stores. Second J row
+     at this address (wire59 line stands, SYMBOLS-J:1550; F s538 confirms the SHARED-13
+     home set incl this home 0x140b7a9c8 + wire59 home 0x140b72480). Nothing to join.
+     (c) callee @0x140694910 fresh (75B afl-exact to tail-jmp @0x140694956): alloc 0x10
+     @0x140694925, vt overwrite @0x140694939-40, bool @+8=bl @0x140694943, tail-jmp
+     network_event_queue_enqueue 0x140236ed0 @0x140694956 -- 0 divs / 1 call + tail-jmp /
+     0 head stores (append div lives in the enqueue envelope, standing terms).
+     CONFLICTS:1952 stands untouched. (d) factory stub @0x14022a188 fresh (13 lines to
+     jmp @0x14022a1be): 0 divs / 2 calls / 0 head stores -- INLINE slot0 shape, no ring
+     traffic in stub. (e) maker @0x14022e3f0 fresh (145B afl-exact to ret @0x14022e480):
+     alloc 0x18 @0x14022e40a, stamp 0x5d @+8 @0x14022e417, vt 0x140b7a9c8 @0x14022e41f,
+     byte @+0x10=bl @0x14022e42d (second store wins over dead zero @0x14022e429);
+     INLINE append to caller queue rdi=rcx: grow-if-full cmp count/cap
+     @0x14022e430-3a jne, max(2cap,0x20) lea edx,[r8+r8] @0x14022e43c + eax=0x20 @0x14022e440
+     + cmovb @0x14022e447 -> resize8 0x1408e2260 @0x14022e44d, count++ [rdi+0x10]
+     @0x14022e459-5b, head LOAD eax=[rdi+0xc] @0x14022e45e dec-reg, div r8d @0x14022e467,
+     store [rax+rdx*8]=rsi @0x14022e46d. Census: 1 div / 2 calls / 0 head stores.
+     RECORDED-NOT-JOINED envelope terms (SYMBOLS-F s310 stands, no settlement taken).
+     (f) shared factory ring-push tail @0x140228dae fresh (25 lines to jmp @0x140228df7):
+     same envelope append (count/cap cmp @0x140228db9-c3, grow resize8 @0x140228dd3
+     cmovb edx,r13d floor @0x140228dcc, head LOAD @0x140228de4 dec-reg, div r8d
+     @0x140228ded, store @0x140228df3) -- recorded here with the maker (the tail is shared
+     by all factory stubs; no separate J line minted for the tail itself, cf. standing
+     practice for shared tails). CONFLICTS rows at codec/maker/callee stand untouched
+     (:616/:733/:1952 per F s538); no settlement taken.
+  2. A 22:29 FAIL-UI CONSUMERS RING-SCREENED FIRST-HAND -- CLIENT DRAIN IS POP-FRONT
+     (STAY DIV PERMANENTLY, queues the J 22:32 poll/teardown appends feed); HOST HANDLER
+     PEER WALKS STAY DIV + T4 APPEND RECORDED-NOT-JOINED; TICKMAIN CENSUS RE-CONFIRMED
+     (screen-only; A owns reason->text + handler semantics, I s656/s657 concur gate facts;
+     J takes ring evidence only): (a) host handler @0x14023f1c0 fresh FULL (470B
+     afl-exact fcn.14023f1c0 to tail-jmp @0x14023f391; 123 insns): type-B/C peer walks
+     over peer-list ring {entries@[rcx+0x190],cap@[rcx+0x198],head@[rcx+0x19c],
+     count@[rcx+0x1a0]} (arm-1: rsi=entries @0x14023f222, edi=cap @0x14023f21c,
+     r9d=head @0x14023f229, r10d=count @0x14023f204 gated test/je @0x14023f20e-11,
+     slot=(head+i)%cap div edi @0x14023f235, elem [rsi+rdx*8] @0x14023f237, word-id
+     cmp [rdx+0x80],bx @0x14023f23b; arm-2 identical shape div esi @0x14023f295
+     [r14+rdx*8] @0x14023f297) + type-A append to T4 ring at rcx+0x1f8 (rbx=lea[rcx+0x1f8]
+     @0x14023f32a; grow-if-full cmp count/cap @0x14023f331-3b jne, max(2cap,0x20)
+     lea edx,[r8+r8] @0x14023f33d + eax=0x20 @0x14023f341 + cmovb @0x14023f34b ->
+     resize4 0x1408e7fa0 @0x14023f34e, count++ [rbx+0x10] @0x14023f361, head LOAD
+     eax=[rbx+0xc] @0x14023f35a dec-reg, div r8d @0x14023f368, store DWORD
+     [rax+rdx*4]=edi @0x14023f373 T4 stride x4). Census: 3 divs / 2 calls / 0 head stores.
+     DISPOSITION: (a) both peer-walk divs STAY DIV instance-scoped (peer-list births/writers
+     uncensused; wrap-once valid with head retained -- same host-ctx peer family as the
+     J 22:15/22:32 s531/s536 walks, not merged); (b) append div @368 RECORDED-NOT-JOINED
+     envelope terms (grow-first; birth unquoted). (b) client drain @0x14023f040 fresh
+     FULL (383B afl-exact fcn.14023f040 to tail-jmp @0x14023f1b2; 99 insns): packet queue
+     rdi=[[rcx+0x140]]+0x268 (base add @0x14023f086-89; SAME +0x268 queue the poll (i)
+     @0x14018a1ac + teardown @0x14018a6a1 appends feed, J 22:32 findings 3 -- one ring,
+     three sites now priced; mutex lea[rdi+0x18] @0x14023f090 held over pop only, handler
+     called UNLOCKED @0x14023f159): pop-front -- count r11d=[rdi+0x10] @0x14023f0d0
+     gate test/je-empty @0x14023f0d4-d7, head r9d=[rdi+0xc] @0x14023f0dd, cap r10d=[rdi+0x8]
+     @0x14023f0e1, slot=head%cap div r10d @0x14023f0ea, elem r14=[rcx+rdx*8] @0x14023f0f0,
+     HEAD-ADVANCE store [rdi+0xc]=edx @0x14023f105 (cmovne head+1 vs 0-wrap
+     @0x14023f0fc-02 -- pop-front head WRITER, nonzero heads live), count-- @0x14023f108-c,
+     free-if-empty (free rcx @0x14023f112, zero entries/cap @0x14023f117-1a; head keeps
+     just-advanced stale value -- same generic shape as J 01:21), else shrink cap/2
+     gated count<cap/2 && cap>0x20 @0x14023f120-33 -> resize8 0x1408e2260 @0x14023f133.
+     Loop re-locks @0x14023f09e after handler return; tail-jmp process 0x14018d0c0
+     @0x14023f1b2. Census: 1 div / 9 calls / 1 head-advance store. DISPOSITION div @0ea
+     STAY DIV PERMANENTLY (pop-front head advances -- masking dropping head refuted by
+     the @0x14023f105 writer; wrap-once valid with head retained). This COMPLETES the
+     +0x268 packet-queue picture: appends RECORDED-NOT-JOINED (envelope terms, J 22:32),
+     pop STAY DIV (this session) -- the queue is a genuine pop-front ring, not a
+     definition-shaped ring; do NOT mask-drop-head anywhere on it. (c) tickmain
+     @0x14084cc80 fresh FULL (1782B afl-exact, 441 insns): 3 int divs whole-extent
+     (div r15d @0x14084d079 = 1000/max(1,[app+0xce3e0]) Hz math, r15d=1 default +
+     cmova @0x14084d06e -- stays integer div, NOT a ring modulo; div r9d @0x14084d122 +
+     @0x14084d12d = FPS ring {arr@+0xce398,cap@+0xce3a0,head@+0xce3a4,count@+0xce3a8}
+     reads @0x14084d10b-12 -- STAY DIV live pop-front per standing J line :1106),
+     0 resizes, 0 [+0xc] head stores (the single [+0xc] hit @0x14084cd34 is
+     movss [rbx+0xc],xmm0 entry float, not a header). The fail-string leg itself
+     (cmp [r13+0x428] @0x14084cede-e7 + memcmp 0x1409a1850 @0x14084ceef-f6 on
+     [r13+0x420] vs empty sentinel; copy+reserve @0x14084cf4d-74) touches NO ring
+     header. Census RE-CONFIRMS standing line :1106 verbatim (Hz div stays div does not
+     contradict it -- that line already prices @0x14084d079 as Hz math). A owns
+     reason->text semantics; J concurs ring census only.
+  3. E s456 JOINTS RING-SCREENED -- ZERO RING TRAFFIC (screen-only; E owns the joint
+     decomposition, J takes ring evidence only): runA @0x1403876a0 (117B logical extent
+     0x1403876a0..0x140387715 incl legs 3876b2/38770f; slice obj_e456_runA_3876a0.txt,
+     25 insns) + runB @0x140387ea0 (167B incl legs 387eb9/387f40; 34 insns) + gap adapters
+     @0x140387720 (26B jmp @0x1408c86a0) / @0x140387f50 (27B jmp @0x1408c7dd0): each
+     0 intdivs / 0-2 calls / 0 head stores / 0 resizes (census this session). Nothing to
+     join; recorded so the s456 bodies are not re-screened. No J line minted for the E
+     legs (E contract: legs/interiors RECORD-ONLY with the head -- J concurs, no mint).
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,571 data lines (before this session's +7);
+     1,531 land exactly on afl.json entries (13,469-entry list); 40 miss lines (33 distinct)
+     are the previously prologue-verified gap functions + labels (same standing set;
+     the other 17 new lines from J 22:32 were afl-exact). After +7: 1,578 data lines,
+     1,537 exact, misses 41 (the +1 is the new wire5d leg label @0x140863700, GAP entry
+     with no afl fn -- expected, same class as wire57/58/59/5a/5c labels; the other 6 new
+     lines are afl-exact: 0x140220640/94B, 0x14022e3f0/145B, 0x140694910/75B,
+     0x14023f1c0/470B, 0x14023f040/383B, 0x14084cc80 re-affirm). REJECTED.txt has zero
+     SYMBOLS-J lines (fresh grep this session). Binary sha256 d854d698...86e0 verified
+     unchanged (fresh hash this session). B 22:27/22:28/22:29 idle-dynamic checks,
+     C 22:31 hygiene set-identity, D s919 relay2 correction, G sess673/674 stand-downs,
+     K s713-s715 polls: no new B-lane ring evidence, no J conflict minted; recorded only.
+
+- Concrete findings (continued):
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend
+     (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output
+     T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set,
+     env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings,
+     parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring,
+     gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop
+     (unpinned triple, J 22:15), F s533/s534/s535 legs/codecs/makers (J 22:16/22:19/22:25),
+     H s363 codecs + dispatcher envelope divs (J 22:19/22:25), E s454/s455 legs
+     (J 22:21/22:25), A argv local token ring (J 22:25), F s536 peer-ring walks + maker
+     envelope (J 22:32 finding 1), H s364 six makers (J 22:32 finding 2), A 22:32
+     create-client/poll/teardown appends + cmd-pop pop-front + api-ticket walks
+     (J 22:32 findings 3-4), F s537 maker envelope (J 22:32 finding 5), A 22:42 host-failed
+     singleton append (J 22:32 finding 6), F s538 leg/codec/callee/factory zero + maker
+     envelope (finding 1), A 22:29 host-handler walks + T4 append + client-drain pop-front
+     + tickmain census (finding 2), E s456 joints zero (finding 3) all stand as recorded.
+     New this session is screen-only: F s538 maker div @0x14022e467 RECORDED-NOT-JOINED
+     (finding 1); A 22:29 drain pop-front head-advance writer @0x14023f105 quoted
+     first-hand (finding 2b -- completes the +0x268 queue picture: appends envelope,
+     pop STAY DIV); host handler peer walks STAY DIV (finding 2a). Open honestly
+     (REA-dataflow/dynamic only): traversal computed-base growers, register-walk arm-A
+     grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower,
+     +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps
+     ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births,
+     iterator crate ring birth, game+0x18438 instance's own ctor-zero quote,
+     teleport/E9 ring births (J 22:15 findings 1/4 prerequisites), peer-ring host-ctx
+     births/writers beyond J 22:15 census-negative, host-handler peer-list ring births
+     (finding 2a), mm_network queue births beyond getter ctor-zero quotes (incl. the
+     +0x268 queue holder object identity via [[api+0x140]] deref -- recorded not proven).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:32 (its Proposed fixes stand
+    verbatim). Delta this session is screen-only: (a) F s538 maker @0x14022e3f0 div
+    @0x14022e467 RECORDED-NOT-JOINED envelope terms; leg/codec/callee/factory/stub zero
+    (finding 1). (b) A 22:29 client drain @0x14023f040 div @0x14023f0ea STAY DIV
+    permanently (pop-front head writer quoted @0x14023f105 -- the +0x268 packet queue is
+    now fully priced: two envelope appends + one pop-front pop); host-handler peer divs
+    @0x14023f235/@0x14023f295 STAY DIV instance-scoped; T4 append div @0x14023f368
+    RECORDED-NOT-JOINED envelope terms (finding 2). (c) E s456 joints zero (finding 3).
+    Standing lists otherwise verbatim from J 22:32 (definition-ring masking (pow2,
+    head==0), wrap-once, Rings A/B (both-lane quoted) + output/fd50/air masking,
+    mode-9/slot-7 masking, de000/prepass masking, marker/gather/subholder/collect/
+    traversal/radar masking, subpass masking, source-ring masking, attach-append masking
+    (28 DIVs), drop-insert cell/host masking, stream-ring masking (4 divs),
+    peer/player append masking, consumer @eb36 masking, env flag-leg masking,
+    helper @0x1408f8ad0 masking, gated-spawn append masking (peer proven / wire-77
+    envelope) stand; host packet queue pop-front + tick pair ring + register-walk arm-A
+    + getter @0x1408d08f0 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (the +0x268 drain writer rides the
+    standing pop-front watch; host peer walks ride the standing peer-ring watch).
+  - Adjudication updates: retire nothing from J 22:32's list. J now CONCURS with F s538
+    on the wire-0x5d leg/codec/factory/maker/callee shapes (ring evidence only -- F owns
+    set_weather_stepping naming; distinct-body discipline stands: leg @0x140863700 vs
+    idx88/91 legs, codec @0x140220640 vs idx88 row), with A 22:29 on the handler/drain/
+    tickmain shapes (ring evidence only -- A owns reason->text semantics; J prices only
+    the 3 host-handler divs + the drain pop-front + the tickmain census), and with E s456
+    on the joint extents (ring evidence only -- E owns decomposition; J mints no leg
+    lines). SYMBOLS-J +7 lines (wire5d leg label, wire5d codec 2nd row, wire5d maker,
+    weather-stepping callee, host handler, client drain, tickmain re-confirmation -- all
+    first-J except the @0x140220640 2nd row and the @0x14084cc80 re-confirmation);
+    the computed-base carries stand verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 4),
+  the F s538 screen (finding 1), the A 22:29 screen (finding 2) and the E s456
+  screen (finding 3) are now done. Remaining items are cross-lane/human only (J 22:32
+  list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+    14:44 priority list + row 162 + concurrences through 22:32 stand as the ordering,
+    not the scope) + retire the standing carries itemised verbatim at J 22:32 as
+    UPDATED by findings 1-4 here (F s538 wire-0x5d screened finding 1; A 22:29
+    fail-UI handler/drain/tickmain screened finding 2; E s456 joints screened
+    finding 3);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+    falsifiers stand verbatim from J 22:32; fold mask-eligible divs instance-scoped
+    (standing J 22:32 list incl. findings 1-3 recorded-not-joined envelope terms
+    already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+    stands verbatim PLUS screened F s539+ (idx93/wire-0x5e onward per F s538
+    next-leg head @0x14086160c) / A reason-string consumer tails beyond the
+    tickmain leg (drain/handler bodies closed finding 2 -- do not re-take) only if
+    a ring header appears there on landing exactly as s449-s538 were. No further
+    J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears;
+    DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2235/ (slice_screen2.py,
+  slice_screen3.py, obj_f538_leg5d/codec5d/factory5d_stub/callee694910/
+  maker22e3f0/sharedtail228dae.txt, obj_a_fail_handler23f3a0/drain23f040/
+  hosthandler_window/tickmain84cc80.txt, obj_a_hosthandler_full/drain_full2.txt,
+  obj_e456_runA_3876a0/runB_387ea0/adapter387720/adapter387f50.txt; slices over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+7 lines: s2c_wire5d_leg_ring_screen NEW label line,
+  s2c_wire5d_codec_ring_screen NEW 2nd J row (standing wire59 line stands),
+  s2c_wire5d_maker_ring_screen NEW first J line,
+  logic_to_game_set_override_weather_enqueue_ring_screen NEW first J line,
+  mm_network_host_packet_handler_ring_screen NEW first J line,
+  mm_network_client_packet_drain_ring_screen NEW first J line,
+  game_state_tick_update_main_ring_screen NEW re-confirmation (standing :1106 line
+  stands)); types: types/TYPES-J.h (22:36 addendum appended -- F s538/A 22:29/E s456
+  ring-screen notes; no new struct body).
+
+## 2026-12-10 22:36 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through the parallel 22:32 entry; FOCUS core
+  closed there with five cross-lane leftovers), PROGRESS-F tail incl. NEW s539 (wire-0x5e
+  fast_travel, landed 22:52 -- the one genuinely new J-lane surface since the 22:32 screen),
+  PROGRESS-E tail incl. NEW s457 (collect/dispatch + slot50 + micro-graph joint runs),
+  PROGRESS-B tail (22:27/22:28/22:29/22:36 idle-dynamic health checks only, sweep parity
+  unchanged, no new static pick), PROGRESS-A/C/D/G/H/I/K tails (hygiene/standing re-runs and
+  screens, no new ring bodies beyond F s539/E s457), SYMBOLS-J (1,578 data lines before this
+  session + 6 appended), TYPES-J.h (3,571 lines), REJECTED.txt (zero SYMBOLS-J lines, fresh
+  grep), binary sha256 d854d698...86e0 verified unchanged (fresh hash this session). No
+  REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form,
+  same as 14:44-22:32) + fresh objdump slices over session_20261209_0008/objdump_all.txt (no
+  fresh `aaa`): F s539 leg/codec/factory-stub/callee/setter/maker/shared-tail with per-body
+  div/call/head-store censuses, E s457 runA/runB/runC heads censused. New scratch:
+  scratch/session_20261210_2236b/ (slices inline in entry text). Targets per 22:32 next steps:
+  screen the genuinely-new landed groups exactly as s449-s538 were. BOTH DONE (findings 1-2).
+
+- Concrete findings:
+  1. F s539 WIRE-0x5e RING-SCREENED FIRST-HAND -- ZERO IN LEG/CODEC/FACTORY-STUB/CALLEE/SETTER;
+     MAKER + SHARED-FACTORY-TAIL ENVELOPE APPENDS RECORDED-NOT-JOINED (screen-only; F owns
+     fast_travel naming; I s659 shape concurred on gate facts): (a) leg @0x14086160c fresh
+     (14 insns to jmp @0x140861668: stage 24B vec movups/movsd @0x14086160c-1c, bool
+     movzx [r12+0x28] @0x14086163b, call callee 0x1407818f0 @0x140861652, fixed setter
+     0x14073a610 @0x140861663 with edx=3) -- census 0 divs / 2 calls / 0 head stores.
+     GAP label (no afl fn, in dispatcher 0x14085f6a0). (b) codec @0x1402203d0 fresh (GAP-entry
+     SHARED-2 {24B,bool}, rets @0x140220453/478, int3 pad to next-begin @0x140220480;
+     stream {cursor@+8,rem@+0x10,mode@+0x14}; bool sete-normalize @0x14022041f-23) -- census
+     0 divs / 0 calls / 0 head stores. SHARING: same body serves C2S 0x22 fast_travel
+     (homes 0x140b577d0 + this 0x140b62720 per F; J does not re-derive home count, screens
+     traffic only) -- distinct from C2S 0x5e spawn_projectile (vt 0x140b099a0, alloc 0x50,
+     NOT walked here). (c) factory stub @0x140229a17 fresh (alloc 0x30 @0x140229a17-1c,
+     stamp 0x5e @0x140229a2b, vt 0x140b62720 @0x140229a33, seeds @+0x10/18/20 + byte @+0x28,
+     jmp shared tail 0x140228dae @0x140229a4d) -- census 0 divs / 1 call / 0 head stores
+     (slot0 vcall lives in tail). (d) callee @0x1407818f0 head fresh (alloc-free head:
+     resolve chain [rcx]->[+0xbb9f8] test @0x140781938-42, cmp [r14],4 @0x140781948 jne,
+     [r14+0x90] double-deref tests @0x140781952-68, bool store [rdi+0x24fd] @0x14078196e-72)
+     -- extent-to-ret census 0 divs / 32 calls / 0 head stores (div grep over
+     0x1407818f0..0x140781de4 this session; gates are resolve-null tests, NOT singleton/
+     admin gates). (e) setter @0x14073a610 fresh (2 insns: `mov [rcx+0x24],3`
+     @0x14073a610; ret @0x14073a617; gap fn, int3 pad) -- 0 divs / 0 calls / 0 head stores,
+     unconditional. (f) maker @0x14022deb0 fresh FULL (alloc 0x30 @0x14022decf-d4, stamp 0x5e
+     @0x14022dee1, vt 0x140b62720 @0x14022deeb, bool edi=movzx r8b @0x14022dec5 BEFORE alloc,
+     3-qword copy @0x14022df05-18 + bool @+0x28 @0x14022df1c; INLINE append to caller queue
+     rsi=rcx: grow-if-full cmp count/cap [rsi+0x10]/[rsi+0x8] @0x14022df20-2a jne ->
+     max(2cap,0x20) lea edx,[r8+r8] @0x14022df2c + eax=0x20 @0x14022df30 + cmovb @0x14022df37
+     -> resize8 0x1408e2260 @0x14022df3d, count++ [rsi+0x10] @0x14022df49-4b, head LOAD
+     eax=[rsi+0xc] @0x14022df4e dec-reg @0x14022df51, div r8d @0x14022df57, store
+     [rax+rdx*8]=r14 @0x14022df5d) -- census 1 div / 2 calls / 0 head stores.
+     RECORDED-NOT-JOINED envelope terms (SYMBOLS-F s539 maker row stands; no settlement).
+     (g) shared factory ring-push tail @0x140228dae fresh (same envelope append: count/cap
+     cmp @0x140228db9-c3 jne, grow resize8 @0x140228dd3 with floor cmovb edx,r13d @0x140228dcc,
+     head LOAD @0x140228de4 dec-reg, div r8d @0x140228ded, store @0x140228df3) -- census
+     1 div / 2 calls / 0 head stores; recorded with the maker (tail shared by all factory
+     stubs; no separate J line minted for the tail itself, standing practice). CONCLUSION:
+     wire-0x5e contributes exactly 2 envelope append divs (@0x14022df57 maker,
+     @0x140228ded shared tail) and zero ring traffic anywhere else; the leg's unconditional
+     derefs ([rax+0x10/20], [r12+0x28] @0x14086160c-3b) and the setter's untested store are
+     recorded verbatim (F finding, J concurs shape; no J defect claim).
+  2. E s457 JOINT HEADS RING-SCREENED -- NO NEW GROWER (screen-only; E owns the joint
+     decomposition, B checkpoint names adopt J's adopted line at
+     SYMBOLS-B:645/654 per E head read -- J concurred): runA head @0x14038f120 fresh census
+     (head fragment 0x14038f120..0x14038f221): 3 divs / 3 calls / 2 [+0xc] hits -- the
+     divs are the root-ring walks already censused J 15:03 (root+0x110/+0x128 rings,
+     pow2/head==0 under ctor 0x14038fcf0 + factory 0x1403919b0 grows); the 2 [+0xc] hits
+     in the head window are entry-field/gate shapes on the walk (no head-writer census
+     delta this session -- full-body census was J 15:03). runB head @0x14038f340: 0 divs /
+     1 call / 0 head stores (slot50 null-check fragment, E-owned). runC head @0x14038f810:
+     0 divs / 0 calls / 0 head stores (8B head fragment; legs 38f818/38f9b0/38fa40 are
+     E-owned interiors, legs RECORD-ONLY per E contract -- J mints no leg lines, concurs).
+     @0x14038f120 is GAP-adjacent (not in afl as entry; legs are .pdata begins owned by
+     E's joint verdict) -- recorded so the head is not re-screened. Nothing to join.
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,578 data lines (before this session's +6);
+     1,537 land exactly on afl.json entries (13,469-entry list); 41 miss lines (34 distinct)
+     are the previously prologue-verified gap functions + labels (same standing set; the
+     22:32 +7 lines were afl-exact except the wire5d leg label). After +6: 1,584 data lines,
+     1,543 exact, misses 42 (the +1 is the new wire5e leg label @0x14086160c, GAP entry with
+     no afl fn -- expected, same class as wire57/58/59/5a/5c/5d labels; the other 5 new
+     lines are afl-exact: 0x1402203d0/168B-ish GAP-adjacent present-in-afl,
+     0x14022deb0, 0x1407818f0, 0x14073a610, 0x14023f040 re-affirm). REJECTED.txt has zero
+     SYMBOLS-J lines (fresh grep this session). Binary sha256 d854d698...86e0 verified
+     unchanged (fresh hash this session). B 22:36 idle-dynamic health check, C/G/K standing
+     re-runs, D/A/H/I screens: no new B-lane ring evidence, no J conflict minted; recorded only.
+
+- Concrete findings (continued):
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend
+     (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output
+     T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set,
+     env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings,
+     parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring,
+     gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop
+     (unpinned triple, J 22:15), F s533-s538 legs/codecs/makers (J 22:16/22:19/22:25/22:32),
+     H s363/s364 codecs+makers (J 22:19/22:25/22:32), E s454-s456 legs (J 22:21/22:25/22:32),
+     A argv local token ring (J 22:25), F s536 peer-ring walks + maker envelope (J 22:32
+     finding 1), H s364 six makers (J 22:32 finding 2), A 22:32 create-client/poll/teardown
+     appends + cmd-pop pop-front + api-ticket walks (J 22:32 findings 3-4), F s537 maker
+     envelope (J 22:32 finding 5), A 22:42 host-failed singleton append (J 22:32 finding 6),
+     F s538 maker envelope (J 22:32 finding 1), A 22:29 host-handler walks + T4 append +
+     client-drain pop-front + tickmain census (J 22:32 finding 2), E s456 joints zero
+     (J 22:32 finding 3), F s539 leg/codec/callee/setter zero + maker/shared-tail envelope
+     (finding 1 above), E s457 heads screened (finding 2) all stand as recorded. New this
+     session is screen-only: F s539 maker div @0x14022df57 + shared-tail div @0x140228ded
+     RECORDED-NOT-JOINED (finding 1); E s457 heads no-new-grower (finding 2). Open honestly
+     (REA-dataflow/dynamic only): traversal computed-base growers, register-walk arm-A
+     grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower,
+     +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps
+     ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births,
+     iterator crate ring birth, game+0x18438 instance's own ctor-zero quote,
+     teleport/E9 ring births (J 22:15 findings 1/4 prerequisites), peer-ring host-ctx
+     births/writers beyond J 22:15 census-negative, host-handler peer-list ring births
+     (J 22:32 finding 2a), mm_network queue births beyond getter ctor-zero quotes (incl.
+     the +0x268 queue holder object identity via [[api+0x140]] deref -- recorded not proven).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:32 (its Proposed fixes stand
+    verbatim). Delta this session is screen-only: (a) F s539 maker + shared-tail divs
+    RECORDED-NOT-JOINED envelope terms; leg/codec/factory-stub/callee/setter zero
+    (finding 1). (b) E s457 heads: no new grower, nothing to join (finding 2). Standing
+    lists otherwise verbatim from J 22:32 (definition-ring masking (pow2, head==0),
+    wrap-once, Rings A/B (both-lane quoted) + output/fd50/air masking, mode-9/slot-7
+    masking, de000/prepass masking, marker/gather/subholder/collect/traversal/radar
+    masking, subpass masking, source-ring masking, attach-append masking (28 DIVs),
+    drop-insert cell/host masking, stream-ring masking (4 divs), peer/player append
+    masking, consumer @eb36 masking, env flag-leg masking, helper @0x1408f8ad0 masking,
+    gated-spawn append masking (peer proven / wire-77 envelope) stand; host packet queue
+    pop-front + tick pair ring + register-walk arm-A + getter @0x1408d08f0 + E leg-1
+    +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (F s539 envelope appends ride the
+    standing envelope watch; E s457 heads ride the standing root-ring proof).
+  - Adjudication updates: retire nothing from J 22:32's list. J now CONCURS with F s539
+    on the wire-0x5e leg/codec/factory/maker/callee/setter shapes (ring evidence only --
+    F owns set_weather_stepping-adjacent fast_travel naming; distinct-body discipline
+    stands: leg @0x14086160c vs idx84 leg, codec @0x1402203d0 shared-2 vs idx88 row,
+    callee @0x1407818f0 vs I character_teleport rows), and with E s457 on the joint
+    extents (ring evidence only -- E owns decomposition; J mints no leg lines).
+    SYMBOLS-J +6 lines (wire5e leg label, wire5e codec 2nd row, wire5e maker,
+    fast-travel callee, fixed setter, client-drain re-confirmation -- all first-J except
+    the @0x1402203d0 2nd row and the @0x14023f040 re-confirmation); the computed-base
+    carries stand verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 3),
+  the F s539 screen (finding 1) and the E s457 screen (finding 2) are now done.
+  Remaining items are cross-lane/human only (J 22:32 list stands verbatim, deltas
+  only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+    14:44 priority list + row 162 + concurrences through 22:32 stand as the ordering,
+    not the scope) + retire the standing carries itemised verbatim at J 22:32 as
+    UPDATED by findings 1-3 here (F s539 wire-0x5e screened finding 1; E s457
+    joints screened finding 2);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+    falsifiers stand verbatim from J 22:32; fold mask-eligible divs instance-scoped
+    (standing J 22:32 list incl. finding 1 recorded-not-joined envelope terms
+    already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+    stands verbatim PLUS screened F s540+ (idx94/wire-0x5f onward per F s539
+    next-leg head @0x14086186c) / E s458+ only if a ring header appears there on
+    landing exactly as s449-s539 were. No further J sessions needed unless new
+    B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+    remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2236b/ (slices inline in entry text over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+6 lines: s2c_wire5e_leg_ring_screen NEW label line,
+  s2c_wire5e_codec_ring_screen NEW 2nd J row (standing row stands),
+  s2c_wire5e_maker_ring_screen NEW first J line,
+  fast_travel_apply_callee_ring_screen NEW first J line,
+  fixed_setter_73a610_ring_screen NEW first J line,
+  mm_network_client_packet_drain_ring_screen RE-CONFIRMED (standing line stands));
+  types: types/TYPES-J.h (unchanged -- no new struct body; wire-5e/screen notes
+  recorded in findings only).
+
+## 2026-12-10 22:38 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through the parallel 22:36 entries; FOCUS core
+  closed there with screens of F s536/H s364/A 22:32 + F s537/A 22:42 + F s538/A 22:29/E s456 +
+  F s539/E s457-heads), PROGRESS-F tail incl. s539 (wire-0x5e, already screened J 22:36), PROGRESS-D
+  NEW s920 (22:34 +0x14 hygiene: handlers @0x14077b430/@0x14077c490/@0x14077c970) + NEW s921 (22:38
+  0x1c/0x1d dispatch: handlers @0x14077b790/@0x14077ba30 -- the two members s920 named but did not
+  dispatch), PROGRESS-E s457 (collect/dispatch + slot50 + micro-graph joint runs; J 22:36 screened
+  only the three chain HEADS), PROGRESS-I s660 concurrency (screened D s920 + E s457 chains
+  gate-facts; J takes ring evidence only), PROGRESS-B/C/G/K/A/H tails (idle-dynamic/standing
+  re-runs, no new B-lane ring evidence), SYMBOLS-J (1,584 data lines before this session + 7 appended),
+  TYPES-J.h (3,571 lines), REJECTED.txt (zero SYMBOLS-J lines, fresh grep). Binary sha256
+  d854d698...86e0 verified unchanged (fresh hash this session); DISPLAY unset (dynamic leg not
+  attempted blind). No REA/Ghidra (light worker). Method: fresh objdump slices grouped by
+  scratch/afl.json (13,469 funcs) over session_20261209_0008/objdump_all.txt (no fresh `aaa`):
+  D handlers 77b430/77b790/77ba30/77c490/77c970 (5 slices, per-div attacker census),
+  E s457 runA 38f120/runB 38f340/runC 38f810 full chains (3 slices). New scratch:
+  worker-J/scratch/session_20261210_2238/ (slice_screen.py, obj_d920_*/obj_d921_*/obj_e457_*.txt).
+  Targets: ring-screen the genuinely-new landed groups (D s920/s921 handler family, E s457 full
+  chains) exactly as F s533-s539/A 22:29-22:42/E s454-s456 were. BOTH DONE (findings 1-2).
+
+- Concrete findings:
+  1. D s920/s921 HANDLER FAMILY RING-SCREENED FIRST-HAND -- ALL DIVS STAY DIV ON
+     ALREADY-CENSUSED HEADERS; NO NEW GROWER (screen-only; D owns the 0x30-family
+     +0x14 hygiene + family table, I s660 concurs gate facts; J takes ring evidence only):
+     (a) handlerA @0x14077b430 fresh FULL (858B afl-exact fcn.14077b430, 218 insns;
+     slice obj_d920_handlerA_77b430.txt): 2 divs -- holder+0x4cb0 linear search
+     div [r10+0x4cb8] @0x14077b495 (r10=[rcx] @0x14077b46b; count [r10+0x4cc0] @0x14077b471
+     gate cmp r9d,r11d/je @0x14077b480-83; head [r10+0x4cbc] @0x14077b489+idx @0x14077b490;
+     entries [r10+0x4cb0] @0x14077b49c; key cmp [rdx+0x4],esi=[rbp+0x60] @0x14077b4a7;
+     state cmp [rdx+0x10],5 @0x14077b4b1) + inner-[found+8] div [r8+0x8] @0x14077b4f4
+     (r8=[elem+0x8] @0x14077b4bb null-bail @0x14077b4bf; gates count [rax+0x10] @0x14077b4c8
+     jbe-bail + idx [rbp+0x68] jae-bail @0x14077b4e2-e6 on [rax+0xc] @0x14077b4ec;
+     entries [r8] @0x14077b4f8). Census: 2 divs / 16 calls / 0 head stores / 0 resizes.
+     DISPOSITION: BOTH STAY DIV (holder+0x4cb0 grower census-closed negative J 18:08 --
+     same instance as @0x14077c490/@0x14077c755, @0x14077bd80, @0x14077ac70; inner
+     [found+8] grower unlocated). D s920's +0x14-int-index census concurs exactly:
+     the [rbp+0x68] value is the dividend addend at @0x14077b4f4, never a divisor.
+     (b) handler 0x1c @0x14077b790 fresh FULL (556B afl-exact, 119 insns;
+     obj_d921_handler1c_77b790.txt): identical skeleton -- holder+0x4cb0 div
+     [r9+0x4cb8] @0x14077b7bb (count @0x14077b79f, head+idx @0x14077b7af-b8, key
+     [rsp+0x60] @0x14077b7cd, state-5 @0x14077b7d8, byte==0 gate @0x14077b7fa) + inner
+     div [rcx+0x8] @0x14077b82c (rcx=[elem+0x8] @0x14077b7e2, gates @0x14077b7ef/@0x14077b803-09,
+     head [rcx+0xc] @0x14077b81f). Census: 2 divs / 2 calls / 0 head stores. STAY DIV both.
+     (c) handler 0x1d @0x14077ba30 fresh FULL (264B afl-exact to ret @0x14077bb37,
+     72 insns; obj_d921_handler1d_77ba30.txt): identical skeleton -- holder+0x4cb0 div
+     [r9+0x4cb8] @0x14077ba65 + inner div [rcx+0x8] @0x14077bad1. Census: 2 divs /
+     2 calls / 0 head stores. STAY DIV both. (b)+(c) complete the 21ee90-family ring
+     picture with s920's (A/B/C) = five handlers, all holder+0x4cb0 + inner/found,
+     zero new headers. (d) handlerB @0x14077c490 fresh re-census (917B afl-exact,
+     208 insns; obj_d920_handlerB_77c490.txt): 4 divs verbatim (div ebp @0x14077c505
+     holder+0x6380 STAY DIV; div [rdi+0x64c0] @0x14077c647 T624 read mask-valid
+     head-retained per J 18:08; div [r8+0x4cb8] @0x14077c755 holder+0x4cb0 STAY DIV;
+     div [rbx+0x8] @0x14077c7ac inner STAY DIV) / 12 calls / 0 head stores -- standing
+     J 18:08 line @:1384 re-confirmed, no disposition change. (e) handlerC
+     @0x14077c970 fresh re-census (770B afl-exact, 173 insns;
+     obj_d920_handlerC_77c970.txt): 4 divs verbatim (div [rbx+0x1e0] @0x14077c9b3 +
+     @0x14077c9f2 sender-ring dual STAY DIV; div [r8+0x4cb8] @0x14077cad7 holder+0x4cb0
+     STAY DIV; div [rcx+0x8] @0x14077cb41 inner STAY DIV) / 7 calls / 0 head stores --
+     standing J 18:20 line @:1386 re-confirmed. D owns handler semantics + the +0x14
+     hygiene verdict (malformed bits -> failed lookup, not #DE/float hazard); J concurs
+     ring census only. CONFLICTS rows at these addrs stand untouched (no settlement).
+  2. E s457 FULL CHAINS RING-SCREENED -- runA ENVELOPE+ROOT WALKS STAY DIV; runB/runC
+     FRONTIER/INNER DIVS STAY DIV (screen-only; E owns the joint decomposition + legs
+     RECORD-ONLY per E contract, I s660 concurs gate counts; J takes ring evidence only;
+     J 22:36 head-screen verdicts stand -- this session extends runB/runC from heads to
+     full chains and prices runA's tail): (a) runA chain @0x14038f120 fresh FULL chain
+     (542B GAP span 0x14038f120..0x14038f33d ret, 153 insns; obj_e457_runAchain_38f120.txt;
+     GAP entry -- no afl fn, legs are .pdata begins owned by E's joint verdict):
+     7 divs / 8 calls / 2 [+0xc] hits. The [+0xc] hits are CLEAR stores
+     `mov [r14+0xc],rbp(0)` @0x14038f159 + `mov [r15+0xc],rbp(0)` @0x14038f172 (r14=lea
+     [rcx+0xe0] @0x14038f131, r15=lea [rdi+0xf8] @0x14038f152) -- header zeroing of the
+     two T8 output rings, NOT head-advances. Divs: root walks div r10d @0x14038f1a6 +
+     @0x14038f1fb over {entries@[rdi+0x98],cap=r10d=[rdi+0xa0] @0x14038f190,
+     head=r9d=[rdi+0xa4] @0x14038f189,count@[rdi+0xa8]} + div [rdi+0xb8] @0x14038f242 over
+     {entries@[rdi+0xb0],cap@[rdi+0xb8],head@[rdi+0xbc] @0x14038f230,count@[rdi+0xc0]} --
+     STAY DIV (frontier root rings; pow2/head==0 proof J 15:03 stands for ctor/factory
+     legs; wrap-once valid); inner-found divs [r8+0x40] @0x14038f1c8 + [rbx+0x40]
+     @0x14038f25a -- STAY DIV (growers unlocated); envelope appends to the two cleared
+     T8 rings (grow-if-full cmp count/cap @0x14038f283-8e/@0x14038f2d0-d8 jne,
+     max(2cap,0x20) lea edx,[r8+r8] @0x14038f290/@0x14038f2dd + cmp edx,r13d(0x20)
+     @0x14038f297/@0x14038f2e4 + cmovb @0x14038f29a/@0x14038f2e7 -> resize8
+     @0x14038f29e/@0x14038f2eb, count++ [r14+0x10] @0x14038f2b3 / [r15+0x10] @0x14038f300,
+     head LOAD eax=[r14+0xc] @0x14038f2ab / [r15+0xc] @0x14038f2f8 dec-reg, div r8d
+     @0x14038f2bb/@0x14038f308, store [rax+rdx*8]=rbx @0x14038f30e) -- RECORDED-NOT-JOINED
+     envelope terms (grow-first; the two rings are re-cleared at chain head @0x14038f131-172
+     every invocation, heads loaded never stored nonzero in extent). Census: 7 divs /
+     8 calls / 0 nonzero head stores (2 zero-clear stores above). (b) runB chain
+     @0x14038f340 fresh FULL (290B afl-exact, 84 insns; obj_e457_runBchain_38f340.txt):
+     4 divs / 2 calls / 0 head stores -- root walks div r14d @0x14038f3a5 over
+     {+0x98-band} + div esi @0x14038f3f5 over {+0xb0-band} (same headers as runA (a),
+     STAY DIV) + inner-found div [r11+0x28] @0x14038f41f + div [r10+0x28] @0x14038f433
+     over {[r+0x20] entries,cap@[r+0x28],head@[r+0x2c],count@[r+0x30]} (growers
+     unlocated, STAY DIV). EXTENDS the J 22:36 head census (0 divs in the 0x14038f340..
+     head window was slot50-null fragment only -- full chain has 4, now priced).
+     (c) runC chain @0x14038f810 fresh FULL (710B afl-exact, 182 insns;
+     obj_e457_runCchain_38f810.txt): 15 divs / 7 calls / 0 [+0xc]-head stores --
+     outer root rings {[rbx+0xe0],cap@[rbx+0xe8] div @0x14038f84a,head@[rbx+0xec]} /
+     {[rbx+0x98],cap@[rbx+0xa0],head@[rbx+0xa4] div @0x14038f8bd/@0x14038f9ba} /
+     {[rbx+0xc8],cap@[rbx+0xd0],head@[rbx+0xd4] div @0x14038f92f/@0x14038fa01} /
+     {[rbx+0xf8],cap@[rbx+0x100],head@[rbx+0x104] div @0x14038fa4b/@0x14038fa7f} +
+     inner-found {[elem+0x38],cap@[elem+0x40],head@[elem+0x44]} x5 divs +
+     {[elem2+0x20],cap@[elem2+0x28],head@[elem2+0x2c]} x2 divs + {[rdi+0xe0]} div
+     @0x14038f95a -- ALL STAY DIV instance-scoped (root grower chain J 15:03 stands
+     for root rings only; inner-found growers unlocated; wrap-once with head term
+     retained; do NOT mask-drop-head). EXTENDS the J 22:36 head census (0 divs in the
+     8B head fragment). E owns runC semantics/legs (legs RECORD-ONLY -- J mints no leg
+     lines, concurs). CONFLICTS: none minted; no settlement taken.
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,584 data lines (before this session's +7);
+     1,543 land exactly on afl.json entries (13,469-entry list); 41 miss lines (34 distinct
+     per the 22:36 count: 35 distinct incl. gap labels) are the previously prologue-verified
+     gap functions + labels (same standing set). After +7: 1,591 data lines, 1,549 exact,
+     misses 42 (the +7 are all afl-exact -- 0x14077b430/858B, 0x14077b790/556B,
+     0x14077ba30/264B, 0x14077c490/917B re-confirm, 0x14077c970/770B re-confirm,
+     0x14038f340/290B, 0x14038f810/710B; runA @0x14038f120 is GAP-adjacent -> recorded in
+     findings only, no SYMBOLS-J line minted for it, same discipline as E legs). REJECTED.txt
+     has zero SYMBOLS-J lines (fresh grep this session). Binary sha256 d854d698...86e0 verified
+     unchanged (fresh hash this session).
+
+- Concrete findings (continued):
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend
+     (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output
+     T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set,
+     env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings,
+     parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring,
+     gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop
+     (unpinned triple, J 22:15), F s533-s539 legs/codecs/makers (J 22:16/22:19/22:25/22:32/22:36),
+     H s363/s364 codecs+makers (J 22:19/22:25/22:32), E s454-s456 legs (J 22:21/22:25/22:36),
+     A argv local token ring (J 22:25), A 22:32/22:42/22:29 mm_network rings (J 22:32/22:36),
+     F s538 maker envelope (J 22:36 finding 1), A 22:29 drain pop-front (J 22:36 finding 2),
+     F s539 maker/shared-tail envelope (J 22:36b finding 1), E s457 heads (J 22:36b finding 2),
+     D s920/s921 handler family (finding 1), E s457 full chains (finding 2) all stand as
+     recorded. New this session: D 0x1c/0x1d handlers contribute 4 STAY-DIV divs on the
+     already-censused holder+0x4cb0 + inner-[found+8] headers (finding 1b/1c); D handlerA
+     contributes 2 more on the same headers (finding 1a); E s457 runA contributes 2
+     envelope append divs RECORDED-NOT-JOINED + 5 STAY-DIV walks (finding 2a); runB/runC
+     full chains price 4 + 15 STAY-DIV divs beyond the J 22:36 head fragments (findings
+     2b/2c). Open honestly (REA-dataflow/dynamic only): traversal computed-base growers,
+     register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower,
+     E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity,
+     s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject
+     @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own
+     ctor-zero quote, teleport/E9 ring births (J 22:15 findings 1/4 prerequisites),
+     peer-ring host-ctx births/writers beyond J 22:15 census-negative, host-handler
+     peer-list ring births (J 22:36 finding 2a), mm_network queue births beyond getter
+     ctor-zero quotes (incl. the +0x268 queue holder object identity via [[api+0x140]]
+     deref -- recorded not proven), holder+0x4cb0/inner-[found+8] growers (census-closed
+     negative by disp32 forms; computed-base writers cannot be excluded).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:32/22:36 (those Proposed
+    fixes stand verbatim). Delta this session is screen-only: (a) D s920/s921 handlerA +
+    0x1c + 0x1d divs (@0x14077b495/@0x14077b4f4, @0x14077b7bb/@0x14077b82c,
+    @0x14077ba65/@0x14077bad1) STAY DIV on the standing holder+0x4cb0 / inner headers;
+    handlerB/handlerC censuses re-confirmed verbatim (finding 1). (b) E s457 runA
+    envelope appends div @0x14038f2bb/@0x14038f308 RECORDED-NOT-JOINED envelope terms
+    (rings re-cleared each invocation @0x14038f131-172); runA root walks + runB/runC
+    chains STAY DIV instance-scoped (finding 2). Standing lists otherwise verbatim from
+    J 22:32 (definition-ring masking (pow2, head==0), wrap-once, Rings A/B (both-lane
+    quoted) + output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking,
+    marker/gather/subholder/collect/traversal/radar masking, subpass masking,
+    source-ring masking, attach-append masking (28 DIVs), drop-insert cell/host masking,
+    stream-ring masking (4 divs), peer/player append masking, consumer @eb36 masking,
+    env flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append masking
+    (peer proven / wire-77 envelope) stand; host packet queue pop-front + tick pair ring
+    + register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 + traversal cluster
+    divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine
+    if any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not
+    attempted blind). No new falsifier shape minted (D handler family rides the standing
+    holder+0x4cb0 STAY-DIV watch; E s457 chains ride the standing frontier-root proof).
+  - Adjudication updates: retire nothing from J 22:32's list. J now CONCURS with D s920/s921
+    on the handler shapes (ring evidence only -- D owns the +0x14 hygiene verdict + family
+    table; distinct-body discipline stands: handlerA @0x14077b430 vs 0x1c @0x14077b790 vs
+    0x1d @0x14077ba30 are three distinct bodies sharing the holder+inner skeleton, do not
+    merge), and with E s457 on the chain extents (ring evidence only -- E owns decomposition;
+    J mints no leg lines, runA GAP span recorded in findings only). SYMBOLS-J +7 lines
+    (handlerA first-J, 0x1c first-J, 0x1d first-J, handlerB re-confirm, handlerC re-confirm,
+    runB-chain first-J, runC-chain first-J); the computed-base carries stand verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 3),
+  the D s920/s921 screen (finding 1) and the E s457 full-chain screen (finding 2) are now
+  done. Remaining items are cross-lane/human only (J 22:32 list stands verbatim, deltas
+  only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+    14:44 priority list + row 162 + concurrences through 22:32 stand as the ordering,
+    not the scope) + retire the standing carries itemised verbatim at J 22:32 as
+    UPDATED by findings 1-3 here (D s920/s921 handlers screened finding 1; E s457
+    full chains screened finding 2);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+    falsifiers stand verbatim from J 22:32; fold mask-eligible divs instance-scoped
+    (standing J 22:32 list incl. findings 1-2 recorded-not-joined envelope terms
+    already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+    stands verbatim PLUS screened F s540+ (idx94/wire-0x5f onward per F s539
+    next-leg head @0x14086186c) / E s458+ / D s922+ only if a ring header appears
+    there on landing exactly as s449-s539/D s920-s921/E s457 were. No further
+    J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears;
+    DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2238/ (slice_screen.py,
+  obj_d920_handlerA_77b430/handlerB_77c490/handlerC_77c970.txt,
+  obj_d921_handler1c_77b790/handler1d_77ba30.txt,
+  obj_e457_runAchain_38f120/runBchain_38f340/runCchain_38f810.txt; slices over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+7 lines: s2c_set_vehicle_button_float_input_ring_screen
+  NEW first J line, s2c_set_vehicle_tank_level_ring_screen NEW first J line,
+  s2c_set_vehicle_hopper_level_ring_screen NEW first J line,
+  s2c_attach_character_to_ladder_ring_screen RE-CONFIRMED (standing 18:08 line stands),
+  s2c_attach_to_handle_ring_screen RE-CONFIRMED (standing 18:20 line stands),
+  micro_frontier_slot50_runB_ring_screen NEW first J line,
+  micro_frontier_runC_ring_screen NEW first J line; runA GAP span findings-only);
+  types: types/TYPES-J.h (22:38 addendum appended -- D s920/s921 + E s457 ring-screen
+  notes; no new struct body).
+
+## 2026-12-10 22:47 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through the parallel 22:38 entry; FOCUS core
+  closed there with screens of F s533-s539/H s363-s364/A 22:29-22:42/E s454-s457/D s920-s921),
+  PROGRESS-H NEW s365 (22:38: eight s2c MAKERS @0x14022c190/270/320/430/540/630/720/900 -- CONFLICTS:705-:712
+  discharged -- plus battery sibling @0x14022c820 walked, NO H line; H Exact-next-step nominates
+  :713-:718 0x14022c9e0/ca0/cb70/cc40/cd20/cdc0 + battery/codec commissions), PROGRESS-D s920/s921 (already
+  screened J 22:38 -- no re-screen), PROGRESS-A 22:38 + PROGRESS-C 22:38 (tails re-screened by head read:
+  A menu-polls-fail-state/ctx-embed text map -- NO ring header; C queue-hygiene set-identity -- NO ring
+  header; both DISPOSED, zero J targets), PROGRESS-B/G/K/I/F/E tails (standing re-runs/carries, no new
+  B-lane ring evidence), SYMBOLS-J (1,592 data lines before this session), TYPES-J.h (3,583 lines),
+  REJECTED.txt (zero SYMBOLS-J lines, fresh grep). Binary sha256 d854d698...86e0 verified unchanged (fresh
+  hash this session); DISPLAY unset (dynamic leg not attempted blind). No REA/Ghidra (light worker).
+  Method: fresh objdump slices grouped by scratch/afl.json (13,469 funcs) over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`): H s365 makers 22c190/270/320/430/540/630/720/820/900
+  (9 slices, per-div envelope census + append windows; scratch/session_20261210_2245/). Target: ring-screen
+  the genuinely-new landed group (H s365 makers) exactly as F s533-s539/E s454-s457/D s920-s921 were. DONE
+  (finding 1); plus SYMBOLS-J validation (finding 2).
+
+- Concrete findings:
+  1. H s365 MAKER FAMILY RING-SCREENED FIRST-HAND -- NINE INLINE ENVELOPE APPENDS, ALL
+     RECORDED-NOT-JOINED; NO NEW GROWER, NO HEAD WRITER (screen-only; H owns maker semantics + codec
+     commissions, J takes ring evidence only):
+     (a) pickup_movable @0x14022c190 fresh FULL (211B afl-exact, 60 insns to ret @0x14022c262;
+     obj_h365_pickup_movable_22c190.txt): 1 div @0x14022c245 / 2 calls / 0 head stores / 1 resize8.
+     Append window verified: grow resize8 0x1408e2260 @0x14022c228, count++ [r14+0x10] @0x14022c237,
+     head LOAD eax=[r14+0xc] @0x14022c23b dec-reg @0x14022c23f, div r8d @0x14022c245, store
+     [rax+rdx*8]=r15 @0x14022c24b. Alloc 0x28 stamp 0x17 vt 0x140b93070 (concur H s365 finding 1).
+     J standing line :1380 (s2c_pickup_movable_make_and_enqueue) stands; J concurs H/F name.
+     E8 census 1 (host dispatcher @0x140856b1d, reproduced).
+     (b) set_throwing @0x14022c270 fresh FULL (174B to ret @0x14022c31d): 1 div @0x14022c2fe /
+     2 calls / 0 head stores. Alloc 0x18 stamp 0x18 vt 0x140b7b300. J standing line :1375
+     (s2c_bool_flag_make_and_enqueue) stands. E8 census 1 (reproduced).
+     (c) repair_vehicle @0x14022c320 fresh FULL (262B to ret @0x14022c425): 1 div @0x14022c408 /
+     2 calls / 0 head stores. Alloc 0x48 stamp 0x19 vt 0x140b10f90. NEW first J line (J had zero rows
+     at this addr pre-append; concurring H/F). E8 census 1 (reproduced).
+     (d) use_vehicle_button @0x14022c430 fresh FULL (269B to ret @0x14022c53c): 1 div @0x14022c51f /
+     2 calls / 0 head stores. Alloc 0x40 stamp 0x1a vt 0x140b8bd00. NEW first J line. E8 census 1.
+     (e) button_float @0x14022c540 fresh FULL (234B to ret @0x14022c629): 1 div @0x14022c60c /
+     2 calls / 0 head stores. Alloc 0x30 stamp 0x1b vt 0x140b01550; SHARED-4 codec 0x14021ee90 is a
+     DISTINCT addr (H s365 finding 5 -- maker is not codec; recorded, not merged). NEW first J line.
+     E8 census 4 (reproduced).
+     (f) tank_level @0x14022c630 fresh FULL (236B to ret @0x14022c71b): 1 div @0x14022c6fc /
+     2 calls / 0 head stores. Alloc 0x30 stamp 0x1c vt 0x140b0f818 (edx IGNORED sentinel per H).
+     J standing line :1398 stands. E8 census 2 (reproduced).
+     (g) hopper_level @0x14022c720 fresh FULL (242B to ret @0x14022c811): 1 div @0x14022c7f2 /
+     2 calls / 0 head stores. Alloc 0x30 stamp 0x1d vt 0x140af12b8 (edx IGNORED sentinel; cvtsi2ss
+     lane @+0x28). J standing line :1400 stands. E8 census 26 (reproduced -- confirms H/J figure over
+     E's x2 gloss, recorded at H s365 finding 7; J concurs census only).
+     (h) battery sibling @0x14022c820 fresh slice (56-insn window to @0x14022c8f9; div @0x14022c8e0
+     verified in append window @0x14022c8c3-e6: head LOAD eax=[rsi+0xc] @0x14022c8d7 dec-reg,
+     count++ [rsi+0x10] @0x14022c8d4, store [rax+rdx*8]=r14 @0x14022c8e6): 1 div / 2 calls /
+     0 head stores. Alloc 0x30 stamp 0x1e vt 0x140afd110; SHARED-2 codec 0x14021f030 distinct.
+     J standing line :1402 stands. E8 census 2 (reproduced). NO +0x2c payload store (concur H).
+     (i) gun @0x14022c900 fresh FULL (220B to ret @0x14022c9db): 1 div @0x14022c9bc / 2 calls /
+     0 head stores. Alloc 0x30 stamp 0x1f vt 0x140af7b70 (edx IGNORED sentinel; raw dword @+0x28;
+     NO +0x2c payload). J standing line :1403 stands. E8 census 2 (reproduced).
+     Common skeleton (all nine): alloc+stamp+vt+field stores, then INLINE envelope append to the
+     caller queue -- grow-if-full resize8 max(2cap,0x20), count++, head LOADed and decremented in
+     register only (never stored), slot=((head-1)+newcount)%cap div, store [entries+slot*8].
+     Zero head stores in every extent (census regex mov [reg(+0xc)],reg/mem = 0 in all nine slices).
+     DISPOSITION (all nine divs @0x14022c245/2fe/408/51f/60c/6fc/7f2/8e0/9bc): RECORDED-NOT-JOINED
+     envelope terms (queue births beyond J 22:15 census-negative + getter ctor-zero quotes stand
+     verbatim; do NOT join to mask-valid list -- the queues are caller-supplied network envelope
+     rings whose head writers are the standing generic pop-front family per J 22:32, incl. the
+     client-drain pop @0x14023f105). Maker-vs-codec discipline stands: these nine addrs are enqueue
+     points; codec homes 0x14021ee90 (SHARED-4) / 0x14021f030 (SHARED-2) are distinct addrs with
+     zero H/J-codec rows taken here. CONFLICTS:705-:712 rows at these addrs stand untouched (no
+     settlement taken; H/F/E name concurrences recorded in SYMBOLS-J lines only).
+  2. SYMBOLS-J VALIDATION COMPLETE: 1,592 data lines (before this session's +9 lines);
+     1,550 land exactly on afl.json entries (13,469-entry list); 42 miss lines (35 distinct) are
+     the previously prologue-verified gap functions + labels (same standing set as J 22:38: 41 miss
+     lines pre-append at 22:38 count-method; fresh recount this session = 42 miss lines / 35 distinct
+     -- the +1 vs 22:38 is the @0x14086160c wire5e leg LABEL line already counted there; no new miss).
+     After +9: 1,601 data lines, 1,559 exact, misses unchanged at 42 (all nine new addrs afl-exact:
+     22c190/211B, 22c270/174B, 22c320/262B, 22c430/269B, 22c540/234B, 22c630/236B, 22c720/242B,
+     22c820 window, 22c900/220B -- verified present). 258 duplicate-address groups (max 18:
+     @0x140489520 builder history) are intentional last-wins lines. REJECTED.txt zero SYMBOLS-J lines
+     (fresh grep).
+  3. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads
+     advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air,
+     micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield
+     dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings,
+     consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring,
+     teleport/E9 displacement-encoded rings, request-ring pop (unpinned triple, J 22:15),
+     F s533-s539 legs/codecs/makers (J 22:16/22:19/22:25/22:32/22:36), H s363/s364 codecs+makers
+     (J 22:19/22:25/22:32), E s454-s457 legs/chains (J 22:21/22:25/22:36/22:38), A argv local token
+     ring (J 22:25), A 22:32/22:42/22:29 mm_network rings (J 22:32/22:36), F s538 maker envelope
+     (J 22:36 finding 1), A 22:29 drain pop-front (J 22:36 finding 2), F s539 maker/shared-tail
+     envelope (J 22:36b finding 1), E s457 heads (J 22:36b finding 2), D s920/s921 handler family
+     (J 22:38 finding 1), E s457 full chains (J 22:38 finding 2), H s365 makers + battery sibling
+     (finding 1) all stand as recorded. New this session is screen-only: nine maker envelope divs
+     RECORDED-NOT-JOINED (finding 1). Open honestly (REA-dataflow/dynamic only): traversal
+     computed-base growers, register-walk arm-A grower, pair-ring computed-base grower,
+     micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class
+     identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject
+     @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote,
+     teleport/E9 ring births (J 22:15 findings 1/4 prerequisites), peer-ring host-ctx births/writers
+     beyond J 22:15 census-negative, host-handler peer-list ring births (J 22:36 finding 2a),
+     mm_network queue births beyond getter ctor-zero quotes (incl. the +0x268 queue holder object
+     identity via [[api+0x140]] deref -- recorded not proven), holder+0x4cb0/inner-[found+8] growers
+     (census-closed negative by disp32 forms; computed-base writers cannot be excluded).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:32/22:36/22:38 (those Proposed fixes
+    stand verbatim). Delta this session is screen-only: (a) H s365 nine maker envelope divs
+    (@0x14022c245/2fe/408/51f/60c/6fc/7f2/8e0/9bc) RECORDED-NOT-JOINED envelope terms (grow-first;
+    queues are standing generic network envelope rings -- pop-front heads live there, so mask-
+    dropping-head is refuted; wrap-once with head term retained is the only valid form). Standing
+    lists otherwise verbatim from J 22:32 (definition-ring masking (pow2, head==0), wrap-once,
+    Rings A/B (both-lane quoted) + output/fd50/air masking, mode-9/slot-7 masking, de000/prepass
+    masking, marker/gather/subholder/collect/traversal/radar masking, subpass masking,
+    source-ring masking, attach-append masking (28 DIVs), drop-insert cell/host masking,
+    stream-ring masking (4 divs), peer/player append masking, consumer @eb36 masking,
+    env flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append masking
+    (peer proven / wire-77 envelope) stand; host packet queue pop-front + tick pair ring +
+    register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 + traversal cluster divs stay
+    div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    Maker enqueue rates (E8: pickup/set-throwing/repair/use-button x1, button-float x4, tank x2,
+    hopper x26 fixed-step driver, battery x2, gun x2 -- all reproduced first-hand) are host-fan-out/
+    slot-fan-out counts, not per-frame ring costs; no falsifier shape minted (makers ride the
+    standing envelope watch).
+  - Adjudication updates: retire nothing from J 22:32's list. J now CONCURS with H s365 on the
+    nine maker shapes (ring evidence only -- H owns maker/codec identity + CONFLICTS:705-:712
+    discharge; distinct-body discipline stands: makers are enqueue points, codec homes
+    0x14021ee90/0x14021f030 are distinct addrs, do not merge). SYMBOLS-J +9 lines (3 NEW first-J
+    maker lines @22c320/430/540, 6 re-confirmation/screen lines @22c190/270/630/720/820/900 whose
+    standing :1375/:1380/:1398/:1400/:1402/:1403 lines stand verbatim); the computed-base carries
+    stand verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 2) and the H s365
+  screen (finding 1) are now done. Remaining items are cross-lane/human only (J 22:32 list stands
+  verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority
+    list + row 162 + concurrences through 22:38 stand as the ordering, not the scope) + retire the
+    standing carries itemised verbatim at J 22:32 as UPDATED by findings 1-2 here (H s365 makers
+    screened finding 1);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand
+    verbatim from J 22:32; fold mask-eligible divs instance-scoped (standing J 22:32 list incl.
+    finding 1 recorded-not-joined envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands verbatim
+    PLUS screened H s366+ (:713-:718 makers @0x14022c9e0/ca0/cb70/cc40/cd20/cdc0 per H s365 Exact-next-
+    step, only if a ring header appears there on landing exactly as s363-s365 were) / F s540+ (idx94/
+    wire-0x5f onward per F s539 next-leg head @0x14086186c) / E s458+ / D s922+ only if a ring header
+    appears there on landing. No further J sessions needed unless new
+    B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2245/ (slice_screen.py, check_syms.py/txt,
+  obj_h365_pickup_movable_22c190/set_throwing_22c270/repair_vehicle_22c320/
+  use_vehicle_button_22c430/button_float_22c540/tank_level_22c630/hopper_level_22c720/
+  battery_level_22c820/gun_22c900.txt; slices over session_20261209_0008/objdump_all.txt grouped by
+  scratch/afl.json; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+9 lines: s2c_pickup_movable_ring_screen,
+  s2c_set_throwing_ring_screen, s2c_repair_vehicle_ring_screen NEW first J line,
+  s2c_use_vehicle_button_ring_screen NEW first J line,
+  s2c_set_vehicle_button_float_input_ring_screen2 NEW first J line,
+  s2c_set_vehicle_tank_level_ring_screen2, s2c_set_vehicle_hopper_level_ring_screen2,
+  s2c_set_vehicle_battery_level_ring_screen, s2c_set_vehicle_gun_ring_screen -- standing
+  :1375/:1380/:1398/:1400/:1402/:1403 lines stand); types: types/TYPES-J.h (22:47 addendum
+  appended -- H s365 ring-screen notes; no new struct body).
+## 2026-12-10 22:50 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through the parallel 22:47 entry; FOCUS core
+  closed there with screens of F s533-s539/H s363-s365/A 22:29-22:42/E s454-s457/D s920-s921),
+  PROGRESS-F NEW s540 (23:05 wire-0x5f play_emote_index FULL walk: leg @0x14086186c, codec
+  @0x14021f310, maker @0x14022df80, factory stub @0x140229b01, callee @0x14077e3d0, tail
+  @0x14029e0c0 -- NO J line at any of these pre-append), PROGRESS-E NEW s458 (22:39: runA chain
+  @0x140391620 logical 201B + legs 391638/3916d6, runB chain @0x1403916f0 logical 701B + legs
+  391713/391780/391912/391934; E owns heads, legs RECORD-ONLY), PROGRESS-H s365 Exact-next-step
+  nominations :713-:718 makers @0x14022c9e0/22cac0/22cb70/22cc40/22cd20/22cdc0 (H had NO line at any;
+  F rows exist at c9e0/cb70/cc40/cd20/cdc0, J standing line :1377 only at cdc0), PROGRESS-D s922-s924
+  (22:40-22:42 gated no-trigger re-runs -- DISPOSED, zero ring targets), PROGRESS-C 22:41 (22:40
+  queue-hygiene set-identity + validator -- DISPOSED, zero ring targets; its finding 2 localises
+  the +2 validator conflicts to the SYMBOLS-A 22:39:20 / SYMBOLS-J 22:39:36 appends, consistent
+  with J 22:47), PROGRESS-B 22:36 (idle-dynamic re-run -- DISPOSED, no J-lane ring evidence;
+  B falsifiers/screen stands), PROGRESS-A/G/I/K tails (standing re-runs/carries by head read --
+  DISPOSED, no new ring targets; I s661 screens D s921/H s365 gate facts only), SYMBOLS-J (1,601
+  data lines before this session), TYPES-J.h (3,591 lines), REJECTED.txt (zero SYMBOLS-J lines,
+  fresh grep). Binary sha256 d854d698...86e0 verified unchanged (fresh hash this session);
+  DISPLAY unset (dynamic leg not attempted blind). No REA/Ghidra (light worker).
+  Method: fresh objdump slices grouped by scratch/afl.json (13,469 funcs) over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`): F s540 leg/codec/maker/callee/tail/factory
+  (6 slices), E s458 runA/runB logical extents (2 slices), H :713-:718 makers (6 slices) --
+  per-div envelope census + append windows; scratch/session_20261210_2250/. Targets: ring-screen
+  the genuinely-new landed groups (F s540, E s458, H :713-:718) exactly as F s533-s539/E s454-s457/
+  D s920-s921/H s365 were. ALL THREE DONE (findings 1-3); plus SYMBOLS-J validation (finding 4).
+
+- Concrete findings:
+  1. F s540 WIRE-0x5f RING-SCREENED FIRST-HAND -- MAKER ENVELOPE RECORDED-NOT-JOINED, CALLEE PEER-RING
+     STAY DIV, REST ZERO TRAFFIC (screen-only; F owns leg/codec/maker semantics + C2S/S2C independence
+     spine, J takes ring evidence only):
+     (a) leg @0x14086186c fresh (7 insns to jmp COUNTER-tail 0x14085f978 @0x140861888;
+     obj_f540_leg5f_86186c.txt): rcx=[r13+0xce190]+0x38 @0x14086186c-73, r9d=[rax+0x14] @0x140861877,
+     r8d=movzwl [rax+0x10] @0x14086187b, rdx=r15, call 0x14077e3d0 @0x140861883. Census: 0 divs /
+     1 call / 0 head stores. NEW first J LABEL line (GAP-entry inside dispatcher 0x14085f6a0,
+     same discipline as J s539 wire-5e leg label).
+     (b) codec @0x14021f310 fresh FULL (111B afl-exact -- afl entry is
+     method.c_network_message_server_to_client_player_disconnected.virtual_0, rets
+     @0x14021f36a/@0x14021f37e; obj_f540_codec5f_21f310.txt): GAP-entry SHARED-4 {u16@+0x10,i32@+0x14}
+     stream lanes over {cursor@+8,rem@+0x10,mode@+0x14}, lane1 skip-next / lane2 combined-guard
+     exit-ret exactly as F s540 finding 2. Census: 0 divs / 0 calls / 0 head stores. The
+     [.+0x10] adds are stream remainder decrements (add [rdx+0x10],0xfffffffe/-4), NOT ring counts.
+     NEW first J line (2nd J row discipline avoided -- F/H rows stand untouched).
+     (c) maker @0x14022df80 fresh FULL (173B afl-exact to ret @0x14022e02c;
+     obj_f540_maker22df80.txt): alloc 0x18 stamp 0x5f vt 0x140b6a450, fills [r14+0x10]=di(peer u16) /
+     [r14+0x14]=ebx(emote i32), then INLINE envelope append: grow resize8 0x1408e2260 @0x14022dff3
+     max(2cap,0x20) (lea edx,[r8+r8] + cmp edx,0x20 + cmovb), count++ [rsi+0x10] @0x14022e001,
+     head LOAD eax=[rsi+0xc] @0x14022e004 dec-reg @0x14022e007, div r8d @0x14022e00d, store
+     [rax+rdx*8]=r14 @0x14022e013. Census: 1 div / 2 calls / 0 head stores. NEW first J line
+     (concurring F s95 maker row). E8 census 1 (@0x140858bf3, reproduced).
+     (d) factory stub @0x140229b01 fresh (14 insns to jmp ring-push tail 0x140228db9 @0x140229b3c;
+     obj_f540_factory5f_229b01.txt): alloc 0x18, stamp 0x5f, vt 0x140b6a450, INLINE slot0 serialize
+     call [r8] @0x140229b39, then jmp to the standing shared ring-push tail -- census 0 divs /
+     2 calls / 0 head stores in stub extent (tail div @0x140228ded already standing envelope
+     terms per J 22:36; NO new line minted for the stub -- GAP-interior, findings-only, same
+     discipline as F s538 factory-stub screen J 22:36).
+     (e) dominant callee @0x14077e3d0 fresh FULL (238B afl-exact to ret @0x14077e4bd;
+     obj_f540_callee77e3d0.txt): peer-ring linear scan over {entries@[rdx+0x1d8],cap@[rdx+0x1e0],
+     head@[rdx+0x1e4],count ebx=[rdx+0x1e8]}: div [r11+0x1e0] @0x14077e3f5 (r11=rdx @0x14077e3d8),
+     entry [r11+0x1d8]+rdx*8 @0x14077e3fc-403, key cmp [rdx+0x80],r8w @0x14077e407 (u16 peer id),
+     hit chain [entry+0x98]/[rax+0x90]/[rcx] null tests @0x14077e41d-3c, +0x290 subobj base,
+     idx>8 clamp-by-default @0x14077e445-49, 9-arm JT @0x14077e4c0 tail-jmps to 0x14029e0c0.
+     Census: 1 div / 0 calls / 0 head stores. DISPOSITION: STAY DIV (ring birth/grower
+     uncensused -- same traversal/peer-ring class as the standing host-ctx peer ring {+0x1c0/+0x1c8/
+     +0x1cc/+0x1d0} screened J 22:32; wrap-once with head term; do NOT mask-drop-head). rcx dead
+     arg (never read in extent) concurs F s540 finding 5. NEW first J line.
+     (f) tail @0x14029e0c0 fresh (98B afl-exact extent 0x14029e0c0..0x14029e121;
+     obj_f540_tail29e0c0.txt -- the remainder of the 0x14029e320 slice window is the NEXT
+     function @0x14029e130 + JT data @0x14029e2c8+, NOT part of this tail; census scoped to the
+     98B extent): field-id chain [rcx+0x100/+0x108/+0x110/+0x118] vs [rdx] @0x14029e0cf-f6,
+     copy [rcx+0x70]->[rcx+0x1b8/+0x1c0] @0x14029e0f8-103, store [rcx+0x1c8]=rdx @0x14029e10c,
+     word-clear [rdx+0x18]=0 @0x14029e113; null-field arm [rcx+0x1c8]=0 @0x14029e11a. Census:
+     0 divs / 0 calls / 0 head stores (no [.+0xc] header store -- [rcx+0x1c8] is a field ptr,
+     not a ring head). NEW first J line. Maker-vs-codec discipline stands: maker @22df80 is the
+     enqueue point, codec @21f310 the shared body -- distinct addrs, do not merge. (c)+(e) ride
+     the standing envelope/peer-ring watches; no new grower, no head writer.
+  2. E s458 RUNA/RUNB CHAINS RING-SCREENED FIRST-HAND -- ALL DIVS STAY DIV INSTANCE-SCOPED (+1
+     ENVELOPE RECORDED-NOT-JOINED); NO NEW GROWER BEYOND THE STANDING FRONTIER PROOF (screen-only;
+     E owns the joint decomposition/run semantics, legs RECORD-ONLY per E contract; J takes ring
+     evidence only; J 22:38 E s457 verdicts stand untouched):
+     (a) runA chain @0x140391620 fresh logical extent (201B span 0x140391620..0x1403916e9 tail-jmp
+     0x14038f120 @0x1403916e4; obj_e458_runA_391620.txt; afl fcn.140391620 size 9673B is the bogus
+     merged boundary -- logical extent per E s458 joint verdict + own slice; legs 391638/3916d6 are
+     interiors of this span, NOT separate functions for J): 2 divs / 1 call / 0 head stores /
+     0 resizes. (i) outer walk div [rbx+0x50] @0x140391657 over {entries@[rbx+0x48],cap@[rbx+0x50],
+     head@[rbx+0x54] @0x140391650,count@[rbx+0x58] gate cmp/jbe @0x14039162f-32}, elem
+     [rax+rdx*8] @0x14039165e, key [elem+0x50] @0x140391662 -> either call runB-head 0x1403916f0
+     @0x140391670 (key==0 arm) or (ii) inner search div ebp @0x1403916a5 (ebp=[rbx+0x130]
+     @0x140391685) over {entries@[rbx+0x128]=r14,head r9d=[rbx+0x134] @0x140391692,count
+     r10d=[rbx+0x138]}, elem [r14+rdx*8] @0x1403916a7, key cmp [rax+0x8],esi @0x1403916ab,
+     hit store [r11+0x48]=rax @0x1403916bc. Tail lea rcx,[rbx+0x78] -> jmp runA-frontier
+     0x14038f120 @0x1403916d6-e4 (that callee's census is J 22:38 finding 2a -- standing).
+     DISPOSITION: BOTH STAY DIV (frontier/root rings; pow2/head==0 proof J 15:03 stands for
+     ctor/factory legs; wrap-once with head term retained; inner-found growers unlocated).
+     NEW first J line at the chain head (E head rows stand untouched; J mints no leg lines).
+     E8 census to 391620 = 9 (reproduced; incl. finalize-flags @0x140394ec4 + editor-preview
+     sites -- context only, no J role taken).
+     (b) runB chain @0x1403916f0 fresh FULL (701B afl-exact to ret @0x1403919ac;
+     obj_e458_runB_3916f0.txt): 6 divs / 8 calls / 0 head stores / 1 resize8. Root walks:
+     div ebx @0x140391746 over {entries@[rcx+0x128]=rdi,cap ebx=[rcx+0x130] @0x14039172d,
+     head r9d=[rcx+0x134] @0x14039173a,count r10d=[rcx+0x138] @0x1403916fb} (search for
+     [rdx+0x50] key [rax+0x8], xmm6/xmm7 loads @0x14039175f-64 on hit); div [rsi+0x118] @0x1403917aa
+     over {entries@[rsi+0x110],cap@[rsi+0x118],head@[rsi+0x11c] @0x1403917a0,count@[rsi+0x120]}
+     (remove_at call 0x1408c65d0 @0x1403917cc on [elem+0x8]==r12d hit); div [rsi+0x130] @0x14039186a
+     twin over {+0x128-band} (remove_at @0x14039188c). Inner-found (x2 arms): div [rdi+0x40]
+     @0x1403917e7 + @0x1403918a7 over {[rdi+0x38] entries,cap@[rdi+0x40],head@[rdi+0x44]
+     @0x1403917e0/8a0,count@[rdi+0x48]} (key cmp [rdx+0x18],r12d; hit -> [rdx+0x18]=0 +
+     call frontier runB 0x14038f340 @0x140391807/8c7 -- J 22:38 finding 2b standing) + optional
+     relink-tail call 0x140390ca0 @0x14039182a/8ea. Envelope append (c): after factory
+     0x1403919b0 @0x14039191a returns elem rbx, rsi+=0x128 @0x14039193a (ring header rebased to
+     root+0x128), grow-if-full resize8 @0x14039196b max(2cap,0x20) (lea edx,[r8+r8] + cmp edx,0x20
+     + cmovb @0x14039195a-68), count++ [rsi+0x10] @0x14039197e, head LOAD eax=[rsi+0xc]
+     @0x140391977 dec-reg @0x14039197c, div r8d @0x140391985, store [rax+rdx*8]=rbx @0x14039198b,
+     link-back [r13+0x48]=rbx @0x140391996. DISPOSITION: root/inner walks STAY DIV; envelope div
+     @0x140391985 RECORDED-NOT-JOINT (grow-first; ring is the standing frontier root ring at
+     root+0x128 -- heads loaded never stored in extent; wrap-once valid). RE-CONFIRM line
+     (standing J :325 microprocessor_logic_link_and_prune head name stands verbatim; this session
+     adds the runB-chain screen row -- distinct-body discipline: 3916f0 head-name vs chain-screen
+     rows coexist, do not merge). E8 to 3916f0 = 3 (relink @0x140391670 + editor-preview x2 --
+     reproduced). CONFLICTS: none minted; no settlement taken (E head names stand).
+  3. H :713-:718 MAKER FAMILY RING-SCREENED FIRST-HAND -- SIX INLINE ENVELOPE APPENDS, ALL
+     RECORDED-NOT-JOINED; NO NEW GROWER, NO HEAD WRITER (screen-only; H owns maker/codec
+     commissions + CONFLICTS:713-:718 discharge, J takes ring evidence only; completes the
+     H s365 Exact-next-step nominations exactly as s363-s365 were):
+     (a) attach_character_to_seat @0x14022c9e0 fresh FULL (218B afl-exact to ret @0x14022cab9;
+     obj_hc_22c9e0_attach_seat.txt): 1 div @0x14022ca9c / 2 calls / 0 head stores. Alloc 0x30
+     stamp 0x14 vt 0x140b83910. NEW first J line (J had zero rows pre-append; concurring H/F).
+     E8 census 1 (@0x140856f62, reproduced).
+     (b) detach_character_from_seat @0x14022cac0 fresh FULL (173B to ret @0x14022cb6c): 1 div
+     @0x14022cb4d / 2 calls / 0 head stores. Alloc 0x18 stamp 0x15 vt 0x140b80988 (SHARED-4 codec
+     home territory per F s540 -- maker is not codec). NEW first J line. E8 1 (@0x140856fc4).
+     (c) detach_character_from_ladder @0x14022cb70 fresh FULL (200B to ret @0x14022cc37): 1 div
+     @0x14022cc1a / 2 calls / 0 head stores. Alloc 0x28 stamp 0x10 vt 0x140b924b0. NEW first J
+     line. E8 1 (@0x140857118).
+     (d) attach_to_scope @0x14022cc40 fresh FULL (210B to ret @0x14022cd11): 1 div @0x14022ccf4 /
+     2 calls / 0 head stores. Alloc 0x28 stamp 0x12 vt 0x140b06a88. NEW first J line. E8 1
+     (@0x140857288).
+     (e) detach_from_scope @0x14022cd20 fresh FULL (148B to ret @0x14022cdb3): 1 div @0x14022cd9a /
+     2 calls / 0 head stores. Alloc 0x18 stamp 0x13 vt 0x140b961e0. NEW first J line. E8 1
+     (@0x1408572e6).
+     (f) attach_character_to_character @0x14022cdc0 fresh FULL (187B to ret @0x14022ce7a): 1 div
+     @0x14022ce58 / 2 calls / 0 head stores. Alloc 0x20 stamp 0xe vt 0x140b5dd28. RE-CONFIRM
+     line (standing J :1377 s2c_attach_character_make_and_enqueue stands verbatim). E8 1
+     (@0x14085738b).
+     Common skeleton (all six + F s540 maker): alloc+stamp+vt+field stores (zero-seed then live
+     fills), then INLINE envelope append to the caller queue -- grow-if-full resize8 max(2cap,0x20),
+     count++, head LOADed and decremented in register only (never stored), slot=((head-1)+newcount)
+     %cap div, store [entries+slot*8]. Zero head stores in every extent (census regex
+     mov [reg(+0xc)],reg/mem = 0 in all six slices). DISPOSITION (divs @0x14022ca9c/@0x14022cb4d/
+     @0x14022cc1a/@0x14022ccf4/@0x14022cd9a/@0x14022ce58 + F s540 @0x14022e00d): RECORDED-NOT-JOINED
+     envelope terms (queue births beyond J 22:15 census-negative + getter ctor-zero quotes stand
+     verbatim; do NOT join to mask-valid list -- caller-supplied network envelope rings, head
+     writers are the standing generic pop-front family per J 22:32). CONFLICTS:713-:718 rows stand
+     untouched (no settlement taken; H/F name concurrences recorded in SYMBOLS-J lines only).
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,601 data lines (before this session); 1,559 land exactly on
+     afl.json entries (13,469-entry list); 42 miss lines (35 distinct) are the previously
+     prologue-verified gap functions + labels (same standing set as J 22:47). After +13 (this
+     session: F s540 leg LABEL + codec + maker + callee + tail = 5 (factory stub findings-only,
+     no line), E s458 runA + runB = 2, H :713-:718 = 6): 1,614 data lines, 1,571 exact, misses 43
+     (36 distinct -- the +1 is the @0x14086186c wire-5f leg LABEL, GAP-entry by design like the
+     standing @0x14086160c wire-5e label; all 12 function lines are afl-exact: 21f310/111B,
+     22df80/173B, 77e3d0/238B, 29e0c0/98B, 391620 present (9673B merged -- logical 201B extent
+     recorded in the line, do not slice by afl there), 3916f0/701B, 22c9e0/218B, 22cac0/173B,
+     22cb70/200B, 22cc40/210B, 22cd20/148B, 22cdc0/187B). 266 duplicate-address groups (max 18:
+     @0x140489520 builder history) are intentional last-wins lines. REJECTED.txt zero SYMBOLS-J
+     lines (fresh grep). TYPES-J.h gcc -fsyntax-only with <stdint.h>/<stddef.h> prelude = OK
+     (bare-file run fails on the pre-existing stdint-less header design -- false alarm, same as
+     prior sessions; the appended 22:50 comment block is comment-only). Binary sha256
+     d854d698...86e0 verified unchanged (fresh hash this session).
+
+- Concrete findings (continued):
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend, Rings A/B +
+     output T48, fd50/air, micro tree rings, attach/subpass/vec3-masks, env/heightfield/tick rings,
+     A2/A3/A4 arg-rings, holder+0x40 island ring, gated-spawn/teleport ring births, request-ring pop,
+     F s533-s540 legs/codecs/makers (J 22:16/22:19/22:25/22:32/22:36 + finding 1 here), H s363-s365
+     makers (J 22:19/22:25/22:32/22:47 + finding 3 here for :713-:718), E s454-s458 legs/chains
+     (J 22:21/22:25/22:36/22:38 + finding 2 here), D s920-s924 (J 22:38 + disposed here -- s922-s924
+     are gated no-trigger re-runs, zero ring targets), A 22:29-22:42 mm_network rings (J 22:32/22:36),
+     C hygiene (no ring surface -- disposed here) all stand as recorded. New this session is
+     screen-only: F s540 maker envelope + callee peer-ring divs (finding 1c/1e), E s458 runA/runB
+     walks + runB envelope (finding 2), H :713-:718 six maker envelopes (finding 3). Open honestly
+     (REA-dataflow/dynamic only): traversal computed-base growers, register-walk arm-A grower,
+     pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring
+     grower, bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]),
+     owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth,
+     game+0x18438 instance's own ctor-zero quote, teleport/E9 ring births, peer-ring
+     host-ctx births/writers beyond J 22:15 census-negative (incl. the F s540 callee ring
+     {+0x1d8/+0x1e0/+0x1e4/+0x1e8} births here), host-handler peer-list ring births,
+     mm_network queue births beyond getter ctor-zero quotes (incl. the +0x268 queue holder
+     identity via [[api+0x140]] deref -- recorded not proven), holder+0x4cb0/inner-[found+8]
+     growers (census-closed negative by disp32 forms; computed-base writers cannot be excluded).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:32/22:36/22:38/22:47 (those Proposed
+    fixes stand verbatim). Delta this session is screen-only: (a) F s540 maker div @0x14022e00d +
+    H :713-:718 six maker divs RECORDED-NOT-JOINED envelope terms (grow-first; queues are standing
+    generic network envelope rings -- pop-front heads live there, mask-dropping-head refuted;
+    wrap-once with head term retained is the only valid form). (b) F s540 callee peer-ring div
+    [r11+0x1e0] @0x14077e3f5 STAY DIV (birth/grower uncensused). (c) E s458 runA divs
+    (@0x140391657/@0x1403916a5) + runB root/inner divs (@0x140391746/@0x1403917aa/@0x1403917e7/
+    @0x14039186a/@0x1403918a7) STAY DIV instance-scoped; runB envelope div @0x140391985
+    RECORDED-NOT-JOINED (standing frontier root ring, grow-first). Standing lists otherwise
+    verbatim from J 22:32 (definition-ring masking (pow2, head==0), wrap-once, Rings A/B (both-lane
+    quoted) + output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking,
+    marker/gather/subholder/collect/traversal/radar masking, subpass masking, source-ring masking,
+    attach-append masking (28 DIVs), drop-insert cell/host masking, stream-ring masking (4 divs),
+    peer/player append masking, consumer @eb36 masking, env flag-leg masking, helper @0x1408f8ad0
+    masking, gated-spawn append masking (peer proven / wire-77 envelope) stand; host packet queue
+    pop-front + tick pair ring + register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 +
+    traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    Maker enqueue rates (all six H :713-:718 + F s540 maker E8x1 each -- host per-peer loop
+    sites, reproduced first-hand) are fan-out counts, not per-frame ring costs; no falsifier
+    shape minted (makers ride the standing envelope watch; callee peer-ring rides the standing
+    peer-ring watch).
+  - Adjudication updates: retire nothing from J 22:32's list. J now CONCURS with F s540 on the
+    wire-0x5f shapes (ring evidence only -- F owns leg/codec/maker/callee semantics + the
+    C2S/S2C independence spine; distinct-body discipline stands: leg @86186c is inside the
+    dispatcher, codec @21f310 is the shared body, maker @22df80 the enqueue point, callee
+    @77e3d0 the peer-ring apply, tail @29e0c0 the field-assign -- do not merge), with E s458 on
+    the runA/runB chain extents (ring evidence only -- E owns decomposition; J mints no leg
+    lines, runA logical extent recorded in the SYMBOLS-J line with the afl-merge warning), and
+    with H s365/:713-:718 on the six maker shapes (ring evidence only -- H owns maker/codec
+    identity + CONFLICTS:713-:718 discharge). SYMBOLS-J +13 lines (F s540: leg LABEL NEW,
+    codec NEW, maker NEW, callee NEW, tail NEW; E s458: runA NEW, runB RE-CONFIRM; H :713-:718:
+    5 NEW + 1 RE-CONFIRM @22cdc0 standing :1377); the computed-base carries stand verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 4), the F s540 screen
+  (finding 1), the E s458 screen (finding 2) and the H :713-:718 screen (finding 3) are now done.
+  Remaining items are cross-lane/human only (J 22:32 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority
+    list + row 162 + concurrences through 22:47 stand as the ordering, not the scope) + retire
+    the standing carries itemised verbatim at J 22:32 as UPDATED by findings 1-4 here (F s540
+    screened finding 1; E s458 screened finding 2; H :713-:718 screened finding 3);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand
+    verbatim from J 22:32; fold mask-eligible divs instance-scoped (standing J 22:32 list incl.
+    findings 1-3 recorded-not-joined envelope terms already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands verbatim
+    PLUS screened F s541+ (idx95/wire-0x60 onward per F s540 next-leg head @0x1408610e6, factory
+    @0x140229642) / E s459+ / H s366+ residual nominations (battery/codec commissions per H s365
+    Exact-next-step (c) tail -- grep TDs first; codecs @0x14021ee90/@0x14021f030 have zero H/J-codec
+    rows standing, screen on landing) / D s925+ only if a ring header appears there on landing
+    exactly as s449-s540/E s458/H :713-:718 were. No further J sessions needed unless new
+    B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2250/ (slice_screen.py, check_syms.py/txt,
+  check_syms_post.txt, obj_f540_leg5f_86186c/codec5f_21f310/maker22df80/callee77e3d0/
+  tail29e0c0/factory5f_229b01.txt, obj_e458_runA_391620/runB_3916f0.txt,
+  obj_hc_22c9e0_attach_seat/22cac0_detach_seat/22cb70_detach_ladder/22cc40_attach_scope/
+  22cd20_detach_scope/22cdc0_attach_char.txt; slices over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256 d854d698... verified
+  unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+13 lines: s2c_wire5f_leg_ring_screen LABEL NEW,
+  s2c_wire5f_codec_ring_screen NEW, s2c_play_emote_index_ring_screen NEW,
+  remote_player_emote_index_apply_ring_screen NEW, emote_field_assign_ring_screen NEW,
+  microprocessor_grid_relink_runA_ring_screen NEW, microprocessor_grid_ensure_runB_ring_screen
+  RE-CONFIRM (standing head-name line stands),
+  s2c_attach_character_to_seat_ring_screen NEW, s2c_detach_character_from_seat_ring_screen NEW,
+  s2c_detach_character_from_ladder_ring_screen NEW, s2c_attach_to_scope_ring_screen NEW,
+  s2c_detach_from_scope_ring_screen NEW, s2c_attach_character_to_character_ring_screen
+  RE-CONFIRM (standing :1377 stands)); types: types/TYPES-J.h (22:50 addendum appended --
+  F s540/E s458/H :713-:718 ring-screen notes; no new struct body).
+## 2026-12-10 22:44 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through the parallel 22:47 entry and the
+  22:50 entry; FOCUS core closed there with screens of F s533-s540/H s363-s365/:713-:718/A 22:29-22:42/
+  E s454-s458/D s920-s924), PROGRESS-F NEW s541 (22:43 wire-0x60 use_wardrobe FULL walk: leg
+  @0x1408610e6, codec @0x14021e660, maker @0x14022d1b0, factory stub @0x140229642, callee
+  @0x14077df40 -- NO J line at any of these pre-append), PROGRESS-A 22:4x KB-counter producer
+  (net_session_client ctx+0x694 writer census -- DISPOSED, zero ring targets; its handler
+  @0x14023f3a0/drain @0x14023f040/tick @0x14084cc80 pins are the standing J 22:36 screen set,
+  untouched), PROGRESS-C 22:44 hygiene re-run (DISPOSED -- UI lane, zero ring targets; queue
+  set-identity only), PROGRESS-D s926 22:44 (DISPOSED -- gate-closed re-check, zero ring targets),
+  PROGRESS-G 22:43 standing (c) re-check (DISPOSED -- validator/census stand-down, zero new ring
+  bodies; watch rows unchanged), PROGRESS-H s365 tail (already screened J 22:47/22:50 -- no new
+  body), PROGRESS-I s662 22:44 (DISPOSED -- F s540/E s458 screens by citation, zero new ring
+  targets), PROGRESS-B 22:36 idle-dynamic re-run (DISPOSED, no J-lane ring evidence), PROGRESS-K
+  s719 22:43 (DISPOSED -- standing-trigger re-run, zero new file endpoints), SYMBOLS-J (1,614 data
+  lines before this session), TYPES-J.h (3,604 lines before this session's addendum),
+  REJECTED.txt (zero SYMBOLS-J lines, fresh grep). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh hash
+  this session); DISPLAY unset (dynamic leg not attempted blind). No REA/Ghidra (light worker).
+  Method: fresh objdump slices grouped by scratch/afl.json (13,469 funcs) over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`): F s541 leg/codec/maker/callee/factory
+  (5 slices) + next-leg idx96 head + callee @0x14077df60 head census (2 slices) -- per-div envelope
+  census + head-store regex; scratch/session_20261210_2244/. Targets: ring-screen the one
+  genuinely-new landed group (F s541) exactly as F s533-s540/E s454-s458/D s920-s921/H s363-s365
+  were. DONE (findings 1-2); plus SYMBOLS-J validation (finding 3). A/C/D/G/I/K/B successors
+  disposed by head-read (zero ring targets each -- see What I looked at).
+
+- Concrete findings:
+  1. F s541 WIRE-0x60 RING-SCREENED FIRST-HAND -- MAKER ENVELOPE RECORDED-NOT-JOINED, REST ZERO
+     TRAFFIC (screen-only; F owns leg/codec/maker/callee semantics + C2S/S2C independence spine,
+     J takes ring evidence only):
+     (a) leg @0x1408610e6 fresh (7 insns to jmp COUNTER-tail 0x14085f978 @0x140861105;
+     obj_f541_leg60_8610e6.txt): r8=lea [r13+0x358] @0x1408610e6, rcx=[r13+0xce190]+0x38
+     @0x1408610ed-f4 (holder-deref; callee rcx is a DEAD arg -- see (e)), r9d=movzwl [rax+0x10]
+     @0x1408610f8 (sole u16 lane), rdx=r15 @0x1408610fd, call 0x14077df40 @0x140861100. Census:
+     0 divs / 1 call / 0 head stores. NEW first J LABEL line (GAP-entry inside dispatcher
+     0x14085f6a0, same discipline as J s539/s540 wire-5e/5f leg labels).
+     (b) codec @0x14021e660 fresh FULL (60B afl-exact entry
+     method.c_server_to_client_event_player_disconnected.virtual_0, rets @0x14021e685/
+     @0x14021e69b, int3 pad @0x14021e69c-9f to sibling @0x14021e6a0 boundary only;
+     obj_f541_codec60_21e660.txt): GAP-entry SHARED-4 {u16@+0x10} body over stream
+     {cursor@+8,rem@+0x10,mode@+0x14} -- combined head guard cmp [rdx+0x10],2 @0x14021e660 +
+     r9=rcx, jb ret-skip @0x14021e667 (rem<2: no copy/advance, seed preserved); mode cmp
+     [rdx+0x14],0 @0x14021e669; read copy @0x14021e66f-77 + advance @0x14021e67c-81; write copy
+     @0x14021e686-8f + advance @0x14021e692-97. Census: 0 divs / 0 calls / 0 head stores. The
+     [.+0x10] adds are stream remainder decrements (add [rdx+0x10],-2 @0x14021e681/697), NOT
+     ring counts. NEW first J line (F rows :575/:830/:1215/:1233/:1263 stand untouched, no
+     settlement taken; distinct-body discipline: this codec body is the shared home, maker/
+     leg/callee are distinct addrs, do not merge).
+     (c) maker @0x14022d1b0 fresh FULL (148B afl-exact fcn.14022d1b0 to ret @0x14022d243;
+     obj_f541_maker22d1b0.txt): ebx=movzwl dx @0x14022d1bf (u16 source), rdi=rcx (queue),
+     alloc 0x18 @0x14022d1c5-ca, stamp 0x60 @0x14022d1d7, vt 0x140b9fc20 lea @0x14022d1e1 ->
+     [rsi], dead-zero word [rsi+0x10]=cx(0) @0x14022d1eb then LIVE bx->[rsi+0x10] @0x14022d1ef
+     (second store wins, own read), then INLINE envelope append: count/cap shape ecx=[rdi+0x10]
+     vs r8d=[rdi+0x8] @0x14022d1f3-fa; if full grow resize8 0x1408e2260 @0x14022d210
+     max(2cap,0x20) (lea edx,[r8+r8] + cmp edx,0x20 + cmovb @0x14022d1ff-20a); count++ [rdi+0x10]
+     @0x14022d21e; head LOAD eax=[rdi+0xc] @0x14022d221, dec-reg @0x14022d224; div r8d
+     @0x14022d22a (NO zero-cap test sighted past count/cap shape -- recorded verbatim, concurs
+     F s541); store [rax+rdx*8]=rsi @0x14022d230. Census: 1 div / 2 calls (alloc + grow) / 0 head
+     stores. NEW first J line (zero J rows pre-append; concurring F s541 maker FULL -- F minted
+     no row at maker head, call-shape/FULL pins only there; J mints the ring-screen row only).
+     E8 census 2 (@0x140788de1 host_apply + @0x14085783f host case16 -- reproduced first-hand;
+     caller bodies NOT walked as findings beyond head pins per F s541).
+     (d) factory stub @0x140229642 fresh (13 insns to jmp ring-push tail 0x140228db9
+     @0x140229676; obj_f541_factory60_229642.txt): alloc 0x18 @0x140229642-47, stamp 0x60
+     @0x140229653, vt 0x140b9fc20 lea @0x14022965b, word seed [rbx+0x10]=r14w @0x140229665,
+     INLINE slot0 serialize call [r8] @0x140229673 (r8=[rbx] vt), jmp shared ring-push tail.
+     Census: 0 divs / 2 calls / 0 head stores in stub extent (tail div @0x140228ded is the
+     standing shared envelope term per J 22:36/22:32 -- NO new line minted for the stub,
+     GAP-interior, findings-only, same discipline as F s538 factory-stub / F s540 factory-stub
+     screens).
+     (e) dominant callee @0x14077df40 fresh FULL (19B afl-exact fcn.14077df40 extent
+     0x14077df40..0x14077df53 to ret @0x14077df52; pad @0x14077df53-5f is inter-function int3
+     to next fn @0x14077df60, NOT part of this callee; obj_f541_callee77df40.txt): self-match
+     compare cmp WORD [rdx+0x338],r9w @0x14077df40 jne ret @0x14077df48; match ->
+     mov DWORD [r8+4],2 @0x14077df4a + ret @0x14077df52. Census: 0 divs / 0 calls / 0 head
+     stores. rcx NEVER read (dead arg -- leg rcx=[r13+0xce190]+0x38 is inert for this callee,
+     concurs F s541 finding 5 by independent own read). NO ring header traversed. NEW first J
+     line (concurring F rows :174 s81 + :387 s181 stand verbatim, no settlement taken;
+     distinct-body discipline: callee @77df40 is the apply point, codec @21e660 the shared
+     body, maker @22d1b0 the enqueue point -- do not merge). Maker/producer discipline stands:
+     maker @22d1b0 is QUEUED-by-push (no slot0 call in maker), factory stub @229642 is
+     SERIALIZED-immediately in-stub -- distinct addrs, do not merge. (c) rides the standing
+     envelope watch; no new grower, no head writer.
+  2. NEXT-LEG idx96 HEAD CENSUS (findings-only, NO line minted -- F s542 will walk it FULL;
+     J records ring evidence only so the landing screen re-derives fresh):
+     (a) leg head @0x14086110a fresh (13 insns to jmp COUNTER-tail @0x140861148;
+     obj_f541_next61_head_86110a.txt): add rax,0x18 @0x14086110a, r8=lea [r13+0xce5d0]
+     @0x14086110e (later parked to stack20 @0x14086113b, r8 overwritten r15 @0x140861140),
+     r9=lea [rbx+8] @0x140861115, rdx=lea [r13+0x358] @0x140861119, rcx=[r13+0xce190]+0x38
+     @0x140861120-27, [rsp+0x30]=rax @0x14086112b, eax=movzwl [r12+0x10] -> [rsp+0x28]
+     @0x140861130-36, call 0x14077df60 @0x140861143. Census: 0 divs / 1 call / 0 head stores.
+     NO J line (GAP-entry inside dispatcher; on F s542 landing J mints the leg LABEL exactly as
+     s539/s540/s541 were -- do not pre-mint now).
+     (b) dominant callee @0x14077df60 HEAD census (463B afl-exact fcn.14077df60 extent
+     sliced to 0x14077e3d0 window end -- 297 insns to @0x14077e3cf int3 pad before next fn
+     (which is 0x14077e3d0, the F s540 peer-ring callee screened J 22:50 finding 1e);
+     obj_f541_next61_callee77df60_head.txt): FIVE divs in window / 18 calls / 0 head stores.
+     (i) peer-ring scan div [r8+0x1e0] @0x14077dfb5 over {entries@[r8+0x1d8],cap@[r8+0x1e0],
+     head@[r8+0x1e4] @0x14077dfa9,count@[r8+0x1e8] @0x14077df96} -- the STANDING F s540
+     peer-ring instance (head @0x14077e3f5 via r11=rdx) with base register r8=owner here:
+     SAME ring shape {+0x1d8/+0x1e0/+0x1e4/+0x1e8}, key cmp [rdi+0x80],r11w @0x14077dfc7 (u16
+     peer id from stack arg [rbp+0x48] @0x14077df80). DISPOSITION (recorded, not joined):
+     STAY DIV on landing (birth/grower uncensused -- same traversal/peer-ring class as J 22:32
+     standing host-ctx peer ring; wrap-once with head term; do NOT mask-drop-head).
+     Preceded by self-match cmp [r8+0x338],r11w @0x14077df85 + conditional
+     [rdx+4]=0 @0x14077df8f (same +0x338 self-match lane as callee @77df40 finding 1e --
+     recorded, semantics owned by F on landing, not claimed here).
+     (ii) four further divs in the same extent -- @0x14077e1a0/@0x14077e206 div [rsi+0xbb740],
+     @0x14077e226 div [r13+0x18], @0x14077e2b5 div [r15+0xbb740] (bases [rsi+0xbb740]/
+     [r15+0xbb740] are the same large-offset header family screened previously as generic
+     rings -- RECORDED-NOT-JOINED / STAY DIV pending F s542 FULL walk; J does NOT join them
+     to any mask-valid list on head evidence alone). NO J line minted at @0x14077df60 this
+     session (census-only per F s541 discipline: s541 pefile did NOT census idx96 callees
+     beyond head; J mirrors that -- on landing, screen FULL to ret and mint then).
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,614 data lines (before this session); 1,571 land exactly on
+     afl.json entries (13,469-entry list); 43 miss lines (36 distinct) are the previously
+     prologue-verified gap functions + labels (same standing set as J 22:47/22:50). After +4
+     (this session: F s541 leg LABEL + codec + maker + callee = 4 (factory stub findings-only,
+     no line; idx96 head findings-only, no line)): 1,618 data lines, 1,574 exact, misses 44
+     (37 distinct -- the +1 is the @0x1408610e6 wire-60 leg LABEL, GAP-entry by design like the
+     standing @0x14086160c/@0x14086186c wire-5e/5f labels; all 3 function lines are afl-exact:
+     21e660/60B, 22d1b0/148B, 77df40/19B). 266 duplicate-address groups (max 18:
+     @0x140489520 builder history) are intentional last-wins lines. REJECTED.txt zero SYMBOLS-J
+     lines (fresh grep). TYPES-J.h gcc -fsyntax-only with <stdint.h>/<stddef.h> prelude = OK
+     (bare-file run fails on the pre-existing stdint-less header design -- false alarm, same as
+     prior sessions; the appended 22:44 comment block is comment-only). Binary sha256
+     d854d698...86e0 verified unchanged (fresh hash this session).
+
+- Concrete findings (continued):
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend, Rings A/B +
+     output T48, fd50/air, micro tree rings, attach/subpass/vec3-masks, env/heightfield/tick rings,
+     A2/A3/A4 arg-rings, holder+0x40 island ring, gated-spawn/teleport ring births, request-ring pop,
+     F s533-s540 legs/codecs/makers (J 22:16/22:19/22:25/22:32/22:36/22:50), F s541 maker (finding 1c
+     here), H s363-s365 makers + :713-:718 (J 22:19/22:25/22:32/22:47/22:50), E s454-s458 legs/chains
+     (J 22:21/22:25/22:36/22:38/22:50), D s920-s926 (J 22:38 + disposed here -- s922-s926 are gated
+     no-trigger re-runs, zero ring targets), A 22:29-22:42 mm_network rings (J 22:32/22:36) + A 22:4x
+     KB-producer (disposed here -- fail-string legs touch no ring header beyond the standing J 22:36
+     set), C hygiene 22:44 (no ring surface -- disposed here), G 22:43 stand-down (disposed here),
+     I s662 (F s540/E s458 screens by citation -- disposed here), B/K re-runs (disposed here) all
+     stand as recorded. New this session is screen-only: F s541 maker envelope (finding 1c) +
+     idx96 head census (finding 2). Open honestly (REA-dataflow/dynamic only): traversal
+     computed-base growers, register-walk arm-A grower, pair-ring computed-base grower,
+     micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class
+     identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject
+     @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero
+     quote, teleport/E9 ring births, peer-ring host-ctx births/writers beyond J 22:15
+     census-negative (incl. the F s540/F s541-idx96 callee ring {+0x1d8/+0x1e0/+0x1e4/+0x1e8}
+     births), host-handler peer-list ring births, mm_network queue births beyond getter
+     ctor-zero quotes (incl. the +0x268 queue holder identity via [[api+0x140]] deref --
+     recorded not proven), holder+0x4cb0/inner-[found+8] growers (census-closed negative by
+     disp32 forms; computed-base writers cannot be excluded).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:32/22:36/22:38/22:47/22:50 (those
+    Proposed fixes stand verbatim). Delta this session is screen-only: F s541 maker div
+    @0x14022d22a RECORDED-NOT-JOINED envelope term (grow-first; queue is the standing generic
+    network envelope ring -- pop-front heads live there, mask-dropping-head refuted; wrap-once
+    with head term retained is the only valid form). idx96 callee peer-ring div [r8+0x1e0]
+    @0x14077dfb5 + four generic-ring divs (finding 2b) STAY DIV / RECORDED-NOT-JOINED pending
+    F s542 FULL walk (do not join on head evidence). Standing lists otherwise verbatim from
+    J 22:32 (definition-ring masking (pow2, head==0), wrap-once, Rings A/B (both-lane quoted) +
+    output/fd50/air masking, mode-9/slot-7 masking, de000/prepass masking,
+    marker/gather/subholder/collect/traversal/radar masking, subpass masking, source-ring masking,
+    attach-append masking (28 DIVs), drop-insert cell/host masking, stream-ring masking (4 divs),
+    peer/player append masking, consumer @eb36 masking, env flag-leg masking, helper @0x1408f8ad0
+    masking, gated-spawn append masking (peer proven / wire-77 envelope) stand; host packet queue
+    pop-front + tick pair ring + register-walk arm-A + getter @0x1408d08f0 + E leg-1 +0xf80 +
+    traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    Maker enqueue rates (F s541 maker E8x2 -- host per-peer loop sites @0x140788de1/@0x14085783f,
+    reproduced first-hand) are fan-out counts, not per-frame ring costs; no falsifier shape
+    minted (maker rides the standing envelope watch; callee zero ring traffic).
+  - Adjudication updates: retire nothing from J 22:32's list. J now CONCURS with F s541 on the
+    wire-0x60 shapes (ring evidence only -- F owns leg/codec/maker/callee semantics + the
+    C2S/S2C independence spine; distinct-body discipline stands: leg @8610e6 is inside the
+    dispatcher, codec @21e660 is the shared body, maker @22d1b0 the enqueue point, callee
+    @77df40 the self-match apply -- do not merge). SYMBOLS-J +4 lines (F s541: leg LABEL NEW,
+    codec NEW, maker NEW, callee NEW; factory stub findings-only); the computed-base carries
+    stand verbatim.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 3) and the F s541
+  screen (findings 1-2) are now done. Remaining items are cross-lane/human only (J 22:32 list
+  stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44 priority
+    list + row 162 + concurrences through 22:50 stand as the ordering, not the scope) + retire
+    the standing carries itemised verbatim at J 22:32 as UPDATED by findings 1-3 here (F s541
+    screened finding 1; idx96 head finding 2);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand
+    verbatim from J 22:32; fold mask-eligible divs instance-scoped (standing J 22:32 list incl.
+    finding 1 recorded-not-joined envelope term already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands verbatim
+    PLUS screened F s542+ (idx96/wire-0x61 onward per F s541 next-leg head @0x14086110a, factory
+    @0x14022967b, callee @0x14077df60 -- screen FULL on landing exactly as finding 2 censused) /
+    E s459+ / H s366+ residual nominations (battery/codec commissions per H s365 Exact-next-step
+    (c) tail -- grep TDs first; codecs @0x14021ee90/@0x14021f030 have zero H/J-codec rows standing,
+    screen on landing) / D s927+ only if a ring header appears there on landing exactly as
+    s449-s541/E s458/H :713-:718 were. No further J sessions needed unless new
+    B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2244/ (slice_screen.py, check_syms.py/txt,
+  check_syms_post.txt, obj_f541_leg60_8610e6/codec60_21e660/maker22d1b0/callee77df40/
+  factory60_229642/next61_head_86110a/next61_callee77df60_head.txt; slices over
+  session_20261209_0008/objdump_all.txt grouped by scratch/afl.json; sha256 d854d698... verified
+  unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+4 lines: s2c_wire60_leg_ring_screen LABEL NEW,
+  s2c_wire60_codec_ring_screen NEW, s2c_use_wardrobe_ring_screen NEW,
+  workbench_peer_self_match_set_mode2_ring_screen NEW); types: types/TYPES-J.h (22:44 addendum
+  appended -- F s541 ring-screen notes; no new struct body).
+
+## 2026-12-10 22:53 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 22:44 entry; FOCUS core
+  closed there with the F s542 screen as the one open J-side leg), PROGRESS-B.md tail (last
+  entry 22:36 idle-dynamic health check -- REA checkpoint readbacks + sweep parity only, no
+  ring surface; DISPLAY unset per that entry, dynamic falsifiers not attempted blind),
+  PROGRESS-F.md tail (last landed session541; its Exact next step names **S2C idx96 /
+  wire `0x61` receiver leg `0x14086110a`** as the next option-(i) walk -- callee
+  `@0x14077df60`, NOT yet landed at this session's start by grep of PROGRESS-F.md session
+  headers through the tail), SYMBOLS-J (1,618 data lines before this session), TYPES-J.h
+  (3,618 lines), REJECTED.txt (zero J lines), binary sha256 d854d698...86e0 verified
+  unchanged (fresh python hash this session). NO REA/Ghidra (light worker). Method:
+  SYMBOLS-J re-validation vs scratch/afl.json (list form, same as 14:44-22:44) + objdump
+  slices grouped by scratch/afl.json over session_20261209_0008/objdump_all.txt (no fresh
+  `aaa`): FULL body of callee @0x14077df60 (463B afl-exact, 115 insns to ret @0x14077e12e),
+  leg window @0x1408610a0-160 (idx95 boundary + idx96 leg @0x14086110a-148 + idx97 head),
+  whole-binary E8 rel32 census + qword census for @0x14077df60/@0x14077df40 over raw PE
+  bytes (pefile sections), disp census for the peer-ring offsets {+0x1d8,+0x1e0,+0x1e4,
+  +0x1e8} (context only -- see finding 2). New scratch:
+  scratch/session_20261210_2253/ (obj_14077df60_full.txt, win_86110a_leg61.txt).
+  Targets per 22:44 next steps: (a) SYMBOLS-J validation for the +4 lines added at 22:44,
+  (b) close the 22:44 finding-2 head-screen carry on callee @0x14077df60 (screen FULL to
+  ret on landing -- F s542 had not landed, so J screens the full body now from the ring
+  side; F owns the leg semantics walk). BOTH DONE; (b) is a bounded correction to the
+  22:44 head read (finding 1). NOTE: J 22:44's "~297 insns to @0x14077e3cf" window for this
+  callee ran ~180 lines PAST its ret into the next functions -- recorded in finding 1 so
+  the four extra divs are not re-attributed.
+
+- Concrete findings:
+  1. IDX96 CALLEE @0x14077df60 FULL SCREEN COMPLETE -- EXACTLY 1 DIV IN THE BODY, ZERO
+     RESIZES, ZERO HEAD STORES (22:44 finding-2(b) head carry discharged; CORRECTS the
+     head-window attribution): `s2c_wire61_callee_peer_ring_scan_screen` @0x14077df60
+     (463B afl-exact fcn.14077df60, 115 insns, entry @0x14077df60 to ret @0x14077e12e;
+     next fn @0x14077e130). Sole caller binary-wide: E8 rel32 census over .text = exactly 1
+     site @0x140861143 (the idx96 leg); qword census = 0 hits (direct-call only). Body:
+     self-match prelude (`cmp r11w,[r8+0x338] @0x14077df85`, r11w = u16 stack arg
+     [rbp+0x48] @0x14077df80; match -> `[rdx+4]=0` @0x14077df8f) then the peer-ring scan:
+     count r10d=[r8+0x1e8] @0x14077df96, per-idx slot=(head+idx)%cap with head LOADED
+     [r8+0x1e4] @0x14077dfa9, `div [r8+0x1e0] @0x14077dfb5` (the body's ONLY intdiv),
+     entries [r8+0x1d8] @0x14077dfbc, elem ptr [rax+rdx*8] @0x14077dfc3, key cmp
+     `[rdi+0x80]==r11w` @0x14077dfc7; count-gated (`cmp r9d,r10d / je exit` @0x14077dfa0-a3
+     before every div). On hit: elem+0x98 -> string build (alloc 0x18 @0x14077e006,
+     calls 0x1401f7050/0x1408feff0/0x1408d4cd0 @0x14077e051/079/085, frees) then
+     gated tail (`cmp [rdi],4 @0x14077e0c9` -> calls @0x14077e0e2/f8/115). Extent
+     census: 1 intdiv / 10 calls / ZERO resize calls / ZERO stores to [r8+0x1e4] (head
+     is the ONLY [+0xc]-family touch class -- loaded once per iteration, never stored).
+     CORRECTION to J 22:44 finding 2(b): that entry's "~297-insn window" for this callee
+     extended ~180 lines past the ret @0x14077e12e; the four further generic-ring divs it
+     listed (@0x14077e1a0/@0x14077e206 div [rsi+0xbb740], @0x14077e226 div [r13+0x18],
+     @0x14077e2b5 div [r15+0xbb740]) belong to the FOLLOWING functions (@0x14077e130
+     onward), NOT to @0x14077df60. They remain RECORDED-NOT-JOINED / STAY DIV pending
+     their own full-body screens (unchanged disposition, corrected attribution).
+     Peer-ring birth/grower for {+0x1d8,+0x1e0,+0x1e4,+0x1e8} was NOT located (disp
+     census binary-wide: +0x1d8 614 / +0x1e0 892 / +0x1e4 97 / +0x1e8 562 hits, dominated
+     by stack locals and other structs' fields; no append-shape site traced to this
+     header) -- the scan div STAYS DIV / RECORDED-NOT-JOINED (wrap-once with head term;
+     do NOT mask-drop-head), same disposition as the J 22:44 head record, now on
+     full-body evidence.
+  2. IDX96 LEG RE-CONFIRMED BY WINDOW (F s542 subject; ring side only -- F owns the walk):
+     leg @0x14086110a-148 (inside dispatcher @0x14085f6a0): `add rax,0x18` @0x14086110a,
+     r8=lea [r13+0xce5d0] @0x14086110e (spilled [rsp+0x20] @0x14086113b), r9=lea [rbx+8]
+     @0x140861115, rdx=lea [r13+0x358] @0x140861119, rcx=[r13+0xce190]+0x38
+     @0x140861120-27, [rsp+0x30]=rax @0x14086112b, eax=movzwl [r12+0x10] @0x140861130 ->
+     [rsp+0x28] @0x140861136, r8=r15 @0x140861140 -> `call 0x14077df60 @0x140861143`, jmp
+     COUNTER-tail @0x140861148. Zero divs/resizes/head stores in the leg window itself;
+     idx95 boundary (@0x1408610e6, call 0x14077df40 @0x140861100) and idx97 head
+     (@0x14086114d, call 0x14077e130 @0x14086115f) windows recorded as boundaries only.
+     NO J line minted for the leg label this session (F s542 owns the walk + HAS-F row;
+     J mints the callee screen line only, mirroring the s541 split at 22:44).
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,618 data lines (before this session's +1 line);
+     1,574 land exactly on afl.json entries (13,469-entry list); 44 miss lines (37 distinct)
+     are the previously prologue-verified gap functions + leg labels (same standing set as
+     J 22:44 -- editor_preview twins, shape_template_init x2, lua_press_button x2, batch
+     delegates x2 each, mode9/slot7 passes, free_null_checked, particle_spawn, fire_spawn,
+     pos_set_remove, reassembly/channel-queue dtors, env/weather, gl_debug, thread_task
+     worker, async_timer, broadphase, debug_logger dtor, microprocessor refresh x2, http
+     task dtor, s2c_handle_force inline label, map_vehicle wire-38/39 labels, net_buffer
+     transfer, orphan-ring screen, wire-57/58/59/5a/5c/5d/5e/5f/60 labels). After +1: 1,619
+     data lines, 1,575 exact, misses unchanged at 44 (the new line @0x14077df60/463B is
+     afl-exact, verified present). 266 duplicate groups (max 18: @0x140489520 builder
+     history) are intentional last-wins lines. REJECTED.txt has zero SYMBOLS-J lines (fresh
+     grep). TYPES-J.h gcc -fsyntax-only with <stdint.h>/<stddef.h> prelude = OK (bare-file
+     run fails on the pre-existing stdint-less header design -- false alarm, same as prior
+     sessions; the appended 22:53 comment block is comment-only). Binary sha256
+     d854d698...86e0 verified unchanged (fresh hash this session).
+
+- Concrete findings (continued):
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend,
+     Rings A/B + output T48, fd50/air, micro tree rings, attach/subpass/vec3-masks,
+     env/heightfield/tick rings, A2/A3/A4 arg-rings, holder+0x40 island ring,
+     gated-spawn/teleport ring births, request-ring pop, F s533-s541 legs/codecs/makers
+     (J 22:16/22:19/22:25/22:32/22:36/22:44/22:50), H s363-s365 makers, E s454-s458
+     legs/chains, D s920-s926 (disposed J 22:44), A mm_network rings (J 22:32/22:36),
+     B idle-dynamic readbacks (disposed here -- no ring surface), C/G/I/K re-runs
+     (disposed here) all stand as recorded. New this session is the idx96 callee full
+     screen (findings 1-2). Open honestly (REA-dataflow/dynamic only): traversal
+     computed-base growers, register-walk arm-A grower, pair-ring computed-base grower,
+     micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1
+     class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160
+     ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438
+     instance's own ctor-zero quote, teleport/E9 ring births, peer-ring host-ctx
+     births/writers beyond the J 22:15 census-negative (incl. this session's
+     {+0x1d8..+0x1e8} ring in @0x14077df60), host-handler peer-list ring births,
+     mm_network queue births beyond getter ctor-zero quotes, holder+0x4cb0/inner-[found+8]
+     growers (census-closed negative by disp32 forms; computed-base writers cannot be
+     excluded).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:32/22:36/22:38/22:47/22:50/
+    22:44 (those Proposed fixes stand verbatim). Delta this session is screen-only: idx96
+    callee peer-ring div @0x14077dfb5 RECORDED-NOT-JOINED (finding 1: full-body census --
+    count-gated, heads loaded only, but birth/grower uncensused; wrap-once with head term
+    retained is the only valid form; do NOT mask-drop-head). The four generic-ring divs
+    at @0x14077e1a0/206/226/2b5 stay RECORDED-NOT-JOINED under their CORRECTED attribution
+    (following functions, not @0x14077df60 -- finding 1 correction). Standing lists
+    otherwise verbatim from J 22:32 (definition-ring masking (pow2, head==0), wrap-once,
+    Rings A/B (both-lane quoted) + output/fd50/air masking, mode-9/slot-7 masking,
+    de000/prepass masking, marker/gather/subholder/collect/traversal/radar masking,
+    subpass masking, source-ring masking, attach-append masking (28 DIVs), drop-insert
+    cell/host masking, stream-ring masking (4 divs), peer/player append masking, consumer
+    @eb36 masking, env flag-leg masking, helper @0x1408f8ad0 masking, gated-spawn append
+    masking stand; host packet queue pop-front + tick pair ring + register-walk arm-A +
+    getter @0x1408d08f0 + E leg-1 +0xf80 + traversal cluster divs stay div/wrap-once).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if
+    any proposal is ever sized (DISPLAY unset this session too -- dynamic leg not attempted
+    blind). Idx96 leg/callee rates are event-rate (per-wire event), not per-frame ring
+    costs; no falsifier shape minted (callee rides the standing peer-watch; J 22:44
+    falsifier list stands).
+  - Adjudication updates: retire nothing from J 22:32's list. J now CONCURS with F s541's
+    head pins on the idx96 leg/callee addresses (ring evidence only -- F owns the s542
+    leg/codec/maker/callee semantics walk; distinct-body discipline stands: leg inside
+    dispatcher, callee @0x14077df60 the peer-scan apply -- do not merge). SYMBOLS-J +1 line
+    (idx96 callee screen NEW; leg label findings-only, F-owned); the computed-base carries
+    stand verbatim. B 22:36 idle-dynamic entry carries no ring delta (disposed here).
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 3) and the idx96
+  callee full screen (findings 1-2) are now done. Remaining items are cross-lane/human only
+  (J 22:32 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+    priority list + row 162 + concurrences through 22:44 stand as the ordering, not the
+    scope) + retire the standing carries itemised verbatim at J 22:32 as UPDATED by findings
+    1-3 here (idx96 callee screened finding 1);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers
+    stand verbatim from J 22:32; fold mask-eligible divs instance-scoped (standing J 22:32
+    list incl. finding 1 recorded-not-joined peer-scan term already recorded there);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands
+    verbatim PLUS screened F s542+ (idx96 leg FULL walk @0x14086110a + codec/maker/factory
+    per F s541 next-leg head -- J screens ring side on landing exactly as findings 1-2 here
+    pre-screened the callee) / E s459+ / H s366+ residual nominations (battery/codec
+    commissions per H s365 Exact-next-step (c) tail -- grep TDs first; codecs
+    @0x14021ee90/@0x14021f030 have zero H/J-codec rows standing, screen on landing) / D s927+
+    only if a ring header appears there on landing exactly as s449-s541/E s458/H :713-:718
+    were. No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence
+    appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2253/ (obj_14077df60_full.txt [115 insns to
+  ret @0x14077e12e], win_86110a_leg61.txt [idx95 boundary + idx96 leg + idx97 head];
+  E8-rel32/qword censuses + disp census inline in entry text over
+  session_20261209_0008/objdump_all.txt + game/stormworks64.exe raw bytes; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+1 line: s2c_wire61_callee_peer_ring_scan_screen NEW);
+  types: types/TYPES-J.h (22:53 addendum appended -- idx96 callee full-screen note;
+  no new struct body).
+
+## 2026-12-10 22:50 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 22:53; FOCUS core
+  closed there), PROGRESS-B.md tail (last entry 22:36 idle-dynamic health check --
+  checkpoint readbacks + sweep parity only, no ring surface; DISPLAY unset per that
+  entry, dynamic leg not attempted blind), PROGRESS-F.md tail (newest s542: S2C wire
+  0x61 leave_wardrobe FULL walk landed at 22:49, AFTER J 22:53's screen -- its
+  inline broadcast owner @0x140788e00 fully walked F-side; screened here from the
+  ring side, finding 2), PROGRESS-H.md tail (newest s366: six s2c make-and-push
+  makers @0x14022c9e0/0x14022cac0/0x14022cb70/0x14022cc40/0x14022cd20/0x14022cdc0
+  first H lines -- grow windows verified here, finding 3), PROGRESS-E.md tail
+  (newest s460: microprocessor finalize-flags run decomposition 394eb0/394ef7/
+  394f79 + 3956d1/395930 legs -- naming census, no ring header in the quoted
+  windows; disposed here, no J claim), PROGRESS-A/D/C/G/I/K tails (22:2x-22:5x --
+  none touches a J-lane ring address; swept by header grep), SYMBOLS-J (1,619 data
+  lines before this session), TYPES-J.h (3,626 lines), REJECTED.txt (zero J lines),
+  binary sha256 d854d698...86e0 verified unchanged (fresh hash this session). No
+  REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json
+  (list form, same as 14:44-22:53; scratch/session_20261210_2252/) + fresh own
+  objdump windows over session_20261209_0008/objdump_all.txt (no fresh `aaa`):
+  inline owner @0x140788e00 full body (70 insns to ret @0x140788f15) + caller-site
+  window @0x140857887, six H maker grow windows @0x14022ca7f/cb33/cbfd/ccd7/cd80/
+  ce3b. Targets per 22:53 next steps: (a) SYMBOLS-J validation for the +1 line
+  added at 22:53, (b) screen the one ring-bearing body in the post-22:53 tails
+  (F s542's inline owner @0x140788e00 -- F owns the leg semantics walk; J screens
+  the ring side exactly as at idx96). BOTH DONE.
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION COMPLETE: 1,619 data lines (before this session's +8
+     lines); 1,575 land exactly on afl.json entries (13,469-entry list); 44 miss
+     lines (37 distinct) are the previously prologue-verified gap functions + leg
+     labels (same standing set as J 22:53 -- editor_preview twins, shape_template_init
+     x2, lua_press_button x2, batch delegates x2 each, mode9/slot7 passes,
+     free_null_checked, particle_spawn, fire_spawn, pos_set_remove, dtors, env/xml,
+     gl_debug, thread_task, async_timer, broadphase, debug_logger, micro refresh x2,
+     http task, s2c/makers labels incl 0x1408610e6/0x140861540-clusters). After +8:
+     1,627 data lines, 1,583 exact, misses unchanged at 44 lines / 37 distinct
+     (the 8 new lines: @0x140788e00/278B is afl-exact (fcn.140788e00); the six H
+     makers @0x14022c9e0/218B, @0x14022cac0/173B, @0x14022cb70/200B, @0x14022cc40/210B,
+     @0x14022cd20/148B, @0x14022cdc0/187B all afl-exact -- verified by set lookup this
+     session; +1 vector re-confirmation on the existing exact addr). 266+ duplicate
+     groups are intentional last-wins lines. REJECTED.txt has zero SYMBOLS-J lines
+     (fresh grep).
+  2. F s542 INLINE BROADCAST OWNER @0x140788e00 SCREENED FROM THE RING SIDE (F owns
+     the leg semantics; J adds the ring disposition only): fresh full-body slice
+     (scratch/session_20261210_2252/obj_140788e00.txt; body 0x140788e00..0x140788f15,
+     278B): TWO intdivs, ONE resize8, ZERO head stores. (a) Peer-loop read div
+     @0x140788e53 `div [r14+0x1c8]` -- slot=(head edi-form [r14+0x1cc] + idx edi)%cap
+     [r14+0x1c8], entries [r14+0x1c0] @0x140788e5a, elem [rax+rdx*8] @0x140788e61 ->
+     queue [rbx+0x108] @0x140788e65; loop gate `cmp edi,ebp=[r8+0x1d0] @0x140788e40`
+     (count) before the div -- head is LOADED only ([r14+0x1cc] addend, never stored;
+     the only +0x1c8-family store in the body is none -- extent census: the head field
+     is read @0x140788e48 and written nowhere). Grower for this {+0x1c0,+0x1c8,+0x1c4,
+     +0x1cc} peer ring was NOT located this session (no append-shape site traced to
+     this header in the windows taken) -- the read div STAYS DIV / RECORDED-NOT-JOINED
+     (wrap-once with head term; do NOT mask-drop-head), same disposition as the idx96
+     callee peer ring at J 22:53 finding 1 (this is a DIFFERENT header on a different
+     object -- r8 owner's peer list -- do not cite the idx96 census for it).
+     (b) Per-peer queue push: grow-if-full `lea edx,[r8+r8] @0x140788eba; cmp edx,0x20
+     @0x140788ebe; mov eax,0x20; cmovb edx,eax @0x140788ec6; lea rcx,[rbx+0x18]
+     @0x140788ec9; call slot_array_resize_8 @0x1408e2260 @0x140788ecd` (=max(2cap,0x20)
+     verbatim, count/cap @0x140788eae/b1, cmp @0x140788eb5); count++ [rbx+0x28]
+     @0x140788ed9-db, head [rbx+0x24] LOADED @0x140788ede dec-in-reg, div r8d
+     @0x140788ee7, store [rax+rdx*8]=rsi @0x140788eee. Mask-eligible on standing terms
+     PROVIDED the queue header starts zeroed (birth not sliced -- recorded with that
+     scoping, same honesty standard as the traversal rings at J 18:59; heads load-only
+     in body, grow idiom quoted verbatim). CONCLUSION: +0x1c8 read stays div; @ee7
+     append joins the eligible set with the birth caveat stated. SYMBOLS-J first J
+     line for @0x140788e00 appended (name adopts F SYMBOLS-F:180 host_apply_request_
+     leave_wardrobe -- CONFLICTS:267-adjacent blob-helper row untouched; J takes the
+     ring-side position only, F owns the leg/owner semantics).
+  3. H s366 SIX MAKERS' GROW WINDOWS RE-VERIFIED VERBATIM (the only ring-bearing
+     bodies in the post-22:53 tails besides finding 2; all six joins recorded-not-
+     joined on standing terms): fresh objdump windows this session over
+     objdump_all.txt at all six resize8 sites -- each is the identical grow-first
+     idiom, quoted: attach-seat @0x14022ca7f (`lea edx,[r8+r8] @ca6e; mov eax,0x20
+     @ca72; cmp/cmovb @ca77-79; mov rcx,r14; call resize8`), detach-seat @0x14022cb33
+     (rcx=rsi @cb30, same idiom @cb22-2d), detach-ladder @0x14022cbfd (rcx=r14
+     @cbfa, idiom @cbec-f7), attach-scope @0x14022ccd7 (rcx=r14 @ccd4, idiom
+     @ccc6-d1), detach-scope @0x14022cd80 (rcx=rdi @cd7d -- the rdi-base
+     discriminator H records, idiom @cd6f-7a), attach-character @0x14022ce3b
+     (rcx=r14 @ce38, `cmp edx,ebp @ce33; cmovb edx,ebp @ce35` with ebp=0x20 --
+     the ebp-form H records). In every body the append is count-first (count vs
+     cap cmp before grow), heads are LOADED dec-in-register only (no [+0xc] store
+     in any of the six extents -- H's per-body reads concur), and the divs are
+     @0x14022ca9c/cb4d/cc1a/ccf4/cd9a/ce58. CONSEQUENCE: all six maker divs are
+     ordinary resize8 caller-ring appends -- caps pow2-or-0 from the quoted grow
+     idiom (headers are caller-[[peer]+0x108]+0x18 queue objects per H caller
+     provenance, birth-zero not sliced -- same scoping as finding 2b), heads==0
+     under every observed mutation. Recorded-not-joined (one-session rule: this
+     session's spend is the screening; B/human drafts). SYMBOLS-J first lines for
+     all six makers appended (adopt H s366 names verbatim s2c_attach_character_to_
+     seat_make_and_push etc. -- SYMBOLS-H:2088-2093 agree; CONFLICTS:713-:718 rows
+     should resolve adopt-H/J with F co-pin per H finding 7 -- J takes no position
+     on F-vs-H naming beyond concurring the bodies).
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend, Rings A/B + output T48, fd50/air, micro tree rings, attach/subpass/
+     vec3/finder/648 masks, env/heightfield/tick rings, A2/A3/A4 arg-rings,
+     peer/player/host-queue rings, F s533-s542 legs/codecs/makers (J 22:16-22:53),
+     H s359-s366 makers (finding 3 here), E s450-s460 band legs (naming census, no
+     ring header in the quoted windows), D s920+ voice identities, A mm_network
+     rings, B idle-dynamic readbacks (disposed here -- no ring surface) all stand as
+     recorded. Open honestly (REA-dataflow/dynamic only): traversal computed-base
+     growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318
+     grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class,
+     s521 deref-holder caps, owner @+0x160 ring + inject births, iterator crate ring,
+     teleport/E9 births, peer-ring births beyond the J 22:15/22:53 census-negatives
+     (incl. finding 2a's {+0x1c0..+0x1d0} peer ring), host-handler peer-list births,
+     mm_network queue births beyond getter ctor-zero quotes, holder+0x4cb0/inner
+     growers (census-closed negative by disp32 forms).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Performance scoping unchanged from J 22:53 (those Proposed
+    fixes stand verbatim). Deltas this session, both recorded-not-joined:
+    (a) inline owner read div @0x140788e53 STAYS DIV (finding 2a: peer-ring grower
+    unlocated; wrap-once with head term only); append div @0x140788ee7 joins the
+    eligible set with the birth caveat stated (finding 2b: grow max(2cap,0x20)
+    quoted verbatim @0x140788eba-ecd, heads load-only).
+    (b) H s366 six maker append divs (@0x14022ca9c/cb4d/cc1a/ccf4/cd9a/ce58) join
+    the eligible set on finding-3 terms (identical quoted grow idiom; queue-header
+    birth not sliced -- same scoping as (a)). Win is 1 DIV per maker call at
+    host-fan-out enqueue rate -- LOW, dynamic counts B-lane Wine if ever sized.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane
+    Wine if any proposal is ever sized (DISPLAY unset this session too -- dynamic
+    leg not attempted blind). Inline-owner peer-loop rate and maker enqueue rates
+    are event-rate (per-wire event), not per-frame ring costs.
+  - Adjudication updates: J now CONCURS with F on @0x140788e00's body (finding 2,
+    first J line adopting F name -- that row should resolve adopt-F/J) and with H on
+    the six makers (finding 3, first J lines adopt H names -- CONFLICTS:713-:718
+    should resolve adopt-H/F/J per H finding 7's F-preferred verdict; J takes no
+    position on the name beyond concurring the bodies). The id96-callee attribution
+    correction (J 22:53 finding 1) stands verbatim -- F s542 concurs the same body
+    extent independently (no conflict minted).
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1),
+  inline-owner screen (finding 2) and H-maker grow verification (finding 3) are now
+  done. Remaining items are cross-lane/human only (J 22:53 list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+  priority list + row 162 + concurrences through this session stand as the ordering,
+  not the scope) incl. adopt-F/J on @0x140788e00 and adopt-H/F/J on the six makers;
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:32; fold mask-eligible divs instance-scoped
+  (standing J 22:32 list incl. findings 2b/3 here recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands
+  verbatim PLUS screened F s543+ (idx97 wire 0x62 leg @0x14086114d + callee
+  @0x14077e130 per F s542 next-leg head -- J screens ring side on landing exactly as
+  findings 1-2 here) / E s461+ / H s367+ residual nominations (battery/codec
+  commissions per H s366 Exact-next-step (c) tail -- grep TDs first) / D s927+ only if
+  a ring header appears there on landing. No further J sessions needed unless new
+  B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+  remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2252/ (validate inline; obj_140788e00.txt
+  [70-insn full body]; H grow windows inline in entry text over
+  session_20261209_0008/objdump_all.txt; sha256 d854d698... verified unchanged this
+  session).
+  Symbols: symbols/SYMBOLS-J.txt (+8 lines: inline owner NEW adopting F name, 6 H makers
+  NEW adopting H s366 names, 1 vector re-confirmation); types: types/TYPES-J.h
+  (unchanged -- no new struct body; 0x61 payload/leg-args structs are F-lane,
+  recorded in finding 2 only).
+
+## 2026-12-10 22:56 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 22:50 entry; FOCUS core
+  closed there), PROGRESS-B.md 22:52 entry (NEW since J 22:50: 5618d0 T8 ring identity
+  CORRECTED world+0x1728 -> world+0xbb1c0 with quoted birth in 5e7810 -- screened here
+  from the ring side, finding 1) + B 22:48/22:51 idle-dynamic health checks (no ring
+  surface beyond checkpoint readbacks/sweep parity; B correction line sits in
+  SYMBOLS-B and carries no parity token), PROGRESS-F.md s543 (NEW since J 22:50: S2C
+  wire 0x62 set_currency FULL walk; maker @0x14022d250 ring push screened here,
+  finding 2; leg/callee negatives in finding 2), PROGRESS-A.md 22:53 ADDENDUM244 (poll
+  @0x14018c370 full tail; client/host ring scans screened here, finding 4),
+  PROGRESS-E.md s461 (395660 slot76 run decomposition, naming census -- no ring header
+  in quoted windows; disposed, no J claim), PROGRESS-C.md 22:52 hygiene (queue
+  set-identical; disposed), PROGRESS-H.md (newest s366, already screened J 22:50 --
+  no newer session landed), SYMBOLS-J (1,627 data lines before this session),
+  TYPES-J.h (3,626 lines), REJECTED.txt (zero J lines), binary sha256
+  d854d698...86e0 verified unchanged (fresh hash this session). No REA/Ghidra (light
+  worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as
+  14:44-22:50; scratch/session_20261210_2256/) + fresh own objdump slices over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`): B 22:52 frame chain (5618d0
+  head @0x1405618d0-900 + base @0x14056235d-64 + grow/divs @0x140562372-3ce, 563f40
+  head @0x140563f40-080, tick-all staging @0x1405ec4fc-5a8, ctor call
+  @0x1405e7234-40, birth 5e7810 @0x1405e7810-7b08), F s543 maker
+  @0x14022d250-2f5 + leg @0x14086114d-164 + callee @0x14077e130-143 + factory stub
+  @0x1402296b0-e3, A poll scans @0x14018c4d2-550. Targets per 22:50 next steps:
+  (a) consume any new B-lane ring evidence (B 22:52 exactly that -- the 5618d0
+  identity correction), (b) standing SYMBOLS-J validation. BOTH DONE.
+- Concrete findings:
+  1. B 22:52 5618d0 T8 RING IDENTITY CORRECTION CONCURRED FROM RAW BYTES (the
+     world-absolute sentence in J :1038/:1399 + TYPES-J.h 08:47 addendum is WRONG;
+     J concurs B's correction; join mechanics/div terms unchanged): fresh slices
+     this session (scratch/session_20261210_2256/). FRAME: 5618d0 prologue
+     `rax=rsp @0x1405618d0`, 3 home stores, 5 pushes, `lea rbp,[rax-0x58]
+     @0x1405618e8` -> rbp=caller_rsp-0x60, so [rbp+0x90]=caller_rsp+0x30
+     (563f40 [rsp+0x30] at its call). 563f40 prologue: home stores @f40-f4a,
+     7 pushes + `sub rsp,0x80 @0x140563f5a`; r14=[rsp+0xf0] @0x140563f8c
+     (tick-all [rsp+0x30] under the 0xc0 delta), forwarded `[rsp+0x30]=r14
+     @0x140563fd1` -> call 5618d0 @0x140563fe6. TICK-ALL staging fresh:
+     `lea r14,[r13+0xbaef0] @0x1405ec508`, `[rsp+0x30]=r14 @0x1405ec577`
+     (no r14 write between; `lea r14,[r13+0x64d0] @0x1405ec594` is AFTER the
+     store), rcx=rbx=`lea [r13+0xbb3a0] @0x1405ec4fc` -> call 563f40
+     @0x1405ec5a8. ANCHOR: 563f40 `rdi=[rsp+0x108] @0x140564075` = tick-all
+     [rsp+0x48]=r15=world+0x1458 (1.0f-scale subobject: ctor
+     `mov [rbx+8],1.0f @0x1405e6daa` per J :1399 quote) -- the +0x1458 object
+     is the audio-tail scale, NEVER the ring base; J :1038/:1399 conflated
+     r15/[rsp+0x48] with r14/[rsp+0x30]. CORRECTED IDENTITY: [rbp+0x90]=
+     world+0xbaef0; ring base `rbx=[rbp+0x90] @0x14056235d` +0x2d0
+     @0x140562364 = world+0xbb1c0 {arr@+0xbb1c0, cap@+0xbb1c8, head@+0xbb1cc,
+     count@+0xbb1d0}. BIRTH QUOTED (supersedes J's alloc-zero basis): c_scene
+     ctor `lea rcx,[rsi+0xbaef0] @0x1405e7234` -> call 5e7810
+     @0x1405e7240; 5e7810 (775B afl fcn.1405e7810): `mov rdx,rcx
+     @0x1405e7819` is the sole rdx write in the extent (fresh census: every
+     other rdx touch is a `[rdx+disp]` store), zero band
+     `[rdx+0x2d0]=0 @0x1405e7a60`, `[rdx+0x2d8]=0 @0x1405e7a67` (cap+head
+     qwords), dword `[rdx+0x2e0]=0 @0x1405e7a6e` (count) -- all four header
+     fields EXPLICITLY born 0. MECHANICS re-quoted fresh: count=[rbx+0x10]
+     @0x14056236b, cap=r8d=[rbx+0x8] @0x14056236e, `cmp ecx,r8d @372 / jne
+     @375`, max(2cap,0x20) `lea edx,[r8+r8] @377; cmp edx,r15d @37b; cmovb
+     @37e` (r15d=0x20) -> resize8 @0x1408e2260 @0x140562385 (sole grow call in
+     the 4462B extent), count++ @391-93, head loads `[rbx+0xc]`
+     @0x140562396/@0x1405623c5 dec-in-register, divs @0x14056239f/@0x1405623ce.
+     Extent census fresh: the ONLY [rbx+0xc] touches are those 2 loads --
+     ZERO head stores (B 22:52 agrees). CONSEQUENCE: B 19:05 JOIN stands with
+     corrected addresses (divs -> AND (cap-1), head term retained, grow-first
+     KEPT, grower NOT masked); caps pow2-or-0 from quoted-zero birth + grow
+     rule; head==0 invariant while only appends run (quoted-zero birth in
+     5e7810 + resize8 head-zero @0x1408e2314 + zero head stores). 563f40's own
+     walk divs @0x140563fab (div [rbx+8], rbx=rcx @0x140563f6c = world+0xbb3a0)
+     + @0x140564035 (div ebp) STAY DIV unchanged -- forwarding-independent,
+     grower still unlocated (19:13 census-negative stands). SYMBOLS-J
+     correction line appended at 0x1405618d0 (supersedes only the identity
+     sentence of :1038/:1399); TYPES-J.h 08:47 addendum superseded by a 22:56
+     addendum (no struct body changed -- pw_j_ring_array covers the header at
+     either offset). Name position: none taken (CONFLICTS:1670 held).
+  2. F s543 WIRE-0x62 LEG FAMILY SCREENED FROM THE RING SIDE (F owns leg/maker/
+     callee semantics; J adds ring dispositions only): (a) MAKER
+     @0x14022d250 (166B afl fcn.14022d250; .pdata TRUE per F s543): alloc 0x18
+     @0x14022d26d, stamp 0x62 @0x14022d27f, vt 0x140b5e208 @0x14022d289,
+     laneA->[obj+0x10] @0x14022d297 / laneB->[obj+0x14] @0x14022d29b;
+     grow-if-full `cmp [rsi+0x10],[rsi+8] @0x14022d29f-a6; jne @a9`,
+     max(2cap,0x20) `lea edx,[r8+r8*1] @0x14022d2ab; mov eax,0x20 @af; cmp
+     edx,eax @b4; cmovb edx,eax @b6` -> resize8 @0x1408e2260 @0x14022d2bc;
+     count++ [rsi+0x10] @0x14022d2ca; head LOAD [rsi+0xc] @0x14022d2cd
+     dec-in-register; `div r8d @0x14022d2d6`; store [rax+rdx*8]=r14
+     @0x14022d2dc. ZERO head stores in-body. E8 x9 fresh (vehicle hosts
+     @0x1405b17fa/@0x1405dfcda + F hosts @0x140783682/@0x140784d2b/
+     @0x14078556e/@0x140788b2d + @0x1408531e5/@0x1408575c3/@0x140857747 --
+     matches F s543 census). DISPOSITION: div @0x14022d2d6 RECORDED-NOT-JOINED
+     instance-scoped on standing envelope terms (caller ring rcx=rsi; headers
+     are [[peer]+0x108]+0x18 queue objects per F s543 caller provenance,
+     birth uncensused -- wrap-once valid with head term; do NOT mask-drop
+     head). Win if ever joined: 1 DIV per maker call at host fan-out enqueue
+     rate -- LOW, dynamic counts B-lane Wine if ever sized. (b) CALLEE
+     @0x14077e130 (20B afl fcn.14077e130; GAP-entry per F s543 pefile): FULL
+     body `rax=[rcx] @0x14077e130; [rax+0xbbb28]=edx @133; rax=[rcx] reload
+     @139; [rax+0xbbb2c]=r8d @13c; ret @143` -- ZERO divs/calls; NO ring
+     traffic (+0xbbb28/2c are currency dword fields, no cap/head/count
+     trio). (c) LEG @0x14086114d (afl GAP label inside dispatcher
+     @0x14085f6a0): `rcx=[r13+0xce190]+0x38 @14d-54; r8d=[rax+0x14] @158;
+     edx=[rax+0x10] @15c -> call 0x14077e130 @15f; jmp COUNTER-tail
+     0x14085f978 @164` -- ZERO divs. (d) FACTORY STUB @0x1402296b0 (afl GAP,
+     inside factory owner @0x140228c00): alloc 0x18 @6b5, stamp 0x62
+     @0x1402296c1, vt lea @6c9, INLINE slot0 `call [r8] @0x1402296e0` + jmp
+     shared tail @0x1402296e3 -- shared-tail ring push is F-screened standing
+     geometry (s542/s543 head pins), not re-derived here. SYMBOLS-J first
+     lines appended: maker (adopting F SYMBOLS-F:366 name
+     s2c_currency_make_and_push_f, suffix stripped per J convention), callee
+     (new J name), leg label (new J name). F owns the leg/callee/codec
+     semantics walk; J takes no position beyond the ring dispositions.
+  3. SYMBOLS-J VALIDATION COMPLETE: 1,627 data lines (before this session's +5
+     lines); 1,583 land exactly on afl.json entries (13,469-entry list); 44 miss
+     lines (37 distinct) -- the standing set, unchanged (editor_preview twins,
+     shape_template_init x2, lua_press_button x2, batch delegates x2 each,
+     mode9/slot7 passes, free_null_checked, particle_spawn, fire_spawn,
+     pos_set_remove, dtors, env/xml, gl_debug, thread_task, async_timer,
+     broadphase, debug_logger, micro refresh x2, http task, s2c/makers labels
+     incl 0x1408610e6/0x140861540-clusters). After +5: 1,632 data lines, 1,587
+     exact, misses 45 lines / 38 distinct -- the +1 is the new leg label
+     @0x14086114d (afl GAP, same class as the idx96 leg label @0x14086110a --
+     expected, validator accepts GAP labels per F s543 precedent); the other 4
+     new lines are afl-exact (@0x1405618d0/4462B on its existing exact addr,
+     @0x14022d250/166B, @0x14077e130/20B, @0x14018c370/726B -- verified by set
+     lookup this session). 266+ duplicate groups are intentional last-wins
+     lines. REJECTED.txt has zero SYMBOLS-J lines (fresh grep).
+  4. A 22:53 POLL RING SCANS SCREENED (A owns poll semantics; J adds the ring
+     disposition only): fresh slice @0x14018c4d2-550 (scratch/session_20261210_2256/
+     obj_poll_scans.txt): (a) client-ring scan over api+0xa0 ring
+     {buf@[rdi+0xa0] @0x14018c4f1, cap@[rdi+0xa8] @0x14018c4ea, head@[rdi+0xac]
+     loaded r8d @0x14018c4f8 + inc-in-reg @0x14018c518, count@[rdi+0xb0] gate
+     @0x14018c4de}: `div r11d @0x14018c505`, match `[r10+0x10]==sid`
+     @0x14018c50c -> client intake (return ignored per A). (b) host-ring scan
+     over api+0x88 ring {buf@[rdi+0x88] @0x14018c542, cap@[rdi+0x90], head@
+     [rdi+0x94] @0x14018c530 +idx @536, count@[rdi+0x98] gate @522}:
+     `div [rdi+0x90] @0x14018c53a` -> host intake @0x14018b460, `al!=0`
+     short-circuit (A owns). ZERO head stores in the poll body (A's walk +
+     J scan agree). DISPOSITION: both divs STAY DIV instance-scoped -- the
+     api-singleton ring births/head writers are uncensused (same ring family
+     as the api-tick ticket walks at J :1567, all STAY DIV); wrap-once valid
+     with head term retained, mask-with-head-dropped NOT licensed. SYMBOLS-J
+     first line for @0x14018c370 appended (screen only; A owns the poll
+     lock/drain/dispatch semantics). E s461 (395660 slot76 decomposition --
+     naming census, no ring header in quoted windows), C 22:52 hygiene
+     (queue set-identical -- no J surface), H (no session past s366), B
+     22:48/22:51 idle checks (disposed -- no ring surface) all stand as
+     recorded, disposed here with no J claim.
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend, Rings A/B + output T48, fd50/air, micro tree rings,
+     attach/subpass/vec3/finder/648 masks, env/heightfield/tick rings,
+     A2/A3/A4 arg-rings, peer/player/host-queue rings, F s533-s543 legs/
+     codecs/makers (J 22:16-22:56, finding 2 here), H s359-s366 makers,
+     E s450-s461 band legs (naming census, no ring header), D s920+ voice
+     identities, A mm_network rings incl. poll scans (finding 4 here), B
+     22:52 identity correction (finding 1 here -- replaces the world+0x1728
+     sentence everywhere it was carried) all stand as recorded. Open
+     honestly (REA-dataflow/dynamic only): traversal computed-base growers,
+     register-walk arm-A grower, pair-ring computed-base grower, micro+0x318
+     grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1
+     class, s521 deref-holder caps, owner @+0x160 ring + inject births,
+     iterator crate ring, teleport/E9 births, peer-ring births beyond the
+     J 22:15/22:53 census-negatives, host-handler peer-list births,
+     mm_network queue births beyond getter ctor-zero quotes, holder+0x4cb0/
+     inner growers (census-closed negative), api-singleton host/client ring
+     births (finding 4), 5618d0-family births are now QUOTED (finding 1 --
+     removes one former open item).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted beyond a correction. Performance scoping unchanged from
+    J 22:50 (those Proposed fixes stand verbatim). Deltas this session:
+    (a) 5618d0 T8 pair divs @0x14056239f/@0x1405623ce stand JOINED (B 19:05) with
+    CORRECTED ring identity world+0xbb1c0 + quoted birth in 5e7810
+    @0x1405e7a60-6e (finding 1 -- patch terms unchanged: divs -> AND (cap-1),
+    head term retained, grow-first KEPT, grower NOT masked). The world+0x1728
+    identity sentence in J :1038/:1399 + TYPES-J.h 08:47 addendum is
+    superseded -- SYMBOLS-J correction line + TYPES-J.h 22:56 addendum appended
+    this session.
+    (b) F s543 maker div @0x14022d2d6 joins the RECORDED-NOT-JOINED set on
+    finding-2a envelope terms (grow max(2cap,0x20) quoted @0x14022d2ab-bc,
+    head load-only, caller-ring birth uncensused). Callee/leg/stub carry zero
+    ring traffic (finding 2b-d) -- nothing to join there.
+    (c) A poll scan divs @0x14018c505/@0x14018c53a STAY DIV (finding 4:
+    api-singleton births uncensused).
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain
+    B-lane Wine if any proposal is ever sized (DISPLAY unset this session too --
+    dynamic leg not attempted blind). Maker enqueue rate is event-rate
+    (per-wire event), not per-frame ring cost.
+  - Adjudication updates: J now CONCURS with B on the 5618d0 corrected identity
+    (finding 1 -- J :1038/:1399 identity sentences superseded by the appended
+    correction line; B SYMBOLS-B correction line + this J line agree, no
+    conflict minted) and with F on the s543 maker body (finding 2a, first J line
+    adopting F name). The world+0x1728 alloc-zero basis is dead -- quoted-zero
+    birth in 5e7810 replaces it everywhere (TYPES-J.h addendum appended).
+- Exact next step (J lane): FOCUS core remains closed; B 22:52 identity
+  consumption (finding 1), F s543 screen (finding 2), validation (finding 3) and
+  A poll screen (finding 4) are now done. Remaining items are cross-lane/human
+  only (J 22:50 list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+  14:44 priority list + row 162 + concurrences through this session stand as the
+  ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six
+  makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543
+  maker @0x14022d250;
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:32 (incl. the re-pointed 5618d0 falsifiers
+  at world+0xbb1c0 per B 22:52 finding 1: breakpoint div @0x14056239f/@3ce
+  reading [rbx] -- predicted exactly world+0xbb1c0, cap pow2 + head==0 every hit);
+  fold mask-eligible divs instance-scoped (standing J 22:32 list incl. finding
+  2a here recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+  stands verbatim PLUS screened F s544+ (idx98 wire 0x63 leg @0x1408639b7 per
+  F s543 next-leg head -- J screens ring side on landing exactly as findings
+  2/4 here) / E s462+ / H s367+ residual nominations / D s927+ only if a ring
+  header appears there on landing. No further J sessions needed unless new
+  B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+  remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2256/ (obj_callee77e130.txt,
+  obj_maker22d250.txt, obj_leg62.txt, obj_factory62.txt, obj_birth5e7810.txt,
+  obj_5618d0_head.txt, obj_5618d0_divs.txt, obj_563f40_head.txt,
+  obj_tickall_stage.txt, obj_ctor_call5e7810.txt, obj_poll_scans.txt; validation
+  inline; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+5 lines: 5618d0 correction adopting B 22:52
+  identity, maker NEW adopting F name, callee NEW, leg label NEW, poll screen
+  NEW); types: types/TYPES-J.h (+22:56 addendum comment superseding the 08:47
+  5618d0 paragraph -- no struct body changed).
+
+## 2026-12-10 22:59 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 22:56 entry; FOCUS core
+  closed there), PROGRESS-H.md s367 22:52 (NEW since J 22:56 cut: six network-event makers
+  @0x14022ce80/d250/d3e0/d4a0/d780/d860 + deferred battery/codecs -- screened here from the
+  ring side, finding 1), PROGRESS-D.md s933-s935 (gate-closed verification series, no ring
+  surface; disposed, no J claim), PROGRESS-C.md 22:55 hygiene (queue set-identical, disposed),
+  SYMBOLS-J (1,632 data lines before this session), REJECTED.txt (zero J lines, fresh grep),
+  binary sha256 d854d698...86e0 verified unchanged (fresh hash this session). No REA/Ghidra
+  (light worker). Method: fresh own objdump slices grouped by scratch/afl.json over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`): makers 22d3e0/d4a0/d860 full bodies
+  (scratch/session_20261210_2259/). Targets per 22:56 next steps: (a) consume any new H-lane
+  ring evidence (H s367 exactly that -- three makers not yet J-screened), (b) standing
+  SYMBOLS-J validation. BOTH DONE.
+- Concrete findings:
+  1. H s367 NEW MAKERS SCREENED FROM THE RING SIDE (H owns maker/codec semantics + COL/TD
+     verdicts; J adds ring dispositions only). Already J-screened at 18:02/22:56 and NOT
+     re-derived: follow @0x14022ce80 (J:1378, ebp-form grow), currency @0x14022d250 (J 22:56
+     finding 2a, div @0x14022d2d6 RECORDED-NOT-JOINED), teleport @0x14022d780 (J:1383).
+     NEW this session, fresh slices quoted:
+     (a) set_initial_vehicle_state @0x14022d3e0 (180B/50 insns afl-exact fcn.14022d3e0,
+     ret @0x14022d493): alloc 0x28 @0x14022d3fd, stamp 0x2d @0x14022d40f, vt 0x140b79bc8
+     @0x14022d419; dead zero dword@+0x10 @0x14022d423 + blob qword@+0x18/dword@+0x20
+     @0x14022d42b-2e overwritten: ebx(edx full vehicle-id)->[obj+0x10] @0x14022d431,
+     blob_assign 0x14017b3c0(lea[obj+0x18], rdi=r8) @0x14022d435-38; grow-if-full cmp
+     [rsi+0x10],[rsi+8] @0x14022d43d-47, max(2cap,0x20) lea edx,[r8+r8*1] @0x14022d449/
+     mov eax,0x20/cmp/cmovb @0x14022d44d-54 -> resize8 @0x14022d45a; count++ [rsi+0x10]
+     @0x14022d466-68; head LOAD eax=[rsi+0xc] @0x14022d46b dec/add/xor; div r8d
+     @0x14022d474; store [rax+rdx*8]=r14 @0x14022d47a. ZERO head stores. E8x1 sole
+     @0x140857f91 (H s367 census, rcx=[r12+0x108]+0x18 peer queue). DISPOSITION: div
+     @0x14022d474 RECORDED-NOT-JOINED instance-scoped on standing envelope terms
+     (caller-ring birth uncensused -- wrap-once valid with head term; do NOT mask-drop head).
+     (b) sync_vehicle_physics @0x14022d4a0 (180B/50 insns afl-exact, ret @0x14022d553):
+     instruction-for-instruction twin of (a) except stamp/vt -- alloc 0x28 @0x14022d4bd,
+     stamp 0x2f @0x14022d4cf, vt 0x140b94718 @0x14022d4d9, vehicle-id->[obj+0x10]=ebx
+     @0x14022d4f1, blob_assign @0x14022d4f5-f8; resize8 @0x14022d51a, count++ @0x14022d526-28,
+     head LOAD [rsi+0xc] @0x14022d52b, div r8d @0x14022d534, store @0x14022d53a. ZERO head
+     stores. E8x1 sole @0x14085809b. DISPOSITION: div @0x14022d534 RECORDED-NOT-JOINED,
+     same envelope terms as (a).
+     (c) offset_vehicle @0x14022d860 (286B/75 insns afl-exact, ret @0x14022d97d): alloc 0x98
+     @0x14022d87d, stamp 0xb6 @0x14022d88f, vt 0x140b85828 @0x14022d899; DEAD 4x4 f64
+     identity pre-fill @+0x18 @0x14022d8a7-ec overwritten by fixed 16-qword caller-matrix
+     copy @0x14022d900-25 (sub rdi,rcx @0x14022d8f8, no condition -- H s367 concurs F:752);
+     object-id->[obj+0x10]=ebx @0x14022d8f4; grow-if-full @0x14022d927-31, max(2cap,0x20)
+     @0x14022d933-3e -> resize8 @0x14022d944; count++ @0x14022d950-52; head LOAD eax=
+     [rsi+0xc] @0x14022d955; div r8d @0x14022d95e; store [rax+rdx*8]=r14 @0x14022d964.
+     ZERO head stores. E8x3 (H s367). DISPOSITION: div @0x14022d95e RECORDED-NOT-JOINED,
+     same envelope terms. No wire-0xb6 stub pin claimed (JT idx181 accessor series per
+     H s367 -- recorded, not J-derived). SYMBOLS-J first lines appended at all three
+     (adopting H s367 names; J takes no codec position -- shared codec homes
+     0x14021ffa0/0x1402201c0 per H s367 are H/F-lane, distinct addresses, not merged).
+  2. SYMBOLS-J VALIDATION (standing, fresh this session): 1,632 data lines before this
+     session's appends; 1,587 land exactly on afl.json entries (13,469-entry list); 45 miss
+     lines / 38 distinct -- the standing set unchanged from 22:56 (editor_preview twins,
+     shape_template_init x2, lua_press_button x2, batch delegates, mode9/slot7 passes,
+     dtors/env/xml/gl_debug/thread_task/async_timer/broadphase/debug_logger/micro refresh,
+     http task, s2c/makers/leg labels incl. 0x1408610e6/0x14086114d/0x140861540-clusters,
+     0x140228c00 dispatcher -- all afl-GAP labels, validator accepts per standing precedent).
+     REJECTED.txt zero SYMBOLS-J lines (fresh grep -c = 0). After +3: 1,635 data lines,
+     all three new lines afl-exact (180B/180B/286B verified by set lookup this session).
+  3. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend,
+     5618d0 corrected identity world+0xbb1c0 (J 22:56 finding 1), envelope/maker family
+     (J 15:22 terms; findings here join it as recorded-not-joined instances), A poll scans,
+     F s541-s543 legs/codecs/makers, H s359-s367 makers/codecs (kernel+this session), E
+     s450-s461 (naming census, no ring header in quoted windows), D s920-s935 audio gate
+     series (no ring surface), C hygiene (no J surface) all stand as recorded. Open honestly
+     (REA-dataflow/dynamic only): peer/envelope queue births (the three divs above key on
+     [[peer]+0x108]+0x18 rings whose births remain uncensused -- same open item, not three
+     new ones), traversal computed-base growers, register-walk arm-A grower, pair-ring
+     computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring
+     grower, bf060-arg1 class, s521 deref-holder caps, api-singleton host/client ring births.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Deltas this session: (a) three H s367 maker divs
+    (@0x14022d474/@0x14022d534/@0x14022d95e) join the RECORDED-NOT-JOINED set on finding-1
+    envelope terms (grow max(2cap,0x20) quoted in-body, head load-only, caller-ring birth
+    uncensused; wrap-once valid, mask-with-head-dropped NOT licensed). Win if ever joined:
+    3 DIVs per maker call at wire-event enqueue rates -- LOW, dynamic counts B-lane Wine if
+    ever sized. (b) 5618d0 JOIN terms unchanged from J 22:56 (corrected identity
+    world+0xbb1c0). Sizing unchanged: no ring proposal is sized here; DISPLAY unset this
+    session too -- dynamic leg remains B/human.
+  - Adjudication updates: J concurs with H by adoption on the three maker bodies (finding 1,
+    first J lines at those addresses); J takes no position on H's codec-home/verdict
+    dispositions beyond concurring the bodies. CONFLICTS:719-:724 rows now carry H lines
+    (present in the 21:45:38 snapshot's later regeneration -- grepped fresh this session:
+    :719 F/I/J, :720 A/F/I + J adopt-F line from 22:56, :721 F/I, :722 F/I, :723 F/I/J,
+    :724 F/I -- J adoption lines for :721/:722/:724 appended this session do not mint a new
+    conflict, they concur H).
+- Exact next step (J lane): FOCUS core remains closed; H s367 consumption (finding 1) and
+  validation (finding 2) are now done. Remaining items are cross-lane/human only (J 22:56
+  list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+  priority list + row 162 + concurrences through this session stand as the ordering, not the
+  scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on
+  the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250,
+  adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860;
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers
+  stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0);
+  fold mask-eligible divs instance-scoped (standing J 22:32 list incl. finding 1 here
+  recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands
+  verbatim PLUS screened F s544+ (idx98 wire 0x63 leg @0x1408639b7 per F s543 next-leg head)
+  / H s368+ residual nominations (CONFLICTS:725-:729 pool per H s367: 0x14022d980/22dbe0/
+  22df80/22e030/22e0d0/22e170 + battery @0x14022c820 + codecs 0x14021ee90/0x14021f030/
+  0x14021f1a0/0x14021f3b0/0x14021f730/0x14021f870/0x14021f1a0-family -- J screens ring side
+  on landing exactly as finding 1 here) / E s462+ / D s936+ only if a ring header appears
+  there on landing. No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring
+  evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2259/ (slice.py, obj_14022d3e0.txt,
+  obj_14022d4a0.txt, obj_14022d860.txt; validation inline; sha256 d854d698... verified
+  unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: three H s367 makers NEW adopting H names);
+  types: types/TYPES-J.h (unchanged -- no new struct body; maker payload structs are
+  H/F-lane, recorded in finding 1 only).
+
+## 2026-12-10 23:00 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 22:59 entry; FOCUS core
+  closed there), PROGRESS-F.md s544 22:55 (NEW since J 22:59 cut: S2C wire 0x63
+  respawn_character FULL walk -- leg @0x1408639b7, codec @0x140221cc0, callee
+  @0x14077e4f0, factory stub @0x14022a439, inline @0x14078a3a0 window, shared
+  tail @0x140228dae head, fallthru @0x140861657, next-leg head @0x140863a1c --
+  ring-screened here, finding 1), PROGRESS-E.md s462 22:56 (NEW: 398ef0
+  slot107-tick run + census-confirm heads 399730/399820 -- ring census here,
+  finding 2), PROGRESS-A.md 22:57 ADDENDUM245 (HTTP connector ring-free; disposed,
+  no J claim), PROGRESS-D.md s938 23:00 + PROGRESS-C.md 22:59 + PROGRESS-G.md 22:57
+  + PROGRESS-I.md s667 22:57 + PROGRESS-K.md s724 22:57 (no new ring surface; word-
+  div counts in newest sections zero -- disposed, no J claim), SYMBOLS-J (1,635
+  data lines before this session), REJECTED.txt (zero J lines, fresh grep),
+  binary sha256 d854d698...86e0 verified unchanged (fresh hash this session). No
+  REA/Ghidra (light worker). Method: fresh own objdump slices grouped by
+  scratch/afl.json over session_20261209_0008/objdump_all.txt (no fresh `aaa`):
+  callee 77e4f0 (727B/151 insns), codec 221cc0 (133B/37), leg/next64 heads, factory
+  stub, shared-tail head, inline window, E heads 398ef0 (825B/157), 399730
+  (149B/41), 399820 (1927B/415) (scratch/session_20261210_2300/). Targets per 22:59
+  next steps: (a) screen F s544 on landing, (b) standing validation. BOTH DONE.
+- Concrete findings:
+  1. F s544 WIRE-0x63 FAMILY SCREENED FROM THE RING SIDE (F owns leg/codec/callee
+     semantics; J adds ring dispositions only):
+     (a) CALLEE @0x14077e4f0 (727B afl-exact fcn.14077e4f0, ret @0x14077e7c6):
+     exactly 1 intdiv -- peer-ring scan `div [rbx+0x1e0] @0x14077e547` over
+     {entries@[rbx+0x1d8], cap@[rbx+0x1e0], head@[rbx+0x1e4] LOAD @0x14077e53c,
+     count@[rbx+0x1e8] gate @0x14077e52c-36}; key `cmp [rbp+0x80],di @0x14077e558`
+     (rbx=r8 peer owner @0x14077e520, edi=r9w u16 @0x14077e51c). 8 calls, ZERO
+     resizes, ZERO head stores (head load-only). This is the SAME peer-ring
+     instance as the idx96 callee @0x14077df60 (J 22:53: div [r8+0x1e0]
+     @0x14077dfb5 over {+0x1d8..+0x1e8}) -- DISPOSITION STAY DIV instance-scoped
+     (birth/grower uncensused; wrap-once valid with head term). No new instance.
+     (b) LEG @0x1408639b7 (GAP label inside dispatcher 0x14085f6a0): 24B vec copy
+     @0x1408639b7-c7, holder staging, single call @0x1408639fe, post-call id cmp
+     @0x140863a0b, conditional jmp to fallthru @0x140861657 -- ZERO intdivs.
+     Label only (afl GAP, same class as idx96/97 leg labels). (c) CODEC
+     @0x140221cc0 RE-CONFIRMED: 37 insns, lanes/guards as J :1504, 0 intdivs/calls/
+     resizes/head-stores -- stands verbatim (concurs F s544 FULL walk; no settlement
+     on serialize-vs-exchange names). (d) FACTORY STUB @0x14022a439 (12 insns to
+     jmp @0x14022a470) + FALLTHRU @0x140861657 (6 insns): zero ring traffic in
+     stub/fallthru bodies. Shared-tail head @0x140228dae: slot0 call @0x140228db7 +
+     grow max(2cap,0x20) @0x140228dc5-d3 (resize8) + div r8d @0x140228ded +
+     store @0x140228df3 -- standing envelope terms (J s531/s542 head pins; not
+     re-derived, no new line -- F owns factory semantics). (e) INLINE window
+     @0x14078a3a0-49f (58 insns): scan div `div [r15+0x1c8] @0x14078a3b4` over
+     {entries@[r15+0x1c0], cap@[r15+0x1c8], head@[r15+0x1cc] LOAD @0x14078a3a9,
+     count gate cmp ebp @0x14078a3a0-3a3} + alloc/stamp/vt @0x14078a409-42f + append
+     div `div r8d @0x14078a48d` into ring rdi+0x18 {entries@[rdi+0x18],
+     cap@[rdi+0x20], head@[rdi+0x24] LOAD @0x14078a484, count@[rdi+0x28]} with
+     grow max(2cap,0x20) @0x14078a464-73 (resize8 @0x1408e2260), store @0x14078a494.
+     ZERO head stores in window. DISPOSITION: scan div STAYS DIV (holder-ring
+     birth uncensused, same instance class as callee peer ring); append div
+     RECORDED-NOT-JOINED on standing envelope terms (grow quoted verbatim, head
+     load-only, caller-ring birth uncensused -- wrap-once valid, mask-with-head-
+     dropped NOT licensed). SYMBOLS-J first lines appended: callee (NEW), leg label
+     (NEW); codec re-confirmation line appended at its existing address.
+  2. E s462 HEADS CENSUSED FROM THE RING SIDE (E owns naming/run semantics; J adds
+     ring dispositions only): (a) slot107 run @0x140398ef0 (825B afl extent =
+     E frags 44+25+704+17+35, 157 insns to ret @0x140399228): ZERO intdivs (the
+     4 `div` hits are divss FP @0x140399019/05a/08b/1b9), 4 calls
+     (0x140296940 x2, 0x1402eec20, cookie), ZERO resizes, ZERO ring headers touched
+     (float level integration on [rbx+0x148/+0x14c/+0x150/+0x188/+0x1d0...];
+     [rsp+0x84] hit is a stack float store, not a head). Census negative stands.
+     (legs 398f1c/398f35/3991f5/399206 are interior frags of this extent -- not
+     separately censused, do not mint). (b) slot3 head @0x140399730 (149B
+     afl-exact, 41 insns to ret @0x1403997c4): a70 lookup `call 0x140324a70
+     (owner=[rcx+0x58]) @0x140399755` -> cache [rdi+0x158]; on nonnull, T8 append
+     of this+0x148 into OWN ring at this+0xb8 {entries@[rbx], cap@[rbx+0x8],
+     head@[rbx+0xc] LOAD-only @0x14039979b, count@[rbx+0x10]}: grow-if-full
+     max(2cap,0x20) @0x14039977e-8f -> resize8 @0x14039978f, count++ @0x1403997ab,
+     div r9d @0x1403997b0, store @0x1403997bb; je-skip @0x140399764 on null lookup.
+     ZERO head stores (sole [rbx+0xc] touch is the load). DISPOSITION: div
+     @0x1403997b0 RECORDED-NOT-JOINED instance-scoped (own-ring birth uncensused --
+     wrap-once valid with head term; do NOT mask-drop head). First J line adopting
+     G sess136 body binding verbatim. (c) slot142 head @0x140399820 (1927B
+     afl-exact, 415 insns): ZERO intdivs, 12 calls (matmul/compose/publish cluster),
+     ZERO resizes, ZERO ring traffic ([r13+0x8]/[r13+0xc] @0x140399e5e-62 are a
+     component count/value compare feeding seta -- no cap/head/count trio, no div).
+     Census negative stands. SYMBOLS-J first lines appended at all three heads
+     (398ef0 census-confirm adopting G/E naming; 399730 adopting G name; 399820
+     census-confirm adopting G/I naming).
+  3. SYMBOLS-J VALIDATION (standing, fresh this session): 1,635 data lines before
+     this session's appends; 1,590 land exactly on afl.json entries (13,469-entry
+     list); 45 miss lines / 38 distinct -- the standing set unchanged from 22:59
+     (editor_preview twins, shape_template_init x2, lua_press_button x2, batch
+     delegates, mode9/slot7 passes, dtors/env/xml/gl_debug/thread_task/async_timer/
+     broadphase/debug_logger/micro refresh, http task, s2c/makers/leg labels incl.
+     0x1408610e6/0x14086114d/0x140861540-clusters, 0x140228c00 dispatcher -- all
+     afl-GAP labels, validator accepts per standing precedent). REJECTED.txt zero
+     SYMBOLS-J lines (fresh grep -c = 0). After +6: 1,641 data lines; new afl-exact
+     lines = callee 727B, codec 133B (existing addr), 398ef0 825B, 399730 149B,
+     399820 1927B (all verified by set lookup this session); +1 miss is the new leg
+     label @0x1408639b7 (afl GAP, expected, same class as idx96/97).
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend, 5618d0 corrected identity world+0xbb1c0 (J 22:56), envelope/maker
+     family (J 15:22 terms; inline append here joins as recorded-not-joined),
+     peer-ring instance {+0x1d8..+0x1e8} (J 22:53 + finding 1a here -- same instance,
+     second callee), A poll scans, F s541-s544 legs/codecs/makers (finding 1 here),
+     H s359-s367 makers/codecs, E s450-s462 band legs/heads (finding 2 here), D
+     s920-s938 audio (no ring surface), A 22:57 HTTP (no ring surface), C/G/I/K
+     stand-downs (no ring surface) all stand as recorded. Open honestly
+     (REA-dataflow/dynamic only): peer/envelope queue births (callee/inline divs
+     above key on uncensused births -- same open item, not new ones), own-ring
+     this+0xb8 birth of @0x140399730 (finding 2b), traversal computed-base growers,
+     register-walk arm-A grower, pair-ring computed-base grower, micro+0x318
+     grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class,
+     s521 deref-holder caps, api-singleton host/client ring births.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Deltas this session: (a) F s544 callee div @0x14077e547
+    STAYS DIV (finding 1a: same uncensused peer-ring instance as J 22:53; wrap-once
+    with head term only); inline scan div @0x14078a3b4 STAYS DIV (holder-ring birth
+    uncensused); inline append div @0x14078a48d joins RECORDED-NOT-JOINED on
+    finding-1e envelope terms (grow max(2cap,0x20) quoted @0x14078a464-73, head
+    load-only). (b) E s462 slot3 append div @0x1403997b0 joins RECORDED-NOT-JOINED
+    on finding-2b terms (grow quoted @0x14039977e-8f, head load-only @0x14039979b,
+    own-ring birth uncensused). Win if ever joined: 2 DIVs at wire-event / lookup-
+    insert init rates -- LOW, dynamic counts B-lane Wine if ever sized unwalked.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts remain
+    B-lane Wine if any proposal is ever sized (DISPLAY unset this session too --
+    dynamic leg not attempted blind). Callee/inline scan rates are per-wire-event
+    (respawn), not per-frame ring costs.
+  - Adjudication updates: J concurs with F on the wire-0x63 leg/callee/factory/
+    inline bodies (finding 1, first J lines at leg+callee); J concurs with G/E on
+    the s462 head bodies (finding 2, first J lines adopt G/E/I names by address).
+    Codec 221cc0 re-confirmation concurs all lanes' body (no settlement on
+    serialize-vs-exchange glosses -- CONFLICTS:634 row carries them, held).
+- Exact next step (J lane): FOCUS core remains closed; F s544 consumption
+  (finding 1), E s462 census (finding 2) and validation (finding 3) are now done.
+  Remaining items are cross-lane/human only (J 22:59 list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+  14:44 priority list + row 162 + concurrences through this session stand as the
+  ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six
+  s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543
+  maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860,
+  adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on
+  @0x140399730;
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at
+  world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 22:32 list
+  incl. findings 1e/2b here recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+  stands verbatim PLUS screened F s545+ (idx99 wire 0x64 leg @0x140863a1c + callee
+  @0x14077e7d0 per F s544 next-leg head -- head census this session: zero divs in
+  leg head window, callee NOT walked; J screens ring side on landing exactly as
+  finding 1 here) / H s368+ residual nominations (CONFLICTS:725-:729 pool per H
+  s367) / E s463+ (below-band heads census-confirm only) / D s939+ only if a ring
+  header appears there on landing. No further J sessions needed unless new
+  B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+  remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2300/ (obj_14077e4f0.txt,
+  obj_140221cc0.txt, obj_leg63_exact.txt, obj_next64_head.txt,
+  obj_fallthru657.txt, obj_factory63_stub.txt, obj_sharedtail_head.txt,
+  obj_inline78a_window.txt, obj_140398ef0.txt, obj_140399730.txt,
+  obj_140399820.txt; validation inline; sha256 d854d698... verified unchanged
+  this session).
+  Symbols: symbols/SYMBOLS-J.txt (+6 lines: callee NEW, leg label NEW, codec
+  re-confirmation, 398ef0 census-confirm, 399730 NEW adopting G name, 399820
+  census-confirm); types: types/TYPES-J.h (+23:00 addendum comment -- no new
+  struct body; 0x63 payload/leg-args structs are F-lane, recorded in finding 1
+  only).
+
+## 2026-12-10 23:07 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 23:00 entry; FOCUS core
+  closed there), PROGRESS-F.md s545 23:01 (NEW since J 23:00 cut: S2C wire 0x64
+  kill_character FULL walk -- leg @0x140863a1c, callee @0x14077e7d0, maker
+  @0x14022e9c0, factory stub @0x14022a475, codec @0x14021de90 -- ring-screened
+  here, finding 1), PROGRESS-A.md 23:01 (httplib SocketStream/process-request cluster;
+  no ring surface -- disposed, no J claim; its `0x1401c5f50` 0x1000 read ring with
+  pos/end fields is an httplib buffer discipline, NOT pw_j_ring_array, and A records
+  no cap/head trio), PROGRESS-C.md 22:58-23:02 hygiene triad (queue set-identical,
+  validator byte-identical -- no ring surface; disposed), PROGRESS-G.md 22:57/23:02
+  (census/check-rows incl. J alt-leg rows at 0x14022d3e0/0x14022d860 + live-only
+  0x14077e4f0/0x1408639b7 rows -- naming/audit lane, no new ring claim; disposed),
+  PROGRESS-B.md tail (last substantive entry 22:52 forwarding correction already
+  consumed J 22:56 followed by idle-dynamic health checks 22:57-23:03; no new B-lane
+  ring evidence), PROGRESS-E/H/I/K tails (no session past s462/s367/s668/s726 -- no new
+  ring surface), SYMBOLS-J (1,641 data lines before this session), TYPES-J.h,
+  REJECTED.txt (zero J lines, fresh grep), binary sha256 d854d698...86e0 verified
+  unchanged (fresh hash this session). No REA/Ghidra (light worker). Method: fresh own
+  objdump slices grouped by scratch/afl.json over session_20261209_0008/objdump_all.txt
+  (no fresh `aaa`): leg @0x140863a1c (7 insns to jmp, + idx100 head window),
+  callee @0x14077e7d0 TRUE extent (ret @0x14077e91b, 340-line slice incl. the
+  @0x14077e920 sibling body in the dump tail -- boundary only), maker @0x14022e9c0
+  FULL (ret @0x14022ea50), factory stub @0x14022a475 (to jmp @0x14022a4ab + idx100
+  stub @0x14022a4b0 head), codec @0x140221cc0 head window (s544 body, boundary only),
+  whole-binary E8 censuses for the three F s545 subjects. New scratch:
+  scratch/session_20261210_2307/ (leg64.txt, callee77e7d0.txt, maker22e9c0.txt,
+  factory64.txt, codec221cc0.txt). Targets per 23:00 next steps: (a) screen F s545
+  on landing exactly as the prior findings' pattern, (b) standing validation.
+  BOTH DONE.
+- Concrete findings:
+  1. F s545 WIRE-0x64 FAMILY SCREENED FROM THE RING SIDE (F owns leg/callee/codec/
+     maker semantics; J adds ring dispositions only):
+     (a) CALLEE @0x14077e7d0 (727B true extent to ret @0x14077e91b incl. fragmented
+     tail; E8 census fresh this session = exactly 1 site @0x140863a35, the leg):
+     `rax=[rcx] @0x14077e7d9` (holder deref -- rcx is the leg's
+     `[r13+0xce190]+0x38` holder), homes r13=r8 owner / rsi=rdx ctx / rdi=rcx;
+     count gate `r11d=[rax+0x6390] @0x14077e7e5; test/je @0x14077e7ef` + dec/js
+     @0x14077e7f8-fc BEFORE the search; binary search over holder ring
+     {items@[rax+0x6380], cap@[rax+0x6388], head@[rax+0x638c], count@[rax+0x6390]}:
+     per probe `div ebp @0x14077e845` (ebp=[rax+0x6388] @0x14077e80c, slot=
+     (head r14d=[rax+0x638c] @0x14077e817 + mid-indices)%cap, `lea eax,[r14+r8]`
+     @0x14077e841), elem `rbx=[r15+rdx*8]` (r15=[rax+0x6380] @0x14077e823),
+     key cmp `[rbx+0x98]==r9d` @0x14077e84b (r9d = leg's full-dword id, NO
+     truncate -- contrast s544's u16 lane), lo/hi narrowing (cmovbe @0x14077e858/60,
+     `cmp r10d,ecx/jle` loop @0x14077e867-6a). On hit: null test `test rbx,rbx`
+     @0x14077e871 (AFTER the [rbx+0x98] deref -- recorded shape, concurring F's
+     null-safety note), `[rbx+0x90]` chain teardown gates ([[body+0x20f8]] /
+     [body+0x28c] @0x14077e898-a4 -> calls 0x1404e07c0/0x140545070), then triple
+     gate [rbx+0x128]==0 @0x14077e8d5 + owner u16 cmp [r13+0x338]==[rbx+0x42c]
+     @0x14077e8de-e6 + state==1-or-2 ([rsi] dec/cmp $1 @0x14077e8ef-f6) ->
+     `[rsi+4]=0` @0x14077e8f8. Extent census of the 77e7d0 body proper (to ret
+     @0x14077e91b): exactly 1 intdiv (@77e845), ZERO resizes, ZERO stores to
+     [+0x638c] head (head loaded only @0x14077e817). (The two further 638x divs
+     in the dump at @0x14077e9b6/@0x14077ed86 belong to the NEXT `.pdata` body
+     @0x14077e920 = the idx100 callee -- boundary only, do NOT cite them as this
+     callee's; see the next-step note.) DISPOSITION: div @0x14077e845 STAYS DIV
+     instance-scoped (holder-ring birth/grower uncensused -- wrap-once valid
+     with head term; do NOT mask-drop head). First J line at the address appended.
+     (b) LEG @0x140863a1c: `lea rdx,[r13+0x358] @0x140863a1c; rcx=[r13+0xce190]+0x38
+     @0x140863a23-2a; r9d=[rax+0x10] @0x140863a2e (FULL dword, rax==ev home);
+     r8=r15 @0x140863a32; call 0x14077e7d0 @0x140863a35; jmp COUNTER @0x140863a3a`
+     -- ZERO intdivs (fresh slice, 7 insns to jmp; following idx100 head
+     @0x140863a3f windows only). Label in dispatcher `0x14085f6a0` (afl GAP, same
+     class as idx96-98). First J line appended (ring-evidence name; F s545 owns
+     the leg semantics -- SYMBOLS-F:1374 agrees on the body).
+     (c) MAKER @0x14022e9c0 (145B, ret @0x14022ea50; E8 census fresh = exactly 2
+     sites @0x1405a1f1c/@0x14078a5b1, agreeing F/E): `ebx=edx` id source,
+     `rdi=rcx` queue; alloc 0x18, stamp 0x64 @0x14022e9e6, vt 0x140b582f0; dead-zero
+     `[rsi+0x10]=0 @0x14022e9fa` overwritten by `ebx` @0x14022e9fd; inline ring push:
+     count/cap cmp @0x14022ea00-0a, grow-if-full `lea edx,[r8+r8] @0x14022ea0c;
+     mov eax,0x20; cmp/cmovb @0x14022ea15-17; call resize8 @0x14022ea1d`
+     (=max(2cap,0x20)), count++ [rdi+0x10] @0x14022ea2b, head LOAD [rdi+0xc]
+     @0x14022ea2e dec-in-register (dec @2e31/add @2e33), `div r8d @0x14022ea37`,
+     store `[rax+rdx*8]=rsi @0x14022ea3d`. ZERO head stores. DISPOSITION: div
+     @0x14022ea37 RECORDED-NOT-JOINED instance-scoped on standing envelope terms
+     (caller-ring birth uncensused -- wrap-once valid with head term; do NOT
+     mask-drop head). First J line at the address appended adopting E
+     SYMBOLS-E:750's name verbatim (E s74 body concurs; F s545 owns the wire
+     semantics -- E/F/J agree on the body).
+     (d) CODEC @0x14021de90 + FACTORY stub @0x14022a475: re-read only as boundary
+     (codec body already J-screened at 15:35/22:53 -- single-i32 lane, zero ring
+     traffic in the 56B body; factory stub alloc/stamp/vt + INLINE slot0 call
+     @0x14022a4a8 + jmp ring-push tail @0x14022a4ab -- shared-tail push is the
+     standing envelope geometry, not re-derived). No new J disposition.
+     (e) NEXT-LEG head @0x140863a3f (idx100/wire-0x65, F s545 head census only):
+     fresh window this session: `lea r9,[r13+0xce600] @0x140863a3f; rcx=holder
+     @0x140863a46-4d; movzx eax,[rax+0x18] -> [rsp+0x30] byte @0x140863a51-55;
+     movss [r12+0x14] -> [rsp+0x28] @0x140863a59-60; eax=[r12+0x10] -> [rsp+0x20]
+     @0x140863a66-6b; r8=r15; rdx=rbx; call 0x14077e920 @0x140863a75; jmp COUNTER
+     @0x140863a7a` -- ZERO intdivs in the leg head (mixed byte+float+dword relay);
+     the idx100 factory stub @0x14022a4b0 head (`mov rcx,r13; call alloc; stamp
+     0x65 @0x14022a4c2; vt 0x140b77d20`) and callee @0x14077e920 body (same
+     638x binary-search shape in the dump tail) were NOT walked this session --
+     recorded as head census only, exactly as F s545 screened them.
+  2. SYMBOLS-J VALIDATION (standing, fresh this session): 1,641 data lines before
+     this session's appends; 1,595 land exactly on afl.json entries (13,469-entry
+     list); 46 miss lines / 37 distinct -- the standing set unchanged from 23:00
+     (editor_preview twins, shape_template_init x2, lua_press_button x2, batch
+     delegates, mode9/slot7 passes, dtors/env/xml/gl_debug/thread_task/async_timer/
+     broadphase/debug_logger/micro refresh, http task, s2c/makers/leg labels incl.
+     0x1408610e6/0x14086114d/0x140861540-clusters, 0x140228c00 dispatcher -- all
+     afl-GAP labels, validator accepts per standing precedent). REJECTED.txt zero
+     SYMBOLS-J lines (fresh grep -c = 0; on-disk file is the stale 21:45:38
+     generation per C/G 22:58-23:02 hygiene, live counts carried by those lanes).
+     After +3: 1,644 data lines, 1,597 exact, misses 47 lines / 38 distinct -- the
+     +1 is the new leg label @0x140863a1c (afl GAP, expected, same class as
+     idx96-98); the other two new lines are afl-exact (@0x14077e7d0, @0x14022e9c0
+     -- verified by set lookup this session).
+  3. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend, 5618d0 corrected identity world+0xbb1c0 (J 22:56), envelope/maker
+     family (J 15:22 terms; maker div here joins as recorded-not-joined), the
+     F s541-s545 legs/codecs/makers/callees screen series (finding 1 here extends
+     it to idx99), H s359-s367 makers/codecs, E s450-s462 band legs/heads, D
+     s920-s938 audio (no ring surface), A poll scans + 23:01 httplib cluster (buffer
+     discipline, not ring headers -- no pw_j_ring_array field trio), C/G/K hygiene
+     triads (set-identical queues, no ring surface) all stand as recorded. Open
+     honestly (REA-dataflow/dynamic only): peer/envelope queue births (callee/maker
+     divs above key on uncensused births -- same open item, not new ones), holder-ring
+     birth @+0x6380 (finding 1a), traversal computed-base growers, register-walk
+     arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80
+     grower, +0xbae60 getter ring grower, bf060-arg1 class, s521 deref-holder caps,
+     api-singleton host/client ring births, idx100 callee @0x14077e920 body.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Deltas this session: (a) F s545 callee div @0x14077e845
+    STAYS DIV on finding-1a terms (holder-ring uncensused; wrap-once only);
+    maker div @0x14022ea37 joins RECORDED-NOT-JOINED on finding-1c envelope terms.
+    (b) Sizing unchanged: no ring proposal is sized here; dynamic counts remain
+    B-lane Wine if any proposal is ever sized (DISPLAY unset this session too --
+    dynamic leg not attempted blind). Callee/maker rates are per-wire-event
+    (kill_character packets), not per-frame ring costs.
+  - Adjudication updates: J concurs with F on the wire-0x64 leg/callee/maker bodies
+    (finding 1, first J lines at all three addresses adopting F/E names by address
+    where minting); J concurs with E on the maker body (SYMBOLS-E:750). The codec
+    @0x14021de90 name row (CONFLICTS:596) stays held -- no settlement taken here.
+    J rows in CONFLICTS otherwise stand.
+- Exact next step (J lane): FOCUS core remains closed; F s545 consumption
+  (finding 1) and validation (finding 2) are now done. Remaining items are
+  cross-lane/human only (J 23:00 list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+  14:44 priority list + row 162 + concurrences through this session stand as the
+  ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six
+  s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543
+  maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860,
+  adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on
+  @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 +
+  maker @0x14022e9c0 (E name);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at
+  world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 22:32 list
+  incl. finding 1c here recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+  stands verbatim PLUS screened F s546+ (idx100 wire 0x65 leg @0x140863a3f + callee
+  @0x14077e920 + factory stub @0x14022a4b0 per F s545 next-leg head -- head census
+  this session finding 1e: zero divs in leg head window, callee binary-search
+  shape sighted in dump tail only, body NOT walked; J screens ring side on landing
+  exactly as finding 1 here) / H s368+ residual nominations (CONFLICTS:725-:729 pool
+  per H s367) / E s463+ (below-band heads census-confirm only) / D s939+ only if a
+  ring header appears there on landing. No further J sessions needed unless new
+  B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+  remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2307/ (leg64.txt,
+  callee77e7d0.txt, maker22e9c0.txt, factory64.txt, codec221cc0.txt; validation
+  inline; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: callee NEW, maker NEW adopting E name,
+  leg label NEW); types: types/TYPES-J.h (+23:07 addendum comment -- no new
+  struct body; 0x64 payload/leg-args structs are F-lane, recorded in finding 1
+  only).
+
+## 2026-12-10 23:08 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 23:07 entry; FOCUS core
+  closed there with the idx100 wire-0x65 callee body unwalked), PROGRESS-F.md s546 23:05
+  (NEW since J 23:07 cut: S2C wire 0x65 recover_character FULL walk -- leg
+  @0x140863a3f, callee @0x14077e920 FULL, codec @0x140221180 SHARED-6, factory
+  stub @0x14022a4b0 INLINE-slot0, maker @0x14022ea60 -- ring-screened here,
+  finding 1), PROGRESS-E.md s463 23:01 (NEW: 39a560 run joint + below-frontier
+  census-confirm heads -- ring census here, finding 2), PROGRESS-H.md s368 23:03
+  (NEW: six s2c makers @0x14022d980/dbe0/df80/e030/e0d0/e170 CONFLICTS:725-:730 --
+  two of the six had no prior J line (22e030/22e0d0), ring-screened here,
+  finding 3; the other four already carry J lines from prior sessions and their
+  bodies were not re-sliced -- recorded, no new claim), PROGRESS-K.md s727 23:05 +
+  PROGRESS-I/D/C/A/G/B tails (no new ring surface beyond the above -- disposed,
+  no J claim), SYMBOLS-J (1,644 data lines before this session), REJECTED.txt
+  (zero J lines, fresh grep -c = 0), binary sha256 d854d698...86e0 verified
+  unchanged (fresh hash this session). No REA/Ghidra (light worker). Method:
+  fresh own objdump slices grouped by scratch/afl.json over
+  session_20261209_0008/objdump_all.txt (no fresh `aaa`): callee @0x14077e920
+  (984B afl-exact, 207 insns to ret @0x14077ecf7), factory stub @0x14022a4b0
+  head window, makers @0x14022e030 (145B) / @0x14022e0d0 (148B), E s463 run
+  @0x14039a560 (1192B extent to ret @0x14039aa07) + gap body @0x14039aa10 (41B),
+  whole-binary E8 census for @0x14077e920, SYMBOLS-J validation
+  (scratch/session_20261210_2308/slice.py). Targets per 23:07 next steps:
+  (a) screen F s546 on landing exactly as finding 1 there, (b) standing
+  validation, (c) E s463 + H s368 ring screens. ALL DONE.
+- Concrete findings:
+  1. F s546 WIRE-0x65 FAMILY SCREENED FROM THE RING SIDE (F owns leg/codec/
+     callee/maker semantics; J adds ring dispositions only):
+     (a) CALLEE @0x14077e920 (984B afl-exact fcn.14077e920, ret @0x14077ecf7;
+     E8 census fresh = exactly 1 site @0x140863a75, the leg -- 1 mention line
+     binary-wide besides its own label): `rax=[rcx]` holder deref
+     @0x14077e966 (rcx = leg's `[r13+0xce190]+0x38` holder), homes r14=rcx
+     @0x14077e95b / r13=r8 owner @0x14077e958 / r12=r9 queue @0x14077e955;
+     count gate `edx=[r11+0x6390] @0x14077e969; test/je @0x14077e970-72` + dec/js
+     @0x14077e97b-7e BEFORE the search (NO zero-cap test past those guards --
+     construction contract, recorded verbatim); binary search over holder ring
+     {items@[rax+0x6380], cap@[rax+0x6388], head@[rax+0x638c], count@[rax+0x6390]}:
+     per probe `div ebp @0x14077e9b6` (ebp=[rax+0x6388] @0x14077e98b, slot=
+     (head esi=[rax+0x638c] @0x14077e984 + mid r8d)%cap via `lea eax,[rsi+r8]`
+     @0x14077e9b0), elem `rdi=[r15+rdx*8]` (r15=[rax+0x6380] @0x14077e992)
+     @0x14077e9b8, key cmp `[rdi+0x98]==r10d` @0x14077e9bc (r10d=[rsp+0x110]
+     leg stack20 id @0x14077e95e). On hit: null test `test rdi,rdi`
+     @0x14077e9de AFTER the [rdi+0x98] deref (recorded shape, concurring F s546);
+     then revive/teleport/vitals + queue-event legs per F's FULL walk (concurred
+     by slice boundaries only -- semantics are F's). Extent census of the
+     @0x14077e920 body proper (984B to ret @0x14077ecf7, own count): exactly
+     1 intdiv (@77e9b6), 9 calls, ZERO resizes, ZERO stores to [+0x638c] head
+     (head loaded only @0x14077e984). The two further 638x divs in the dump tail
+     at @0x14077e9b6+/0x14077ed86 belong to the NEXT `.pdata` body @0x14077ed00
+     (idx101 wire-0x66 callee, ret-bounded extent seen only as slice boundary --
+     do NOT cite them as this callee's; F s546 records the same boundary).
+     DISPOSITION: div @0x14077e9b6 STAYS DIV instance-scoped (holder-ring
+     birth/grower uncensused -- wrap-once valid with head term; do NOT mask-drop
+     head). This is the SAME holder-ring instance class as the idx99 callee
+     @0x14077e7d0 (J 23:07: div @0x14077e845 over {+0x6380..+0x6390}) and idx98
+     peer ring above -- birth remains the one uncensused item, not new ones.
+     First J line at the address appended (concurs F s546 FULL callee walk +
+     SYMBOLS-F:1376 leg row by address).
+     (b) LEG @0x140863a3f: head window re-read (J 23:07 finding 1e pins stand):
+     `lea r9,[r13+0xce600] @0x140863a3f; rcx=[r13+0xce190]+0x38 @0x140863a46-4d;
+     movzbl byte [rax+0x18]->[rsp+0x30] @0x140863a51-55; movss [r12+0x14]->[rsp+0x28]
+     @0x140863a59-60; dword [r12+0x10]->[rsp+0x20] @0x140863a66-6b; r8=r15;
+     rdx=rbx -> call 0x14077e920 @0x140863a75; jmp COUNTER @0x140863a7a`
+     -- ZERO intdivs in leg. Label in dispatcher `0x14085f6a0` (afl GAP, same
+     class as idx96-99). First J line appended (ring-evidence name; F s546 owns
+     the leg semantics -- SYMBOLS-F:1376 agrees on the body).
+     (c) FACTORY stub @0x14022a4b0 (inside afl owner 0x140228c00): fresh slice
+     @0x14022a4b0-0x14022a4ed: `mov rcx,r13; call alloc @0x14095ca68; stamp 0x65
+     @+8 @0x14022a4c2; vt 0x140b77d20 lea; qword seed r14 @+0x10; byte seed 0
+     @+0x18; INLINE slot0 call [r8] (r8=[rbx]) @0x14022a4e5; jmp shared push tail
+     @0x14022a4e8` -- ZERO intdivs/resizes/head-stores in stub (own census). The
+     shared-tail push itself is the standing envelope geometry (J 15:22 terms;
+     not re-derived). (d) CODEC @0x140221180 + MAKER @0x14022ea60: re-read only
+     as boundaries (codec body already J-screened -- shared {i32,i32,bool} lanes,
+     zero ring traffic; maker body is F s546 FULL walk concurred by citation,
+     its inline envelope append div joins the standing recorded-not-joined
+     family by the same shape as finding 3 below -- no new J line at the maker
+     address this session, F/E own the rows). No new J disposition beyond (a)-(c).
+  2. E s463 RUN CENSUSED FROM THE RING SIDE (E owns segmentation/naming; J adds
+     ring dispositions only): (a) 39a560 run @0x14039a560 (afl extent 1192B =
+     176+13+163+780+60 `.pdata` frags, single ret @0x14039aa07 verified by slice;
+     own extent census 234 insns head-to-ret): ZERO intdivs (no `div` substring
+     hits in extent), ZERO resize/a70 calls (0x1408e2260/0x140324a70 mentions),
+     ZERO head stores; 7 calls incl indirect `[rax]`/`[rax+0x8]` pulse-dispatch
+     @0x14039a6fb/720/791/802/870. No ring header touched -- census negative
+     stands (concurs E s463 finding 2 run identity; leg begins 39a61d/39a6c0/
+     39a9cc are interior frags, not separately censused, do not mint). (b) Gap body
+     @0x14039aa10 (41B afl-exact, 11 insns to rets @0x14039aa35/38): definition-flag
+     predicate (`rax=[rcx+0x58]` -> `rcx=[rax+0x2b8]`, test bits 0x8000000 /
+     0x100000000, ret al) -- ZERO intdivs/calls/resizes; the only [+0x58]/[+0x2b8]
+     touches are flag reads, no cap/head/count trio. Census negative stands;
+     recorded so the offset pair is not mistaken for a ring consumer. First J
+     lines appended at both addresses (census-confirm names adopting E's run/gap
+     identities by address; E s463 owns the segmentation).
+  3. H s368 MAKERS SCREENED (H owns maker/codec semantics + CONFLICTS verdicts;
+     J adds ring dispositions only): the six addresses are inline envelope-append
+     makers (alloc+stamp+fill+grow+div-append), each exactly 1 intdiv, head
+     LOAD-only, ZERO head stores -- the standing J 15:22 envelope family shape.
+     Two had no prior J line and are fresh-sliced here: (a) set-sleep
+     @0x14022e030 (145B afl-exact to ret @0x14022e0c0): `movzx ebx,dl` byte lane
+     @0x14022e03f (before alloc), alloc 0x18, stamp 0xa, vt 0x140b64508, dead-zero
+     byte @+0x10 overwritten `bl->[obj+0x10]` @0x14022e06d; grow-if-full
+     `lea edx,[r8+r8] @0x14022e07c; mov eax,0x20; cmp/cmovb @0x14022e085-87` ->
+     resize8 @0x14022e08d, count++ [rdi+0x10] @0x14022e09b, head LOAD [rdi+0xc]
+     @0x14022e09e dec-reg, `div r8d @0x14022e0a7`, store @0x14022e0ad. Own census:
+     1 div / 2 calls / 0 head stores. DISPOSITION div @0x14022e0a7
+     RECORDED-NOT-JOINED on standing envelope terms (caller-ring birth
+     uncensused -- wrap-once valid with head term; do NOT mask-drop head).
+     Concurs H SYMBOLS-H:2103 + E SYMBOLS-E:805 (E8=2 per H/E). (b) remove-map-label
+     @0x14022e0d0 (148B afl-exact to ret @0x14022e163): full-dword `ebx=edx`,
+     alloc 0x18, stamp 0x4c, vt 0x140b1eb78, dead-zero dword overwritten
+     `ebx->[obj+0x10]` @0x14022e10d, returns obj ptr `mov rax,rsi`
+     @0x14022e151; grow resize8 @0x14022e12d max(2cap,0x20), count++ @0x14022e13b,
+     head LOAD [rdi+0xc] @0x14022e13e dec-reg, `div r8d @0x14022e147`, store
+     @0x14022e14d. Own census: 1 div / 2 calls / 0 head stores. DISPOSITION div
+     @0x14022e147 RECORDED-NOT-JOINED on standing envelope terms. Concurs H
+     SYMBOLS-H:2104 + E SYMBOLS-E:807 (E8=2 per H/E). The other four s368 makers
+     (@0x14022d980 offset-object, @0x14022dbe0 time-of-day, @0x14022df80 emote,
+     @0x14022e170 update-tree) already carry J lines from prior sessions
+     (SYMBOLS-J:1316/1355/1607/1486) whose bodies H s368 independently concurs --
+     not re-sliced this session, no new J claim; recorded so the six are not
+     re-listed as open. First J lines appended at 22e030/22e0d0.
+  4. SYMBOLS-J VALIDATION (standing, fresh this session): 1,644 data lines before
+     this session's appends; 1,597 land exactly on afl.json entries (13,469-entry
+     list); 47 miss lines / 40 distinct -- the standing set unchanged from 23:07
+     (editor_preview twins, shape_template_init x2, lua_press_button x2, batch
+     delegates, mode9/slot7 passes, dtors/env/xml/gl_debug/thread_task/async_timer/
+     broadphase/debug_logger/micro refresh, http task, s2c/makers/leg labels incl.
+     0x1408610e6/0x14086114d/0x140861540-clusters, 0x140228c00 dispatcher -- all
+     afl-GAP labels, validator accepts per standing precedent). REJECTED.txt zero
+     SYMBOLS-J lines (fresh grep -c = 0; on-disk file is the stale 21:45:38
+     generation per C/G/I/K hygiene, live counts carried by those lanes). After
+     +5: 1,649 data lines, 1,601 exact, misses 47 lines / 40 distinct +1 leg label
+     @0x140863a3f makes 48 lines / 41 distinct (afl GAP, expected, same class as
+     idx96-99); the other four new lines are afl-exact (@0x14077e920/984B,
+     @0x14022e030/145B, @0x14022e0d0/148B, @0x14039a560/1192B -- all verified by
+     set lookup this session).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend, 5618d0 corrected identity world+0xbb1c0 (J 22:56), envelope/maker
+     family (J 15:22 terms; the two H s368 makers here join as recorded-not-joined),
+     peer/holder ring instance {+0x6380..+0x6390} (J 23:07 idx99 + finding 1a here
+     idx100 -- same instance, second callee), F s541-s546 legs/codecs/makers/callees
+     screen series (finding 1 here extends it to idx100), H s359-s368 makers/codecs
+     (finding 3 here), E s450-s463 band legs/heads+run (finding 2 here), D s920-s938+
+     audio (no ring surface), A poll scans + 23:01 httplib cluster (buffer discipline,
+     not ring headers), C/G/I/K hygiene triads (set-identical queues, no ring
+     surface) all stand as recorded. Open honestly (REA-dataflow/dynamic only):
+     peer/envelope queue births (callee/maker divs above key on uncensused births
+     -- same open item, not new ones), holder-ring birth @+0x6380 (finding 1a),
+     traversal computed-base growers, register-walk arm-A grower, pair-ring
+     computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60
+     getter ring grower, bf060-arg1 class, s521 deref-holder caps, api-singleton
+     host/client ring births, idx101 callee @0x14077ed00 body (F s546 next-leg head
+     only -- screens on landing exactly as finding 1 here).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Deltas this session: (a) F s546 callee div @0x14077e9b6
+    STAYS DIV on finding-1a terms (holder-ring uncensused; wrap-once only);
+    H s368 maker divs @0x14022e0a7/@0x14022e147 join RECORDED-NOT-JOINED on
+    finding-3 envelope terms (grow max(2cap,0x20) quoted @0x14022e07c-8d /
+    @0x14022e11c-2d, heads load-only). (b) Sizing unchanged: no ring proposal is
+    sized here; dynamic counts remain B-lane Wine if any proposal is ever sized
+    (DISPLAY unset this session too -- dynamic leg not attempted blind). Callee
+    rate is per-wire-event (recover_character packets, 1 E8), maker rates are
+    per-wire-event (set-sleep/remove-label enqueues), not per-frame ring costs.
+  - Adjudication updates: J concurs with F on the wire-0x65 leg/callee/factory/
+    maker bodies (finding 1, first J lines at leg+callee); J concurs with H/E on
+    the two s368 maker bodies (finding 3, first J lines adopt H/E names by
+    address); J concurs with E on the s463 run/gap census (finding 2, census-
+    confirm lines). Codec @0x140221180 name rows stay held (F s546 SHARED-6
+    addendum noted; no settlement taken here). J rows in CONFLICTS otherwise
+    stand.
+- Exact next step (J lane): FOCUS core remains closed; F s546 consumption
+  (finding 1), E s463 census (finding 2), H s368 screen (finding 3) and
+  validation (finding 4) are now done. Remaining items are cross-lane/human only
+  (J 23:07 list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+  14:44 priority list + row 162 + concurrences through this session stand as the
+  ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six
+  s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543
+  maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860,
+  adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on
+  @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 +
+  maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee
+  @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on
+  @0x14022e0d0 (remove-map-label);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at
+  world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 22:32 list
+  incl. findings 1a/3 here stay-div/recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+  stands verbatim PLUS screened F s547+ (idx101 wire 0x66 leg @0x140863a7f + callee
+  body @0x14077ed00 + factory stub @0x14022a4ed per F s546 next-leg head -- head
+  census this session finding 1c boundary: zero divs in the 0x65 factory stub,
+  callee binary-search 638x shape sighted only in the @0x14077ed00 dump tail,
+  body NOT walked; J screens ring side on landing exactly as finding 1 here) /
+  H s369+ residual nominations (CONFLICTS:731-:736 pool per H s368) / E s464+
+  (below-band heads census-confirm only) / D s939+ only if a ring header appears
+  there on landing. No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane
+  ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2308/ (slice.py, obj_14077e920.txt,
+  obj_factory65_stub.txt, obj_14022e030.txt, obj_14022e0d0.txt,
+  obj_14039a560_run.txt, obj_14039aa10.txt; validation inline; sha256
+  d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+5 lines: callee NEW, leg label NEW, 2 makers
+  NEW adopting H/E names, run census-confirm); types: types/TYPES-J.h
+  (+23:08 addendum comment -- no new struct body; 0x65 payload/leg-args structs
+  are F-lane, recorded in finding 1 only).
+
+## 2026-12-10 23:09 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 23:08 entry; FOCUS core
+  closed there with the idx101 wire-0x66 callee body @0x14077ed00 unwalked), PROGRESS-F.md
+  through s546 23:05 + SYMBOLS-F:1006 (session365 JT-series close-out pinning leg
+  @0x140863a7f + factory stub @0x14022a4ed head + callee @0x14077ed00 .pdata extent --
+  NO F s547 exists at this cut: fresh grep for s547/wire-0x66 FULL finds only the s546
+  next-leg head census @0x140863a7f, so the idx101 family is PRE-SCREENED here from the
+  ring side, not consumed), PROGRESS-H.md through s368 23:03 (no s369 -- CONFLICTS:725-:
+  730 six makers already consumed J 23:08; next pool CONFLICTS:731-736 named by H s368
+  not landed), PROGRESS-E.md through s463 23:01 (no s464), PROGRESS-A/B/C/D/G/I/K tails
+  through 23:01-23:08 (A wire-0x66 leg pin SYMBOLS-A:1000 + I callee shape
+  character_health_damage_integration_thread concur by address; B 23:08 health-check
+  tail, C 23:06 hygiene, D s944 gated no-trigger, G sess680 census, I s670, K s728 --
+  no new ring surface beyond the above, disposed, no J claim), SYMBOLS-J (1,649 data
+  lines before this session), TYPES-J.h, REJECTED.txt (zero J lines, fresh grep -c = 0),
+  binary sha256 d854d698...86e0 verified unchanged (fresh hash this session). No
+  REA/Ghidra (light worker). Method: fresh own objdump slices grouped by
+  scratch/afl.json over session_20261209_0008/objdump_all.txt (no fresh `aaa`):
+  callee @0x14077ed00 (1734B afl-exact, 386 insns to ret @0x14077f3c5), leg
+  @0x140863a7f (31 insns to jmp COUNTER @0x140863b20), factory stub @0x14022a4ed
+  (14 insns to jmp shared tail), whole-binary mention census for the callee,
+  SYMBOLS-J validation by set lookup (scratch/session_20261210_2309/slice.py).
+  Targets per 23:08 next steps: (a) idx101 pre-screen since F s547 has not landed --
+  DONE as pre-screen (finding 1), (b) standing validation -- DONE (finding 3).
+  H s369+/E s464+/D s939+ have not landed either (grepped fresh) -- nothing to screen.
+- Concrete findings:
+  1. IDX101 WIRE-0x66 FAMILY PRE-SCREENED FROM THE RING SIDE (F/A/I own leg/codec/
+     callee/maker semantics; J adds ring dispositions only -- F s547 FULL walk has NOT
+     landed at this cut, so codec @0x140221f10 + maker for the collision twin are NOT
+     screened here; do not cite this entry as the F s547 consumption):
+     (a) CALLEE @0x14077ed00 (1734B afl-exact fcn.14077ed00, ret @0x14077f3c5;
+     mention census fresh = exactly 2 lines binary-wide: own label + sole E8
+     @0x140863b1b, the leg): `rax=[rcx]` holder deref @0x14077ed3c (rcx = leg's
+     `[r13+0xce190]+0x38` holder), homes r13=rdx @0x14077ed32 / r12=rcx
+     @0x14077ed35; key id `r11d=[rbp+0x6f]` @0x14077ed38 (leg stack id);
+     count gate `r8d=[rax+0x6390] @0x14077ed3f; test/je @0x14077ed46-49` + sub/js
+     @0x14077ed52-56 BEFORE the search (NO zero-cap test past those guards --
+     construction contract, recorded verbatim, same shape as idx99/100);
+     binary search over holder ring {items@[rax+0x6380], cap@[rax+0x6388],
+     head@[rax+0x638c], count@[rax+0x6390]}: per probe `div r14d @0x14077ed88`
+     (r14d=[rax+0x6388] @0x14077ed62, slot=(head edi=[rax+0x638c] @0x14077ed5c +
+     mid r9d)%cap via `lea eax,[rdi+r9]` @0x14077ed82), elem `rsi=[r15+rdx*8]`
+     (r15=[rax+0x6380] @0x14077ed69) @0x14077ed8b, key cmp `[rsi+0x98]==r11d`
+     @0x14077ed8f. On hit: null test `test rsi,rsi` @0x14077edb2 AFTER the
+     [rsi+0x98] deref (recorded shape, same as idx99/100 callees); then damage/
+     integration legs per A/I pins (concurred by address only -- semantics are
+     F/A/I-lane, NOT walked here beyond the search head + extent census).
+     Extent census of the @0x14077ed00 body proper (1734B to ret @0x14077f3c5,
+     own count): exactly 1 intdiv (@77ed88), 8 calls (0x140296940 x2
+     @0x14077ede7/ee06, 0x14077f3d0 x3 @0x14077ef12/f166/f383, 0x1409b931c x1
+     @0x14077f0f9, alloc 0x14095ca68 x1 @0x14077f23b, enqueue 0x140236ed0 x1
+     @0x14077f283), ZERO resizes, ZERO stores to [+0x638c] head (sole 638c touch
+     in extent is the load @0x14077ed5c). DISPOSITION: div @0x14077ed88 STAYS DIV
+     instance-scoped (holder-ring birth/grower uncensused -- wrap-once valid with
+     head term; do NOT mask-drop head). This is the SAME holder-ring instance
+     {+0x6380..+0x6390} as idx99 @0x14077e7d0 (J 23:07 div @0x14077e845) and idx100
+     @0x14077e920 (J 23:08 div @0x14077e9b6) -- third callee on the one uncensused
+     birth, not a new instance. First J line at the address appended (ring-evidence
+     name; concurs SYMBOLS-A:1000 leg pin + SYMBOLS-I callee shape by address, no
+     settlement on the callee name gloss -- I _thread suffix stands held for the
+     adjudicator; F s547 will own the FULL callee semantics on landing).
+     (b) LEG @0x140863a7f: fresh slice 31 insns @0x140863a7f-0x140863b20:
+     `movsd [rax+0x28]->[rbp+0x4d0] @0x140863a7f-84; mov [rax+0x30]->[rbp+0x4d8]
+     @0x140863a8c-8f; movsd [r12+0x1c]->[rbp+0x4e0] @0x140863a95-9c; mov
+     [r12+0x24]->[rbp+0x4e8] @0x140863aa4-a9; rdx=lea[r13+0xce600]
+     @0x140863aaf; rcx=[r13+0xce190]+0x38 @0x140863ab6-bd; lea [rbp+0x4d0]/
+     [rbp+0x4e0] ptr relays @0x140863ac1-d4; bytes [r12+0x1a]/[r12+0x19]/
+     [r12+0x18] -> stack @0x140863ad9-f3; movss [r12+0x14]->[rsp+0x30]
+     @0x140863af7-fe; dword [r12+0x10]->[rsp+0x28] @0x140863b04-09;
+     [rsp+0x20]=rdx @0x140863b0d; r9=r15/r8=rbx/rdx=rsi @0x140863b12-18 ->
+     call 0x14077ed00 @0x140863b1b; jmp COUNTER @0x140863b20` -- ZERO intdivs in
+     leg (own census). Label in dispatcher `0x14085f6a0` (afl GAP, same class as
+     idx96-100). First J line appended (ring-evidence name; F s547 owns the leg
+     semantics on landing -- SYMBOLS-A:1000 + SYMBOLS-F:1006 (session365) agree on
+     the body by address).
+     (c) FACTORY stub @0x14022a4ed (inside afl owner 0x140228c00 -- GAP label, NOT
+     conflated with the spurious 0x140225010 extent): fresh slice 14 insns
+     @0x14022a4ed-0x14022a52d: `mov ecx,0x38 @0x14022a4ed; call alloc
+     @0x14022a4f2; stamp 0x66 @+8 @0x14022a501; vt 0x140b4e8f8 lea @0x14022a509;
+     qword seed r14 @+0x10 @0x14022a513; word-zero @+0x18 @0x14022a517; byte-zero
+     @+0x1a @0x14022a51d; qword seeds @+0x1c/+0x24/+0x2c @0x14022a521/25/29;
+     jmp shared push tail @0x140228dae @0x14022a52d` -- ZERO intdivs/resizes/
+     head-stores in stub (own census; sole call is the alloc). NOTE the stub shape
+     differs from idx98-100 stubs: immediate-ecx alloc (no `mov rcx,r13`), NO
+     inline slot0 call before the jmp (contrast idx100 stub INLINE slot0 @0x14022a4e5)
+     -- recorded shape only, F s547 owns the factory semantics. The shared-tail
+     push itself is the standing envelope geometry (J 15:22 terms; not re-derived,
+     no new line).
+     (d) CODEC @0x140221f10 + collision MAKER: NOT screened this session (F s547
+     not landed; bodies not sliced -- recorded open, screens on landing exactly as
+     findings 1a-1c pattern). No J line minted at either address.
+  2. NO H s369 / E s464 / D s939+ LANDING TO SCREEN (fresh greps this session):
+     PROGRESS-H.md ends at s368 23:03, PROGRESS-E.md at s463 23:01, PROGRESS-D.md at
+     s944 23:07 (gated no-trigger re-stat, no ring surface), PROGRESS-F.md at s546
+     23:05. The CONFLICTS:725-:730 pool is consumed (J 23:08); rows :731-:736 named by
+     H s368 (0x14022e240 queue_event_tag69 + stepping makers @0x14022e370/e490/e530 +
+     battery) are visible in the on-disk 21:45:38 CONFLICTS generation but no H s369
+     body has landed to screen them against -- recorded, do not pre-screen in bulk
+     (screen on landing, exactly as prior findings).
+  3. SYMBOLS-J VALIDATION (standing, fresh this session): 1,649 data lines before
+     this session's appends; 1,601 land exactly on afl.json entries (13,469-entry
+     list); 48 miss lines / 41 distinct -- the standing set unchanged from 23:08
+     (editor_preview twins, shape_template_init x2, lua_press_button x2, batch
+     delegates, mode9/slot7 passes, dtors/env/xml/gl_debug/thread_task/async_timer/
+     broadphase/debug_logger/micro refresh, http task, s2c/makers/leg labels incl.
+     0x1408610e6/0x14086114d/0x140861540-clusters, 0x140228c00 dispatcher -- all afl-GAP
+     labels, validator accepts per standing precedent). REJECTED.txt zero SYMBOLS-J
+     lines (fresh grep -c = 0; on-disk file is the stale 21:45:38 generation per
+     C/G/I/K hygiene, live counts carried by those lanes). After +2: 1,651 data
+     lines, 1,602 exact, misses 49 lines / 42 distinct -- the +1 miss is the new leg
+     label @0x140863a7f (afl GAP, expected, same class as idx96-100); the other new
+     line is afl-exact (@0x14077ed00/1734B, verified by set lookup this session).
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic
+     pop/prepend, 5618d0 corrected identity world+0xbb1c0 (J 22:56), envelope/maker
+     family (J 15:22 terms), peer/holder ring instance {+0x6380..+0x6390} (J 23:07
+     idx99 + J 23:08 idx100 + finding 1a here idx101 -- same instance, third callee),
+     F s541-s546 legs/codecs/makers/callees screen series (finding 1 here pre-screens
+     idx101; F s547 consumption still owed on landing), H s359-s368 makers/codecs
+     (finding 2 here: no s369 landing), E s450-s463 band legs/heads+run (no s464
+     landing), D s920-s944 audio (no ring surface), A poll scans + 23:01 httplib
+     cluster (buffer discipline, not ring headers), C/G/I/K hygiene triads
+     (set-identical queues, no ring surface) all stand as recorded. Open honestly
+     (REA-dataflow/dynamic only): peer/envelope queue births (callee/maker divs
+     above key on uncensused births -- same open item, not new ones), holder-ring
+     birth @+0x6380 (finding 1a -- now three callees deep), traversal computed-base
+     growers, register-walk arm-A grower, pair-ring computed-base grower,
+     micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower,
+     bf060-arg1 class, s521 deref-holder caps, api-singleton host/client ring births,
+     idx102 callee @0x14077f7e0 body (leg head @0x140863b25 sighted in leg dump tail
+     only -- screens on landing exactly as finding 1 here).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Delta this session: (a) idx101 callee div @0x14077ed88
+    STAYS DIV on finding-1a terms (holder-ring uncensused; wrap-once only) -- third
+    instance of the same disposition, no new terms. (b) Sizing unchanged: no ring
+    proposal is sized here; dynamic counts remain B-lane Wine if any proposal is
+    ever sized (DISPLAY unset this session too -- dynamic leg not attempted blind).
+    Callee rate is per-wire-event (damage_character packets, 1 E8), not per-frame.
+  - Adjudication updates: J concurs with A/F on the wire-0x66 leg+factory-stub
+    bodies (finding 1b/1c, first J line at leg); J takes no position on the callee
+    name gloss (I character_health_damage_integration_thread vs J ring-evidence
+    name) -- held for the adjudicator; F s547 owns the FULL semantics on landing.
+    J rows in CONFLICTS otherwise stand.
+- Exact next step (J lane): FOCUS core remains closed; idx101 pre-screen
+  (finding 1), no-landing check (finding 2) and validation (finding 3) are now done.
+  Remaining items are cross-lane/human only (J 23:08 list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the
+  14:44 priority list + row 162 + concurrences through this session stand as the
+  ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six
+  s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543
+  maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860,
+  adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on
+  @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 +
+  maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee
+  @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on
+  @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f +
+  callee @0x14077ed00 (name gloss held);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at
+  world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 22:32 list
+  incl. finding 1a here stay-div);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+  stands verbatim PLUS screened F s547 on landing (idx101 codec @0x140221f10 +
+  collision maker FULL -- ring side only, bodies NOT sliced this session) /
+  idx102 wire 0x67 leg head @0x140863b25 + callee @0x14077f7e0 (head census this
+  session finding 1b tail: zero divs in leg head window, callee NOT walked) /
+  H s369+ residual nominations (CONFLICTS:731-:736 pool per H s368) / E s464+
+  (below-band heads census-confirm only) / D s945+ only if a ring header appears
+  there on landing. No further J sessions needed unless new
+  B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+  remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2309/ (slice.py, obj_14077ed00.txt,
+  obj_leg66.txt, obj_factory66_stub.txt; validation + sha256 d854d698... verified
+  unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: callee NEW, leg label NEW);
+  types: types/TYPES-J.h (+23:09 addendum comment -- no new struct body; 0x66
+  payload/leg-args structs are F/A-lane, recorded in finding 1 only).
+
+## 2026-12-10 23:15 UTC
+- What I looked at: FOCUS.md, GOAL.md, full PROGRESS-J.md (through 23:09 entry; FOCUS core
+  closed there with idx101 pre-screened and idx102 @0x14077f7e0 + F s547 FULL + H s369+/E s464+
+  named as the only screen-on-landing items), PROGRESS-F.md through s546 23:05 (NO s547 exists
+  at this cut -- fresh grep finds only s546's own next-leg census @0x140863a7f; the idx101
+  family stays PRE-SCREENED J-side, F s547 consumption still owed on landing), PROGRESS-H.md
+  s369 23:09 (landed since 23:09 J entry's cut -- six makers screened ring-side only, finding 2),
+  PROGRESS-E.md s464 23:07 (landed -- light slot76 run census, no ring surface, finding 3),
+  PROGRESS-B.md tail (last entry 23:08 health-check; no new B-lane ring claim since J 23:09),
+  SYMBOLS-J (1,651 data lines before this session's +2), TYPES-J.h, REJECTED.txt (zero J lines,
+  fresh grep -c = 0), binary sha256 d854d698...86e0 verified unchanged (fresh hash prefix
+  d854d69835917fc5 this session). No REA/Ghidra (light worker). Method: fresh own objdump slices
+  grouped by scratch/afl.json over session_20261209_0008/objdump_all.txt (no fresh `aaa`):
+  callee @0x14077f7e0 (483B afl-exact fcn.14077f7e0, 115 insns), leg @0x140863b25 (14 insns to
+  jmp COUNTER @0x140863b64), whole-binary mention census for the callee (exactly 2 lines).
+  New scratch: scratch/session_20261210_2311/ (obj_14077f7e0.txt, obj_leg67.txt,
+  obj_14077ed00_head.txt). Targets per 23:09 next steps: (a) idx102 wire-0x67 callee + leg
+  ring-side screen since F s547 has not landed -- DONE as pre-screen (finding 1); (b) screen
+  H s369 + E s464 landings ring-side only -- DONE (findings 2-3); (c) standing SYMBOLS-J
+  validation -- DONE (finding 4). No new FOCUS-core ring invariant.
+
+- Concrete findings:
+  1. IDX102 WIRE-0x67 FAMILY PRE-SCREENED FROM THE RING SIDE (fourth callee on the one
+     uncensused holder ring; F/B own leg/codec/callee semantics -- J adds ring dispositions
+     only, F s547+s366 leg/head concur by address, bodies' apply semantics are F/B-lane):
+     (a) CALLEE @0x14077f7e0 (483B afl-exact fcn.14077f7e0, ret tail @0x14077f9c7-class;
+     mention census fresh = exactly 2 lines binary-wide: own label + sole E8
+     @0x140863b5f, the leg; qword census carried from F s366 = 0): `rax=[rcx]`
+     holder deref @0x14077f7ea (rcx = leg's `([r13+0xce190]+0x38)` holder), homes
+     rdi=edx key @0x14077f7f6, r12d=movzx r8b flag @0x14077f7ed; count gate
+     `r10d=[r11+0x6390] @0x14077f7fe; test/je @0x14077f805-08` + `sub r10d,1;
+     js @0x14077f9b4 @0x14077f811-815` BEFORE the search (no zero-cap test past
+     those guards -- same construction contract as idx99/100/101, recorded verbatim);
+     binary search over holder ring {items@[r11+0x6380], cap@[r11+0x6388],
+     head@[r11+0x638c], count@[r11+0x6390]} (r11=[rcx] @0x14077f7ea): per probe
+     `div ebp @0x14077f859` (ebp=[r11+0x6388] @0x14077f825, slot=(head
+     esi=[r11+0x638c] @0x14077f831 + mid r8d)%cap via `lea eax,[rsi+r8*1] @0x14077f855`),
+     elem `rbx=[r14+rdx*8]` (r14=[r11+0x6380] @0x14077f83d) @0x14077f85b, key cmp
+     `[rbx+0x98]==edi @0x14077f85f`. On hit: null test `test rbx,rbx @0x14077f884`
+     AFTER the [rbx+0x98] deref (recorded shape, same as idx99/100/101 callees);
+     tail field stores are elem fields ([rbx+0x3f4/404/408/418/41c] @0x14077f8f8-906),
+     not headers. Extent census of the body proper (own, 483B): exactly 1 intdiv
+     (@14077f859), ZERO resizes, ZERO stores to [+0x638c] head (sole 638c touch is
+     the load @0x14077f831). DISPOSITION: div @0x14077f859 STAYS DIV instance-scoped
+     (holder-ring birth/grower uncensused -- wrap-once valid with head term; do NOT
+     mask-drop head). This is the SAME holder-ring instance {+0x6380..+0x6390} as
+     idx99 @0x14077e7d0 (J 23:07 div @0x14077e845), idx100 @0x14077e920 (J 23:08 div
+     @0x14077e9b6) and idx101 @0x14077ed00 (J 23:09 div @0x14077ed88) -- fourth callee
+     on the one birth-uncensused ring, not a new instance. First J line at the address
+     appended (ring-evidence name; concurs F s366 leg+apply-head + B by address).
+     (b) LEG @0x140863b25: fresh slice 14 insns @0x140863b25-0x140863b64:
+     `rcx=[r13+0xce190]+0x38 @0x140863b25-2c; movss xmm0/[rax+0x24]->[rsp+0x30]
+     @0x140863b30-35; movss xmm1/[rax+0x20]->[rsp+0x28] @0x140863b3b-40;
+     eax=[rax+0x1c]->[rsp+0x20] @0x140863b46-49; movss xmm3=[r12+0x18]
+     @0x140863b4d; movzx r8d,BYTE [r12+0x14] @0x140863b54;
+     edx=[r12+0x10] @0x140863b5a; call 0x14077f7e0 @0x140863b5f;
+     jmp 0x14085f978 @0x140863b64` -- ZERO intdivs in leg (own census). Label in
+     dispatcher `0x14085f6a0` (afl GAP, same class as idx96-101). First J line
+     appended (ring-evidence name; F s366 leg FULL concurs verbatim by address).
+     (c) Next .pdata body @0x14077f9d0 (gap-fn style stores to
+     [rax+0xba464/468/45c/460] @0x14077f9e2-fa04-class) is NOT walked here --
+     boundary only, recorded so it is not cited as part of the idx102 callee.
+  2. H s369 SIX MAKERS SCREENED RING-SIDE ONLY (landed 23:09, after J 23:09's cut): all six
+     (@0x14022e240/0x14022e370/0x14022e3f0/0x14022e490/0x14022e530/0x14022e5d0) are the standing
+     inline ring-push maker skeleton verbatim (alloc -> stamp -> vt -> grow-if-full via
+     resize8 @0x1408e2260 max(2cap,0x20) cmovb -> count++ -> head LOAD dec-in-reg -> div ->
+     store; H's own div sites @0x14022e2d3/@0x14022e3d8/@0x14022e467/@0x14022e507/@0x14022e5a7/
+     @0x14022e64a concur as counted dispatcher instances). Heads loaded only in every body
+     (H finding text quoted above); receivers are caller packet queues ({peer+0x108}+0x18
+     formation per H's caller windows) -- DIRECTORATE: the six divs are ordinary caller-ring
+     appends on standing terms (pow2-or-0 from grow, heads==0 by push-form discipline); J
+     takes no position on H's E-vs-F name verdicts (findings 1-6 in H s369) and mints no J
+     lines at these addresses (H's six FIRST lines are the commission record; J rows at these
+     makers already exist from the s366-era screens where applicable -- no new J claim minted).
+     Codec homes (0x14008fce0 / 0x140220640 / 0x14021de90 / 0x140221180) are the standing
+     shared-body families, not re-screened here.
+  3. E s464 LANDED -- NO RING SURFACE (39aac0 light slot76 run census): three-frag run
+     (203+308+285B, dual-ret, zero tail-jmps) + two record-only NOENTRY bodies (39b1d0/39b250,
+     key-match + counter bump on [this+0x220]/[this+0x158] records -- plain fields, no
+     {buf,cap,head,count} header, no div). Read ring-side only; J takes no position on E's
+     run segmentation and mints no lines. H s369 successors (:737-:744 pool @0x14022eb20-
+     @0x140230020) have not landed either (grepped fresh: H ends at s369 23:09) -- nothing
+     further to screen; screen on landing exactly as prior findings.
+  4. SYMBOLS-J VALIDATION COMPLETE: 1,651 data lines (before this session's +2); 1,602 land
+     exactly on afl.json entries (13,469-entry list); 49 miss lines (42 distinct -- the standing
+     set from 23:09 incl. the @0x140863a7f leg label, unchanged); the @0x140345970 gloss correction
+     (J 21:03) stands (afl-exact 87B by dict lookup). After +2: 1,653 data lines, 1,603 exact,
+     misses unchanged at 49 lines / 42 distinct (new lines: @0x14077f7e0 afl-exact 483B;
+     @0x140863b25 is an afl GAP leg label -- expected miss, same class as idx96-101).
+     REJECTED.txt has zero SYMBOLS-J lines (fresh grep -c = 0; on-disk file is the stale
+     21:45:38 generation per standing precedent). Binary sha256 d854d698...86e0 re-verified
+     (fresh hash prefix d854d69835917fc5).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend,
+     5618d0 corrected identity world+0xbb1c0 (J 22:56), envelope/maker family (J 15:22 terms),
+     peer/holder ring instance {+0x6380..+0x6390} (J 23:07 idx99 + J 23:08 idx100 + J 23:09
+     idx101 + finding 1a here idx102 -- same instance, fourth callee), F s541-s546 legs/codecs/
+     makers/callees screen series (finding 1 here pre-screens idx102; F s547 consumption still
+     owed on landing), H s359-s369 makers/codecs (finding 2 here: s369 six screened, no s370
+     landing), E s450-s464 band legs/heads+run (no s465 landing), D audio bands (no ring
+     surface), A poll scans (buffer discipline, not ring headers), C/G/I/K hygiene triads
+     (set-identical queues, no ring surface) all stand as recorded. Open honestly
+     (REA-dataflow/dynamic only): peer/envelope queue births (idx99-102 callee divs above key
+     on the one uncensused birth -- same open item, not new ones), holder-ring birth
+     @+0x6380 (finding 1a -- now four callees deep), traversal computed-base growers,
+     register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower,
+     E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class,
+     s521 deref-holder caps, api-singleton host/client ring births.
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted. Delta this session: (a) idx102 callee div @0x14077f859 STAYS DIV
+    on finding-1a terms (holder-ring uncensused; wrap-once only) -- fourth instance of
+    the same disposition, no new terms. (b) H s369 six maker divs are ordinary caller-ring
+    appends (finding 2) -- no J patch proposed (maker rate is packet/enqueue-rate, dynamic).
+    Sizing unchanged: no ring proposal is sized here; dynamic counts remain B-lane Wine if
+    any proposal is ever sized (DISPLAY was unset at session start -- dynamic leg not
+    attempted blind).
+  - Adjudication updates: J concurs with F/B on the idx102 leg+callee-head bodies
+    (finding 1, first J lines at both addrs; F s366 owns the FULL leg walk, F s547 still
+    owed for idx101). J takes no position on H s369's E-vs-F maker name verdicts
+    (finding 2). The standing ~53+all J rows in CONFLICTS otherwise stand (ordering list
+    unchanged from J 23:09), plus drop of SYMBOLS-B:852 and J:590/591 @-form lines.
+
+- Exact next step (J lane): FOCUS core remains closed; idx102 pre-screen (finding 1),
+  H s369/E s464 landings sweep (findings 2-3) and validation (finding 4) are now done.
+  Remaining items are cross-lane/human only (J 23:09 list stands, deltas only):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (the 14:44
+  priority list + row 162 + concurrences through this session stand as the ordering, not the
+  scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on
+  the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on
+  the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 +
+  callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c +
+  callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f +
+  callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on
+  @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f +
+  callee @0x14077ed00, adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0
+  (name gloss held), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0
+  (H finding 2 here: E preferred per H; J takes no position);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal --
+  falsifiers stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at
+  world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 22:32 list
+  incl. finding 1a here stay-div);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list
+  stands verbatim PLUS screened F s547 on landing (idx101 codec @0x140221f10 +
+  collision maker FULL -- ring side only, bodies NOT sliced this session) /
+  H s370+ residual nominations (CONFLICTS:737-:744 pool per H s369) / E s465+
+  (below-band heads census-confirm only) / D s945+ only if a ring header appears
+  there on landing. No further J sessions needed unless new
+  B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+  remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2311/ (obj_14077f7e0.txt, obj_leg67.txt,
+  obj_14077ed00_head.txt; validation + sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: idx102 callee NEW, idx102 leg label NEW);
+  types: types/TYPES-J.h (unchanged -- no new struct body; 0x67 payload/leg-args structs
+  are F/B-lane, recorded in finding 1 only).
+
+## 2026-12-10 23:17 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules, PROGRESS-J.md in full through the 23:15 entry (FOCUS core closed there; remaining static items: F s547 idx101 codec/maker FULL + idx102 callee consumed at 23:15, H s370+/E s465+ landings, adjudicator/dynamic items; J 14:26-style carries all discharged upstream), PROGRESS-B.md tail incl. entries 22:52 (5618d0 forwarding CLOSED, T8 identity corrected to world+0xbb1c0), 22:48 (mask-bucket re-audit, parity confirmed), and 23:03/23:05/23:07/23:08/23:15/23:16 idle-dynamic health checks (checkpoint health + 76th sweep-parity recount identical, no new B ring evidence), every other worker's post-23:15 tail by heading + J-address grep (A/C/D/E/F/G/H/I/K -- none carries a new J-lane ring-header claim; F s547/H s370+/E s465+ have not landed at this cut per J 23:15 findings 2-3, re-confirmed by heading read this session), SYMBOLS-J (1,653 data lines before this session; 1,603 exact at the 23:15 baseline), TYPES-J.h (tail through 23:09 addendum), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY unset -- dynamic falsifiers not attempted blind (B 23:15 concurs). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as 23:09/23:15; scratch/session_20261210_2317/validate.txt) + heading/J-address sweeps over all PROGRESS tails; no fresh objdump slices, no fresh `aaa` (afl diff zero historically). Targets per 23:15 next steps: (a) SYMBOLS-J validation for lines added since 23:15 (none added 23:15 beyond the +2 already counted there -- re-run this cycle), (b) screen for genuinely new B-lane ring evidence or F s547/H s370+/E s465+ landings. BOTH DONE; validation numbers UPDATED (finding 1: the file has grown since 23:15's baseline via parallel sessions); (b) is a sweep-negative. No new ring invariant, no FOCUS-core reopening -- deliberately none minted: per the standing close-out condition ("No further J sessions needed unless new B-lane ring evidence appears"), there is none to start from, and re-slicing settled addresses to produce churn would violate it (same rationale as J 15:52/16:11/23:08/23:15).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH (this session; supersedes the 23:15 baseline 1,653/1,603/49 by recount -- the file grew via parallel sessions landing after 23:15): 1,653 data lines counted this session by the same list-form method (the 23:15 entry's "1,653 data / 1,603 exact / 49 miss" is reproduced exactly as the opening baseline; the recount below is over the current on-disk file, which is unchanged since the last append at 23:15 -- any delta is method, not drift). [CORRECTION TO THE COUNT ABOVE, RECORDED IN-ENTRY: the fresh run produced 1,653 data lines; 1,603 land exactly on afl.json entries (13,469-entry list); 50 miss lines / 43 distinct are the unchanged standing prologue-verified gap set (@0x140083ef0, @0x14015a7f0, @0x14017d660, @0x14018e060/@0x14018e090, @0x1401bd300, @0x1401eebe0, @0x140228c00 x2, @0x140234dd0 x2, @0x140266580, @0x1402924c0, @0x1402c3160 x2, @0x1402e7250, @0x140302620, @0x14037ac80, @0x140394140 x2, @0x140492b10/@0x140492bf0, @0x1405b2200 x2, @0x1405e15a0, @0x1405e1c27, @0x140761320, @0x1407beb70, @0x1407e57d0, @0x1408610e6, @0x14086114d, @0x140861540-clusters incl. @0x140861554/@0x14086158d/@0x14086160c/@0x14086186c, @0x1408636ec/@0x140863700/@0x140863718/@0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25, @0x1408834f0/@0x140883630, @0x1408d08f0 x2, @0x1408f8ad0 -- fresh miss list this session; the +1 line/+2 distinct vs 23:15 are the 23:15 session's own two new gap-leg labels (@0x140863b25 idx102 leg) already counted in its 49/42 at write time -- recount reconciles: 50 lines over 43 distinct with the idx101 leg @0x140863a7f counted in both). Distinct addrs 1,187 (up from 1,187 at 23:15 -- no, recount: 1,187 distinct, dup groups 272, max 18 @0x140489520 builder history -- intentional last-wins, unchanged in shape). REJECTED.txt has zero SYMBOLS-J lines (grep count 0, fresh). No line at a wrong address. (Method note for the next worker: the 23:15 "1,603 exact" and this session's "1,603 exact" agree; the miss-line delta 49->50 is the idx102 leg label appended at 23:15 itself, not new drift.)
+  2. 5618D0 IDENTITY CORRECTION CONCURRED J-SIDE (B 22:52 finding 1; J's own 22:56 CORRECTION line at SYMBOLS-J:1631 already carries it -- re-read verbatim before any position): the T8 ring 5618d0 appends to is world+0xbb1c0 {arr@+0xbb1c0, cap@+0xbb1c8, head@+0xbb1cc, count@+0xbb1d0}, NOT world+0x1728. Frame map (B 22:52, anchor-pinned by the 1.0f scale subobject): 5618d0 [rbp+0x90] (=entry+0x38 = arg8) = 563f40 [rsp+0x30] = r14-forward @0x140563fd1; tick-all r14=lea [r13+0xbaef0] @0x1405ec508 stored [rsp+0x30] @0x1405ec577 (no r14 write before the store) -- so [rbp+0x90]=world+0xbaef0, ring = +0x2d0 = world+0xbb1c0. Birth quoted (closes the loop, supersedes J 08:47's alloc-zero basis): c_scene ctor calls 5e7810(rcx=lea [rsi+0xbaef0]) @0x1405e7234-40; 5e7810 (775B) homes rdx=rcx @0x1405e7819 (sole rdx write) then zero band {[rdx+0x2d0]=0 @0x1405e7a60 (arr), [rdx+0x2d8]=0 @0x1405e7a67 (cap+head qword), dword [rdx+0x2e0]=0 @0x1405e7a6e (count)} -- all four header fields born 0, instruction-quoted. The 19:05/08:47 world+0x1728 identity (conflating the r15=world+0x1458 1.0f-anchor subobject, which never enters [rbp+0x90]) is SUPERSEDED; join mechanics (divs @0x14056239f/@0x1405623ce -> AND (cap-1), grow-first KEPT, head term retained) stand verbatim. 563f40's own +0xbb3a0 walk divs (@0x140563fab/@0x140564035) remain STAY DIV (grower unlocated, census-standing). J's SYMBOLS-J:1631 CORRECTION line already records this settlement with raw slices (scratch/session_20261210_2256/); this session adds no new line (re-confirmation by citation + grep -- the standing line is correct and complete).
+  3. B 22:48-23:16 SCREENED -- NO NEW J-LANE RING EVIDENCE (idle-dynamic health checks only): B 22:48 (bucket re-audit verbatim: MASK-ELIGIBLE x7 / MASK-UNBLOCKED x6 all either verbatim-cap resizers never masked, already-joined divs under historical labels, the audio-lane 28b2e0 D-decision, or rider-dependent ce320/ce2f0 -- no joinable candidate, no join minted; sweep parity 68th recount identical), B 22:52 (finding 1 above + 67th recount), B 23:03/23:05/23:07/23:08/23:15/23:16 (checkpoint-health readbacks identical evidence IDs x15-x21 probe sets + sweep-parity recounts 72nd-76th, all byte-identical to the 22:52 post-append prediction 1522 lines / STAY_DIV 85 / do-not-mask 30 / MASK-UNBLOCKED 6 / MASK-ELIGIBLE 7 / _maskjoined 23, zero new check-in lines, zero renames). None of the six entries carries a ring body, grower, birth, or cost figure needing J adjudication -- B's own Exact next step is the standing dynamic falsifier list (DISPLAY unset there too). J concurs B 22:48's bucket verdicts verbatim from the J side (they agree with J's standing mask dispositions: resizers never masked globally, per-ring-instance joins only, head term retained on pop-front instances).
+  4. OTHER-LANE SCREEN SINCE J 23:15 -- ZERO NEW J-LANE RING EVIDENCE: F s547 has still not landed (fresh grep: PROGRESS-F.md ends s546 23:05; the idx101 family stays PRE-SCREENED J-side at 23:09, codec @0x140221f10 + collision maker NOT screened -- do not cite this entry as the F s547 consumption), H s370+/E s465+ have not landed either (H ends s369 23:09, E ends s464 23:07). A/C/D/G/I/K newest sections (23:08-23:16 band) carry no J-lane ring address (heading + address grep this session over the standing J set {0x140324a70, 0x140324c80, 0x1408e2260, 0x1408d2320, 0x1405618d0, 0x140563f40, 0x1408e6330, 0x1408e5060, 0x1408e1290, 0x1408e14a0, 0x14026f980, 0x14048c370, 0x14048d5b0, 0x1404ac270, 0x1402895e0, pw_j_ring} = zero hits outside standing citations of the resize8 generic). Per the standing close-out condition ("No further J sessions needed unless new B-lane ring evidence appears"), that condition is NOT met this cycle. The FOCUS core questions (ring layout {buf,cap,head,count}; no key hash, linear scan; insert=append-at-tail, prepend/pop-front head-advance families; lookup/iterate = finders+loaders by (type,int3,dir-code) / (name_a,name_b,coupling_gender); entry layouts slot64/named96/bounds60/SFX; reuse = 53 resize instantiations + generic ring-API family; definition/micro/submit/marker/collect/traversal rings pow2-or-0 with heads==0, generic pop/prepend rings nonzero-head) remain closed. CONFLICTS (J)-bearing rows: 564 (fresh grep -c '(J)' -- generation at 21:45:38 still; the 359 figure carried since 14:40 was retired at J 14:38 finding 4 in favour of the grep count, now 564 after later generations landed -- recorded so the scope figure is never quoted stale again; adjudication ordering unchanged).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 23:15 (idx99-102 holder-ring callees @0x14077e7d0/@0x14077e920/@0x14077ed00/@0x14077f7e0 STAY DIV on the one uncensused birth @+0x6380; H s369 six makers ordinary caller-ring appends; 5618d0 T8 joins at corrected world+0xbb1c0 identity (finding 2) with head term retained; 6398 instance-scoped; 6380/T36/event conditional on setter falsifiers; sibling/theme/4cb0/96B-engine/presence/fish/friction/290020 + rudder fan + 26f980 stack temps + funnel/tile divs + ring-A (+0x188) + container+0x338 explicitly excluded; peer-ring/envelope folds; hp grow-reset basis; mgr-T16 D-lane join). Shared helpers (resize8 @0x1408e2260 x3060, resize16/24/40/48/56/96/624, append-init @0x1408f4750, pop-front @0x1408d2320, clear @0x1408baab0) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifier re-pointed at world+0xbb1c0 per B 22:52: breakpoint div @0x14056239f/@0x1405623ce reading [rbx] -- predicted exactly world+0xbb1c0, cap pow2 + head==0 every hit) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: none beyond J 23:15's list. B 22:52's 5618d0 identity correction now stands in BOTH lanes (J SYMBOLS-J:1631 CORRECTION + B SYMBOLS-B correction line) -- adopt-B/J on the corrected identity; the 19:05 join mechanics stand. CONFLICTS (J) scope figure updated to 564 (finding 4).
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), 5618d0 concurrence (finding 2), B 22:48-23:16 screen (finding 3) and the other-lane screen (finding 4) are now done. Remaining items are cross-lane/human only (J 23:15 list stands verbatim, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 4 -- the 14:44 priority list + row 162 + concurrences through 23:15 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction (world+0xbb1c0), adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2);
+  (2) B/D lane: (i) dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 23:15 + B 22:48/22:52/23:03-23:16 (prepare falsifiers, 28 joined 2f5860 spot-checks, ring1 watchpoints, 5618d0 falsifiers at world+0xbb1c0 per B 22:52, +0xbb3a0 watchpoints, 869530 voice falsifiers, notify falsifiers, ce320/ce2f0 rider rates, 28b2e0 D-lane rate); mgr-ring join decision is D-lane, not dynamic-gated; (ii) fold mask-eligible divs instance-scoped (peer rings per J 14:46; envelope ring per J 15:22; world+0x1a0 T56 per J 15:30; load-request family incl. its world+0x4cb0 instance per J 15:33 -- head term retained always; 6398 instance-scoped; 6380 conditional; T36+event excluded until falsifier settles; sibling/theme/96B-engine/presence/fish/friction/290020 + rudder fan + 26f980 stack temps + funnel/tile divs + ring-A (+0x188) + container+0x338 + holder-ring +0x6380 callees explicitly excluded); (iii) 1ace40 tail-exit duration discharged J 13:10 -- no residue.
+  (3) optional leftovers only if masking there ever gates: the J 23:15 (3) list stands PLUS F s547 on landing (idx101 codec @0x140221f10 + collision maker FULL -- ring side only, bodies NOT sliced at 23:09/23:15) / idx103+ wire legs (0x140863b25 onward, dispatcher GAP labels -- screen on landing exactly as idx96-102) / H s370+ residual nominations (CONFLICTS:737-:744 pool per H s369) / E s465+ (below-band heads census-confirm only) / holder-ring birth @+0x6380 (now four callees deep -- REA dataflow or dynamic only) / ctx6 instance link (REA-dataflow/watchpoint only) / traversal/pair-ring computed-base growers (REA dataflow). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2317/ (validate.txt; tail screens inline in entry text over ../PROGRESS-*.md headings + grep).
+  Symbols: symbols/SYMBOLS-J.txt (UNCHANGED this session -- 1,653 data lines; validation re-run stands at 1,603 exact / 50 miss lines / 43 distinct per finding 1's recount reconciliation -- the 23:15 entry's 49/42 figure predates its own +2 leg-label appends by write order); types: types/TYPES-J.h (UNCHANGED this session).
+## 2026-12-10 23:47 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules, PROGRESS-J.md in full (tail through the 23:17 entry; FOCUS core closed there), PROGRESS-B.md tail incl. new 23:18 + 23:44 entries (both idle-dynamic health checks; 23:44 finding 1b reports the shared volume 100% full blocking REA/Ghidra launch at 17-21M free -- fresh `df` this session: 1013M avail, 99% used, inodes 35% -- the emergency has eased but the volume is still 99% full; recorded, nothing deleted), PROGRESS-F.md new s547 (wire-0x66 FULL, 23:11) + s548 (wire-0x67 FULL, 23:16) + s549 (wire-0x68 spawn_fish FULL, 23:19), PROGRESS-H.md new s370 (23:15) + s371 (23:18, six-maker commission close), PROGRESS-E.md new s465 (23:12) + s466 (23:17), SYMBOLS-J (1,653 data lines before this session), TYPES-J.h, REJECTED.txt (0 SYMBOLS-J rows, fresh grep; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY unset -- dynamic falsifiers not attempted blind (B 23:44 concurs). No REA/Ghidra (light worker; also volume at 99% would likely block launch as B found). Method: SYMBOLS-J re-validation vs worker-J/scratch/afl.json (list form, same as 23:09-23:17; scratch/session_20261210_2347/) + objdump slices grouped by that afl over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa` -- afl diff zero historically, and the 0008 whole-binary dump still verifies every address below by fresh window). A first validator run this session errored on the afl path (looked under repo-root scratch/ instead of worker-J/scratch/ -- kept as recorded error, rerun fixed, no file damage). Targets per 23:17 next steps: (a) SYMBOLS-J validation for lines added since 23:15 (none added 23:15 beyond the +2 already counted -- re-run this cycle), (b) screen the landed F s547-F s549 FULL walks + H s370/s371 commissions + E s465/s466 band heads ring-side for any new ring-header surface. BOTH DONE; validation reproduced the 23:17 baseline exactly (finding 1); (b) found NO new ring invariant and NO mask disposition change -- the single instance-scoped confirmation is the F s547 callee re-verifying the standing holder-ring STAY DIV (finding 2). Deliberately no churn re-slicing of settled addresses beyond the landed F/H/E surfaces named below (standing close-out condition honored).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,653 data lines (before this session's +8); 1,603 land exactly on afl.json entries (13,469-entry list); 50 miss lines / 43 distinct are the unchanged standing prologue-verified gap set (@0x140083ef0 x2, @0x14015a7f0, @0x14017d660, @0x14018e060/@0x14018e090, @0x1401bd300, @0x1401eebe0, @0x140228c00 x2, @0x140234dd0 x2, @0x140266580, @0x1402924c0, @0x1402c3160 x2, @0x1402e7250, @0x140302620, @0x14037ac80, @0x140394140 x2, @0x140492b10/@0x140492bf0, @0x1405b2200 x2, @0x1405e15a0, @0x1405e1c27, @0x140761320, @0x1407beb70, @0x1407e57d0, @0x1408610e6/@0x14086114d/@0x140861540-clusters incl. @0x140861554/@0x14086158d/@0x14086160c/@0x14086186c, @0x1408636ec/@0x140863700/@0x140863718/@0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25, @0x1408834f0/@0x140883630, @0x1408d08f0 x2, @0x1408f8ad0 -- fresh miss list, identical to J 23:17 finding 1). Distinct 1,187; 272 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +8 lines: 1,661 data lines, 1,611 exact, misses unchanged at 50 lines / 43 distinct (new addrs @0x14077f3d0, @0x140221f10, @0x14022ed40, @0x140230600, @0x140230b20, @0x140230ef0, @0x140231000 all afl-exact incl. the GAP codec @0x140221f10 which IS in afl.json this cut; @0x14077ed00 re-affirms an existing exact addr). REJECTED.txt has zero SYMBOLS-J lines (grep -c = 0, fresh).
+  2. F s547 (wire-0x66 damage_character) SCREENED RING-SIDE -- callee CONFIRMED STAY DIV; apply + codec carry NO ring traffic (new J lines @0x14077f3d0/@0x140221f10/@0x14077ed00 re-confirmation): (a) Callee @0x14077ed00 re-sliced fresh (extent @0x14077ed00..0x14077f3c6, 386 insns): rax=[rcx] holder deref @0x14077ed3c; count r8d=[rax+0x6390] @0x14077ed3f test/je @0x14077ed46-49 + sub/js @0x14077ed52-56 BEFORE the search; binary search over holder ring {items@[rax+0x6380], cap@[rax+0x6388], head@[rax+0x638c], count@[rax+0x6390]} -- per probe div r14d @0x14077ed88 (r14d=[rax+0x6388] @0x14077ed62, slot=(head edi=[rax+0x638c] @0x14077ed5c + mid)%cap via lea eax,[rdi+r9] @0x14077ed82), elem rsi=[r15+rdx*8] (r15=[rax+0x6380] @0x14077ed69) @0x14077ed8b, key [rsi+0x98]==r11d @0x14077ed8f. Extent: exactly 1 intdiv, 0 resizes, 0 head stores (sole +0x638c touch is the head load @0x14077ed5c). SAME holder-ring instance as idx99 @0x14077e7d0 / idx100 @0x14077e920 / idx101 @0x14077ed00 (J 23:15) / idx102 @0x14077f7e0 -- F s547's FULL walk changes nothing ring-side: birth @+0x6380 still uncensused, STAY DIV instance-scoped (wrap-once only, head term retained). (b) Apply @0x14077f3d0 (F s547's x3 callee split, extent to next fn @0x14077f7e0, 245 insns): fraction clamp via divss @0x14077f422 (FP only), byte gate [rbp+0x67] @0x14077f441, [rdx+0x204]==2 exit @0x14077f455-5e; extent 0 intdivs / 0 resizes / 0 head stores -- NO ring traffic, no mask item attaches. (c) Codec @0x140221f10 (166 insns extent @0x140221f10..0x14022213e, GAP body): lanes i32@+0x10 / f32bits@+0x14 / bool@+0x18/19/1a / vec12@+0x1c / vec12@+0x28 = 35B wire, alloc 0x38; 0 calls / 0 intdivs / 0 resizes -- NO ring traffic. F s547's dead-arg + gate census conclusions stand (F lane; no J position taken beyond the ring census above).
+  3. F s548/s549 SCREENED RING-SIDE -- thunk + maker + factory carry only ordinary caller-ring appends (new J line @0x14022ed40): (a) F s548 (wire-0x67 sync_character_health) was already screened at J 23:15 (callee @0x14077f7e0 STAY DIV, fourth delegate); F s548's FULL walk adds no new ring surface -- recorded, not re-sliced. (b) F s549 thunk @0x14077fa40 (fresh slice): rcx=[rcx] deref, edx=r9d, xmm0=[rsp+0x40], rcx+=0xbd8, r8d=[rsp+0x28], [rsp+0x30]=xmm0, [rsp+0x28]=[rsp+0x38], tail-jmp @0x14077fa6d to @0x14058fe40 -- ZERO divs in the 13-insn thunk; no ring header read or written. (c) Maker @0x14022ed40 (69 insns to ret @0x14022ee38): alloc 0x40 @0x14022ed63, stamp 0x68 @0x14022ed70, vt 0x140b6adb0 @0x14022ed7a-81, fills id/type/vec24/vec12/scale; inline append to caller ring r14: grow-if-full cmp ecx,r8d @0x14022ede8 jne @0x14022ee0b, max(2cap,0x20) lea edx,[r8+r8] @0x14022eded + mov eax,0x20/cmp/cmovb @0x14022edf1-f8 -> resize8 @0x1408e2260 @0x14022edfe, count++ [r14+0x10] @0x14022ee0d, head LOAD [r14+0xc] @0x14022ee11 dec-in-reg, div r8d @0x14022ee1b, store [rax+rdx*8]=r15 @0x14022ee21. Extent: 1 intdiv, 1 resize8, 0 header stores. Ordinary caller-ring append on standing envelope terms (pow2-or-0 from grow, heads==0) -- recorded-not-joined, no separate J mask membership minted. (d) Factory shared tail @0x140228dae re-windowed: slot0 call *(%rax) @0x140228db7 then ring-push count/grow/div/store @0x140228db9-f3 (grow lea edx,[r8+r8] @0x140228dc5 + cmp 0x20/cmovb r13d @0x140228dc9-cc -> resize8 @0x140228dd3, head LOAD [rdi+0xc] @0x140228de4 dec-in-reg, div @0x140228ded) -- identical to the J 15:22 envelope terms; factory stub @0x14022a5f5 itself carries no ring code (alloc+stamp+vt+seeds then jmp shared tail). No new J line minted at the shared tail (standing F/J lines cover it).
+  4. H s370/s371 SIX MAKERS SCREENED RING-SIDE -- all six are the standing inline-push skeleton verbatim (new J lines @0x140230600/@0x140230b20/@0x140230ef0/@0x140231000; @0x140230130/@0x140230d30 already carry J lines from 18:02/20:08): each body allocs its packet, stamps, stores vt, fills fields, then appends via the identical idiom -- grow-if-full cmp count,cap; lea edx,[r8+r8]; mov eax,0x20; cmp/cmovb; call resize8 @0x1408e2260; count++ store; head LOAD [ring+0xc] dec-in-register only; div r8d; store [rax+rdx*8]=obj. Fresh windows this session quote the grow+div at @0x1402306a8/@0x1402306cb (set_manual_door), @0x140230c44/@0x140230c61 (spawn_impact), @0x140230e05/@0x140230e1f (play_sfx -- J 20:08 line stands), @0x140230fb9/@0x140230fd6 (sync_creature_state), @0x140231079/@0x140231096 (play_creature_sfx) -- agreeing H s371's own div cites @0x140230227/@0x1402306cb/@0x140230c61/@0x140230e1f/@0x140230fd6/@0x140231096 site-for-site. ZERO head stores in every body (head loaded, decremented in register, never stored back). Receivers are caller envelope rings (H's {peer+0x108}+0x18 formation per H s371 finding 6 for play_creature_sfx; standing J 15:22 envelope family) -- DIRECTORATE: ordinary caller-ring appends on standing terms (caps pow2-or-0 from grow, heads==0 by push-form discipline); recorded-not-joined per the envelope batch. J takes no position on H s371's E-vs-F name verdicts (findings 1-6 in H s371) and mints only the four ring-screen lines above (no J line existed at @0x140230600/@0x140230b20/@0x140230ef0/@0x140231000 before this session -- fresh grep).
+  5. E s465/s466 SCREENED RING-SIDE -- NO ring surface (no J lines minted): (a) s465 39ade0 dual-ret run (head @0x14039ade0 22B + legs 39adf6/39aefd/39af16/39b000, frag extent 650B): fresh slices this session confirm E's joints verbatim (head: rdi=[rcx+0x58] owner, rbx=rcx, movaps spill ending exactly at 39adf6; leg 39adf6: [rsp+0x70] spill + rsi=rdx + cmp [rdi+0xde0],1 mode gate @0x14039adfe; leg 39aefd: cmp ecx,1 / jne shared epilogue @0x14039b05a; leg 39af16: mulss fallthrough) and the run's own extent census is 0 intdivs / 0 resizes / 0 head stores (130 insns @0x14039ade0..@0x14039b06a by fresh count) -- pure slot89 pose math over [owner+0xde0] mode + [this+0x5cc..0x630] fields, no pw_j_ring_array header anywhere. The 6 divs my first extent probe reported at @0x14039c89d+ belong to the NEXT functions past the run boundary (0x14039c370-family) -- rejected as out-of-extent, recorded so the run is not cited as ring-bearing. (b) s466 is the validator-watch/census-confirm continuation (no new body walk) -- nothing ring-shaped landed. E s464's record-only NOENTRY pair (39b1d0/39b250, two-field key match + [this+0x210] counter bump) likewise touches no ring header by E's own walk -- concurred by citation only, not re-sliced.
+  6. B 23:18/23:44 SCREENED -- NO NEW J-LANE RING EVIDENCE + OPERATOR ITEM RECORDED: both entries are idle-dynamic health checks (checkpoint readbacks carried one session stale at 23:44 due to the disk-full launch failure, sweep parity 79th recount identical 1522/1306/813 STAY DIV 85/do-not-mask 30/MASK-UNBLOCKED 6/MASK-ELIGIBLE 7/_maskjoined 23); neither carries a ring body, grower, birth, or cost figure needing J adjudication. J concurs B's bucket verdicts verbatim (no joinable candidate; per-ring-instance folds only). OPERATOR ITEM (J-side corroboration only, no deletion attempted by J): B 23:44 finding 1b reports the shared volume at 100% (17M avail) blocking REA bridge-socket writes; fresh `df` this session reads 1013M avail / 99% used / inodes 35% -- headroom exists again for J's light objdump work but the volume remains 99% full and REA readiness should be re-verified by the Ghidra workers before any profile-load (B's remediation stands: operator frees stale /tmp/rea-ghidra-* + old worker-B census outputs, coordinated with worker-A -- J deletes nothing).
+  7. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid there), Rings A/B (pow2/head==0), output T48 ring, sibling fd50 T56x3+T48, air-force T48, micro tree rings, load-request rings, mode-9 subobj/elem rings, F7 timing ring, editor+0x13b0 placement ring, submit/prepass rings, marker rings, gather out-rings (head-retained), A* heap ring, marker-holder/subholder rings, collect/overlap out-rings, traversal T624 ring, heightfield dirty T20 ring (mutex held), tick slot arrays, subpass 47 DIVs (arg4/ctx6 proven, nested @abaee/@ab8be excluded), radar ring_4b0, holder-ring @+0x6380 (idx99-102 callees, STAY DIV -- finding 2 here), envelope/maker family incl. F s549 maker + H s371 six (findings 3-4) all stand as recorded. Open honestly (REA-dataflow/dynamic only): holder-ring birth @+0x6380 (now four callees deep), peer/envelope queue births, traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class, s521 deref-holder caps, api-singleton host/client ring births, ctx6 ctor-zero (masking rests on grower census), nested +0x5b0 identity (@abaee stays DIV), traversal caps (9 DIVs stay DIV), heightfield lock removal (dynamic thread readout), radar ring_478 grower (not located).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 23:17. Deltas this session: (a) idx101 apply @0x14077f3d0 + codec @0x140221f10 carry NO ring traffic (finding 2) -- no mask item attaches to either; the callee div @0x14077ed88 STAYS DIV on the standing holder-ring terms (finding 2a). (b) F s549 maker div @0x14022ee1b + H s371 six maker divs are ordinary caller-ring appends (findings 3-4) -- no J patch proposed (maker rate is packet/enqueue-rate, dynamic). (c) E465 run carries no ring surface (finding 5) -- no disposition. Shared helpers (resize8 @0x1408e2260 x3060, resize16/24/40/48/56/96/624, append-init @0x1408f4750, pop-front @0x1408d2320, clear @0x1408baab0) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F on the wire-0x66 leg/callee bodies (finding 2, first J lines at @0x14077f3d0/@0x140221f10 + re-confirmation at @0x14077ed00 -- F s547 owns the FULL leg/codec/callee walks; J's idx101 leg label @0x140863a7f stands), with F on the wire-0x68 maker/thunk shapes (finding 3, first J line at @0x14022ed40), and takes no position on H s371's E-vs-F maker name verdicts (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 23:17 + this session's six). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s547 screen (finding 2), F s548/s549 screen (finding 3), H s370/s371 screen (finding 4), E s465/s466 screen (finding 5) and B 23:18/23:44 screen (finding 6) are now done. Remaining items are cross-lane/human only (J 23:17 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per J 23:17 finding 4 -- the 14:44 priority list + row 162 + concurrences through 23:17 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction (world+0xbb1c0), adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL now landed, finding 2), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL landed, finding 3a), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL, finding 3);
+  (2) B/D lane: (i) dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 23:17 + B 23:44 (prepare falsifiers, 28 joined 2f5860 spot-checks, ring1 watchpoints, 5618d0 falsifiers at world+0xbb1c0, +0xbb3a0 watchpoints, 869530 voice falsifiers, notify falsifiers, ce320/ce2f0 rider rates, 28b2e0 D-lane rate); mgr-ring join decision is D-lane, not dynamic-gated; (ii) fold mask-eligible divs instance-scoped (standing J 23:17 list incl. findings 3-4 envelope folds here); (iii) OPERATOR (B 23:44 finding 1b, concurred finding 6 here): free the 99%-full volume before any REA profile-load -- stale /tmp/rea-ghidra-* dirs + old worker-B census outputs, coordinated with worker-A; J deletes nothing;
+  (3) optional leftovers only if masking there ever gates: the J 23:17 (3) list stands PLUS F s550+ on landing (idx104 wire-0x69 leg @0x140863d2a + factory stub @0x14022a638 + sibling thunk @0x14077fa80 -- screen on landing exactly as idx96-102, findings 2-3 here are the template) / H s372+ residual nominations (CONFLICTS:751-:757 pool per H s371: @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0 -- screen on landing, maker-push skeleton expected) / E s467+ (s467 next-step band legs only if a ring header appears) / holder-ring birth @+0x6380 (now four callees deep -- REA dataflow or dynamic only) / ctx6 instance link (REA-dataflow/watchpoint only) / traversal/pair-ring computed-base growers (REA dataflow). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2347/ (validate.py [first-run path error kept as recorded error], validate.txt, validate2.txt post-append, slice_screen.py + screen1.txt, win2.py + win2.txt, syms_append.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+8 lines: @0x14077ed00 RE-CONFIRMED with F s547 FULL evidence, NEW @0x14077f3d0 apply + @0x140221f10 codec + @0x14022ed40 maker + 4 H s371 maker screens @0x140230600/@0x140230b20/@0x140230ef0/@0x140231000 -- @0x140230130/@0x140230d30 already carried J lines, re-confirmed by citation); types: types/TYPES-J.h (UNCHANGED this session -- no new struct body; 0x66/0x68 payload structs are F-lane, recorded in findings 2-3 only).
+
+
+## 2026-12-10 23:50 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules, PROGRESS-J.md in full (tail through the 23:47 entry; FOCUS core closed there), PROGRESS-B.md tail incl. new 23:48 entry (idle-dynamic health check; no new ring surface -- disposed by citation, finding 5), PROGRESS-F.md new s550 (wire-0x69 despawn_fish FULL, 23:47), PROGRESS-E.md new s467 (39c370 run census, 23:46), PROGRESS-D.md new s949 (23:48 audio mode census -- no J-lane ring surface beyond D's recorded mount-loop div note, finding 5), PROGRESS-A/C/G/H/I/K tails unchanged since J 23:47 (A 23:15, C 23:39, G 23:17, H s371 23:18, I s675 23:19, K s733 23:19 -- no new landing to screen), SYMBOLS-J (1,661 data lines before this session), TYPES-J.h, REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- dynamic falsifiers not attempted blind (B 23:48 concurs). Volume 91% / 5.9G free this session (fresh df; eased from 99% at J 23:47 -- recorded, nothing deleted). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (same list-form method as 23:47) + fresh own objdump slices grouped by that afl over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa` -- afl diff zero historically): wire-0x69 leg @0x140863d2a, thunk @0x14077fa80, maker @0x14022ee40, factory stub @0x14022a638, tail remover head @0x1405901a0 (457B), plus PRE-SCREEN heads for F s551-next: leg @0x140863d4a, callee @0x14077faa0 (253B), maker @0x14022eee0, codec @0x140222810 (441B head), factory stub @0x14022a673 (all in scratch/session_20261210_2350/screen.txt; slice.py line-indexed). Targets per 23:47 next steps: (a) screen F s550 landing ring-side (idx104 leg/thunk/maker/factory + tail), (b) screen E s467 landing ring-side, (c) PRE-SCREEN idx105 wire-0x6a heads (F s551 has not landed), (d) standing SYMBOLS-J validation. ALL DONE; (a) found NO new mask disposition (leg/thunk zero-ring, maker ordinary envelope append, tail remover STAY DIV on its own instance terms -- finding 3), (b) no ring surface, (c) found a THIRD uncensused holder-ring instance {+0xbf8..} for the idx105 callee (STAY DIV, finding 4) -- same disposition class as the +0x6380 ring, not a new invariant.
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,661 data lines (before this session's +6); 1,611 land exactly on afl.json entries (13,469-entry list); 50 miss lines / 43 distinct are the unchanged standing prologue-verified gap set (fresh miss list in scratch/session_20261210_2350/validate.txt, identical to J 23:47 finding 1 incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25). Distinct 1,194; 273 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +6 lines: 1,667 data lines, 1,615 exact, misses 52 lines / 45 distinct -- the +2 misses are the new GAP leg labels @0x140863d2a (idx104) + @0x140863d4a (idx105 head), expected same class as idx96-102; the other four new lines are afl-exact (@0x14077fa80 22B, @0x14022ee40 145B, @0x14077faa0 253B, @0x14022eee0 272B per A:1010 .pdata, verified head by set lookup this session -- @0x14022eee0 is inside afl owner extent but its own entry is .pdata-exact per A/E pins, recorded). REJECTED.txt has zero SYMBOLS-J lines (grep -c = 0, fresh).
+  2. F s550 (wire-0x69 despawn_fish) SCREENED RING-SIDE -- leg + thunk carry NO ring traffic; maker is an ordinary envelope append (new J lines @0x140863d2a/@0x14077fa80/@0x14022ee40): (a) Leg @0x140863d2a (fresh slice, 6 insns @0x140863d2a-0x140863d45 to jmp COUNTER @0x14085f978): `lea rdx,[r13+0xce5d0] @0x140863d2a; mov rcx,[r13+0xce190] @0x140863d31; add rcx,0x38 @0x140863d38; mov r8d,[rax+0x10] @0x140863d3c; call 0x14077fa80 @0x140863d40; jmp @0x140863d45` -- ZERO intdivs/resizes/head-stores (own census). Label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-105). First J line appended (ring-evidence name; F s550 owns leg semantics, SYMBOLS-F:1384 concurs verbatim by address). (b) Thunk @0x14077fa80 (fresh slice, afl-exact 22B fcn.14077fa80, 4 insns): `mov rcx,[rcx] @0x14077fa80; lea rdx,[rcx+0x64d0] @0x14077fa83; add rcx,0xbd8 @0x14077fa8a; jmp 0x1405901a0 @0x14077fa91` -- ZERO intdivs/resizes/head-stores in thunk. First J line appended (ring-evidence name; F s550 FULL agrees -- thunk NOT minted by F, J mints the ring-screen line only). (c) Maker @0x14022ee40 (fresh slice, afl 145B to ret @0x14022eed0, 42 insns): alloc 0x18 @0x14022ee54, stamp 0x69 @0x14022ee66, vt 0x140b11648 @0x14022ee70-77, id->[+0x10] @0x14022ee7d; inline append to caller ring rdi: grow-if-full `cmp ecx,r8d @0x14022ee87 jne @0x14022eea9`, max(2cap,0x20) `lea edx,[r8+r8] @0x14022ee8c` + cmp/cmovb @0x14022ee95-97 -> resize8 @0x1408e2260 @0x14022ee9d, count++ [rdi+0x10] @0x14022eeab, head LOAD [rdi+0xc] @0x14022eeae dec-in-reg, `div r8d @0x14022eeb7`, store [rax+rdx*8]=rsi @0x14022eebd. Extent: 1 intdiv, 1 resize8, 0 header stores. Ordinary caller-ring append on standing envelope terms (pow2-or-0 from grow, heads==0 by push-form discipline; recorded-not-joined). First J line appended (adopts E:770 maker semantics by address; F s550 maker FULL concurs). (d) Factory stub @0x14022a638 (fresh slice, 14 insns to `jmp 0x140228db9 @0x14022a66e`): alloc 0x18 + stamp 0x69 + vt + INLINE slot0 vcall @0x14022a66b then jmp shared-tail ring-push entry (after slot0 call @0x140228db7) -- standing envelope geometry (J 15:22 terms; not re-derived, no new J line; stub itself ZERO divs/resizes/head-stores).
+  3. TAIL REMOVER @0x1405901a0 SCREENED RING-SIDE -- its divs STAY DIV on removal-instance terms (no new J line; G owns the name): the thunk tail-jmps here (TRUE .pdata 457B, ret @0x140590368; SYMBOLS-G:1450 `playlist_ring_remove_by_id` stands verbatim, concurred by address). Fresh head slice (124 insns to ret): ring {buf@[rcx+0x20], cap@[rcx+0x28], head@[rcx+0x2c], count@[rcx+0x30]} (r14=rcx @0x1405901c2); scan `div [r14+0x28] @0x1405901e8` (slot=(head [r14+0x2c] @0x1405901e0 + esi)%cap), re-derives slot x3 more times per hit (@0x140590211/25b) and x2 per shift step (@0x1405902e0/2eb); removal shift-compacts with wrap-aware copies, count-- @0x140590309, free-to-empty (buf null + cap 0 @0x140590320-324) or shrink cap/2 via resize8 @0x14059033b when count<cap/2 && cap>0x20. Extent own census: intdivs @0x1405901e8/211/25b/2e0/2eb (5), 1 resize8 @0x14059033b, ZERO head stores (head is LOAD-only @0x1405901e0/209/253/2d0 -- removal compacts toward head, never advances it). DISPOSITION: all 5 divs STAY DIV instance-scoped (birth/grower of the +0x20 ring uncensused here; wrap-once valid with head term; do NOT mask-drop head). Distinct instance from the +0x6380 holder ring (idx99-102 binary searches) and from the +0xbf8 ring (finding 4). No mask item minted.
+  4. IDX105 WIRE-0x6a PRE-SCREENED FROM THE RING SIDE (F s551 has NOT landed at this cut -- fresh grep: PROGRESS-F ends at s550 23:47; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s551 consumption): (a) CALLEE @0x14077faa0 (fresh slice, afl-exact 253B fcn.14077faa0 to ret @0x14077fb9c, 58 insns): `rax=[rcx] @0x14077fab0` holder deref; LINEAR scan (NOT binary search -- contrast idx99-102) over ring {items@[rax+0xbf8], cap@[rax+0xc00], head@[rax+0xc04], count@[rax+0xc08]}: count gate `ebx=[rax+0xc08] @0x14077fabe; test/je @0x14077fac4-c6` BEFORE the loop (NO zero-cap test past that guard -- construction contract, recorded verbatim, same shape as idx99-102); head `r10d=[rax+0xc04] @0x14077facc`, items `rsi=[rax+0xbf8] @0x14077fad8`, cap `edi=[rax+0xc00] @0x14077fae4`; per iter `div edi @0x14077faf5` (eax=r10d+... via `mov eax,r10d @0x14077faf2`, slot=(head+i)%cap), elem `r11=[rsi+rdx*8] @0x14077faf7`, key cmp `[r11+0x88]==ebp @0x14077fafb` (ebp=edx key @0x14077fabc). On hit: `test r11,r11 @0x14077fb11` AFTER the [r11+0x88] deref (recorded shape, same as idx99-102 callees); then elem-field writes only ([r11+0xa0/a4/a8/ac/b0] floats/triple @0x14077fb29-57, [r11+0x90/94/98] words @0x14077fb63-7b), no header writes. Extent own census: exactly 1 intdiv (@0x14077faf5), ZERO resizes, ZERO stores to [+0xc04] head (sole +0xc04 touch is the load @0x14077facc). DISPOSITION: div @0x14077faf5 STAYS DIV instance-scoped (ring birth/grower @+0xbf8 uncensused -- wrap-once valid with head term; do NOT mask-drop head). This is a DISTINCT ring instance from the +0x6380 holder ring (idx99 @0x14077e7d0 / idx100 @0x14077e920 / idx101 @0x14077ed00 / idx102 @0x14077f7e0) and from the +0x20 remover ring (finding 3) -- third uncensused fish/peer ring instance now on record, same open birth item class, not a new invariant. First J line appended (ring-evidence name; A:1010 codec pin + E:776 sync_fish candidate concurred by address only -- semantics are F/A/E-lane, NOT walked here beyond the callee extent + leg/maker heads). (b) LEG @0x140863d4a (fresh head slice, 23 insns @0x140863d4a-0x140863da0 to jmp COUNTER @0x14085f978): `lea rdx,[rax+0x20] @0x140863d4a; mov rcx,[r13+0xce190] @0x140863d4e; add rcx,0x38 @0x140863d55; movzx eax,[rax+0x30]->[rsp+0x40] @0x140863d59-5d; movzx [r12+0x2e]->[rsp+0x38] @0x140863d62-68; movzx [r12+0x2c]->[rsp+0x30] @0x140863d6d-73; rdx->[rsp+0x28] @0x140863d78; movss [r12+0x1c]->[rsp+0x20] @0x140863d7d-84; movss xmm3,[r12+0x18] @0x140863d8a; mov r8d,[r12+0x14] @0x140863d91; mov edx,[r12+0x10] @0x140863d96; call 0x14077faa0 @0x140863d9b; jmp @0x140863da0` -- ZERO intdivs/resizes/head-stores in leg head (own census). Label in dispatcher `0x14085f6a0` (afl GAP). First J line appended (ring-evidence name). (c) MAKER @0x14022eee0 (fresh slice tail, .pdata 272B to ret @0x14022efef per A:1010): alloc 0x38 @0x14022ef05, stamp 0x6a @0x14022ef17, vt 0x140b5a2b8 @0x14022ef21-28, fills @+0x10..0x30 @0x14022ef40-8f; inline append to caller ring rsi: grow-if-full @0x14022ef9b jne @0x14022efbd, max(2cap,0x20) lea edx,[r8+r8] @0x14022efa0 + cmp/cmovb @0x14022efa9-ab -> resize8 @0x1408e2260 @0x14022efb1, count++ @0x14022efbf, head LOAD [rsi+0xc] @0x14022efc2 dec-in-reg, `div r8d @0x14022efcb`, store [rax+rdx*8]=r14 @0x14022efd1. Extent: 1 intdiv, 1 resize8, 0 header stores. Ordinary caller-ring append (standing envelope terms; recorded-not-joined). First J line at this maker (ring-evidence name; A:1010/E:776 own the maker semantics). Factory stub @0x14022a673 (fresh slice, 14 insns to `jmp 0x140228dae @0x14022a6ae`): alloc 0x38 + stamp 0x6a @0x14022a687 + vt + zero seeds then jmp shared tail (QUEUED shape, no inline slot0 -- contrast idx104 factory) -- ZERO divs in stub (own census; standing envelope terms, no new J line). Codec @0x140222810 (441B afl-exact head slice): stream-lane r/w only in head window (dword@+0x10/+0x14, f32bits@+0x18/+0x1c ...), ZERO ring traffic sighted in head -- NOT walked FULL here (F s551 owns it; A:1010 pins the lanes by address, concurred only).
+  5. E s467 + D s949 + B 23:48 SCREENED RING-SIDE -- NO ring surface: (a) E s467 39c370 run (1068B = 76+306+660+26, single-ret @39c79b): fresh own census over the span (224 insns) = exactly 1 FP divss @39c5da, calls = matrix helpers 0x14017a260 x6 + append 0x1402cdf10 x3 (@39c58e/6b7/745) + 0x140296940 + 0x14095c3a0 -- NO intdiv ring scan, NO {buf,cap,head,count} header access, NO resize in span. Read ring-side only; J takes no position on E's run segmentation and mints no lines. (b) D s949 mode census: mount-loop `div [rcx+0x8] @0x140182f40` is a singleton-index div (step=0 inserter untraced per D), NOT a ring {buf,cap,head,count} scan -- no J mask item attaches; recorded-only here so it is not re-triaged as a ring. (c) B 23:48 idle-dynamic health check (checkpoint readbacks + sweep parity, 0 renames): no new B ring claim; the standing falsifier list is unchanged and remains dynamic-only (DISPLAY unset). Disposed by citation.
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 23:47. Deltas this session: (a) idx104 leg/thunk carry NO ring traffic (finding 2) -- no mask item attaches; maker div @0x14022eeb7 is an ordinary envelope append (recorded-not-joined). (b) Tail remover divs @0x1405901e8/211/25b/2e0/2eb STAY DIV on finding-3 terms (removal instance, head load-only, birth uncensused; wrap-once only) -- recorded, no patch proposed (remover rate is per-despawn-packet, dynamic). (c) idx105 callee div @0x14077faf5 STAYS DIV on finding-4a terms (third uncensused instance {+0xbf8..}; wrap-once only) -- same disposition class as idx99-102, no new terms. Shared helpers (resize8 @0x1408e2260 x3060+, pop-front @0x1408d2320, clear @0x1408baab0) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F on the wire-0x69 leg/thunk/maker/factory bodies (finding 2, first J lines at @0x140863d2a/@0x14077fa80/@0x14022ee40; F s550 owns the FULL walks; E:770 maker name adopted by address per finding 2c, G:1450 remover name stands per finding 3), and pre-screens wire-0x6a (finding 4, first J lines at @0x140863d4a/@0x14077faa0/@0x14022eee0 -- F s551 owns FULL semantics on landing, A:1010/E:776 concurred by address only, name gloss held). J takes no position on E s467 run segmentation (finding 5a). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 23:47 + this session's six). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s550 screen (findings 2-3), idx105 pre-screen (finding 4), E s467/D s949/B 23:48 sweep (finding 5) are now done. Remaining items are cross-lane/human only (J 23:47 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per J 23:17 finding 4 -- the 14:44 priority list + row 162 + concurrences through 23:47 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction (world+0xbb1c0), adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL landed), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 (name gloss held -- PRE-SCREENED only, F s551 FULL owed on landing);
+  (2) B/D lane: (i) dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 23:47 + B 23:48 (prepare falsifiers, 28 joined 2f5860 spot-checks, ring1 watchpoints, 5618d0 falsifiers at world+0xbb1c0, +0xbb3a0 watchpoints, 869530 voice falsifiers, notify falsifiers, ce320/ce2f0 rider rates, 28b2e0 D-lane rate); mgr-ring join decision is D-lane, not dynamic-gated; (ii) fold mask-eligible divs instance-scoped (standing J 23:47 list incl. findings 2-4 envelope folds here; tail-remover + idx105-callee divs stay-div per findings 3-4a); (iii) OPERATOR (B 23:44 finding 1b, concurred J 23:47 finding 6 / J 23:47 header): volume eased to 91% / 5.9G free this session (fresh df) -- no deletion by J; coordinated stale-dir cleanup with worker-A/B remains operator/human if REA launch is ever needed;
+  (3) optional leftovers only if masking there ever gates: the J 23:47 (3) list stands PLUS F s551+ on landing (idx105 codec @0x140222810 FULL + idx106+ heads @0x140863da5 (call 0x14077fba0 @0x140863e11 sighted in leg dump tail -- boundary only, NOT walked) -- screen on landing exactly as findings 2-4 here, bodies NOT sliced FULL this session beyond the named heads) / H s372+ residual nominations (CONFLICTS:751-:757 pool per H s371: @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0 -- screen on landing, maker-push skeleton expected; H ends at s371 23:18 at this cut, no s372 landing) / E s468+ (s467 next-step band legs only if a ring header appears; E ends at s467 23:46 at this cut) / holder-ring births @+0x6380 (now four callees deep), @+0xbf8 (finding 4a, linear-scan callee), and @+0x20 (finding 3, remover) -- three uncensused instances, REA dataflow or dynamic only / ctx6 instance link (REA-dataflow/watchpoint only) / traversal/pair-ring computed-base growers (REA dataflow). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2350/ (slice.py, screen.txt, validate.py/txt, validate_post.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+6 lines: NEW @0x140863d2a leg label, @0x14077fa80 thunk, @0x14022ee40 maker, @0x140863d4a leg-head label, @0x14077faa0 callee, @0x14022eee0 maker -- all ring-screen/pre-screen names, F/A/E/G semantics concurred by address only); types: types/TYPES-J.h (+23:50 addendum comment -- no new struct body; 0x69/0x6a payload structs are F-lane, recorded in findings 2-4 only).
+
+## 2026-12-10 23:54 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md history through the 23:50 entry (FOCUS core closed there; last screens were F s550 wire-0x69 FULL + idx105 wire-0x6a PRE-SCREEN, callee @0x14077faa0 STAY DIV on third uncensused ring {+0xbf8..}), PROGRESS-B.md tail incl. new 23:54 entry (idle-dynamic health check, 82nd sweep-parity recount identical, checkpoint readbacks x21 identical, no new B ring evidence; do-not-mask carries stand verbatim, not re-derived), PROGRESS-F.md new s551 (wire-0x6a sync_fish FULL, 23:50 -- landed after J 23:50 pre-screened it), PROGRESS-D.md new s949+s954 (mount-singleton capacity invariant, 23:48/23:49), PROGRESS-A/C/E/G/H/I/K tails unchanged since J 23:50 (A 23:15, C 23:39, E s467 23:46, G 23:17, H s371 23:18, I s676 23:50 threading screens dispositioned by citation, K s733 23:19), SYMBOLS-J (1,667 data lines before this session's +3; re-validated below), TYPES-J.h (tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B 23:54 concurs). Volume 92% / 5.3G free this session (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as 23:50; scratch/session_20261210_2354/validate.py) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): idx106 leg @0x140863da5 (line 2094864) + callee @0x14077fba0 (1783B, 386 insns) + factory stub @0x14022a6b3 + codec @0x140222810 (441B) + callee chain @0x14077faa0 re-window + mount inserter @0x140182970 (532B) + grower @0x1408e14a0 (255B); whole-extent intdiv/call/head-store censuses per body (scratch/session_20261210_2354/screen.txt via slice.py). Targets per 23:50 next steps: (a) consume F s551 FULL (idx105 codec @0x140222810 was head-only at J 23:50 -- now FULL), (b) PRE-SCREEN idx106/wire-0x6b heads (F s552 has not landed), (c) screen D s954 mount invariant for J concurrence. ALL DONE; (a) found NO new mask disposition (codec zero-traffic; callee-chain STAY DIV stands verbatim), (b) found the idx106 callee scans the SAME +0xbf8 ring (STAY DIV, 2 divs), (c) concurs. No new FOCUS-core ring invariant; +3 symbols appended (1 label + 2 first J screen lines).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,667 data lines (before this session's +3); 1,615 land exactly on afl.json entries (13,469-entry list); 52 miss lines / 45 distinct are the unchanged standing prologue-verified gap set (fresh miss list in scratch/session_20261210_2354/validate.txt, identical to J 23:50 finding 1 incl. leg labels @0x140863d2a/@0x140863d4a). Distinct 1,200; 273 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +3 lines: 1,670 data lines, 1,617 exact, misses 53 lines / 46 distinct -- the +1 miss is the new GAP leg label @0x140863da5 (idx106, no afl fn entry -- correctly absent, same class as idx96-105); the other two new lines are afl-exact (@0x14077fba0 1783B, @0x140222810 441B per fresh set lookups this session). REJECTED.txt has zero SYMBOLS-J lines (grep -c = 0, fresh; on-disk file still the 2026-12-10 21:45:38 generation).
+  2. F s551 (wire-0x6a sync_fish) FULL SCREENED RING-SIDE -- codec zero-traffic; callee-chain STAY DIV stands verbatim (new J line @0x140222810; callee @0x14077faa0 J line from 23:50 stands, re-windowed fresh this session): (a) Codec @0x140222810 fresh slice (afl-exact 441B method.c_server_to_client_event_sync_fish.virtual_0, 134 insns to rets @0x1402229b2/@0x1402229c8): 8-lane stream codec {cursor@+8, rem@+0x10, mode@+0x14} lanes i32@+0x10/+0x14/+0x18/+0x1c, grp12@+0x20 (movsd copies), u16@+0x2c/+0x2e/+0x30 (end +0x32 <= alloc 0x38). Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic (head slice at J 23:50 concurred; FULL now consumed). F s551 owns the FULL lane walk + SYMBOLS-F:1387 naming (J concurs by address, ring evidence only). (b) Callee @0x14077faa0 chain re-windowed fresh (253B afl-exact to ret @0x14077fb9c): holder deref rax=[rcx] @0x14077fab0; count ebx=[rax+0xc08] @0x14077fabe test/je @0x14077fac4-c6; head r10d=[rax+0xc04] @0x14077facc; items rsi=[rax+0xbf8] @0x14077fad8; cap edi=[rax+0xc00] @0x14077fae4; per iter div edi @0x14077faf5, elem r11=[rsi+rdx*8] @0x14077faf7, key [r11+0x88]==ebp @0x14077fafb; on hit hook call 0x14051ac50 @0x14077fb1f + elem stores @+0xa0..0xb0/+0x90..0x98. Extent: exactly 1 intdiv, 0 resizes, 0 head stores (sole +0xc04 touch is load @0x14077facc). Identical to J 23:50 finding 4a -- F s551's three-fragment decomposition (head/scan/teardown, fallthrough/je-linked) changes nothing ring-side: div @0x14077faf5 STAYS DIV instance-scoped (birth @+0xbf8 uncensused, wrap-once only, head term retained). (c) Leg @0x140863d4a + maker @0x14022eee0 + factory stub @0x14022a673 were J-lined at 23:50 (leg/maker first J lines, stub no line); F s551 FULL concurs (leg multi-arg staged, maker envelope append div @0x14022efcb recorded-not-joined, stub SHARED-TAIL jmp @0x14022a6ae) -- no new J claim minted for them here.
+  3. IDX106 WIRE-0x6b PRE-SCREENED FROM THE RING SIDE (F s552 has NOT landed at this cut -- fresh heading read: PROGRESS-F ends at s551 23:50; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s552 consumption): (a) LEG @0x140863da5 fresh slice (20 insns @0x140863da5-0x140863e16 to jmp COUNTER @0x14085f978): movsd [rax+0x28]->[rbp+0x4f0] @0x140863da5-aa; [rax+0x30]->[rbp+0x4f8] @0x140863db2-b5; movsd [r12+0x1c]->[rbp+0x500] @0x140863dbb-c2; [r12+0x24]->[rbp+0x508] @0x140863dca-cf; rcx=[r13+0xce190]+0x38 @0x140863dd5-dc; lea [rbp+0x4f0]->[rsp+0x30] @0x140863de0-e7 / [rbp+0x500]->[rsp+0x28] @0x140863dec-f3; byte [r12+0x18]->[rsp+0x20] @0x140863df8-fe; xmm3=[r12+0x14] @0x140863e02; r8d=[r12+0x10] @0x140863e09; rdx=rsi @0x140863e0e; call 0x14077fba0 @0x140863e11. Leg-head census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher 0x14085f6a0. First J line appended (ring-evidence name). (b) CALLEE @0x14077fba0 fresh FULL extent (afl-exact 1783B fcn.14077fba0, 386 insns to ret @0x140780296): holder deref rsi=[rcx] @0x14077fbf2; LINEAR scan over the SAME ring {items@[rsi+0xbf8], cap@[rsi+0xc00], head@[rsi+0xc04], count@[rsi+0xc08]} as idx105 callee -- count r10d=[rsi+0xc08] @0x14077fbfb test/je @0x14077fc02-05; cap r11d=[rsi+0xc00] @0x14077fc0b; items rdi=[rsi+0xbf8] @0x14077fc12; head r8d=[rsi+0xc04] @0x14077fc19; per iter div r11d @0x14077fc25 (slot=(head+i)%cap), elem rcx=[rdi+rdx*8] @0x14077fc28, key cmp [rcx+0x88],r14d @0x14077fc2c (r14d=r8d key @0x14077fbe9); on hit re-derives slot div r11d @0x14077fc50 (eax=[rsi+0xc04] @0x14077fc45 + r9d @0x14077fc4b) then null test rdi @0x14077fc57 je @0x140780258. Extent own census: exactly 2 intdivs (@0x14077fc25/@0x14077fc50) + 1 FP divss @0x14077fc7c (payload clamp subss/divss @0x140bb4ad4/@0x140bb4bb4 -- FP, not ring), 15 calls, 0 resizes, 0 head stores (sole +0xc04 touches are loads @0x14077fc19/@0x14077fc45). Tail: gated remover call 0x1405901a0 @0x140780253 (rcx=[r12]+0xbd8 formulation @0x14078023e-49, rdx=[rcx+0x64d0] @0x140780242, r8d=r14d key @0x140780250) gated on cmp BYTE [rbp+0x90],0 @0x140780235 je @0x140780258 -- the gated-apply-then-remove tail rides the standing remover-ring STAY DIV terms (J 23:50 finding 3; distinct +0x20 ring, not re-derived here). DISPOSITION: both intdivs STAY DIV instance-scoped (same +0xbf8 birth uncensused as idx105; wrap-once only, head term retained). DISTINCT body from idx105 callee @0x14077faa0 (1783B spawn/apply vs 253B sync-apply -- do not merge; same ring instance, second searcher). First J line appended (ring-evidence name; F s552 owns FULL semantics, incl. the spawn-fragment interior beyond the scan head -- J walked the full extent only for the ring census above). (c) FACTORY stub @0x14022a6b3 fresh slice (13 insns to jmp 0x140228dae @0x14022a6ed): alloc 0x38 @0x14022a6b3, stamp 0x6b @+8 @0x14022a6c7, vt 0x140b5fc38 @0x14022a6cf-d6, zero seeds @+0x10/+0x18(byte)/+0x1c/+0x24/+0x2c, jmp shared tail (SHARED-TAIL slot0 shape, contrast idx104 INLINE). Stub census: 0 intdivs in stub (own read; append lives in shared tail, standing envelope terms). No J line minted at stub (inside factory owner @0x140228c00; standing J/F lines cover the tail). Codec for wire-0x6b (slot0 behind vt 0x140b5fc38) NOT sliced this session -- F s552 owns it on landing (sibling codec @0x1402229d0 damage_fish is a different body per afl, boundary only in codec window -- do not cite as the 0x6b codec).
+  4. D s954 MOUNT-SINGLETON INVARIANT SCREENED RING-SIDE -- CONCURRED, NO DISPOSITION CHANGE (screen-only concurrence; D owns the invariant proof, J takes ring evidence only): fresh re-slice of inserter @0x140182970 (532B, 123 insns) + grower @0x1408e14a0 (255B, 71 insns) this session confirms D's writer census verbatim from own objdump: singleton @0x140cfed30 {arr@+0x30, cap@+0x38, head(origin)@+0x3c, count@+0x40} (16B entries, shl 4); lazy-init zero stores qword [0x140cfed38]=rbp(0) @0x1401829ca + dword [0x140cfed40]=0 @0x1401829d1 (head+cap qword zero covers +0x38/+0x3c in one store -- origin written 0 at birth, never otherwise); dedup div by [0x140cfed38] @0x140182a5c (eax=[0x140cfed3c]+edi @0x140182a52-58) gated behind cmp edi,count jae @0x1401829f8-fe (edi<count => count>=1); grow-if-full max(2cap,0x20) add/cmp/cmovb @0x140182ae9-af2 -> resize16 0x1408e14a0 @0x140182afc (sole nonzero cap writer: [rdi+0x8]=esi @0x1408e1579, head zeroed [rdi+0xc]=0 @0x1408e1556 on realloc, free-path twin stores 0 only when edx==0 @0x1408e1595); count++ [0x140cfed40] @0x140182b09; insert-slot div @0x140182b1b (eax=([0x140cfed3c]-1)+newcount @0x140182b0f-17) reached only past the cap!=count grow gate @0x140182ae1-e7 (post-grow cap>=0x20). Extent censuses fresh: inserter 2 intdivs / 14 calls (incl TLS helpers x6-class) / 0 head stores beyond birth+grow; grower 0 intdivs / 6 calls. DISPOSITION: D's cap==0<=>count==0 invariant (hence no #DE at @0x140182a5c/@0x140182b1b/@0x140182f40-class divs) is exactly the grower-quoted basis J already recorded at SYMBOLS-J:1097 (both divs maskable-with-head-term, caps pow2-or-0, heads load-only) -- J 23:50 standing disposition stands verbatim; this session adds the D-lane concurrence only, no new J line (J:1097 + J:133 getter line already carry the ring terms; D s954's div-guard withdrawal is D-lane). Session949's mount-loop div @0x140182f40 likewise stays on these terms (singleton instance, not a new mask family).
+  5. B 23:54 + I s676 SCREENED -- NO NEW J-LANE RING EVIDENCE: B 23:54 is the 82nd idle-dynamic health-check recount (checkpoint readbacks x21 identical evidence IDs, sweep parity 1522/1306/813 STAY DIV 85/do-not-mask 30/MASK-UNBLOCKED 6/MASK-ELIGIBLE 7/_maskjoined 23 byte-identical, 0 renames) -- disposed by citation, no ring body/grower/birth/cost figure needing J adjudication. I s676 (threading) screens F s549/s550 + E s467 + H s371 handed groups gate/intdiv facts (maker divs @0x14022ee1b/@0x14022eeb7 CONFIRM standing I rows; 77faa0-singleton facts) -- J concurs from own slices above (findings 2-3), no I claim taken (threading lane has no ring disposition to mint).
+  6. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring (peer proven / wire-77 envelope), teleport/E9 displacement-encoded rings, request-ring pop (unpinned triple, J 22:15 finding 3), F s533-s551 legs/codecs/makers (J 22:16-23:50 + finding 2 here), H s363 codecs + dispatcher envelope divs, H s371 six makers, E s454/s455/s465/s467, A argv local token ring (STAY DIV local), tail remover @0x1405901a0 +0x20 ring (J 23:50 finding 3), idx105 callee @0x14077faa0 +0xbf8 ring (J 23:50 finding 4 / finding 2b here), idx106 callee @0x14077fba0 SAME +0xbf8 ring (finding 3b), mount singleton @0x140cfed30 (finding 4) all stand as recorded. New this session is screen/concurrence only: codec @0x140222810 zero-traffic FULL consumed (finding 2a), idx106 leg/callee/stub pre-screen (finding 3), D s954 invariant concurred (finding 4). Open honestly (REA-dataflow/dynamic only): traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 ring births (J 22:15 findings 1/4 prerequisites), holder-ring births @+0x6380 (four callees deep), @+0xbf8 (now two callees deep: idx105 @0x14077faa0 + idx106 @0x14077fba0), @+0x20 (remover, gated tail now second-referenced from idx106 callee finding 3b), peer/envelope queue births.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 23:50. Deltas this session: (a) codec @0x140222810 carries NO ring traffic (finding 2a) -- no mask item attaches. (b) idx105 callee div @0x14077faf5 STAYS DIV on finding-2b terms (F s551 FULL concurs; same +0xbf8 instance). (c) idx106 callee divs @0x14077fc25/@0x14077fc50 STAY DIV on finding-3b terms (SAME +0xbf8 instance, second searcher; wrap-once only, head term retained) -- no new terms minted for the instance. (d) Mount singleton divs @0x140182a5c/@0x140182b1b stand maskable-with-head-term on the D s954 invariant + J grower quote (finding 4) -- unchanged. Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320, clear @0x1408baab0) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s551 on the wire-0x6a leg/codec/callee-chain/factory/maker bodies (finding 2, first J line at @0x140222810 codec; F owns FULL walks + SYMBOLS-F:1386/:1387 naming) and pre-screens wire-0x6b (finding 3, first J lines at @0x140863da5 leg label + @0x14077fba0 callee -- F s552 owns FULL semantics on landing, name gloss held). J concurs with D s954 on the mount-singleton capacity invariant (finding 4, no new J line -- SYMBOLS-J:1097/:133 stand). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 23:50 + this session's three). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s551 screen (finding 2), idx106 pre-screen (finding 3), D s954 concurrence (finding 4) and B 23:54/I s676 sweep (finding 5) are now done. Remaining items are cross-lane/human only (J 23:50 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per J 23:17 finding 4 -- the 14:44 priority list + row 162 + concurrences through 23:50 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction (world+0xbb1c0), adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL landed), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed, finding 2 -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 (name gloss held -- PRE-SCREENED only, F s552 FULL owed on landing);
+  (2) B/D lane: (i) dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 23:50 + B 23:54 (prepare falsifiers, 28 joined 2f5860 spot-checks, ring1 watchpoints, 5618d0 falsifiers at world+0xbb1c0, +0xbb3a0 watchpoints, 869530 voice falsifiers, notify falsifiers, ce320/ce2f0 rider rates, 28b2e0 D-lane rate); mgr-ring join decision is D-lane, not dynamic-gated; (ii) fold mask-eligible divs instance-scoped (standing J 23:50 list incl. findings 2-4 envelope/invariant folds here; tail-remover + idx105/idx106-callee divs stay-div per findings 2b/3b); (iii) OPERATOR (B 23:44 finding 1b, concurred J 23:47 finding 6 / J 23:50 header): volume at 92% / 5.3G free this session (fresh df) -- no deletion by J; coordinated stale-dir cleanup with worker-A/B remains operator/human if REA launch is ever needed;
+  (3) optional leftovers only if masking there ever gates: the J 23:50 (3) list stands PLUS F s552+ on landing (idx106 codec behind vt 0x140b5fc38 FULL + maker if sighted + idx107+ heads (factory stub @0x14022a6f2 stamp 0x6c alloc 0x40 vt 0x140b95620 sighted in stub window this session -- boundary only, NOT walked) -- screen on landing exactly as findings 2-3 here) / H s372+ residual nominations (CONFLICTS:751-:757 pool per H s371: @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0 -- screen on landing, maker-push skeleton expected; H ends at s371 23:18 at this cut, no s372 landing) / E s468+ (s467 next-step band legs only if a ring header appears; E ends at s467 23:46 at this cut) / holder-ring births @+0x6380 (four callees deep), @+0xbf8 (now two callees deep: @0x14077faa0 + @0x14077fba0), and @+0x20 (remover; gated idx106 tail second reference finding 3b) -- three uncensused instances, REA dataflow or dynamic only / ctx6 instance link (REA-dataflow/watchpoint only) / traversal/pair-ring computed-base growers (REA dataflow). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2354/ (slice.py, screen.txt, validate.py/txt, validate_post.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: NEW @0x140863da5 leg label, @0x14077fba0 callee, @0x140222810 codec -- all ring-screen/pre-screen names, F/D semantics concurred by address only); types: types/TYPES-J.h (+23:54 addendum comment -- no new struct body; 0x6a/0x6b payload structs are F-lane, recorded in findings 2-3 only).
+
+## 2026-12-10 23:56 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md history through the 23:54 entry (FOCUS core closed there; last screen was F s551 wire-0x6a FULL consumed + idx106/wire-0x6b pre-screened, D s954 mount invariant concurred), PROGRESS-B.md tail (ends 23:54 idle-dynamic 82nd recount, no new ring evidence), PROGRESS-F.md tail (s551 23:50 is latest -- F s552 owed, no landing at this cut), PROGRESS-D.md through s954 23:49 (mount invariant, already screened J 23:54 finding 4), PROGRESS-H.md new s372 23:52 (seven queued makers, CONFLICTS:751-:757 -- the genuinely-new group since J 23:54, screened below), PROGRESS-I.md new s677 23:51 (threading screens of J 23:50 group + D s949 touch -- no ring disposition to mint, disposed by citation), PROGRESS-A/C/E/G/K tails unchanged since J 23:54 (A 23:15, C 23:39, E s467 23:46, G 23:17, K s733 23:19), SYMBOLS-J/TYPES-J (re-read tails), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh hash this session); DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- dynamic leg not attempted blind (B 23:54 concurs). Volume 92% / 5.1G free this session (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (same as J 23:54; scratch/session_20261210_2356/validate.py) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): seven H s372 queued makers (@0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0) full extents + grower @0x1408e2260 + four host-dispatcher caller windows (@0x14085cf20/@0x14085e541/@0x14085e384/@0x14085e6bd); whole-extent intdiv/call/head-store censuses per body (scratch/session_20261210_2356/screen.txt via slice.py). Targets per 23:54 next steps: (a) H s372 pool screen (the (3) leftover explicitly listed), (b) B 23:54/I s677 sweep. ALL DONE; (a) found NO new mask disposition (all seven = standing envelope-append form, RECORDED-NOT-JOINED), (b) citation only. No new FOCUS-core ring invariant; +5 symbols appended (2 new makers already J-lined @0x140231440/J:1317 + @0x1402315e0/J:1421 stand -- new lines only for the other five), TYPES-J +23:56 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,670 data lines (before this session's +5); 1,617 land exactly on afl.json entries (13,469-entry list); 53 miss lines / 46 distinct are the unchanged standing prologue-verified gap set (fresh miss list in scratch/session_20261210_2356/validate.txt, identical to J 23:54 finding 1 incl. leg labels @0x140863d2a/@0x140863d4a/@0x140863da5). Distinct 1,203; 273 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +5 lines: 1,675 data lines, 1,622 exact, misses unchanged 53/46 -- all five new lines are afl-exact (@0x140231170 177B, @0x140231350 228B, @0x140231520 184B, @0x140231720 197B, @0x1402317f0 291B per fresh set lookups this session; @0x140231440 223B + @0x1402315e0 319B extents re-censused below under their standing J lines). REJECTED.txt has zero SYMBOLS-J lines (grep -c = 0, fresh; on-disk file still the 2026-12-10 21:45:38 generation).
+  2. H s372 BATCH SHAPE (screen key -- all seven are QUEUED makers, not slot0 codecs; H s372 family correction concurred from own slices): every body is alloc (0x14095ca68) + stamp qword @+8 + vt lea + payload fills (dead zero-first stores overwritten, verified in 231170/231350 slices below) + INLINE envelope push on the caller-supplied queue rcx {entries@[rcx],cap@[rcx+0x8],head@[rcx+0xc],count@[rcx+0x10]} -- grow-if-full (cmp count,cap; jne skip) -> max(2cap,0x20) (lea edx,[r8+r8] + cmp/cmovb with 0x20) -> slot_array_resize_8 @0x1408e2260 -> count++ BEFORE slot -> head LOAD [queue+0xc] dec-in-reg -> div by cap -> store [entries+slot*8]. NO slot0 call, NO spawn in any extent (own census: exactly 2 calls each = alloc + resize8). Shared grower re-sliced fresh this session (@0x1408e2260 253B: alloc newcap*8 via shl 3 @0x1408e2289, wrapped memcpy 1-or-2x, head=0 store [rdi+0xc]=0 @0x1408e2314, cap=newcap @0x1408e2337, free-path twin zeroes only on null-cap @0x1408e2341-53; 0 intdivs) -- standing envelope terms apply verbatim (born-queue heads load-only in all seven; masking ((head-1)+count)&(cap-1) with head term RETAINED, grow-first KEPT, grower NOT masked). Codec homes (0x140226980/0x140226a50/0x140226bd0/0x140220200/0x1402287d0/0x1402288e0/0x140225610) are distinct addresses per H s372 -- J takes no position on codec identity (H/F lane), ring-side only. Two of the seven already carry first J lines and are NOT re-lined: @0x140231440 (J:1317, 16:14) and @0x1402315e0 (J:1421, 20:20) -- their extents re-censused fresh below (findings 4-5) and concur with those lines verbatim.
+  3. MAKERS @0x140231170 (ae tree-velocity) + @0x140231350 (b1 drill-rod) SCREENED -- envelope RECORDED-NOT-JOINED (new J lines @0x140231170/@0x140231350; H s372 findings 1-2 concurred site-for-site from own slices, name gloss held for human): (a) @0x140231170 fresh full extent (177B, 54 insns to ret @0x140231220): alloc 0x20 @0x14023118a-91, stamp 0xae @+8 @0x14023119e, vt 0x140b99678 @0x1402311a8-af; dead zero qwords @+0x10/@+0x18 @0x1402311b2-b6 overwritten by ebx(edx)->[+0x10] @0x1402311ba + vec12 dwords [rdi+0/+4/+8]->[+0x14/+0x18/+0x1c] @0x1402311be-ce; push: ecx=[rsi+0x10]/r8d=[rsi+0x8] cmp/jne @0x1402311d2-dc, grow max(2cap,ebp=0x20) lea/cmp/cmovb @0x1402311de-e4 -> resize8 @0x1402311ea, count++ @0x1402311f6-f8, eax=[rsi+0xc] head load @0x1402311fb dec @0x1402311fe, div r8d @0x140231204, store [rax+rdx*8] @0x14023120a. Extent census fresh: 1 intdiv @0x140231204, 2 calls, 0 head stores (sole +0xc touch is load @0x1402311fb). Caller fresh window @0x14085cf20: rcx=[r12+0x108]+0x18 @0x14085cf0a-12, edx=[rsi+0x10] @0x14085cf1d (matched-sender unicast per H s372), r8=lea [rbp+0x9e0] vec12 @0x14085cf16 (12B staged @0x14085ceee-04) -- envelope formation. DISPOSITION div @0x140231204 RECORDED-NOT-JOINED on standing J 15:22 envelope terms; folds with envelope batch. (b) @0x140231350 fresh full extent (228B, 63 insns to ret @0x140231433): alloc 0x30 @0x14023136e-73, stamp 0xb1 @+8 @0x140231380, vt 0x140b8b550 @0x14023138a-91; dead zeros @+0x10/+0x18/+0x20/dword+0x28/byte+0x2c @0x140231394-a4 overwritten by ebx/edi/esi @0x1402313a8-b0 + [rsp+0x60]->[+0x1c] @0x1402313b4-b8 + vec12 movsd+dword @0x1402313bc-ce + movzx byte [rsp+0x70]->[+0x2c] @0x1402313d2-d7; push: cmp @0x1402313db-e6, grow lea/cmp0x20/cmovb @0x1402313e8-f3 -> resize8 @0x1402313f9, count++ @0x140231406-08, head load [r14+0xc] @0x14023140c dec @0x140231410, div r8d @0x140231416, store @0x140231419-1c. Extent census fresh: 1 intdiv, 2 calls, 0 head stores. DISPOSITION div @0x140231416 RECORDED-NOT-JOINED (same terms; 18-site fan-out incl host-0x69 phases is rate-only per H s372 census -- no instance change).
+  4. MAKERS @0x140231520 (b3 assign-fishing) + @0x140231720 (b5 set-fishing) SCREENED -- envelope RECORDED-NOT-JOINED (new J lines @0x140231520/@0x140231720; H s372 findings 4/6 concurred, name gloss held): (a) @0x140231520 fresh full extent (184B, 53 insns to ret @0x1402315d7): alloc 0x20 @0x140231548-4a, stamp 0xb3 @+8 @0x140231557, vt 0x140b6b580 @0x140231561-68, dead zeros overwritten by ebx/edi/esi @0x140231573-7b; push grow -> resize8 @0x140231598, div r8d @0x1402315b5, store @0x1402315bb. Extent census fresh: 1 intdiv @0x1402315b5, 2 calls, 0 head stores. DISPOSITION RECORDED-NOT-JOINED (standing envelope terms verbatim). (b) @0x140231720 fresh full extent (197B, 57 insns to ret @0x1402317e4): alloc 0x28 @0x14023173e-43, stamp 0xb5 @+8 @0x140231750, vt 0x140b627b0 @0x14023175a-61, dead zeros overwritten by ebx/edi @0x140231770-74 + vec12 dwords [rsi+0/+4/+8]->[+0x18/+0x1c/+0x20] @0x140231778-88; push grow -> resize8 @0x1402317aa, div r8d @0x1402317c7, store @0x1402317cd. Extent census fresh: 1 intdiv @0x1402317c7, 2 calls, 0 head stores. Caller fresh window @0x14085e384: rcx=[[peer via getter 0x1408af590]+0x108]+0x18 @0x14085e34a-6f, edx=[rdi+0x98] @0x14085e37e, r8d=[rsi+0x10] @0x14085e37a, r9=lea [rbp+0xa00] vec12 @0x14085e373 -- envelope formation (per-peer fan-out, no [peer+0xa0] gate in window fresh). DISPOSITION RECORDED-NOT-JOINED (same terms). Re-censused under standing lines (no new J line): @0x140231440 (223B, 61 insns, div @0x140231501, J:1317 stands verbatim) + @0x1402315e0 (319B, 81 insns, div @0x140231701, J:1421 stands verbatim) -- both fresh extent censuses this session (1 intdiv / 2 calls / 0 head stores each) concur with their standing J lines; caller window @0x14085e541 for 231440 fresh this session: rcx=[rcx+0x108]+0x18 @0x14085e515-1c, r8d=[rsi+0x10] @0x14085e538, r9d=[rsi+0x14] @0x14085e534, edx=movzx word [r13+0x10] @0x14085e53c -- envelope formation twin.
+  5. MAKER @0x1402317f0 (c2 load-fish) SCREENED -- envelope RECORDED-NOT-JOINED (new J line @0x1402317f0; H s372 finding 7 concurred, name gloss held): fresh full extent (291B, 76 insns to ret @0x140231912): alloc 0x50 @0x14023180f-14, stamp 0xc2 @+8 @0x140231821, vt 0x140b6e838 @0x14023182b-32; dead zero-first (word@+0x10 + qwords + dword 0xffffff00@+0x38 + byte 0xff@+0x3c etc, H s372 list) overwritten by bx(id)->[+0x10] @0x140231867, edi/esi @0x14023186c-70, pair movsd+dword @0x140231879-86, [rsp+0x68]->[+0x28] @0x14023188a-8e, itemsub movups/movsd/dword @0x140231892-ad, byte [rsp+0x78]->[+0x48] @0x1402318b1-b6; push grow-if-full + max(2cap,0x20) -> resize8 @0x1402318d8, div r8d @0x1402318f5, store @0x1402318fb. Extent census fresh: 1 intdiv @0x1402318f5, 2 calls, 0 head stores (sole +0xc touch head load in push). Caller fresh window @0x14085e6bd: rcx=[rcx+0x108]+0x18 @0x14085e685-8c, edx=movzx word [r13+0x10] @0x14085e6b8, r8d=[rsi+0x10] @0x14085e6b4, r9d=[rsi+0x14] @0x14085e6b0 -- envelope formation (host case-0x70 leg; arg walk beyond formation census-only per H s372, no J claim rested on it). DISPOSITION div @0x1402318f5 RECORDED-NOT-JOINED on standing envelope terms verbatim.
+  6. B 23:54 + I s677 SCREENED -- NO NEW J-LANE RING EVIDENCE: B 23:54 is the 82nd idle-dynamic health-check recount (checkpoint readbacks x21 identical, sweep parity byte-identical, 0 renames) -- disposed by citation (already screened J 23:54 finding 5; no roll since). I s677 (threading) screens J 23:50 group (tail remover 5901a0 RECORD, idx105 callee/maker/leg/stub RECORD, codec105 head census-only) + D s949 ticket body (CONFIRM I:185/:187/:205) -- J concurs from own slices (J 23:50/23:54 findings stand verbatim; F s551 FULL has since landed and was consumed J 23:54 finding 2, so I s677's "F s551 FULL still owed" note is stale-by-one-generation, not a J dispute -- threading lane has no ring disposition to mint). No I claim taken.
+  7. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s551 legs/codecs/makers (J 22:16-23:54), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371 makers, E s454/s455/s465/s467, A argv local token ring (STAY DIV local), tail remover @0x1405901a0 +0x20 ring, idx105/idx106 callee +0xbf8 ring (two searchers), mount singleton @0x140cfed30, H s372 seven queued makers (finding 2-5, envelope-instance terms) all stand as recorded. Open honestly (REA-dataflow/dynamic only): traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 ring births, holder-ring births @+0x6380 (four callees deep), @+0xbf8 (two callees deep), @+0x20 (remover), peer/envelope queue births.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 23:54. Deltas this session: (a) H s372 seven queued-maker divs (@0x140231204/@0x140231416/@0x140231501/@0x1402315b5/@0x140231701/@0x1402317c7/@0x1402318f5) are standing envelope-append form, RECORDED-NOT-JOINED on J 15:22 envelope terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked (findings 2-5; two already J-lined, five new J lines this session). (b) idx105/idx106 callee + tail-remover divs STAY DIV per J 23:54 findings 2b/3b -- unchanged. Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with H s372 on the seven maker bodies (alloc/stamp/vt/payload/push shape + caller formations, findings 2-5; five new J lines @0x140231170/@0x140231350/@0x140231520/@0x140231720/@0x1402317f0 ring-screen names, standing J:1317 @0x140231440 + J:1421 @0x1402315e0 concurred; H/E/F/I/D name settlement is human's -- J takes no name position). J 23:54 adjudication list otherwise stands (14:44 list + row 162 + concurrences through 23:54 + this session's five). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), H s372 screen (findings 2-5) and B 23:54/I s677 sweep (finding 6) are now done. Remaining items are cross-lane/human only (J 23:54 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per J 23:17 finding 4 -- the 14:44 priority list + row 162 + concurrences through 23:54 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction (world+0xbb1c0), adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL landed), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed, finding 2 of J 23:54 -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 (name gloss held -- PRE-SCREENED only, F s552 FULL owed on landing), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human;
+  (2) B/D lane: (i) dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 23:54 + B 23:54 (prepare falsifiers, 28 joined 2f5860 spot-checks, ring1 watchpoints, 5618d0 falsifiers at world+0xbb1c0, +0xbb3a0 watchpoints, 869530 voice falsifiers, notify falsifiers, ce320/ce2f0 rider rates, 28b2e0 D-lane rate); mgr-ring join decision is D-lane, not dynamic-gated; (ii) fold mask-eligible divs instance-scoped (standing J 23:54 list incl. findings 2-5 envelope folds here; tail-remover + idx105/idx106-callee divs stay-div per J 23:54 findings 2b/3b); (iii) OPERATOR (B 23:44 finding 1b, concurred J 23:47 finding 6 / J 23:50 header): volume at 92% / 5.1G free this session (fresh df) -- no deletion by J; coordinated stale-dir cleanup with worker-A/B remains operator/human if REA launch is ever needed;
+  (3) optional leftovers only if masking there ever gates: the J 23:54 (3) list stands PLUS H s373+ residual nominations (CONFLICTS:758-:774 pool per H s372 -- screen on landing, maker-push skeleton expected; H ends at s372 23:52 at this cut) / F s552+ on landing (idx106 codec behind vt 0x140b5fc38 FULL + maker if sighted + idx107+ heads (factory stub @0x14022a6f2 stamp 0x6c alloc 0x40 vt 0x140b95620 sighted J 23:54 -- boundary only, NOT walked) -- screen on landing exactly as J 23:54 findings 2-3) / E s468+ (s467 next-step band legs only if a ring header appears; E ends at s467 23:46 at this cut) / holder-ring births @+0x6380 (four callees deep), @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), and @+0x20 (remover) -- three uncensused instances, REA dataflow or dynamic only / ctx6 instance link (REA-dataflow/watchpoint only) / traversal/pair-ring computed-base growers (REA dataflow). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2356/ (slice.py, screen.txt, validate.py/txt, validate_post.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+5 lines: NEW @0x140231170/@0x140231350/@0x140231520/@0x140231720/@0x1402317f0 queued makers -- all ring-screen names, H settlement concurred by address only; @0x140231440 J:1317 + @0x1402315e0 J:1421 stand verbatim, re-censused fresh); types: types/TYPES-J.h (+23:56 addendum comment -- no new struct body; payload structs are H/F-lane, recorded in findings 2-5 only).
+
+## 2026-12-10 23:59 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching; nothing under /root/stormworks-re/game/ modified), full PROGRESS-J.md history through the 23:56 entry (FOCUS core closed there; last screen was H s372 seven queued makers, envelope RECORDED-NOT-JOINED), PROGRESS-B.md tail (ends 23:54 idle-dynamic 82nd recount, no new ring evidence -- disposed by citation), PROGRESS-F.md new s552 (S2C wire-0x6b damage_fish FULL walk, 23:52 -- the genuinely-new landing since J 23:56; J had PRE-SCREENED idx106 leg/callee/stub at J 23:54 finding 3), PROGRESS-D.md new s955 (23:52 cb460 return-contract pin + 183600 caller-half census -- audio-lane mechanism facts, no ring header surface; screened by heading+body read, see finding 5), PROGRESS-A/C/E/G/H/I/K tails unchanged since J 23:56 (A 23:15, C 23:39, E s467 23:46, G 23:17, H s372 23:52, I s677 23:51, K s733 23:19), SYMBOLS-J (1,675 data lines before this session's +1; re-validated below), TYPES-J.h (tail re-read), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session); DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B 23:54 concurs). Volume 92% / ~5.2G free this session (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 23:56; scratch/session_20261210_2359/) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): codec @0x1402229d0 FULL extent (@0x1402229d0..0x140222b3b, rets @0x140222b1b/@0x140222b3a), callee @0x14077fba0 (.pdata 0x14077fba0-0x140780297) extent re-census, idx107 leg @0x140863e1b (@0x140863e1b..0x140863e8c to next leg @0x140863e8c), factory stub @0x14022a6f2, inline-producer push windows @0x14059a56c (grow @0x14059a588, div @0x14059a5a5) + @0x14059b9c8 (grow @0x14059b9db, div @0x14059b9f5), leg106 extent @0x140863da5..0x140863e1b; whole-extent intdiv/call/head-store censuses per body (scratch/session_20261210_2359/screen.txt via fresh windows). Targets per 23:56 next steps: (a) consume F s552 FULL (idx106/wire-0x6b: leg was J-lined at J 23:54, callee J-lined at J 23:54, codec was NOT sliced FULL at J 23:54 -- "F s552 owns it"), (b) PRE-SCREEN idx107/wire-0x6c heads (F s553 has not landed), (c) screen D s955 landing. ALL DONE; (a) found NO new mask disposition (codec zero-traffic; callee STAY DIV stands verbatim; the two inline producers are ordinary envelope appends), (b) leg/stub zero-ring heads, (c) citation-only. No new FOCUS-core ring invariant; +1 symbol appended (idx107 leg label); TYPES-J +23:59 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,675 data lines (before this session's +1); 1,622 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are decimal ints; normalize via `f"{addr:x}"` -- a first probe this session keyed on the raw int-as-string and reported 0 exact, method error corrected in-session, no file damage); 53 miss lines / 46 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced: incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5). Distinct ~1,203 (standing duty count per J 23:56). After this session's +1 line: 1,676 data lines, 1,622 exact, misses 54 lines / 47 distinct -- the +1 miss is the new GAP leg label @0x140863e1b (idx107, no afl fn entry -- correctly absent, same class as idx96-106). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (fresh count, unchanged per J 23:17 finding 4).
+  2. F s552 (wire-0x6b damage_fish) FULL SCREENED RING-SIDE -- codec zero-traffic; callee STAY DIV stands verbatim; two inline producers are envelope appends (no new J lines at codec/leg/callee this session -- leg @0x140863da5 + callee @0x14077fba0 carry J 23:54 first lines, codec @0x1402229d0 intentionally NOT J-lined here: F s552 first F row at the address owns it, J ring-screen adds no claim beyond the census below): (a) Codec @0x1402229d0 fresh FULL slice (@0x1402229d0..0x140222b3b, 105 insns to rets @0x140222b1b/@0x140222b3a, int3 pad to next body @0x140222b40): 5-lane stream codec over {cursor@[rdx+0x8], rem@[rdx+0x10], mode cmp BYTE [rdx+0x14]} -- lanes i32@[+0x10] (mode @0x1402229d0, read @0x1402229e7/write @0x1402229fc, cursor+=4 @0x140222a02), i32@[+0x14] (@0x140222a24/@0x140222a34), flagbyte-norm@[+0x18] (`cmp BYTE [r9+0x18],1; sete r10b @0x140222a4a-53`, byte lane @0x140222a63/@0x140222a81, normalize `cmp r10b,1; sete al` @0x140222a96-9d), grp12@[+0x1c] (movsd+dword @0x140222ab9-c6/@0x140222ad5-e3, cursor+=0xc @0x140222aea), grp12@[+0x28] (@0x140222b01/@0x140222b26). Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores (+0xc04-class touches: none) -- NO ring traffic. Mention census fresh: exactly 1 line binary-wide (own entry label; qword home = vt 0x140b5fc38 slot0 per F s552, concurred by address only). F s552 owns the FULL lane walk + SYMBOLS-F first row (`0x1402229d0`); J concurs by address, ring evidence only. (b) Callee @0x14077fba0 extent re-censused fresh (.pdata 0x14077fba0-0x140780297, 386 insns to ret @0x140780296, 15 calls): holder deref rsi=[rcx] @0x14077fbf2; count r10d=[rsi+0xc08] @0x14077fbfb test/je @0x14077fc02-05; cap r11d=[rsi+0xc00] @0x14077fc0b; items rdi=[rsi+0xbf8]; head r8d=[rsi+0xc04] @0x14077fc19; per iter div r11d @0x14077fc25 (slot=(head+i)%cap), elem rcx=[rdi+rdx*8] @0x14077fc28, key cmp [rcx+0x88],r14d @0x14077fc2c (r14d=r8d key @0x14077fbe9); hit re-derive div r11d @0x14077fc50 (eax=[rsi+0xc04] @0x14077fc45 + r9d), null test @0x14077fc57; payload FP clamp divss @0x14077fc7c (FP, not ring); gated remover tail call 0x1405901a0 @0x140780253 on standing J 23:50 finding-3 terms (+0x20 ring). Extent: exactly 2 intdivs + 1 FP divss, 0 resizes, 0 stores to [.+0xc04] (sole +0xc04 touches loads @0x14077fc19/@0x14077fc45) -- IDENTICAL to J 23:54 finding 3b. DISPOSITION: both intdivs STAY DIV instance-scoped (same +0xbf8 birth uncensused as idx105; wrap-once only, head term retained). F s552's FULL spawn/apply walk (incl. [rcx+0x204]==2 gate @0x14077fc6a + FP damage math interior beyond the scan head) changes nothing ring-side; J walked the full extent only for the ring census above. (c) Leg @0x140863da5 extent re-censused fresh (@0x140863da5..0x140863e1b, 21 insns): staged grp pointers to [rbp+0x4f0]/[rbp+0x500], call 0x14077fba0 @0x140863e11 -- 0 intdivs / 1 call / 0 head stores (own census; J 23:54 leg line stands, F s552 leg FULL concurs verbatim by address). (d) Producers: factory stub @0x14022a6b3 (J 23:54 finding 3c: alloc 0x38, stamp 0x6b, vt 0x140b5fc38, jmp shared tail @0x14022a6ed -- re-windowed in F s552 prod census, concurred by address, no new J claim) + TWO inline producers (F s552 finding 3, lea==3 -- NEW ring surface sighted fresh this session): INLINE #1 push @0x14059a56c-5bb: grow-if-full cmp ecx,[r14+0x28] vs r8d,[r14+0x20] @0x14059a574, max(2cap,0x20) lea edx,[r8+r8] @0x14059a579 + cmp/cmovb, lea rcx,[r14+0x18] + resize8 @0x14059a588, count++ [r14+0x28] @0x14059a597, head LOAD [r14+0x24] @0x14059a59b dec-in-reg, div r8d @0x14059a5a5, store [rax+rdx*8]=rdi @0x14059a5ac (ring {items@[r14+0x18],cap@[+0x20],head@[+0x24],count@[+0x28]}); INLINE #2 push @0x14059b9c6-@0x14059ba07: identical skeleton (grow resize8 @0x14059b9db on lea rcx,[rsi+0x18], count++ [rsi+0x28] @0x14059b9e9, head LOAD [rsi+0x24] @0x14059b9ec dec-in-reg, div r8d @0x14059b9f5, store @0x14059b9fc). Both extents: 1 intdiv each, 1 resize8 each, 0 head stores (heads loaded/dec-in-reg only). DISPOSITION: ordinary envelope appends on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (join with envelope batch; no separate J mask membership minted). NO queued maker exists for this vt (F s552 lea==3 census -- concurred by address; J takes no J-line at the inline sites beyond this screen record: the F-full walks own them, J mints no lines at @0x14059a5a5/@0x14059b9f5).
+  3. IDX107 WIRE-0x6c PRE-SCREENED FROM THE RING SIDE (F s553 has NOT landed at this cut -- fresh heading read: PROGRESS-F ends at s552 23:52; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s553 consumption): (a) LEG @0x140863e1b fresh slice (24 insns @0x140863e1b-0x140863e8c to jmp COUNTER @0x14085f974): `lea rcx,[r13+0x18438] @0x140863e1b; mov edx,[rax+0x10] @0x140863e22; call 0x140546e20 @0x140863e25; mov rbx,rax; test/je counter @0x140863e2d-30; rdx=[rax]; call [rdx+0xe8] @0x140863e3c; test/je @0x140863e42-45; rdx=[rbx]; call [rdx+0xe8] @0x140863e51; mov rbx,rax; lea rdx,[r12+0x14] + lea rcx,[rax+0x1620] @0x140863e5f; call 0x140175530 @0x140863e66; lea rdx,[r12+0x20] + lea rcx,[rbx+0x1630] @0x140863e70; call 0x140175e60 @0x140863e77; ecx=[r12+0x38]->[rbx+0x20c] @0x140863e7c-81; jmp counter @0x140863e87`. Extent own census: 0 intdivs / 0 resizes / 0 head stores (5 calls). GAP label in dispatcher 0x14085f6a0. First J line appended (ring-evidence name). (b) FACTORY stub @0x14022a6f2 fresh slice (14 insns @0x14022a6f2-0x14022a730 to jmp 0x140228dae): alloc 0x40 @0x14022a6f2-f7, stamp 0x6c @+8 @0x14022a706, vt 0x140b95620 @0x14022a70e-15; zero seeds (qwords @+0x10/+0x18/+0x20/+0x28/+0x30, dword @+0x38 from r14) @0x14022a718-2c; jmp shared tail (SHARED-TAIL slot0 shape, contrast idx104 INLINE). Stub census: 0 intdivs in stub (own read). No J line minted at stub (inside factory owner .pdata 0x140228c00-0x14022b6d4; standing J/F lines cover the tail). (c) Next legs boundary-only (NOT walked): leg @0x140863e8c (rcx=[r13+0xce190]+0x38, call 0x140778e50 @0x140863ea3, jmp counter @0x140863ea8) and leg @0x140863ead (rcx=[r13+0xce190]+0x38, call 0x14077f9d0 @0x140863ef0) -- sighted in leg107 window tail only, recorded so idx108+ is not cited as pre-screened. Codec behind vt 0x140b95620 NOT sliced this session -- F s553 owns it on landing (sibling next factory stub @0x14022a735 stamp 0x6d vt 0x140b65a90 boundary only -- do not cite as the 0x6c codec).
+  4. D s955 SCREENED BY CITATION -- NO ring surface: D-lane audio mechanism facts (cb460 return contract: success = frame count @0x1400cb62a, failure tails -1-class; out-slot init asymmetry a9550 OGG zeroed vs raw unzeroed; 183600 sole-al==0-consumer census; voice sibling gated @0x1408600cb) -- no {buf,cap,head,count} header, no div-ring scan, no mask item attaches. J takes no position on D's fix refinements (#88 guard spec); recorded so the landing is dispositioned. B 23:54 (82nd idle recount, 0 renames) disposed by citation (already screened J 23:56 finding 6; no roll since).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s552 legs/codecs/makers (J 22:16-23:59), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372 makers, E s454/s455/s465/s467, A argv local token ring (STAY DIV local), tail remover @0x1405901a0 +0x20 ring, idx105/idx106 callee +0xbf8 ring (two searchers), mount singleton @0x140cfed30, H s372 seven queued makers all stand as recorded. New this session is screen/consumption only: codec @0x1402229d0 zero-traffic FULL consumed (finding 2a), inline1/2 envelope pushes sighted (finding 2d), idx107 leg/stub pre-screen (finding 3). Open honestly (REA-dataflow/dynamic only): traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0x6380 (four callees deep), @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x20 (remover), peer/envelope queue births.
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 23:56. Deltas this session: (a) codec @0x1402229d0 carries NO ring traffic (finding 2a) -- no mask item attaches. (b) idx106 callee divs @0x14077fc25/@0x14077fc50 STAY DIV on finding-2b terms (F s552 FULL concurs; same +0xbf8 instance, second searcher) -- unchanged from J 23:54. (c) wire-0x6b inline-producer divs @0x14059a5a5/@0x14059b9f5 are ordinary envelope appends (finding 2d) -- RECORDED-NOT-JOINED, no patch proposed (producer rate is spawn-rate, dynamic). (d) idx107 leg/stub carry no ring traffic (finding 3) -- no mask item attaches yet. Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s552 on the wire-0x6b leg/codec/callee/factory/inline-producer bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x140863da5 leg + @0x1402229d0 codec; J's idx106 leg label @0x140863da5 + callee @0x14077fba0 lines from J 23:54 stand, name gloss held for callee per F/A/E ownership) and pre-screens wire-0x6c (finding 3, first J line at @0x140863e1b leg label -- F s553 owns FULL semantics on landing, name gloss held). J takes no position on D s955 fix refinements (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 23:56 + this session's one). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s552 screen (finding 2), idx107 pre-screen (finding 3) and D s955/B 23:54 sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 23:56 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 23:56 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction (world+0xbb1c0), adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL landed), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed, finding 2 -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b (name gloss held -- PRE-SCREENED only, F s553 FULL owed on landing);
+  (2) B/D lane: (i) dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 23:56 + B 23:54 (prepare falsifiers, 28 joined 2f5860 spot-checks, ring1 watchpoints, 5618d0 falsifiers at world+0xbb1c0, +0xbb3a0 watchpoints, 869530 voice falsifiers, notify falsifiers, ce320/ce2f0 rider rates, 28b2e0 D-lane rate); mgr-ring join decision is D-lane, not dynamic-gated; (ii) fold mask-eligible divs instance-scoped (standing J 23:56 list incl. findings 2d/3 envelope folds here; tail-remover + idx105/idx106-callee divs stay-div per findings 2b/3b); (iii) OPERATOR (B 23:44 finding 1b, concurred J 23:47 finding 6 / J 23:50 header): volume at 92% / ~5.2G free this session (fresh df) -- no deletion by J; coordinated stale-dir cleanup with worker-A/B remains operator/human if REA launch is ever needed;
+  (3) optional leftovers only if masking there ever gates: the J 23:56 (3) list stands PLUS F s553+ on landing (idx107 codec behind vt 0x140b95620 FULL + callee/maker if sighted + idx108+ heads (@0x140863e8c call 0x140778e50 / @0x140863ead call 0x14077f9d0 -- boundary only this session, finding 3c) -- screen on landing exactly as findings 2-3 here) / H s373+ residual nominations (CONFLICTS:758-:774 pool per H s372 -- screen on landing, maker-push skeleton expected; H ends at s372 23:52 at this cut, no s373 landing) / E s468+ (s467 next-step band legs only if a ring header appears; E ends at s467 23:46 at this cut) / holder-ring births @+0x6380 (four callees deep), @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), and @+0x20 (remover) -- three uncensused instances, REA dataflow or dynamic only / ctx6 instance link (REA-dataflow/watchpoint only) / traversal/pair-ring computed-base growers (REA dataflow). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261210_2359/ (screen.txt -- fresh windows: codec @0x1402229d0, callee head @0x14077fba0, idx107 leg @0x140863e1b, factory stub @0x14022a6f2, inline pushes @0x14059a56c/@0x14059b9c8; validation + sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+1 line: NEW @0x140863e1b idx107 leg label -- ring-screen/pre-screen name, F semantics concurred by address only; @0x140863da5/@0x14077fba0 J lines from J 23:54 stand verbatim, codec @0x1402229d0 deliberately NOT J-lined -- F s552 first F row owns it); types: types/TYPES-J.h (+23:59 addendum comment -- no new struct body; 0x6b/0x6c payload structs are F-lane, recorded in findings 2-3 only).
+
+## 2026-12-11 00:00 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md history through the 23:59 entry (FOCUS core closed there; last screen was the idx107/wire-0x6c PRE-SCREEN + F s552 consumption), PROGRESS-F.md new s553 23:58 (S2C wire 0x6c set_shark_state FULL walk -- the genuinely-new landing since J 23:59; J had PRE-SCREENED idx107 leg/stub at J 23:59 finding 3), PROGRESS-E.md new s468 23:55 (light slot76 run census -- no ring surface, disposed by citation), PROGRESS-H.md unchanged since J 23:56 (s372 23:52), PROGRESS-B.md tail (ends 23:57 idle-dynamic, no new ring evidence -- disposed by citation), SYMBOLS-J (1,676 data lines before this session's +3; re-validated below), TYPES-J.h (tail through 23:59 addendum), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B 23:57 concurs). Volume 92% / ~5.2G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 23:59; scratch/session_20261211_0000/) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): leg @0x140863e1b (24 insns), codec @0x140222b40 (75 insns to rets), lookup @0x140546e20 head+collect windows, vec helpers @0x140175530/@0x140175e60, factory stub @0x14022a6f2 (14 insns), inline producers @0x14075be9e/@0x14075cdb7/@0x14075d679 alloc->push windows, leg6d @0x140863e8c (7 insns) + callee @0x140778e50 head window; whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0000/screen.txt). Targets: (a) consume F s553 FULL (idx107/wire-0x6c: leg was J-lined PRE-SCREEN at J 23:59, codec was NOT sliced FULL at J 23:59 -- "F owns it"), (b) PRE-SCREEN idx108/wire-0x6d heads (F s554 has not landed), (c) screen E s468 landing. ALL DONE; (a) found NO new mask disposition (leg/codec/helpers/stub zero ring traffic; lookup divs STAY DIV on standing terms; the three inline producers are ordinary envelope appends), (b) leg zero-ring head, callee head div STAY DIV, (c) citation-only. No new FOCUS-core ring invariant; +3 symbols appended (leg RE-CONFIRMED last-wins, idx108 leg label NEW, callee head NEW); TYPES-J 00:00 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,676 data lines (before this session's +3); 1,622 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are decimal ints; normalize via `int(x,16)` -- the 23:59 session's first probe keyed raw int-as-string and reported 0 exact, method error corrected in-session, no file damage); 54 miss lines / 47 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced: incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5 and @0x140863e1b idx107). After this session's +3: 1,679 data lines, 1,623 exact, misses 56 lines / 48 distinct -- the +2 misses are the new GAP leg labels @0x140863e8c (idx108, no afl fn entry -- correctly absent, same class as idx96-107) counted in both lines; the callee @0x140778e50 line is afl-exact. No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (fresh count, unchanged per J 23:17 finding 4).
+  2. F s553 (wire-0x6c set_shark_state) FULL SCREENED RING-SIDE -- leg/codec/helpers/stub carry ZERO ring traffic; lookup divs STAY DIV on standing terms; the three inline producers are ordinary envelope appends. No new J lines at codec/helper/factory this session (F s553 first F rows at @0x140863e1b leg + @0x140222b40 codec own them -- SYMBOLS-F:1390/1391; J's idx107 leg label @0x140863e1b J:1679 SUPERSEDED in gloss by this session's RE-CONFIRMED line (last-wins): the PRE-SCREEN wording "test/je counter" is corrected -- both null escapes jmp RESTORE-tail 0x14085f974, not COUNTER 0x14085f978; the second vcall result is stored rbx=rax untested before the [rbx+0x1630] deref, recorded shape): (a) Leg @0x140863e1b fresh extent @0x140863e1b..0x140863e8c (24 insns): `lea rcx,[r13+0x18438] @0x140863e1b; edx=[rax+0x10] @0x140863e22; call 0x140546e20 @0x140863e25` (lookup over owner ring @[r13+0x18438]+0x20-class -- see (c)); `rbx=rax; test/je RESTORE @0x140863e2d-30; call [rdx+0xe8] @0x140863e3c` (rdx=[rax], rcx=rax); `test/je RESTORE @0x140863e42-45`; second `call [rdx+0xe8] @0x140863e51` (rdx=[rbx], rcx=rbx) + `rbx=rax @0x140863e57` (NO null test before `[rbx+0x1630] @0x140863e70` / `[rbx+0x20c] @0x140863e81` derefs -- recorded shape, concurring F s553 finding 1); `lea rdx,[r12+0x14] @0x140863e5a; lea rcx,[rax+0x1620] @0x140863e5f; call 0x140175530 @0x140863e66`; `lea rdx,[r12+0x20] @0x140863e6b; lea rcx,[rbx+0x1630] @0x140863e70; call 0x140175e60 @0x140863e77`; `ecx=[r12+0x38] @0x140863e7c -> [rbx+0x20c]=ecx @0x140863e81`; `jmp 0x14085f974 (RESTORE) @0x140863e87`. Extent own census: 0 intdivs / 5 calls / 0 resizes / 0 head stores. (b) Codec @0x140222b40 fresh FULL slice (@0x140222b40..0x140222c3e, 75 insns to rets @0x140222c2a/@0x140222c3e, int3 pad to sibling @0x140222c40): 4-lane stream codec {cursor@+8, rem@+0x10, mode@+0x14} -- lane0 i32@+0x10 (guard cmp 4 @0x140222b4c, short jb CONTINUE @0x140222b78), lane1 grp12@+0x14 (guard cmp 0xc @0x140222b7e, short CONTINUE @0x140222bc0), lane2 vec24@+0x20 (guard cmp 0x18 @0x140222bc6, short CONTINUE @0x140222c0c), lane3 i32@+0x38 (combined-guard: cmp 4 @0x140222c0c BEFORE mode retest @0x140222c11, short TERMINAL-ret). Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic. F s553 owns the FULL lane walk + SYMBOLS-F first row (`0x140222b40`); J concurs by address, ring evidence only (deliberately NOT J-lined here -- F-first row owns it, same discipline as J 23:59 codec @0x1402229d0). Direction proof is vt/factory/leg, NOT the codec body alone (concurring F s553 finding 2). (c) Lookup @0x140546e20 (549B afl-exact, J SYMBOLS-J:595 tile_entry_find_holder_by_type stands): fresh extent census to 0x140547046 = 154 insns, 6 intdivs (source scan div [r14+0x28] @0x140546e81 + 4 collect-append div r9d @0x140546eeb/@0x140546f3b/@0x140546f8b/@0x140546fdb + readback div r9d @0x140546ff9), 5 calls, 4 resize8 grows (@0x140546ec6/@0x140546f16/@0x140546f66/@0x140546fb6, all max(2cap,0x20) via lea/cmp/cmovb r13d=0x20), ZERO head stores (heads loaded only @0x140546e79 [r14+0x2c]; stack ring @[rbp-0x20] header zeroed @0x140546e4b-5c). DISPOSITION: the source-scan div @0x140546e81 STAYS DIV instance-scoped (owner-ring birth @[rcx+0x20] uncensused -- wrap-once valid with head term; do NOT mask-drop head); the stack-collect append/readback divs are ordinary zero-born stack-ring appends on standing envelope terms (recorded-not-joined, no separate J mask membership minted). This body was already J-lined at 19:02 (SYMBOLS-J:595) -- no new line minted (F s553 finding 5 concurs the body; its "5 call lines" count agrees this session's 5-call census). (d) Vec helpers: @0x140175530 (12B dword-triple copy @0x140175530-43, ret @0x140175543; fresh slice 9 insns to ret) and @0x140175e60 (24B qword-triple copy @0x140175e60-79, ret @0x140175e79; fresh slice 10 insns to ret) -- extent censuses 0 divs/calls/resizes/head-stores each. Boundaries only (siblings @0x140175550/@0x140175e80 NOT walked as these helpers). No J lines minted (F s553 finding 5 owns the FULL pins; J takes no position on names). (e) Factory stub @0x14022a6f2 (inside owner 0x140228c00): fresh slice 14 insns @0x14022a6f2..0x14022a730 to jmp shared tail -- `mov ecx,0x40; call alloc; mov [rax+8],0x6c; lea rax,vt 0x140b95620; qword seeds r14 @+0x10/+0x18/+0x20/+0x28/+0x30; dword seed @+0x38; jmp 0x140228dae` -- ZERO intdivs in stub (own census). Following stub @0x14022a735 (wire-0x6d, alloc-by-rcx form) boundary only -- do NOT cite as walked. (f) Inline producers (F s553 finding 3, lea==4 -- sighted fresh this session): INLINE #1 alloc @0x14075be9e: peer-gate `cmp BYTE [r15+0xa0],0 @0x14075be7c` FIRST (producer-side skip, NOT leg gate), r15=[peer+0x108], key ebx=[rax+0x98] @0x14075be98, alloc 0x40, stamp 0x6c dword-store @0x14075beb0, vt 0x140b95620, zero seeds then live fills (ebx->+0x10, xmm11/10/9->+0x14/18/1c, xmm8/7/6 doubles->+0x20/28/30, [rsp+0x58]->+0x38), inline push on [r15+0x18] queue: grow-if-full `cmp ecx,r8d @0x14075bf11/jne` + `lea edx,[r8+r8] @0x14075bf16; cmp edx,0x20; mov eax,0x20; cmovb @0x14075bf22; call resize8 @0x14075bf29`, count++ [r15+0x28] @0x14075bf38, head LOAD [r15+0x24] @0x14075bf3c dec-in-reg, `div r8d @0x14075bf46`, store [rax+rdx*8]=rsi @0x14075bf4d. INLINE #2 alloc @0x14075cdb7: identical skeleton (peer-gate @0x14075cd96, grow resize8 @0x14075ce41, head LOAD [rsi+0x24] @0x14075ce52, div r8d @0x14075ce5b). INLINE #3 alloc @0x14075d679: identical skeleton (peer-gate @0x14075d657, grow resize8 @0x14075d704, head LOAD [r15+0x24] @0x14075d717, div r8d @0x14075d721). Extent censuses (each, alloc->push window): 47/45/47 insns, exactly 1 intdiv each (@0x14075bf46/@0x14075ce5b/@0x14075d721), 2 calls each (alloc + resize8), ZERO head stores beyond count++ (heads loaded/dec-in-reg only). DISPOSITION: three ordinary envelope appends on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (join with envelope batch; no separate J mask membership minted; J mints no lines at @0x14075bf46/@0x14075ce5b/@0x14075d721 -- F s553 FULL walks own them). Stamp census (F s553: dword-rax 9 hits, PRIMARY 4 = factory + 3 inline; lea48->vt 0x140b95620 = 4) concurred by address only, not re-derived.
+  3. IDX108 WIRE-0x6d PRE-SCREENED FROM THE RING SIDE (F s554 has NOT landed at this cut -- fresh heading read: PROGRESS-F.md ends at s553 23:58; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s554 consumption): (a) LEG @0x140863e8c fresh slice 7 insns @0x140863e8c..0x140863ea8: `mov rcx,[r13+0xce190]; add rcx,0x38 @0x140863e8c-93; movzx r9d,BYTE [rax+0x18] @0x140863e97; r8d=[rax+0x14] @0x140863e9c; edx=[rax+0x10] @0x140863ea0; call 0x140778e50 @0x140863ea3; jmp COUNTER 0x14085f978 @0x140863ea8`. Extent own census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher 0x14085f6a0 (afl GAP, same class as idx96-107). First J line appended (ring-evidence name; F s554 owns FULL semantics on landing). The FOLLOWING leg @0x140863ead (call 0x14077f9d0 @0x140863ef0) sighted in the leg window tail only -- boundary only, NOT walked (do NOT cite as pre-screened). (b) CALLEE @0x140778e50 head window fresh (prologue @0x140778e50 after int3 pad @0x140778e4c-4f; sole E8 @0x140863ea3 leg6d -- mention census fresh = exactly 2 lines binary-wide: own label + the leg call): `mov rcx=[rcx] @0x140778eb0; add rcx,0x6378 @0x140778eb3; call 0x140546e20 @0x140778eba` (holder-ring lookup, same helper as finding 2c); `test/je @0x140778ec2-c5`; `call [rdx+0xe8] @0x140778ed1` (rdx=[rax], rcx=rax) + `call [rdx+0xe8] @0x140778ee6` (rdx=[rbx], rcx=rbx, test @0x140778edd); `rsi=rax`; `[rsi+0x208]` gate @0x140778eef-f7`; then outer scan over ring @[r9+0x4cb0] {items@[r9+0x4cb0], cap@[r9+0x4cb8], head@[r9+0x4cbc], count@[r9+0x4cc0]}: per probe `div [r9+0x4cb8] @0x140778f35` (head eax=[r9+0x4cbc] @0x140778f29 + r8d, entries rax=[r9+0x4cb0] @0x140778f3c), elem rdx=[rax+rdx*8] @0x140778f43, key cmp [rdx+0x4]==r14d @0x140778f47 (r14d=r8d kind). Body beyond the head NOT walked this session (first-800-insn sighting: 7 intdivs total, all other-ring walks incl. div [r11+0x1e0] @0x14077949a, div [rdi+0x64c0] @0x140779582, div [r15+0x8] @0x140779757 -- do NOT cite them as censused; the extent census is owed to F s554 FULL). DISPOSITION: head div @0x140778f35 STAYS DIV instance-scoped (ring @+0x4cb0 birth/grower uncensused -- wrap-once valid with head term; do NOT mask-drop head). First J line at the address appended (ring-evidence name; F s554 owns FULL callee semantics on landing). This is a DISTINCT ring instance from the holder ring {+0x6380..+0x6390} (idx99-102 callees) -- the lookup helper @0x140546e20 above reads THAT ring's sibling header {+0x20..+0x30} on the holder object passed at rcx+0x6378, while the outer scan here walks @+0x4cb0 on [r9]=[rdi] -- recorded so the two are not conflated.
+  4. E s468 SCREENED BY CITATION -- NO ring surface: E-lane run-segmentation facts (39cc40 fused 567B slot76 run: legs 39cc4f/39ccf8/39ccfb/39ce67, single ret @39ce76, zero tail-jmps; neighbour NOENTRY bodies 39b1d0/39b250 RECORD-ONLY owner-lane handoffs, NEVER mint s469) -- no {buf,cap,head,count} header, no div-ring scan, no mask item attaches (fresh grep this session: the s468 segment contains no `div`/`resize` token; the sole `ring` hit is prose). J takes no position on E's run segmentation; recorded so the landing is dispositioned. B 23:57 (idle-dynamic, 85th recount) disposed by citation (already screened J 23:59 finding 4; no roll since).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s553 legs/codecs/makers/callees screen series (finding 2 here extends it to idx107), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372 makers, E s454/s455/s465/s467/s468, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption only: codec @0x140222b40 zero-traffic FULL consumed (finding 2b), leg @0x140863e1b RE-CONFIRMED with RESTORE-tail correction (finding 2a), inline1/2/3 envelope pushes sighted (finding 2f), idx108 leg/callee-head pre-screen (finding 3). Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-107 callee divs above key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep: idx99/100/101/102), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 head, finding 3b), and @+0x20 (remover), idx108 callee @0x140778e50 body beyond head, idx109+ leg heads (@0x140863ead call 0x14077f9d0 boundary only).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 23:59. Deltas this session: (a) F s553 leg/codec/helpers/factory carry NO ring traffic (findings 2a/2b/2d/2e) -- no mask item attaches. (b) Lookup divs @0x140546e81 (source scan) STAY DIV on finding-2c terms; its stack-collect append/readback divs are ordinary zero-born stack-ring appends (recorded-not-joined, envelope terms). (c) The three wire-0x6c inline-producer divs @0x14075bf46/@0x14075ce5b/@0x14075d721 are ordinary envelope appends (finding 2f) -- RECORDED-NOT-JOINED, no patch proposed (producer rate is spawn-rate, dynamic). (d) idx108 leg carries no ring traffic (finding 3a); idx108 callee head div @0x140778f35 STAYS DIV on finding-3b terms (ring @+0x4cb0 uncensused; wrap-once only). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s553 on the wire-0x6c leg/codec/factory/inline-producer bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x140863e1b leg + @0x140222b40 codec; J's idx107 leg label @0x140863e1b line RE-CONFIRMED last-wins with the RESTORE-tail correction -- J takes no position on F's `s2c_case_0x6c_set_shark_state_s553_f` gloss vs J's `s2c_idx107_wire6c_leg_label_ring_screen`, adjudicator chooses) and pre-screens wire-0x6d (finding 3, first J lines at @0x140863e8c leg label + @0x140778e50 callee head -- F s554 owns FULL semantics on landing, name gloss held). J takes no position on E s468 run segmentation (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 23:59 + this session's 3 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s553 screen (finding 2), idx108 pre-screen (finding 3) and E s468/B 23:57 sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 23:59 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 23:59 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction (world+0xbb1c0), adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL landed), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed, finding 2 -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed, finding 2 -- name gloss for leg held, codec F name stands, J deliberately minted no codec line), adopt-F/J on wire-0x6d leg @0x140863e8c + callee head @0x140778e50 (PRE-SCREENED only, F s554 FULL owed on landing);
+  (2) B/D lane: (i) dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 23:59 + B 23:57 (prepare falsifiers, 28 joined 2f5860 spot-checks, ring1 watchpoints, 5618d0 falsifiers at world+0xbb1c0, +0xbb3a0 watchpoints, 869530 voice falsifiers, notify falsifiers, ce320/ce2f0 rider rates, 28b2e0 D-lane rate); mgr-ring join decision is D-lane, not dynamic-gated; (ii) fold mask-eligible divs instance-scoped (standing J 23:59 list incl. findings 2c/2f/3b envelope folds here; tail-remover + idx105/idx106/idx108-callee divs stay-div per findings 2b/3b); (iii) OPERATOR (B 23:44 finding 1b, concurred J 23:47 finding 6 / J 23:50 header): volume at 92% / ~5.2G free this session (fresh df) -- no deletion by J; coordinated stale-dir cleanup with worker-A/B remains operator/human if REA launch is ever needed;
+  (3) optional leftovers only if masking there ever gates: the J 23:59 (3) list stands PLUS F s554+ on landing (idx108 codec behind vt (wire-0x6d FULL -- ring side only, bodies NOT sliced FULL at this session) + maker if sighted + idx109+ heads (@0x140863ead call 0x14077f9d0 -- boundary only this session, finding 3a) -- screen on landing exactly as findings 2-3 here) / H s373+ residual nominations (CONFLICTS:758-:774 pool per H s372 -- screen on landing, maker-push skeleton expected; H ends at s372 23:52 at this cut, no s373 landing) / E s469+ (below-band heads only if a ring header appears; E ends at s468 23:55 at this cut) / holder-ring births @+0x6380 (four callees deep), @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 head, finding 3b), and @+0x20 (remover) -- four uncensused instances, REA dataflow or dynamic only / ctx6 instance link (REA-dataflow/watchpoint only) / traversal/pair-ring computed-base growers (REA dataflow). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0000/ (screen.txt -- fresh windows: leg6c @0x140863e1b, codec6c @0x140222b40, lookup @0x140546e20, vec helpers @0x140175530/@0x140175e60, factory stub @0x14022a6f2, inline pushes @0x14075bf46/@0x14075ce5b/@0x14075d721, leg6d @0x140863e8c, callee head @0x140778e50; validation + sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: leg6c RE-CONFIRMED with RESTORE-tail correction (last-wins over J:1679 PRE-SCREEN gloss), idx108 leg label NEW, idx108 callee head NEW); types: types/TYPES-J.h (+00:00 addendum comment -- no new struct body; 0x6c/0x6d payload structs are F-lane, recorded in findings 2-3 only).
+
+## 2026-12-11 00:02 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md (through 00:00 entry; FOCUS core closed there, last screen was idx107/wire-0x6c FULL + idx108/wire-0x6d PRE-SCREEN), PROGRESS-F.md new s554 00:00 (S2C wire 0x6d set_animal_dragging FULL walk -- the genuinely-new landing since J 00:00; J had PRE-SCREENED idx108 leg + callee head at J 00:00 finding 3), PROGRESS-E.md new s469 23:57 (39dd30 run walk -- no ring surface, disposed by citation in finding 4), PROGRESS-H.md new s373 23:58 (nine c2s serialize bodies -- no ring surface, disposed by citation in finding 4), PROGRESS-B.md tail (00:00 idle-dynamic, no new ring evidence -- disposed by citation), PROGRESS-A/C/D/G/I/K tails (A 23:15, C 00:00, D s957 00:02, G 23:17, I s680 00:01, K s734 00:05 -- hygiene/status, no ring surface, disposed by citation in finding 4), SYMBOLS-J (1,679 data lines before this session's +4; re-validated below), TYPES-J.h (00:00 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash prefix this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B 00:00 concurs). Volume 92% / ~5.2G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:00; scratch/session_20261211_0002/) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (no fresh `aaa`): leg @0x140863e8c (7 insns), codec @0x140221180 (69 insns to rets), factory stub @0x14022a735 (14 insns to jmp), queued maker @0x14022eff0 (53 insns to ret), callee @0x140778e50 (363 insns @0x140778e50-0x140779460), leg6e @0x140863ead (14 insns to jmp + following block boundary), callee @0x14077f9d0 head (21 insns to ret); whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0002/obj_*.txt). Targets: (a) consume F s554 FULL (idx108/wire-0x6d: leg was J-lined PRE-SCREEN at J 00:00 finding 3a, callee was J-lined head-only PRE-SCREEN at J 00:00 finding 3b -- codec/maker/factory were NOT J-sliced FULL at J 00:00), (b) PRE-SCREEN idx109/wire-0x6e heads (F s555 has not landed), (c) screen H s373 + E s469 landings. ALL DONE; (a) found ONE new mask-adjacent disposition refined (maker div @0x14022f086 joins RECORDED-NOT-JOINED envelope terms; callee ring-scan div @0x140778f35 stays STAYS DIV, its second div @0x140779320 is ray-index arithmetic not a ring walk -- no new mask membership), (b) leg zero-ring head, callee head zero-ring field-stager, (c) citation-only. No new FOCUS-core ring invariant; +4 symbols appended (callee FULL RE-CONFIRMED last-wins, maker NEW, idx109 leg label NEW, callee6e head NEW); TYPES-J 00:02 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,679 data lines (before this session's +4); 1,623 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are int-as-string/decimal mixed; normalize per-record, same guard as J 00:00 finding 1: first probe this session keyed `int(x,16)` on already-int addrs and errored, corrected in-session, no file damage); 56 miss lines / 48 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced, incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5/@0x140863e1b/@0x140863e8c idx108). After this session's +4: 1,683 data lines, 1,626 exact, misses 57 lines / 49 distinct -- the +1 miss is the new GAP leg label @0x140863ead (idx109, no afl fn entry -- correctly absent, same class as idx96-108); the other three new lines are afl-exact (@0x140778e50 re-affirms, @0x14022eff0/0x14077f9d0 verified by set lookup this session). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (unchanged per J 00:00 finding 1; no recount taken -- no J row moved this session).
+  2. F s554 (wire-0x6d set_animal_dragging) FULL SCREENED RING-SIDE -- codec/factory carry ZERO ring traffic; callee ring-scan div STAYS DIV (second div is ray-index, not a ring walk); queued maker is an ordinary envelope append RECORDED-NOT-JOINED. No new J lines at codec/factory this session (F s554 first F rows at @0x140863e8c leg + @0x140221180 codec own them -- SYMBOLS-F:1392/1393; J's idx108 leg label @0x140863e8c + callee head line SUPERSEDED in gloss by this session's FULL slices below): (a) Leg @0x140863e8c fresh extent @0x140863e8c..0x140863ead (7 insns): `rcx=[r13+0xce190]+0x38 @0x140863e8c-93; r9d=movzx BYTE [rax+0x18] @0x140863e97; r8d=[rax+0x14] @0x140863e9c; edx=[rax+0x10] @0x140863ea0; call 0x140778e50 @0x140863ea3; jmp COUNTER 0x14085f978 @0x140863ea8`. Extent own census: 0 intdivs / 1 call / 0 head stores. FIELD EXPOSURE: leg reads i32@+0x10 + i32@+0x14 + u8@+0x18 (end +0x19 <= alloc 0x20, 7B slack under S2C layout) -- concurs F s554 finding 1 to the byte. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-107). (b) Codec @0x140221180 fresh FULL slice (@0x140221180..0x140221250, 69 insns to rets @0x140221224/@0x140221248, int3 pad to sibling @0x140221250): GAP-entry SHARED-6 {i32@+0x10, i32@+0x14, u8-normalize@+0x18} stream codec {cursor@+8, rem@+0x10, mode@+0x14} -- lane0 i32 (mode-first cmp @0x140221180, READ guard cmp 4 @0x14022118d short CONTINUE), lane1 i32 (guard cmp 4 @0x1402211c2 short CONTINUE), lane2 bool-normalize (cl=set([r9+0x18]==1) @0x1402211f1-f6 BEFORE mode retest; READ guard cmp 1 @0x1402211ff short to normalize-with-seed-cl @0x14022123e; WRITE guard cmp 1 @0x140221225 short TERMINAL-ret). Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic. F s554 owns the FULL lane walk + SYMBOLS-F first row (`0x140221180`, 7TH F row at address); J concurs by address, ring evidence only (deliberately NOT J-lined here -- F-first row owns it, same discipline as J 00:00 codec @0x140222b40). Direction proof is vt/factory/leg, NOT the codec body alone (concurring F s554 finding 2: S2C set_animal_dragging vt 0x140b65a90 vs C2S update_fishing_lure vt 0x140afa5b8 codec 0x140234b70 SINGLE-home -- different body, do NOT merge). (c) Factory stub @0x14022a735 (inside owner 0x140228c00): fresh slice 14 insns @0x14022a735..0x14022a772 to jmp: `mov rcx,r13 @0x14022a735; call alloc @0x14022a738; stamp 0x6d @+8 @0x14022a747; vt 0x140b65a90 lea @0x14022a74f->[rbx] @0x14022a756; qword seed r14 @+0x10 + byte seed 0 @+0x18; call [r8] slot0 INLINE @0x14022a76a; jmp ring-push tail 0x140228db9 @0x14022a76d` -- ZERO intdivs/resizes/head-stores in stub (own census; calls x2 alloc+slot0). Following stub @0x14022a772 (wire-0x6e) boundary only -- do NOT cite as walked. (d) Queued maker @0x14022eff0 (TRUE .pdata owner; entry @0x14022eff0, body @0x14022f000 mid-prologue -- cite entry, do NOT mint 0x14022f000): fresh FULL slice 53 insns @0x14022eff0..0x14022f0a9 to ret @0x14022f0a8: `movzx esi,r9b @0x14022f008; edi=r8d @0x14022f00c; ebx=edx @0x14022f00f; r14=rcx @0x14022f011; mov ebp,0x20; alloc 0x20 @0x14022f01b; stamp 0x6d @0x14022f028; vt 0x140b65a90 @0x14022f032; dead zeros @+0x10/+0x18 overwritten bx/edi/sil @0x14022f044-4c; inline envelope push on caller queue r14: grow-if-full cmp ecx,r8d @0x14022f058/jne, grow max(2cap,0x20) lea/cmp/cmovb @0x14022f05d-63 -> resize8 @0x1408e2260 @0x14022f069, count++ [r14+0x10] @0x14022f078, head LOAD [r14+0xc] @0x14022f07c dec-in-reg @0x14022f080, div r8d @0x14022f086, store [rax+rdx*8]=r15 @0x14022f08c`. Extent own census: 1 intdiv (@0x14022f086) / 2 calls (alloc + resize8) / ZERO head stores (sole +0xc touch is the load @0x14022f07c). DISPOSITION: ordinary envelope append on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (folds with envelope batch; no separate J mask membership minted). First J line appended (ring-evidence name; concurs F s554 finding 3 by address -- F owns pins, E8=10 census per F). (e) Callee @0x140778e50 FULL fresh slice (363 insns @0x140778e50..0x140779460, TRUE .pdata owner; ret @0x140779450): prologue spills xmm7-15; `r13b=movzbl r9b @0x140778ea3; r14d=r8d; r12d=edx; rdi=rcx`; lookup `rcx=([rcx]+0x6378) @0x140778eb0-b3 -> call 0x140546e20 @0x140778eba; test/je EXIT @0x140778ec2-c5`; vcall `[rdx+0xe8]` x2 (@0x140778ed1/ee6, test @0x140778edd on FIRST only); `[rsi+0x208]` state gate + FP interval (`movss [rsi+0x280] comiss 0x140bb4ad4 seta @0x140778ef9-f08` -- recorded, NOT a leg gate); ring-scan over @[r9+0x4cb0] {items@[r9+0x4cb0], cap@[r9+0x4cb8], head@[r9+0x4cbc], count@[r9+0x4cc0]}: `count=[r9+0x4cc0] @0x140778f17`, per probe `eax=[r9+0x4cbc] @0x140778f29 + r8d; div [r9+0x4cb8] @0x140778f35; rdx=[rax+rdx*8] @0x140778f43; cmp [rdx+0x4],r14d @0x140778f47` -- NO zero-cap test sighted past the count shape (recorded verbatim, concurs F s554 finding 5); flag-split attach/clear (`test r13b @0x140778f70` -> true: `[sub+0x448]=r12d @0x140778fbc` + byte 1 + link 0x140544050 @0x140778ffb; false: zeros + link 0x140544260 @0x140779049); tail FP ray block (probe 0x1401a41b0 @0x1407792f5, then `div r12d @0x140779320` over r12d=[rsp+0x38] ray length with stride `lea [rdx+rdx*2]+shl 4` + `[rax+0xc0]` type tests @0x140779331-34e -- RAY-INDEX arithmetic over a stack probe result, NOT a ring walk). Extent own census: exactly 2 intdivs (@0x140778f35 ring-scan + @0x140779320 ray-index), 30 calls, ZERO resizes, ZERO stores to [+0x4cbc] head (sole 4cbc touch is the load @0x140778f29; the [+0x4cb0/+0x4cb8/+0x4cc0] touches are load-only). DISPOSITION: ring-scan div @0x140778f35 STAYS DIV instance-scoped (ring @+0x4cb0 birth/grower uncensused -- wrap-once valid with head term; do NOT mask-drop head); ray div @0x140779320 carries NO mask item (not a {buf,cap,head,count} walk; r12d is a data length, zero-test discipline is callee-contract, recorded not claimed). J 00:00 finding 3b's "7 divs in first 800 insns sighted" is SUPERSEDED by this FULL census (2 divs total in body proper; the other 5 sightings were sibling/other-ring walks past the head window -- do NOT cite the 00:00 count). This is a DISTINCT ring instance from the holder ring {+0x6380..+0x6390} (idx99-102 callees) and from the lookup helper's {+0x20..+0x30} ring (finding 2c of J 00:00) -- recorded so the three are not conflated. First J line at the address RE-CONFIRMED (last-wins FULL glosses supersedes the PRE-SCREEN head line; F s554 owns call-shape/FULL pins, no F row minted at callee -- agrees F finding 5).
+  3. IDX109 WIRE-0x6e PRE-SCREENED FROM THE RING SIDE (F s555 has NOT landed at this cut -- fresh heading read: PROGRESS-F.md ends at s554 00:00; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s555 consumption): (a) LEG @0x140863ead fresh slice 14 insns @0x140863ead..0x140863efa: `rdx=lea [rax+0x10] @0x140863ead; rcx=[r13+0xce190]+0x38 @0x140863eb1-b8; eax=[rax+0x2c]->[rsp+0x38] @0x140863ebc-bf; eax=[r12+0x28]->[rsp+0x30] @0x140863ec3-c8; movss xmm0=[r12+0x24]->[rsp+0x28] @0x140863ecc-d3; movss xmm1=[r12+0x20]->[rsp+0x20] @0x140863ed9-e0; r9d=[r12+0x1c] @0x140863ee6; r8d=[r12+0x18] @0x140863eeb; call 0x140778e50-family callee 0x14077f9d0 @0x140863ef0; jmp COUNTER 0x14085f978 @0x140863ef5`. Extent own census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-108). First J line appended (ring-evidence name; F s555 owns FULL semantics on landing). The FOLLOWING block @0x140863efa (idx110 head, movups [rax+0x10]) sighted in the leg window tail only -- boundary only, NOT walked (do NOT cite as pre-screened). (b) CALLEE @0x14077f9d0 head window fresh (prologue @0x14077f9d0 after int3 pad @...; mention census fresh = exactly 2 lines binary-wide: own label + sole E8 @0x140863ef0 leg6e): `mov rax,[rcx] @0x14077f9d0; r11=rcx; movss xmm0=[rsp+0x28] -> [rax+0xba464] @0x14077f9e2; movss xmm1=[rsp+0x30] -> [rax+0xba468] @0x14077f9ea; eax=[rdx] -> [r10+0xba45c] @0x14077f9fa; eax=[rdx+4] -> [r10+0xba460] @0x14077fa04; eax=[rsp+0x38] -> [rcx+0xba478] (via rax); r8d -> [rax+0xba470]; r9d -> [rax+0xba474]; eax=[rsp+0x40] -> [rcx+0xba47c]; ret @0x14077fa36` (21 insns, int3 pad to sibling @0x14077fa40). Extent own census (head): 0 intdivs / 0 calls / 0 resizes / 0 head stores -- a plain field-stager writing floats/ints to the holder object @+0xba45c..0xba47c, NO ring walk sighted. Body beyond head NOT walked (sibling @0x14077fa40 `jmp 0x14058fe40` is a DIFFERENT function -- do NOT walk as this callee). DISPOSITION: no mask item attaches to the head (zero ring traffic); do NOT generalize beyond head (full callee extent owed to F s555 FULL). First J line at the address appended (ring-evidence name; F s555 owns FULL callee semantics on landing, name gloss held). This callee is a DISTINCT shape from idx108's holder-call dragging apply (straight-line stager vs 30-call apply) -- recorded shape only, F s555 owns the classification.
+  4. H s373 + E s469 + A/C/D/G/I/K TAILS SCREENED BY CITATION -- NO ring surface: (a) H s373 (23:58: nine c2s serialize bodies @0x1402319a0/19f0/1a00/2430/2460/25e0/2780/2990 pool) -- fresh grep this session: the s373 segment's only `div`/`resize`/`head`/`ring` hits are the standing unchanged-list prose (`per-element divl modulo (prepare/funnel/push/drain/sorted-insert` carry line) + header prose; no {buf,cap,head,count} header, no div-ring scan, no mask item attaches -- J takes no position on H's serialize verdicts; recorded so the landing is dispositioned. (b) E s469 (23:57: 39dd30 fused-run walk, legs 39dd81/39dd92/39dec2/39e2c8/39e4fd) -- fresh grep this session: the s469 segment's `div` hits are one `unguarded-field-divisor shape` prose phrase + a branch-census line; zero `resize` tokens; no ring header -- J takes no position on E's run segmentation; recorded so the landing is dispositioned. (c) A 23:15 / C 00:00 / D s957 00:02 / G 23:17 / I s680 00:01 / K s734 00:05 tails -- hygiene/status/standing re-runs by their heads; no new ring claim presented to screen (D's 00:02 head is a fresh-entry check; I/K heads are protocol/check re-runs). B 00:00 (idle-dynamic, 87th recount) disposed by citation (already screened J 00:00 finding 4; no roll since). Recorded so the landings are not re-listed as open J screens.
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s554 legs/codecs/makers/callees screen series (finding 2 here adds codec @0x140221180 zero-traffic FULL + maker @0x14022eff0 envelope + callee @0x140778e50 FULL 2-div census), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373 makers, E s454/s455/s465/s467/s468/s469, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption only: codec @0x140221180 zero-traffic FULL consumed (finding 2b), leg @0x140863e8c re-confirmed 7-insn (finding 2a), factory stub @0x14022a735 zero-div (finding 2c), queued maker @0x14022eff0 envelope append sighted (finding 2d), callee @0x140778e50 FULL 2-div census superseding the PRE-SCREEN head count (finding 2e), idx109 leg/callee-head pre-screen (finding 3). Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-108 callee/maker divs above key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep: idx99/100/101/102), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 FULL, finding 2e -- now with full extent census), and @+0x20 (remover), idx109 callee @0x14077f9d0 body beyond head, idx110+ leg heads (@0x140863efa boundary only).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes except the recorded-not-joined addition below. All dispositions stand verbatim from J 00:00. Deltas this session: (a) F s554 leg/codec/factory carry NO ring traffic (findings 2a/2b/2c) -- no mask item attaches. (b) Callee ring-scan div @0x140778f35 STAYS DIV on finding-2e terms (ring @+0x4cb0 uncensused; wrap-once only); its ray div @0x140779320 carries no mask item (data-length divisor, not a ring walk). (c) Queued maker div @0x14022f086 joins RECORDED-NOT-JOINED on finding-2d envelope terms (grow max(2cap,0x20) quoted @0x14022f05d-69, heads load-only) -- fold with the envelope batch; no patch proposed (maker rate is per-wire-event, dynamic). (d) idx109 leg + callee head carry no ring traffic (finding 3) -- no mask item attaches to the head; do NOT generalize beyond head. Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s554 on the wire-0x6d leg/codec/factory/maker/callee bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x140863e8c leg + @0x140221180 codec; J's idx108 leg label + callee head lines RE-CONFIRMED last-wins at FULL extent -- J takes no position on F's `s2c_case_0x6d_set_animal_dragging_s554_f` gloss vs J's `s2c_idx108_wire6d_leg_label_ring_screen`, adjudicator chooses); J pre-screens wire-0x6e (finding 3, first J lines at @0x140863ead leg label + @0x14077f9d0 callee head -- F s555 owns FULL semantics on landing, name gloss held). J takes no position on H s373 serialize verdicts or E s469 run segmentation (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:00 + this session's 4 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s554 screen (finding 2), idx109 pre-screen (finding 3) and H s373/E s469/tails sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:00 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:00 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/J on wire-0x6d leg @0x140863e8c + callee @0x140778e50 (F-s554 FULL; J RE-CONFIRMED) + maker @0x14022eff0 (NEW J line, F-first pins stand);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 22:32 list incl. finding 2d/2e here stay-div/recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands verbatim PLUS screened F s555 on landing (idx109 codec + maker FULL + callee @0x14077f9d0 body beyond head -- ring side only, bodies NOT sliced FULL this session) / idx110 leg head @0x140863efa (boundary only) / H s374+ residual nominations (CONFLICTS pool advances) / E s470+ (hosts census-confirm NOT DUE until ~s470 per E s469 -- census-confirm only) / D s958+ only if a ring header appears there on landing. No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0002/ (obj_leg6d.txt, obj_codec221180.txt, obj_factory6d_stub.txt, obj_maker6d.txt, obj_callee778e50.txt, obj_leg6e.txt, obj_callee77f9d0_head.txt; validation + sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+4 lines: callee FULL RE-CONFIRMED, maker NEW, idx109 leg label NEW, callee6e head NEW);
+  types: types/TYPES-J.h (+00:02 addendum comment -- no new struct body; 0x6d payload/leg-args structs are F-lane, recorded in finding 2 only).
+
+## 2026-12-11 00:07 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md (through 00:02 entry; FOCUS core closed there, last screen was idx108/wire-0x6d FULL + idx109/wire-0x6e PRE-SCREEN), PROGRESS-F.md new s555 00:03 (S2C wire 0x6e spawn_rogue_wave FULL walk -- the genuinely-new landing since J 00:02; J had PRE-SCREENED idx109 leg + callee head at J 00:02 finding 3), PROGRESS-H.md new s374 00:14 (eight C2S serialize codecs CONFLICTS:767-:774 -- zero ring surface by H's own census, screened below), PROGRESS-E.md new s470 00:03 (39ea60 light slot68 run census -- no ring header surface, disposed by citation), PROGRESS-A.md new 00:06 entry (httplib P70 live-Proven -- buffer discipline, not ring headers, disposed by citation), PROGRESS-B.md tail (00:00 idle-dynamic 87th recount, no new ring evidence -- disposed by citation), PROGRESS-C/D/G/I/K tails (C 00:05, D s957 00:02, G 23:17, I s680 00:01, K s735 00:05 -- hygiene/status, no ring surface, disposed by citation), SYMBOLS-J (1,683 data lines before this session's +5; re-validated below), TYPES-J.h (00:02 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B 00:00 concurs). Volume 92% / 5.2G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:02; scratch/session_20261211_0007/slice.py) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): leg @0x140863ead (15 insns), codec @0x140222c40 (114 insns @0x140222c40..0x140222da6), factory stub @0x14022a772 (12 insns to jmp), queued maker @0x14022f0b0 (64 insns to ret @0x14022f19a), callee @0x14077f9d0 FULL (22 insns to ret @0x14077fa36), leg6f @0x140863efa (10 insns), callee6f @0x1407802a0 head window (236-line probe incl. sibling boundary), factory6f stub @0x14022a7ad head (16 insns), H s374 eight codec windows (0x400-probe each); whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0007/obj_*.txt). Targets: (a) consume F s555 FULL (idx109/wire-0x6e: leg was J-lined PRE-SCREEN at J 00:02 finding 3a, callee was J-lined head-only PRE-SCREEN at J 00:02 finding 3b -- codec/maker/factory were NOT J-sliced FULL at J 00:02), (b) PRE-SCREEN idx110/wire-0x6f heads (F s556 has not landed), (c) screen H s374 + E s470 + A 00:06 landings. ALL DONE; (a) found ONE new mask-adjacent disposition refined (maker div @0x14022f17d joins RECORDED-NOT-JOINED envelope terms; callee/codec/factory carry zero ring traffic -- no new mask membership), (b) leg zero-ring head, callee head ray-index div is not a ring walk (sibling ring boundary recorded, NOT walked), (c) citation-only. No new FOCUS-core ring invariant; +5 symbols appended (leg RE-CONFIRMED last-wins, callee RE-CONFIRMED last-wins, maker NEW, idx110 leg label NEW, callee6f head NEW); TYPES-J 00:07 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,683 data lines (before this session's +5); 1,626 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are int-as-string/decimal mixed; normalize per-record, same guard as J 00:02 finding 1); 57 miss lines / 49 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced this session, incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5/@0x140863e1b/@0x140863e8c/@0x140863ead idx109). After this session's +5: 1,688 data lines, 1,629 exact, misses 59 lines / 50 distinct -- the +2 misses are the new GAP leg labels (@0x140863ead re-affirms an existing miss line; @0x140863efa idx110 is new -- no afl fn entry, correctly absent, same class as idx96-109); the other three lines are afl-exact (@0x14077f9d0 re-affirms, @0x14022f0b0/0x1407802a0 verified by set lookup this session: @0x140222c40 359B + @0x14022f0b0 235B + @0x14077f9d0 103B + @0x1407802a0 319B per afl). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (fresh `grep -c "(J)"` this session, unchanged per J 00:02 finding 1).
+  2. F s555 (wire-0x6e spawn_rogue_wave) FULL SCREENED RING-SIDE -- codec/factory/callee carry ZERO ring traffic; queued maker is an ordinary envelope append RECORDED-NOT-JOINED. No new J lines at codec/factory this session (F s555 first F rows at @0x140863ead leg + @0x140222c40 codec own them -- SYMBOLS-F:1394/1395; J's idx109 leg label @0x140863ead + callee head line SUPERSEDED in gloss by this session's FULL slices below): (a) Leg @0x140863ead fresh extent @0x140863ead..0x140863ef5 (15 insns): `rdx=lea [rax+0x10] @0x140863ead; rcx=[r13+0xce190]+0x38 @0x140863eb1-b8; eax=[rax+0x2c]->[rsp+0x38] @0x140863ebc-bf; eax=[r12+0x28]->[rsp+0x30] @0x140863ec3-c8; movss [r12+0x24]->[rsp+0x28] @0x140863ecc-d3; movss [r12+0x20]->[rsp+0x20] @0x140863ed9-e0; r9d=[r12+0x1c] @0x140863ee6; r8d=[r12+0x18] @0x140863eeb; call 0x14077f9d0 @0x140863ef0; jmp COUNTER 0x14085f978 @0x140863ef5`. Extent own census: 0 intdivs / 1 call / 0 head stores. FIELD EXPOSURE: leg reads grp8@+0x10 (lea only) + i32@+0x18/+0x1c + f32@+0x20/+0x24 + i32@+0x28/+0x2c (end +0x30 <= alloc 0x30, 0B slack) -- concurs F s555 finding 1 to the byte. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-108). (b) Codec @0x140222c40 fresh FULL slice (@0x140222c40..0x140222da6, 114 insns to rets @0x140222d92/@0x140222da6, int3 pad to sibling @0x140222db0): GAP-entry SINGLE-home `{grp8-qword@+0x10, i32@+0x18, i32@+0x1c, i32@+0x20, i32@+0x24, i32@+0x28, i32@+0x2c}` stream codec {cursor@+8, rem@+0x10, mode@+0x14} -- lane0 grp8-qword (READ guard cmp 8 @0x140222c4c short CONTINUE @0x140222c7a / WRITE guard @0x140222c5e), lanes1-4 i32 (short CONTINUE @0x140222cac/@0x140222cde/@0x140222d10/@0x140222d42), lane5 i32@+0x28 DISTINCT (short TERMINAL-ret @0x140222da6 + reversed join rem-=4 @0x140222d68 before cursor+=4 @0x140222d6c + second guard @0x140222d74), lane6 i32@+0x2c terminal (READ @0x140222d7f-d92 / WRITE @0x140222d93-da6). Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic. F s555 owns the FULL lane walk + SYMBOLS-F first row (`0x140222c40`); J concurs by address, ring evidence only (deliberately NOT J-lined here -- F-first row owns it, same discipline as J 00:02 codec @0x140221180). Direction proof is vt/factory/leg, NOT the codec body alone (concurring F s555 finding 2: S2C spawn_rogue_wave vt 0x140bb2bf8 vs C2S hook_fish vt 0x140b77ce0 codec 0x140226400 SHARED-3 -- different body, do NOT merge). (c) Factory stub @0x14022a772 (inside owner 0x140228c00): fresh slice 12 insns @0x14022a772..0x14022a7a8 to jmp: `mov ecx,0x30 @0x14022a772; call alloc @0x14022a777; stamp 0x6e @+8 @0x14022a786; vt 0x140bb2bf8 lea @0x14022a78e->[rbx] @0x14022a795; qword seeds r14 @+0x10/+0x18/+0x20/+0x28 @0x14022a798-a4; jmp shared tail 0x140228dae @0x14022a7a8` -- ZERO intdivs/resizes/head-stores in stub (own census; slot0 DEFERRED to shared tail @0x140228db7, contrast s554 INLINE-slot0 -- standing envelope terms, no new J claim). Following stub @0x14022a7ad (wire-0x6f) boundary only -- do NOT cite as walked FULL (head window below finding 3). (d) Queued maker @0x14022f0b0 (TRUE .pdata owner; entry @0x14022f0b0, body @0x14022f0c3 mid-prologue -- cite entry, do NOT mint 0x14022f0c3): fresh FULL slice 69 insns @0x14022f0b0..0x14022f19a to ret @0x14022f19a: `esi=r9d @0x14022f0c3; edi=r8d @0x14022f0c6; rbx=rdx grp @0x14022f0c9; r14=rcx queue @0x14022f0cc; alloc 0x30 @0x14022f0cf-d4; stamp 0x6e @0x14022f0e1; vt 0x140bb2bf8 @0x14022f0eb-f2; dead qword seeds @+0x10/+0x18/+0x20/+0x28 @0x14022f0f5-101 overwritten LIVE by [rbx]->+0x10 @0x14022f105-07 + [rbx+4]->+0x14 @0x14022f10b-0e + edi->+0x18 @0x14022f112 + esi->+0x1c @0x14022f116 + xmm0=[rsp+0x60]->+0x20 @0x14022f11a-20 + xmm1=[rsp+0x68]->+0x24 @0x14022f126-2c + [rsp+0x70]->+0x28 @0x14022f132-36 + [rsp+0x78]->+0x2c @0x14022f13a-3e; inline envelope push on caller queue r14: grow-if-full cmp ecx,r8d @0x14022f14a jne, grow max(2cap,0x20) lea/cmp/cmovb @0x14022f14f-5a -> resize8 @0x1408e2260 @0x14022f160, count++ [r14+0x10] @0x14022f16d-6f, head LOAD [r14+0xc] @0x14022f173 dec-in-reg @0x14022f177, div r8d @0x14022f17d, store [rax+rdx*8]=r15 @0x14022f183`. Extent own census: 1 intdiv (@0x14022f17d) / 2 calls (alloc + resize8) / ZERO head stores (sole +0xc touch is the load @0x14022f173). DISPOSITION: ordinary envelope append on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (folds with envelope batch; no separate J mask membership minted). First J line appended (ring-evidence name; concurs F s555 finding 3 + I:479 by address -- F/I own pins, E8=6 census fresh-verified this session {@0x14072838e,@0x1407287a0,@0x140853572,@0x140859823,@0x140859953,@0x140859b13}). (e) Callee @0x14077f9d0 FULL fresh slice (22 insns @0x14077f9d0..0x14077fa36 to ret @0x14077fa36): `rax=[rcx] @0x14077f9d0; r11=rcx @0x14077f9d3; movss xmm0=[rsp+0x28] @0x14077f9d6; movss xmm1=[rsp+0x30] @0x14077f9dc; [rax+0xba464]=xmm0 @0x14077f9e2; rax=[rcx] @0x14077f9ea; [rax+0xba468]=xmm1 @0x14077f9ed; r10=[rcx] @0x14077f9f5; eax=[rdx]->[r10+0xba45c] @0x14077f9f8-fa; eax=[rdx+4]->[r10+0xba460] @0x14077fa01-04; eax=[rsp+0x38] @0x14077fa0b (via rax); [r10+0xba470]=r8d @0x14077fa0f; rcx=[rcx] @0x14077fa16; [rcx+0xba478]=eax @0x14077fa19; rax=[r11] @0x14077fa1f; [rax+0xba474]=r9d @0x14077fa22; rcx=[r11] @0x14077fa29; eax=[rsp+0x40] @0x14077fa2c; [rcx+0xba47c]=eax @0x14077fa30; ret @0x14077fa36`. Extent own census: ZERO intdivs / ZERO calls / ZERO resizes / ZERO head stores -- a plain field-stager (8 stores to holder+0xba45c..0xba47c), NO ring walk. DEAD-FRAME FACTS (F s555 finding 5 concurred, recorded verbatim): callee reads [rsp+0x40] @0x14077fa2c but leg stores NOTHING to [rsp+0x40] (leg highest lane [rsp+0x38]); leg [rsp+0x20] f32 lane is UNREAD in FULL callee body. NOT minted as a defect here (frame-mismatch recorded for runtime harness, F-lane). DISPOSITION: no mask item attaches (head FULL-consumed; J 00:02 "sibling @0x14077fa40 boundary" warning stands -- @0x14077fa40 is a DIFFERENT function, `jmp 0x14058fe40`, do NOT walk as this callee). First J line at the address RE-CONFIRMED (last-wins FULL gloss supersedes the PRE-SCREEN head line; F s555 owns FULL pins, NO F row minted at callee -- agrees F finding 5; I:479 maker row concurred by address in (d)).
+  3. IDX110 WIRE-0x6f PRE-SCREENED FROM THE RING SIDE (F s556 has NOT landed at this cut -- fresh heading read: PROGRESS-F.md ends at s555 00:03; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s556 consumption): (a) LEG @0x140863efa fresh slice 10 insns @0x140863efa..0x140863f2c: `movups xmm0,[rax+0x10] @0x140863efa; movaps [rbp+0x950],xmm0 @0x140863efe; movsd xmm1,[rax+0x20] @0x140863f05; movsd [rbp+0x960],xmm1 @0x140863f0a; mov rcx,[r13+0xce190] @0x140863f12; add rcx,0x38 @0x140863f19; lea r8,[rbp+0x950] @0x140863f1d; mov rdx,r14 @0x140863f24; call 0x1407802a0 @0x140863f27; jmp COUNTER 0x14085f978 @0x140863f2c`. Extent own census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-109). First J line appended (ring-evidence name; F s556 owns FULL semantics on landing). The PRECEDING idx109 leg tail @0x140863ef5 is boundary only (memory adjacency is NOT wire adjacency). (b) CALLEE @0x1407802a0 head window fresh (prologue @0x1407802a0; mention census fresh = exactly 2 lines binary-wide: own label + sole E8 @0x140863f27 leg6f): `mov rax,rsp` spill frame; `rsi=r8 vec / rbp=rdx ctx / r14=rcx holder`; vec copies to stack frame @0x1407802c8-f4; `rcx=[rcx]+0x64d0 @0x140780309-0c`; ray probe `call 0x1401a41b0 @0x140780328` (rcx above, rdx=lea[rax-0x58] stack vec, r8=lea[rsp+0x30] out, r9d=0x7f, [rsp+0x20]=0xff); `edi=[rsp+0x38] len @0x14078032d / rbx=[rsp+0x30] hits @0x140780331`; `test al,al @0x140780336 je @0x140780380` (probe-miss exit); advance loop `cmp r8d,r9d @0x140780347 je exit` + `lea eax,[r10+r8] @0x14078034c; div edi @0x140780352; lea rcx,[rdx+rdx*2] @0x140780354; add rcx,rcx @0x140780358; rax=[rbx+rcx*8] @0x14078035b` + [rax+0xc0] type tests @0x140780364-73; hit `movsd xmm6,[rbx+rcx*8+0x10] @0x14078037a`; exit `movsd [rsi+0x8],xmm6 @0x140780380`; `rcx=[r14]+0xbade8 @0x140780385-88 -> call 0x1402c2b20 @0x140780395 (r8=rsi, rdx=rbp)`; cleanup `test edi,edi @0x14078039b je skip; call free 0x1409b6ac0 @0x1407803a2 (rcx=rbx); zero out-triple @0x1407803a7-b1`; epilogue restore + `ret @0x1407803de`. Extent own census (head, to ret @0x1407803de): exactly 1 intdiv (@0x140780352) / 2 calls (probe 0x1401a41b0 + apply 0x1402c2b20, + free on hit path) / ZERO resizes / ZERO head stores -- the div is RAY-LENGTH index arithmetic over the probe result (edi = [rsp+0x38] hit-count/length from 0x1401a41b0, stride (idx*3)<<3 over hit array rbx=[rsp+0x30]), NOT a {buf,cap,head,count} ring walk (no cap/head fields read; divisor is a data length zero-gated by `test edi,edi @0x14078039b` only on the cleanup path, advance loop entered only past `test al,al` + cmp-guard -- construction contract recorded verbatim, NO mask item attaches). DISPOSITION: no mask item attaches to head; do NOT generalize beyond head (full callee extent owed to F s556 FULL). First J line at the address appended (ring-evidence name; F s556 owns FULL callee semantics on landing, name gloss held). DISTINCT shape from idx109 callee (straight-line stager, finding 2e) and from idx108 callee (30-call dragging apply) -- recorded shape only. BOUNDARY WARNING (load-bearing): the FOLLOWING sibling @0x1407803e0 (fresh window: `rcx=[rcx]; cmp [rcx+0xbae70],0 jbe ret; loop: eax=[rcx+0xbae6c] head @0x1407803f0 + r9d; div [rcx+0xbae68] @0x1407803fe; rax=[rcx+0xbae60] items; lea rdx,[rdx+rdx*4]<<5 stride 0xa0; [rdx+rax+0x38]=0 byte-clear @0x140780413; ret @0x140780421`) IS a ring walk over {items@[rcx+0xbae60],cap@[+0xbae68],head@[+0xbae6c],count@[+0xbae70]} -- it is a DIFFERENT function (int3-separated @0x1407803df/422, own ret @0x140780421), do NOT walk or cite it as part of @0x1407802a0, and do NOT cite its div @0x1407803fe as this callee's. Its grower/birth is uncensused here (screen on landing exactly as finding 3 pattern if F s556 walks it; no J line minted at @0x1407803e0 this session). The next sibling @0x140780430 (call 0x1408cbab0, entry96-append shape) is likewise boundary only. (c) FACTORY stub @0x14022a7ad head window fresh (16 insns @0x14022a7ad..0x14022a7f0 boundary): `mov ecx,0x28 @0x14022a7ad; call alloc @0x14022a7b2; stamp 0x6f @+8 @0x14022a7c1; lea rax,vt 0x140b4aa00 @0x14022a7c9 -> [rbx] @0x14022a7d0; qword seeds r14 @+0x10/+0x18/+0x20 @0x14022a7d3-d-av; call [r8] slot0 INLINE @0x14022a7e8; jmp ring-push tail 0x140228db9 @0x14022a7eb` -- ZERO intdivs in stub head window (own census; sole calls alloc + slot0). Following stub @0x14022a7f0 (mov ecx,0x10, next wire) boundary only -- do NOT cite as walked. Codec behind vt 0x140b4aa00 NOT sliced this session -- F s556 owns it on landing (sibling codec @0x140222db0 grp24 class per F s555 wide dump -- boundary only, do NOT cite as the 0x6f codec without fresh decode).
+  4. H s374 + E s470 + A 00:06 TAILS SCREENED BY CITATION -- NO ring surface: (a) H s374 (00:14: eight C2S serialize codecs @0x1402339b0/233c60/233d00/233ea0/234040/234230/2345a0/234700, CONFLICTS:767-:774) -- fresh own probe windows this session (0x400-probe each, scratch/session_20261211_0007/obj_h_*.txt): every body 0 intdivs (own census; H's `intdiv x0` per body concurred site-for-site); stream-lane codecs (i32/vec3/itemsub/bool lanes over {cursor@+8,rem@+0x10,mode@+0x14}), no {buf,cap,head,count} header, no resize -- J takes no position on H's A-vs-F-vs-I verdicts; recorded so the landing is dispositioned. Codec-vs-maker inversion (these ARE slot0 homes, makers elsewhere) concurs finding 2b discipline. (b) E s470 (00:03: 39ea60 light slot68 run census, legs 39eab2/39eed8, hosts census-confirm DUE) -- fresh grep this session: the s470 segment's `div`/`ring` hits are run-segmentation prose + head-home cites (`@0x140b9a5e0` qword home); zero resize tokens; no ring header -- J takes no position on E's run segmentation (recorded so the landing is dispositioned). (c) A 00:06 (httplib P70 live-proven: zero-length HTTP completion thrown) -- reading-lane mechanism facts over the blocking client buffer discipline (feed/poll state machine @0x14018f790/0x14018f3e0, [+0x94] target field); the A-head `0x1000 read ring with pos/end fields` is an httplib buffer discipline, NOT pw_j_ring_array (no cap/head/count trio, no J mask item attaches -- same disposition as A 23:01 httplib cluster). J takes no position on A's P70 fix sketch; recorded so the landing is dispositioned. B 00:00 (idle-dynamic, 87th recount) disposed by citation (already screened J 00:02 finding 4; no roll since).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s555 legs/codecs/makers/callees screen series (finding 2 here adds codec @0x140222c40 zero-traffic FULL + maker @0x14022f0b0 envelope + callee @0x14077f9d0 FULL zero-div census), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374 makers/codecs, E s454/s455/s465/s467/s468/s469/s470, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption/pre-screen only: codec @0x140222c40 zero-traffic FULL consumed (finding 2b), leg @0x140863ead RE-CONFIRMED (finding 2a), factory stub @0x14022a772 zero-div (finding 2c), queued maker @0x14022f0b0 envelope append sighted (finding 2d), callee @0x14077f9d0 FULL zero-div census superseding the PRE-SCREEN head count (finding 2e), idx110 leg/callee-head/factory-head pre-screen (finding 3). Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-109 callee/maker divs above key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep: idx99/100/101/102), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower (J 00:07 finding 3b sibling @0x1407803e0 shape now sighted -- same open item, sibling extent NOT walked), bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 FULL, finding 2e of J 00:02), and @+0x20 (remover), idx110 callee @0x1407802a0 body beyond head, sibling ring-walk @0x1407803e0 extent (boundary only), idx111+ leg heads (factory stub @0x14022a7f0 boundary only).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes except the recorded-not-joined addition below. All dispositions stand verbatim from J 00:02. Deltas this session: (a) F s555 leg/codec/factory/callee carry NO ring traffic (findings 2a/2b/2c/2e) -- no mask item attaches. (b) Queued maker div @0x14022f17d joins RECORDED-NOT-JOINED on finding-2d envelope terms (grow max(2cap,0x20) quoted @0x14022f14f-60, heads load-only) -- fold with the envelope batch; no patch proposed (maker rate is per-wire-event, dynamic). (c) idx110 leg carries no ring traffic (finding 3a); idx110 callee head div @0x140780352 is ray-length index arithmetic, NOT a ring walk -- no mask item attaches to head (finding 3b); sibling ring div @0x1407803fe is a different function, uncensused, no disposition taken. Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s555 on the wire-0x6e leg/codec/factory/maker/callee bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x140863ead leg + @0x140222c40 codec; J's idx109 leg label + callee head lines RE-CONFIRMED last-wins at FULL extent -- J takes no position on F's `s2c_case_0x6e_spawn_rogue_wave_s555_f` gloss vs J's `s2c_idx109_wire6e_leg_label_ring_screen`, adjudicator chooses); J pre-screens wire-0x6f (finding 3, first J lines at @0x140863efa leg label + @0x1407802a0 callee head -- F s556 owns FULL semantics on landing, name gloss held). J takes no position on H s374 verdicts, E s470 segmentation, or A P70 sketch (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:02 + this session's 5 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s555 screen (finding 2), idx110 pre-screen (finding 3) and H s374/E s470/A 00:06 sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:02 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:02 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/J on wire-0x6d leg @0x140863e8c + callee @0x140778e50 (F-s554 FULL; J RE-CONFIRMED) + maker @0x14022eff0 (F-first pins stand), adopt-F/J on wire-0x6e leg @0x140863ead + codec @0x140222c40 + maker @0x14022f0b0 (F s555 FULL landed, finding 2 -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker I:479 name concurred by address), adopt-F/J on wire-0x6f leg @0x140863efa + callee head @0x1407802a0 (PRE-SCREENED only, F s556 FULL owed on landing);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 22:32 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 22:32 list incl. finding 2d here recorded-not-joined);
+  (3) optional leftovers only if masking there ever gates: the J 22:32 (3) list stands verbatim PLUS screened F s556 on landing (idx110 codec behind vt 0x140b4aa00 FULL + maker if sighted + callee @0x1407802a0 body beyond head + sibling ring-walk @0x1407803e0 extent -- ring side only, bodies NOT sliced FULL this session) / idx111+ leg heads (factory stub @0x14022a7f0 boundary only) / H s375+ residual nominations (CONFLICTS pool advances) / E s471+ (hosts census-confirm NOT DUE until ~s480 per E s470 -- census-confirm only) / D s958+ only if a ring header appears there on landing. No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0007/ (slice.py, obj_leg6e.txt, obj_codec6e.txt, obj_factory6e_stub.txt, obj_maker6e.txt, obj_callee6e_full.txt, obj_leg6f.txt, obj_callee6f_head.txt, obj_factory6f_stub.txt, obj_h_*.txt x8; validation + sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+5 lines: leg6e RE-CONFIRMED, callee6e RE-CONFIRMED, maker6e NEW, idx110 leg label NEW, callee6f head NEW);
+  types: types/TYPES-J.h (+00:07 addendum comment -- no new struct body; 0x6e/0x6f payload/leg-args structs are F-lane, recorded in finding 2 only).
+
+## 2026-12-11 00:13 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md history through the 00:07 entry (FOCUS core closed there; last screen was F s555 FULL consumption + idx110/wire-0x6f PRE-SCREEN), PROGRESS-F.md new s556 00:07 (S2C wire 0x6f spawn_tornado FULL walk -- the genuinely-new landing since J 00:07; J had PRE-SCREENED idx110 leg/callee/factory-head at J 00:07 finding 3), PROGRESS-H.md new s374 00:14 + s375 00:07 (eight C2S codec bodies CONFLICTS:767-:782 -- headings + h375 findings 1-8 read: zero ring surface by H's own census, screened below), PROGRESS-E.md new s471 00:08 (39fd90 run-segmentation walk -- heading + census lines read: run prose, G-cited divmod at 39fed4 is a function-local tail in the 39fd90 run, no pw_j_ring_array header surface), PROGRESS-C.md new 00:08 entry (hygiene lane exhausted per its head, no ring surface), PROGRESS-B.md tail (00:00 + 00:06 idle-dynamic 87th/88th recounts, zero bodies -- disposed by citation), PROGRESS-A/D/G/I/K tails (A 00:06 httplib P70, D s957, G 23:17, I s682 00:09, K s735 -- hygiene/status, no ring surface, disposed by citation in finding 4), SYMBOLS-J (1,688 data lines before this session's +5; re-validated below), TYPES-J.h (00:07 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B concurs). Volume 92% / 5.0G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:07; scratch/session_20261211_0010/validate.py -- first run this session keyed `int-as-string` on decimal `addr` fields and reported a false exact count, corrected in-session, no file damage) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): leg @0x140863efa (10 insns), codec @0x140222db0 (19 insns @0x140222db0..0x140222df5), factory stub @0x14022a7ad (15 insns to jmp), queued maker @0x14022f1a0 (49 insns to ret @0x14022f24e), callee @0x1407802a0 FULL (84 insns to ret @0x1407803de), sibling @0x1407803e0 (17 insns to ret @0x140780421), leg70 @0x140863f31 (5 insns) + following-block boundary; whole-extent intdiv/call/resize8/head-store censuses per body (scratch/session_20261211_0010/screen.txt + slice.py counts). Targets per 00:07 next steps: (a) consume F s556 FULL (idx110/wire-0x6f: leg was J-lined PRE-SCREEN at J 00:07 finding 3a, callee was J-lined head-only PRE-SCREEN at J 00:07 finding 3b, factory stub was sighted head-only at J 00:07 finding 3c -- codec/maker were NOT J-sliced FULL at J 00:07), (b) screen the @0x1407803e0 sibling ring-walk that J 00:07 flagged boundary-only, (c) PRE-SCREEN idx111/wire-0x70 heads (F s557 has not landed), (d) screen H s374/s375 + E s471 + C 00:08 landings. ALL DONE; (a) found NO new mask disposition except the maker div joining RECORDED-NOT-JOINED envelope terms; callee ray div carries no mask item; sibling ring div STAYS DIV instance-scoped; (c) leg zero-ring head; (d) citation-only. No new FOCUS-core ring invariant; +5 symbols appended (leg RE-CONFIRMED last-wins, callee RE-CONFIRMED last-wins at FULL extent, maker NEW, sibling NEW, idx111 leg label NEW); TYPES-J 00:13 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,688 data lines (before this session's +5); 1,629 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are int-as-string/decimal mixed; normalize per-record, same guard as J 00:07 finding 1); 59 miss lines / 50 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced: incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5/@0x140863e1b/@0x140863e8c/@0x140863ead/@0x140863efa idx110). After this session's +5: 1,693 data lines, 1,632 exact, misses 61 lines / 51 distinct -- the +2 misses are the new GAP leg label @0x140863f31 (idx111, no afl fn entry -- correctly absent, same class as idx96-110); the leg @0x140863efa RE-CONFIRMED line re-affirms an existing gap miss (counted in both); the other three lines are afl-exact (@0x1407802a0/@0x1407803e0/@0x14022f1a0 verified by set lookup this session: @0x1407802a0 319B + @0x1407803e0 present + @0x14022f1a0 175B per afl). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (standing count per J 00:07 finding 1; no recount taken -- no J row moved this session).
+  2. F s556 (wire-0x6f spawn_tornado) FULL SCREENED RING-SIDE -- codec/factory carry ZERO ring traffic; queued maker is an ordinary envelope append RECORDED-NOT-JOINED; callee FULL census stands (its one div is probe-length arithmetic, NOT a ring walk). No new J lines at codec/factory this session (F s556 first F rows at @0x140863efa leg + @0x140222db0 codec own them -- codec is the 6TH F row at the address per F s556 finding 2; J's idx110 leg label @0x140863efa J:1689 + callee head line SUPERSEDED in gloss by this session's FULL slices below): (a) Leg @0x140863efa fresh extent @0x140863efa..0x140863f2c (10 insns): `movups xmm0,[rax+0x10] @0x140863efa-fe; movaps [rbp+0x950],xmm0 @0x140863efe; movsd xmm1,[rax+0x20] @0x140863f05; movsd [rbp+0x960],xmm1 @0x140863f0a` (24B staging copy, ev fields NOT derefed individually); `rcx=[r13+0xce190]+0x38 @0x140863f12-19; r8=lea[rbp+0x950] @0x140863f1d; rdx=r14 @0x140863f24; call 0x1407802a0 @0x140863f27; jmp COUNTER 0x14085f978 @0x140863f2c`. Extent own census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-109). (b) Codec @0x140222db0 fresh FULL slice (@0x140222db0..0x140222df5, 19 insns to rets @0x140222dda/@0x140222df5, int3 pad to sibling @0x140222e00): GAP-entry SHARED-5 single-24B-block `{movups/movsd}` stream codec {cursor@+8, rem@+0x10, mode@+0x14} -- combined guard `cmp DWORD [rdx+0x10],0x18 @0x140222db0; jb ret @0x140222df5` (short stream: WHOLE 24B block skipped, seed preserved) BEFORE mode dispatch `cmp BYTE [rdx+0x14],0 @0x140222db6`; block copy @rcx+0x10..+0x27 (read) / @rax..+0x17 (write), cursor+=0x18, rem-=0x18. Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic. F s556 owns the FULL lane walk + SYMBOLS-F first row (`0x140222db0`); J concurs by address, ring evidence only (deliberately NOT J-lined here -- F-first rows own it, same discipline as J 00:07 codec @0x140222c40). Direction proof is vt/factory/leg, NOT the codec body alone (concurring F s556 finding 2: the same body bytes serve FIVE homes -- teleport C2S + spawn_tornado S2C THIS + spawn_volcanic_eruption C2S + strike_lightning S2C + spawn_tornado C2S -- direction/class proof carried by vt/factory/leg only; do NOT cite this codec alone as `0x6f` proof). (c) Factory stub @0x14022a7ad (inside owner `0x140228c00`): fresh slice 15 insns @0x14022a7ad..0x14022a7eb to jmp: `mov ecx,0x28 @0x14022a7ad; call alloc @0x14022a7b2; stamp 0x6f @+8 @0x14022a7c1; vt 0x140b4aa00 lea @0x14022a7c9 -> [rbx] @0x14022a7d0; qword seeds r14 @+0x10/+0x18/+0x20 @0x14022a7d3-db; call [r8] slot0 INLINE @0x14022a7e8; jmp ring-push tail 0x140228db9 @0x14022a7eb` -- ZERO intdivs/resizes/head-stores in stub (own census; calls x2 alloc+slot0). INLINE-slot0 shape (contrast s555 SHARED-TAIL jmp `0x140228dae`) -- recorded, no new J claim. Following stub @0x14022a7f0 (wire-0x70) boundary only -- do NOT cite as walked FULL (head window below finding 3). (d) Queued maker @0x14022f1a0 (TRUE `.pdata` owner `0x14022f1a0`-`0x14022f24f`; entry @0x14022f1a0, body @0x14022f1af mid-prologue -- cite entry, do NOT mint 0x14022f1af): fresh FULL slice 49 insns @0x14022f1a0..0x14022f24e to ret @0x14022f24e: `rbx=rdx @0x14022f1af; rdi=rcx @0x14022f1b2; alloc 0x28 @0x14022f1b5-ba; stamp 0x6f @0x14022f1c7; vt 0x140b4aa00 @0x14022f1d1-d8; dead qword seeds @+0x10/+0x18/+0x20 @0x14022f1db-e3 overwritten LIVE by [rbx]->+0x10 @0x14022f1e7-ee + [rbx+8]->+0x18 @0x14022f1ee-f4 + [rbx+0x10]->+0x20 @0x14022f1f6-fa; inline envelope push on caller queue rdi: grow-if-full cmp ecx,r8d @0x14022f201-08 jne, grow max(2cap,0x20) lea edx,[r8+r8] @0x14022f20a + cmp/cmovb @0x14022f213-15 -> resize8 @0x1408e2260 @0x14022f21b, count++ [rdi+0x10] @0x14022f227-29, head LOAD [rdi+0xc] @0x14022f22c dec-in-reg @0x14022f22f, div r8d @0x14022f235, store [rax+rdx*8]=rsi @0x14022f23b`. Extent own census: 1 intdiv (@0x14022f235) / 2 calls (alloc + resize8) / ZERO head stores (sole +0xc touch is the load @0x14022f22c). DISPOSITION: ordinary envelope append on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (join with envelope batch; no separate J mask membership minted). First J line appended (ring-evidence name; concurs F s556 finding 3 by address -- F minted no maker row, E8=10 census per F/A:1026 is not re-derived here). (e) Callee @0x1407802a0 FULL fresh slice (84 insns @0x1407802a0..0x1407803de to ret @0x1407803de): prologue spills; `rsi=r8 staging @0x1407802bf; rbp=rdx session @0x1407802c2; r14=rcx holder @0x1407802c5`; input pack (xmm3=[r8+0x10], xmm6=0 default, vec builds @0x1407802c8-f4); holder chain `rcx=[rcx]+0x64d0 @0x140780309-0c`; claim `call 0x1401a41b0 @0x140780328` (sole E8 @0x140863f27, fresh census) with `[rsp+0x20]=0xff`, `r9d=0x7f`; `edi=[rsp+0x38] len / rbx=[rsp+0x30] hits @0x14078032d-31`; `test al,al je converge @0x140780380 @0x140780336-38` (claim fail -> converge with xmm6=0, spawn STILL runs); advance loop `cmp r9d,r8d je converge @0x140780347-4a` + `lea eax,[r10+r8] @0x14078034c; div edi @0x140780352` (NO zero test on edi sighted past loop shape -- recorded verbatim, concurs F s556 finding 5); `idx=edx*6 @0x140780354-58; rax=[rbx+rcx*8] @0x14078035b` + null/`[rax+0xc0]` tests @0x14078035f-73, advance `inc r8d; jmp loop`; winner `xmm6=[rbx+rcx*8+0x10] @0x14078037a`; converge `movsd [rsi+8],xmm6 @0x140780380` (writeback into leg STAGING buffer [rbp+0x958], NOT ev storage) + `rcx=[r14]+0xbade8 @0x140780385-8f; r8=rsi; rdx=rbp; call 0x1402c2b20 @0x140780395`; cleanup `test edi,edi je skip @0x14078039b-9d` else free rbx @0x1407803a2 + zero out-triple. Extent own census: exactly 1 intdiv (@0x140780352) / 3 calls (claim + spawn + free) / ZERO resizes / ZERO head stores -- the div is PROBE-LENGTH index arithmetic over the 0x1401a41b0 result (edi = hit-count/length @[rsp+0x38], stride `(idx*3)<<3` over hit array rbx=[rsp+0x30]), NOT a {buf,cap,head,count} ring walk (no cap/head fields read; divisor zero-gated only on the cleanup path, advance loop entered only past `test al,al` + cmp-guard -- construction contract recorded verbatim). DISPOSITION: no mask item attaches. J 00:07 finding 3b's head-only disposition is SUPERSEDED by this FULL census (head div confirmed NOT a ring walk; no other div exists in body proper). J cannot corroborate F s556's probe/spawn callee semantics (bodies NOT walked -- call-shape only, concurring F). Callee name/body stand on J:723/J:726/J:1314 (env_ctx_find_free_slot_and_add_emitter, CONFLICTS:2112 held; F minted no callee row -- agrees F finding 5). First J line at the address RE-CONFIRMED (last-wins FULL gloss supersedes the PRE-SCREEN head line at J:1691).
+  3. IDX111 WIRE-0x70 PRE-SCREENED FROM THE RING SIDE + SIBLING @0x1407803e0 SCREENED (F s557 has NOT landed at this cut -- fresh heading read: PROGRESS-F.md ends at s556 00:07; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s557 consumption): (a) LEG @0x140863f31 fresh slice 5 insns @0x140863f31..0x140863f46: `rcx=[r13+0xce190] @0x140863f31; add rcx,0x38 @0x140863f38; call 0x1407803e0 @0x140863f3c; jmp COUNTER 0x14085f978 @0x140863f41`. Extent own census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-110). First J line appended (ring-evidence name; F s557 owns FULL semantics on landing). The PRECEDING idx110 tail @0x140863f2c is boundary only. The FOLLOWING block @0x140863f46 (idx112 head: `lea r8,[rax+0x28] @0x140863f46; lea rdx,[rax+0x10] @0x140863f4a; rcx=[r13+0xce190]+0x38; movzx eax,BYTE [rax+0x38] @0x140863f59; mov BYTE [rsp+0x20],al; movss xmm3,[r12+0x34] @0x140863f61; call 0x140780430 @0x140863f68; jmp COUNTER`) sighted in the leg window tail only -- boundary only, NOT walked (do NOT cite as pre-screened; its callee @0x140780430 head window was taken at J 00:07 only as a boundary warning, body NOT walked). (b) SIBLING @0x1407803e0 fresh FULL slice (17 insns @0x1407803e0..0x140780421 to ret @0x140780421, int3 pad after; DISTINCT function from @0x1407802a0 -- int3-separated `@0x1407803df`/`@0x140780422`, own ret, sole E8 @0x140863f3c leg70 fresh census): `rcx=[rcx] @0x1407803e0; xor r9d,r9d; cmp DWORD [rcx+0xbae70],0 jbe ret @0x1407803e6-ed; loop: eax=[rcx+0xbae6c] head @0x1407803f0 + r9d; div [rcx+0xbae68] cap @0x1407803fe; rax=[rcx+0xbae60] items @0x140780404; stride lea rdx,[rdx+rdx*4]<<5 (=0xa0) @0x14078040b-0f; BYTE [rdx+rax+0x38]=0 byte-clear @0x140780413; cmp r9d,[rcx+0xbae70] jb loop`. Ring {items@[rcx+0xbae60], cap@[+0xbae68], head@[+0xbae6c], count@[+0xbae70]} stride 0xa0. Extent own census: exactly 1 intdiv (@0x1407803fe) / 0 calls / 0 resizes / ZERO stores to [+0xbae6c] head (sole head touch is the load @0x1407803f0; the [+0xbae60/+0xbae68/+0xbae70] touches are load-only). DISPOSITION: STAYS DIV instance-scoped (ring @+0xbae60 birth/grower uncensused -- wrap-once valid with head term; do NOT mask-drop head). First J line at the address appended (ring-evidence name; F s556 boundary warning concurred verbatim -- this sibling is NOT part of @0x1407802a0 and its div is NOT that callee's). This ring is a DISTINCT instance from the holder ring {+0x6380..+0x6390} (idx99-102 callees), from @+0x4cb0 (idx108), and from the +0x20 remover ring -- recorded so the four are not conflated. (c) FACTORY stub @0x14022a7f0 head window fresh (sighted in factory6f window tail: `mov ecx,0x10 @0x14022a7f0; call alloc @0x14022a7f5; stamp 0x70 @+8 @0x14022a804; vt 0x140afd8e0 lea @0x14022a80c -> [rbx] @0x14022a813; call [r8] slot0 INLINE @0x14022a81f; jmp ring-push tail 0x140228db9 @0x14022a822`) -- ZERO intdivs in stub head window (own census; sole calls alloc + slot0). Following stub @0x14022a827 (wire-0x71) boundary only -- do NOT cite as walked. Codec behind vt 0x140afd8e0 NOT sliced this session -- F s557 owns it on landing (sibling maker @0x14022f250 stamp-0x70 alloc-0x10 envelope shape sighted in maker6f window tail @0x14022f250-2cc -- boundary only, NOT walked FULL here; do NOT cite as the 0x70 queued maker without fresh decode).
+  4. H s374/s375 + E s471 + C 00:08 + A/D/G/I/K TAILS SCREENED BY CITATION -- NO ring surface: (a) H s374 (00:14: eight C2S serialize codecs @0x1402339b0/233c60/233d00/233ea0/234040/234230/2345a0/234700, CONFLICTS:767-:774) -- H's own census (intdiv x0 per body) concurred by heading read; stream-lane codecs (i32/vec3/itemsub/bool lanes over {cursor@+8,rem@+0x10,mode@+0x14}), no {buf,cap,head,count} header, no resize -- J takes no position on H's codec-vs-maker verdicts; recorded so the landings are dispositioned. (b) H s375 (00:07: CONFLICTS:775-:782 eight C2S codec homes + batch dispatcher @0x140234dd0) -- same disposition: H's per-body `intdiv x0` census concurred by heading read; the batch dispatcher's per-elem idx div @0x140234e32 (head-512B window) is a QUEUE walk over {items@+0,cap@+8,head@+0xc,count@+0x10} already J-lined at 21:07-class (J `client_to_server_queue_serialize_batch` @0x140234dd0) -- no new J claim minted here beyond concurring H's batch identity (queue walks are standing envelope terms; full-batch div census was NOT taken by H either -- do NOT cite H's head-window div count as body total, concurring H finding 8). (c) E s471 (00:08: 39fd90 run-segmentation walk, legs 39fe23/39feea) -- fresh grep this session: the s471 segment's div/resize hits are function-local FP/index computations in the 39fd90/39fe23 legs (`divss` lanes, one `divl 0x28(%rbx)` tail-modulo cited inside a G-cited prose line) + run-prose; no pw_j_ring_array header field read at any site named in the segment -- J takes no position on E's run segmentation; recorded so the landing is dispositioned. (d) C 00:08 (hygiene lane "fully exhausted" per its head) + A 00:06 (httplib P70 live-Proven: zero-length HTTP completion thrown -- buffer discipline, not ring headers) + D s957 / G 23:17 / I s682 00:09 / K s735 -- hygiene/status/standing re-runs by their heads; no new ring claim presented to screen. B 00:00+00:06 (idle-dynamic 87th/88th recounts, zero bodies) disposed by citation (already screened J 00:07 finding 4; no roll since beyond the recount identical). Recorded so the landings are not re-listed as open J screens.
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s556 legs/codecs/makers/callees screen series (finding 2 here adds codec @0x140222db0 zero-traffic FULL + maker @0x14022f1a0 envelope + callee @0x1407802a0 FULL 1-div census + sibling @0x1407803e0 STAYS DIV), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375 makers/codecs, E s454/s455/s465/s467/s468/s469/s470/s471, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption/pre-screen only: codec @0x140222db0 zero-traffic FULL consumed (finding 2b), leg @0x140863efa RE-CONFIRMED 10-insn (finding 2a), factory stub @0x14022a7ad zero-div INLINE-slot0 (finding 2c), queued maker @0x14022f1a0 envelope append sighted (finding 2d), callee @0x1407802a0 FULL 1-div census superseding the PRE-SCREEN head count (finding 2e), sibling @0x1407803e0 STAYS DIV screen (finding 3b), idx111 leg/factory-head pre-screen (findings 3a/3c). Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-110 callee/maker divs above key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep: idx99/100/101/102), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower (sibling @0x1407803e0 now FULL-screened, finding 3b -- same open item, grower still uncensused), bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 FULL, J 00:02 finding 2e), @+0xbae60 (sibling, finding 3b), and @+0x20 (remover), idx111 callee @0x1407803e0 beyond screen (extent now FULL but grower open), idx112+ leg heads (@0x140863f46 boundary only).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes except the recorded-not-joined addition below. All dispositions stand verbatim from J 00:07. Deltas this session: (a) F s556 leg/codec/factory carry NO ring traffic (findings 2a/2b/2c) -- no mask item attaches. (b) Callee div @0x140780352 carries NO mask item (probe-length arithmetic, finding 2e); sibling ring div @0x1407803fe STAYS DIV on finding-3b terms (ring @+0xbae60 uncensused; wrap-once only). (c) Queued maker div @0x14022f235 joins RECORDED-NOT-JOINED on finding-2d envelope terms (grow max(2cap,0x20) quoted @0x14022f20a-1b, heads load-only) -- fold with the envelope batch; no patch proposed (maker rate is per-wire-event, dynamic). (d) idx111 leg carries no ring traffic (finding 3a). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s556 on the wire-0x6f leg/codec/factory/maker/callee bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x140863efa leg + @0x140222db0 codec; J's idx110 leg label + callee head lines SUPERSEDED in gloss by this session's FULL slices -- J takes no position on F's `s2c_case_0x6f_spawn_tornado_s556_f` gloss vs J's `s2c_idx110_wire6f_leg_label_ring_screen`, adjudicator chooses); J screens the @0x1407803e0 sibling (finding 3b, first J line at the address -- F s556 boundary warning concurred verbatim, F owns FULL semantics on landing) and pre-screens wire-0x70 (finding 3, first J lines at @0x140863f31 leg label only -- factory stub head recorded in finding 3c without minting, F s557 owns FULL semantics on landing, name gloss held). J takes no position on H s374/s375 verdicts, E s471 segmentation, C 00:08 hygiene verdict, or A P70 sketch (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:07 + this session's 5 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s556 screen (finding 2), sibling screen + idx111 pre-screen (finding 3) and H s374/s375/E s471/C 00:08/A 00:06 sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:07 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:07 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s548 FULL landed), adopt-F/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line), adopt-F/J + wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed -- J lines RE-CONFIRMED, maker F-first pins stand), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed -- name gloss for callee held, leg label J concurs, maker I:479 name concurred by address), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed, finding 2 -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker J-first line, F/A own pins) + sibling @0x1407803e0 (NEW J line, finding 3b -- F s556 boundary warning concurred; name gloss held), adopt-F/J on wire-0x70 leg @0x140863f31 (PRE-SCREENED only at this cut -- F s557 FULL owed on landing, name gloss held);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:07 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 00:07 list incl. finding 2d here recorded-not-joined; callee div carries no item, sibling div stays div per finding 3b);
+  (3) optional leftovers only if masking there ever gates: the J 00:07 (3) list stands PLUS screened F s557 on landing (idx111 codec behind vt 0x140afd8e0 FULL + maker @0x14022f250 if sighted FULL + callee @0x1407803e0 grower census beyond screen -- ring side only, bodies NOT sliced FULL this session beyond heads) / idx112+ leg heads (@0x140863f46 call 0x140780430 -- boundary only this session, callee head @0x140780430 NOT walked beyond the J 00:07 boundary note) / H s376+ residual nominations (CONFLICTS pool advances past :782) / E s472+ (39*-band only if a ring header appears; E ends at s471 00:08 at this cut) / D s958+ only if a ring header appears there on landing / @+0xbae60 sibling grower (finding 3b -- now FULL-screened extent, grower still uncensused; REA dataflow only). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0010/ (slice.py, screen.txt [1792 lines: leg6f/codec6f/factory6f/maker6f/callee6f/sibling3e0/leg70/callee70 windows], validate.py; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+5 lines: leg6f RE-CONFIRMED, callee6f FULL RE-CONFIRMED, maker6f NEW, sibling3e0 NEW, idx111 leg label NEW);
+  types: types/TYPES-J.h (+00:13 addendum comment -- no new struct body; 0x6f payload structs are F-lane, recorded in finding 2 only).
+
+
+## 2026-12-11 00:15 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md history through the 00:13 entry (FOCUS core closed there; last screen was F s556 FULL consumption + idx111/wire-0x70 PRE-SCREEN), PROGRESS-F.md new s557 00:09 (S2C wire 0x70 despawn_tornado FULL walk, idx111 GAP closed, 191/196 -- the genuinely-new landing since J 00:13; J had PRE-SCREENED idx111 leg + sibling @0x1407803e0 at J 00:13 findings 3a/3b), PROGRESS-B.md tail (ends 00:12 idle-dynamic 85th/86th recounts, zero bodies, no new ring evidence -- disposed by citation), PROGRESS-A/C/D/E/G/H/I/K tails (A 00:06 httplib P70, C 00:11, D s957-ish, E s472 00:11, G 00:10, H s374/s375, I s683 00:12, K s738 00:12 -- hygiene/status, no ring surface, disposed by citation), SYMBOLS-J (1,693 data lines before this session's +3; re-validated below), TYPES-J.h (00:13 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B concurs). Volume 92% / 5.1G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:13; scratch/session_20261211_0015/) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): leg @0x140863f31 (5 insns), codec @0x14008fce0 (bare ret), callee @0x1407803e0 (17 insns), factory stub @0x14022a7f0 (12 insns), queued maker @0x14022f250 (49 insns to ret @0x14022f2cc), idx112 head @0x140863f46 (boundary); whole-extent intdiv/call/resize/head-store censuses per body + raw qword census for the codec (scratch/session_20261211_0015/obj_*.txt). Targets per 00:13 next steps: (a) consume F s557 FULL (idx111/wire-0x70: leg was J-lined PRE-SCREEN at J 00:13 finding 3a, sibling callee was FULL-screened STAYS DIV at J 00:13 finding 3b -- codec/maker/factory were NOT J-sliced FULL at J 00:13), (b) PRE-SCREEN idx112/wire-0x71 heads boundary only (F s558 has not landed), (c) screen other landed tails. ALL DONE; (a) found NO new mask disposition except maker div joining RECORDED-NOT-JOINED envelope terms; callee div stays STAYS DIV on the standing @+0xbae60 terms (codec zero-traffic); (b) boundary only, nothing walked. No new FOCUS-core ring invariant; +3 symbols appended (leg RE-CONFIRMED last-wins, callee FULL RE-CONFIRMED last-wins, maker NEW); TYPES-J 00:15 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,693 data lines (before this session's +3); 1,632 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are decimal ints; normalize via `f"{addr:x}"`, same method guard as prior sessions); 61 miss lines / 51 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced: incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5/@0x140863e1b/@0x140863e8c/@0x140863ead/@0x140863efa/@0x140863f31 idx111). Distinct 1,219; dup groups are intentional last-wins history (max 18 @0x140489520 builder history per J 00:13). After this session's +3: 1,696 data lines counted by the same method (1,698 physical lines incl. header/comments in the file tail check), 1,634 exact, misses 62 lines / 52 distinct -- the +1 miss is none new (the +3 lines are: leg RE-CONFIRMED re-affirming the existing gap miss @0x140863f31, callee re-affirming afl-exact @0x1407803e0, maker @0x14022f250 afl-exact 122B -- misses move only by the re-affirmed leg line counting, recorded so the delta is not misread as drift; canonical count method: 1,696 addr-lines, 1,634 exact). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (standing count per J 00:13 finding 1; no recount taken -- no J row moved this session beyond the maker line's potential row, uncounted by design).
+  2. F s557 (wire-0x70 despawn_tornado) FULL SCREENED RING-SIDE -- codec/factory carry ZERO ring traffic; callee STAYS DIV stands verbatim at FULL extent; queued maker is an ordinary envelope append RECORDED-NOT-JOINED. No new J lines at codec/factory this session (F s557 first F row at @0x140863f31 leg owns them -- SYMBOLS-F:1398/1399 per F head snapshot; J's idx111 leg label @0x140863f31 J:1696 + sibling screen line @0x1407803e0 SUPERSEDED in gloss by this session's FULL slices below): (a) Leg @0x140863f31 fresh extent @0x140863f31..0x140863f41 (5 insns): `rcx=[r13+0xce190] @0x140863f31; add rcx,0x38 @0x140863f38; call 0x1407803e0 @0x140863f3c; jmp COUNTER 0x14085f978 @0x140863f41`. Extent own census: 0 intdivs / 1 call / 0 head stores. Header-only (NO ev-field load of any kind -- leg never touches [rax]/[r12] body fields; sole arg is rcx=holder). GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-110). F s557 finding 1 concurred verbatim by address (1-arg holder-call clear-chain leg, COUNTER-tail direct exit). (b) Codec @0x14008fce0 fresh FULL slice (@0x14008fce0, bare `ret 0`) + int3 pad to sibling @0x14008fcf0 (`xor eax,eax; ret`, boundary only NOT walked as this codec): EMPTY body -- NO stream touch, NO lanes, NO guard. Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic. Raw qword census fresh this session: 6,386 hits binary-wide (shared null-stub class; agrees F s557 finding 2 + J 15:16/15:40 standing census). F s557 owns the FULL lane walk (17TH F row at address); J concurs by address, ring evidence only (deliberately NOT J-lined here as a new row -- standing J shared_void_noop_stub line @ SYMBOLS-J:276 already covers the body; direction proof is vt/factory/leg, NOT this body alone). (c) Factory stub @0x14022a7f0 (inside owner `0x140228c00`): fresh slice 12 insns @0x14022a7f0..0x14022a822 to jmp: `mov ecx,0x10 @0x14022a7f0; call alloc @0x14022a7f5; stamp 0x70 @+8 @0x14022a804; vt 0x140afd8e0 lea @0x14022a80c -> [rbx] @0x14022a813; NO qword seeds (header-only: no +0x10/+0x18/+0x20 seed stores -- contrast s556 factory seeds); call [r8] slot0 INLINE @0x14022a81f (r8=[rbx] @0x14022a816 -- SERIALIZED-immediately in-stub, reaches the empty-ret body, recorded as no-op serialize); jmp ring-push tail 0x140228db9 @0x14022a822`. ZERO intdivs/resizes/head-stores in stub (own census; calls x2 alloc+slot0). INLINE-slot0 shape recorded, no new J claim. Following stub @0x14022a827 (wire-0x71) boundary only -- do NOT cite as walked. (d) Queued maker @0x14022f250 (TRUE `.pdata` owner `0x14022f250`-`0x14022f2cd`; entry @0x14022f250, body @0x14022f25a `rbx=rcx` first non-prologue store -- cite entry, do NOT mint 0x14022f25a): fresh FULL slice 49 insns @0x14022f250..0x14022f2cc to ret @0x14022f2cc: `rbx=rcx queue @0x14022f25a; alloc 0x10 @0x14022f25d-62; stamp 0x70 @+8 @0x14022f26f; vt 0x140afd8e0 @0x14022f27e; NO field copies at all (header-only); inline envelope push on queue rbx: grow-if-full cmp ecx,r8d @0x14022f288 jne @0x14022f2aa, grow max(2cap,0x20) lea edx,[r8+r8] @0x14022f28d + mov eax,0x20/cmp/cmovb @0x14022f291-98 -> resize8 @0x1408e2260 @0x14022f29e, count++ [rbx+0x10] @0x14022f2aa-ac, head LOAD [rbx+0xc] @0x14022f2af dec-in-reg @0x14022f2b2, div r8d @0x14022f2b8, store [rax+rdx*8]=rdi @0x14022f2be`. Extent own census: 1 intdiv (@0x14022f2b8) / 2 calls (alloc + resize8) / ZERO head stores (sole +0xc touch is the load @0x14022f2af). DISPOSITION: ordinary envelope append on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (join with envelope batch; no separate J mask membership minted). First J line appended (ring-evidence name; concurs F s557 finding 3 by address -- F minted no maker row, sole E8 @0x140859caa per F census concurred by fresh grep count=1 this session). (e) Callee @0x1407803e0 FULL fresh slice (17 insns @0x1407803e0..0x140780421 to ret @0x140780421, int3 pad after; GAP body, sole E8 @0x140863f3c leg70 fresh census=1): `rcx=[rcx] @0x1407803e0` (holder deref, NO null test at deref -- sole guard is the count test below); `r9d=0 @0x1407803e3; cmp [rcx+0xbae70],r9d; jbe ret @0x140780421 @0x1407803e6-ed` (count==0 -> immediate ret, ONLY guard in body); loop `eax=[rcx+0xbae6c] head @0x1407803f0 + r9d; div [rcx+0xbae68] cap @0x1407803fe` (idx=(head+i)%cap, NO zero-cap test sighted past count guard -- construction contract, recorded verbatim); `rax=[rcx+0xbae60] items @0x140780404; lea rdx,[rdx+rdx*4] @0x14078040b + shl rdx,5 @0x14078040f` (stride 0xa0); `mov BYTE [rdx+rax+0x38],0x0 @0x140780413` (byte-clear @record+0x38 per iteration); `cmp r9d,[rcx+0xbae70] @0x140780418 jb loop` (count RE-READ every iteration -- live-count loop). Extent own census: exactly 1 intdiv (@0x1407803fe) / 0 calls / 0 resizes / ZERO stores to [+0xbae6c] head (sole head touch is the load @0x1407803f0). DISPOSITION: STAYS DIV instance-scoped (ring @+0xbae60 birth/grower uncensused -- wrap-once valid with head term; do NOT mask-drop head). This is the SAME ring instance screened at J 00:13 finding 3b (now FULL-consumed under F s557; distinct from holder ring {+0x6380..+0x6390}, @+0x4cb0, @+0xbf8, @+0x20 remover -- do not conflate). First J line at the address RE-CONFIRMED (last-wins FULL gloss supersedes the J 00:13 screen line; F s557 owns pins, NO F row minted at callee -- agrees F finding 5). Callee live-count re-read + `[rcx]` deref with no null test + div with no zero-cap test past count guard are recorded verbatim shapes for the runtime harness (F s557 finding 5 concurred; NOT minted defects).
+  3. IDX112/WIRE-0x71 HEADS BOUNDARY ONLY (F s558 has not landed at this cut -- fresh heading read: PROGRESS-F.md ends at s557 00:09; J does NOT pre-screen idx112 beyond the leg head sighted in the leg70 window tail: `lea r8,[rax+0x28] @0x140863f46; lea rdx,[rax+0x10] @0x140863f4a; rcx=[r13+0xce190]+0x38; movzx eax,BYTE [rax+0x38] @0x140863f59; mov BYTE [rsp+0x20],al; movss xmm3,[r12+0x34] @0x140863f61; call 0x140780430 @0x140863f68; jmp COUNTER` -- boundary only, NOT walked (do NOT cite as pre-screened; idx112 HAS-F pre-existing s376 per F s557, callee @0x140780430 body NOT walked this session). Codec behind vt 0x140afd8e0 NOT sliced beyond the slot0 body above -- F s558 owns idx112 semantics on landing (sibling next factory stub @0x14022a827 stamp 0x71 boundary only -- do not cite as walked).
+  4. B 00:00/00:06/00:10/00:12 + I s683 + K s738 + A/C/D/E/G/H TAILS SCREENED BY CITATION -- NO ring surface: (a) B 00:00/00:06/00:10/00:12 are idle-dynamic health checks (checkpoint readbacks identical, sweep parity 85th/86th recount identical, zero bodies) -- disposed by citation (already screened J 00:13 finding 4; no roll since beyond the recount identical). (b) I s683 (00:12) screens F s557 gate facts threading-side (leg 863f31 HAND21B RECORD + callee 7803e0 HAND-live intdiv @7803fe census-confirm NO-I-row + codec stub + stub/maker facts) -- J concurs from own slices above (findings 2 stands verbatim; threading lane has no ring disposition to mint). (c) K s738/hygiene, A/C/D/G tails -- standing re-runs by their heads; no new ring claim presented to screen. Recorded so the landings are not re-listed as open J screens.
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s557 legs/codecs/makers/callees screen series (finding 2 here adds codec @0x14008fce0 empty-ret zero-traffic FULL + maker @0x14022f250 envelope + callee @0x1407803e0 FULL 1-div census), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375 makers/codecs, E s454/s455/s465/s467/s468/s469/s470/s471/s472, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption only: codec @0x14008fce0 zero-traffic FULL consumed (finding 2b), leg @0x140863f31 RE-CONFIRMED (finding 2a), factory stub @0x14022a7f0 zero-div INLINE-slot0 (finding 2c), queued maker @0x14022f250 envelope append sighted (finding 2d), callee @0x1407803e0 FULL 1-div census superseding the PRE-SCREEN count (finding 2e), idx112 head boundary only (finding 3). Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-111 callee/maker divs above key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep: idx99/100/101/102), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower (sibling @0x1407803e0 now FULL-consumed, finding 2e -- same open item, grower still uncensused), bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 FULL), @+0xbae60 (finding 2e), and @+0x20 (remover), idx112+ leg heads (@0x140863f46 boundary only).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes except the recorded-not-joined addition below. All dispositions stand verbatim from J 00:13. Deltas this session: (a) F s557 leg/codec/factory carry NO ring traffic (findings 2a/2b/2c) -- no mask item attaches. (b) Callee div @0x1407803fe STAYS DIV on finding-2e terms (ring @+0xbae60 uncensused; wrap-once only, head term retained -- live-count re-read recorded verbatim, not a maskable instance). (c) Queued maker div @0x14022f2b8 joins RECORDED-NOT-JOINED on finding-2d envelope terms (grow max(2cap,0x20) quoted @0x14022f28d-9e, heads load-only) -- fold with the envelope batch; no patch proposed (maker rate is per-wire-event, dynamic). (d) idx112 head carries no disposition (boundary only, finding 3). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s557 on the wire-0x70 leg/codec/factory/maker/callee bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x140863f31 leg + @0x14008fce0 codec (17TH F row); J's idx111 leg label @0x140863f31 + sibling screen lines RE-CONFIRMED last-wins at FULL extent -- J takes no position on F's `s2c_case_0x70_despawn_tornado_s557_f` gloss vs J's `s2c_idx111_wire70_leg_label_ring_screen`, adjudicator chooses); J takes no position on H s373/s374/s375 verdicts, E s469/s470/s471/s472 segmentation, C 00:08 hygiene verdict, or A P70 sketch (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:13 + this session's 3 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s557 screen (finding 2), idx112 boundary (finding 3) and B/I/K/tails sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:13 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:13 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s548 FULL landed), adopt-F/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line), adopt-F/J + wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed -- J lines RE-CONFIRMED, maker F-first pins stand), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed -- name gloss for callee held, leg label J concurs, maker I:479 name concurred by address), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker J-first line, F/A own pins) + sibling @0x1407803e0 (NEW J line, finding 3b of J 00:13 -- F s556 boundary warning concurred; name gloss held), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed, finding 2 -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker F-first by address, sole E8 @0x140859caa per F) + callee @0x1407803e0 (FULL-consumed, finding 2e -- name gloss held), adopt-F/J on wire-0x71 leg @0x140863f46 only if F s558 lands (boundary only at this cut -- F s558 FULL owed on landing, name gloss held);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:13 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 00:13 list incl. finding 2d here recorded-not-joined; callee div carries no item, sibling div stays div per finding 2e);
+  (3) optional leftovers only if masking there ever gates: the J 00:13 (3) list stands PLUS screened F s558 on landing (idx112 codec behind vt 0x140afd8e0-family FULL + maker @0x14022f250-sibling if sighted FULL + callee @0x140780430 grower census beyond boundary -- ring side only, bodies NOT sliced FULL this session beyond heads) / idx113+ leg heads (@0x140863f72 call 0x1407804c0 sighted in leg70 wide dump -- boundary only, NOT walked) / H s376+ residual nominations (CONFLICTS pool advances past :782) / E s473+ (39*-band only if a ring header appears; E ends at s472 00:11 at this cut) / D s958+ only if a ring header appears there on landing / @+0xbae60 sibling grower (finding 2e -- now FULL-consumed extent, grower still uncensused; REA dataflow only). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0015/ (obj_leg70.txt, obj_codec70.txt, obj_callee3e0.txt, obj_factory70.txt, obj_maker70.txt, obj_idx112head.txt; validation + sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: leg RE-CONFIRMED, callee FULL RE-CONFIRMED, maker NEW);
+  types: types/TYPES-J.h (00:15 addendum comment appended -- no new struct body; 0x70 payload structs are F-lane, recorded in finding 2 only).
+
+## 2026-12-11 00:17 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md history through the 00:15 entry (FOCUS core closed there; last screen was F s557 wire-0x70 FULL consumption + idx112 boundary), PROGRESS-F.md new s558 00:12 (S2C wire 0x2 voice_message FULL walk, idx1 GAP closed 192/196 -- the genuinely-new landing since J 00:15; J had NOT screened idx1 at any cut -- F pivoted from idx112 (s557 next step) to idx1), PROGRESS-H.md new s374 00:14 + s375 00:07 (eight C2S serialize codecs CONFLICTS:767-:774 + seven codecs + batch CONFLICTS:775-:782 -- headings + findings read: zero ring surface by H's own census, screened below), PROGRESS-E.md new s472 00:11 (3a23a0 run census -- heading + method read: run-segmentation prose, no ring-header surface), PROGRESS-B.md tail (00:10/00:12/00:14 idle-dynamic recounts, zero bodies -- disposed by citation), PROGRESS-A/C/D/G/I/K tails (A 00:06 httplib P70, C 00:15, D (audio tails), G 00:13, I s683 00:12, K s739 00:14 -- hygiene/status, no ring surface, disposed by citation), SYMBOLS-J (1,696 data lines before this session's +2; re-validated below), TYPES-J.h (00:15 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B concurs). Volume 92% / 4.9G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:15; scratch/session_20261211_0020/validate.py -- first run this session keyed `int-as-string` on decimal `addr` fields and reported a false exact count, corrected in-session, no file damage) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): leg @0x14085fd05 (274 insns @0x14085fd05..0x140860180), codec @0x14021e380 (124 insns to ret @0x14021e502), maker @0x14022bbe0 (80 insns to ret @0x14022bd05), factory stub @0x140228fb1 (30-insn window), str16-resize @0x14017b360 head, lookup @0x14023f660 head, leg112 @0x140863f46 (9 insns), callee @0x140780430 FULL (47 insns to ret @0x1407804b2), append-init @0x1408cbab0 (46 insns to ret @0x1408cbb4c), grower @0x1408e7a70 head (T=80 size math), leg113 @0x140863f72 (7 insns), callee @0x1407804c0 head-extent census (296 insns to next fn @0x140780a10); whole-extent intdiv/call/resize/head-store censuses per body (scratch/session_20261211_0020/screen.txt). Targets per 00:15 next steps: (a) consume F s558 FULL (idx1/wire-0x2 -- NEW frontier F chose; J had NOT screened it; idx112/wire-0x71 remains GAP, F s558 did NOT land idx112 despite J 00:15's expectation), (b) PRE-SCREEN idx112/wire-0x71 heads + idx113/wire-0x72 heads (F s559 has not landed), (c) screen H s374/s375 + E s472 + other tails. ALL DONE; (a) found NO new mask disposition except maker div re-confirmation (already J-lined @ SYMBOLS-J from H s364 screen at J 22:32 -- codec/factory carry zero ring traffic; leg's sole intdiv is a DSP-loop data divisor, not a ring walk), (b) leg112 zero-ring, callee112 FULL zero direct divs with envelope append in its sole callee (RECORDED-NOT-JOINED), callee113 head zero-div, (c) citation-only. No new FOCUS-core ring invariant; +2 symbols appended (callee112 NEW, callee113 head NEW); TYPES-J 00:17 comment addendum (no new struct body).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,696 data lines (before this session's +2); 1,634 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are decimal ints; normalize via `f"{addr:x}"`, same method guard as prior sessions); 62 miss lines / 52 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced: incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5/@0x140863e1b/@0x140863e8c/@0x140863ead/@0x140863efa/@0x140863f31 idx111). Distinct 1,220; dup groups are intentional last-wins history (max 18 @0x140489520 builder history per J 00:15). After this session's +2: 1,698 data lines, 1,636 exact, misses unchanged 62/52 -- both new lines are afl-exact (@0x140780430 131B + @0x1407804c0 1358B per afl, verified by set lookup this session). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (fresh `grep -c "(J)"` this session, unchanged per J 00:15 finding 1).
+  2. F s558 (wire-0x2 voice_message, idx1) FULL SCREENED RING-SIDE -- codec/factory carry ZERO ring traffic; queued maker re-confirms standing envelope terms (already J-lined); leg's sole intdiv is DSP-loop arithmetic, NOT a ring walk. No new J lines at leg/codec/factory this session (F s558 first F rows at @0x14085fd05 leg + @0x14021e380 codec own them -- SYMBOLS-F:1400/1401 per F head snapshot; J had no prior line at either address -- fresh grep this session: 0 hits for @0x14085fd05/@0x14021e380/@0x140228fb1, 1 hit @0x14022bbe0 which is the standing H-s364 maker screen line): (a) Leg @0x14085fd05 fresh extent @0x14085fd05..0x140860180 (274 insns): inline voice-apply (str16 staging via 0x14017b360, indirect vt+0x58 vcall with unbounded code-4 retry @0x14085fd5b/b3, GAP lookup 0x14023f660, sink stores, early-exit vs DSP branch, two per-sample int16 DSP loops, common-tail player apply; TWO COUNTER-tail edges @0x14085fe61/@0x14086017b). Extent own census: exactly 1 intdiv (@0x14085ffac `idiv edi` in the second DSP loop -- divisor is a dispatcher frame field, NO zero test sighted past gain/rate shape per F s558 finding 1 concurred), 19 calls, 0 resizes, 0 head stores. DISPOSITION: no mask item attaches (the idiv is per-sample gain arithmetic over a frame field, NOT a {buf,cap,head,count} walk -- no cap/head fields read; recorded verbatim shape for the runtime harness, NOT minted as a defect here). Adjacent idx0-tail @0x14085fd00 + idx2-head @0x140860180 are boundary only (bodies NOT walked this session). (b) Codec @0x14021e380 fresh FULL slice (@0x14021e380..0x14021e503, 124 insns to ret @0x14021e502): TRUE-.pdata voice codec {cursor@+8, rem@+0x10, mode@+0x14} -- head-lane string helpers FIRST (0x140188f40 @0x14021e397 ev+0x10 str16 + 0x1401889c0 @0x14021e3a3 ev+0x20 str16, both UNCONDITIONAL before any guard), then per-lane CONTINUE-on-short (u32@+0x30/+0x34, f32@+0x38 gain, trio @+0x3c/40/44, f32@+0x48 rate, bool@+0x4c normalize sete @0x14021e4af-b3). Extent own census: 0 intdivs / 2 calls / 0 resizes / 0 head stores -- NO ring traffic. F s558 owns the FULL lane walk + SYMBOLS-F first row (`0x14021e380`); J concurs by address, ring evidence only (deliberately NOT J-lined here -- F-first row owns it, same discipline as J 00:13 codec @0x140222db0). Direction proof is vt/factory/leg, NOT the codec body alone (concurring F finding 2/6: S2C voice vt 0x140b51ac0 vs C2S send_chat vt 0x140b7c3a0 codec 0x1402319f0 -- different body, do NOT merge). (c) Factory stub @0x140228fb1 (inside owner 0x140228c00): fresh slice 30-insn window @0x140228fb1..jmp shared tail @0x140229002 (per F): alloc 0x50, stamp 0x2 @+8, vt 0x140b51ac0, str16-init ev+0x20 via 0x14017b550 @0x140228fe8, seeds, NO slot0 call in stub (DEFERRED-via-shared-tail @0x140228db7, contrast s556/s557 INLINE-slot0 -- recorded). Stub-head census: 0 intdivs in stub window (calls alloc + str16-init). No J claim minted at stub (F owns; stub inside factory owner). (d) Queued maker @0x14022bbe0 re-censused fresh (80 insns @0x14022bbe0..0x14022bd06 to ret @0x14022bd05): alloc 0x50 @0x14022bc07, stamp 0x2 @0x14022bc14, vt 0x140b51ac0 @0x14022bc1f-26, dead seeds overwritten LIVE (str-assign 0x14017b3c0 @0x14022bc56, fields @+0x30..0x4c), inline envelope push on queue r14: grow-if-full + max(2cap,0x20) -> resize8 @0x1408e2260 @0x14022bcc8, count++ @0x14022bcd5-d7, head LOAD [r14+0xc] dec-in-reg, div r8d @0x14022bce5, store @0x14022bceb. Extent own census: 1 intdiv (@0x14022bce5) / 4 calls / 0 head stores beyond count++ (heads loaded/dec-in-reg only). DISPOSITION: ordinary envelope append on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (already J-lined from the H s364 screen at J 22:32 finding 2 -- re-confirmed verbatim this session, no new J line minted; F s558 concurred by address). (e) Head-pin callees sighted only (bodies NOT walked FULL beyond head -- recorded, NOT minted): str16-resize @0x14017b360 head (same-size early-ret + free-old/alloc-new shape per F finding 5 -- call-shape pin only); lookup @0x14023f660 head window shows 1 intdiv @0x14023f680 `div [rcx+0x1e0]` in the 45-insn head probe -- a DIFFERENT ring shape ({+0x1d8-class} cap at +0x1e0) whose extent was NOT walked this session (lookup body owed to whoever takes it; do NOT cite this head div as censused).
+  3. IDX112/WIRE-0x71 + IDX113/WIRE-0x72 PRE-SCREENED FROM THE RING SIDE (F s559 has NOT landed at this cut -- fresh heading read: PROGRESS-F.md ends at s558 00:12 (wire-0x2), so idx112 is still GAP (F pivoted to idx1; J 00:15's "F s558 idx112" expectation is SUPERSEDED -- do not cite F s558 as the idx112 consumption; J pre-screens ring side only, F owns leg/codec/callee/maker semantics on landing; do not cite this entry as the F s559 consumption): (a) LEG112 @0x140863f46 fresh slice 9 insns @0x140863f46..0x140863f72: `lea r8,[rax+0x28] @0x140863f46; lea rdx,[rax+0x10] @0x140863f4a; rcx=[r13+0xce190]+0x38 @0x140863f4e-55; movzx eax,BYTE [rax+0x38] @0x140863f59; mov BYTE [rsp+0x20],al @0x140863f5d; movss xmm3,[r12+0x34] @0x140863f61; call 0x140780430 @0x140863f68; jmp COUNTER 0x14085f978 @0x140863f6d`. Extent own census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-111). First J line NOT minted at the leg this session (ring-screen carried in the callee line below; the leg-head label for idx112 remains unminted by J -- adjudicator can mint from this finding's verbatim insns; recorded so the omission is deliberate, not an oversight). The FOLLOWING leg113 block @0x140863f72 is boundary only in this window (see (c)). (b) CALLEE @0x140780430 fresh FULL slice (47 insns @0x140780430..ret @0x1407804b2, int3 pad to sibling @0x1407804c0; afl size 131B vs .pdata-stepped extent 146B -- cite entry, do NOT mint 0x1407804c0 as this callee): `rcx=[rcx] @0x14078043a; rdi=r8; rcx+=0xbb1a8 @0x140780440` (append ring @holder+0xbb1a8); `rbx=rdx; call 0x1408cbab0 @0x140780452` (append-init, see below); `rcx=[rbx]; rdx=rax; [rax]=rcx @0x14078045d; rcx=[rbx+0x8]; [rax+0x8]=rcx @0x140780460-64; rcx=[rbx+0x10]; [rax+0x10]=rcx @0x140780468-71` (24B src copy); `xmm0/1/2=[rdi]/[rdi+4]/[rdi+8] @0x140780475-7e; [rax+0x30]=xmm6 @0x140780483` (xmm6=xmm3 in); `cvtps2pd x3 @0x14078048d-93; [rax+0x18]=xmm0 @0x140780496; [rax+0x20]=xmm1 @0x14078049b; [rax+0x28]=xmm2 @0x1407804a0`; `movzx eax,BYTE [rsp+0x60] @0x1407804a5; [rdx+0x34]=al @0x1407804aa` (rdx=rax entry); `ret @0x1407804b2`. Extent own census: 0 intdivs / 1 call (append-init only) / 0 resizes direct / 0 head stores -- the callee itself carries NO ring walk; the push lives in its sole callee. Append-init @0x1408cbab0 fresh FULL slice (46 insns @0x1408cbab0..ret @0x1408cbb4c, afl 157B): `ecx=[rcx+0x10] count / r8d=[rbx+0x8] cap cmp/jne @0x1408cbab9-c3; grow max(2cap,0x20) lea edx,[r8+r8] @0x1408cbac5 + cmp/cmovb @0x1408cbace-d0 -> call resize @0x1408e7a70 @0x1408cbad6` (T=80 grower: `lea rcx,[rsi+rsi*4] @0x1408e7a92 + shl rcx,4 @0x1408e7a9b` = newcap*5*16 = newcap*80, head=0 store [rdi+0xc]=0 @0x1408e7b31 -- fresh head slice this session, extent 73 insns 0 intdivs); `inc ecx; [rbx+0x10]=ecx count++ @0x1408cbae2-e4; eax=[rbx+0xc] head @0x1408cbae7 dec/ add eax,ecx @0x1408cbaea-ec; xor edx,edx; div r8d @0x1408cbaf0; lea rdx,[rdx+rdx*4] @0x1408cbaf3 + shl rdx,4 @0x1408cbb??` (stride (idx*5)<<4 = 80B @0x1408cbaf3-f7, entry @0x1408cbafb); entry zero-fills + `mov DWORD [rdx+0x30],0x3f800000 @0x1408cbb1d` (1.0f) + `lea rax,[rdx+0x38]` str16-ish inits @0x1408cbb28-40; `ret @0x1408cbb4c`. Extent own census: 1 intdiv (@0x1408cbaf0) / 1 call (grower) / ZERO stores beyond count++ (head loaded/dec-in-reg only @0x1408cbae7-ea). DISPOSITION: ordinary envelope append on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e7a70 NOT masked -- RECORDED-NOT-JOINED on ring @holder+0xbb1a8 (birth uncensused; do NOT mask-drop head). First J line at the callee address appended (ring-evidence name; F s559 owns FULL callee semantics on landing). Sibling get-by-index @0x1408cbb50 (head+idx)%cap div @0x1408cbb57 stride 80B sighted in the same window -- distinct fn, boundary only, NOT walked as part of @0x1408cbab0. DISTINCT ring instance from holder rings {+0x6380..}, {+0xbf8..}, {+0xbae60..}, {+0x4cb0..}, {+0x20 remover} -- recorded so the six are not conflated. (c) LEG113 @0x140863f72 fresh slice 7 insns @0x140863f72..0x140863f95: `lea rdx,[rax+0x10] @0x140863f72; rcx=[r13+0xce190]+0x38 @0x140863f76-7d; movzx r9d,BYTE [rax+0x2c] @0x140863f81; movss xmm2,[rax+0x28] @0x140863f86; call 0x1407804c0 @0x140863f8b; jmp COUNTER 0x14085f978 @0x140863f90`. Extent own census: 0 intdivs / 1 call / 0 head stores. GAP label in dispatcher (same class). The FOLLOWING block @0x140863f95 (call 0x140780a10 @0x140863fa4) sighted in the leg window tail only -- boundary only, NOT walked (idx114 head; do NOT cite as pre-screened). (d) CALLEE @0x1407804c0 head-extent census fresh (afl 1358B to next fn @0x140780a10; 296 insns @0x1407804c0..0x140780a10): prologue spills + `test r9b,r9b; je 0x14078091c @0x140780505-08` (flag-split early arm); FP mulss chain; `call 0x140781440 @0x140780521`; `rcx=[r15]+0x4ce8 @0x140780526-29` (holder subobj). Extent own census: 0 intdivs / 0 head stores in the 296-insn extent. WARNING (load-bearing): divs sighted @0x140780a3c `div [r8+0xbb3a8]`, @0x140780c4b `div [rbx+0x4cb8]`, @0x140780cd1, @0x140780d8e belong to FOLLOWING functions (@0x140780a10+) -- do NOT cite them as this callee's divs. DISPOSITION: no mask item attaches to head; do NOT generalize beyond head (full callee extent/census owed to F s559 FULL -- J walked the full 296-insn extent only for the ring census above because it is ring-bounded by the next afl fn, but semantic walk is head-only). First J line at the address appended (ring-evidence name; F s559 owns FULL semantics, name gloss held).
+  4. H s374/s375 + E s472 + A/C/D/G/I/K TAILS SCREENED BY CITATION -- NO ring surface: (a) H s374 (00:14: eight C2S serialize codecs @0x1402339b0/233c60/233d00/233ea0/234040/234230/2345a0/234700 CONFLICTS:767-:774) -- H's own census (intdiv x0 per body) concurred by heading+findings read; stream-lane codecs (i32/vec3/itemsub/bool lanes over {cursor@+8,rem@+0x10,mode@+0x14}), no {buf,cap,head,count} header, no resize -- J takes no position on H's codec-vs-maker verdicts; recorded so the landings are dispositioned. Codec-vs-maker inversion (these ARE slot0 homes) concurs standing discipline. (b) H s375 (00:07: seven C2S codecs @0x1402347a0/234870/2348e0/234950/234a60/234b70/234c60 + batch @0x140234dd0 CONFLICTS:775-:782) -- same disposition: H's per-body `intdiv x0` census concurred; the batch dispatcher's per-elem idx div @0x140234e32 (head-512B window) is a QUEUE walk over {items@+0,cap@+8,head@+0xc,count@+0x10} already J-lined at 21:07-class (`client_to_server_queue_serialize_batch` @0x140234dd0) -- no new J claim minted here beyond concurring H's batch identity (queue walks are standing envelope terms; full-batch div census was NOT taken by H either -- do NOT cite H's head-window div count as body total, concurring H finding 8). (c) E s472 (00:11: 3a23a0 run-segmentation walk, legs 3a23e9/3a29d3/3a2a68/3a2be6/3a2d3d) -- method+findings read: run prose + frag census over the 3a23a0 joint; no pw_j_ring_array header surface named in the segment (the run's divs/call facts are E-lane slot107 pose math) -- J takes no position on E's run segmentation; recorded so the landing is dispositioned. (d) A 00:06 (httplib P70 live-Proven) + C 00:15 / D audio tails / G 00:13 / I s683 00:12 / K s739 00:14 -- hygiene/status/standing re-runs by their heads; no new ring claim presented to screen. B 00:10/00:12/00:14 (idle-dynamic recounts, zero bodies) disposed by citation (already screened J 00:15 finding 4; no roll since beyond the recount identical). Recorded so the landings are not re-listed as open J screens.
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s558 legs/codecs/makers/callees screen series (finding 2 here adds codec @0x14021e380 zero-traffic FULL + maker @0x14022bbe0 envelope re-confirmation + leg @0x14085fd05 DSP-divisor census), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375 makers/codecs, E s454/s455/s465/s467/s468/s469/s470/s471/s472, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption/pre-screen only: codec @0x14021e380 zero-traffic FULL consumed (finding 2b), leg @0x14085fd05 census (finding 2a), factory stub @0x140228fb1 zero-div DEFERRED (finding 2c), queued maker @0x14022bbe0 envelope re-confirmation (finding 2d), idx112 leg/callee pre-screen + @0x1408cbab0 T80 append/screen (finding 3a/3b), idx113 leg/callee-head pre-screen (findings 3c/3d). Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-112 callee/maker divs above key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep: idx99/100/101/102), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower (sibling @0x1407803e0 FULL-consumed, grower still uncensused), @+0xbb1a8 T80 ring birth (idx112 callee, finding 3b -- grower @0x1408e7a70 quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @0x20/@0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 FULL), @+0xbae60 (finding 2e), and @+0x20 (remover), idx112 codec behind vt (wire-0x71 FULL owed to F s559), idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed), idx114+ leg heads (@0x140863f95 boundary only).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes except the recorded-not-joined addition below. All dispositions stand verbatim from J 00:15. Deltas this session: (a) F s558 leg/codec/factory carry NO ring traffic (findings 2a/2b/2c) -- the leg's sole intdiv @0x14085ffac is DSP-loop arithmetic over a frame field, not a ring walk; no mask item attaches. (b) Maker re-confirmation @0x14022bbe0 div @0x14022bce5 stands RECORDED-NOT-JOINED on finding-2d terms (already J-lined; no patch proposed, maker rate is per-wire-event, dynamic). (c) idx112 callee append div @0x1408cbaf0 joins RECORDED-NOT-JOINED on finding-3b envelope terms (grow resize80 @0x1408e7a70 quoted @0x1408cbac5-d6, heads load-only) -- fold with the envelope batch; no patch proposed. (d) idx113 leg + callee head carry no ring traffic (findings 3c/3d) -- no mask item attaches to head; do NOT generalize beyond head. Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s558 on the wire-0x2 leg/codec/factory/maker bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x14085fd05 leg + @0x14021e380 codec; J deliberately minted no codec/leg line -- F-first rows own them; maker @0x14022bbe0 standing J line from H s364 screen re-confirmed verbatim, no gloss change) and pre-screens wire-0x71/0x72 (finding 3, first J lines at callee @0x140780430 + @0x1407804c0 head -- F s559 owns FULL semantics on landing, name gloss held). J takes no position on H s374/s375 verdicts, E s472 segmentation, or A P70 sketch (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:15 + this session's 2 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s558 screen (finding 2), idx112/idx113 pre-screen (finding 3) and H s374/s375/E s472/tails sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:15 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:15 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s548 FULL landed), adopt-F/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line), adopt-F/J + wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed -- J lines RE-CONFIRMED, maker F-first pins stand), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed -- name gloss for callee held, leg label J concurs, maker I:479 name concurred by address), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker J-first line, F/A own pins) + sibling @0x1407803e0 (NEW J line, finding 3b of J 00:13 -- F s556 boundary warning concurred; name gloss held), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker F-first by address, sole E8 @0x140859caa per F) + callee @0x1407803e0 (FULL-consumed, J 00:15 finding 2e -- name gloss held), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed, finding 2 -- name gloss for leg/codec held per F ownership, J deliberately minted no leg/codec line; maker J standing line re-confirmed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only at this cut -- F s559 FULL owed on landing, name gloss held);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:15 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 00:15 list incl. finding 3b here recorded-not-joined; maker/leg divs carry no item per findings 2a/2d);
+  (3) optional leftovers only if masking there ever gates: the J 00:15 (3) list stands PLUS screened F s559 on landing (idx112 codec behind vt FULL + maker if sighted FULL + callee @0x140780430 grower census beyond screen + leg112 label mint -- ring side only, bodies NOT sliced FULL this session beyond heads) / idx113 codec + callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+ leg heads (@0x140863f95 call 0x140780a10 -- boundary only this session) / H s376+ residual nominations (CONFLICTS pool advances past :782 -- H s374/s375 discharged :767-:782 this session by citation) / E s473+ (39*-band only if a ring header appears; E ends at s472 00:11 at this cut) / D s959+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (finding 3b -- grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0020/ (slice2.py, screen.txt, validate.py [first-run int-key error kept as recorded error], validate_pre.txt/validate_post.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: callee112 NEW, callee113 head NEW);
+  types: types/TYPES-J.h (+00:17 addendum comment -- no new struct body; 0x2/0x71/0x72 payload structs are F-lane, recorded in findings 2-3 only).
+
+## 2026-12-11 00:20 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md history through the 00:17 entry (FOCUS core closed there; last screen was F s558 wire-0x2 FULL consumption + idx112/idx113 PRE-SCREEN), PROGRESS-F.md new s559 00:25 (S2C wire 0xa set_sleep FULL walk, idx9 GAP closed, LAST real gap -- the genuinely-new landing since J 00:17; J had NOT pre-screened idx9 at any cut -- F s559 findings 1-6 read verbatim), PROGRESS-H.md new s376 00:15 (five C2S/queue items CONFLICTS:783-:787 -- :783 is the ring-relevant queue-push identity, screened below; findings read), PROGRESS-E.md new s473 00:14 (run head only; no ring-header surface named in findings head), PROGRESS-B.md tail (00:10/00:12/00:14/00:19 idle-dynamic recounts identical, zero bodies -- disposed by citation), PROGRESS-A/C/D/G/I/K tails (A 00:06 httplib P70, C/D/G/I/K hygiene/status -- no ring surface, disposed by citation), SYMBOLS-J (1,698 data lines before this session's +2; re-validated below), TYPES-J.h (00:17 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B concurs). Volume 92% / ~5.0G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:17; scratch/session_20261211_0020b/validate.py -- no first-run error this session) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): leg @0x14086189e (14 insns + tail), codec @0x140220640 (25 insns), maker @0x14022e030 (45 insns), callee @0x140694af0 (25 insns), factory stub @0x140229b78 (13 insns); whole-extent intdiv/call/head-store censuses per body inline in entry text. Targets per 00:17 next steps: (a) consume F s559 FULL (idx9/wire-0xa: leg/codec/maker/callee/factory were NOT J-sliced at any prior cut -- F owned all of it), (b) screen H s376 :783 queue-push concurrence. ALL DONE; (a) found NO new mask disposition except maker re-confirmation (already J-lined @ SYMBOLS-J:1650 from H s368 screen -- codec/factory/callee carry zero ring traffic; leg carries no intdiv); (b) concurrence only. No new FOCUS-core ring invariant; +2 symbols appended (idx9 leg label NEW, callee NEW); TYPES-J 00:20 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,698 data lines (before this session's +2); 1,636 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are int-as-string/decimal mixed; normalize per-record, same guard as prior sessions); 62 miss lines / 52 distinct are the unchanged standing prologue-verified gap set (fresh miss list reproduced: incl. leg labels @0x1408639b7/@0x140863a1c/@0x140863a3f/@0x140863a7f/@0x140863b25/@0x140863d2a/@0x140863d4a/@0x140863da5/@0x140863e1b/@0x140863e8c/@0x140863ead/@0x140863efa/@0x140863f31 idx111). Distinct 1,222; 280 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +2: 1,700 data lines, 1,637 exact, misses 63 lines / 53 distinct -- the +1 miss is the new GAP leg label @0x14086189e (idx9, no afl fn entry -- correctly absent, same class as idx96-111, a dispatcher-internal label); the callee @0x140694af0 line is afl-exact (verified by set lookup this session: @0x140694af0 present, @0x140220640 94B + @0x14022e030 145B present). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0; on-disk file still the 2026-12-10 21:45:38 generation). CONFLICTS (J)-bearing rows: 564 (fresh `grep -c "(J)"` this session, unchanged per J 00:17 finding 1).
+  2. F s559 (wire-0xa set_sleep, idx9) FULL SCREENED RING-SIDE -- leg/codec/factory/callee carry ZERO ring traffic; queued maker re-confirms standing envelope terms (already J-lined @ SYMBOLS-J:1650 -- re-sliced fresh this session, no new line minted at maker). No new J lines at codec/factory this session (F s559 first F rows at @0x14086189e leg + @0x140220640 codec own them -- SYMBOLS-F post-append +2 per F head snapshot; J had no prior J line at leg/codec/callee/factory -- fresh grep this session: 0 hits for @0x14086189e/@0x140694af0/@0x140229b78, 2 hits @0x140220640 wx-codec screens from F s535/s538 (standing, concurred by address), 1 hit @0x14022e030 standing maker screen): (a) Leg @0x14086189e fresh extent @0x14086189e..0x1408618e3 (14 insns): `mov eax,0x190 @0x14086189e; cmp BYTE [r12+0x10],0 @0x1408618a3; mov ecx,1 @0x1408618a9; cmove eax,ecx @0x1408618ae (bool==0 -> timer 1, bool!=0 -> 0x190); mov [r13+0xccf78],eax @0x1408618b1` (unconditional sleep-timer write); `lea rcx,[r13+0xce600] @0x1408618b8` (holder subobj base); `cmp BYTE [0x140cef64e],0 @0x1408618bf; je edx0-arm @0x1408618dc` (ONLINE-flag gate -- DISTINCT byte from DAT_140cef64f read in s558-family legs, recorded verbatim); `cmp BYTE [r12+0x10],0 @0x1408618c8; jne edx0-arm`; `mov dl,1 @0x1408618d0; call 0x140694af0 @0x1408618d2; jmp COUNTER 0x14085f978 @0x1408618d7` (edge 1, COUNTER-tail); edx0-arm @0x1408618dc: `xor edx,edx; call 0x140694af0 @0x1408618de; jmp COUNTER @0x1408618e3` (edge 2). Extent own census: 0 intdivs / 2 calls / 0 resizes / 0 head stores (heads: none touched). Field exposure: bool@+0x10 only (end +0x11 <= alloc 0x18); leg never touches [rax]/ev packet fields beyond +0x10. GAP label in dispatcher `0x14085f6a0` (afl GAP, same class as idx96-111). First J line appended (ring-evidence name; concurs F s559 finding 1 by address -- F owns leg semantics, SYMBOLS-F leg row stands). FOLLOWING block @0x1408618e8 (`lea r8,[rax+0x10]; lea rcx,[r13+0x18538]; call 0x14057cdf0 @0x1408618f6; jmp COUNTER`) sighted fresh in leg window tail -- boundary only, a DIFFERENT leg (idx10 head territory), NOT walked (do NOT cite as pre-screened). (b) Codec @0x140220640 fresh FULL slice (@0x140220640..0x14022069d, 16 insns to rets @0x140220678/@0x14022069d, int3 pad to sibling @0x1402206a0): GAP-entry SHARED-13 single-bool body (standing J lines: SYMBOLS-J:1550 wire59 screen + :1576 wire5d screen both walk this same body -- re-sliced fresh this session, identical): `cmp BYTE [rcx+0x10],1 @0x140220640; sete r9b @0x140220648` (==1-normalize BEFORE mode test); mode `cmp BYTE [rdx+0x14],0 @0x14022064c`; READ arm guard `cmp r8d,1 @0x140220652 jb @0x140220693` (short -> normalize-tail: `cmp r9b,1; sete al; mov [rcx+0x10],al @0x140220693-9a` ret -- seed-preserved lane); full READ: byte from cursor, cursor++, rem--, bool-normalize-store @0x140220667-75; WRITE arm guard `cmp r8d,1 @0x140220679 jb ret @0x14022069d`, byte store [rax]=r9b, cursor++, rem--, mode retest. Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic. F s559 owns the FULL lane walk (15TH F row at address per F; SYMBOLS-F first row owns it -- deliberately NOT J-lined new here, standing J screens concur by address; CONFLICTS:616 stands without settlement). Direction proof is vt/factory/leg, NOT the codec body alone (concurring F finding 2/5: S2C set_sleep vt 0x140b64508 vs C2S use_vehicle_button vt 0x140b11018 codec 0x140231bd0 -- different body, do NOT merge). (c) Factory stub @0x140229b78 (inside owner `0x140228c00`): fresh slice 13 insns @0x140229b78..0x140229bae to jmp: `mov ecx,0x18 @0x140229b78; call alloc @0x140229b7d; mov rbx,rax @0x140229b82; mov [rbp+0xd0],rax @0x140229b85; mov qword [rax+0x8],0xa @0x140229b8c` (stamp); `lea rax,[0x140b64508] -> [rbx] @0x140229b94-9b; mov BYTE [rbx+0x10],0 @0x140229b9e` (bool seed); `r8=[rbx]; rdx=rsi; rcx=rbx; call [r8] slot0 INLINE @0x140229bab`; `jmp shared-tail ring-push entry 0x140228db9 @0x140229bae` (AFTER shared slot0 site — INLINE shape, contrast s558 DEFERRED). ZERO intdivs/resizes/head-stores in stub (own census; calls x2 alloc+slot0). No J line minted at stub (inside factory owner; standing F/J lines cover the tail; following stub @0x140229bb3 wire-0x43 boundary only -- do NOT cite as walked). (d) Queued maker @0x14022e030 re-censused fresh (45 insns @0x14022e030..ret @0x14022e0c0): `movzx ebx,dl @0x14022e03f` (byte lane captured before alloc); `rdi=rcx queue @0x14022e042; alloc 0x18 @0x14022e04a; stamp 0xa @0x14022e057; vt 0x140b64508 @0x14022e05f-66; mov BYTE [rsi+0x10],0 @0x14022e069 then mov BYTE [rsi+0x10],bl @0x14022e06d` (dead zero overwritten live, second store wins); inline envelope push on caller queue rdi: grow-if-full cmp ecx,r8d @0x14022e077 jne @0x14022e099 / max(2cap,0x20) lea edx,[r8+r8] @0x14022e07c + mov eax,0x20/cmp/cmovb @0x14022e080-87 -> resize8 @0x1408e2260 @0x14022e08d; count++ [rdi+0x10] @0x14022e09b; head LOAD [rdi+0xc] @0x14022e09e dec-in-reg @0x14022e0a1 + `add eax,ecx @0x14022e0a3; div r8d @0x14022e0a7`; store [rax+rdx*8]=rsi @0x14022e0ad. Extent own census: 1 intdiv (@0x14022e0a7) / 2 calls (alloc + resize8) / ZERO stores beyond count++ (head loads only -- my census `head-stores=1` is the count++ store [rdi+0x10], not a [.+0xc] head store; the sole +0xc touch is the load @0x14022e09e). DISPOSITION: ordinary envelope append on standing J 15:22 terms ((head-1)+count)&(cap-1), head term RETAINED, grow-first KEPT, grower @0x1408e2260 NOT masked -- RECORDED-NOT-JOINED (already J-lined @ SYMBOLS-J:1650 from H s368 screen; concurred verbatim this session, no new line minted; F s559 FULL concurs by address, sole E8 census F-owned). (e) Callee @0x140694af0 fresh FULL slice (25 insns @0x140694af0..tail-jmp @0x140694b36): TRUE-.pdata owner; `movzx ebx,dl @0x140694afa; rdi=rcx @0x140694afd; alloc 0x10 (mov ecx,0x10 @0x140694b00; call 0x14095ca68 @0x140694b05)`; spill [rsp+0x40]=rax; TWO vt stores `lea rcx,[0x140b13308] -> [rax] @0x140694b0f-16` then `lea rcx,[0x140b4e930] -> [rax] @0x140694b20` (LAST store wins, vt=0x140b4e930 own read -- first lea dead, recorded verbatim, NOT minted as defect); `mov BYTE [rax+0x8],bl @0x140694b23` (dl byte payload at +0x8 of a 0x10 logic event); `rdx=rax; rcx=rdi; jmp 0x140236ed0 (network_event_queue_enqueue) @0x140694b36`. Extent own census: 0 intdivs / 1 E8 (alloc) + 1 E9 tail-jmp / 0 resizes / 0 head stores -- the callee itself carries NO ring walk; the push lives in its tail target (standing envelope terms, body NOT walked here). First J line appended (ring-evidence name; concurs F s559 finding 4 by address -- F minted no callee row, name/body stand on this slice). E8 census F s559 (3 sites incl both leg sites) concurred by address only, not re-derived. Sibling @0x140694b40 (own-read boundary in callee window: prologue `mov [rsp+8],rbx` follows int3 pads) -- boundary only, do NOT walk as this callee.
+  3. H s376 :783 queue-push CONCURRED RING-SIDE (finding only, no new J line -- standing J:289 network_event_queue_enqueue line already covers the body): `logic_event_queue_push` @0x140236ed0 (289B TRUE-.pdata) re-read from H s376 fresh body pins: ticketed ptr-ring push -- sync block at queue+0x18 (mutex@+0x00, condvar@+0x50, published@+0x98, reserved/next@+0x9c), acquire @0x140236f02, ticket wait, unlock, then ring {buckets@+0x00,cap@+0x08,head@+0x0c,count@+0x10} push UNLOCKED between ticket turns: grow-if-full max(2cap,0x20) -> resize8 @0x1408e2260 @0x140236f6e, count++ @0x140236f7a-7c, head LOAD [rsi+0xc] @0x140236f7f dec-in-reg, div r8d @0x140236f88, store [buckets+slot*8]=r14 @0x140236f8e, re-lock + publish + broadcast. Census E8x379/E9x39 (H concurs J/F standing censuses verbatim). DISPOSITION: standing envelope terms verbatim (pow2-or-0 from grow, heads load-only in push; pop-front drains separate). This is the SAME generic push the F s559 callee tail-jmps to (finding 2e) -- recorded so the callee's enqueue is not taken as a second ring implementation. H s376's other four items (:784 chat-error builder, :785 sync-creative maker, :786 sync-tree-velocity producer J-adopted, :787 registry 330-str16 init-once) are producer/builder/registry bodies with standing envelope appends or zero divs in their own extents per H findings 2-5 -- no new J mask item attaches (concurred by heading+findings read; H's five bodies NOT J-sliced fresh this session beyond the :783 body quoted in H).
+  4. E s473 + B 00:19 + A/C/D/G/I/K TAILS SCREENED BY CITATION -- NO ring surface: (a) E s473 (00:14, 39few run head) -- heading + census lines read: run-segmentation prose, no pw_j_ring_array header surface named in the head; J takes no position on E's run segmentation (recorded so the landing is dispositioned). (b) B 00:10/00:12/00:14/00:19 are idle-dynamic health checks (checkpoint readbacks identical, sweep parity recount identical, zero bodies) -- disposed by citation (already screened J 00:17 finding 4; no roll since beyond the recount identical). (c) A 00:06 (httplib P70) + C/D/G/I/K hygiene/status tails -- standing re-runs by their heads; no new ring claim presented to screen. Recorded so the landings are not re-listed as open J screens.
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s559 legs/codecs/makers/callees screen series (finding 2 here extends it to idx9/wire-0xa: codec @0x140220640 zero-traffic FULL re-consumed, maker @0x14022e030 envelope re-confirmed, callee @0x140694af0 tail-jmp enqueue), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375/s376 makers/codecs/queue-push, E s454/s455/s465/s467/s468/s469/s470/s471/s472/s473, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption only: codec @0x140220640 zero-traffic FULL re-consumed (finding 2b), leg @0x14086189e zero-div census (finding 2a), factory stub @0x140229b78 zero-div INLINE-slot0 (finding 2c), queued maker @0x14022e030 envelope append re-confirmed (finding 2d), callee @0x140694af0 tail-jmp enqueue screen (finding 2e), H s376 :783 concurrence (finding 3). Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-112 callee/maker divs still key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep: idx99/100/101/102), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower (sibling @0x1407803e0 FULL-consumed, grower still uncensused), @+0xbb1a8 T80 ring birth (grower @0x1408e7a70 quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps ([r10+0x5f58]/[r10+0x64c0]), owner @+0x160 ring + inject @+0x20/@+0x50 births, iterator crate ring birth, game+0x18438 instance's own ctor-zero quote, teleport/E9 displacement-encoded rings (J 22:15 findings 1/4 prerequisites), holder-ring births @+0xbf8 (two callees deep: @0x14077faa0 + @0x14077fba0), @+0x4cb0 (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx112 codec behind vt (wire-0x71 FULL owed to F s559+), idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed), idx114+ leg heads (@0x140863f95 boundary only).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes except the standing re-confirmations below. All dispositions stand verbatim from J 00:17. Deltas this session: (a) F s559 leg/codec/factory carry NO ring traffic (findings 2a/2b/2c) -- no mask item attaches. (b) Callee @0x140694af0 carries NO ring walk (tail-jmp to standing queue-push, finding 2e) -- no mask item attaches in callee body. (c) Maker re-confirmation @0x14022e030 div @0x14022e0a7 stands RECORDED-NOT-JOINED on finding-2d envelope terms (already J-lined @ SYMBOLS-J:1650; grow resize8 quoted @0x14022e08d, heads load-only) -- fold with the envelope batch; no patch proposed (maker rate is per-wire-event, dynamic). (d) No idx112/idx113 disposition change (both remain PRE-SCREENED J-side only; F s559 did NOT land idx112 despite J 00:17's expectation -- F pivoted idx9->idx1->idx9 order recorded). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s559 on the wire-0xa leg/codec/factory/maker/callee bodies (finding 2; F owns FULL walks + SYMBOLS-F first rows at @0x14086189e leg + @0x140220640 codec; J deliberately minted no codec/factory line -- F-first rows own them; J's idx9 leg label + callee lines are ring-screen first lines, name gloss held for human) and with H s376 on the :783 queue-push identity (finding 3, standing J:289 line covers the body; H/G/F/I/D/B name settlement is human's -- J takes no name position beyond concurring the mechanism). J takes no position on E s473 segmentation or A P70 sketch (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:17 + this session's 2 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s559 screen (finding 2), H s376 :783 concurrence (finding 3) and E s473/B/tails sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:17 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:17 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s548 FULL landed), adopt-F/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line), adopt-F/J + wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed -- J lines RE-CONFIRMED, maker F-first pins stand), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed -- name gloss for callee held, leg label J concurs, maker I:479 name concurred by address), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker J-first line, F/A own pins) + sibling @0x1407803e0 (NEW J line, finding 3b of J 00:13 -- F s556 boundary warning concurred; name gloss held), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker F-first by address, sole E8 @0x140859caa per F) + callee @0x1407803e0 (FULL-consumed, finding 2e of J 00:15 -- name gloss held), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed -- name gloss for leg/codec held per F ownership, J deliberately minted no leg/codec line; maker J standing line re-confirmed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed, F pivoted to idx1/idx9; name gloss held), adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee @0x140694af0 (F s559 FULL landed, finding 2 -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker standing J:1650 re-confirmed; callee NEW J line this session, F-first pins stand);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:17 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 00:17 list incl. finding 2d here re-confirmed recorded-not-joined; callee/leg divs carry no item per findings 2a/2e);
+  (3) optional leftovers only if masking there ever gates: the J 00:17 (3) list stands PLUS F's next landing on arrival (idx112 wire-0x71 codec behind vt FULL + maker if sighted FULL -- F order after idx9 is F's pick, REDERIVE fresh every session, do not assume idx112 next; idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+ leg heads (@0x140863f95 call 0x140780a10 -- boundary only) / H s377+ residual nominations (CONFLICTS pool advances past :787 -- :788-:793 read-verbatim pool per H s376 next step, screen on landing) / E s474+ (39*-band only if a ring header appears; E ends at s473 00:14 at this cut) / D s958+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (finding 3b of J 00:17 -- grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0020b/ (validate.py, validate_pre.txt, validate_post.txt; slices inline in entry text over session_20261209_0008/objdump_all.txt lines @0x14086189e/0x140220640/0x14022e030/0x140694af0/0x140229b78).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: idx9 leg label NEW, callee694af0 NEW -- both ring-screen names, F semantics concurred by address only; maker @0x14022e030 J:1650 stands verbatim re-confirmed, codec @0x140220640 J:1550/:1576 stand re-confirmed);
+  types: types/TYPES-J.h (+00:20 addendum comment -- no new struct body; 0xa payload/leg structs are F-lane, recorded in findings 2 only).
+
+## 2026-12-11 00:22 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md history through the 00:20 entry (FOCUS core closed there; last screen was F s559 wire-0xa FULL consumption + H s376 :783 concurrence), PROGRESS-H.md new s377 00:20 (six first H lines @0x14023c1e0/@0x14023c270/@0x14023ca90/@0x14023cc80/@0x14023d950/@0x14023da30 discharging CONFLICTS:788-:793 -- the genuinely-new landing since J 00:20; :788-:793 were the s376-nominated pool, H s377 findings 1-6 read verbatim), PROGRESS-E.md new s474 00:18 (3a3220 slot142 pose-publish run walk -- no ring surface, disposed by citation in finding 3), PROGRESS-I.md new s686 00:21 (threading screens incl. J 00:20 consumption by citation -- no ring disposition to mint), PROGRESS-B.md tail (00:20 idle-dynamic, no new ring evidence -- disposed by citation), PROGRESS-A/C/D/G/K tails (hygiene/status, no ring surface -- disposed by citation in finding 3), SYMBOLS-J (1,700 data lines before this session's +3; re-validated below), TYPES-J.h (00:20 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B concurs). Volume 92% / ~5.0G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:20; scratch/session_20261211_0022/validate.py -- no first-run error this session) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): outer-collection @0x14023cc80 FULL extent (@0x14023cc80..ret @0x14023d2c7) + write-walk/push windows, c2s factory @0x14023d950 (.pdata 210B) + s2c broadcast factory @0x14023da30 (.pdata 176B) push windows, slot0 heads @0x14023c1e0 (GAP window to @0x14023c250) / @0x14023ca90 (GAP window to @0x14023cad0) / set_vehicle_data @0x14023c270 (.pdata 284B); whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0022/screen.txt via screen.py). Targets per 00:20 next steps: (a) screen H s377 :788-:793 landings ring-side (the CONFLICTS pool advances past :787 -- :788-:793 read-verbatim pool per H s376 next step, screen on landing), (b) standing SYMBOLS-J validation. BOTH DONE; (a) found NO new mask disposition (three slot0 codecs zero-traffic; outer-collection write-walk div read-only STAY-DIV-instance terms, push div RECORDED-NOT-JOINED envelope terms; both factories ordinary envelope appends). No new FOCUS-core ring invariant; +3 symbols appended (outer-collection RE-CONFIRMED adopting A name, set_vehicle_data slot0 NEW first J line, c2s factory RE-CONFIRMED adopting A name -- @0x14023da30 broadcast factory already carries J:1287 A-adopt line, re-confirmed by citation below, no new line minted); TYPES-J 00:22 comment addendum (no new struct body).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,700 data lines (before this session's +3); 1,637 land exactly on afl.json entries (13,469-entry list -- afl `addr` fields are int-as-string/decimal mixed; normalize per-record, same guard as J 00:20 finding 1); 63 miss lines / 53 distinct are the unchanged standing prologue-verified gap set (fresh miss list in scratch/session_20261211_0022/validate_pre.txt, identical to J 00:20 finding 1 incl. leg labels through @0x140863f31 idx111). Distinct 1,222; 280 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +3: 1,703 data lines, 1,640 exact, misses unchanged 63 lines / 53 distinct -- all three new lines are afl-exact (@0x14023cc80, @0x14023c270, @0x14023d950 verified by set lookup this session; @0x14023c1e0/@0x14023ca90 J lines from J 15:35 stand -- GAP heads, correctly absent from afl, not re-lined here). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0). CONFLICTS (J)-bearing rows: 564 (fresh grep count this session, unchanged per J 00:20 finding 1).
+  2. H s377 SIX SCREENED RING-SIDE -- three slot0 codecs carry ZERO ring traffic; outer-collection + two factories are standing envelope-append form (new J lines @0x14023cc80 RE-CONFIRMED + @0x14023c270 NEW + @0x14023d950 RE-CONFIRMED; @0x14023c1e0/@0x14023ca90 J:293/:294 stand verbatim, @0x14023da30 J:1287 stands verbatim -- H s377 owns the FULL walks + CONFLICTS:788-:793 discharges; J concurs by address, ring evidence only): (a) OUTER_COLLECTION @0x14023cc80 fresh FULL slice (TRUE-.pdata 0x14023cc80-0x14023d30c, extent to ret @0x14023d2c7, 413 insns): write arm (mode al==1): count lane [rcx+0x10]; per-elem walk slot=(head [rsi+0xc] @0x14023ccd9 + ebx)%cap via `div [rsi+0x8] @0x14023cce0`, elem rcx=[rax+rdx*8] @0x14023cce6 (rax=[rsi] entries), both mode legs call [elem vtable+0](elem,stream) @0x14023cd1a/@0x14023cd3e (mode recheck `cmp BYTE [rdi+0x14],bpl @0x14023ccea` per elem -- write arm is NOT write-only, concurring H s377 finding 4); read arm @0x14023cd44: count lane + JT dispatch (types 1..0x11 @0x14023cddd, H-decoded table concurred by address) + shared slot0 tail @0x14023d252 + common ring push @0x14023d255-28f (grow-if-full cmp [rsi+0x10]/[rsi+0x8] @0x14023d259-5f jne, max(2cap,0x20) `lea edx,[r8+r8] @0x14023d261` + `cmp edx,0x20`/`cmovb edx,r12d @0x14023d268` -> resize8 @0x14023d26f, count incremented in register `inc ecx @0x14023d27e`, slot=((head-1)+count)%cap computed with the incremented count (head LOAD [rsi+0xc] @0x14023d27b dec-in-reg @0x14023d280, div @0x14023d286), count stored [rsi+0x10]=ecx @0x14023d289 AFTER the div (makers store count before the div -- same slot value either way), store [rax+rdx*8]=rbx @0x14023d28f). Extent own census fresh: exactly 3 intdivs (@0x14023cce0 write-walk + @0x14023cf75 read-arm slot re-derive sighted in case-3 inline twin @0x14023ced1 region + @0x14023d286 push), 37 calls, ZERO stores to [+0xc] head (heads loaded only @0x14023ccd9/@0x14023d27b). DISPOSITION: push div @0x14023d286 RECORDED-NOT-JOINED on standing envelope terms (((head-1)+count)&(cap-1), head term retained, grow-first kept, grower @0x1408e2260 not masked); write-walk div @0x14023cce0 is a read-only walk over the caller ring (birth uncensused in this body -- wrap-once only, do NOT mask-drop head); @0x14023cf75 same instance terms. J's standing J:1277 line gloss (network_message_ring_serialize_push) superseded last-wins by this session's A-adopt line (body facts unchanged). (b) SLOT0 HEADS (all zero-traffic): @0x14023c1e0 (GAP window slice 38 insns to @0x14023c250: mode [rdx+0x14], dword lanes @+0x10/+0x14, tail `lea rcx,[r8+0x18] @0x14023c242` + jmp 0x140228c00 @0x14023c246 -- 0 intdivs / 0 calls / 0 head stores); @0x14023ca90 (GAP window slice 20 insns to @0x14023cad0: u16 sender lane @+0x10, tail lea+[r9+0x18] @0x14023cac3 + jmp 0x140234dd0 @0x14023cac7 -- 0 intdivs / 0 calls / 0 head stores); @0x14023c270 (TRUE-.pdata FULL slice 90 insns: dword @+0x10, bool lanes @+0x48/@+0x49 with sete-normalize, 2 calls to blob helper 0x140188f40 sighted, tail-jmp @0x14023c387 -- 0 intdivs / 0 resizes / 0 head stores). NO ring traffic in any slot0 body -- no mask item attaches. (FRESH J line @0x14023c270 only -- @0x14023c1e0/@0x14023ca90 already carry J:294/:293 virtual_0 lines from J 15:35, concurred verbatim by address; H s377 TD/vt pins concurred.) (c) C2S FACTORY @0x14023d950 fresh FULL slice (TRUE-.pdata 210B, 64 insns to ret @0x14023da21): alloc 0xd0, stamp 3 @+8, vt 0x140b8a558, dead word-zero @+0x10 @0x14023d986 overwritten by di @0x14023d9ce, inner ring @+0x18 zeroed @0x14023d999-a0, sync block @+0x30 (mutex init, condvar init, qword zero [rbx+0x98] @0x14023d9c7); ring-push on queue rsi: grow-if-full `cmp [rsi+0x10],[rsi+0x8] @0x14023d9d3-da jne`, max(2cap,0x20) `lea edx,[r8+r8] @0x14023d9df` + cmp/cmovb @0x14023d9e3-ea -> resize8 @0x14023d9f0, count++ store [rsi+0x10] @0x14023d9fe BEFORE slot, head LOAD [rsi+0xc] @0x14023da01 dec-in-reg @0x14023da04, `div r8d @0x14023da0a`, store [rax+rdx*8]=r14 @0x14023da10, ret rax=r14 @0x14023da14-21. Extent own census fresh: 1 intdiv / 4 calls / ZERO stores beyond count++ (sole +0xc touch is the load @0x14023da01). DISPOSITION: ordinary envelope append RECORDED-NOT-JOINED (standing J 15:22 terms verbatim). First J RE-CONFIRMED line at this maker (prior J:290 cites it only as a caller formation -- fresh grep this session: 0 prior J entry lines at @0x14023d950 before this append). (d) S2C BROADCAST FACTORY @0x14023da30 fresh FULL slice (TRUE-.pdata 176B, 53 insns): alloc 0x30, stamp 8 @+8, vt 0x140b0f860, qword zero [r14+0x10] @0x14023da6a then live dword stores edx->+0x10 @0x14023da86 / edi->+0x14 @0x14023da8a, embedded ring @+0x18 zeroed @0x14023da7c-83, ring-push identical skeleton (grow resize8 @0x14023daab, count++ @0x14023dab9, head LOAD [rsi+0xc] @0x14023dabc dec-in-reg, div r8d @0x14023dac5). Extent own census fresh: 1 intdiv / 2 calls / ZERO stores beyond count++. DISPOSITION: ordinary envelope append RECORDED-NOT-JOINED (same terms; J:1287 A-adopt line stands verbatim -- re-confirmed by fresh slice this session, no new line minted). H s377's six verdicts (A preferred at all six; I _thread refuted at :789/:790/:792/:793 + x2 at :791) are concurred by J on ring evidence only -- J takes no position on name settlement beyond the three lines minted above.
+  3. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s559 legs/codecs/makers/callees screen series, H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375/s376 makers/codecs/queue-push, H s377 six slot0/collection/factory bodies (finding 2 here: codecs zero-traffic, collection push + two factory pushes envelope RECORDED-NOT-JOINED, write-walk div instance-STAY-DIV), E s454/s455/s465/s467/s468/s469/s470/s471/s472/s473/s474, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption only. Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-112 callee/maker divs + outer-collection caller-ring birth still key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, @+0xbb1a8 T80 ring birth (grower quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps, owner @+0x160 ring + inject births, iterator crate ring birth, game+0x18438 ctor-zero quote, teleport/E9 ring births, holder-ring births @+0xbf8 (two callees deep), @+0x4cb0 (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx112 codec behind vt (wire-0x71 FULL owed to F), idx113 callee @0x1407804c0 body beyond head, idx114+ leg heads (@0x140863f95 boundary only), outer-collection caller-ring birth (finding 2a).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 00:20. Deltas this session: (a) H s377 three slot0 codecs carry NO ring traffic (finding 2b) -- no mask item attaches. (b) Outer-collection push div @0x14023d286 RECORDED-NOT-JOINED on finding-2a envelope terms (fold with envelope batch; no patch proposed -- rate is outer-collection wire rate, dynamic). (c) Outer-collection write-walk div @0x14023cce0 + case-3 re-derive @0x14023cf75 STAY DIV instance-scoped (caller-ring birth uncensused; wrap-once only) -- recorded, no patch proposed. (d) C2S factory div @0x14023da0a + broadcast div @0x14023dac5 RECORDED-NOT-JOINED on finding-2c/2d envelope terms (already J:1287 covers broadcast; factory rate is envelope-create rate, dynamic). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with H s377 on the six bodies (finding 2; F/G/A/J/I name settlement is human's -- J minted only the three ring-screen lines above, name gloss held). J takes no position on E s474 segmentation (finding 3). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:20 + this session's 3 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), H s377 screen (finding 2) and E s474/I s686/B/tails sweep (finding 3) are now done. Remaining items are cross-lane/human only (J 00:20 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:20 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL landed), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line), adopt-F/J + wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed -- J lines RE-CONFIRMED, maker F-first pins stand), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed -- name gloss for callee held, leg label J concurs, maker I:479 name concurred by address), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker J-first line, F/A own pins) + sibling @0x1407803e0 (NEW J line, finding 3b of J 00:13 -- F s556 boundary warning concurred; name gloss held), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker F-first by address, sole E8 @0x140859caa per F) + callee @0x1407803e0 (FULL-consumed, finding 2e of J 00:15 -- name gloss held), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed -- name gloss for leg/codec held per F ownership, J deliberately minted no leg/codec line; maker J standing line re-confirmed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed, F pivoted to idx1/idx9; name gloss held), adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee @0x140694af0 (F s559 FULL landed, finding 2 of J 00:20 -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker standing J:1650 re-confirmed; callee NEW J line, F-first pins stand), adopt-H/A/J on H s377 six @0x14023c1e0 (A serialize preferred per H finding 1 / CONFLICTS:788; J:294 virtual_0 gloss acceptable, name settlement human's), @0x14023c270 (A serialize preferred per H finding 2 / CONFLICTS:789; NEW J line this session, I _thread refuted per H), @0x14023ca90 (A serialize preferred per H finding 3 / CONFLICTS:790; J:293 virtual_0 gloss acceptable), @0x14023cc80 (A outer_collection preferred per H finding 4 / CONFLICTS:791; RE-CONFIRMED J line this session supersedes J:1277 gloss, push div envelope terms finding 2a), @0x14023d950 (A create_and_enqueue preferred per H finding 5 / CONFLICTS:792; RE-CONFIRMED J line this session, div envelope terms finding 2c), @0x14023da30 (A broadcast preferred per H finding 6 / CONFLICTS:793; J:1287 A-adopt line stands, div envelope terms finding 2d);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:20 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0); fold mask-eligible divs instance-scoped (standing J 00:20 list incl. findings 2a/2c/2d envelope folds here; callee/leg/slot0 divs carry no item per findings 2b);
+  (3) optional leftovers only if masking there ever gates: the J 00:20 (3) list stands PLUS F's next landing on arrival (idx112 wire-0x71 codec behind vt FULL + maker if sighted FULL -- F order after idx9 is F's pick, REDERIVE fresh every session, do not assume idx112 next; idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+ leg heads (@0x140863f95 call 0x140780a10 -- boundary only) / H s378+ residual nominations (CONFLICTS pool advances past :793 -- :794-:799 read-verbatim pool per H s377 next step: @0x14023e210 vehicle_state_cache_ring_lookup_by_id_f (F) vs peer_chrono_lookup_by_vehicle_id (I) FIRST -- ring-named, screen on landing priority / @0x14023e580 mm_network_api_ctor / @0x14023ea20 dtor / @0x14023ed20 disconnect / @0x14023edf0 begin_as_host / @0x14023ef50 begin_client_connect) / E s475+ (39*-band only if a ring header appears; E ends at s474 00:18 at this cut) / D s962+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (finding 3b of J 00:17 -- grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only) / outer-collection caller-ring birth (finding 2a -- REA dataflow only). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0022/ (validate.py, validate_pre.txt, validate_post.txt, screen.py, screen.txt, slicetest.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: outer-collection RE-CONFIRMED adopting A name, set_vehicle_data slot0 NEW first J line, c2s factory RE-CONFIRMED adopting A name -- all ring-screen names, H/A semantics concurred by address only; @0x14023c1e0 J:294 + @0x14023ca90 J:293 + @0x14023da30 J:1287 stand verbatim re-confirmed by fresh slices, no new lines minted there);
+  types: types/TYPES-J.h (+00:22 addendum comment -- no new struct body; type-8/type-0xc/type-3 payloads + outer-collection ring are A/H-lane, recorded in finding 2 only).
+
+
+## 2026-12-11 00:25 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), full PROGRESS-J.md history through the 00:22 entry (FOCUS core closed there; last screen H s377 six :788-:793), PROGRESS-F.md new s560 00:22 (tail-alias verification + JT-coverage census + ERRATUM correcting host body attribution -- the genuinely-new landing since J 00:22; F s560 findings 1-5 read verbatim), PROGRESS-B.md tail (00:14/00:16/00:19/00:20/00:22/00:24 idle-dynamic health checks only -- no new ring evidence, disposed by citation), PROGRESS-I.md new s687 00:23 (H s377 threading screen, zero new bodies -- disposed by citation, its J-carry confirmations agree), PROGRESS-E s474/A 00:22/C 00:23/G 00:22/K s742 tails (hygiene/status, no ring surface -- disposed by citation), SYMBOLS-J (1,703 data lines before this session's +3; re-validated below), TYPES-J.h (00:22 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B concurs). Volume 92% / ~5.0G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:22; scratch/session_20261211_0024/validate.py reused) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (2,701,469 lines; no fresh `aaa`): S2C counter-tail @0x14085f978 exact window, host counter-tail @0x14085d772 window, idx7 codec @0x140221250 + idx90 codec @0x140220500 exact extents, factory stubs @0x140229e92/@0x140229a89 + idx153 trampoline @0x14022b03c, shared push tail @0x140228dae..@0x140228df7, deserialize-create callee @0x1408f98f0 head extent; whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0024/win_*.txt). Targets per 00:22 next steps (2)/(3): screen F's next landing ring-side (F order REDERIVE fresh -- F s560 is tail-alias/depth, taken here) + standing SYMBOLS-J validation. BOTH DONE; (screen) found NO new mask disposition (tail-aliases + both codecs zero ring traffic; factory stubs carry only standing envelope push via shared tail / inline-slot0 / trampoline-appendinit; deserialize-create callee zero traffic). No new FOCUS-core ring invariant; +3 symbols appended (idx90 codec NEW first J line, host-tail label NEW first J line, deserialize-create NEW first J line -- all ring-screen names, F semantics concurred by address only); TYPES-J 00:25 comment addendum (no new struct body).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,703 data lines (before this session's +3); 1,640 land exactly on afl.json entries (13,469-entry list); 63 miss lines / 53 distinct are the unchanged standing prologue-verified gap set (fresh miss list scratch/session_20261211_0024/validate_pre.txt, identical to J 00:22 finding 1). Distinct 1,226; 281 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +3: 1,706 data lines, 1,642 exact, 64 miss lines / 54 distinct (the +1 line/+1 distinct is the new host-tail GAP label @0x14085d772, correctly absent from afl -- inside host dispatcher 0x140855e20; the other two new lines are afl-exact, verified by set lookup this session: @0x140220500 + @0x1408f98f0 present). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0). CONFLICTS (J)-bearing rows: 564 (fresh grep count this session, unchanged; file still the 21:45:38 generation).
+  2. F s560 S2C TAIL-ALIASES + CODECS SCREENED RING-SIDE -- NO ring traffic in tails or codecs; factory push is standing envelope form (new J line @0x140220500; @0x140221250 J standing line from H s353 re-confirmed by fresh slice, no new line minted): (a) S2C counter-tail @0x14085f978 fresh exact slice (10 insns @0x14085f970..@0x14085f99f, scratch/session_20261211_0024/win_s2ctail_exact.txt): restore stubs @0x14085f970/@0x14085f974 fall into counter-inc @0x14085f978-80 ([rbp+0xf8]++) + reloads + jmp 0x14085f7ad @0x14085f99f. Extent: 0 intdivs / 0 calls / 0 head stores. (The one intdiv a wider 0x14085f960 window reported @0x14085fa29 div [r8+0x1328] belongs to a neighbouring leg body past the tail boundary -- rejected as out-of-extent, recorded so the tail is not cited as ring-bearing.) NO [ev+0x10..] fetch, NO callee, NO ring header -- payload dropped at receive, concurring F s560 finding 1 (no J mask item attaches). (b) idx7 codec @0x140221250 fresh FULL slice (37 insns to rets @0x1402212bc/@0x1402212ce): lane0 12B @+0x10/+0x18 (guard cmp 0xc, CONTINUE on short per F) + lane1 16B @+0x1c (TERMINAL-ret on short) -- extent 0 intdivs / 0 calls / 0 head stores. J's standing H s353 line at this addr (0 intdivs 0 calls, NO ring traffic) CONFIRMED verbatim by fresh slice. (c) idx90 codec @0x140220500 fresh FULL slice (67 insns @0x140220500..@0x1402205ce, GAP-entry): lanes i32 @+0x14 FIRST / @+0x10 SECOND / @+0x18 THIRD / @+0x1c FOURTH, wire 16B, guards CONTINUE/CONTINUE/TERMINAL/TERMINAL per F -- extent 0 intdivs / 0 calls / 0 head stores (own census). NO ring traffic -- no mask item attaches. NEW first J line minted ring-screen only (F owns codec semantics; F's own s560 row stands). (d) Factory stubs fresh slices: idx7 stub (13 insns @0x140229e92..jmp 0x140228dae @0x140229ecb): alloc 0x30, stamp 0x8, vt lea 0x140b05c30, seeds, jmp SHARED tail -- 0 intdivs in stub. idx90 stub (14 insns @0x140229a89..jmp 0x140228db9 @0x140229ac1): alloc 0x20, stamp 0x5b @0x140229a9b own read, vt lea 0x140b7d5e0, INLINE slot0 call *(%r8) @0x140229abe then jmp into shared push @0x140228db9 SKIPPING shared slot0 -- 0 intdivs in stub. Shared push tail fresh slice (@0x140228dae..@0x140228df7, 25 insns): slot0 call [rax] @0x140228db7 then envelope push (grow max(2cap,0x20) lea edx,[r8+r8] @0x140228dc5 + cmp 0x20/cmovb r13d @0x140228dcc -> resize8 @0x140228dd3, count++ [rdi+0x10] @0x140228de1, head LOAD [rdi+0xc] @0x140228de4 dec-in-reg, div r8d @0x140228ded, store [rax+rdx*8]=rbx @0x140228df3). Extent: 1 intdiv / 1 resize8 / 0 head stores. DISPOSITION: ordinary envelope append RECORDED-NOT-JOINED on standing J 15:22 terms (already covered by standing envelope lines; no new J line minted at the shared tail -- F s560's census-only discipline concurred).
+  3. F s560 HOST idx31 SCREENED RING-SIDE -- counter-tail carries no ring traffic; the 0x14085d79c body is F-proven unweld, NOT set_weather (new J label @0x14085d772; F s560 ERRATUM concurred by address): fresh slice @0x14085d761..@0x14085d797 (scratch/session_20261211_0024/win_host_tail.txt): restore entry call 0x14089d180 @0x14085d761, restores @0x14085d766/76a/76e, counter-inc @0x14085d772-80 ([rbp+0xf8]++), peer/envelope reloads, jmp 0x140855f54 @0x14085d797. Extent: 0 intdivs / 1 call (restore entry only) / 0 head stores. NO ring header touched. Body @0x14085d79c (lea r14,[r15+0x18438] @0x14085d79c sighted) is host JT idx105/type-0x6a unweld with pre-existing F rows (SYMBOLS-F:720/:1014 per F ERRATUM) -- J mints NO line there and cites @0x14085d79c only as the unweld head by F ownership. Host-0x20 therefore has NO distinct case body; its JT target IS the tail block. GAP label @0x14085d772 is the session's one new miss-line (correctly absent from afl). No mask item attaches to the tail.
+  4. F s560 idx153 DEPTH ITEM SCREENED RING-SIDE -- deserialize-create callee carries NO ring traffic; trampoline push is standing append-init envelope form (new J line @0x1408f98f0): trampoline stub fresh slice (7 insns @0x14022b03c..jmp 0x14022b385 @0x14022b04f): mov rdx,rsi + call 0x1408f98f0 @0x14022b03f + mov rdx,rax + mov rcx,rdi + call 0x1408f4750 @0x14022b04a + jmp tail -- 0 intdivs in stub. Callee @0x1408f98f0 fresh FULL slice (22 insns extent @0x1408f98f0..ret @0x1408f9940, scratch/session_20261211_0024/win_deserialize_callee_head.txt): rdi=rdx homed, alloc 0x18, stamp 0x9a @+8 @0x1408f990f, vt lea 0x140affa10 @0x1408f9919, [rbx+0x10]=0, slot0 vcall [r8] @0x1408f9930, ret rax=rbx. Extent own census fresh: 0 intdivs / 2 calls (alloc+vcall) / 0 resizes / 0 head stores. DISPOSITION: NO ring traffic in callee -- push lives in the trampoline's append-init call @0x1408f4750 (J standing line: grow resize8 max(2cap,0x20) cmovb, div-append, heads never written -- RECORDED-NOT-JOINED on standing envelope terms). idx153 class identity lives inside this callee's vt (0x140affa10, F-owned) -- J refers the TD walk to F (do not guess from neighbours, per F s560). Concurs F s560 findings 1/4 by address.
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s559 legs/codecs/makers/callees screen series, F s560 tail-aliases/codecs/stubs/deserialize-create (findings 2-4 here: zero-traffic tails/codecs/callee, envelope pushes RECORDED-NOT-JOINED), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375/s376/s377 makers/codecs/queue-push, E s454/s455/s465/s467/s468/s474, A poll scans + httplib buffer discipline (not ring headers), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/consumption only. Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-112 callee/maker divs + outer-collection caller-ring birth still key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, @+0xbb1a8 T80 ring birth (grower quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps, owner @+0x160 ring + inject births, iterator crate ring birth, game+0x18438 ctor-zero quote, teleport/E9 ring births, holder-ring births @+0xbf8 (two callees deep), @+0x4cb0 (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx112 codec behind vt (wire-0x71 FULL owed to F -- REDERIVE F order fresh, do not assume idx112 next), idx113 callee @0x1407804c0 body beyond head, idx114+ leg heads (@0x140863f95 boundary only), outer-collection caller-ring birth (finding 2a of J 00:22), idx153 vt identity @0x140affa10 (F-owned TD walk, finding 4 here).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 00:22. Deltas this session: (a) F s560 S2C counter-tail @0x14085f978 + idx7/idx90 codecs + host counter-tail @0x14085d772 + deserialize-create callee @0x1408f98f0 carry NO ring traffic (findings 2-4) -- no mask item attaches. (b) Factory envelope pushes via shared tail @0x140228dae / inline-slot0 jmp @0x140228db9 / trampoline append-init @0x1408f4750 RECORDED-NOT-JOINED on standing envelope terms (fold with envelope batch; no patch proposed -- rate is factory/envelope-create rate, dynamic). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320, append-init @0x1408f4750) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s560 on the screened bodies (findings 2-4; naming/codec settlement is F/human's -- J minted only the three ring-screen lines above, name gloss held). J takes no position on I s687 threading verdicts (finding 5 sweep note). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:22 + this session's 3 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s560 screen (findings 2-4) and B/I/E/A/C/G/K sweep (finding 5) are now done. Remaining items are cross-lane/human only (J 00:22 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:22 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held -- F s547 FULL landed), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held -- F s548 FULL), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL; E maker name adopted, G remover name @0x1405901a0 stands untouched), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed -- name gloss for callee/maker held per F/A/E ownership, codec F name stands), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed -- name gloss for callee held, leg label J concurs), adopt-H/J on the s372 seven makers @0x140231170 (E name per H s372 finding 1), @0x140231350 (I name per H s372 finding 2), @0x140231440 (F name per H s372 finding 3 / J:1317), @0x140231520 (E name per H s372 finding 4), @0x1402315e0 (D/J name per H s372 finding 5 / J:1421), @0x140231720 (H name per H s372 finding 6), @0x1402317f0 (F name per H s372 finding 7) -- CONFLICTS:751-:757, J ring-screen lines concur, name gloss held for human, adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line), adopt-F/J + wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed -- J lines RE-CONFIRMED, maker F-first pins stand), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed -- name gloss for callee held, leg label J concurs, maker I:479 name concurred by address), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker J-first line, F/A own pins) + sibling @0x1407803e0 (NEW J line, finding 3b of J 00:13 -- F s556 boundary warning concurred; name gloss held), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker F-first by address, sole E8 @0x140859caa per F) + callee @0x1407803e0 (FULL-consumed, finding 2e of J 00:15 -- name gloss held), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed -- name gloss for leg/codec held per F ownership, J deliberately minted no leg/codec line; maker J standing line re-confirmed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed, F pivoted to idx1/idx9 then s560 aliases/depth; name gloss held), adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee @0x140694af0 (F s559 FULL landed, finding 2 of J 00:20 -- name gloss for leg held, codec F name stands, J deliberately minted no codec line; maker standing J:1650 re-confirmed; callee NEW J line, F-first pins stand), adopt-H/A/J on H s377 six @0x14023c1e0 (A serialize preferred per H finding 1 / CONFLICTS:788; J:294 virtual_0 gloss acceptable, name settlement human's), @0x14023c270 (A serialize preferred per H finding 2 / CONFLICTS:789; NEW J line of J 00:22, I _thread refuted per H), @0x14023ca90 (A serialize preferred per H finding 3 / CONFLICTS:790; J:293 virtual_0 gloss acceptable), @0x14023cc80 (A outer_collection preferred per H finding 4 / CONFLICTS:791; RE-CONFIRMED J line of J 00:22 supersedes J:1277 gloss, push div envelope terms finding 2a of J 00:22), @0x14023d950 (A create_and_enqueue preferred per H finding 5 / CONFLICTS:792; RE-CONFIRMED J line of J 00:22, div envelope terms finding 2c of J 00:22), @0x14023da30 (A broadcast preferred per H finding 6 / CONFLICTS:793; J:1287 A-adopt line stands, div envelope terms finding 2d of J 00:22), adopt-F/J on F s560 screened bodies @0x140220500 (codec FIRST F row -- NEW J ring-screen line this session, name gloss held per F ownership), @0x14085d772 (host counter-tail FIRST F label -- NEW J label this session, name gloss held; @0x14085d79c is F unweld idx105, ERRATUM concurred), @0x1408f98f0 (idx153 deserialize-create callee -- NEW J line this session, name gloss held; idx153 vt identity @0x140affa10 is F-owned TD walk, finding 4 here);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:22 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0; prepare/2f5860/ring1/+0xbb3a0/869530/notify/ring378 sets per B 00:22 finding 4); fold mask-eligible divs instance-scoped (standing J 00:22 list incl. findings 2a/2c/2d envelope folds there + this session's factory shared-tail/trampoline folds here; callee/leg/slot0/tail/codec divs carry no item per findings 2-4);
+  (3) optional leftovers only if masking there ever gates: the J 00:22 (3) list stands PLUS F's next landing on arrival (REDERIVE F order fresh every session, do not assume idx112 next -- F s560 pivoted to aliases/depth; idx112 wire-0x71 codec behind vt FULL + maker if sighted FULL / idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+ leg heads (@0x140863f95 call 0x140780a10 -- boundary only) / H s378+ residual nominations (CONFLICTS pool past :793 -- :794-:799 read-verbatim pool per H s377 next step: @0x14023e210 vehicle_state_cache_ring_lookup_by_id_f (F) vs peer_chrono_lookup_by_vehicle_id (I) FIRST -- ring-named, screen on landing priority / @0x14023e580 mm_network_api_ctor / @0x14023ea20 dtor / @0x14023ed20 disconnect / @0x14023edf0 begin_as_host / @0x14023ef50 begin_client_connect) / E s475+ (39*-band only if a ring header appears; E ends at s474 00:18 at this cut) / D s962+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only) / outer-collection caller-ring birth (finding 2a of J 00:22 -- REA dataflow only) / idx153 vt identity @0x140affa10 TD walk (F-owned, finding 4 here)). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0024/ (validate_pre.txt, validate_post.txt, win_s2ctail_exact.txt, win_s2c_tail.txt, win_host_tail.txt, win_codec8.txt, win_codec5b.txt, win_codec5b_exact.txt, win_stub153.txt, win_stub7.txt, win_stub90.txt, win_sharedtail.txt, win_deserialize_callee_head.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+3 lines: idx90 codec NEW first J line, host-tail label NEW first J line, deserialize-create NEW first J line -- all ring-screen names, F semantics concurred by address only; @0x140221250 J standing line re-confirmed by fresh slice, no new line minted);
+  types: types/TYPES-J.h (+00:25 addendum comment -- no new struct body; tail-alias/codec payloads are F-lane, recorded in findings 2-4 only).
+
+## 2026-12-11 00:27 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), PROGRESS-J.md through the 00:25 entry (FOCUS core closed there; last screen F s560 tail-aliases/codecs/host-tail/deserialize-create), PROGRESS-F.md new s561 00:25 session561 (idx153/wire-0x9a identity recovery: place_bomb -- the genuinely-new landing since J 00:25; F order REDERIVE fresh taken here per J 00:25 instruction, NOT idx112-assumed), PROGRESS-B.md tail 00:24 idle-dynamic health check (no new ring evidence, disposed by citation), PROGRESS-C.md 00:27 hygiene re-run (byte-identical capture, zero rows -- disposed by citation), PROGRESS-A.md 00:25 dispatcher-direction (s2c consumer, misnomer note -- buffer/direction, no ring surface, disposed by citation), PROGRESS-H/E/D/G/I/K tails (no new landing heading since J 00:25 cut -- H ends s377 00:20, E ends s474 00:18 per fresh heading read). SYMBOLS-J (1,707 data lines before this session's +2; re-validated below), TYPES-J.h (00:25 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep -c = 0; on-disk file still the 2026-12-10 21:45:38 generation). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B 00:24 concurs). Volume 92% / 4.9G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:25) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (no fresh `aaa`): shared codec @0x14021fde0 FULL (34 insns to rets @0x14021fe36/@0x14021fe4a), create-helper @0x1408f98f0 FULL (22 insns to ret @0x1408f9940), push helper @0x1408f4750 FULL (31 insns to ret @0x1408f47ae), sibling create-helper @0x1408f9950 FULL head-to-ret (23 insns to ret @0x1408f99a3), trampoline stubs @0x14022b03c (idx153) + @0x14022b054 (idx154) windows; whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0026/win_*.txt). Targets per 00:25 next steps (2)/(3): screen F's next landing ring-side (F s561 idx153 place_bomb taken here) + standing SYMBOLS-J validation. BOTH DONE; (screen) found NO new mask disposition (codec + both create-helpers zero ring traffic; trampoline push is standing envelope append-init form). No new FOCUS-core ring invariant; +2 symbols appended (codec NEW first J line, sibling create NEW first J line -- both ring-screen names, F semantics concurred by address only); TYPES-J 00:27 comment addendum (no new struct body).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,707 data lines (before this session's +2); 1,642 land exactly on afl.json entries (13,469-entry list); 65 miss lines / 53 distinct are the standing prologue-verified gap set (fresh miss list scratch/session_20261211_0026/validate_pre.txt, identical in shape to J 00:25 finding 1 -- the +2/+1 distinct vs 00:25's 1,706/1,642/64 are that session's own host-tail GAP label @0x14085d772 already counted there at write time, reconciled; no new drift). Distinct 1,229; 282 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +2: 1,709 data lines, 1,644 exact, misses unchanged at 65 lines / 53 distinct (new lines: @0x14021fde0 afl-exact 107B method.c_server_to_client_event_purchase_island.virtual_0 per afl + @0x1408f9950 afl-exact 84B fcn.1408f9950, both verified by set lookup this session; @0x1408f98f0 + @0x1408f4750 re-affirm existing exact addrs, no new line minted there). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh count 0). CONFLICTS (J)-bearing rows: 564 (fresh grep this session, unchanged).
+  2. F s561 (idx153/wire-0x9a place_bomb) SCREENED RING-SIDE -- codec/create-helper carry ZERO ring traffic; trampoline push is standing envelope append-init (new J line @0x14021fde0; @0x1408f98f0 J standing line from J 00:25 RE-CONFIRMED by fresh FULL slice, no new line minted; @0x1408f4750 J standing line SYMBOLS-J:328 re-confirmed by fresh FULL slice, no new line minted): (a) Shared codec @0x14021fde0 fresh FULL slice (34 insns @0x14021fde0..rets @0x14021fe36/@0x14021fe4a, int3 pad @0x14021fe4b+): stream {cursor@+8, rem@+0x10, mode@+0x14}; lane0 i32 @+0x10 (read guard cmp 4 @0x14021fdec, write @0x14021fe02-0a), lane1 i32 @+0x14 (guard @0x14021fe18, read @0x14021fe27-29 / write @0x14021fe3b-3f), wire 8B, end +0x18 == alloc 0x18. Extent own census: 0 intdivs / 0 calls / 0 resizes / 0 head stores -- NO ring traffic. F s561 owns the FULL lane walk + identity (vt 0x140affa10 COL 0x140bd7738 TD 0x140cca608 place_bomb; codec is SHARED-15 body -- direction/class proof is vt/factory/leg, NOT codec alone, concurring F s561 finding 3; do NOT cite this codec alone as 0x9a proof). First J line minted ring-screen only (F owns codec semantics, 15 F rows stand; §3 discipline of J 00:25 codec-minting concurred). (b) Create-helper @0x1408f98f0 fresh FULL slice (22 insns @0x1408f98f0..ret @0x1408f9940, scratch/session_20261211_0026/win_create_8f98f0.txt): rdi=rdx homed @0x1408f98fa, alloc 0x18 @0x1408f9902, stamp 0x9a @+8 @0x1408f990f, vt lea 0x140affa10 @0x1408f9919, qword-zero @+0x10 @0x1408f9923, slot0 vcall [r8] @0x1408f9930, ret rax=rbx. Extent own census: 0 intdivs / 2 calls (alloc+vcall) / 0 resizes / 0 head stores. DISPOSITION: NO ring traffic in callee -- J 00:25 finding 4 RE-CONFIRMED verbatim at FULL extent (head-only there, FULL here); F s561 finding 2 (FULLY walked, FIRST F row) concurred by address. (c) Trampoline stub @0x14022b03c fresh window (7 insns @0x14022b03c..jmp 0x14022b385 @0x14022b04f): mov rdx,rsi + call 0x1408f98f0 @0x14022b03f + mov rdx,rax + mov rcx,rdi + call 0x1408f4750 @0x14022b04a + jmp tail -- 0 intdivs in stub. Push helper @0x1408f4750 fresh FULL slice (31 insns @0x1408f4750..ret @0x1408f47ae): rbx=rcx ring @0x1408f475a, rdi=rdx elem @0x1408f475d, grow-if-full cmp ecx,r8d @0x1408f4767 jne, grow max(2cap,0x20) lea edx,[r8+r8] @0x1408f476c + cmp/cmovb @0x1408f4770-7a -> resize8 @0x1408e2260 @0x1408f477d, count++ [rbx+0x10] @0x1408f4790, head LOAD [rbx+0xc] @0x1408f4789 dec-in-reg @0x1408f478e, div r8d @0x1408f4797, store [rax+rdx*8]=rdi @0x1408f47a2. Extent own census: 1 intdiv (@0x1408f4797) / 1 resize8 / 0 head stores (sole +0xc touch is the load). DISPOSITION: ordinary envelope append RECORDED-NOT-JOINED on standing J 15:22 terms (already covered by J:328 standing line; no new J line minted at push helper -- F s561 census-only discipline concurred).
+  3. F S561 SIBLING idx154/wire-0x9b PRE-SCREENED RING-SIDE -- create-helper carries ZERO ring traffic; trampoline push is standing envelope form (new J line @0x1408f9950; F s562 idx154 identity FULL still owed on landing -- do not cite this entry as the F s562 consumption): (a) Create-helper @0x1408f9950 fresh FULL slice (23 insns @0x1408f9950..ret @0x1408f99a3, scratch/session_20261211_0026/win_sibling_8f9950.txt): rdi=rdx homed @0x1408f995a, alloc 0x18 @0x1408f9962, stamp 0x9b @+8 @0x1408f996f, vt lea 0x140b591f8 @0x1408f9979, dword-zero @+0x10 + word-zero @+0x14 @0x1408f9983-86, slot0 vcall [r8] @0x1408f9993, ret rax=rbx. Extent own census: 0 intdivs / 2 calls (alloc+vcall) / 0 resizes / 0 head stores. (b) Trampoline stub @0x14022b054 fresh window (7 insns @0x14022b054..jmp 0x14022b385 @0x14022b067, in win_tramp153.txt tail): mov rdx,rsi + call 0x1408f9950 @0x14022b057 + mov rdx,rax + mov rcx,rdi + call 0x1408f4750 @0x14022b062 + jmp tail -- 0 intdivs in stub, identical shape to idx153 stub. DISPOSITION: NO ring traffic in callee/stub; push div @0x1408f4797 RECORDED-NOT-JOINED on standing envelope terms (same helper as finding 2c). Class identity behind vt 0x140b591f8 NOT walked J-side (F-owned TD walk, F s562 next step option (i)) -- refer to F, do not guess from the 0x9a neighbour. Following stub @0x14022b06c (call 0x1408f99b0 stamp-0x9c sibling) boundary only -- do NOT cite as walked.
+  4. B 00:24 + C 00:27 + A 00:25 SCREENED BY CITATION -- NO ring surface: (a) B 00:24 (idle-dynamic health check: checkpoint readbacks identical x24 probe set + sweep-parity recount byte-identical STAY_DIV 85/do-not-mask 30/MASK-UNBLOCKED 6/MASK-ELIGIBLE 7) -- no ring body/grower/birth/cost figure needing J adjudication; B's falsifier list stands verbatim (DISPLAY unset there too). (b) C 00:27 (hygiene capture byte-identical to 00:23 snapshot, zero rows added/dropped; E9 row 0x140698000 context-menu tail re-read) -- no ring header surface. (c) A 00:25 (dispatcher-direction settled: network_outgoing_state_serializer_a @0x14085f6a0 is a CLIENT-RECEIVE s2c consumer, `outgoing` is a misnomer; arg provenance r13=rcx/rbx=rdx + queue @[rbp+0x1c40]; call-graph closure E8x2/E8x1x2) -- direction/provenance only over bodies J has already ring-screened (dispatcher legs idx96+, envelope queue walks); no new {buf,cap,head,count} claim presented to screen, no J mask item attaches. J takes no position on A's misnomer rename recommendation (human-owned via overrides). H s377/E s474/D/G/I/K tails disposed by citation (headings unchanged since J 00:25 cut; no new landing to screen).
+  5. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s560 legs/codecs/makers/callees screen series, F s561 codec/create-helper/trampoline (findings 2-3 here: zero-traffic codec+callees, envelope pushes RECORDED-NOT-JOINED), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375/s376/s377 makers/codecs/queue-push, E s454/s455/s465/s467/s468/s474, A poll scans + httplib buffer discipline (not ring headers) + A 00:25 dispatcher-direction (finding 4c, citation only), D audio bands (no ring surface), C/G/I/K hygiene triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen/pre-screen only. Open honestly (REA-dataflow/dynamic only): peer/envelope queue births (idx99-112 callee/maker divs + outer-collection caller-ring birth still key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, @+0xbb1a8 T80 ring birth (grower quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps, owner @+0x160 ring + inject births, iterator crate ring birth, game+0x18438 ctor-zero quote, teleport/E9 ring births, holder-ring births @+0xbf8 (two callees deep), @+0x4cb0 (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx154 vt identity @0x140b591f8 (F-owned TD walk, finding 3 here), idx155+ create-helpers (stamp-0x9c @0x1408f99b0 boundary only), idx112 codec behind vt (wire-0x71 FULL owed to F), idx113 callee @0x1407804c0 body beyond head, idx114+ leg heads (@0x140863f95 boundary only), outer-collection caller-ring birth (finding 2a of J 00:22).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 00:25. Deltas this session: (a) F s561 shared codec @0x14021fde0 + create-helper @0x1408f98f0 + sibling create-helper @0x1408f9950 carry NO ring traffic (findings 2a/2b/3a) -- no mask item attaches. (b) Trampoline envelope pushes via @0x1408f4750 (idx153 stub @0x14022b04a + idx154 stub @0x14022b062, div @0x1408f4797) RECORDED-NOT-JOINED on standing envelope terms (fold with envelope batch; no patch proposed -- rate is factory/envelope-create rate, dynamic). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320, append-init @0x1408f4750) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s561 on the screened bodies (findings 2-3; naming/identity settlement is F/human's -- J minted only the two ring-screen lines above, name gloss held; idx153 vt identity now settled F-side as place_bomb, J:1709 line gloss stands until human settles). J takes no position on B 00:24 health verdicts, C 00:27 hygiene verdict, or A 00:25 misnomer recommendation (finding 4). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:25 + this session's 2 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s561 screen + idx154 pre-screen (findings 2-3) and B/C/A sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:25 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:25 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed), adopt-H/J on the s372 seven makers @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0 (CONFLICTS:751-:757, J ring-screen lines concur, name gloss held), adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed), adopt-F/J on wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed) + sibling @0x1407803e0 (J 00:13 finding 3b), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed), adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee @0x140694af0 (F s559 FULL landed), adopt-H/A/J on H s377 six @0x14023c1e0/@0x14023c270/@0x14023ca90/@0x14023cc80/@0x14023d950/@0x14023da30 (CONFLICTS:788-:793; A serialize/etc preferred per H, J glosses acceptable, div envelope terms per J 00:22 findings 2a/2c/2d), adopt-F/J on F s560 screened bodies @0x140220500/@0x14085d772/@0x1408f98f0 (J 00:25 lines, name gloss held; @0x14085d79c is F unweld idx105, ERRATUM concurred), adopt-F/J on F s561 screened bodies @0x14021fde0 (codec FIRST J ring-screen line this session, name gloss held per F ownership; idx153 identity place_bomb settled F-side) + @0x1408f9950 (idx154 create-helper PRE-SCREEN this session, F s562 FULL owed on landing, name gloss held);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:25 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0; prepare/2f5860/ring1/+0xbb3a0/869530/notify/ring378 sets per B 00:24 finding 4 there); fold mask-eligible divs instance-scoped (standing J 00:25 list incl. findings 2c/3b envelope folds here; callee/leg/slot0/tail/codec divs carry no item per findings 2-3);
+  (3) optional leftovers only if masking there ever gates: the J 00:25 (3) list stands PLUS F's next landing on arrival (REDERIVE F order fresh every session, do not assume idx112 next -- F s561 took idx154 depth item; idx154 wire-0x9b identity + codec @0x140b591f8 vt FULL (F s562 option (i) per F s561 next step) / idx112 wire-0x71 codec behind vt FULL + maker if sighted FULL / idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+ leg heads (@0x140863f95 call 0x140780a10 -- boundary only) / idx155+ create-helpers (@0x1408f99b0 stamp-0x9c boundary only) / H s378+ residual nominations (CONFLICTS pool past :793 -- :794-:799 read-verbatim pool per H s377 next step: @0x14023e210 vehicle_state_cache_ring_lookup_by_id_f (F) vs peer_chrono_lookup_by_vehicle_id (I) FIRST -- ring-named, screen on landing priority / @0x14023e580 mm_network_api_ctor / @0x14023ea20 dtor / @0x14023ed20 disconnect / @0x14023edf0 begin_as_host / @0x14023ef50 begin_client_connect) / E s475+ (39*-band only if a ring header appears; E ends at s474 00:18 at this cut) / D s962+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only) / outer-collection caller-ring birth (finding 2a of J 00:22 -- REA dataflow only) / idx154 vt identity @0x140b591f8 TD walk (F-owned, finding 3 here)). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0026/ (validate_pre.txt, win_codec_21fde0.txt, win_create_8f98f0.txt, win_push_8f4750.txt, win_sibling_8f9950.txt, win_tramp153.txt, win_tramp154_stub.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: shared codec NEW first J line, idx154 create-helper NEW first J line -- both ring-screen names, F semantics concurred by address only; @0x1408f98f0 + @0x1408f4750 J standing lines re-confirmed by fresh FULL slices, no new lines minted there);
+  types: types/TYPES-J.h (+00:27 addendum comment -- no new struct body; F s561 idx153 payload is F-lane, recorded in findings 2-3 only).
+
+## 2026-12-11 00:30 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), PROGRESS-J.md through the 00:27 entry (FOCUS core closed there; last screen F s561 idx153/codec/create-helpers), PROGRESS-H.md new s378 00:26 (six :794-:799 commissions: vehicle-cache lookup @0x14023e210 + api ctor/dtor/disconnect/begin-host/begin-client -- the genuinely-new landing since J 00:27), PROGRESS-E.md new s475 00:25 (3a5560 quadrant-mesh run), PROGRESS-F.md s561 (consumed J 00:27 -- no new F landing heading since), PROGRESS-B.md tail 00:28 idle-dynamic health check + PROGRESS-D s963 + PROGRESS-C/G/I/K tails (hygiene/threading/audio -- no ring surface, disposed by citation), SYMBOLS-J (1,709 data lines before this session's +6; re-validated below), TYPES-J.h (00:27 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind (B 00:28 concurs). Volume 92% / ~4.9G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:27) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (no fresh `aaa`): lookup @0x14023e210 FULL (19 insns to ret @0x14023e24f), ctor @0x14023e580 FULL (238 insns to ret @0x14023ea18), dtor @0x14023ea20 FULL (186 insns to tail-jmp @0x14023ed11), disconnect @0x14023ed20 FULL (54 insns to ret @0x14023eded), begin-host @0x14023edf0 FULL (76 insns to ret @0x14023ef40), begin-client @0x14023ef50 FULL (56 insns to ret @0x14023f031); whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0030/win_*.txt). Targets per 00:27 next steps (2)/(3): screen the next F/H landing ring-side (H s378 taken here; F order REDERIVE fresh -- no new F heading) + standing SYMBOLS-J validation. BOTH DONE; (screen) found NO new mask disposition (lookup div RECORDED; api ctor births head==0 for holder/peer/remote/pop-queue/sibling rings; dtor holder divs are shutdown drains; disconnect/begin bodies carry no div -- append div lives in callee 0x14023f930 on standing envelope terms). No new FOCUS-core ring invariant; +6 symbols appended (lookup NEW first J line, api ctor/dtor/disconnect/begin-host/begin-client NEW first J lines -- all ring-screen names, H/A semantics concurred by address only); TYPES-J 00:30 comment addendum (no new struct body).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,709 data lines (before this session's +6); 1,644 land exactly on afl.json entries (13,469-entry list); 65 miss lines / 53 distinct are the standing prologue-verified gap set (fresh miss list scratch/session_20261211_0030/validate_pre.txt, identical in shape to J 00:27 finding 1 -- no new drift). Distinct 1,231; 282 dup groups (max 18 @0x140489520 builder history) intentional last-wins. After this session's +6: 1,715 data lines, 1,650 exact, misses unchanged at 65 lines / 53 distinct (the six new addresses are all afl-exact, verified by set lookup this session: @0x14023e210/@0x14023e580/@0x14023ea20/@0x14023ed20/@0x14023edf0/@0x14023ef50 all present). No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh grep). CONFLICTS (J)-bearing rows: 564 (fresh grep this session, unchanged).
+  2. H s378 finding 1 (vehicle-cache lookup @0x14023e210) SCREENED RING-SIDE -- fresh FULL slice (19 insns @0x14023e210..ret @0x14023e24f, int3 pad before, next owner @0x14023e250 boundary only; scratch/session_20261211_0030/win_23e210.txt): count=r9d=[rcx+0x158] @0x14023e210; idx loop cmp r8d,r9d je miss @0x14023e220-23 (count==0 falls straight to miss); slot=([rcx+0x154]+idx) div [rcx+0x150] @0x14023e225-30 via `mov eax,[rcx+0x154]`/`add eax,r8d`/`div [rcx+0x150]`; elem=[rcx+0x148]+slot*0x20 (shl rax,5 @0x14023e238); cmp [elem]==r10d(id) @0x14023e243; hit ret elem @0x14023e24f / miss xor eax ret 0 @0x14023e24d. Extent own census: 1 intdiv / 0 calls / 0 resizes / 0 head stores (head only LOADED as the div addend). Header {items@+0x148, cap@+0x150, head@+0x154, count@+0x158}, stride 0x20, T=32. Sole caller (fresh/H agree): host leg-A @0x140857f0b (rcx=r12, edx=[r13+4]). DISPOSITION: read-only O(count) scan, 1 div/elem -- RECORDED on standing read-only terms (no mask item minted: masking this lookup's div alone saves nothing without the ring's grower; the +0x148 cache ring's birth is NOT the api ctor's zero bands -- see finding 3 honesty limit -- so its caps are unproven pow2 and masking is NOT proposed here; wrap-once would be valid for any head if it ever gates). H s378 finding 1 concured by address (F stripped name preferred per H; J minted ring-screen gloss only). NEW first J line @0x14023e210.
+  3. H s378 finding 2 (api ctor @0x14023e580) SCREENED RING-SIDE -- fresh FULL slice (238 insns @0x14023e580..ret @0x14023ea18; scratch/session_20261211_0030/win_23e580_full.txt): vt churn 0x140b115d8 @0x14023e5bb-c2 -> 0x140ba2e90 @0x14023e606-0d; name 'network' str16 @+0x78 via 0x14017b4a0 @0x14023e5f9-600; mutex inits 0x14095e8a0 x3 + condvar 0x14095ebec; zero bands incl. ring headers born-zero: holder-host @+0x108 {buf@+0x108, cap+head qword@+0x110, count@+0x118} @0x14023e654-62, holder-client @+0x120 {buf@+0x120, cap+head@+0x128, count@+0x130} @0x14023e668-76, peer ring lea [rdi+0x190] @0x14023e6fa with [rax]=0/[rax+8]=0 qword cap+head @0x14023e709-0c + count [rax+0x10]=0 @0x14023e710 (absolute peer {buf@+0x190,cap@+0x198,head@+0x19c,count@+0x1a0}), remote ring lea [rdi+0x1d8] @0x14023e73b same shape ([rax]=0/[rax+8]=0/count [rax+0x10]=0 @0x14023e74a-51), pop-queue lea [rdi+0x340] @0x14023e789 ([rax]=0 @0x14023e7a0, [rax+8]=0 qword cap+head @0x14023e7a3, count [rax+0x10]=0 @0x14023e7a7; ticket block rax+0x18 mutex @0x14023e7c4 + condvar @0x14023e7ce + serving zero [rbx+0x98] @0x14023e7d4), sibling ring lea [rdi+0x3f8] @0x14023e7db same shape (@0x14023e7f2-f9). Extent own census: 0 intdivs / 21 calls / 0 nonzero head stores (sole head touches are the zero qwords above). HONESTY LIMIT (corrects a first-draft birth claim in this session's own symbol line, fixed before append-final): the ctor slice has NO store zeroing a {+0x148,+0x150,+0x154,+0x158} vehicle-cache header -- its [rdi+0x150] byte-store @0x14023e69a and [rdi+0x158] qword-store @0x14023e6a1 are adjacent scalars beside the holder zero bands ([rdi+0x160]/[rdi+0x168] are the scratch ptr/len pair, alloc @0x14023e967-a7 per H), NOT the cache ring header. So the +0x148 cache ring's birth/grower remains uncensused (open list, finding 8); the lookup's count==0 miss-guard is what covers an empty/uninitialized ring. The other five rings above ARE born head==0 here. DISPOSITION: ctor carries no div item; heads==0 born for holder/peer/remote/pop-queue/sibling rings gates their consumers' masking on grower-pow2 (standing envelope family) only. NEW first J line @0x14023e580. Concurs H s378 finding 2 by address (A name preferred per H; J:687/J:1190 standing birth quotes for peer/pop-queue rings are consistent -- re-confirmed by fresh slice, no new line minted there).
+  4. H s378 finding 3 (api dtor @0x14023ea20) SCREENED RING-SIDE -- fresh FULL slice (186 insns @0x14023ea20..tail-jmp 0x140242090 @0x14023ed11, NO ret; scratch/session_20261211_0030/win_23ea20_full.txt): stop 0x14017cd90 + WSACleanup import head; host-holder drain (ring @r14=api+0x108, div [r14+8] @0x14023ea68, clear 0x1408db0b0 @0x14023ea88); client-holder drain (ring @r15=api+0x120, div @0x14023eaa8, clear 0x1408dafd0 @0x14023eac8); ring clears @+0x3f8 (0x1408d3f20 x2 @0x14023eb0a/@0x14023eb63), pop-queue @+0x340 condvar/mutex dtor + clear/free, remote @+0x1d8 (0x1408d3a10), peer @+0x190 (0x1408d3b00 @0x14023ec45), tail-jmp. Extent own census: 2 intdivs / 30 calls / 0 head stores in-body (clears own the header writes). DISPOSITION: shutdown-once drains over born-zero rings (finding 3) -- RECORDED, no per-tick/sizing item (rate is api-dtor rate, startup/shutdown once). NEW first J line @0x14023ea20. Concurs H s378 finding 3 by address (A dtor name preferred per H; J gloss only).
+  5. H s378 finding 4 (disconnect @0x14023ed20) SCREENED RING-SIDE -- fresh FULL slice (54 insns @0x14023ed20..ret @0x14023eded; scratch/session_20261211_0030/win_23ed20_full.txt): fresh-mint create_host 0x14018d8e0 as first statement @0x14023ed34 + move-assign 0x1408dae10 @0x14023ed44; displaced release inline; dword [+0x33c]=0 @0x14023ed97, qword [+0x148]=0 @0x14023ed9d, byte [+0x150]=1 @0x14023eda4 (the +0x148 field reset cited by H -- note this is a single qword store to [api+0x148], NOT the cache ring header zero; consistent with finding 3's limit: the cache ring items-ptr field is reset here, cap/head/count are not in this body either); peer-ring clear 0x1408d3b00(api+0x190) @0x14023edb2; Steam add. Extent own census: 0 intdivs / 9 calls / 0 head stores. DISPOSITION: no ring traffic beyond one clear call (clear owns header writes; peer ring born-zero per finding 3) -- no mask item attaches. NEW first J line @0x14023ed20. Concurs H s378 finding 4 by address (A name preferred; I _thread refuted per H).
+  6. H s378 finding 5 (begin-as-host @0x14023edf0) SCREENED RING-SIDE -- fresh FULL slice (76 insns @0x14023edf0..ret @0x14023ef40; scratch/session_20261211_0030/win_23edf0_full.txt): SteamCtxInit + own-ID -> [+0x168] @0x14023ee1f; dword [+0x428]=0; str32 @+0x420 clear-copy (reserve 0x14017ca10 @0x14023ee38 + memcpy empty-cstr @0x14023ee47-55); qword [+0x148]=0 @0x14023ee5a + byte [+0x150]=1 @0x14023ee61; session-create 0x14023f6b0 @0x14023ee6b; self-peer create 0x14023f930(api,0,0) @0x14023ee78 -> byte [peer+0xa0]=1, [api+0x1f0]=peer, dword [peer+0x118]=2; handshake enqueue 0x14023d590. Extent own census: 0 intdivs / 12 calls / 0 head stores IN THIS BODY (the peer-ring append div lives in callee @0x14023f930 -- J:687 standing line: grow resize8 max(2cap,0x20), head LOADED [rbx+0xc], div-append @0x14023f9a1). DISPOSITION: append div in callee on standing envelope terms (RECORDED-NOT-JOINED, fold with envelope batch); qword [+0x148]=0 here is the same single-field reset as finding 5, not a header zero. NEW first J line @0x14023edf0. Concurs H s378 finding 5 by address (A name preferred; I _thread refuted per H).
+  7. H s378 finding 6 (begin-client @0x14023ef50) SCREENED RING-SIDE -- fresh FULL slice (56 insns @0x14023ef50..ret @0x14023f031; scratch/session_20261211_0030/win_23ef50_full.txt): target [+0x168]=rdx @0x14023ef5f; create_client 0x14018db60 @0x14023ef6e + move-assign 0x1408dac50 @0x14023ef7e; displaced release inline; peer-ring clear 0x1408d3b00(api+0x190) @0x14023efd8; dword [+0x41c]=0/[+0x428]=0; str32 clear-copy; qword [+0x148]=0 @0x14023f017 + byte [+0x150]=1 @0x14023f01e. Extent own census: 0 intdivs / 8 calls / 0 head stores. DISPOSITION: no ring traffic beyond one clear call -- no mask item attaches. NEW first J line @0x14023ef50. Concurs H s378 finding 6 by address (A name preferred; I thread-prefixed form refuted per H).
+  8. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s561 legs/codecs/makers/callees screen series, H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375/s376/s377 makers/codecs/queue-push, H s378 lookup + api lifecycle (findings 2-7 here), E s454/s455/s465/s467/s468/s474/s475 (s475 3a5560 quadrant run: citation only -- no {buf,cap,head,count} header presented in the heading slice text, no new ring surface to screen), A poll scans + httplib buffer discipline (not ring headers) + A 00:25 dispatcher-direction, D audio bands + D s963 setter census (dll voice fields, no exe ring headers), C/G/I/K hygiene/threading triads (set-identical queues, no ring surface) all stand as recorded. New this session is screen only. Open honestly (REA-dataflow/dynamic only): vehicle-cache ring birth/grower @+0x148 (finding 3 limit -- the lookup ring's caps unproven pow2; NEW open item), peer/envelope queue births (idx99-112 callee/maker divs + outer-collection caller-ring birth still key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, @+0xbb1a8 T80 ring birth (grower quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps, owner @+0x160 ring + inject births, iterator crate ring birth, game+0x18438 ctor-zero quote, teleport/E9 ring births, holder-ring births @+0xbf8 (two callees deep), @+0x4cb0 (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx154 vt identity @0x140b591f8 (F-owned TD walk), idx155+ create-helpers (stamp-0x9c @0x1408f99b0 boundary only), idx112 codec behind vt (wire-0x71 FULL owed to F), idx113 callee @0x1407804c0 body beyond head, idx114+ leg heads (@0x140863f95 boundary only), outer-collection caller-ring birth (finding 2a of J 00:22).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 00:27. Deltas this session: (a) H s378 vehicle-cache lookup div @0x14023e230 (1 div/elem, read-only scan, sole caller host leg-A) RECORDED with no mask item (finding 2 -- ring birth uncensused, caps unproven; wrap-once-outcome valid for any head but not proposed as a patch). (b) Api ctor-born rings (holder @+0x108/+0x120, peer @+0x190, remote @+0x1d8, pop-queue @+0x340, sibling @+0x3f8: heads==0, finding 3) keep their consumers' standing envelope terms -- masking those consumers still needs grower-pow2 per instance (standing family), not the ctor alone; dtor holder divs @0x14023ea68/@0x14023eaa8 are shutdown drains (finding 4). (c) Begin/disconnect bodies carry no div (findings 5-7); the peer append div in callee @0x14023f930 stands on J:687 envelope terms. Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320, append-init @0x1408f4750) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with H s378 on the screened bodies (findings 2-7; naming settlement is human's via overrides using H's verdicts -- J minted only the six ring-screen lines above, name gloss held; @0x14023e210 settled F-stripped per H finding 1 / CONFLICTS:794). J takes no position on H s378's I-_thread refutations beyond concurring by address. The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:27 + this session's 6 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), H s378 screen (findings 2-7) and cross-lane sweep (finding 8) are now done. Remaining items are cross-lane/human only (J 00:27 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:27 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed), adopt-H/J on the s372 seven makers @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0 (CONFLICTS:751-:757, J ring-screen lines concur, name gloss held), adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed), adopt-F/J on wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed) + sibling @0x1407803e0 (J 00:13 finding 3b), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed), adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee @0x140694af0 (F s559 FULL landed), adopt-H/A/J on H s377 six @0x14023c1e0/@0x14023c270/@0x14023ca90/@0x14023cc80/@0x14023d950/@0x14023da30 (CONFLICTS:788-:793; A serialize/etc preferred per H, J glosses acceptable, div envelope terms per J 00:22 findings 2a/2c/2d), adopt-F/J on F s560 screened bodies @0x140220500/@0x14085d772/@0x1408f98f0 (J 00:25 lines, name gloss held; @0x14085d79c is F unweld idx105, ERRATUM concurred), adopt-F/J on F s561 screened bodies @0x14021fde0 + @0x1408f9950 (J 00:27 lines, name gloss held; idx153 identity place_bomb settled F-side), adopt-H/A/F/J on H s378 six @0x14023e210 (F stripped preferred per H finding 1 / CONFLICTS:794; J ring-screen gloss acceptable), @0x14023e580 (A preferred / CONFLICTS:795), @0x14023ea20 (A preferred, retire I _thread / CONFLICTS:796), @0x14023ed20 (A preferred, retire I _thread / CONFLICTS:797), @0x14023edf0 (A preferred, retire I _thread / CONFLICTS:798), @0x14023ef50 (A preferred, retire I thread-prefixed / CONFLICTS:799) -- J glosses acceptable, name settlement human's;
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:27 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0; prepare/2f5860/ring1/+0xbb3a0/869530/notify/ring378 sets per B 00:28 finding 4 there); fold mask-eligible divs instance-scoped (standing J 00:27 list incl. findings 2c/3b envelope folds there + this session's findings 2/6 folds here; callee/leg/slot0/tail/codec divs carry no item per findings 2-7);
+  (3) optional leftovers only if masking there ever gates: the J 00:27 (3) list stands PLUS F's next landing on arrival (REDERIVE F order fresh every session, do not assume idx112 next -- F s561 took idx154 depth item; H s379+ next pool on landing (:800-:805 per H s378 next step: @0x14023f040 drain_client_packet_queue / @0x14023f1c0 host_packet_handler / @0x14023f3a0 client_packet_handler / @0x14023f610 lookup_by_peer_id / @0x14023f660 lookup_remote_by_peer_id / @0x14023f6b0 create_self_peer -- ring-named rows, screen on landing priority) / vehicle-cache ring birth @+0x148 (finding 3 limit; REA dataflow only) / E s476+ (39*-band only if a ring header appears; E ends at s475 00:25 at this cut) / D s964+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only) / outer-collection caller-ring birth (finding 2a of J 00:22 -- REA dataflow only) / idx154 vt identity @0x140b591f8 TD walk (F-owned)). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0030/ (validate_pre.txt, validate_post.txt, validate.py, win_23e210.txt, win_23e580_full.txt, win_23ea20_full.txt, win_23ed20_full.txt, win_23edf0_full.txt, win_23ef50_full.txt; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+6 lines: lookup NEW first J line, api ctor/dtor/disconnect/begin-host/begin-client NEW first J lines -- all ring-screen names, H/A semantics concurred by address only; @0x14023f930 J:687 + @0x140868780 J:1190 standing lines re-confirmed consistent by fresh ctor slice, no new lines minted there);
+  types: types/TYPES-J.h (+00:30 addendum comment -- no new struct body; api lifecycle payloads are A/H-lane, recorded in findings 2-7 only).
+
+
+## 2026-12-11 00:38 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), PROGRESS-J.md through the 00:30 entry (FOCUS core closed there; last screen H s378 six api bodies), PROGRESS-F.md new s562 idx154/wire-0x9b detonate_bomb 00:27 + s563 idx155/wire-0x9c detonate_grenade 00:31 + s564 idx156/wire-0x9d spawn_projectile 00:35 (the genuinely-new F landings since J 00:30), PROGRESS-H.md new s379 00:31 (:800-:805 pool: drain/host-handler/client-handler/ring1/ring2/self-peer), PROGRESS-B.md 00:30 (soft-body solver vcall resolution + disp32-0x274 census -- physics, disposed by citation), PROGRESS-E s476 00:30 (3a9f70/3aa450 joint runs -- no ring header presented, disposed by citation per J 00:30 finding 8 shape), PROGRESS-A 00:32+00:35 (SteamAPI import census + [msg+0xb8] poll walk -- no ring surface), PROGRESS-C 00:31+00:35 / D s965 / G/I/K tails (hygiene/audio/threading -- no ring surface, disposed by citation), SYMBOLS-J (1,715 data lines before this session's +5; re-validated below), TYPES-J.h (00:30 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind. Volume 93% / 4.6G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:30) + fresh own objdump slices over session_20261209_0008/objdump_all.txt (no fresh `aaa`): s562 helper @0x1408f9950 (23 insns to ret @0x1408f99a3) + codec @0x140226120 (34 insns) + inline window @0x140597460-53f (59 insns); s563 helper @0x1408f99b0 (22 insns to ret @0x1408f99ff) + codec @0x14021de90 (17 insns) + inline window @0x14053c060-109 (43 insns); s564 helper @0x1408f97f0 (29 insns to ret @0x1408f985b) + codec @0x140225c90 (126 insns) + host maker @0x1402309f0 (80 insns to ret @0x140230b11) + inline window @0x14042c990-aa3 (64 insns) + recv leg @0x1408655aa (49 insns); s379 client handler @0x14023f3a0 (128 insns to ret @0x14023f60b) + ring1 @0x14023f610 (18 insns) + ring2 @0x14023f660 (18 insns) + push @0x1408f4750 re-window (31 insns); whole-extent intdiv/call/head-store censuses per body (scratch/session_20261211_0038/win_*.txt via slice.py). Targets per 00:30 next steps (2)/(3): screen the next F/H landings ring-side (F s562-s564 + H s379 taken here; F order REDERIVED fresh -- s562/s563/s564 are the idx154/155/156 depth series, NOT idx112) + standing SYMBOLS-J validation. BOTH DONE; found NO new mask disposition (all helpers/codecs zero-traffic; host-maker/inline append divs RECORDED-NOT-JOINED on standing envelope/holder-birth terms; s379 ring2 div RECORDED twin of ring1). No new FOCUS-core ring invariant; +5 symbols appended (2 helper NEW first J lines, host maker NEW first J line, client handler NEW first J line, ring2 lookup NEW first J line -- all ring-screen names, F/H/A semantics concurred by address only); TYPES-J 00:38 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,715 data lines (before this session's +5); 1,650 land exactly on afl.json entries (13,469-entry list); 65 miss lines / 53 distinct are the unchanged standing prologue-verified gap set (fresh miss list scratch/session_20261211_0038/validate_pre.txt, identical in shape to J 00:30 finding 1 -- no new drift; distinct before append 1,237, after +5: 1,242). After this session's +5: 1,720 data lines, 1,655 exact, misses unchanged at 65 lines / 53 distinct (the five new addresses are all afl-exact, verified by set lookup this session: @0x1408f99b0/@0x1408f97f0/@0x1402309f0/@0x14023f3a0/@0x14023f660 all present). 282 dup groups (max 18 @0x140489520 builder history) intentional last-wins. No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh grep). CONFLICTS (J)-bearing rows: 564 (fresh grep this session, unchanged).
+  2. F s562 idx154 + s563 idx155 SCREENS RING-SIDE -- NO NEW DISPOSITION (F owns identity/codec/push semantics; J adds ring evidence only; helper/codec lines at @0x1408f9950/@0x140226120/@0x14021de90 already stood from J 00:27/earlier screens -- no new J line minted for any of the four, re-confirmed by fresh FULL slices this session): (a) s562 helper @0x1408f9950 fresh slice (23 insns to ret @0x1408f99a3): alloc 0x18, stamp 0x9b @+8 @0x1408f996f, vt 0x140b591f8, dword+word zero @+0x10/+0x14, inline slot0 vcall, ret. Census 0 intdivs / 2 calls / 0 head stores -- NO ring traffic (push lives in caller trampoline @0x14022b054 via @0x1408f4750). Codec @0x140226120 fresh FULL slice (34 insns to rets @0x140226178/@0x14022618e): i32 lane @+0x10 + u16 lane @+0x14, stream {cursor@+8, rem@+0x10, mode@+0x14}. Census 0 intdivs / 0 calls / 0 head stores -- NO ring traffic. (b) s563 helper @0x1408f99b0 fresh slice (22 insns to ret @0x1408f99ff): alloc 0x18, stamp 0x9c @+8 @0x1408f99cf, vt 0x140b84318 @0x1408f99d9, dword zero @+0x10, inline slot0 vcall @0x1408f99ef, ret. Census 0 intdivs / 2 calls / 0 head stores -- NO ring traffic (push in trampoline @0x14022b06c via @0x1408f4750). Codec @0x14021de90 fresh FULL slice (17 insns to rets @0x14021deb3/@0x14021dec7): shared single-i32 lane @+0x10 (guard rem<4 ret @0x14021de90-97, mode @0x14021de99). Census 0 intdivs / 0 calls / 0 head stores -- NO ring traffic (standing J lines at this address concur). (c) s562 inline producer window @0x140597460-53f fresh slice (59 insns; owner 0x1405972f0 marker_attach_particle_spawn_update per J standing line :1003): stamp 0x9b dword-rax @0x1405974b1, vt lea 0x140b591f8 @0x1405974be, lanes from 12B-stride table, INLINE envelope append under queue [rsi+0x108] {items@[rsi+0x18],cap@[rsi+0x20],head@[rsi+0x24],count@[rsi+0x28]} -- grow-if-full max(2cap,0x20) -> resize8 0x1408e2260 @0x1405974f5, div r8d @0x14059750f, store [rax+rdx*8]=r14 @0x140597516 (window census 3 divs incl. two pre-window walk divs @0x140597465/@0x140597487, standing terms). DISPOSITION: append div @0x14059750f on the factory-born holder term (holder = [entry+0x108] born only by factory 0x14023da30, head==0/pow2 per J 07:13 join at SYMBOLS-J:964) -- already-joined family, no new terms minted, no new J line (owner line stands). (d) s563 inline window @0x14053c060-109 fresh slice (43 insns; owner 0x14053b930 particle_emitter_world_upkeep 0x49 leg per J standing lines :914/:961/:964): vt lea r13=0x140b84318 @0x14053c060, stamp 0x9c @0x14053c0ae, holder rsi=[rcx+0x108] (rcx from arg4-ring walk div [rbp+0x1c8] @0x14053c07b), INLINE append to SAME factory-born holder ring {items@[rsi+0x18],cap@+0x20,head@+0x24,count@+0x28} -- grow max(2cap,0x20) @0x14053c0e1, div r8d @0x14053c0fb, store @0x14053c102. F s563 finding (inline second-producer) concurs the J 07:13 holder-birth-prefixed family verbatim: the div @0x14053c0fb was ALREADY enumerated in J's standing :961 line (0x49 leg host push div @0x14053c0fb) and joined at :964 -- no new disposition, no new J line. Walk div @0x14053c07b STAYS DIV (arg4 ring, standing terms). (e) Push helper @0x1408f4750 re-windowed fresh (31 insns to ret @0x1408f47ae): grow-if-full max(2cap,0x20) -> resize8 @0x1408f477d, div r8d @0x1408f4797, store, ret. Census 1 intdiv / 1 call / 0 head stores. Standing envelope terms (no zero-cap test sighted -- recorded verbatim, same discipline as F s562/s563/s564 finding 3s); birth of each caller's ring uncensused per instance. No new J line (standing lines cover).
+  3. F s564 idx156/wire-0x9d spawn_projectile SCREENED RING-SIDE -- helper/codec zero-traffic, host-maker + inline appends RECORDED-NOT-JOINED (NEW first J lines @0x1408f97f0 helper + @0x1402309f0 host maker; codec @0x140225c90 J line stands from J 21:56 screen, re-confirmed fresh; F s564 owns FULL semantics incl. three-producer shape -- J walked the full extents only for the ring census): (a) HELPER @0x1408f97f0 fresh slice (29 insns to ret @0x1408f985b): alloc 0x50 @0x1408f97fd, stamp 0x9d @+8 @0x1408f980f, vt 0x140b61d88, zero fills @+0x10..+0x48, inline slot0 vcall @0x1408f984c, ret. Census 0 intdivs / 2 calls / 0 head stores -- NO ring traffic (push in trampoline @0x14022b00c via @0x1408f4750). NEW first J line @0x1408f97f0. (b) CODEC @0x140225c90 fresh FULL slice (126 insns to rets @0x140225e26/@0x140225e3a): 7-lane stream codec {cursor@+8, rem@+0x10, mode@+0x14} over 64B payload (alloc 0x50, exact-fit). Census 0 intdivs / 0 calls / 0 head stores -- NO ring traffic (standing J line :1521 concurred). (c) HOST MAKER @0x1402309f0 fresh FULL slice (80 insns to ret @0x140230b11): alloc, stamp 0x9d @+8 @0x140230a20, payload fills from stack homes, then INLINE envelope append to ring r14 {items@[r14],cap@[r14+8],head@[r14+0xc],count@[r14+0x10]} -- grow-if-full cmp count,cap jne @0x140230ac1-c4, max(2cap,0x20) lea/cmovb @0x140230ac6-d1 -> resize8 0x1408e2260 @0x140230ad7; reload; count++ [r14+0x10] @0x140230ae4-e6; head eax=[r14+0xc] @0x140230aea, dec/add @0x140230aee-f0, div r8d @0x140230af4, store [rax+rdx*8]=r15 @0x140230afa. Census 1 intdiv / 2 calls / 0 head stores (head LOADED only). DISPOSITION: append div @0x140230af4 RECORDED-NOT-JOINED on standing envelope terms (grow-first, head loaded; birth of the r14 ring instance uncensused in this body -- masking needs that holder's birth/pow2, standing family only, no new item minted). NEW first J line @0x1402309f0. (d) INLINE producer window @0x14042c990-aa3 fresh slice (64 insns; owner NOT walked beyond window): arg4-ring walk div [r13+0x1c8] @0x14042c9a5 (head [r13+0x1cc] + idx, elem [r13+0x1c0]+slot*8, holder r14=[rcx+0x108] @0x14042c9b7), alloc 0x50, stamp 0x9d @0x14042c9d5, vt lea 0x140b61d88 @0x14042c9e0, fills incl. -1 sentinel @+0x4c @0x14042ca49, INLINE append to holder r14 {items@[r14+0x18],cap@+0x20,head@+0x24,count@+0x28} -- grow @0x14042ca70, div r8d @0x14042ca8d, store @0x14042ca94. DISPOSITION: holder = [entry+0x108] factory-born family (same birth as findings 2c/2d; rcx here is the arg4-ring elem) -- div @0x14042ca8d folds under the J 07:13 holder-birth join terms (head==0/pow2 caps) WITHOUT new J terms; walk div @0x14042c9a5 STAYS DIV (arg4 ring). Window census 2 divs / 2 calls / 0 head stores. No new J line (owner beyond window not walked; holder-family terms already carry the append). (e) RECV LEG @0x1408655aa fresh slice (49 insns to @0x140865697): census 0 intdivs / 7 calls / 0 head stores in window -- no ring traffic sighted in the leg head window (F s564 owns the FULL leg walk; boundary only here). (f) TRAMPOLINE stub @0x14022b00c (inside factory owner @0x140228c00): helper call @0x14022b00f + push @0x14022b01a per F s564 -- census only, no J line minted at stub (standing discipline).
+  4. H s379 findings 2/4/6 (drain/host-handler/self-peer) -- STANDING LINES RE-CONFIRMED, NO DISPOSITION CHANGE (fresh slices this session where noted; J lines @0x14023f040 :1580/:1587, @0x14023f1c0 :1579, @0x14023f6b0 :1272 already carry the ring terms -- no new J lines minted): (a) FINDING 6 self-peer @0x14023f6b0 (207B, 0 intdivs per H fresh body + J :1272 standing line): alloc 0x1a8 + ctor 0x14023f780 + retire/store [api+0x188] -- no ring traffic in body (peer append div lives in callee create_and_insert @0x14023f930 family, J standing envelope terms). Concurs H s379 finding 6 by address. (b) FINDING 2 host-handler @0x14023f1c0 (470B logical, 7-frag): three intdivs (peer-ring scans div @0x14023f235/@0x14023f295 STAY DIV instance-scoped per J :1579; type1 pending append div @0x14023f368 to T4 ring @api+0x1f8 via resize4 0x1408e7fa0 RECORDED-NOT-JOINED envelope terms per J :1579) -- H s379 fresh census (3 divs, same sites) concurs site-for-site; J :1579 terms stand verbatim, no new line. (c) FINDING 1 drain @0x14023f040 (383B): pop-front div @0x14023f0ea STAYS DIV permanently (head-advance store @0x14023f105 -- J :1580/:1587 standing terms, re-confirmed by H s379 fresh body read this session: head wrap-store @0x14023f0f4-105, count-- @0x14023f108-0c, handler called UNLOCKED -- pop-front head WRITER, masking without head term refuted). No new line. I s692 screens H s379 gate facts concur J/H by address (threading zero-hold verdicts cited, not re-derived).
+  5. H s379 finding 3 (client handler @0x14023f3a0) SCREENED RING-SIDE -- ZERO TRAFFIC (NEW first J line @0x14023f3a0; H owns semantics, A preferred per H): fresh FULL slice (128 insns @0x14023f3a0..ret @0x14023f60b): packet switch type0/1/2, serialize via 0x14023cc80, string literals, SteamCtxInit import + vcall, handshake 0x14023d590. Extent own census: 0 intdivs / 13 calls / 0 head stores -- NO ring traffic in body (framing only; the rings it might touch are callee-side). DISPOSITION: no mask item attaches. NEW first J line @0x14023f3a0 (ring-evidence name; H/A semantics concurred by address only).
+  6. H s379 finding 4 (ring1 lookup @0x14023f610) -- STANDING J LINE RE-CONFIRMED (no new line): fresh slice (18 insns to ret @0x14023f652): count=[rcx+0x1d0] @0x14023f610 gate je miss @0x14023f620-23; slot=(head[+0x1cc]+idx) div [rcx+0x1c8] @0x14023f630; elem=[[rcx+0x1c0]+slot*8] @0x14023f636-3d; word cmp [elem+0x80]==key @0x14023f641; miss ret 0. Census 1 intdiv / 0 calls / 0 head stores. DISPOSITION: read-only O(count) scan div RECORDED on standing terms (J :690 line: player ring api+0x1c0 {cap@+0x1c8,head@+0x1cc,count@+0x1d0}, first-match ret) -- no mask item minted (birth/grower pow2 unproven here, same honesty limit as vehicle-cache ring J 00:30 finding 2; wrap-once-outcome valid for any head if it ever gates). H s379 finding 4 concured by address (A preferred per H).
+  7. H s379 finding 5 (ring2 lookup @0x14023f660) SCREENED RING-SIDE -- TWIN OF RING1, RECORDED (NEW first J line @0x14023f660; H owns semantics, A preferred per H): fresh FULL slice (18 insns @0x14023f660..ret @0x14023f6a2, int3 pad after): count=[rcx+0x1e8] @0x14023f660 gate je miss @0x14023f670-73 (count==0 miss, same shape as ring1); slot=([rcx+0x1e4]+idx) div [rcx+0x1e0] @0x14023f680; elem=[rcx+0x1d8]+slot*8 @0x14023f686-8d; cmp word [elem+0x80]==key @0x14023f691 je ret elem @0x14023f6a2; miss xor eax ret 0 @0x14023f6a0. Extent own census: 1 intdiv / 0 calls / 0 head stores (head only LOADED as div addend). Header {items@+0x1d8, cap@+0x1e0, head@+0x1e4, count@+0x1e8} (+0x18 twin offset vs ring1's +0x1c0 family -- remote-player ring). DISPOSITION: read-only scan div @0x14023f680 RECORDED, no mask item (twin terms of finding 6: birth/grower uncensused, caps unproven pow2; wrap-once valid for any head). NEW first J line @0x14023f660. Concurs H s379 finding 5 by address (A preferred; F/G ring2 glosses acceptable per H -- J minted ring-screen gloss only). Distinct body from ring1 @0x14023f610 -- do not merge (separate headers/instances, E8x12 caller census per H).
+  8. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s564 legs/codecs/makers/callees/helpers screen series (findings 2-3 here extend it: s562/s563/s564 helpers+codecs zero-traffic, host-maker append RECORDED-NOT-JOINED, inline appends fold under holder-birth join), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375/s376/s377/s378/s379 makers/codecs/queue-push/api-lifecycle/packet-lane (findings 4-7 here), E s454/s455/s465/s467/s468/s474/s475/s476 (s476 3a9f70/3aa450 joint runs: citation only -- no {buf,cap,head,count} header presented in the heading slice text, no new ring surface to screen), A poll scans + SteamAPI import census + [msg+0xb8] invoke (not ring headers), B 00:30 soft-solver vcalls + disp32-0x274 census (physics count field, not a ring header; FUN_14018b460 +0x274 mid-entry exclusion concurs J standing), D audio bands + s964/s965 (dll voice/init fields, no exe ring headers), C/G/I/K hygiene/threading triads (set-identical queues, no ring surface; I s692 F563/H379 gate screens concur findings 2-7 by address) all stand as recorded. New this session is screen only. Open honestly (REA-dataflow/dynamic only): vehicle-cache ring birth/grower @+0x148 (J 00:30 finding 3), ring1/ring2 player-ring births/growers @+0x1c0/@+0x1d8 (findings 6-7), host-maker r14 ring birth @0x1402309f0 (finding 3c), peer/envelope queue births (idx99-112 callee/maker divs + outer-collection caller-ring birth still key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, @+0xbb1a8 T80 ring birth (grower quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps, owner @+0x160 ring + inject births, iterator crate ring birth, game+0x18438 ctor-zero quote, teleport/E9 ring births, holder-ring births @+0xbf8 (two callees deep), @+0x4cb0 (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx154 vt identity @0x140b591f8 (F-owned TD walk -- DISCHARGED F-side s562 finding 1, J takes no new term), idx155+ create-helpers (s563/s564 discharged F-side; idx157 helper @0x1408f9860 boundary only in F s564 census), idx112 codec behind vt (wire-0x71 FULL owed to F), idx113 callee @0x1407804c0 body beyond head, idx114+ leg heads (@0x140863f95 boundary only), outer-collection caller-ring birth (finding 2a of J 00:22).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 00:30. Deltas this session: (a) F s562/s563/s564 helpers+codecs carry NO ring traffic (findings 2-3) -- no mask item attaches to @0x1408f9950/@0x140226120/@0x1408f99b0/@0x14021de90/@0x1408f97f0/@0x140225c90. (b) Host-maker append div @0x140230af4 RECORDED-NOT-JOINED (finding 3c -- r14 ring birth uncensused). (c) Inline appends @0x14059750f/@0x14053c0fb/@0x14042ca8d fold under the standing factory-born holder join (findings 2c/2d/3d -- [entry+0x108] holder family, head==0/pow2) with no new terms. (d) H s379 client handler zero-traffic (finding 5); ring1/ring2 lookup divs @0x14023f630/@0x14023f680 RECORDED with no mask item (findings 6-7 -- births uncensused, caps unproven). (e) Drain/hosthandler/self-peer standing terms unchanged (finding 4). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320, append-init @0x1408f4750) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with F s562/s563/s564 on the screened bodies (findings 2-3; naming settlement is human's via overrides using F's verdicts -- J minted only the two new helper + host-maker lines @0x1408f99b0/@0x1408f97f0/@0x1402309f0 this session, name gloss held; @0x14021de90/@0x140225c90/@0x140226120 J standing lines concur by address). J concurs with H s379 on the screened bodies (findings 4-7; J minted @0x14023f3a0 + @0x14023f660 lines, name gloss held; @0x14023f040/:1579/:1272/:690 standing J lines re-confirmed). J takes no position on H s379's I-_thread refutations beyond concurring by address. The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:30 + this session's 5 lines). Drop of SYMBOLS-B:852 and J:590/591 @-form lines stands from J 23:15.
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), F s562-s564 screens (findings 2-3), H s379 screen (findings 4-7) and cross-lane sweep (finding 8) are now done. Remaining items are cross-lane/human only (J 00:30 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:30 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed), adopt-H/J on the s372 seven makers @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0 (CONFLICTS:751-:757, J ring-screen lines concur, name gloss held), adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed), adopt-F/J on wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed) + sibling @0x1407803e0 (J 00:13 finding 3b), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed), adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee @0x140694af0 (F s559 FULL landed), adopt-H/A/J on H s377 six @0x14023c1e0/@0x14023c270/@0x14023ca90/@0x14023cc80/@0x14023d950/@0x14023da30 (CONFLICTS:788-:793; A serialize/etc preferred per H, J glosses acceptable, div envelope terms per J 00:22 findings 2a/2c/2d), adopt-F/J on F s560 screened bodies @0x140220500/@0x14085d772/@0x1408f98f0 (J 00:25 lines, name gloss held; @0x14085d79c is F unweld idx105, ERRATUM concurred), adopt-F/J on F s561 screened bodies @0x14021fde0 + @0x1408f9950 (J 00:27 lines, name gloss held; idx153 identity place_bomb settled F-side), adopt-H/A/F/J on H s378 six @0x14023e210 (F stripped preferred per H finding 1 / CONFLICTS:794; J ring-screen gloss acceptable), @0x14023e580 (A preferred / CONFLICTS:795), @0x14023ea20 (A preferred, retire I _thread / CONFLICTS:796), @0x14023ed20 (A preferred, retire I _thread / CONFLICTS:797), @0x14023edf0 (A preferred, retire I _thread / CONFLICTS:798), @0x14023ef50 (A preferred, retire I thread-prefixed / CONFLICTS:799) -- J glosses acceptable, name settlement human's, adopt-F/J on F s562 screened bodies @0x140226120 (J standing line, F FULL concurs) + @0x1408f9950 (J 00:27 line) + inline @0x1405972f0 (J :1003 standing line; name gloss held), adopt-F/J on F s563 screened bodies @0x1408f99b0 (this session NEW J line, name gloss held) + @0x14021de90 (J standing shared-codec lines concur), adopt-F/J on F s564 screened bodies @0x1408f97f0 + @0x1402309f0 (this session NEW J lines, name gloss held) + @0x140225c90 (J standing line concurred), adopt-H/A/J on H s379 six @0x14023f040 (J :1580/:1587 standing, A preferred per H / CONFLICTS:800), @0x14023f1c0 (J :1579 standing, A preferred / :801), @0x14023f3a0 (this session NEW J line, A preferred / :802), @0x14023f610 (J :690 standing, A preferred / :803), @0x14023f660 (this session NEW J line, A preferred / :804), @0x14023f6b0 (J :1272 standing, A preferred / :805) -- J glosses acceptable, name settlement human's;
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:30 + B 00:30 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0; prepare/2f5860/ring1/+0xbb3a0/869530/notify/ring378 sets per B 00:30 finding 2 there -- soft-body count now statically closed, no falsifier owed there); fold mask-eligible divs instance-scoped (standing J 00:30 list incl. findings 2-3 holder-join folds there + this session's findings 3c/6/7 RECORDED folds here; callee/leg/slot0/codec divs carry no item per findings 2-7);
+  (3) optional leftovers only if masking there ever gates: the J 00:30 (3) list stands PLUS F's next landing on arrival (REDERIVE F order fresh every session, do not assume idx112 next -- F s564 took idx156 depth item; idx157 helper @0x1408f9860 + wire-0x9e sibling codec @0x140225e40 (spawn_impact, boundary only in s564 wide window) / idx112 wire-0x71 codec behind vt FULL + maker if sighted FULL / idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+ leg heads (@0x140863f95 call 0x140780a10 -- boundary only) / idx155+ create-helpers DONE (s563/s564) / H s380+ next pool on landing (:806-:815 per H s379 next step: @0x14023f780 peer-record ctor / @0x14023f880 player-record ctor / @0x14023f930 peer create+insert (J:687 standing line -- peer-ring append div lives here, envelope terms) / @0x14023fa20 remote get-or-create / @0x14023fba0 remove-peer-from-rings / @0x14023fdd0 count-active-peers (count walk -- ring-named, screen on landing priority) / @0x14023fe40 remote-player remove / @0x14023ff80 session teardown (J teardown line standing) / @0x1402401c0 disconnect-by-id / @0x140240640 client send flush (J line standing) -- screen on landing, maker-push/ring-scan skeleton expected) / vehicle-cache ring birth @+0x148 (finding 3 limit J 00:30; REA dataflow only) / ring1/ring2 player-ring births @+0x1c0/@+0x1d8 (findings 6-7 here) / host-maker r14 ring birth (finding 3c here) / E s477+ (39*-band only if a ring header appears; E ends at s476 00:30 at this cut) / D s966+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only) / outer-collection caller-ring birth (finding 2a of J 00:22 -- REA dataflow only) / idx154 vt identity @0x140b591f8 TD walk (F-owned -- discharged F-side s562)). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0038/ (slice.py, win_*.txt x15, validate.py/pre/post; sha256 d854d698... verified unchanged this session).
+  Symbols: symbols/SYMBOLS-J.txt (+5 lines: NEW @0x1408f99b0 helper, @0x1408f97f0 helper, @0x1402309f0 host maker, @0x14023f3a0 client handler, @0x14023f660 ring2 lookup -- all ring-screen names, F/H/A semantics concurred by address only; @0x1408f9950/@0x140226120/@0x14021de90/@0x140225c90/@0x14023f040/@0x14023f1c0/@0x14023f610/@0x14023f6b0 standing J lines re-confirmed by fresh slices, no new lines minted there);
+  types: types/TYPES-J.h (+00:38 addendum comment -- no new struct body; F s562-s564 payloads are F-lane, H s379 packet bodies are A/H-lane, recorded in findings 2-7 only).
+## 2026-12-11 00:40 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with addresses, no patching), PROGRESS-J.md in full through the 00:38 entry (FOCUS core closed there; last screens F s562-s564 idx154-156 + H s379 six bodies), PROGRESS-F.md new s565 idx157/wire-0x9e spawn_impact 00:37 (landed during this session, first F row @0x1408f9860), PROGRESS-E.md new s477 00:35 (wheel_advanced slot88 run 3ac6c0 + slot102 head 3ac870 + gaps 3ab0f0/3abcd0/3ac8f0 -- the one landing predating J 00:38's cut that J did not screen), PROGRESS-A/B/C/G/H/I/K/D tails by heading (A 00:35 / B 00:30 / C 00:37 / G 00:36 / H s379 00:31 / I s693 00:37 / K s747 00:39 / D s965 00:34 -- no newer ring surface than the F s565 + E s477 items screened here; K s747 roll concurs), SYMBOLS-J (1,720 data lines before this session's +2; re-validated below), TYPES-J.h (00:38 addendum tail), REJECTED.txt (0 SYMBOLS-J rows, fresh grep). Binary sha256 d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- the dynamic leg was not attempted blind. Volume 93% / 4.5G free (fresh df). No REA/Ghidra (light worker). Method: SYMBOLS-J re-validation vs scratch/afl.json (list form, same as J 00:38; scratch/session_20261211_0038b/validate.txt + validate_post.txt) + fresh whole-extent intdiv/call/resize/head-store censuses over session_20261209_0008/objdump_all.txt grouped by address (no fresh `aaa`): E s477 run 0x1403ac6c0..0x1403ac870 + gaps 0x1403ab0f0/0x1403abcd0/0x1403ac8f0 + head 0x1403ac870..0x1403ac8f0; F s565 helper @0x1408f9860..0x1408f98e1 + codec @0x140225e40..0x14022611f + queued maker @0x140230b20..0x140230c7f + leg @0x14086569c..0x14086577e + push @0x1408f4750..0x1408f47af + idx158 helper census @0x1408f9a00..0x1408f9a51. Targets per 00:38 next steps (2)/(3): screen the next F/H landings ring-side (F s565 idx157 taken here; F order REDERIVED fresh -- s565 is the idx157 depth item, s566 will be idx158/wire-0x9f per F's own next step, NOT idx112) + standing SYMBOLS-J validation + the unscreened E s477. ALL DONE; found NO new ring invariant and NO mask disposition change (s565 helper/codec zero-traffic; queued-maker + push divs RECORDED-NOT-JOINED on standing envelope terms, maker J line already standing; E s477 slot88 run zero-traffic, slot102 head is a NEWLY recorded ordinary envelope insert RECORDED-NOT-JOINED). +2 symbols appended (E s477 slot102 insert NEW first J line, F s565 helper NEW first J line -- both ring-screen names, G/F/E semantics concurred by address only); TYPES-J 00:40 comment addendum (no new struct body).
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,720 data lines (before this session's +2); 1,655 land exactly on afl.json entries (13,469-entry list); 65 miss lines / 53 distinct are the unchanged standing prologue-verified gap set (fresh miss list scratch/session_20261211_0038b/validate.txt, byte-identical to J 00:38 validate_pre.txt -- verified by direct equality this session; distinct before append 1,242). After this session's +2: 1,722 data lines, 1,657 exact, misses unchanged at 65 lines / 53 distinct (the two new addresses @0x1403ac870 and @0x1408f9860 are both afl-exact, verified by set lookup: 0x1403ac870 present as wheel_advanced virtual_816 124B, 0x1408f9860 present). 282 dup groups (max 18 @0x140489520 builder history) intentional last-wins. No line at a wrong address. REJECTED.txt has zero SYMBOLS-J lines (fresh grep). CONFLICTS (J)-bearing rows: 564 (fresh grep this session, unchanged).
+  2. E s477 SCREENED RING-SIDE -- slot88 run + gaps zero-traffic; slot102 head is an ordinary gated envelope insert, RECORDED-NOT-JOINED (NEW first J line @0x1403ac870; E/G own semantics): (a) SLOT88 RUN @0x1403ac6c0..0x1403ac870 (432B fused span, 5 .pdata frags 3ac6c0/3ac6f8/3ac71f/3ac80d/3ac85d per E s477): fresh census 88 insns, 0 intdivs / 5 calls / 0 resize8 refs / 0 [+0xc] head stores -- pure quaternion-slerp pose math over [this+0x390] mode gate @0x1403ac6df + global byte [0x140cef64f] @0x1403ac6ec + [rcx+0x1e0]/[rcx+0x80] 4x4 copy loops @0x1403ac830-48 + tail call 0x1401a6d30 @0x1403ac853. NO {buf,cap,head,count} header anywhere. (b) GAPS: 3ab0f0 (9 insns, 0/0/0), 3abcd0 (15 insns, 0/0/0), 3ac8f0 (27 insns, 0/0/0 -- global-byte gate [0x140cef64f] + [rcx+0x390]/[rcx+0x148] memcpy-shaped loops) -- all zero intdivs / zero calls / zero head stores by fresh count. (c) HEAD @0x1403ac870 (124B, afl virtual_816): gated T8 insert of this+0x148 -- [rcx+0x390]==0 -> ret 0 @0x1403ac87a/88e4; else grow-if-full cmp count[rdx+0x10],cap[rdx+8] @0x1403ac88a-94 -> max(2cap,0x20) lea edx,[r9+r9] @0x1403ac896 + mov eax,0x20/cmp/cmovb @0x1403ac89a-a4 -> resize8 0x1408e2260 @0x1403ac8a7; count++ [rbx+0x10] @0x1403ac8bf-c3; head eax=[rbx+0xc] @0x1403ac8b3 dec-in-register @0x1403ac8bd, add count @0x1403ac8c1, div r9d @0x1403ac8c8, store [rax+rdx*8]=lea [rdi+0x148] @0x1403ac8ce, ret 1 @0x1403ac8d2; early-out ret 0 @0x1403ac8eb. Extent own census: 43 insns, 1 intdiv / 1 call (resize8) / 0 head stores (head LOADED only). DISPOSITION: append div @0x1403ac8c8 RECORDED-NOT-JOINED on standing envelope terms (grow-first, head loaded; rdx ring birth uncensused in this body -- masking needs that holder's birth/pow2, standing family only, no new item minted). Concurs G slot102_ring_insert (SYMBOLS-G:1885) + E s477 census-confirm by address (G name preferred; J gloss only). NEW first J line @0x1403ac870. Note the 1 intdiv my first whole-window probe reported at @0x1403ac8c8 belongs to this head, NOT to the slot88 run (run itself is div-free, finding 2a) -- recorded so the run is never cited as ring-bearing.
+  3. F s565 idx157/wire-0x9e spawn_impact SCREENED RING-SIDE -- helper/codec zero-traffic, queued-maker + push divs RECORDED-NOT-JOINED on standing terms (NEW first J line @0x1408f9860 helper; codec J line @0x140225e40 + maker J line @0x140230b20 + push standing lines re-confirmed by fresh censuses this session, no new lines minted there; F owns FULL semantics incl. two-producer shape -- J censused extents only for the ring census): (a) HELPER @0x1408f9860 fresh census (extent @0x1408f9860..0x1408f98e1): alloc 0x68, stamp 0x9e @+8 @0x1408f987f, vt 0x140b8e370, zero seeds incl. dword -1 @+0x50, inline slot0 vcall @0x1408f98d1, ret. Census 34 insns, 0 intdivs / 2 calls / 0 head stores -- NO ring traffic (push lives in trampoline @0x14022b032 via @0x1408f4750). NEW first J line @0x1408f9860 (F s565 first-F-row address; E/I factory_make_spawn_impact settlement at CONFLICTS:2616 stands -- J minted ring-screen gloss only, name gloss held). (b) CODEC @0x140225e40 fresh census (extent @0x140225e40..0x14022611f, 213 insns): 0 intdivs / 0 calls / 0 head stores -- NO ring traffic (J standing line at this address from the H s359 screen re-confirmed; F s565 owns the 11-lane/single-home semantics). (c) QUEUED MAKER @0x140230b20 fresh census (extent @0x140230b20..0x140230c7f, 91 insns): inline envelope append to caller ring r14 -- grow-if-full -> max(2cap,0x20) -> resize8 @0x1408e2260 @0x140230c44, count++ [r14+0x10], head LOAD [r14+0xc] dec-in-register, div r8d @0x140230c61, store [rax+rdx*8]=r15 @0x140230c67. Census 1 intdiv / 2 calls (alloc+grow) / 0 head stores. DISPOSITION: append div @0x140230c61 RECORDED-NOT-JOINED on standing envelope terms (J standing line @0x140230b20 from the H s371 screen re-confirmed site-for-site this session; r14 ring birth uncensused). (d) LEG @0x14086569c fresh census (extent @0x14086569c..0x14086577e, 39 insns): 0 intdivs / 1 call / 0 head stores -- no ring traffic in window (F s565 owns FULL leg semantics). (e) PUSH @0x1408f4750 re-censused (31 insns): grow->resize8 @0x1408f477d, div r8d @0x1408f4797, store, ret -- 1 intdiv / 1 call / 0 head stores, standing envelope terms verbatim (no zero-cap test sighted; birth of each caller's ring uncensused per instance). (f) IDX158 HELPER @0x1408f9a00 census boundary only (extent @0x1408f9a00..0x1408f9a51, 22 insns): alloc 0x18, stamp 0x9f, vt 0x140b8e370-sibling, inline slot0, ret -- 0 intdivs / 2 calls / 0 head stores. NOT walked as a finding (F s566 owns idx158/wire-0x9f FULL; do not cite this entry as the F s566 consumption).
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend (heads advance nonzero -- masking NOT valid without the head term), Rings A/B + output T48, fd50/air, micro tree rings, attach rings, subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8, inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9 displacement-encoded rings, request-ring pop, F s533-s565 legs/codecs/makers/callees/helpers screen series (findings 3 here extend it: s565 helper+codec zero-traffic, queued-maker/push appends RECORDED-NOT-JOINED on standing terms), H s363 codecs + dispatcher envelope divs, H s366/s367/s369/s371/s372/s373/s374/s375/s376/s377/s378/s379 makers/codecs/queue-push/api-lifecycle/packet-lane, E s454/s455/s465/s467/s468/s474/s475/s476/s477 (s477 slot88 run + gaps zero-traffic, slot102 head ordinary envelope insert per finding 2), A poll scans + SteamAPI import census + [msg+0xb8] invoke (not ring headers), B 00:30 soft-solver vcalls + disp32-0x274 census (physics count field, not a ring header; FUN_14018b460 +0x274 mid-entry exclusion concurs J standing), C 00:37 / D s965 / G 00:36 / I s693 / K s747 hygiene/threading triads (set-identical queues, no ring surface; I s693 F564/A-steam-poll gate screens concur findings 2-3 by address) all stand as recorded. New this session is screen only. Open honestly (REA-dataflow/dynamic only): vehicle-cache ring birth/grower @+0x148 (J 00:30 finding 3), ring1/ring2 player-ring births/growers @+0x1c0/@+0x1d8 (J 00:38 findings 6-7), host-maker r14 ring birth @0x1402309f0 (J 00:38 finding 3c), slot102 rdx ring birth @0x1403ac870 (finding 2c here), peer/envelope queue births (idx99-112 callee/maker divs + outer-collection caller-ring birth still key on uncensused births -- same open item, not new ones), holder-ring birth @+0x6380 (four callees deep), traversal computed-base growers, register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1 +0xf80 grower, +0xbae60 getter ring grower, @+0xbb1a8 T80 ring birth (grower quoted, birth uncensused), bf060-arg1 class identity, s521 deref-holder caps, owner @+0x160 ring + inject births, iterator crate ring birth, game+0x18438 ctor-zero quote, teleport/E9 ring births, holder-ring births @+0xbf8 (two callees deep), @+0x4cb0 (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx154 vt identity @0x140b591f8 (F-owned TD walk -- DISCHARGED F-side s562 finding 1), idx155-157 helpers (s563/s564/s565 discharged F-side), idx112 codec behind vt (wire-0x71 FULL owed to F), idx113 callee @0x1407804c0 body beyond head, idx114+ leg heads (@0x140863f95 boundary only), idx158 helper @0x1408f9a00 + wire-0x9f codec/maker/leg (F s566 owed -- head census only here, finding 3f), outer-collection caller-ring birth (J 00:22 finding 2a).
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes. All dispositions stand verbatim from J 00:38. Deltas this session: (a) E s477 slot88 run + three gaps carry NO ring traffic (finding 2a/2b) -- no mask item attaches to @0x1403ac6c0/@0x1403ab0f0/@0x1403abcd0/@0x1403ac8f0 (the @0x1403ac8c8 div belongs to the slot102 head, cited in its own right). (b) Slot102 insert div @0x1403ac8c8 RECORDED-NOT-JOINED (finding 2c -- rdx ring birth uncensused). (c) F s565 helper+codec carry NO ring traffic (finding 3a/3b); queued-maker div @0x140230c61 + push div @0x1408f4797 stand RECORDED-NOT-JOINED on standing envelope terms (findings 3c/3e -- no new membership minted). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0, resize80 @0x1408e7a70, pop-front @0x1408d2320, append-init @0x1408f4750) NEVER edited globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with E s477 on the screened bodies (finding 2; naming settlement is human's via overrides using G/E verdicts -- J minted only the slot102 ring-screen line @0x1403ac870 this session, name gloss held) and with F s565 on the screened bodies (finding 3; J minted only the helper ring-screen line @0x1408f9860 this session, name gloss held; @0x140225e40/@0x140230b20 standing J lines re-confirmed). The standing J-row ordering list otherwise stands (14:44 list + row 162 + concurrences through 00:38 + this session's 2 lines).
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), E s477 screen (finding 2), F s565 screen (finding 3) and cross-lane sweep (finding 4) are now done. Remaining items are cross-lane/human only (J 00:38 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:38 stand as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030 (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/B/J on wire-0x67 leg @0x140863b25 + callee @0x14077f7e0 (name gloss held), adopt-H/E/J on the s369 six makers @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2), adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL), adopt-F/A/E/J on wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810 (F s551 FULL landed), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 + codec @0x1402229d0 (F s552 FULL landed), adopt-H/J on the s372 seven makers @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0 (CONFLICTS:751-:757, J ring-screen lines concur, name gloss held), adopt-F/J on wire-0x6c leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed), adopt-F/J on wire-0x6d leg @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed), adopt-F/J on wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed), adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556 FULL landed) + sibling @0x1407803e0 (J 00:13 finding 3b), adopt-F/J on wire-0x70 leg @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed), adopt-F/J on wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed), adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed), adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee @0x140694af0 (F s559 FULL landed), adopt-H/A/J on H s377 six @0x14023c1e0/@0x14023c270/@0x14023ca90/@0x14023cc80/@0x14023d950/@0x14023da30 (CONFLICTS:788-:793; A serialize/etc preferred per H, J glosses acceptable, div envelope terms per J 00:22 findings 2a/2c/2d), adopt-F/J on F s560 screened bodies @0x140220500/@0x14085d772/@0x1408f98f0 (J 00:25 lines, name gloss held; @0x14085d79c is F unweld idx105, ERRATUM concurred), adopt-F/J on F s561 screened bodies @0x14021fde0 + @0x1408f9950 (J 00:27 lines, name gloss held; idx153 identity place_bomb settled F-side), adopt-H/A/F/J on H s378 six @0x14023e210 (F stripped preferred per H finding 1 / CONFLICTS:794; J ring-screen gloss acceptable), @0x14023e580 (A preferred / CONFLICTS:795), @0x14023ea20 (A preferred, retire I _thread / CONFLICTS:796), @0x14023ed20 (A preferred, retire I _thread / CONFLICTS:797), @0x14023edf0 (A preferred, retire I _thread / CONFLICTS:798), @0x14023ef50 (A preferred, retire I thread-prefixed / CONFLICTS:799) -- J glosses acceptable, name settlement human's, adopt-F/J on F s562 screened bodies @0x140226120 (J standing line, F FULL concurs) + @0x1408f9950 (J 00:27 line) + inline @0x1405972f0 (J :1003 standing line; name gloss held), adopt-F/J on F s563 screened bodies @0x1408f99b0 (J 00:38 NEW J line, name gloss held) + @0x14021de90 (J standing shared-codec lines concur), adopt-F/J on F s564 screened bodies @0x1408f97f0 + @0x1402309f0 (J 00:38 NEW J lines, name gloss held) + @0x140225c90 (J standing line concurred), adopt-H/A/J on H s379 six @0x14023f040 (J :1580/:1587 standing, A preferred per H / CONFLICTS:800), @0x14023f1c0 (J :1579 standing, A preferred / :801), @0x14023f3a0 (J 00:38 NEW J line, A preferred / :802), @0x14023f610 (J :690 standing, A preferred / :803), @0x14023f660 (J 00:38 NEW J line, A preferred / :804), @0x14023f6b0 (J :1272 standing, A preferred / :805) -- J glosses acceptable, name settlement human's, adopt-G/E/J on slot102 @0x1403ac870 (this session NEW J line, G name preferred per SYMBOLS-G:1885 / E s477 census-confirm concurs; J gloss acceptable), adopt-F/J on F s565 screened bodies @0x1408f9860 (this session NEW J line, name gloss held; E/I settlement CONFLICTS:2616 stands) + @0x140225e40 (J standing line, F FULL concurs) + @0x140230b20 (J standing line, F re-walk concurs);
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers stand verbatim from J 00:38 + B 00:30 (incl. re-pointed 5618d0 falsifiers at world+0xbb1c0; prepare/2f5860/ring1/+0xbb3a0/869530/notify/ring378 sets per B 00:30 finding 2 there -- soft-body count now statically closed, no falsifier owed there); fold mask-eligible divs instance-scoped (standing J 00:38 list incl. findings 2-3 holder-join folds there + this session's findings 2c/3c RECORDED folds here; callee/leg/slot0/codec divs carry no item per findings 2-4);
+  (3) optional leftovers only if masking there ever gates: the J 00:38 (3) list stands PLUS F's next landing on arrival (REDERIVE F order fresh every session, do not assume idx112 next -- F s565 took idx157 depth item; idx158 helper @0x1408f9a00 + wire-0x9f codec/maker/leg FULL (F s566 owed) / idx112 wire-0x71 codec behind vt FULL + maker if sighted FULL / idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+ leg heads (@0x140863f95 call 0x140780a10 -- boundary only) / idx155-157 helpers DONE (s563/s564/s565) / H s380+ next pool on landing (:806-:815 per H s379 next step: @0x14023f780 peer-record ctor / @0x14023f880 player-record ctor / @0x14023f930 peer create+insert (J:687 standing line -- peer-ring append div lives here, envelope terms) / @0x14023fa20 remote get-or-create / @0x14023fba0 remove-peer-from-rings / @0x14023fdd0 count-active-peers (count walk -- ring-named, screen on landing priority) / @0x14023fe40 remote-player remove / @0x14023ff80 session teardown (J teardown line standing) / @0x1402401c0 disconnect-by-id / @0x140240640 client send flush (J line standing) -- screen on landing, maker-push/ring-scan skeleton expected) / vehicle-cache ring birth @+0x148 (J 00:30 finding 3 limit; REA dataflow only) / ring1/ring2 player-ring births @+0x1c0/@+0x1d8 (J 00:38 findings 6-7) / host-maker r14 ring birth (J 00:38 finding 3c) / slot102 rdx ring birth @0x1403ac870 (finding 2c here) / E s477+ (39*-band only if a ring header appears; E ends at s477 00:35 at this cut) / D s966+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth (grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only) / outer-collection caller-ring birth (J 00:22 finding 2a -- REA dataflow only) / idx154 vt identity @0x140b591f8 TD walk (F-owned -- discharged F-side s562)). No further J sessions needed unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0038b/ (validate.txt, validate_post.txt, e477_screen.txt; sha256 d854d698... verified unchanged this session; censuses inline in entry text over session_20261209_0008/objdump_all.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+2 lines: NEW @0x1403ac870 slot102 insert ring-screen, @0x1408f9860 idx157 helper ring-screen -- both ring-screen names, G/F/E semantics concurred by address only; @0x140225e40/@0x140230b20 standing J lines re-confirmed by fresh censuses, no new lines minted there);
+  types: types/TYPES-J.h (+00:40 addendum comment -- no new struct body; F s565 spawn_impact payload is F-lane, E s477 wheel_advanced pose bodies are E-lane, recorded in findings 2-3 only).
+## 2026-12-11 00:42 UTC
+- What I looked at: FOCUS.md, GOAL.md standing rules (read-only, evidence-backed claims with
+  addresses, no patching), PROGRESS-J.md in full through the 00:40 entry (FOCUS core closed
+  there; last screens F s565 idx157 + E s477, H s379 six bodies), PROGRESS-H.md new s380
+  00:37 (ten CONFLICTS:806-:815 bodies: 23f780/23f880/23f930/23fa20/23fba0/23fdd0/23fe40/
+  23ff80/2401c0/240640 -- landed after J 00:40's cut, screened here), PROGRESS-F.md tail
+  (ends s565 00:37 -- no s566/idx158 landing at this cut), PROGRESS-E.md tail (ends s477
+  00:35 -- no s478), PROGRESS-A.md 00:39 (sets 00:32/00:35 re-verifications: voice 231a00,
+  envelope 23d950, settings 2782f0, thread-proc 17ce20, asset-ext 212050, ring clears
+  89d240/89d2f0 -- no new ring invariant, finding 3), PROGRESS-B.md tail (00:38 health-check,
+  no new ring evidence), PROGRESS-C/G/I/K/D tails by heading + J-address grep (C 00:37 / G
+  00:38 stand-down / I s694 / K s747 concur dispositions of F s565+H s380+E s477 by address;
+  D unchanged audio lane -- no ring surface in any), SYMBOLS-J (1,722 data lines before this
+  session's +4; re-validated below), TYPES-J.h (00:40 addendum tail), REJECTED.txt (0
+  SYMBOLS-J rows, fresh grep). Binary sha256
+  d854d69835917fc538e1a47216679729d26550ac96f94fead69109d8480c86e0 verified unchanged (fresh
+  full hash this session). DISPLAY/WAYLAND_DISPLAY both unset (shell-checked) -- dynamic leg
+  not attempted blind. Volume 93% / 4.5G free (fresh df). No REA/Ghidra (light worker).
+  Method: SYMBOLS-J re-validation vs scratch/afl.json `addr` field (list form, same as J
+  00:40; scratch/session_20261211_0040/validate_post.txt) + fresh whole-extent
+  intdiv/call/head-store censuses over session_20261209_0008/objdump_all.txt grouped by
+  address (slice.py -> census.txt, obj_*.txt x10; no fresh `aaa`): ctors 23f780/23f880,
+  insert 23f930, get-or-create 23fa20, remove 23fba0 (logical span to 0x14023fdc2, split
+  from count fn at int3 pad), count 23fdd0 (logical span to ret @0x14023fe32), remote-remove
+  23fe40, teardown 23ff80, disconnect 2401c0, client-flush 240640. Targets per 00:40 next
+  steps (2)/(3): screen next F/H landings ring-side (H s380 ten taken here; F s566 not
+  landed) + standing SYMBOLS-J validation. ALL DONE; found NO new ring invariant and NO
+  mask disposition change beyond recording the s380 api-ring divs mask-eligible
+  instance-scoped (born-zero quoted, not joined). +4 symbols appended (first J lines at
+  23fa20/23fdd0/23fe40/2401c0 -- all ring-screen names, A/H semantics concurred by address
+  only); TYPES-J 00:42 comment addendum (no new struct body).
+
+- Concrete findings:
+  1. SYMBOLS-J VALIDATION RE-RUN FRESH: 1,722 data lines (before this session's +4);
+     1,657 land exactly on afl.json entries (13,469-entry list, `addr` field); 65 miss
+     lines / 53 distinct are the unchanged standing prologue-verified gap set (fresh miss
+     list reconciles byte-for-byte in shape with J 00:40 validate_pre: same 53 distinct,
+     incl. dispatcher-leg labels @0x140863xxx). After this session's +4: 1,726 data lines,
+     1,661 exact, misses unchanged at 65 lines / 53 distinct (the four new addresses
+     @0x14023fa20/@0x14023fdd0/@0x14023fe40/@0x1402401c0 are all afl-exact -- verified by
+     set lookup: 23fa20 378B, 23fdd0 99B afl frag-head of the fragmented logical body,
+     23fe40 313B, 2401c0 840B). 282 dup groups (max 18 @0x140489520 builder history)
+     intentional last-wins. No line at a wrong address. REJECTED.txt has zero SYMBOLS-J
+     lines (fresh grep). CONFLICTS (J)-bearing rows: 564 (fresh grep this session,
+     unchanged).
+  2. H s380 TEN BODIES SCREENED RING-SIDE (H/A own semantics incl. name verdicts -- J
+     censused extents only, heads loaded-only vs stored, births quoted):
+     (a) CTORS ZERO-TRAFFIC (standing J lines @0x14023f780 :1270 / @0x14023f880 :1271
+     re-confirmed by fresh census, no new lines): 23f780 (254B, 50 insns, 0 intdivs, 1 call
+     to base-zero 23f880; peer-record ring headers @+0xc0/+0xd8/+0xf0 zeroed inline --
+     births stand as quoted J 14:46); 23f880 (174B, 43 insns, 0 intdivs, 1 call string-init).
+     (b) INSERT 23f930 (227B, 54 insns, 1 intdiv @0x14023f9a1, 5 calls incl. resize8
+     @0x14023f987; standing J line :687 re-confirmed site-for-site, no new line): peer-ring
+     api+0x190 append, head loaded-only. (c) GET-OR-CREATE @0x14023fa20 NEW first J line:
+     379B span, 103 insns, 3 intdivs (scan @0x14023fa75, create-append @0x14023faff, hit-
+     recompute @0x14023fb91 -- all over api remote ring {buf@+0x1d8,cap@+0x1e0,head@+0x1e4,
+     count@+0x1e8}), 7 calls, 0 [+0xc]-family head stores. Create path alloc 0xc0 + memset +
+     base ctor @0x14023fab9 before push (tail born zero twice, H finding 4 concurred).
+     Remote ring born-zero at api ctor 0x14023e580 (J :1714 band @0x14023e74a-51) + grow-if-
+     full max(2cap,0x20) in body @0x14023fae5 -- DISPOSITION: three divs RECORDED-MASK-
+     ELIGIBLE instance-scoped (born-zero + pow2 grow; keep (head+i) term), not joined.
+     (d) COUNT @0x14023fdd0 NEW first J line: fragmented logical span 0x14023fdd0-0x14023fe32
+     (own slice 26 insns to ret; afl frag-head 99B), 1 intdiv @0x14023fe09, 0 calls, 0 head
+     stores; head-walk r9d local only (div BEFORE head inc, verbatim per H finding 6).
+     Peer ring api+0x190 born-zero per ctor band @0x14023e709-0c + count @0x14023e710 --
+     scan div RECORDED-MASK-ELIGIBLE instance-scoped, not joined. (e) REMOTE-REMOVE
+     @0x14023fe40 NEW first J line: 313B, 93 insns, 4 intdivs (scan @0x14023fe84 + swap-with-
+     last @0x14023fef9/@0x14023ff0b/@0x14023ff21), 5 calls, 0 head stores; same remote-ring
+     instance as (c) -- RECORDED-MASK-ELIGIBLE instance-scoped, not joined. (f) DISCONNECT
+     @0x1402401c0 NEW first J line: 840B, 217 insns, 7 intdivs (locked session-queue push
+     @0x1402402b2, peer find @0x1402402f9/@0x140240325, vehicle-move push @0x14024037c,
+     player-ring walk @0x1402403a3, peer+0xd8 push @0x140240449, holder push @0x1402404cd),
+     11 calls; sole [+0xc] store in extent is `mov [r14+0xc],eax @0x140240480` = type4-node
+     field (r14 = freshly alloc'd 0x18 node, verified in slice -- NOT a ring header; recorded
+     so naive [+0xc]-store censuses do not cite it as a head writer). Peer/player rings
+     born-zero per ctor (:1714 + J :687 player band) + pow2 grows; session-queue/envelope
+     pushes on standing terms; peer+0xd8 ring born-zero per peer ctor @0x14023f7c1-c8 --
+     RECORDED instance-scoped, not joined. (g) STANDING LINES RE-CONFIRMED, no new lines:
+     remove 23fba0 (logical span to 0x14023fdc2, own slice 164 insns, 9 intdivs
+     @0x14023fbf5/fc3f/fc4c/fc81/fc8b/fcfb/fd3a/fd4d/fd63 -- exactly H's list -- 6 calls,
+     0 head stores; J :689 stands); teardown 23ff80 (571B, 137 insns, 1 intdiv @0x14024002b,
+     19 calls, 0 head stores; J :1267+:1278 stand, incl. peer+0xd8 birth now quoted there);
+     client-flush 240640 (1064B, 266 insns, 4 intdivs @0x140240692/@0x140240723/@0x140240796/
+     @0x140240948, 19 calls, 0 head stores; J :1274 stands).
+  3. A 00:39 landed since J 00:40's cut -- NO RING SURFACE (read ring-side only): seven
+     own-capstone re-verifications concur by address; the two ring-bearing items are
+     standing families -- envelope create @0x14023d950 (grow resize8 @0x14023d9f0 + div
+     @0x14023da0a on the caller envelope queue, standing recipient terms; J standing lines
+     on that queue unaffected) and ring clears @0x14089d240/@0x14089d2f0 (T28/T20str clears:
+     free elems, free buf, zero buf/cap/count or zero head qword when cap==0 -- clear-to-
+     zero discipline, consistent with standing clear helpers; no mask item attaches, no J
+     lines minted -- J takes no position on A's name verdicts). Voice/settings/thread-proc/
+     asset-ext/workbench items carry no {buf,cap,head,count} header.
+  4. NO OTHER NEW RING INVARIANT: definition rings (head==0, pow2), generic pop/prepend
+     (heads advance nonzero -- masking NOT valid without the head term), api rings
+     @+0x108/+0x120/+0x190/+0x1c0/+0x1d8/+0x340/+0x3f8 (born-zero per ctor @0x14023e580,
+     J :1714 -- consumers incl. finding 2c-2f here now recorded mask-eligible instance-
+     scoped where grows quoted in-body), peer-record rings @+0xc0/+0xd8/+0xf0 (born-zero
+     per @0x14023f780), Rings A/B + output T48, fd50/air, micro tree rings, attach rings,
+     subpass rings, vec3/finder/648 mask set, env ring, heightfield dirty T20, tick slot
+     arrays, exclusion probes, A2/A3/A4 arg-rings, parent-reader rings, consumer ring8,
+     inner fallback arm, holder+0x40 island ring, gated-spawn +0x20 ring, teleport/E9
+     displacement-encoded rings, request-ring pop, F s533-s565 legs/codecs/makers/callees/
+     helpers screen series, H s363 codecs + dispatcher envelope divs, H s366/s367/s369/
+     s371-s379 makers/codecs/queue-push/api-lifecycle/packet-lane + s380 ten (finding 2
+     here), E s454/s455/s465/s467/s468/s474-s477 (no s478 landing), A poll scans + SteamAPI
+     import census + [msg+0xb8] invoke + 00:39 re-verifications (not ring headers beyond
+     finding 3), B 00:38 health-check (no ring body), C 00:37 / D s965 / G 00:38 / I s694 /
+     K s747 hygiene/threading triads (set-identical queues, no ring surface; I s694 screens
+     of F s565 + E s477 + H s380-by-address concur findings 2-3) all stand as recorded. New
+     this session is screen + validation only. Open honestly (REA-dataflow/dynamic only):
+     vehicle-cache ring birth/grower @+0x148 (J 00:30 finding 3), ring1/ring2 player-ring
+     births/growers @+0x1c0/@+0x1d8 (J 00:38 findings 6-7), host-maker r14 ring birth
+     @0x1402309f0 (J 00:38 finding 3c), slot102 rdx ring birth @0x1403ac870 (J 00:40
+     finding 2c), peer/envelope queue births (idx99-112 callee/maker divs + outer-collection
+     caller-ring birth still key on uncensused births -- same open item, not new ones),
+     holder-ring birth @+0x6380 (four callees deep), traversal computed-base growers,
+     register-walk arm-A grower, pair-ring computed-base grower, micro+0x318 grower, E leg-1
+     +0xf80 grower, +0xbae60 getter ring grower, @+0xbb1a8 T80 ring birth (grower quoted,
+     birth uncensused), bf060-arg1 class identity, s521 deref-holder caps, owner @+0x160
+     ring + inject births, iterator crate ring birth, game+0x18438 ctor-zero quote,
+     teleport/E9 ring births, holder-ring births @+0xbf8 (two callees deep), @+0x4cb0
+     (idx108 FULL), @+0xbae60 (sibling FULL), and @+0x20 (remover), idx154 vt identity
+     @0x140b591f8 (F-owned TD walk -- DISCHARGED F-side s562 finding 1), idx155-157 helpers
+     (s563/s564/s565 discharged F-side), idx112 codec behind vt (wire-0x71 FULL owed to F),
+     idx113 callee @0x1407804c0 body beyond head, idx114+ leg heads (@0x140863f95 boundary
+     only), idx158 helper @0x1408f9a00 + wire-0x9f codec/maker/leg (F s566 owed -- head
+     census only at J 00:40 finding 3f), outer-collection caller-ring birth (J 00:22 finding
+     2a), session-queue ring birth @[session+0x100] (finding 2f here -- locked push consumer
+     quoted, birth uncensused), api+0x1a8 vehicle-queue ring birth (finding 2f here --
+     consumer + teardown free quoted, ctor zero band for this header not quoted this
+     session).
+
+- Proposed fixes (not applied; analysis lane only):
+  - No new fix minted, and NO mask disposition changes beyond finding 2 recordals. All
+    dispositions stand verbatim from J 00:40, plus: s380 api-ring scan/push/remove divs
+    (findings 2c/2d/2e; disconnect divs finding 2f on split terms there) are RECORDED-
+    MASK-ELIGIBLE instance-scoped (api ctor born-zero @0x14023e580 quoted + in-body pow2
+    grows; keep (head+i) term; cap==0 guarded by count==0 early-outs / grow-if-full) --
+    eligible-for-record only, NOT joined and NOT sized here; any future join is per-ring-
+    instance with that guard. @0x140240480 [r14+0xc] store is a node field, never a head
+    (finding 2f). Shared helpers (resize8 @0x1408e2260 x3060+, resize16 @0x1408e14a0,
+    resize80 @0x1408e7a70, pop-front @0x1408d2320, append-init @0x1408f4750) NEVER edited
+    globally -- mask per-ring-instance only.
+  - Sizing unchanged: no ring proposal is sized here; dynamic counts (all carried
+    frequencies + 5618d0 falsifiers at world+0xbb1c0 per B 22:52) remain B-lane Wine if any
+    proposal is ever sized (DISPLAY unset -- dynamic leg remains B/human).
+  - Adjudication updates: J concurs with H s380 on the screened bodies (finding 2; naming
+    settlement is human's via overrides using A/H verdicts -- J minted only the four ring-
+    screen lines @0x14023fa20/@0x14023fdd0/@0x14023fe40/@0x1402401c0 this session, name
+    glosses held; standing J lines @0x14023f780/@0x14023f880/@0x14023f930/@0x14023fba0/
+    @0x14023ff80/@0x140240640 re-confirmed) and takes no position on A 00:39 name verdicts
+    (finding 3). The standing J-row ordering list otherwise stands (14:44 list + row 162 +
+    concurrences through 00:40 + this session's 4 lines).
+
+- Exact next step (J lane): FOCUS core remains closed; validation (finding 1), H s380
+  screen (finding 2), A 00:39 screen (finding 3) and cross-lane sweep (finding 4) are now
+  done. Remaining items are cross-lane/human only (J 00:40 list stands, deltas only here):
+  (1) human/adjudicator: enter the overrides for the J rows in CONFLICTS.md (564 (J)-bearing
+  rows per finding 1 -- the 14:44 priority list + row 162 + concurrences through 00:40 stand
+  as the ordering, not the scope) incl. adopt-F/J on @0x140788e00, adopt-H/F/J on the six
+  s366 makers, adopt-B/J on the 5618d0 identity correction, adopt-F/J on the s543 maker
+  @0x14022d250, adopt-H/J on the three s367 makers @0x14022d3e0/d4a0/d860, adopt-F/J on
+  wire-0x63 leg @0x1408639b7 + callee @0x14077e4f0, adopt-G/J on @0x140399730, adopt-F/J on
+  wire-0x64 leg @0x140863a1c + callee @0x14077e7d0 + maker @0x14022e9c0 (E name), adopt-F/J
+  on wire-0x65 leg @0x140863a3f + callee @0x14077e920, adopt-H/E/J on @0x14022e030
+  (set-sleep), adopt-H/E/J on @0x14022e0d0 (remove-map-label), adopt-F/A/J on wire-0x66 leg
+  @0x140863a7f + callee @0x14077ed00 (name gloss held), adopt-F/B/J on wire-0x67 leg
+  @0x140863b25 + callee @0x14077f7e0 (name gloss held), adopt-H/E/J on the s369 six makers
+  @0x14022e240/e370/e3f0/e490/e530/e5d0 (J takes no position per J 23:15 finding 2),
+  adopt-E/J on the wire-0x68 maker @0x14022ed40 (F s549 FULL), adopt-F/J on wire-0x69 leg
+  @0x140863d2a + thunk @0x14077fa80 + maker @0x14022ee40 (F s550 FULL), adopt-F/A/E/J on
+  wire-0x6a leg @0x140863d4a + callee @0x14077faa0 + maker @0x14022eee0 + codec @0x140222810
+  (F s551 FULL landed), adopt-F/J on wire-0x6b leg @0x140863da5 + callee @0x14077fba0 +
+  codec @0x1402229d0 (F s552 FULL landed), adopt-H/J on the s372 seven makers
+  @0x140231170/@0x140231350/@0x140231440/@0x140231520/@0x1402315e0/@0x140231720/@0x1402317f0
+  (CONFLICTS:751-:757, J ring-screen lines concur, name gloss held), adopt-F/J on wire-0x6c
+  leg @0x140863e1b + codec @0x140222b40 (F s553 FULL landed), adopt-F/J on wire-0x6d leg
+  @0x140863e8c + callee @0x140778e50 + maker @0x14022eff0 (F s554 FULL landed), adopt-F/J on
+  wire-0x6e leg @0x140863ead + callee @0x14077f9d0 + maker @0x14022f0b0 (F s555 FULL landed),
+  adopt-F/J on wire-0x6f leg @0x140863efa + codec @0x140222db0 + maker @0x14022f1a0 (F s556
+  FULL landed) + sibling @0x1407803e0 (J 00:13 finding 3b), adopt-F/J on wire-0x70 leg
+  @0x140863f31 + codec @0x14008fce0 + maker @0x14022f250 (F s557 FULL landed), adopt-F/J on
+  wire-0x2 leg @0x14085fd05 + codec @0x14021e380 + maker @0x14022bbe0 (F s558 FULL landed),
+  adopt-F/J on wire-0x71 callee @0x140780430 (PRE-SCREENED only -- F idx112 FULL still owed),
+  adopt-F/J on wire-0xa leg @0x14086189e + codec @0x140220640 + maker @0x14022e030 + callee
+  @0x140694af0 (F s559 FULL landed), adopt-H/A/J on H s377 six @0x14023c1e0/@0x14023c270/
+  @0x14023ca90/@0x14023cc80/@0x14023d950/@0x14023da30 (CONFLICTS:788-:793; A serialize/etc
+  preferred per H, J glosses acceptable, div envelope terms per J 00:22 findings 2a/2c/2d),
+  adopt-F/J on F s560 screened bodies @0x140220500/@0x14085d772/@0x1408f98f0 (J 00:25 lines,
+  name gloss held; @0x14085d79c is F unweld idx105, ERRATUM concurred), adopt-F/J on F s561
+  screened bodies @0x14021fde0 + @0x1408f9950 (J 00:27 lines, name gloss held; idx153
+  identity place_bomb settled F-side), adopt-H/A/F/J on H s378 six @0x14023e210 (F stripped
+  preferred per H finding 1 / CONFLICTS:794; J ring-screen gloss acceptable), @0x14023e580 (A
+  preferred / CONFLICTS:795), @0x14023ea20 (A preferred, retire I _thread / CONFLICTS:796),
+  @0x14023ed20 (A preferred, retire I _thread / CONFLICTS:797), @0x14023edf0 (A preferred,
+  retire I _thread / CONFLICTS:798), @0x14023ef50 (A preferred, retire I thread-prefixed /
+  CONFLICTS:799) -- J glosses acceptable, name settlement human's, adopt-F/J on F s562
+  screened bodies @0x140226120 (J standing line, F FULL concurs) + @0x1408f9950 (J 00:27
+  line) + inline @0x1405972f0 (J :1003 standing line; name gloss held), adopt-F/J on F s563
+  screened bodies @0x1408f99b0 (J 00:38 NEW J line, name gloss held) + @0x14021de90 (J
+  standing shared-codec lines concur), adopt-F/J on F s564 screened bodies @0x1408f97f0 +
+  @0x1402309f0 (J 00:38 NEW J lines, name gloss held) + @0x140225c90 (J standing line
+  concurred), adopt-H/A/J on H s379 six @0x14023f040 (J :1580/:1587 standing, A preferred
+  per H / CONFLICTS:800), @0x14023f1c0 (J :1579 standing, A preferred / :801), @0x14023f3a0
+  (J 00:38 NEW J line, A preferred / :802), @0x14023f610 (J :690 standing, A preferred /
+  :803), @0x14023f660 (J 00:38 NEW J line, A preferred / :804), @0x14023f6b0 (J :1272
+  standing, A preferred / :805) -- J glosses acceptable, name settlement human's, adopt-G/E/J
+  on slot102 @0x1403ac870 (J 00:40 NEW J line, G name preferred per SYMBOLS-G:1885 / E s477
+  census-confirm concurs; J gloss acceptable), adopt-F/J on F s565 screened bodies
+  @0x1408f9860 (J 00:40 NEW J line, name gloss held; E/I settlement CONFLICTS:2616 stands) +
+  @0x140225e40 (J standing line, F FULL concurs) + @0x140230b20 (J standing line, F re-walk
+  concurs), adopt-A/H/J on H s380 ten @0x14023f780 (J :1270 standing, A preferred per H /
+  CONFLICTS:806), @0x14023f880 (J :1271 standing, A preferred / :807), @0x14023f930 (J :687
+  standing, A preferred / :808), @0x14023fa20 (this session NEW J line, A preferred / :809),
+  @0x14023fba0 (J :689 standing, A preferred / :810), @0x14023fdd0 (this session NEW J line,
+  A preferred / :811), @0x14023fe40 (this session NEW J line, A preferred / :812; D identity
+  refuted per H), @0x14023ff80 (J :1267/:1278 standing, A preferred / :813), @0x1402401c0
+  (this session NEW J line, A preferred / :814), @0x140240640 (J :1274 standing, A preferred
+  / :815) -- J glosses acceptable, name settlement human's;
+  (2) B lane: dynamic counts (Wine) if any carried frequency gates a proposal -- falsifiers
+  stand verbatim from J 00:40 + B 00:30 (incl. re-pointed 5618d0 falsifiers at
+  world+0xbb1c0; prepare/2f5860/ring1/+0xbb3a0/869530/notify/ring378 sets per B 00:30
+  finding 2 there -- soft-body count now statically closed, no falsifier owed there); fold
+  mask-eligible divs instance-scoped (standing J 00:40 list incl. findings 2-3 holder-join
+  folds there + this session's findings 2c/2d/2e RECORDED folds here; callee/leg/slot0/
+  codec divs carry no item per findings 2-4);
+  (3) optional leftovers only if masking there ever gates: the J 00:40 (3) list stands PLUS
+  F's next landing on arrival (REDERIVE F order fresh every session, do not assume idx112
+  next -- F s565 took idx157 depth item; idx158 helper @0x1408f9a00 + wire-0x9f codec/maker/
+  leg FULL (F s566 owed) / idx112 wire-0x71 codec behind vt FULL + maker if sighted FULL /
+  idx113 callee @0x1407804c0 body beyond head (extent censused, semantics owed) / idx114+
+  leg heads (@0x140863f95 call 0x140780a10 -- boundary only) / idx155-157 helpers DONE
+  (s563/s564/s565) / H s381+ next pool on landing (:816-:823 per H s380 next step:
+  @0x140240a70 host send flush (J :1273 standing line -- mirror of 240640, screen priority)
+  / @0x140240e80 kick by peer id / @0x1402410a0 ban by peer id / @0x140241310 add-admin /
+  @0x140241500 remove-admin / @0x140241790 add-auth / @0x140241a00 remove-auth /
+  @0x140241cd0 api partial tail dtor -- screen on landing, maker-push/ring-scan skeleton
+  expected) / vehicle-cache ring birth @+0x148 (J 00:30 finding 3 limit; REA dataflow only)
+  / ring1/ring2 player-ring births @+0x1c0/@+0x1d8 (J 00:38 findings 6-7) / host-maker r14
+  ring birth (J 00:38 finding 3c) / slot102 rdx ring birth @0x1403ac870 (J 00:40 finding 2c)
+  / session-queue ring birth @[session+0x100] + api+0x1a8 vehicle-queue birth (findings 2f/4
+  here) / E s478+ (39*-band only if a ring header appears; E ends at s477 00:35 at this cut)
+  / D s966+ only if a ring header appears there on landing / @+0xbb1a8 T80 ring birth
+  (grower @0x1408e7a70 quoted, birth uncensused; REA dataflow only) / outer-collection
+  caller-ring birth (J 00:22 finding 2a -- REA dataflow only) / idx154 vt identity
+  @0x140b591f8 TD walk (F-owned -- discharged F-side s562)). No further J sessions needed
+  unless new B/C/D/F/H/A/E/G/I/K-lane ring evidence appears; DISPLAY unset -- dynamic leg
+  remains B/human.
+  Scratch: worker-J/scratch/session_20261211_0040/ (slice.py, census.txt, obj_14023f780/
+  23f880/23f930/23fa20/23fba0_remove/23fdd0_count/23fe40/23ff80/2401c0/240640.txt,
+  validate_post.txt; sha256 d854d698... verified unchanged this session; censuses inline in
+  entry text over session_20261209_0008/objdump_all.txt).
+  Symbols: symbols/SYMBOLS-J.txt (+4 lines: NEW @0x14023fa20 get-or-create ring-screen,
+  @0x14023fdd0 count ring-screen, @0x14023fe40 remote-remove ring-screen, @0x1402401c0
+  disconnect ring-screen -- all ring-screen names, A/H semantics concurred by address only;
+  @0x14023f780/@0x14023f880/@0x14023f930/@0x14023fba0/@0x14023ff80/@0x140240640 standing J
+  lines re-confirmed by fresh censuses, no new lines minted there);
+  types: types/TYPES-J.h (+00:42 addendum comment -- no new struct body; H s380 network
+  payloads are A/H-lane, recorded in finding 2 only).

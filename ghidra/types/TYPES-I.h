@@ -6851,3 +6851,29 @@ typedef struct i_glfw_private_proc_globals {
    logical850B union gate=[] + gaps 35bde0/35be30 gate=[]) -- one
    CORRECTION append only (SYMBOLS-I:3071, 221560 bool gloss; census
    stands). Carrier layouts ride F/H/E lanes. */
+
+/* session650 (2026-12-10 22:11 UTC): zero struct change. Queued s649 protocol discharged:
+   generation holds at 21:45:38 (REJECTED/CONFLICTS byte-identical); bounded new-section scan
+   found only C 22:08 / D s914 / J 22:09 successors -- J 22:09 ring-screen concurrences ride
+   the s649 (2)/(3) censuses (37ac80 run + A2207 derived-proxy), no new ticket site, no layout
+   delta. Any census stands PROGRESS-only; no mint. */
+
+/* session651 (2026-12-10 22:14 UTC): zero struct change. Queued s650 protocol discharged:
+   generation holds at 21:45:38 (REJECTED/CONFLICTS byte-identical); bounded new-section scan
+   vs session650 extracts found genuinely-new F s532 / E s452 / H s362 / A 22:14 / J 22:12 /
+   C 22:11 / D s916 / K s708 successors -- all screened gate=[] first-party (screen651.py),
+   zero ticket site handed, no layout delta. Census stands PROGRESS-only; no mint. */
+
+/* session652 (2026-12-10 22:15 UTC): zero struct change. Queued s651 protocol discharged:
+   generation holds at 21:45:38 (REJECTED/CONFLICTS byte-identical); bounded new-section scan
+   vs session651 extracts found genuinely-new F s533 successor (A/C/E/H byte-identical
+   carries; B/D/G/J/K successors are standing re-runs / screens concurring s651 censuses) --
+   F s533 screened gate=[] first-party (screen652.py), zero ticket site handed, no layout
+   delta. Census stands PROGRESS-only; no mint. */
+
+/* session653 (2026-12-10 22:18 UTC): zero struct change. Queued s652 protocol discharged:
+   generation holds at 21:45:38 (REJECTED/CONFLICTS byte-identical); bounded new-section scan
+   vs session652 extracts found genuinely-new A 22:15 / E s453 successors (B/D/F/G/H
+   byte-identical carries; C/J/K successors are standing re-runs / concurring screens) --
+   A2215 + E453 screened first-party (screen653.py), zero ticket site handed, no layout
+   delta. Census stands PROGRESS-only; no mint. */

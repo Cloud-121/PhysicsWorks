@@ -11163,3 +11163,656 @@ struct swa_peer_tail_elem_0057 { uint64_t pad_00; void *buf; uint64_t len; uint6
    wide resolver vfs_user_folder_base_resolve 0x1401f43e0: no override-static
    (0x140d04ad0) consultation, no wide conversion, no caching. Do NOT cite
    this as a third AppDataBase leg (that path is server64-only). */
+
+/* ADDENDUM227 (2026-12-10 21:46 UTC session; cd158 fill-leg hunt, server64.exe only,
+   PROGRESS-only, no persisted struct changed). game+0xcd158 vec = {buf@+0xcd158,
+   cap@+0xcd160, head@+0xcd164, count@+0xcd168} stride 0x20 elems {str@+0,len@+8,
+   buf2@+0x10} (clear 0x1406ba480 frees [+0x10] then [+0], ring buf freed last).
+   Drain-only in .text: build 0x1406ac620 forwarder @0x1406acfe5-0x1406ad068 is the
+   sole reader; ctor 0x1406b2800 @0x1406b29d8 zeroes; dtor 0x1406b38e0 @0x1406b3b15
+   clears via 0x1406ba480. Sibling cd170 vec {buf@+0xcd170,cap@+0xcd178,head@+0xcd17c,
+   count@+0xcd180} stride 0x28 has the identical drain-only profile (build drain
+   @0x1406ad084-0x1406ad157, clear 0x1406ba3d0) -- do not cite either vec as fed.
+   Fill leg, if any, is handle/indirect (no disp32, no imm, no ringpush-rcx site). */
+
+/* ADDENDUM228 (2026-12-10 21:48 UTC session; missions/scripts per-element
+   delegate bodies, server64.exe only, PROGRESS-only, no persisted struct
+   changed). Missions finish 0x14073bee0 (1376B) elem stride 0x28 = POD
+   (i64@+0x00, double x3@+0x08, i32@+0x20); serializer 0x1404de0c0 (458B)
+   keys pos/world_pos/objective_id. Scripts finish 0x14073b540 (1339B)
+   elem stride 0xc0 = (i32@+0x00 script_id, i32@+0xa8 store, str@+0xb0 path);
+   ctor 0x1404da4a0 (296B) + serializer 0x1404da5d0 (418B). Both finishes:
+   count key tracked_fires/scripts, next key f/s, type1 guard (count-1)
+   <= 0x7fff else ret, ring clears 0x1406fbcc0 (missions) / 0x1406fbe40
+   (scripts). Do NOT cite a missions elem ctor -- none exists. */
+
+/* ADDENDUM229 (2026-12-10 22:0x UTC session; client save-name chain re-verified
+ * own-capstone, stormworks64.exe -- corroboration only, layout already above):
+ * c_game_save_thread_task ctor 0x140794ef0 (307B) inits save-name str16 at
+ * {buf@+0x140, len@+0x148=8, cap@+0x14c=8} to "autosave"@0x140b17b90
+ * (@0x140794fbc-c3 zero + @0x140794fd8 reserve + @0x140794fe7 copy). Scheduler
+ * 0x140777700 reads arg5 str16 ptr from [rbp+0x7f] (=entry rsp+0x28, frame
+ * rbp=R-0x57) ONLY in the bl==0 leg @0x1407778e7 (copy buf/len into
+ * [task+0x140]/[task+0x148] iff len!=0 @0x1407778eb-927); the bl!=0 leg copies
+ * scene-string {buf@+0xbbb48,len@+0xbbb50} into task+0x140 instead
+ * (@0x14077789b-e5). Arg5 empty (len==0) => task keeps ctor "autosave".
+ * Execute 0x1405f4c50 builds "saves/"@0x140b1a778 + [task+0x140] + "/"@0x140b851a4
+ * (@0x1405f59ff-ae9) and copy_directory_tree 0x1401f1fa0(rcx=[task+0x130],
+ * rdx="working"@0x140b85db8, r8=dest, r9d=[rsp+0x20]=4) @0x1405f5b8a, result
+ * byte [task+0x168]. No struct change. */
+
+/* ADDENDUM230 (2026-12-10 22:0x UTC session, worker-A save-dialog sanitizer walk;
+   append-only comment block, no persisted struct changed.
+   Save-dialog name pipeline (client, game_state_request_dispatch case 3
+   @0x14084f97a, JT idx 3 of 27; sole caller tick_update @0x140869696):
+     source str16 chain: [game+0xce150]->+0x78->+0x58->+0x78 = nameObj
+       {buf@[nameObj+0xb8], len int32@[nameObj+0xc0]}  (NO null gates on chain)
+     copy to local [rbp-0x31]; filter: keep chars in g_save_name_allowed_chars
+       @0x140b169c0 (65 chars a-zA-Z0-9-_ + space; linear scan @0x14084fa00-50);
+     trailing-space trim loop @0x14084fad3-f7 (reserve(len-1) shrink-to-fit);
+     gates: blurb leg if singleton+0x52!=0 && len!=0 (stores name into
+       [game+0xcdc08] + c_event blurb append, submit flag=1) else named leg if
+       len!=0 (schedule @0x14084fd31 arg5=&sanitized, wait=0) else empty-skip.
+   str16 layout (pw_str16): +0x0 buf ptr, +0x8 len (int32; [rbp-0x29] shadow),
+     +0xc cap (dword pow2, min 0x20). Reserve = pw_str16_reserve_pow2 @0x14017ca10
+     (104B); reset-empty = pw_str_reset_empty @0x14017b550 (97B);
+     alloc/free pair = _aligned_malloc @0x1409b6adc / _aligned_realloc
+     @0x1409b6b5c (460B) / free @0x1409b6ac0; header 8B at [ptr-8], align 0x10.
+   Request ring (game_state_tick_update @0x140869530): [game+0xce130] int32 buf,
+     +0xce138 cap, +0xce13c head, +0xce140 count -- div-by-cap before read, no
+     zero-cap guard (producer invariant assumed). No struct change. */
+
+/* ADDENDUM231 (2026-12-10 22:0x UTC session, worker-A request-ring
+   count>0=>cap>0 producer-invariant pin; append-only comment block,
+   no persisted struct changed.
+   Ring (game frame): game+0xce130 {buf@+0x0,cap@+0x8,int32 head@+0xc,
+     int32 count@+0x10} (also menu frame +0xbdb90, separate alloc).
+   Birth: factory 0x1408978c0 zeroes 0xce7c0 B @0x14089798c (memset
+     0x1409a0e90) THEN ctor 0x140899650 @0x14089799d -- all four fields 0.
+   Writers (disp32 census over retained text_dump.txt): ce130 x10
+     (7 lea + drain-read + free/zero), ce138 x3 (drain div @0x14086967b +
+     cmp-free @0x1408696a6 + zero @0x1408696c2), ce13c x2 (read @0x140869670
+     + qword-zero @0x1408696c9), ce140 x2 (both reads, never stored in
+     drain path). Sole direct stores: tick tail free/zero @0x1408696a6-c9
+     (count dword KEPT -- reset asymmetry) + inline push grow/inc/store.
+   Inline push (slot15 @0x14084f3c6-40a): if count==cap grow
+     int32_ring_grow_to_capacity 0x1408e7fa0 to max(2cap,0x20) BEFORE
+     count++ -- count>0 => cap>=0x20 on this path, always.
+   Forwarders (5 lea sites) pass &ring to [game+0xcde80] derived-proxy
+     vslots +0x98/+0xa0/+0xb8 (base mm_ui slots = stub 0x1400cee90); live
+     override bodies NOT resolved (bounded residual -- their appends
+     would need the same grow discipline; unproven, do not claim).
+   Drain (tick_update @0x14086965c-696): count gate jbe skip @0x14086965f
+     precedes div [cap] @0x14086967b; with the writer census above,
+     count>0 && cap==0 unreachable on walked writers (birth 0/0, grow-
+     before-inc, free-tail zeroes cap+head together and leaves count
+     only when the loop already consumed it to the bound). LATENT
+     shape only, no P-number minted. Growers: 0x1408e7fa0 (elem 4B) /
+     0x1408e2260 (elem 8B, NOT this ring). */ */
+
+/* ADDENDUM232 (2026-12-10 22:07 UTC session, worker-A derived-proxy
+   ring residual + COL/BCA decode notes; append-only comment block,
+   no persisted struct changed.
+   MSVC x64 RTTI (own pefile empirics, stormworks64):
+     COL {sig u32, off u32, cdOffset u32, pTypeDescriptor RVA,
+          pCHD RVA, pSelf RVA} (6 dwords); TD name at TD+16.
+     CHD {mdisp, pdisp, vdisp, pBCA RVA}; pBCA -> array of u32 RVAs
+          to BCA structs (0-terminated).
+     BCA {pTD RVA (dword0), pm-offsets..., pCHD RVA @+0x18} (32B);
+          first dword IS the base TD RVA (walk4 raw bytes prove).
+   mm_ui chain (own): mm_ui_element (vt 0x140b93570) <- 
+     mm_ui_element_composite (0x140babb70, bases [self, element]) <-
+     mm_ui (0x140b8afc8, bases [self, composite, element]).
+   Family census (own BCA-filtered, COL-valid 1851): 533 vtables
+     derive from {element, composite, ui}; 19 distinct base-triples
+     collapse to 13 distinct (+0x98,+0xa0,+0xb8) triples --
+     trampoline x464 {0x140242de0/dc0/e00: [rcx+0x50] child jmp},
+     dropdown x33 {0x14089ee50/ef50/ef10}, base-stub x19
+     {0x1400cee90}, msgview x8 {0x140242de0/0x1401413b0/0x140242e00},
+     singletons x5 (editbox/editbox_content/adv_text/key_target/
+     help_popup_container et al.). None writes ce130 header.
+   Installer: [game+0xcde78/+0xcde80]/[menu+0xbd8e0] have NO
+     non-NULL store in .text disp32 form (game ctor 0x140899650 +
+     menu ctor 0x140898450 own dumps: zero stores; detach
+     0x140851860 clear-store is the only store). */ */
+
+/* ADDENDUM233 (2026-12-10 22:14 UTC session, worker-A A-leg resolve +
+   installer-store hunt; append-only comment block, no persisted
+   struct changed.
+   get_user_stormworks_folder 0x140182b90 (383B): narrow sibling of
+     vfs_user_folder_base_resolve 0x1401f43e0. SHGetFolderPathA
+     (IAT 0x140a97878) CSIDL_APPDATA 0x801a @0x140182bdc x1 site;
+     appends "/Stormworks/" @0x140b850c8 (len 0xc) via concat
+     0x14017b9a0 @0x140182c7a; fail -> "". Sole caller 0x140845251
+     (menu owner 0x140840b50). NOT a third AppDataBase leg.
+   Holder pair (game frame): [game+0xcde78] slot+0x70 detach leg /
+     [game+0xcde80] slot+0x80 detach leg (detach 0x140851860:
+     byte[obj+0x1e]=0 then clear each). Menu twin [menu+0xbd8e0]
+     (slot9 loads @0x140840806 + ownerless @0x140840850/@0x140840880).
+   Installer: NO non-NULL store in .text disp32/imm32-add/
+     lea-through-subobj/ctor-tree forms (raw census cde80 x7 /
+     cde78 x3 / bd8e0 x3 ALL classified = loads + detach clears;
+     base ctor 0x1406a63d0 writes NO [obj+0xe0]; holders born NULL
+     via factory memset 0xce7c0). Live triple UNPINNED. */ */
+
+/* ADDENDUM234 (2026-12-10 22:15 UTC session): menu slot cluster + code-14
+   copy + arm census. Menu vt 0x140b4da60 slots 8/9/10 =
+   {0x140840880 jmp [rax+0x98], 0x140840800 call [r10+0xa0] (pdata 66B,
+   stack repack), 0x140840850 jmp [rax+0xb8]} -- slots 8/10/11/12 are
+   .pdata-LESS complete fragments (40B/40B/12B/12B + int3 pads), NOT
+   slot9 fragments (corrects ADDENDUM233 "ownerless-window" gloss).
+   Holders: menu [menu+0xbd8e0] vs game [game+0xcde80] DISTINCT fields,
+   both born NULL (factory memset), zero non-NULL .text stores.
+   request_dispatch 0x14084f550 JT @0x140851710 idx=code-1, 27 entries
+   codes 1..27 (idx15==idx16 shared; pad 0xcccccccc at idx27 slot).
+   code14 @0x14085027f: submit 0x14086dd80(r9b=1) + allowlist filter
+   (table 0x140b169c0, NO trailing trim) + sync copy 0x1401f1fa0
+   (src "working", dst "saves/<filtered>/", mode 4) + SAVE FAILED
+   modal (push 0x140236ed0, [obj+0x28]=0xa) + completion [r15+8]=2.
+   URL arms: code23 ShellExecuteA 0x140a97858 Discord; code24
+   steamcommunity URL head; code27 SteamInternal_ContextInit
+   0x140a97be8 + call [rax+0xf0] YouTube playlist (record by addr).
+   codes25/26 divs count-guarded (jbe @0x140851430; helper 0x140851780
+   E8 x2, cap free+zero @0x14085161b). No persisted struct changed. */ */
+
+/* ADDENDUM235 (2026-12-10 22:17 UTC session): argv-parse + fps-divisor
+   field map (append-only comment block; no persisted struct changed).
+   application_data_parse_command_line 0x14027bb20 (486B) token ring:
+     {buf@[rsp+0x30], cap@[rsp+0x38], head@[rsp+0x3c], count@[rsp+0x40]}
+     16B elems {buf@+0, len@+8} via str16_split_by_substring 0x14017c6e0
+     delim ' ' @0x140b87cec; slot = (head+idx) % cap div-modulo.
+   c_application_data argv flags written by the parser:
+     +0x22c byte  continue/resume load selector (-continue @0x140b52198
+       strcmp, -resume @0x140b521a8 inline memcmp8 -- alias flag)
+     +0x22d byte  new-game selector (-new_game @0x140b521d8)
+     +0x22f byte  pending-connect flag (+connect pair-consume guarded)
+     +0x232 byte  benchmark flag (-benchmark @0x140b52208)
+     +0x3e8 qword pending-connect steam id (strtoull base10 token)
+   graphics cfg field: +0x28 fps_limit_level tag (def 0; divisor
+     0x14027a3a0 maps 1->30 / 2->60 / >=3->unwritten div-by-zero hazard
+     at WinMain 0x14089c350, hand-edited-config only).
+   code-9 event stamps: base vt 0x140ba3160
+     (c_event_game_to_logic) then derived vt 0x140b5ad68
+     (c_event_game_to_logic_set_is_simulation_paused), [obj+8]=0.
+   No persisted struct changed. */ */
+
+/* ADDENDUM236 (2026-12-10 22:23 UTC session): connect-pending consumer +
+   pause-menu mode applier (append-only comment block; no persisted struct
+   changed).
+   c_application_data connect lifecycle (consumer half):
+     +0x22f byte = pending flag; menu virtual_40 0x14083e420 gate:
+       cmp [ctx+0x22f],0 @0x14083f1c9 (ONLY test -- [ctx+0x3e8] target
+       never zero-tested; whole-owner [.+0x3e8] refs x1 = the load);
+       set_active_view 0x1407062d0 @0x14083f220; online flags
+       [0x140cef64f]=0 @0x14083f225 / [0x140cef64e]=1 @0x14083f22c;
+       begin_client_connect(api, [ctx+0x3e8]) @0x14083f243;
+       [ctx+0x22f]=0 @0x14083f248 (clear AFTER call).
+     network_session_begin_client_connect 0x14023ef50 (226B): stores
+       rdx -> [api+0x168] @0x14023ef5f unconditionally (rdx tests x0);
+       helper 0x14018db60 E8 x1 builds 0x358B client object.
+     game_state_update_dispatch 0x14084d380 second reader @0x14084d3e4:
+       cmp [ctx+0x22f] OR [ctx+0x230] -> mode words [ctx+8]=2 /
+       [ctx+0x4ea8]=2 / byte[ctx+0x4eac]=1 @0x14084d3f6-409; never
+       reads [ctx+0x3e8]. Writers: parse 0x14027bb20 + rich-presence
+       0x14027bd10 (both strtoull -> garbage = 0 reaches this consumer).
+   pause_menu_mode_apply_and_store 0x1407a1ea0 (1493B/345 insns):
+     synchronous caller-thread applier; E8 22/10-distinct, indirect x8
+     (modeobj vtables), ticket/lock/thread primitives x0 in body;
+     sampled callers (dispatch/tick/virtual_72) hold no lock across
+     call. CONFLICTS:2162 recommended settle to this (non-thread) form.
+   No persisted struct changed. */
+
+
+/* ADDENDUM237 (2026-12-10 22:2x UTC id0sess session; Steam-session leg for
+ * target 0, closes ADDENDUM236 finding 3 residual). Client object layout
+ * (swa_network_client_object, 0x358) +0x04 is a dual-role ms stamp slot:
+ * BEFORE establishment (state1) it is the connect epoch (state0 connect
+ * init @0x14018ab9b writes now with +0x08/+0x0c; also rewritten by every
+ * poll intake @0x14018a0c8 -- receipt stamp, never read on the state1
+ * path except via the +0x08 resend gate). Timeout checks in client tick
+ * (0x14018a7a0): state1 now-[+0x04]>0xea60 (60000ms) -> teardown(reason4);
+ * state2 now-[+4]>60000 -> teardown(5); state3 now-[+4]>1000 -> teardown(0).
+ * +0x08 = last state1 mode-0 resend (1s cadence @0x14018aa6b). +0x0c =
+ * state2 session-query cadence (1s @0x14018a947). Control send
+ * mm_network_steam_send_control_message (0x140189a70): 1-byte payload
+ * {mode} on Steam channel 0xf via ctx at [0x140cc5728] slot0, desc
+ * {0x10,8,steam_id}, prio 9; returns 1 iff Steam result==1, result IGNORED
+ * at all client-tick call sites (state0 init + state1 resend). Session
+ * query 0x140189b80: vcall slot+0x28 result 4/5 -> fail, 3+pending>0 ->
+ * ok with *out, else ok with *out still 0. No persisted struct changed. */
+
+/* ADDENDUM238 (2026-12-10 22:2x UTC id0cb session; closes ADDENDUM237
+ * finding 3(a) .pdata-less residual). Client Steam callbacks (client
+ * object 0x358, embedded callback objects at +0x338 session-request /
+ * +0x348 session-failed, ctor 0x14018dde0: leas @0x14018df1c/+0x338,
+ * @0x14018df4f/+0x348 -> msgs 0x4e3/0x4e4 via RegisterCallback IAT
+ * [0x140a97bd8], vtables 0x140b7aa58 / 0x140afdac8):
+ *   client_on_session_request 0x14018ac20 (68B .pdata): this-0x328 =
+ *     client (cb at +0x338); sid = (cbdata[0]==0x10 ? u64[cbdata+8] : 0);
+ *     match sid==[client+0x10] -> forward via ctx [0x140cc5728] slot+0x10.
+ *     NO state check, NO target!=0 check.
+ *   client_on_session_failed 0x14018ac70 (42B .pdata-less leaf to int3
+ *     @0x14018ac9a): client=cb-0x348; sid as above; gate1 sid==[client+0x10]
+ *     @0x14018ac84; gate2 dword[client+0x00]!=0 (state) @0x14018ac8a;
+ *     tail mark_session_failed(client,6) @0x14018ac94.
+ *   ctor zeroes [client+0x00] state @0x14018ddf4 -> gate2 false until
+ *   connect init. Client tick failed-latch read is state-guarded at
+ *   entry @0x14018a7c6 (state==0 skips). No persisted struct changed. */
+
+/* ADDENDUM239 (2026-12-10 22:29 UTC failui session; closes ADDENDUM237
+ * finding 3 reason->UI leg + ADDENDUM238 finding 4 mint-deferral datum).
+ * Client session packet types (handler 0x14023f3a0, drain 0x14023f040):
+ *   type0 = self-create + handshake enqueue [self+0xd8], state3;
+ *   type1 = outer-serialize self+0xc0, state2;
+ *   type2 = fail/handshake-fail: inner [pkt+4] switch -- 4 -> firewall
+ *     text 0x140b19180 (len 0x178), 5 -> "Network timeout" 0x140b19098
+ *     (len 0xf), 6 -> "Disconnected from server" 0x140b19060 (len 0x18),
+ *     else (0,1,2,3,7+) -> "An unknown error occured" 0x140b190c0 (len
+ *     0x18); str32 @[api+0x420] (len @+0x428), state4 @[api+0x41c].
+ * Teardown type2 producer: mm_network_object_client_teardown_notify
+ * (0x14018a580) alloc 0x20, [pkt]=2 @0x14018a61c, [pkt+4]=reason (edx)
+ * @0x14018a622, enqueue [[client-holder]+0x268] (same queue drain reads);
+ * reason sources: literal 0 @0x14018a871/aaae/aafb+shutdown cbaf,
+ * 4 @0x14018aa8e (state1 60s timeout), 5 @0x14018a97b (state2 timeout),
+ * 6 @0x14018a969 (state2 query-fail), latch [client+0x264] @0x14018a81f.
+ * UI consumer: game_state_tick_update_main 0x14084cc80 (r13=api) after
+ * network_session_tick drain @0x14084cea0 -- empty-string sentinel
+ * @0x140ae18ee vs [api+0x420]/len @0x14084ceda-f6; non-empty -> copy +
+ * logic event (edx=1) 0x1406950a0 @0x14084cf8b + [ctx+0x230]=1; empty
+ * -> empty event (edx=0) @0x14084cfea; [api+0x41c] NEVER read here.
+ * Menu slot5 0x14083e420 drains @0x14083e4ed but never reads
+ * +0x41c/+0x420/+0x428 (own census x0) -- fail text surfaces on the
+ * game tick leg only. No persisted struct changed. */
+
+/* ADDENDUM240 (2026-12-10 22:38 UTC connview session; closes ADDENDUM239
+ * finding-2 residual "Connecting-view poll"). swa_mm_network_api is EMBEDDED
+ * at ctx+0x280 in c_application_data (begin_client_connect rcx=lea [ctx+0x280]
+ * @0x14083f23b; begin_as_host @0x14084cb93; drain rcx=lea [r12+0x280]
+ * @0x14083e4e5). Hence menu-side offsets: [ctx+0x69c]==[api+0x41c] state,
+ * [ctx+0x6a0]==[api+0x420] fail-string buf, [ctx+0x6a8]==[api+0x428] len,
+ * [ctx+0x690]==[api+0x410] byte flag, [ctx+0x694]==[api+0x414] dword counter
+ * (KB progress, >>10 formatted %u in menu state2 leg -- PRODUCER NOT located
+ * this session, walk10 census was a harness bug, see PROGRESS).
+ * Menu state machine (virtual_40 0x14083e420, switch @0x14083ecdc on
+ * [ctx+0x69c]): 0 -> localize id 0xc 'Connecting to server...' @0x140b93528
+ * (color 0xff3ce2f4); 2 -> [ctx+0x690]!=0: KB counter + id 0x9cd
+ * 'Downloading mods...' @0x140b0b500, else id 0xd 'Joining game...'
+ * @0x140b93508 (0xff82f43c); 3 -> id 1 (0xff5678c0); 4 -> id 0xb 'Error
+ * connecting to server:' @0x140b934a8 + ' ' + [ctx+0x6a0] fail string
+ * (0xff0000dc, concat 0x14017b9a0 @0x14083eddd) -- VERBATIM reason text on
+ * MENU leg. Draw via 0x1407047e0; common tail sete(state==4) vcall
+ * [rax+0x128] @0x14083f141-15b. Localization: register fn 0x1401f7ce0
+ * (ids 0xb..0x1b @0x1401f7e17-...), accessor 0x1401f7a20 (TLS static
+ * 0x140d0a900), lookup 0x14020e550 (stride 0x18, out str16). State writers:
+ * begin_client_connect 0, handler type1 2 @0x14023f511, type0 3
+ * @0x14023f528, type2 4 @0x14023f491. No persisted struct changed. */
+
+/* ADDENDUM241 (2026-12-10 22:4x UTC kbprod session): mm_network_api mod-download
+   progress triple at api+0x410/+0x414/+0x418 -- the producer behind the menu
+   "[ctx+0x690] gate + [ctx+0x694]>>10 KB" display (ADDENDUM240). api is embedded
+   at ctx+0x280, so ctx+0x690==api+0x410, ctx+0x694==api+0x414, ctx+0x698==api+0x418.
+   +0x410 u8  download_active    (ctor zero @0x14023e7fc; set 1 by accept_apply type-7 leg @0x14084709f when [msg+0x38]!=0; cleared 0 by type-0x11 leg @0x1408466f6; gate cmp @0x14084672a in type-0x10 entry)
+   +0x414 u32 download_bytes     (ctor qword-zero @0x14023e803 [rbp=0 from xor @0x14023e610] covers +0x414..+0x41b; zeroed at download start @0x1408470a7; accumulated per decompressed chunk @0x140846a83 += [rbp+0xd0]; displayed >>10 KB by virtual_40 @0x14083eeb3)
+   +0x418 u32 download_total     (ctor qword-zero @0x14023e803; NO writer in session owners -- reserved/never-set (r15+0x418 in 0x14086d7f0 is a DIFFERENT object's ring header, do-not-merge))
+   Zero discipline: ctor zeros both; begin_client_connect resets ONLY state+len (NOT +0x410/+0x414); teardown/drain touch NEITHER -- stale byte-count persists across connects (recorded shape, no P minted statically). */
+
+/* ADDENDUM242 (2026-12-10 22:44 UTC cmdline session): command-line provenance
+   head for the +connect join target. Chain (all own-capstone): CRT init
+   0x1409ceaec stores GetCommandLineA result -> @0x140ced630 (narrow) and
+   GetCommandLineW result -> @0x140ced638 (wide, stored only); skip fn
+   0x1409ba4e4 reads @0x140ced630 (fallback @0x140ceccc8 static when null),
+   strips the program token (<=0x20 space/quote handling, lead-byte jmp family),
+   returns the tail pointer; __scrt_common_main_seh 0x14095ce34 passes it as r8
+   to WinMain 0x14089bf90 @0x14095cf35 (rcx=imagebase, edx=0, r9d=showcmd);
+   WinMain spills it mov rdi,r8 @0x14089bfc4 (no intervening call/transform),
+   assigns str16 0x14017b4a0 @0x14089c2b5, parse 0x14027bb20 splits on ' '
+   @0x140b87cec via str16_split_by_substring 0x14017c6e0 (strstr 0x14099f958
+   driven; empty tokens between consecutive delims are emitted, not squeezed).
+   Sibling rich-presence twin 0x14027bd10 takes a C string at [rdx+8], gates on
+   strstr offset==0 for '+connect ' @0x140b52288, tails from +9, same two stores
+   [data+0x3e8] / [data+0x22f]=1. No persisted struct changed (head globals are
+   CRT-owned @0x140ced630/@0x140ced638; wide W buffer never read by the skip fn). */
+
+/* ADDENDUM243 (2026-12-10 22:48 UTC session id0sess2): Steam-session target-0
+   own-capstone re-derivation (no persisted struct changed). Client object
+   (0x358B, ctor 0x14018dde0): state dword @+0x00 (0=await-cmd, 1=await-ack,
+   2=established, 3=closing; tick 0x14018a7a0 -- zero target-validity test
+   whole-body: [obj+0x10] refs x7 = 1 store @0x14018ab91 + 6 pass-through
+   loads), connect-time ms @+0x04, resend ms @+0x08, query ms @+0x0c,
+   target steam id u64 @+0x10 (stored unconditionally from connect cmd
+   @0x14018ab91; helper 0x14018db60 carries r8->r14 @0x14018db78 with zero
+   test/cmp, cmd {type0 @+0x00, target @+0x08} into queue client+0x2d0),
+   outbound channel base @+0xd8, packet queue @+0x268 (mutex @+0x280 rel),
+   cmd queue @+0x268+0x68=+0x2d0 (pop 0x140189020), fragment ring @+0x1f0
+   {buf@+0x1f0, cap@+0x1f8, head@+0x1fc, count@+0x200, total@+0x208},
+   fail latch flag @+0x262 + reason @+0x264 (mark_failed 0x14018a010
+   first-writer under mutex @+0x210; tick entry reads latch only when
+   state!=0 @0x14018a7c6), disconnected flag @+0x261 (teardown sole writer),
+   callback objects @+0x338 (msg 0x4e3 request, vt 0x140b7aa58, gate1-only
+   @0x14018ac36 then forward slot+0x10) and @+0x348 (msg 0x4e4 failed,
+   vt 0x140afdac8, gate1 sid==target @0x14018ac84 + gate2 state!=0
+   @0x14018ac8a -- NOT target!=0). State1: 1s resend send_control
+   0x140189a70(target,mode0) result IGNORED @0x14018aa7e, 60s timeout
+   (now-[+0x04]>0xea60) -> teardown(4) @0x14018aa96. Teardown 0x14018a580:
+   type2 packet {reason @pkt+4} into +0x268 queue + Steam close slot+0x18
+   for [+0x10]. Api tick 0x14018c650: poll 0x14018c370 first, then host
+   ring api+0x88 / client ring api+0xa0 ticks under api mutex +0xb8,
+   remove-on-zero. Intake 0x14018a0a0: ch0xf byte1->state2+type0 packet,
+   byte2->mark(6), state1 data cap 0x2000001 else mark(4). */
+
+/* ADDENDUM244 (2026-12-10 22:53 UTC, polltail): mm_network_api_poll_steam_messages
+ * 0x14018c370 (726B/179 insns, own-capstone full body) -- layout pins only, no
+ * persisted struct changed.
+ * Acquire: rcx = api+0xb8 (lea @0x14018c39f, saved [rsp+0x58]) -> 0x14095e8d0
+ * @0x14018c3c5 (.pdata-less leaf: xor edx,edx; jmp 0x14095e6d0). Lock-fail ->
+ * 0x14095ef7c @0x14018c636/63e (genuine process exit, see ADDENDUM 19:11 pin).
+ * Early-out: host count [api+0x98]==0 AND client count [api+0xb0]==0 ->
+ * shared unlock tail @0x14018c5e8.
+ * Drain: rounds counter [rsp+0x30] (init 0 @0x14018c401, inc+store @0x14018c5d0-d6,
+ * cmp 8/jbe @0x14018c5da-dd); channel r12d = 0xf (round 0) else round-1
+ * (@0x14018c407/40f), passed as edx to BOTH recv sites (@0x14018c434/@0x14018c5c2)
+ * AND as the intake channel arg (host r8d @0x14018c556, client edx @0x14018c626).
+ * Batch buffer [rsp+0x80], 64 qword slots (r9d=0x40), count snapshot [rsp+0x38]
+ * (@0x14018c445 store / @0x14018c587 reload); refill iff batch==64 (@0x14018c59b).
+ * Per-message descriptor (rax=msg): +0x00 payload ptr (r15 @0x14018c4cb),
+ * +0x08 len dword (esi/r14d @0x14018c468/c7), +0x10 type dword (==0x10 gate
+ * @0x14018c4ce), +0x18 sid u64 (rsi @0x14018c4d4, else 0 @0x14018c4da).
+ * Stats: accessor 0x140189630 called TWICE per message (@0x14018c46b lock leg,
+ * @0x14018c4af add leg); add writes [rax+0x60] with rax = SECOND return.
+ * Client scan: buf [api+0xa0], cap [api+0xa8] (div r11d @0x14018c505),
+ * head [api+0xac], count [api+0xb0]; match [obj+0x10]==sid -> client intake
+ * 0x14018a0a0 @0x14018c62c (rcx=obj, edx=channel, r8=data, r9d=len,
+ * [rsp+0x20]=tick r13d); client return IGNORED.
+ * Host scan (only on client miss): buf [api+0x88], cap [api+0x90]
+ * (div [rdi+0x90] @0x14018c53a), head [api+0x94], count [api+0x98];
+ * host intake 0x14018b460 @0x14018c560 (rcx=obj, rdx=sid, r8d=channel,
+ * r9=data, [rsp+0x20]=len, [rsp+0x28]=tick); al!=0 short-circuits scan.
+ * Per-message tail @0x14018c573: rcx=msg, rax=[rcx+0xb8], call rax @0x14018c582
+ * -- DO NOT MERGE with the api unlock: rcx is the Steam message descriptor,
+ * +0xb8 is its own fptr slot; target semantics UNWALKED (record by address).
+ * Api unlock single site: rcx=rbx=[rsp+0x58] -> 0x14095e8f4 @0x14018c5eb
+ * (38B owner: sub [rcx+0x4c],1; jne ret; or [rcx+0x48],-1; [rcx+8] chain call).
+ * Mutex object at api+0xb8: +0x48 lock-state dword, +0x4c refcount dword
+ * (unlock body above; acquire leaf jumps 0x14095e6d0 -- not walked).
+ */
+
+/* ADDENDUM245 (2026-12-10 22:57 UTC importcensus) -- raw-Winsock HTTP
+ * connector chain layouts (own capstone scratch/importcensus_2300/).
+ * addrinfo node (from getaddrinfo result, rbx): +0x04 fam dword,
+ * +0x08 type dword, +0x0c protocol dword, +0x10 namelen dword,
+ * +0x20 sockaddr* (connect arg), +0x28 next* (list walk; null=list end).
+ * getaddrinfo hints (stack [rbp-0x59], 0x10B): +0x00 fam dword
+ * (=4 AF_INET via [rbp-0x51]=1 when host empty, else 0=AF_UNSPEC),
+ * remaining pad/type/flags/protocol zeroed; socktype field is the
+ * 0x10B slot at [rbp-0x59]+? -- only fam pin is load-bearing.
+ * ctx (rsi in 8f4850 / r15 frame arg; rcx in 1c4d00): +0x08 status-ptr
+ * (state dword stored: 0 ok / 2 fail / 13 timeout), +0x10/+0x18 fd_set
+ * src ptrs (4x128B memcpy sources in select-wait), +0x20/+0x28 rcv-ms
+ * qword+dword pair, +0x30/+0x38 snd-ms pair (SO_RCVTIMEO/SNDTIMEO),
+ * +0x38 callback obj (vt+0x10 sock-notify / vt+0x20 cleanup).
+ * Wrapper 1c4ba0 status word: *[r15] dword 0 on success (rax!=-1),
+ * 2 on fail-default; passed-in nonzero preserved on fail leg.
+ * Owner 1c70e0 cache fields: +0x240 cb-obj*, +0x250 subobj,
+ * +0x270 host str16 (buf reused when len>=0x10 else SSO inline),
+ * +0x280 cache-valid byte/qword, +0x290 cached sock dword,
+ * +0x1fc/+0x200 timeout/flag scalars.  sock cache: ctx+0x4c dword
+ * (http client 18f260: -1-ish invalid sentinel, >=0 valid handle;
+ * DAT_140cff55c in_addr-dword cache beside it).
+ */
+
+/* ADDENDUM246 (2026-12-10 23:01 UTC session httptail) -- async httplib
+ * SocketStream (vt 0x140ba14d8, COL 0x140bc83a0, TD
+ * .?AVSocketStream@detail@httplib@@) + ClientImpl process-request
+ * (vt 0x140b663f0) gate + blocking-http poll feed loop. Field
+ * offsets below are own-capstone pins; do not merge slot bodies
+ * (slot1 delegates to select_retry helper; slot2 inlines select; 
+ * slot3 buffered-read; slot4 single-send; slot5 peername).
+ * SocketStream object (alloc 0x58 per slot0 dtor free @
+ * 0x1401c5e1c; base subobject at this+0x30 freed via 0x1401712b0
+ * @0x1401c5e12): +0x00 vt* (0x140ba14d8), +0x08 sock uintptr_t
+ * (this+8: select/send/recv/getpeername sock arg; cleared only 
+ * by owner close legs, SocketStream itself never writes it),
+ * +0x10 sec dword (slot1 select timeout sec via [rcx+0x10]),
+ * +0x18 usec dword (slot1 usec), +0x20 sec dword (slot2 timeout
+ * pair sec @[rsp+0x30] from [rcx+0x20]), +0x28 usec dword (slot2),
+ * +0x30 ring buf ptr (slot3 fast-path src / refill dst 0x1000B),
+ * +0x48 ring pos qword (slot3 cursor; cleared on refill),
+ * +0x50 ring end qword (slot3 end; =n on partial-record leg).
+ * Vtable slots (0x140ba14d8): s0 dtor 0x1401c5df0 (71B, frees
+ * this+0x30 subobj + 0x58 alloc when flag&1), s1 is_readable
+ * 0x1401c5e90 (32B), s2 wait_readable 0x1401c5eb0 (149B),
+ * s3 read 0x1401c5f50 (261B, 0x1000 ring, 0x7fffffff clamp),
+ * s4 send 0x1401c6060 (139B, SINGLE send no loop, EINTR-only
+ * retry), s5 getpeername 0x1401c60f0 (167B, getpeername+
+ * ntohs+numerical getnameinfo flags=2), s6 0x1401c6200
+ * (5B .pdata-less: mov rax,[rcx+8]; ret -- sock getter,
+ * recorded by address, not filed as function).
+ * ClientImpl process-request (0x1401c7c20 owner): +0x50 sock
+ * qword (-1 invalid; shutdown(2)/closesocket stale legs),
+ * +0x58 mutex (acquired second; lock-fail -> exit helper),
+ * +0xa8 mutex (acquired first), +0xf8 active-refcount qword
+ * (inc on skip-out, dec in teardown; ==0 clears +0x100),
+ * +0x100 start-ms dword (0x140963f68 stamp), +0x104 busy byte
+ * (=0 at entry; teardown keeps-conn test input), +0x118 header
+ * tree root ptr (copy source; sentinel byte +0x19), +0x1f8
+ * keep-alive byte (teardown condition input via [rsp+0x20]).
+ * Status word (r9/r12 caller dword*): *status 0->1 on failed
+ * dispatch when bl==0 (@0x1401c7fd4-db); 2/13 states live in
+ * connect ctx (ADDENDUM245), do not merge.
+ * Blocking poll ctx (0x14018f3e0 logical body, split .pdata):
+ * +0x4c sock dword (movsxd sign-extended; -1-ish invalid),
+ * +0x70 bucket array ptr, +0x78 mask qword (bucket mask-1),
+ * +0x80 cursor qword (advanced on destroy), +0x88 count qword
+ * (0 -> early-out; decremented per destroy), recv buf 0x800B
+ * at [rsp+0x250] frame, select timeout {1,0} stack pair.
+ * Conn (0xe0 alloc, ADDENDUM245 carried): +0x00 state dword
+ * (2 recv-closed-pending / 6 done), +0x08 handler obj ptr
+ * (vt+0x10 completion cb on state2->6), +0x8c closed-notified
+ * byte, +0x94 content-length dword (-1 = unknown gate).
+ */
+
+/* ADDENDUM247 (2026-12-10 23:07 UTC session feedhead) -- blocking-HTTP
+ * feed state machine (0x14018f790 logical body) + stream write-all
+ * loop (0x1401c5700). Conn object (0xe0 alloc, request_init
+ * 0x14018ea80 @0x14018ebcc [rax]=ebp=0 init state):
+ * +0x00 state dword (0=status,1=headers,2=body,3=chunk-len,
+ * 4=trailers,5=trailer-cleared,6=done; feed transitions write
+ * only 2 @0x14018f8b9 / 3 @0x14018f865 / 4 @0x14018f944 /
+ * 5 @0x14018f88f / 6 @0x14018f84b,@0x14018f9a3; 0x14018fe70 head
+ * writes 0 @0x14018fea7 on status 0x64), +0x08 handler obj ptr
+ * (vt+8 data cb / vt+0x10 completion cb; +0x18 cb ctx),
+ * +0x30/+0x58/+0x78-hash/+0xa0-line/+0xc0 strings (destroy
+ * 0x14018e980 frees in that order), +0x54 status-code dword
+ * (0x14018fe70 reads ==0x64), +0x88 body-bytes-so-far dword,
+ * +0x8c chunked byte (==0 content-length leg), +0x90 chunk
+ * remaining dword (strtol16 @0x14018f880), +0x94 content-length
+ * dword (-1 unknown), +0x98 flag byte (=0 init @0x14018ec72;
+ * 0x14018fe70 clears @0x14018fec0 -- semantics unwalked),
+ * +0xa0 line-accumulator str16 (push_char 0x140172e40 fast leg;
+ * cleared @0x14018f8d9), +0xb0 trailer-len qword ([+0xb0]==0
+ * gate @0x14018f83a), +0xc0 trailer str16 (cleared @0x14018f895).
+ * Feed return = len_in - edi_remaining (epilogue @0x14018f9da);
+ * invalid state (outside 0..6 handled legs incl 2) falls to
+ * @0x14018f9c3 loop-test without consuming -- in-feed spin.
+ * Stream write-all (0x1401c5700): stream vt+0x20 send loop
+ * rbx+=n until rbx==len, js->false; zero-return re-loop shape
+ * recorded (no progress guard @0x1401c5748).
+ */
+/*
+ * ADDENDUM248 (2026-12-10 23:12 UTC clihttp): blocking-client HTTP
+ * response parsers field semantics (conn obj 0xe0, fed by
+ * network_http_client_feed_received 0x14018f790 LF dispatch):
+ * +0x00 state dword (0/1/2/3/4/5/6; status sets 1 @0x14018fb88,
+ * headers sets 2-or-3 @0x140190002, 100-continue sets 0
+ * @0x14018fea7), +0x10 method str16 ([+0x28] cap; HEAD gate
+ * len==4 + qword 0x44414548 @0x14018ffb3), +0x28 method cap,
+ * +0x30 status-protocol str16 ([+0x40] len, [+0x48] cap;
+ * HTTP/1.0 len9 @0x14018fb24-3f / HTTP/1. prefix @0x14018fb6a),
+ * +0x50 protocol-version dword (10 or 11 @0x14018fb85; 11 =
+ * keep-alive default @0x14018ff08), +0x54 status-code dword
+ * (atoi @0x14018fafd; range 100..1003 @0x14018fb00-08),
+ * +0x58 status-text str16, +0x78 headers map (find
+ * 0x1409494f0, insert 0x14093ad20; lookup 0x14018f660,
+ * insert-finalize 0x14018fc40), +0x88 body-bytes-so-far dword,
+ * +0x8c chunked flag byte (1=chunked @0x14018fefb),
+ * +0x90 chunk-remaining dword (-1 unset @0x14018ff02; strtol16
+ * @0x14018f880), +0x94 content-length dword (-1 unknown
+ * @0x14018fece; atoi verbatim @0x14018ff7a -- NEGATIVE VALUES
+ * NOT VALIDATED: feed leg @0x14018f94c-63 cmovg clamps only
+ * when remainder>edi, negative esi delivered/wraps edi),
+ * +0x98 close-out flag byte (connection close/keep-alive
+ * @0x14018ff56; read-to-EOF fallback @0x14018ffda),
+ * +0xc0 pending-header-line str16 ([+0xd0] len, [+0xd8] cap;
+ * 0x14018fc40 insert; continuation via 0x1401730c0 @0x140190085).
+ * Helpers: atoi 0x1409b78b4 (radix-10, E8 x42 own census, CRT
+ * lane unclaimed -- do not file from A), header-get
+ * 0x14018f660, insert-or-finalize 0x14018fc40.
+ */
+
+/*
+ * ADDENDUM249 (2026-12-10 23:15 UTC handlercb): blocking-client HTTP
+ * transfer-handler struct (stack frame in mm_http_manager_task::execute
+ * 0x140190180, installed as [conn+8] by conn_init 0x14018ea80
+ * @0x14018ebce mov [rax+8],rdi):
+ * +0x00 -- NULL-stub fn 0x14008fce0 (ret 0 leaf; no feed reader
+ *   pinned -- headers reads [+0x00] @0x14018ffe5 as its first cb;
+ *   see finding 5) -- feed reader pins: [+0x08] @0x14018f915/
+ *   @0x14018f96a (data cb, called with rcx=conn, rdx=[+0x18] task,
+ *   r8=buf, r9d=signed len esi), [+0x10] @0x14018f9a9/
+ *   @0x14018f851/@0x14018ffe5 (done cb, rcx=conn, rdx=[+0x18]),
+ * +0x18 -- task/ctx ptr (rbx, the mm_http_manager_task; data cb
+ *   appends to [task+0xe8] str16, len [task+0xf0]; done cb sets
+ *   [task+0xe0]=1).
+ * Live bodies (run-installed only; E8/E9 x0 each):
+ * data 0x1401900d0 (17B+129B frags; len<=0 early-ret @0x1401900d3;
+ * per-byte append loop @0x140190100-149, reserve 0x14017ca10 x1
+ * sole E8 @0x14019011a), done 0x140190170 (ownerless 10B leaf).
+ * Handler struct is NOT a vtable: plain fn-ptr fields + ctx ptr.
+ * run stack-handler fields: [rsp+0x30]=+0x00 stub, [rsp+0x38]=+0x08
+ * data, [rsp+0x40]=+0x10 done, [rsp+0x48]=+0x18 task;
+ * [rsp+0xb8] poll-loop gate (conn count? see run @0x140190324).
+ */
+
+/*
+ * ADDENDUM250 (2026-12-11 00:0x UTC http2live): blocking-HTTP conn
+ * zero-body completion state (fields pinned by headers 0x14018fe70 +
+ * feed 0x14018f7b2 + poll 0x14018f3e0 own disasm; see PROGRESS-A
+ * ADDENDUM250 finding 1 for the live trace):
+ * +0x00 state (0 status / 1 headers-accum / 2 body / 3 chunk-len /
+ *   4 trailers / 5 trailers-done / 6 done)
+ * +0x8c byte chunked-flag (headers sets 1 iff Transfer-Encoding
+ *   chunked; poll closed-peer gate requires 0)
+ * +0x88 dword body-received counter ([+0x88]+=esi per CL leg)
+ * +0x90 dword chunk-remaining (chunked leg; -1 initial when chunked)
+ * +0x94 dword content-length target (-1 = none/close-delimited;
+ *   headers stores atoi verbatim @0x14018ff7a incl. negative; forced
+ *   0 by status 204/304/1xx or HEAD @0x14018ffbb)
+ * +0x98 byte close-new-conn flag (headers @0x14018ff56; close-out
+ *   read @0x14018ffd1-da sets 1 when !close && !chunked && target==-1)
+ * COMPLETION RULES (feed): CL leg @0x14018f94c: esi=min(edi,
+ *   target-received); state6+done iff received+esi==target -- taken
+ *   ONLY when the CL leg executes (edi>0 at leg entry). If headers
+ *   finalize ends exactly at recv-buffer end (edi==0 @0x14018f9c3),
+ *   the leg never runs, state stays 2 with target==0.
+ * POLL closed-peer (recv==0) @0x14018f4c8-e5: state6 -> destroy;
+ *   else require state==2 && !chunked && target==-1 -> state6+done+
+ *   destroy; ELSE throw "Connection closed unexpectedly" @0x14018f63b
+ *   (0x140b86768). P70: target==0 (CL:0 / forced-zero) + exact-end
+ *   headers + close => throw escapes run 0x140190180. Live-proven:
+ *   zerocl / noc204empty throw; zeroclx (+1 trailing byte) and
+ *   noc204 (+5 body bytes) succeed -- boundary is edi>0 at finalize.
+ * Negative target (-5): CL leg esi=-5, handler data-cb len<=0
+ *   early-ret (0x1401900d0), received==target -> state6 success
+ *   (live negcl status=1 len=0). Negative chunk (-3) with in-buffer
+ *   trailers completes normally (live negchunk status=1); without
+ *   trailers throws closed (negchunk2). No handler-side memcpy harm
+ *   on any live variant -- all negative-len legs early-ret in data cb.
+ */
+
+/* ADDENDUM251 (2026-12-11 00:17 UTC session p70cons): consumer-catch chain
+ * for the throw out of mm_http_manager_task::execute 0x140190180 (P70).
+ * thread_task_queue (worker-A:185): worker_proc 0x14017d660 dispatch
+ *   [task]=pop; call [vt+8] @0x14017d786; [task+0xb0]=0; [task+8]=1.
+ *   Unwind flags=2 (UHANDLER only) -> NO C++ catch possible in worker.
+ * execute unwind flags=3 (EH+UH), HD RVA 0xc0c5bc obfuscated form;
+ *   body has no catch pad (poll @0x140190334, deadline @0x140190346).
+ * Thread entry: ctor 0x14017d220 -> thunk 0x140956750 -> wrapper
+ *   0x1409b771c (CreateThread 0x140a97210) -> trampoline 0x1409b75e4
+ *   (pcguard [0x140a97c18] plain jmp) -> thunk call [rbx+8].
+ * Terminus: SetUnhandledExceptionFilter installed @0x1401cc50c.
+ * Poll select correction: timeval at [rsp+0x30] is {0,0} (zeroed via
+ *   r15 @0x14018f43c); [rsp+0x40]=1 is fd_count, NOT tv_sec.
+ * Keep-alive CL:0 (Wine live): status stays 0 (pending) on held socket;
+ *   throw only at EOF. Native predict: deadline timeout status=2.
+ * No persisted struct changed; comment-only block.
+ */
+
+/* ADDENDUM252 (2026-12-11 00:22 UTC session crashfilt): crash-filter outcome
+ * for the P70 uncaught throw (settles ADDENDUM250/251 residual (i)).
+ * Filter: crash_unhandled_exception_filter 0x1401cc760 (26B): trigger(rcx,
+ *   'unhandled_exception') then return 1 (EXCEPTION_EXECUTE_HANDLER) --
+ *   OS terminates process; filter itself calls no Terminate/Exit/re-raise.
+ * Vectored: crash_vectored_exception_handler 0x1401cc780 (107B): fatal codes
+ *   {0xc0000409,0xc0000374,0xc00000fd} + !debugger -> trigger + TerminateProcess
+ *   (GetCurrentProcess(), code); ALL other codes (incl 0xe06d7363 C++ throw)
+ *   return 0 (CONTINUE_SEARCH). No Continue handler registered (no import).
+ * Common: crash_report_trigger 0x1401cc8b0: single-flight lock [state+0x68]
+ *   (loser Sleep 60000 then return 0 silently); copies CONTEXT (0x4d0 B) +
+ *   EXCEPTION_RECORD (0x98 B) from EXCEPTION_POINTERS to state; dispatches
+ *   to worker thread via events [+0x10]->[+0x18](60000)->[+0x20](INF) OR
+ *   inline minidump+send-thread. Return discarded by all 6 callers.
+ * Worker: crash_reporter_worker_thread 0x1401ccb20: Wait([state+0x10],INF)
+ *   -> crash_minidump_write 0x1401ccbe0 -> SetEvent([+0x18]) -> spawn send
+ *   0x1401d11b0 (stack 0x40000) -> helper 0x1401d11d0 (MessageBoxW) -> Wait
+ *   30000 -> SetEvent([+0x20]) -> loop.
+ * Dump: crash_minidump_write 0x1401ccbe0 (963B): MiniDumpWriteDump flags
+ *   0x1024 @0x1401cce03, valid byte [state+0x21dca9]=bool(ret); JSON payload
+ *   + .log written. Crash thread title 'mm_crash' @0x140b8ecc0 (sighted).
+ * _CxxThrowException 0x1409a1020: RaiseException(0xe06d7363,...) @0x1409a10aa;
+ *   returns only if dispatch yields CONTINUE_EXECUTION (needs Continue VEH).
+ * P70 consequence: CL:0-exact-end throw -> VEH SEARCH (0) -> filter return 1
+ *   -> dump+send completes on worker -> process terminates handled. No re-raise.
+ * No persisted struct changed; comment-only block.
+ */
+
+/*
+ * ADDENDUM255 (2026-12-11 00:35 UTC session pollmsg) -- SteamNetworkingMessages
+ * descriptor ([msg] filled by ctx recv slot+8 into [rsp+rbp*8+0x80] batch):
+ *   +0x00 data ptr (r15 @0x14018c4cb), +0x08 len dword (esi/r14d),
+ *   +0x10 sentry-size gate ==0x10 @0x14018c4ce, +0x18 steam-id u64 (rsi else 0),
+ *   +0xb8 release fnptr -- poll @0x14018c57b loads rax=[msg+0xb8], rcx=msg,
+ *   call rax @0x14018c582 exactly once/message after intake returns (client-hit/
+ *   host-hit/host-miss all join @0x14018c573). Intakes copy payload synchronously
+ *   before return (see SYMBOLS-A ADDENDUM255), release-after-copy is safe.
+ * No persisted struct changed; comment-only block.
+ */
+
+/* ADDENDUM256 (2026-12-11 00:4x UTC session freshlead256): low-hit A-row re-verifies.
+ * ring_0x28_pair_clear 0x14089d240: ring {buf+0,cap+8,head+0xc,count+0x10},
+ *   elem 0x28 {ptrA+0, lenA dword+8, ptrB+0x10, lenB qword+0x18} -- len-gated frees.
+ * ring_0x20_string_pair_clear 0x14089d2f0: same header, elem 0x20 str16 pair
+ *   {ptrA+0,lenA+8,ptrB+0x10,lenB+0x18} -- unconditional frees. Distinct bodies.
+ * has_supported_asset_extension 0x140212050: 12-extension suffix set
+ *   (.xml/.ogg/.mesh/.phys/.anim/.glslv/.glslf/.glslh/.txtr/.png/.txt/.bin),
+ *   case-sensitive byte compares, last-dot via 0x1409a5050.
+ * No persisted struct changed; comment-only block.
+ */
+
+/*
+ * ADDENDUM257 (2026-12-11 00:4x UTC session fresh257): network serialize
+ * field layouts (own-capstone bodies; stream = buf@+8, remaining@+0x10,
+ * mode@+0x14 (0=read,1=write), advance = buf+=size, remaining-=size;
+ * every field guarded remaining>=size, silently skipped if short).
+ * fast_travel (shared body 0x1402203d0, s2c vt 0x140b62720 +
+ *   c2s vt 0x140b577d0 slot0 both): payload 0x18B @obj+0x10 (movups+movsd),
+ *   bool @obj+0x28 (sete-normalized). send_chat (0x1402319f0): str16 @obj+0x10
+ *   via tail-jmp 0x1401889c0 only. debug_spawn_vehicle (0x140232430):
+ *   base 0x140188bb0 @+0x10, str16 @+0x90 via 0x1401889c0. debug_spawn_character
+ *   (0x140232460): u64@+0x90, u32@+0x98, u32@+0x9c, bool@+0xa0, u32@+0xa4.
+ *   spawn_creature (shared body 0x1402325e0, creature vt 0x140b9e600 +
+ *   debug_spawn_animal vt 0x140b8a268 slot0): u32@+0x90, u32@+0x94.
+ *   c2s_envelope (0x14023ca90): u16 sender peer_id @+0x10 (guard 2), tail
+ *   inner factory 0x140234dd0 at [obj+0x18]. mm_thread_object (0x14017cd90):
+ *   mutex @+0x20, stop byte @+0x70, handle block @+8.
+ * No persisted struct changed; comment-only block.
+ */

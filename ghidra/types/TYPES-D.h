@@ -9558,3 +9558,927 @@ struct pw_companion_pe_header { /* exe/dll/server re-verified vs session887; com
    evidence class). Reopen only when CONFLICTS/REJECTED mtimes move past
    2026-12-10T18:49:13Z, a new dump/symptom appears, or a human prioritizes
    a live/owner item. */
+
+/* session899 (2026-12-10 21:47 UTC): validator-regeneration gated re-check
+   only -- no new angle, no SYMBOLS appends (session899.py/out.txt,
+   TOTAL FAILS=0). Trigger fired: CONFLICTS.md 366213B mtime
+   2026-12-10T21:45:38.238265Z + REJECTED.txt 79262B mtime
+   2026-12-10T21:45:38.178265Z (first regen past the 18:49:13Z state
+   sessions893-898 inherited); overrides.txt 2502B mtime
+   2026-12-08T21:16:15Z unchanged. All 3 session893 drift rows RESOLVED
+   (CONFLICTS-D == SYMBOLS-D last, stale names gone from rows):
+     0x14028ab50 audio_apply_underwater_eq_preset (was c_audio_positional_manager::aux_slot1_eq_preset)
+     0x14028ad80 audio_channel_apply_lowpass_filter (was audio_positional_preplay_aux_send)
+     0x14085f6a0 network_event_ring_dispatcher (was audio_mood_event_apply_handler_in_mega)
+   Full literal drift recount (2822 conflict rows, 378 D-named): 0 drifts
+   (session893 census was 2756/347 with 3 drifts). Interior 0x14086063c
+   row clean (D label == SYMBOLS-D last; REJECTED 1 interior row stands;
+   0 overrides rows for all 4 VAs). crash.dmp 149253B SHA-256
+   5c29bde2adb9dbd99b76d46a18c0ecf0bbdb8a88c4433aa4c31a55aa378fb350
+   (unchanged since session864 parse). SYMBOLS-D 1389 ^0x lines (no
+   appends). Next fix number #434 deliberately NOT minted (verification
+   only; no new evidence class). Reopen only when CONFLICTS/REJECTED
+   mtimes move past 2026-12-10T21:45:38Z with new D rows, a new
+   dump/symptom appears, or a human prioritizes a live/owner item. */
+
+/* session900 (2026-12-10 21:48 UTC): gated validator re-check only -- no new
+   angle, no SYMBOLS appends (session900.py/out.txt, TOTAL FAILS=0).
+   Validator state unchanged since session899: CONFLICTS.md 366213B mtime
+   2026-12-10T21:45:38.238265Z, REJECTED.txt 79262B mtime
+   2026-12-10T21:45:38.178265Z, overrides.txt 2502B mtime
+   2026-12-08T21:16:15Z. All 3 session893 drift rows still RESOLVED
+   (CONFLICTS-D == SYMBOLS-D last, stale names gone from rows):
+     0x14028ab50 audio_apply_underwater_eq_preset (was c_audio_positional_manager::aux_slot1_eq_preset)
+     0x14028ad80 audio_channel_apply_lowpass_filter (was audio_positional_preplay_aux_send)
+     0x14085f6a0 network_event_ring_dispatcher (was audio_mood_event_apply_handler_in_mega)
+   Full literal drift recount (2822 conflict rows, 378 D-named): 0 drifts
+   (session899 fired-clean stands verbatim). Interior 0x14086063c row
+   clean (D label == SYMBOLS-D last; REJECTED 1 interior row stands;
+   0 overrides rows for all 4 VAs). crash.dmp 149253B SHA-256
+   5c29bde2adb9dbd99b76d46a18c0ecf0bbdb8a88c4433aa4c31a55aa378fb350
+   (unchanged since session864 parse). SYMBOLS-D 1389 ^0x lines (no
+   appends). Next fix number #434 deliberately NOT minted (verification
+   only; no new evidence class). Reopen only when CONFLICTS/REJECTED
+   mtimes move past 2026-12-10T21:45:38Z with new D rows, a new
+   dump/symptom appears, or a human prioritizes a live/owner item. */
+
+/* session901 (2026-12-10 21:49 UTC): gated validator re-check only -- no new
+   angle, no SYMBOLS appends (session901.py/out.txt, TOTAL FAILS=0).
+   Validator state unchanged since session899/900: CONFLICTS.md 366213B mtime
+   2026-12-10T21:45:38.238265Z, REJECTED.txt 79262B mtime
+   2026-12-10T21:45:38.178265Z, overrides.txt 2502B mtime
+   2026-12-08T21:16:15Z. All 3 session893 drift rows still RESOLVED
+   (CONFLICTS-D == SYMBOLS-D last, stale names gone from rows):
+     0x14028ab50 audio_apply_underwater_eq_preset (was c_audio_positional_manager::aux_slot1_eq_preset)
+     0x14028ad80 audio_channel_apply_lowpass_filter (was audio_positional_preplay_aux_send)
+     0x14085f6a0 network_event_ring_dispatcher (was audio_mood_event_apply_handler_in_mega)
+   Full literal drift recount (2822 conflict rows, 378 D-named): 0 drifts
+   (session899 fired-clean stands verbatim). Interior 0x14086063c row
+   clean (D label == SYMBOLS-D last; REJECTED 1 interior row stands;
+   0 overrides rows for all 4 VAs). crash.dmp 149253B SHA-256
+   5c29bde2adb9dbd99b76d46a18c0ecf0bbdb8a88c4433aa4c31a55aa378fb350
+   (unchanged since session864 parse). SYMBOLS-D 1389 ^0x lines (no
+   appends). Next fix number #434 deliberately NOT minted (verification
+   only; no new evidence class). Reopen only when CONFLICTS/REJECTED
+   mtimes move past 2026-12-10T21:45:38Z with new D rows, a new
+   dump/symptom appears, or a human prioritizes a live/owner item. */
+
+/* session902 (2026-12-10 21:52 UTC): byte-exact apply specs for fixes #30/#43
+   (refines sessions58/863; methods session902.py/902b.py drafts superseded by
+   session902c.py -> session902c_out.txt, TOTAL FAILS=0). CORRECTIONS to drafts:
+   (a) no .text raw/virtual slack exists (rawsz==rounded VS, file slack 0,
+   .rdata VA == page-end(.text VS)): stubs CANNOT live in .text; new '.dcode'
+   section at EOF (VA 0x140d8f000, rawptr=EOF 0xd50400, VS=rawsz=0x200,
+   NumberOfSections 7->8, SizeOfImage 0xd8f000->0xd90000, 8th hdr @0x358 fits
+   168B slack). Existing sections move nowhere -> .pdata/.reloc (RVA-based,
+   44846 entries, 0 into stub RVAs) untouched; security dir empty; checksum 0.
+   (b) #30 entry needs the 8B window @28964c (jmp Rel5 + 3 nop): fade-flag byte
+   store c6 41 54 01 is replayed FIRST in stub (aa310 needs it even on bail),
+   jb covers lea+call+jmp(14B, rel8 0x0e); counter-clear 44 89 65 5c sits AFTER
+   bail target so bail skips it. Entry bytes e9 af 59 b0 00 90 90 90.
+   (c) #43 entry is 5B @ab714 (e9 27 39 be 00): stub replays the
+   mov rcx,[rbp-0x30]/test/je(+5)/call 0x1409b6ac0 block verbatim on BOTH
+   paths (final stubs 33B @0x140d8f000 / 50B @0x140d8f040 in session902c_out).
+   (d) #43 failure-mode only: load-success-with-zero-tiles (al==1, [chan+0x28]==0)
+   still reaches div @ab833; optional +12B modulo extension of the stub normal
+   path is documented in session902c, NOT folded into the base spec.
+   PROPOSED only -- nothing under game/ modified. */
+
+/* session903 (2026-12-10 21:58 UTC): fold session902's documented-optional
+   +12B zero-tile extension into fix #43 (methods session903.py ->
+   session903_out.txt, TOTAL FAILS=0). Extended #43 stub (62B @0x140d8f040,
+   in .dcode page, entry jmp e9 27 39 be 00 @ab714 unchanged):
+   84 c0 / 74 1f (je bail @+35) / replay-NORMAL free block / NEW:
+   48 8b 06 48 8b 08 83 79 28 00 74 05 (mov rax,[rsi]; mov rcx,[rax];
+   cmp [rcx+0x28],0; je bail) / e9 c0 c6 41 ff (jmp 0x1401ab723) /
+   bail: free replay / mov rcx,rsi / call 0x1408d8cf0 / jmp 0x1401aba26.
+   Covers load-success-with-zero-tiles ([chan+0x28]==0 -> #DE at div
+   @0x1401ab833) in addition to load failure. No new fault class: the
+   deref pattern is the original code's own ([rcx+0x38/40/44/48/4c/55]
+   stores @ab729-ab76a all deref [[rsi]] the same way). Resume-loop div
+   @ab78a needs no guard (count-gated @ab777 jbe). PROPOSED only. */
+
+/* session918 (2026-12-10 22:20 UTC): [r8+0x14] sender-field writer census for
+   fix #190 (voice pitch idiv @0x14085ffac). TOTAL FAILS=0 (session918.py).
+   Relay2 ev+0x48 = xmm12(1000.0f [0x140bb4ce4], single dest @0x14085f797,
+   0 dests in 0x140856000..0x14085684c) - [r8+0x14] @0x140856812, stored
+   [rsp+0x30] @0x14085682a, creator 0x14022bbe0 -> [ev+0x48]. Relays 1/3
+   ev+0x48 = xmm4 = 0.0 (real writes: @0x140856550 head-loop + @0x14085666a
+   post-loop, re-zeroed before relay3 @0x1408568ce; session918 window bug
+   (0x140856550 < 0x14085f600) initially hid them, corrected). [r8+0x14]
+   writer: player-shaped ctor 0x14023f880 zeroes [rcx+0x10]=0 @0x14023f89b
+   (+0x14 inside the [rcx+0x10] qword store @0x14023f89b..9f); NO other
+   [reg+0x14] heap store with a player-object receiver exists in mega
+   0x14085f000..0x140868000 or TU 0x14023f000..0x140240000 (sole hit
+   [rbp+0x10] stack @0x140865bf3); no +0x18/1c/20 float-field stores in mega
+   (0 hits -- speaker pos/range fields are net-deserialized, F-lane).
+   So honest ev+0x48 in {0.0} U {1000.0 - [r8+0x14]}; ctor-default gives
+   ev+0x48=1000.0 -> edi=3838976.. safe. #DE bands need [r8+0x14] ~
+   914.73/880.60/897.67/... (every 34.13 step) or NaN/inf sender float.
+   Fix #190 premise NARROWED, not discharged (computed-base/net writer
+   outside census = F-lane sender emit, still open). PROPOSED only. */
+
+/* session919 (2026-12-10 22:28 UTC): CORRECT session918 [r8+0x14] object
+   identity. Relay2 [r8+0x14] object is the cd030 holder inner (0x30 POD,
+   light-tick copied @0x14086c7aa-81c: [rcx+0x10] DWORD init 0 @c7c7, [rcx+0x14]
+   BYTE init 1 @c7ca, copy [+0x10] DWORD @c7f9 / [+0x14] BYTE @c802 from
+   cd048 pointee r12; cleanup frees inner edx=0x30 @0x14086c980 + wrapper
+   edx=0x10 @0x14086c98d, [rcx+0x28] bool @0x14086c8d3). NOT ctor 0x14023f880
+   (0x1a8 player record, spawn alloc @0x14023f955) -- session918 cited the
+   wrong ctor; conclusion (no in-exe float writer) survives via
+   session393-400 chain (SYMBOLS-D line 611) + this session's zero censuses:
+   ZERO movss [reg+0x14] in mega 0x140855e20..0x14085e91c and in cleanup
+   owner 0x14086a4c0..0x14086cf9a; ZERO stores to cd030-family header fields
+   whole-text. Polymorphic 0x30 message family (inner ctors 0x14021ee60
+   type 0x1b vt 0x140b01550 / 0x14021f380 type 0xf vt 0x140b899d0 /
+   0x14021f470 type 0x11 vt 0x140b7c8e8; deser slot0 0x14021ee90 shared /
+   0x14021f4a0; verbatim [r8/r9+0x14] DWORD @0x14021eedd/@0x14021f4f8) is a
+   DIFFERENT family -- do not cite as relay2 writer. cd048 inner (0x20,
+   alloc ecx=0x20 @0x14086c4d6, [rsi+0x18] dist2 movss @0x14086c55f) deser
+   vt 0x140b4b478 slot0 0x140221470 bulks [r8+0x10]..[r8+0x27] (24B) from
+   wire -- upper bytes of holder +0x14 originate there; honesty bound rests
+   on session393-400 upstream byte semantics, not byte copy alone. #190
+   premise REFINED (byte-valued honest field; bands need malformed wire
+   DWORD, not honest float). PROPOSED only. */
+
+/* session920 (2026-12-10 22:34 UTC): close session919 finding-3 deferral --
+   0x30 message family +0x14 hygiene. RTTI (pefile COL->TD): vt 0x140b01550
+   c_server_to_client_event_set_vehicle_button_float_input type 0x1b; vt
+   0x140b899d0 c_server_to_client_event_attach_character_to_ladder type 0x0f;
+   vt 0x140b7c8e8 c_server_to_client_event_attach_to_handle type 0x11. CORRECTION
+   to session919: deser 0x14021ee90 is shared by FOUR vts (0x140af12b8 type 0x1d
+   hopper, A, 0x140b0f818 type 0x1c tank, B) -- B's slot0 IS 0x14021ee90; the
+   dedicated body 0x14021f3b0 belongs to vt 0x140b924b0 type 0x10
+   detach_character_from_ladder (sole .rdata qword hit). C deser 0x14021f4a0
+   (sole hit vt C). Field maps (mode byte [ctx+0x14], remaining-length guards
+   only): A/B-shared 21ee90: +0x10 WORD, +0x14/+0x18/+0x1c/+0x20/+0x24/+0x28/
+   +0x2c DWORDs in order; type0x10 21f3b0: +0x10 WORD, +0x14 DWORD, then
+   12B block +0x18 QWORD/+0x20 DWORD; C 21f4a0: +0x10 WORD, +0x14..+0x24
+   DWORDs, then BYTE bools +0x29/+0x2a/+0x28 (sete-normalized). Factory
+   0x140228c00..0x14022b6d4 (recv mega, slot0-call @0x140228db7 then ring-push
+   @0x140228df3) + sender-side inline ctors 0x14022c540 (A) fill from callers;
+   mega creators @0x140856e99/705f/71bf (alloc 0x30, ctor, push 0x1408b8fa0).
+   Dispatch: mega JT RVA 0x8682bc idx type-1: 0x1b->0x140860a4c, 0x0f->
+   0x140860cf1, 0x11->0x140860d96. Handler +0x14 use: A (0x14077b430):
+   [rbp+0x68] idx r14d (cmp/jae bounds + div [r8+8] ring mod), [rbp+0x60]
+   esi key cmp [rdx+4]/[rax+178], [rbp+0x78] float movss-> [+0x4c8/+0x4cc]
+   (that float is mega [r12+0x28], NOT +0x14); B (0x14077c490..77c830 chain):
+   ebx=r9d=[r12+0x14] cmp-key [rdx+0x98]==ebx only; C (0x14077c970): r14d=r9d
+   stores [r8+0x498]/[r8+0x480] + cmp [rdx+4]==r14d. ALL handler int-divs are
+   ring mods ([r10+0x4cb8], [r8+8], ebp, [rdi+0x64c0], [rbx+0x1e0], [rcx+8]) --
+   ZERO +0x14-derived divisors, ZERO float reads of +0x14. No #190-style
+   hazard in this family; +0x14 is an integer id/index/key in all three.
+   PROPOSED only. */
+
+/* session921 (2026-12-10 22:40 UTC): complete the 21ee90 shared-deser family.
+   Session920 cleared types 0x1b/0x0f/0x11 handlers; the other two vtables
+   sharing deser 0x14021ee90 (qword census: {0x140af12b8, 0x140b01550,
+   0x140b0f818, 0x140b899d0}) were named but not dispatched. RTTI (pefile
+   COL->TD): vt 0x140b0f818 c_server_to_client_event_set_vehicle_tank_level
+   type 0x1c; vt 0x140af12b8 c_server_to_client_event_set_vehicle_hopper_level
+   type 0x1d -- both slot0 == 0x14021ee90 (shared A/B body, same field map:
+   +0x10 WORD, +0x14..+0x2c DWORDs, remaining-length guards only).
+   Dispatch: mega JT RVA 0x8682bc idx=type-1, entries ABSOLUTE RVAs (u32;
+   session920 method -- a rel32-from-slot read is wrong, separated by 0x51):
+   0x1c->case 0x140860abb->handler 0x14077b790 (c_event_ring_apply_a,
+   SYMBOLS-D session808); 0x1d->case 0x140860b2a->handler 0x14077ba30
+   (c_event_play_sound_ring_apply, SYMBOLS-D session808). Neighbours NOT in
+   this family: 0x1e->0x140860bf9->0x14077bca0 (c_event_ring_apply_c),
+   0x1f->0x140860b97->0x14077bb40 (c_event_ring_apply_b).
+   Mega case setup (both): [r12+0x14] DWORD -> [rsp+0x20] (handler
+   [rsp+0x68] index), WORD [r12+0x10] -> r9d vehicle id (NOT +0x14),
+   [r12+0x18] -> [rsp+0x28] (handler [rsp+0x60] search key), [r12+0x28] ->
+   [rsp+0x38] (handler [rsp+0x78]): 1c as FLOAT (movss; handler xmm1
+   comiss-clamped >=0, min vs [rdx+0x5a0], 13-slot accumulator
+   [rdx+0x5a4..0x5d4]); 1d as cvttss2si int (@0x140860b40; handler eax
+   positive-int cmovg min vs [rdx] count @0x14077bb25) -- contrast 0x1f,
+   which passes +0x28 as a raw DWORD @0x140860bbf.
+   Handler div censuses (2 sites each, ALL ring mods): 1c 0x14077b790..
+   0x14077b9bb: div [r9+0x4cb8] @0x14077b7bb + div [rcx+0x8] @0x14077b82c;
+   1d 0x14077ba30..0x14077bb38: div [r9+0x4cb8] @0x14077ba65 + div [rcx+0x8]
+   @0x14077bad1. +0x14 use in both: edx=[rsp+0x68] bounds-checked
+   (cmp edx,eax / jae exit) int index; ZERO +0x14-derived divisors, ZERO
+   movss from the +0x14 slot. The 21ee90 family (types 0x0f, 0x1b, 0x1c, 0x1d)
+   is now fully tabled: +0x14 is an integer id/index/key in every
+   member. No #190-style hazard; this family must not be cited for relay2
+   (cd030 holder family -- session919/920 discipline stands). PROPOSED only. */
+
+/* session922 (2026-12-10 22:40 UTC): gated no-trigger re-stat only
+   (sessions905-921 method; session922.py -> session922_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session921 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session921's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session923 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-922 method; session923.py -> session923_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session922 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session922's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session924 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-923 method; session924.py -> session924_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session923 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session923's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session925 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-924 method; session925.py -> session925_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session924 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session924's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session926 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-925 method; session926.py -> session926_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session925 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session925's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session927 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-926 method; session927.py -> session927_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session926 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session926's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session928 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-927 method; session928.py -> session928_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session927 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session927's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session929 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-928 method; session929.py -> session929_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session928 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session928's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session930 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-929 method; session930.py -> session930_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session929 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session929's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session931 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-930 method; session931.py -> session931_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session930 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session930's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session932 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-931 method; session932.py -> session932_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session931 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session931's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session933 (2026-12-10): gated no-trigger re-stat only
+   (sessions905-932 method; session933.py -> session933_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session932 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session932's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session934 (2026-12-10): gated no-trigger re-stat only
+   (sessions906-933 method; session934.py -> session934_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session933 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session933's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session935 (2026-12-10): gated no-trigger re-stat only
+   (sessions907-934 method; session935.py -> session935_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session934 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session934's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session936 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-935 method; session936.py -> session936_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session935 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session935's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session937 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-936 method; session937.py -> session937_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session936 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session936's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session938 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-937 method; session938.py -> session938_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session937 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session937's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session939 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-938 method; session939.py -> session939_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session938 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session938's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session940 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-939 method; session940.py -> session940_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session939 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session939's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session941 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-940 method; session941.py -> session941_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session940 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session940's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session942 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-941 method; session942.py -> session942_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session941 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session941's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session943 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-942 method; session943.py -> session943_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session942 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session942's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session944 (2026-12-10): gated no-trigger re-stat only
+   (sessions908-943 method; session944.py -> session944_out.txt, TOTAL
+   FAILS=0). NO new evidence: CONFLICTS.md 366213B @2026-12-10T21:45:38Z
+   SHA-256 59130bd9...572ce, REJECTED.txt 79262B @21:45:38Z SHA-256
+   50fa46b5...5499b, overrides.txt 2502B @2026-12-08T21:16:15Z SHA-256
+   62e3ac9d...fd8c7, SYMBOLS-D SHA-256 428ab67d...ff12 -- all byte-identical
+   to the session943 baselines. Exe SHA-256 d854d698...c86e0, OpenAL64.dll
+   7d477990...147c, crash.dmp 149253B 5c29bde2...a8350 unchanged; stat-only
+   walk: 0 files under game/ newer than the gate. Session943's step-(c)
+   gated re-check therefore correctly did NOT run. No fix number minted
+   (next free remains #434). PROPOSED only. */
+
+/* session945 (2026-12-10): NEW angle -- WAV data-chunk declared-size
+   handling in 0x140193960 (session287/367g pinned the two unclamped
+   SKIPS + clamped copy; this session pins what the copy leaves
+   uncorrected). Fresh dumps session945_a9550wav.txt (a9550 WAV arm
+   @0x1401a9700-9900) + session945_alloc.txt (0x1409b6adc); chain check
+   session945.py -> session945_out.txt, TOTAL FAILS=0 (1 harness
+   citation fix: [r14+0x8] refs are 4 = 2 stores + 2 reloads, not 2).
+
+   Data arm: [out+8]=declared r9d @0x140193c7b happens BEFORE the
+   alloc @0x140193ca3 (ecx=r9d, edx=0x10) and is NEVER rewritten after
+   the clamped copy (cmp eax,ebx; ja no-copy @0x140193cb7-b9; memcpy
+   0x1409a1120 @0x140193ccd with r8=min(declared,remaining)). So when
+   declared > remaining, [out+8] (caller size [rbp+0x1f] ->
+   [obj+0xc] @0x1401a97bb, frames=size>>1 / >>2 @0x1401a97d6-e3,
+   alBufferData @0x1401a97fc) claims the FULL declared length while
+   only `remaining` bytes were copied into the declared-size alloc.
+   The tail past the copy (incl. the last partial frame) is whatever
+   the allocator returned -- uninitialized heap bytes uploaded as PCM.
+   Caller backstop is only the dll remainder/overflow gates + USED
+   alGetError guard (sessions246/247) + a9550 ignores parser al
+   (no test between call @0x1401a97b2 and size read @0x1401a97b7,
+   re-verified fresh this session). Alloc wrapper 0x1409b6adc:
+   pow2(edx) gate @0x1409b6af4, size==0 -> errno 0x16 + abort-dispatch
+   0x1409b74c0 (size-0 data chunk = process abort, not empty upload).
+   Proposed fix #434 (verify-first): after the clamped copy, store
+   the copied length back to [out+8] (min(declared,remaining)); or
+   fail-return al=1 when declared>remaining. See PROGRESS-D session945.
+   NO shipped trigger (0 .wav under game/, session867). */
+
+/* session946 (2026-12-10): WAV fmt-output provenance in 0x140193960.
+   Prior audits (163/287/367g/852/853) pinned the fmt gates and the data
+   clamp; session945 pinned data-size provenance. Nobody checked where
+   [out+0xc] (channels) / [out+0x10] (sample rate) come from, whether a
+   data chunk can upload before any fmt chunk vouched for them, or what
+   a fmt chunk declared <16 bytes does to the cursor.
+   All VAs exe base 0x140000000; evidence worker-D/session946_out.txt
+   (TOTAL FAILS=0, 19 PASS; detail-string regex typo fixed in-session
+   and re-run clean before any finding was drawn -- assertions used the
+   correctly escaped patterns throughout).
+   (a) [out+0xc]/[out+0x10] each have exactly ONE writer in the whole
+       fn body (@0x140193be6 chan=ecx, @0x140193bea rate=edx), reached
+       only after all four gates pass in order: audioFormat==1 @bbb,
+       channels-1<=1 (movsx ecx @bc2; lea/cmp/ja @bc6-cd), rate
+       [0x55f0, 0x55f0+0x6978]=[22050,49050] @bd2-dd, bits==16 @bdf-e4.
+       Gate failure -> fail tail @193c3e (free filebuf, al=1) which does
+       NOT clear the stores (they were never reached).
+   (b) Head zero-init @999/@99c covers [out] and [out+8] ONLY -- never
+       +0xc/+0x10. The fmt arm's _success_ path falls through via
+       jmp @bf3 to the loop gate @c1c; the _data_ arm ('d','a','t','a'
+       @bf5/c01/c07, je @c0a -> @c7b) has NO fmt precondition test at
+       all. A .wav with data before fmt (valid chunk order in RIFF)
+       -- or no fmt at all -- therefore copies PCM and returns SUCCESS
+       (al=0 @d04) with channels/rate never written. Caller a9550
+       zeroed its stack slots @1a9768/6c, so chan=0/freq=0: the
+       @1a97cf jne skips the frames store (obj [r14+4] keeps its prior
+       wrapper value), format stays MONO16, alBufferData(freq=0) is
+       dll-rejected (0xa003, session830) and the USED alGetError guard
+       deletes the buffer + valid=0. Backstopped, but by the dll, not
+       the parser -- same class as session945's [out+8] dishonesty.
+   (c) fmt declared size <16: skip is lea edx,[r9-0x10] @b9e, then
+       test edx,edx @ba9 -- a declared size of 4 yields edx=0xfffffff4
+       (nonzero, skip RUNS with a huge advance). NO cmp r9d,0x10; jb
+       fail exists anywhere in the body (session946 check). The fmt
+       STRUCT is safe: 193f20 is remainder-bounded (cmp eax,2 @f2c
+       before each word) over a zero-init dst @9b0/9b4, so truncated
+       fields read 0 and every gate rejects 0. Only the CURSOR
+       over-advances -- a third unclamped skip site beside #165's two
+       (@b9e now, @c0c, plus the header reads' bulk step @b02 is
+       bounded by cmp ebx,4 @afd/b5b). Shipped trigger: zero (0 .wav
+       ship, session867); mod-content class, same as #165/#434.
+   (d) No change to any other pin: fix #122 (caller ignores al),
+       #165 (two skips), #434 (data-size honesty) all stand; this adds
+       the fmt-side provenance + the third skip site (fix #435). */
+
+/* session947 block (2026-12-10 23:2x UTC): loop-head bound + [out+0x14]
+   census in audio_wav_parse_and_load 0x140193960. Fresh dump
+   worker-D/session947_193960_full.txt (365 lines @0x140193960..0x140193e00)
+   + checks worker-D/session947.py (23/23 PASS).
+   (a) Loop head CLOSED as bounded -- no 4-byte-gate defect: entry gate
+       @0x140193a72 `cmp ebx,8; jb ->c28` + re-arm gate @0x140193c1c
+       `cmp ebx,8; jae ->aa0` (SOLE jae->aa0 in body, count==1). The
+       iteration is entered ONLY with ebx>=8. Inside, the read arm
+       @aa0 decrements ebx at most 4 times (four tag bytes, each
+       guarded `cmp ebx,1; jb ->afd`) before the dword guard @afd
+       `cmp ebx,4; jb ->b71`. The jb target @b71 SKIPS the
+       `mov (%rdi),%r9d` @b02 entirely, so a sub-4 remainder never
+       reaches the dword read. Arithmetic: entered ebx>=8, minus <=4
+       => ebx@afd >= 4 always => the @b02 read has its 4 bytes. The
+       jb->b71 stale-r9d path is unreachable from a clean entry; the
+       session287 "needs >=8B for tag+size" gloss is EXACT.
+   (b) [out+0x14] VERIFIED absent (closes session946's open item):
+       whole-body refs = 0 (controls: [out+0xc]/[out+0x10] == 1 each,
+       [out+0x8] == 4). Head zeroes [r14] @999 (4d 89 3e) + [r14+8]
+       @99c (45 89 7e 08) ONLY. The byte the sub-readers test as
+       [rdx+0x14] (`cmp BYTE PTR [rdx+0x14],0` @0x140193d50 etc.,
+       read-vs-write select) is therefore CALLER-supplied stack
+       garbage on this path: a9550's out struct lives at rbp+0x17,
+       its zero-stores @0x1401a9764/68/6c cover base+0x00..0x13, and
+       the +0x14 slot (rbp+0x2b) is NEVER stored (0 refs in caller
+       dump). It is read-mode today only because surrounding frame
+       bytes happen to be 0 -- no contract guarantees it. This
+       refines (does not change) #165/#434/#435: write-arm reachability
+       still 0 on the shipped caller, now with the exact reason.
+   (c) CORRECTION to session946 step-(e)/#435(ii) recorded in PROGRESS:
+       #165's ORIGINAL spec already covers the @b9e fmt skip (incl.
+       fmt-size-0 / JUNK-0xfffffff8 shapes, session367 refinement);
+       #435(ii) duplicates it -- only #435(i) (fmt precondition) and
+       this session's mode-byte datum are new. */
+
+/* session948 block (2026-12-10 23:18 UTC): RIFF padding + multi-chunk +
+   mode-byte identity in audio_wav_parse_and_load 0x140193960. Fresh dump
+   worker-D/session947_193960_full.txt (365 lines) + checks
+   worker-D/session948.py (27/27 PASS).
+   (a) RIFF/WAVE magic IS verified (8 cmpb @a1f..a69: R,I,F,F,W,A,V,E,
+       jne->@d08 tail x8 + 1 load-fail jne->@d08 = 9 total). The RIFF
+       SIZE dword ([rbp-0x10] seeded @a0b from 193d50's 4th field) is
+       used as remaining-count WITHOUT validation against the actual
+       file length -- a lying RIFF size oversizes ebx, bounded only by
+       the guards + fix #165's missing clamps.
+   (b) RIFF odd-chunk PADDING is NEVER skipped (NEW robustness datum,
+       extends fix #165): both skip sites advance by EXACTLY the
+       declared size -- fmt skip `add %rax,%rdi` @baf/`sub %edx,%ebx`
+       @bb6 (edx=r9-0x10), unknown skip `add %rax,%rdi` @c0f/`sub
+       %r9d,%ebx` @c16. Census: `and $~1`/`fffffffe` = 0 hits, no +1
+       pad add anywhere in the body. An odd-sized chunk before fmt/data
+       (legal RIFF: word-aligned chunks carry 1 pad byte) leaves rdi
+       ON the pad byte; the next iteration reads [pad][t0][t1][t2] as
+       the tag (match fails) and [t3][sz..] as the size (garbage), then
+       the unclamped skip walks off-buffer -- the fix #165 regime via
+       a 1-byte slip instead of a lying size. Odd DATA as last chunk
+       is harmless (data arm exits, pad never read). Shipped trigger:
+       zero (0 .wav ship, session867); mod-content class. Fix #436
+       mints the pad-skip guard (fold into #165's clamp at apply time:
+       advance (size+1) when size odd, clamped vs ebx).
+   (c) Multi-chunk semantics (first-wins/last-wins asymmetry):
+       fmt arm falls through `jmp @bf3 ->c1c` (loops via the sole
+       jae->aa0) -- a second fmt chunk OVERWRITES [out+0xc]/[out+0x10]
+       (last-fmt-before-data wins; single writer each, loop-recurrent).
+       Data arm copies then frees + `xor al,al` @d04 + ret -- EXITS, no
+       jae->aa0 / jmp->c1c in the @c7b..@d04 window (first-data wins;
+       later data chunks never reached). Well-formed files unaffected.
+   (d) MODE-BYTE IDENTITY CORRECTION (refines session947 (b) above --
+       session947's census fact stands, its consequence was wrong):
+       sub-readers 193d50/193f20 test [rdx+0x14], but BOTH call sites
+       pass rdx=&[rbp-0x20] CURSOR (`lea -0x20(%rbp),%rdx` @a12 before
+       `call 193d50` @a1a; @b91 before `call 193f20` @b99). Cursor+0x14
+       == [rbp-0xc], whose SOLE whole-body writer is `movb $0x0,-0xc
+       (%rbp)` @a0e (1 store). So the mode byte is 193960's OWN stack
+       cursor byte, guaranteed 0 (read-mode) BY CONSTRUCTION every
+       call -- NOT caller-stack garbage. [out+0x14] (r14) is a
+       different +0x14, never written/read in-fn (refs==0 re-verified),
+       and never seen by the readers (r14 != rdx at both call sites).
+       Whole-text direct-call census: 193d50 = 1 site (193960 only),
+       193f20 = 1 site (193960 only) -- cursor byte is the only mode
+       source in the binary for these readers; write arms stay dead
+       because 193960 stores 0 @a0e itself. Do NOT cite session947 (b)'s
+       "uninitialized mode byte" gloss; cite this correction. */
+
+/* --- session949: a9940 mode-byte census (183600/182dd0 dispatch) --- */
+/* audio_buffer_load_from_string_with_flag mode arg (r8b->dil->r15b):
+   0 = NO a9940 caller (183600 armA prepends system/ @0x140b85160 in 182dd0)
+   1 = splash preload only @0x140839bc6 (182dd0 rom/ @0x140b85140, no mount search)
+   2/3 = identity copy in 182dd0 @0x1401830e0; NO a9940 caller
+   4 = 183600 clear arm @0x1401837e4 ret al=0; NO a9940 caller (182dd0 mode4 falls to default join)
+   5 = 20/22 a9940 sites incl stream chan+0x3c dword=5 @0x1401ab67f read @0x1401ab2a6;
+       182dd0: rom/ prefix + mount loop (singleton 182900 {base+0,step+8,off+0xc,count+0x10},
+       index div [entry+8] @0x140182f40 -- step==0 would #DE, no zero-guard seen).
+   >5 = ret al=1 @0x140183831. Audio lane never exercises 0/2/3/4 arms.
+   a9550: al!=0 -> skip cb460 @0x1401a96ff; al==0 -> cb460 raw-ogg decode @0x1401a966b. */
+
+/* session954: vfs mount-ring singleton capacity invariant -- CLOSES session949 candidate.
+   Singleton @0x140cfed30 (lazy getter 0x140182900, atexit 0x140a95940 lea-only reset):
+     +0x00 base ptr (0x140cfed30, 38 refs), +0x08 capacity (0x140cfed38, 21 refs),
+     +0x0c origin (0x140cfed3c, 6 reads / 0 stores -- stays 0; only writer is grow
+       zeroing [rdi+0xc] @0x1408e1556), +0x10 count (0x140cfed40, 24 refs).
+   Cap writes: 14 direct stores, ALL zero (10x imm 0x0 + 4x zero-reg rax/rbp in the
+   182900/182970 lazy-init blocks). The ONLY nonzero cap writer in the binary is the
+   generic ring-grow tail `mov %esi,0x8(%rdi)` @0x1408e1579 in 0x1408e14a0 (newcap arg).
+   For THIS singleton it is called only from inserter 0x140182970 @0x140182afc with
+   newcap = max(2*cap, 0x20) @0x140182aeb-f2 (floor 0x20; cmovb pattern). Hence
+   invariant cap >= count holds by construction and cap==0 iff count==0.
+   Div-by-cap sites, ALL behind the invariant: 182970 dedup @0x140182a5c
+   (edi<count gate @1829f8-fe), insert @0x140182b1b (post-grow), 182dd0 mode-5
+   @0x140182f40 (count==0 early-out @182f1d-21), inlined consumers @0x14046ecb0 /
+   @0x14046fc54 / @0x1408373c0 / @0x140852b2c (count<cap jae guards; miss paths exit
+   to other vecs/logging, never insert into this singleton). => no #DE reachable;
+   session949's unguarded-div candidate is CLOSED, do NOT mint a div-guard fix (#437
+   remains next-free). Note grow helper itself would store newcap==0 (@0x1408e1583
+   free path) -- reachable only via a caller passing 0; no singleton caller does. */
+
+/* --- session955: cb460 return contract + 183600/182dd0 out-slot census --- */
+/* cb460 (0x1400cb460..0x1400cb68e): success = eax=ebp(signed frame count,
+   xor-init @cb4b1, add @cb5c3); 0-frame file returns 0 (success-shaped).
+   fail -1 @cb687 (null data je @cb499; header-open je @cb4ed), fail -2
+   @cb676 (alloc-fail after partial free). [r14] channels @cb574 + [rsi]
+   rate @cb57e published pre-decode; [r12] pcm stored ONCE @cb60f success
+   only; failure tails leave ALL caller out-slots untouched.
+   Callers==2 both unchecked: a9550 @a966b, 27e6e0 @e7f9 (imul next).
+   a9550 OGG-arm outs zero-init ([rbp-0x19]=0 @a95f9, [rbp-0x11]=0
+   @a95fd) => fail uploads size=0/freq=0 MONO16 -> dll freq<1 reject ->
+   USED guard @a981c deletes (no crash, wasted Gen+Data+Delete).
+   27e6e0 MISS outs NOT zero-init: [+a0] aliases wrapper ptr (stored
+   @e79a), [+34] rate never stored pre-call, [+38] pcm zeroed @e7c8;
+   fail => size=ch*0xFFFFFFFE*2 unsigned wrap (voice sibling 1aa090 is
+   gated: indirect-call retry cmp eax,4 @fd5e/b0 + test jne-bail @fdb5).
+   183600 (0x140183600): 13 callers, 11 immediate test al, 2 menu delayed
+   (@83be63/@83c070, harmless lea/mov); imm5 x7, imm3 x2 (steam_api paths),
+   forwarded x4. 182dd0 modes: 0 system/, 1 rom/, 2/3 identity @1830e0,
+   5 rom/+mount (session949), >=6 default join. a9890 callers==2
+   (1aa090 voice gated, 27e6e0 unchecked) -- fix #88 narrowed to the
+   27e6e0 arm only for the cb460 half; a9550 arm is dll-backstopped. */
+/* session956 (2026-12-10): a9550/a9890 exit-field matrix. a9550 exits diverge on
+   wrapper publication: no-suffix @9856 valid stays 0 + leak (gen id never deleted);
+   183600-fail fallback @96ff..973a valid=1 w/ wrapper-zero {frames,freq,size} (no
+   alBufferData, no field stores -- empty buffer deleted later by holder-release
+   @9a52 since valid==1); WAV fmt-reject valid=1 w/ zeroed outs after dll freq<1
+   reject @180007189 -> USED @981c deletes (wasted Gen+Data+Delete);
+   alBufferData-err valid=0 w/ freq/size stores KEPT @96e2/@97ea.
+   a9890: freq/size stored @98e5/@98e1 pre-upload, valid=1 @98f3 pre-check @98fe.
+   193960 sole caller=a9550 @a97b2, return discarded; entry zeros [out]/[out+8]
+   @3999/399c, success al=0 @d04, fail al=1 @d35. bdd0 freq==0 via fallback:
+   holder-chain live [chan+0x10]->wrapper, [rcx+8]=0 @bf05, divss @bf24 -> +inf/NaN. */
+/* session957 (2026-12-11): consumer-side audit of session956 fallback-valid.
+   a9940 zero-init CONFIRMED: alloc 0x14 @a9969, xor ebp @9973, [rax]=rbp @9975,
+   [rax+8]=rbp @9978, byte[rax+0x10]=bpl @997c, d93b0 @9986, a9550 @99dd; no
+   post-a9550 valid test (ret @a9a06 unconditional). So wrapper enters a9550 as
+   {0,0,0,0,0}; gen @9588 writes [r14]; fallback @96ff..973a stores none of
+   +4/8/c then je @972c->9817 valid=1 (empty gen buffer, freq=0). NO-suffix exit
+   @9856: je @9751/@975c, block has NO [r14+0x10] store (valid stays 0).
+   Consumer gates (3 acquire sites read buffer id [rax] with NULL-only tests,
+   NO +0x10 valid test -- session957 zero-hit census): ac300 poolA
+   test@ac3fa/402 je->40c xor-fallback, r8d=[rax] @ac407, alSourcei(0x1009)
+   @ac416, active=1 @ac422; d9070 poolB test@d90fb/103 je->910d, r8d=[rax]
+   @d9108, alSourcei @d9118, active=1 @d9124; ab5e0 queue test@ab943/94b
+   je->956 (ebx=0), ecx=[rax] @ab950, queue IAT 97818 @ab968. CONSEQUENCE:
+   fallback-valid wrapper ACQUIRES (no valid gate) -- empty buffer bound,
+   slot active; bdd0 freq read [rcx+8] @bf05 then divss/xmm0 @bf24 hits freq==0
+   live. bdd0 default r8d=r13d @bf0b with r13d CONSTANT 0 (xor @bdef sole writer;
+   other refs push/store/pop only; ebp is loop counter @bf87-inc/cmp-0x10).
+   Releases DO gate on valid (cmp [.rbx/rdi+0x10],0 je-skip-delete + IAT 97a0 in
+   a9a10/d9470/ecd40/d93b0-null/ecde0-null) -- correct, asymmetry is acquire-side.
+   aa310 queue sites @aaa52/@aad39/@ab2f0 re-read nothing (buffer pre-queued by
+   caller; AL_BUFFER poll @aa7a5 present) -- s8 pin stands. */
+/* session958 (2026-12-11): deleted-id publication on USED-guard error tails.
+   a9550 tail 981c..983f: rdx=r14 @9826, ecx=1 @9829, alDeleteBuffers @982e,
+   flush @9834, valid=0 [r14+0x10] @983a -- NO [r14] store. a9890 tail
+   98f8..991b: rdx=r14 @9902 (ecx=1 @9905 assumed; census: delete @990a),
+   flush @9910, valid=0 @9916 -- NO [r14] store. Whole-body [r14] census
+   (session958.py): a9550 reads @96f4/97f9 only; a9890 read @98cb only; id
+   arrives solely via dll out-param (alGenBuffers rdx=obj @9588/@98bf). So a
+   guard-deleted buffer keeps its (now-deleted) id in wrapper+0 with valid=0.
+   Dll AL_BUFFER arm @0x18001485b (jump-table byte2, pefile session958):
+   value r10d=[(%r14)] @1800148c5; 0 -> je 180014946 (r14=0, detach call
+   180011e10 @18001494f, playing->stopped @180014959-65); nonzero -> lookup
+   0x180013410 @1800148d3 ((id-1)shr6/bt, miss xor eax @180013457); miss ->
+   err 0xa003 @1800148ea + jmp epilogue 180015702 (source UNCHANGED);
+   hit+flags ok @18001490d-16 -> bind (refcount lock xadd @1800149c1).
+   ac300 sequencing: alSourceStop @ac3d9 BEFORE alSourcei(0x1009) @ac416 --
+   a rejected rebind leaves the victim's buffer attached to a STOPPED source
+   (replay on Play), id 0 detaches (silence). Queue sites @aaa52/@aad39 use
+   the same 0->id pre-load shape (mov edx,1 over [rsp+0x34]/[rbp-0x79] slots
+   @aaa46/aad2e) -- deleted id there is lookup-dropped the same way.
+   Fix #437 (zero [obj] in both tails) is the one-store producer closure;
+   #87/#88 consumer guards then bind id 0 -> detach (silence) instead of
+   reject-keep-buffer. */
+
+/* session959: dll alSourceQueueBuffers per-element fate (closes session958 finding-3 gloss) */
+struct audio_dll_queue_node { /* 0x18 bytes, alloc via 0x180069760 @0x180018c58 */
+    void *next;            /* +0x00 tick/next link (0 on fresh node) */
+    int32_t sec_end;       /* +0x08 end-of-buffer second (0 on id0 node) */
+    void *buffer;          /* +0x10 buffer entry ptr (0 on id0 node) */
+};
+/* Fate matrix for one Queue element (n==1 at all 4 exe sites, edx=1):
+   id==0        -> node appended with buffer=0, NO error (silent node).
+   id!=0, miss  -> err 0xa001 @0x180076048, whole batch rolled back, queue unchanged.
+   id!=0, hit   -> node appended, refcount lock xadd @0x180018cbc, state 0x1029 on success.
+   Wrong-src    -> err 0xa001 'Invalid source ID' @0x180075f98 @0x180018eb1 (pre-loop lookup). */
+
+/* session960: dll alSourceUnqueueBuffers pop semantics for a buffer==0 node (closes session959's untested queue-node assumption) */
+struct audio_dll_unqueue_pop { /* pop walk @0x180019a20, exe export @0x180019790 */
+    void *head_next;       /* [src+0xe0] head unlink: (%rax)=rcx @0x180019a2c, 0xe0(%rsi)=rcx @0x180019a2f */
+    void *buffer;          /* [node+0x10]=rdx @0x180019a3b; 0 -> zero-arm writes 0 to caller @(r14) @0x180019a58 */
+    int32_t buffer_id;     /* nonzero: [buffer+0x58] @0x180019a47 -> *(r14); refcount lock xadd @0x54(buffer) @0x180019a4c */
+};
+/* alGetSourcei (export @0x180017300 -> inner @0x180012cd0 @0x1800173e3) jump-table params (pefile-decoded):
+   0x1009 BUFFER idx2 @0x180012df6 | 0x1015 QUEUED idx6 @0x180012e9e (counts ALL nodes incl buffer==0; exe reads it 0x)
+   0x1016 PROCESSED idx7 @180012ee6 (needs [src+0x65]==0 + state 0x1029; counts nodes before in-progress (11e10()->[+0x2c8]))
+   0x1026 POSITION idx3 @0x1800131f6 (call 0x180011e80 @0x180013237; exe reads it 4x incl aa310 @aaf86 -> r12d) */
+
+/* session961: dll mixer playback consumption of a buffer==0 queue node (closes session960 finding-4 open note) */
+struct audio_dll_voice_snapshot { /* per-voice 0x180058f40 head: rcx=voice stride 0xbb40 in device array */
+    int32_t byte_off_lo;   /* +0x2c0 -> r10d @0x180058f6b (saved [%rsp+0x54]) */
+    int32_t byte_off_hi;   /* +0x2c4 -> edi @0x180058f75 (saved [%rsp+0x44]) */
+    void *in_progress;     /* +0x2c8 -> r15 @0x180058f7e, [-0x68(%rbp)] @0x180058fc0 = mixer START node */
+    void *next_hint;       /* +0x2d0 -> [%rsp+0x78] @0x180058f9a */
+};
+/* Mixer chunk (pdata 0x18005900f..0x180059d37, inside per-voice fn 0x180058f40):
+   gate @0x1800595da: test r15,r15 (NODE) -> jne consume @0x18005960f / else silence-fill memset @0x1800595df..60a (no [r15+0x10] read).
+   non-looping @0x180059665: rbx=node; loop @690: rcx=[rbx+0x10] @699, test @69d je @749 ADVANCE-SKIP (rbx=[rbx], r10d=0 @741);
+     resample 0x180058640 @6e7 only after [rcx+0x20] @6a6 + [rcx+0x25] @6b2 nonzero reads. => silent node skipped, inaudible.
+   looping @0x18005960f: byte[rsp+0x40]!=0 -> call helper 0x180058400 @658 rcx=node:
+     helper: cmpq $0,(%rdx) @416 (OUT pair), r12=[rcx+0x10] @41a, deref [r12+0x38] @42e/[r12+0x3c] @433, NO r12-null test (120-line census);
+     null-out arm @59a: [r12+0x20] @5ab + resample @5e9. => looping+silent-node DEREFS null buffer (latent fault shape; requires looping voice).
+   tail @0x180059c4a: [r15+0x10]->[rax+0x3c]/[rax+0x38] gated only on node!=0 @c2e/test.
+   11e10 @0x180011e10: cached-voice validator (idx [src+0xec], gen [src+0xf0], stride 0xbb40); never reads [src+0xe0].
+   Call chain: alcProcessContext 0x18001cf00 / alcRenderSamplesSOFT 0x18001fe20 -> 0x18002dc60 (7 callers) -> 0x18002d360 (sole @0x18002dde6)
+     -> 0x180058f40 (sole @0x18002d458). Fix #437 queue-leg: non-loop safe-skip; looping latent null-deref -- do not cite silent-node as safe for looping. */
+
+/* session962 (loop-gate census, extends session961 dll mixer block):
+   Dll voice flag word at [voice+0x318]: bit0 = AL_LOOPING state, snapshotted once per render
+   pass at mixer head 0x180058f88 (movzbl [rcx+0x318] -> and $1 @0x180058f8f -> [rsp+0x40]
+   @0x180058f96); sole writer of [rsp+0x40] in fn (census over session961 chunks: 1 store,
+   2 readers cmpb @0x18005960f arm-select / @0x180059c33 tail). Other bits of same word:
+   bit1 set by orl $2 @0x180059d16 (mixer tail) + orl $2 read-modify @0x180023083; bit2
+   and $0xfffffffb clear @0x1800230d0 (stop path); bit3 testb $8 @0x1800590a0 (pan/copy mode);
+   bit4 orl $0x10 @0x18002c4e8/0x18002c644. Voice-init writes word = 2*byte + (static?1:0)
+   @0x180011157..0x18001117f (r15b from source-validity test @0x1800110ee). Exe writes the flag
+   ONLY via alSourcei(AL_LOOPING=0x1007): 7 sites (see session962 finding 1); all 4 queue heads
+   write 0. Conditional-1 writers exist only on bind paths (poolA helper, poolB) which never queue.
+*/
+
+/* session963 (dll-flag bottoming, CORRECTS session962 [voice+0x318] gloss):
+   [voice+0x318] bit0 = static-source flag set ONCE at voice-init 0x180010a10
+   (cmpl $0x1028,[voice+0xd4] @0x18001116f -> or $1 @0x18001117c); bit1 = 2*validity-byte
+   (@0x180011157, r15b from @0x1800110ee). Real AL_LOOPING = source byte [voice+0x65]:
+   setter 0x180014630 loop arm @0x180014794 (jump-table byte@0x1800157e8/dword@0x1800157c4,
+   param 0x1007->idx1) validates <=1 then mov %al,0x65(%rsi) @0x1800147ff + [voice+0x2d0]
+   mirror @0x180014832; getter arm @0x180012da7 reads [voice+0x65] @0x180012dec.
+   alSourcei 0x18001a480 -> setter 0x180014630 @0x18001a57a. 0x1800244f0 = device init
+   (callers 0x18001c820/0x1800205aa only); its 0x1007 arm collects to stack shadow only.
+   +0x318 census: 7 dword stores (180011168/17f voice-init; 1800230ab bit1-set reload;
+   1800233db bit2-clear reload and $0xfffffffb; 18002b79d bits3-4 clear $0xffffffe7;
+   18002c0c2/2f1 reloads) + 6 orl ($2/$4/$8/$10) + 2 movups clones @0x18000fbbc/0x180026aa9
+   ([dst+0x310]<-[src+0x318] dword, [dst+0x318]<-[src+0x320] vec: verbatim copy).
+   Mixer: flag==0 -> JE 0x180059665 non-loop (@0x18005961e); !=0 -> helper 0x180058400 @0x180059658.
+   Wake 0x180015bd0 touches [voice+0xe8] only; snapshot 0x180015940 copies [src+0x64] not 0x65.
+   [voice+0x65] consumers: voice-init cmp @0x18001107b, play-gate @0x1800119c0, @0x180019895.
+   Session962 TYPES gloss ("bit0 = AL_LOOPING state") SUPERSEDED by this block; session962
+   exe census (4 Queue heads LOOPING=0) + #437 conclusion RE-AFFIRMED.
+*/
+
+/* session964 (state-field closure; extends session963 [voice+0x318]/[voice+0x65] block):
+   Voice state field [voice+0xd8] (dword): dll getter 0x180012cd0 STATE arm @0x180012e49
+   calls validator 0x180011e10 first (@0x180012e6d); on validator-miss with
+   [voice+0xd8]==0x1012 (PLAYING) it LATCHES 0x1014 (STOPPED) @0x180012e84 and returns
+   the CURRENT field @0x180012e8f/96. Exe polls it 6x (all alGetSourcei 0x1010):
+   poolA @0x1401ac204, poolB @0x1401a9f4b, poolC @0x1401ab4dd, poolD @0x1401ab54d --
+   each cmp 0x1012, je keep, fall-through detaches (BUFFER->0 + release) so a
+   dll-latched STOPPED is consumed exactly once; @0x1402dedb5 mailboxes playing-bool
+   (sete al @0x1402dedd0); @0x14028c312 (in 0x14028c1b0) DISCARDS the result (slot
+   pre-filled ebp @0x14028c309, never compared after). [voice+0xd8] stores dll-wide:
+   21 sites (voice-init/write-ctx + play/stop/pause/rewind arms + getter latch).
+   AL_BUFFER getter arm @0x180012e10: static gate ([voice+0xd4]==0x1028), walk
+   [voice+0xe0]->[node+0x10], null-test BOTH -> zero arm @0x180012e3e writes 0;
+   nonzero -> buffer id [buffer+0x58] @0x180012e32. Exe reads it ONCE (@0x1401aa79e,
+   poolC/D cleanup match-check) -- a silent node yields a DEFINED 0 there.
+   Exe alGetSourcei surface is CLOSED: {0x1009 x1, 0x1010 x6, 0x1016 x1, 0x1026 x2}
+   (whole-text census, session964_exefull.txt); 0x1015 (QUEUED) never touched;
+   0x100a (GAIN) write-only 17x via alSourcef. #437 citation unchanged (session962
+   queue closure + session963 flag identity + session958 bind leg).
+*/
+
+/* session965 (dll side of fix #80; extends session963/964 dll-call blocks):
+   Device-init NULL tolerance in OpenAL64.dll (exe base 0x140000000, dll base
+   0x180000000). Exe audio_device_init 0x1401abbd0: alcOpenDevice(NULL) result
+   stored [mgr] @0x1401abc7f untested; alcCreateContext([mgr],{0x20003,4,0})
+   result stored [mgr+8] untested; alcMakeContextCurrent([mgr+8]) unchecked;
+   alcGetIntegerv(dev,0x20003,&n@rsp+0x30,1) n pre-zeroed (r13d) but NEVER read.
+   Dll entry points (export RVAs): alcOpenDevice 0x18001d430 (idx160),
+   alcCreateContext 0x18001c730 (142), alcMakeContextCurrent 0x18001cda0 (159),
+   alcGetIntegerv 0x18001e990 (151), alcDestroyContext 0x18001d120 (143),
+   alcCloseDevice 0x18001de20 (141), alGenSources 0x180016050 (idx41),
+   alGetError 0x18000b540 (idx62). NULL/failed-handle behavior per entry:
+   - alcOpenDevice: no backend (global 0x18012b438==0 @0x18001d4b9) -> latch
+     0xa004 (ALC_OUT_OF_MEMORY), return NULL (xor eax @0x18001dd95).
+   - alcCreateContext: device lookup 0x1800263e0 miss -> out=0; NULL dev /
+     type!=1 / flag-clear -> je 0x18001cc67; fail arm latches 0xa001
+     (ALC_INVALID_DEVICE), refcount release null-guarded (test rdi @0x18001ccc4),
+     returns NULL (xor eax @0x18001cd0c).
+   - alcMakeContextCurrent: NULL ctx -> je 0x18001ce60 (0xffffffff); lookup
+     miss (0x1800262f0 out=0 @0x180026398) -> latch 0xa002 (ALC_INVALID_CONTEXT),
+     xor al (FALSE) @0x18001ce59; success returns TRUE @0x18001cee9.
+   - alcGetIntegerv: delivers 0 ints + latches 0xa004 on bad handle/count;
+     exe slot pre-zeroed so any (dead) readback is defined 0.
+   - alGenSources: no current ctx (helper 0x1800237a0 -> NULL global
+     0x18012b548) -> silent jmp 0x180016420, out ids untouched (exe gen'd
+     sources stay 0 -> all later setters no-op match nothing).
+   - alGetError: no ctx -> returns 0xa004 @0x18000b5d6 (exe flushes discard).
+   - alcDestroyContext/alcCloseDevice: binary-search miss arms
+     (je 0x18001d283 / jle 0x18001deb6); NULL handle = miss.
+   Exe shutdown fn 0x1401abf80: makeCurrent(NULL) @0x1401ac0a0, destroy
+   [mgr+8] @0x1401ac0aa, close [mgr] @0x1401ac0b3 -- all dll-safe.
+   CONCLUSION for fix #80: downgrade from "no sound, no error (possible
+   worst case)" to silent-no-audio only; NO crash possible on the NULL path.
+   Optional exe-side early-out remains valid but low priority; #30/#43 top.
+*/
+
+/* session966 (dll side of the EFX/filter unchecked-id chain; extends
+   session965 device-init block). Exe chain (all unchecked):
+   audio_effect_slot_init 0x1401aba70: alGenEffects(1,&[slot+4]) @0x1401aba89
+   -> alEffecti([slot+4],0x8001,[slot+8]) @0x1401abaa1; alGenAuxiliary-
+   EffectSlots(1,&[slot+0]) @0x1401abab5 -> alAuxiliaryEffectSloti
+   ([slot+0],1,[slot+4]) @0x1401abacc (tail-jmp flush @0x1401abadc).
+   audio_effect_set_param_f 0x1401abaf0: alEffectf([slot+4],param,val)
+   @0x1401abb12. audio_device_init 0x1401abbd0: alGenFilters(1,&[mgr+0x55c])
+   @0x1401abebb -> alFilteri([mgr+0x55c],0x8001,1) @0x1401abed2 (NO flush
+   between -- session255 stands). Per-frame: alFilterf([mgr+0x55c],2,v)
+   @0x14028aeb1/@0x14028b017; rebinds alAuxiliaryEffectSloti([mgr+0x550/
+   564/570],1,[mgr+0x554/568/574]) @0x14028aacb/@0x14028acff/@0x14028a858.
+   Dll entry points (export RVAs) and id-0/no-ctx behavior:
+   - alGenEffects 0x18000a780: ctx-get 0x1800237a0 NULL -> jmp 0x18000ab0e
+     (epilogue ret, out unwritten; ctx test @0x18000a7b6).
+   - alGenFilters 0x18000d660: ctx test @0x18000d696 -> jmp 0x18000d9f2.
+   - alGenAuxiliaryEffectSlots 0x180004f10: ctx test @0x180004f46 ->
+     jmp 0x1800053cc.
+   - alEffecti 0x18000a460 / alEffectf 0x18000a1d0 / alFilteri 0x18000d390 /
+     alFilterf 0x18000d100: id bitmap bound (id-1>>6 vs count): id-0 ->
+     r8d=0xffffffff, rdx huge -> jae miss (@0x18000a4e6/@0x18000a25f/
+     @0x18000d419/@0x18000d18f) -> latch 0xa001 via 0x18000b2c0, no deref.
+   - alAuxiliaryEffectSloti 0x180004390: aux-id bound jae @0x180004441 ->
+     0xa001 @0x18000498c; param1 effect-id-0 is LEGAL clear: je 0x18000484b
+     @0x1800047ba -> install 0x180003190 @0x180004856 (r8==0 -> esi=0;
+     [slot+0x10]==0 je detach 0x1800033b8; returns 0 @0x180003451).
+   - Source-inner DIRECT_FILTER (0x180014630 arm @0x180015001): id-0 ->
+     unity defaults [voice+0x98..]=1.0/1.0/5000.0 @0x180015041-5a;
+     nonzero miss -> 0xa003 @0x18001501e, old coeffs kept.
+   - Source-inner AUX_SEND (arm @0x180015289 via 0x20006 dispatch
+     @0x1800150e7): filter-id-0 ([rbx+8]==0) -> defaults
+     1.0/1.0/5000.0 @0x1800154bc-ca; nonzero miss -> 0xa003
+     @0x180015464 BEFORE any send-slot write (slots [voice+0xb0]+idx*0x20
+     untouched -- old send survives).
+   Ctor-zero fact (CORRECTS session737 paraphrase): mgr ctor 0x1401bbdd0
+   zeroes [mgr+0x550]=0 @0x1401bbefc, [+0x558]=0 @0x1401bbf03, [+0x564]=0
+   @0x1401bbf09, [+0x56c]=0 @0x1401bbf10 (QWORD), [+0x574]=0 @0x1401bbf17
+   (QWORD, also covers [+0x578]); [+0x55c] filter id has ZERO mentions in
+   the ctor body and [+0x560] is written only by init @0x1401abea4. Mgr is
+   a STACK object (lea rcx,[rbp-0x40] @0x14089c2a3 in WinMain 0x14089bf90;
+   0xaf00 stack probe @0x14089bfa6; no memset found in the ctor window),
+   so on a failed-context run [mgr+0x55c] holds prior stack contents --
+   but every consumer above miss-rejects any garbage id, so the worst case
+   is still defined silence. CONCLUSION: the EFX/filter half of a failed
+   init inherits session965's downgrade; no new fix needed.
+*/

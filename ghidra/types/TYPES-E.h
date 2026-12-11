@@ -15359,3 +15359,688 @@ struct e_volcano_halo_fields {
    watch carried, no new check-in. Next unowned frontier after s445: legs at
    374794 (97B i7277) / 3747f5 (22B i7278) of the OWNED 374770 head -- legs
    presumed; census/walk s446 first (walk the 374770 joint first). */
+/* E s446 (2026-12-10 21:48 UTC): walked the 374770 output_video slot10 ring-scan
+   run (36+97+22=155B, ONE logical body headed at OWNED 374770, ret @37480a;
+   legs differ from the 374434 bp leg in exactly 3 bytes: 0x50->0x58 slot +
+   *0xc0 vs *0xb0 x2) and the 89B gap 374837..374890 (THREE NOENTRY bodies
+   374840 23B [this+0x30]-gated tail-jmp copy, ret @374856, home @0x140b9da58 /
+   374860 23B [this+0x28]-gated tail-jmp copy, ret @374876, home @0x140b9da50 /
+   374880 16B ungated tail-jmp adapter, NO ret, home @0x140b9da60; 9+23+9+23+9+16
+   = 89 EXACTLY). NO new struct (gap bodies are leaf tail-jmps; slot10 legs are
+   interior frags of the owned head -- handled in PROGRESS-E s446 findings 2-3).
+   NEW post-s410 check-in landed 21:45:38 UTC s446: BOTH 2bf4e0 names
+   (ptr_buf_gated_free SYMBOLS-E:4379 + ptr_buf_release_if_nonnull
+   SYMBOLS-E:4459) REJECTED unusable (REJECTED.txt:536/:584); address absent
+   from built symbols -- NO accepted name; NO third guess appended s446 (see
+   PROGRESS-E s446 finding 1). Next unowned frontier after s446: legs at
+   374904 (97B i7282) / 374965 (22B i7283) of the OWNED 3748e0 head -- legs
+   presumed; census/walk s447 first (walk the 3748e0 joint first). */
+
+/* E s447 (2026-12-10 21:49 UTC): walked the 3748e0 input_video slot14 ring-scan
+   run (36+97+22=155B, ONE logical body headed at OWNED 3748e0, ret @37497a;
+   legs differ from the 374434 bp leg in exactly 4 bytes: 0x50->0x58 slot +
+   *0xb8 vs *0xb0 x2 + store +0x28) and the 43B gap 3749c5..3749f0 (ONE
+   NOENTRY body 3749d0 23B [this+0x18]-gated tail-jmp vector copy, ret
+   @3749e6, home @0x140b08c60; 11+23+9 = 43 EXACTLY). NO new struct (gap body
+   is a leaf tail-jmp; slot14 legs are interior frags of the owned head --
+   handled in PROGRESS-E s447 findings 2-3). Validator watch s447: no new
+   check-in since 2026-12-10 21:45:38 UTC; both 2bf4e0 names stand REJECTED
+   unusable, address has no accepted name (see PROGRESS-E s447 finding 1).
+   Next unowned frontier after s447: legs at
+   374a14 (97B i7286) / 374a75 (22B i7287) of the OWNED 3749f0 head -- legs
+   presumed; census/walk s448 first (walk the 3749f0 joint first). */
+/* E s448 (2026-12-10 21:54 UTC): walked the 3749f0 output_audio slot10 ring-scan
+   run (36+97+22=155B, ONE logical body headed at OWNED 3749f0, ret @374a8a;
+   legs differ from the 374434 bp leg in exactly 3 bytes: 0x50->0x60 slot +
+   *0xd0 vs *0xb0 x2, store [this+0x18] same as base) and the 85B gap
+   374a8b..374ae0 (THREE NOENTRY bodies 374a90 23B [this+0x30]-gated
+   tail-jmp vector copy, ret @374aa6, home @0x140b19148 / 374ab0 23B
+   [this+0x28]-gated tail-jmp vector copy, ret @374ac6, home
+   @0x140b19140 / 374ad0 16B ungated tail-jmp adapter, NO ret, home
+   @0x140b19150, ends AT 374ae0; 5+23+9+23+9+16 = 85 EXACTLY). NO new
+   struct (gap bodies are leaf tail-jmps; slot10 legs are interior frags
+   of the owned head -- handled in PROGRESS-E s448 findings 2-3).
+   Validator watch s448: no new check-in since 2026-12-10 21:45:38 UTC;
+   both 2bf4e0 names stand REJECTED unusable, address has no accepted
+   name (see PROGRESS-E s448 finding 1). Next unowned frontier after
+   s448: legs at 374b54 (97B i7290) / 374bb5 (22B i7291) of the OWNED
+   374b30 head -- legs presumed; census/walk s449 first (walk the
+   374b30 joint first). */
+/* E s449 (2026-12-10 21:59 UTC): walked the 374b30 input_audio slot14 ring-scan
+   run (36+97+22=155B, ONE logical body headed at OWNED 374b30, ret @374bca;
+   legs differ from the 374434 bp leg in exactly 4 bytes: 0x50->0x60 slot +
+   *0xc8 vs *0xb0 x2 + store 0x18->0x28) and the 63B/34B gaps after 374bd0/374d60
+   (ONE NOENTRY body each 374d30 41B subobject zero-init helper, ret @374d58,
+   E8 caller @385013 in 384f20 / 374de0 17B [this+0xb0]=([this+0x88]==0)
+   predicate setter, ret @374df0, home @0x140b4bdf0; 15+41+7=63 and
+   2+17+15=34 EXACTLY). NO new struct (gap bodies are leaf helpers fixed-cost;
+   slot14 legs are interior frags of the owned head -- handled in PROGRESS-E
+   s449 findings 2-3). Validator watch s449: no new check-in since
+   2026-12-10 21:45:38 UTC; both 2bf4e0 names stand REJECTED unusable,
+   address has no accepted name (see PROGRESS-E s449 finding 1). Next
+   unowned frontier after s449: legs at 376a38 (142B i7313) / 376ac6 (17B
+   i7314) of the OWNED 3769e0 head -- legs presumed; census/walk s450 first
+   (walk the 3769e0 joint first). Hosts routine re-check DUE s450. */
+/* E s450 (2026-12-10 22:03 UTC): walked the 3769e0 function slot10 script-VM
+   run (88+142+17=247B, ONE logical body headed at OWNED 3769e0, ret @376ad6;
+   legs entered by fall-through carrying live cmpb flags) and the 41B gap
+   376ad7..376b00 (ONE NOENTRY body 376ae0 24B ungated tail-jmp adapter, NO
+   ret, home @0x140b0a008; 9+24+8=41 EXACTLY) + 19B gap 376e2d..376e40 (ONE
+   6B const-11 getter 376e30, census only s450, NOT walked; 3+6+10=19). NO
+   new struct (gap bodies are leaf adapters; slot10 legs are interior frags
+   of the owned head -- handled in PROGRESS-E s450 findings 2-3). Validator
+   watch s450: no new check-in since 2026-12-10 21:45:38 UTC; both 2bf4e0
+   names stand REJECTED unusable, address has no accepted name (see
+   PROGRESS-E s450 finding 1). Hosts routine re-check DUE s450 DONE (still
+   ownersx0; next ~s460). Next unowned frontier after s450: legs at 37acaf
+   (72B i7355) / 37acf7 (23B i7356) / 37ad0e (5B i7357) of the OWNED 37ac80
+   head -- legs presumed; census/walk s451 first (walk the 37ac80 joint
+   first). */
+
+/* E s451 record-only note (no new struct): census window 376e40..37b120
+   walked RECORD-ONLY s451. 37ac80 (scene_comp_orphan_ring_find_index,
+   147B incl rets, frags 47+72+23+5) is a selector-callback modulo ring
+   find-by-value (div %edi @37acd5, divisor=[rax+0x60] cap vs count
+   gate [rax+0x68] -- parked-divisor family, static only, no defect
+   claimed, see PROGRESS-E s451 finding 4(a)). Gap leaves 376f00
+   (clamp float-clamp, home @0x140af8d58) / 377450 (threshold predicate,
+   home @0x140b66040) / 377930 (const-13 getter, homes x4) / 377aa0+
+   377ab0+377ac0 (memory field copies, homes @0x140b10d30/38/50)
+   walked RECORD-ONLY s451. Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s451.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s451: legs at 37c4ef (272B i7373) /
+   37c5ff (3B i7374) / 37c602 (253B i7375) / 37c6ff (174B i7376) of
+   the presumably-owned 37c4e0 head -- legs presumed; census/walk
+   s452 first (walk the 37c4e0 joint first). */
+
+/* E s452 record-only note (no new struct): census window 37bd0f..37c850
+   walked RECORD-ONLY s452. 37c4e0 (c_microprocessor_component_pid_controller::slot5_serialize,
+   717B incl rets, frags 15+272+3+253+174) is a dual-mode field serialize
+   (909540 x3 + 9099d0 x1 + 908240 x3 + 8f3de0 x2 + 192ce0 x1, div-free;
+   sticky-bit2 jbe @37c5f9 skips the float/bool pumps -- see PROGRESS-E
+   s452 finding 4(a)). Gap leaves 37bd10 (const-21 getter, homes x4) /
+   37bde0 (junction float-swap, home @0x140b8e9e0) / 37c070 (const-22
+   getter, homes x4) / 37c150 (switchbox float-select, home
+   @0x140b137b0) / 37c4d0 (const-23 getter, homes x3 incl pid vt base
+   @0x140b6db78) / 37c7b0 (PID output recompute, home @0x140b6dbc8)
+   walked RECORD-ONLY s452. Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s452.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s452: legs at 37d796 (251B i7386) /
+   37d891 (407B i7387) of the presumably-owned 37d720 head -- legs
+   presumed; census/walk s453 first (walk the 37d720 joint first). */
+
+/* E s453 record-only note (no new struct): census window 37cfef..37dad0
+   walked RECORD-ONLY s453. 37d720 (c_microprocessor_component_capacitor::slot5_serialize,
+   776B incl ret, frags 118+251+407) is a dual-mode field serialize
+   (3738b0 x1 + 909540 x1 + 909790 x1 + 8f3de0 x2 + 8f36c0 x2 + 192ce0 x1, div-free;
+   bit0 jbe @37d78d skips the float leg, bit2 jbe @37d895 skips the int/bool pumps -- see PROGRESS-E
+   s453 finding 4(a)). Gap leaves 37cff0 (const-24 getter, homes x5) /
+   37d210 (junction/jk-sr byte-pair latch, home @0x140b1cce8) /
+   37d500 (const-25 getter, homes x4) / 37d510 (jk-flip-flop byte-pair latch, home
+   @0x140af5a70) / 37d710 (const-26 getter, homes x4 incl capacitor vt
+   base @0x140b0c7c0) / 37da30 (capacitor charge/discharge tick, home @0x140b0c810)
+   walked RECORD-ONLY s453. Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s453.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s453: legs at 37e0ff (103B i7393) /
+   37e166 (251B i7394) / 37e261 (11B i7395) / 37e26c (143B i7396) of
+   the owned blinker-slot5 head 37e0f0 -- legs presumed; census/walk
+   s454 first (walk the 37e0f0 joint first). */
+
+/* E s454 record-only note (no new struct): census window 37e0db..37e573
+   walked RECORD-ONLY s454. 37e0f0 (c_microprocessor_component_blinker::slot5_serialize,
+   523B incl ret, frags 15+103+251+11+143, TWO rets @37e2b2/@37e2fa) is a dual-mode field serialize
+   (3738b0 x1 + 909540 x1 + 909790 x1 + 8f3de0 x2 + 8f36c0 x1, div-free;
+   bit0 jbe @37e15d skips the float leg, bit2 jbe @37e26a skips the int pump -- see PROGRESS-E
+   s454 finding 4(a)). Gap leaves 37e0e0 (const-27 getter, homes x4 incl blinker vt
+   base @0x140b0a7e0) / 37e300 (blinker tick, home @0x140b0a830)
+   walked RECORD-ONLY s454. Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s454.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s454: legs at 38361f (288B i7447) /
+   38373f (3B i7448) / 383742 (253B i7449) / 38383f (178B i7450) of
+   the owned head 383610 -- legs presumed; census/walk
+   s455 first (walk the 383610 joint first). */
+
+/* E s455 record-only note (no new struct): census window 3835fa..3839d9
+   walked RECORD-ONLY s455. 383610 (c_microprocessor_component_advanced_pid::slot5_serialize,
+   737B incl ret, frags 15+288+3+253+178, TWO rets @38387f/@3838f0) is a dual-mode field serialize
+   (3738b0 x1 + 909540 x6 + 9099d0 x1 + 8f3de0 x2 + 192ce0 x1, div-free;
+   bit2 jbe @383739 skips the float/bool legs -- see PROGRESS-E
+   s455 finding 4(a)). Gap leaves 383600 (const-39 getter, homes x3 incl advanced_pid vt
+   base @0x140b13410) / 383900 (advanced-PID tick, home @0x140b13460)
+   walked RECORD-ONLY s455. Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s455.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s455: legs at 3876b2 (93B i7479) /
+   38770f (6B i7480) / 387eb9 (135B i7487) / 387f40 (7B i7488) of
+   the owned head 3876a0 -- legs presumed; census/walk
+   s456 first (walk the 3876a0 joint first). */
+
+
+/* E s456 record-only note (no new struct): census window 387715..387f70
+   walked RECORD-ONLY s456. 3876a0 (c_microprocessor_component_function_1_input::slot10_script_vm_zero,
+   117B incl ret, frags 18+93+6, ONE ret @387714) is a gate+singleton+dispatch
+   (1e8060 x1 + 1e9480 x1, div-free;
+   [this+0xd0] je @3876b0 skips both calls -- see PROGRESS-E
+   s456 finding 4(a)). Gap adapter 387720 (26B tail-jmp, NO ret, home
+   @0x140b9b870, jmp 0x1408c86a0) walked RECORD-ONLY s456. 387ea0
+   (c_microprocessor_component_function_bool_4_inputs::slot10_script_vm_bool,
+   167B incl ret, frags 25+135+7, ONE ret @387f46) is a gate+pack+TLS+evaluate
+   (1ec1a0 x1 + 1ed010 x1, div-free;
+   [this+0x190] je @387eb3 skips both calls -- see PROGRESS-E
+   s456 finding 4(a)). Gap adapter 387f50 (27B tail-jmp, NO ret, home
+   @0x140b97758, jmp 0x1408c7dd0) walked RECORD-ONLY s456. Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s456.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s456: legs at 38f221 (262B i7560) /
+   38f327 (23B i7561) / 38f364 (246B i7563) /
+   38f45a (8B i7564) / 38f818 (408B i7570) of
+   the owned head 38f120 -- legs presumed; census/walk
+   s457 first (walk the 38f120 joint first). */
+
+/* E s457 record-only note (no new struct): census window 38f120..38fad6
+   walked RECORD-ONLY s457. 38f120 (collect_and_dispatch_components_by_ring,
+   542B incl ret, frags 257+262+23, ONE ret @38f33d) clears rings
+   [owner+0xe0]/[owner+0xf8] then sweeps the +0xa8/+0xc0 decades calling
+   38f340 per child (9b6ac0 x2 + 38f340 x2 + 8e2260 x2, 7 divs -- see
+   PROGRESS-E s457 finding 4(a)). 38f340 (call_component_slot50_null_then_matched,
+   290B incl ret, frags 36+246+8, ONE ret @38f461) probes slot50 then
+   searches both rings for a tag match (4 divs). 38f810
+   (evaluate_microprocessor_component_graph, 710B incl ret, frags
+   8+408+144+150, ONE ret @38fad5) runs 4 phases with self-recursion
+   (@38fa11, 15 divs; loop-top legs 38f9b0/38fa40). Validator: both 2bf4e0
+   names still REJECTED unusable (21:45:38 check-in); no new check-in s457.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s457: legs at 391638 (158B i7593) /
+   3916d6 (19B i7594) / 391713 (109B i7596) / 391780 (402B i7597) /
+   391912 (34B i7598) / 391934 (121B i7599) of
+   the owned head 391620 -- legs presumed; census/walk
+   s458 first (walk the 391620 joint first). */
+
+/* E s458 record-only note (no new struct): census window 391620..3919ad
+   walked RECORD-ONLY s458. 391620 (microprocessor_grid_relink_placed_records,
+   201B incl tail-jmp, frags 24+158+19, ZERO rets, tail-jmp
+   jmp 0x14038f120 @3916e4) relinks placed records by component_id
+   then tail-jmps into the collect body (2 divs -- see
+   PROGRESS-E s458 finding 4(a)). 3916f0
+   (microprocessor_grid_ensure_placed_record_child,
+   701B incl ret @3919ac, frags 35+109+402+34+121) primes floats from
+   the [grid+0x128] container, prunes stale children in the
+   [grid+0x110]/[grid+0x128] containers, then factory-creates via
+   3919b0 and inserts (8c65d0 x2 + 38f340 x2 + 390ca0 x2 + 8e2260 x1,
+   6 divs; cross-frag cmpl @391779 consumed by jbe @391792).
+   Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s458.
+   Hosts routine re-check DONE s450 (still ownersx0; next ~s460).
+   Next unowned frontier after s458: legs at 3921c6 (8B i7605) /
+   3921ce (56B i7606) / 392206 (252B i7607) /
+   392302 (18B i7608) / 392314 (115B i7609) /
+   392387 (25B i7610) of
+   the owned head 3921c0 -- legs presumed; census/walk
+   s459 first (walk the 3921c0 joint first). */
+
+/* E s459 record-only note (no new struct): census window 3921c0..3923d5
+   walked RECORD-ONLY s459. 3921c0
+   (microprocessor_grid_rebuild_surfaces_cells_and_placed,
+   533B incl ret @3923d4 (+ tail-jmp @3923ca), frags
+   6+8+56+252+18+115+25+26+27) builds surface containers (392640),
+   clears the placed-copy container @+0x188 (8cb1c0), copies
+   should_copy-validated heap records into inline 0x40 records
+   (grow 8e3b40, ctor 2e4360, strings 17ca10/9a1120), frees+rebuilds
+   the cell container @+0x1d0 (free 9b6ac0, WxH appends 8caf70),
+   applies stored flip byte @+0x1e8 via 392540 per bit (2 divs --
+   see PROGRESS-E s459 finding 4(a)).
+   Validator: both 2bf4e0 names still
+   REJECTED unusable (21:45:38 check-in); no new check-in s459.
+   Hosts routine re-check DONE s450 (still ownersx0; DUE s460).
+   Next unowned frontier after s459: legs at 394ef7 (130B i7632) /
+   394f79 (11B i7633) of
+   the owned head 394eb0 -- legs presumed; census/walk
+   s460 first (walk the 394eb0 joint first; hosts re-check DUE). */
+
+/* E s460 record-only note (no new struct): census window 394eb0..394f84
+   walked RECORD-ONLY s460. 394eb0
+   (microprocessor_logic_finalize_flags,
+   212B incl ret @394f83, frags 71+130+11, ONE ret @394f83) relinks
+   placed records (391620), rebuilds the grid (3921c0), applies the
+   flag transition (3923e0), then walks the child ring @+0x260 calling
+   slot0 on each child and setting bytes +0x448/+0x449 from the type
+   mask (bt @394f35, cmp 0x3a/0x38; 1 div -- see PROGRESS-E s460
+   finding 4(a)). Gap bodies census-confirm only s460 (all owned):
+   393470 (97B live byte-set, E8 x1, x3), 394e10 (50B slot_3_hash,
+   home @0x140b90a40, x7), 394e50 (8B set_slot8_arg, home
+   @0x140b90d50, x3), 394ea0 (12B slot9 thunk tail-jmp 38f730, home
+   @0x140b90e60, x3), 395650 (12B slot6 thunk tail-jmp 38f470, home
+   @0x140b90df0, x4). Validator: both 2bf4e0 names still REJECTED
+   unusable (21:45:38 check-in); no new check-in s460.
+   Hosts routine re-check DONE s460 (still ownersx0; next ~s470).
+   Next unowned frontier after s460: legs at 3956d1 (607B i7636) /
+   395930 (128B i7637) of
+   the owned head 395660 -- legs presumed; census/walk
+   s461 first (walk the 395660 joint first; hosts re-check due ~s470). */
+
+/* E s461 record-only note (no new struct): run window 395660..3959b0
+   walked RECORD-ONLY s461. 395660
+   (microprocessor_definition_slot76_dispatch,
+   848B incl ret @3959af, frags 113+607+128, ONE ret @3959af, head
+   testb-4 gate @3956c7 jbe 39599a; leg 3956d1 six-ring dispatch
+   (0923b0 + 9059d0 x6 each, 6 divs -- see PROGRESS-E s461
+   finding 4(a)); leg 395930 tail classify + shared epilogue)
+   dispatches the definition slot76 on sub = owner+0x148, conditionally
+   finalizes via 394eb0, then broadcasts over six rings
+   (+0x358..+0x3e0) before the +0x450 tail classify.
+   Gap bodies census-confirm only s461 (all owned): 395fe0 (7B
+   get_array_count, home @0x140b90ca8, x2), 395ff0 (93B get_voxel_min,
+   home @0x140b90cb0, x2), 396050 (93B get_voxel_max, home
+   @0x140b90cb8, x2), 3960b0 (22B get_grid_area, home @0x140b90cc0,
+   x2), 3960d0 (130B get_vertex_count, home @0x140b90cc8, x4).
+   Leg-shaped neighbour: 395c5d (159B i7640, x0) -- fall-through leg
+   of owned 395b50 (load @395c57 feeds test @395c67; bare-enter
+   clobbers rbp/r14 + uses rdi/r10d/r15 live from head -- RECORD-ONLY,
+   census/walk done s461, do NOT mint without owner-lane call).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s461.
+   Hosts routine re-check NOT DUE s461 (done s450/s460; next ~s470).
+   Next unowned frontier after s461: legs at 398f1c (25B i7656) /
+   398f35 (704B i7657) / 3991f5 (17B i7658) / 399206 (35B i7659) of
+   the owned head 398ef0 -- legs presumed; census/walk
+   s462 first (walk the 398ef0 joint first; hosts re-check due ~s470). */
+
+/* E s462 record-only note (no new struct): run window 398ef0..399229
+   walked RECORD-ONLY s462. 398ef0
+   (c_scene_vehicle_component_inventory::slot107_tick,
+   825B incl ret @399228, frags 44+25+704+17+35, ONE ret @399228,
+   head [this+0x8] gate @398f0d consumed by jne @398f28 -> leg-begin
+   3991f5; leg 398f35 type-dispatch (296940 x2 + 2eec20 x1, 4 divss --
+   see PROGRESS-E s462 finding 4(a)); leg 399206 type-4 [this+0x150]=1
+   set + epilogue) dispatches the inventory tick on type [this+0x148]
+   vs the global table @0x140cf5fb0 (stride 0xc8), integrating floats
+   [this+0x14c/+0x150/+0x21c/+0x228].
+   Gap bodies census-confirm only s462: 3997d0 (69B live [this+0x168]
+   lerp writer, home @0x140b8c6b8, x0 -- homed but UNOWNED, RECORD-ONLY).
+   Leg-shaped neighbours: 399766 (89B i7662, x0) + 3997bf (6B i7663, x0)
+   -- legs of owned 399730 (head je @399764 -> epilogue leg 3997bf;
+   bare-enter clobbers rbx/rdi + reads [rbx+0x10]/[rdi+0xb8] -- RECORD-ONLY,
+   census/walk done s462, do NOT mint without owner-lane call).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s462.
+   Hosts routine re-check NOT DUE s462 (done s450/s460; next ~s470).
+   Next unowned frontier after s462: legs at 39a610 (13B i7671) /
+   39a61d (163B i7672) / 39a6c0 (780B i7673) / 39a9cc (60B i7674) of
+   the owned head 39a560 -- legs presumed; census/walk
+   s463 first (walk the 39a560 joint first; hosts re-check due ~s470). */
+
+/* E s463 record-only note (no new struct): run window 39a560..39aa08
+   walked RECORD-ONLY s463. 39a560
+   (c_scene_vehicle_component_light::slot145_tick,
+   1192B incl ret @39aa07, frags 176+13+163+780+60, ONE ret @39aa07,
+   head [owner+0xde0] mode gate @39a591/@39a607 jne 39a9cc @39a60a;
+   leg 39a61d vec3_zero3 identity-init loop (141c00 x1 loop-carried,
+   0 divs, 12 mulss -- see PROGRESS-E s463 finding 4(a)); leg 39a6c0
+   corner-gather + AABB fold (5 indirect vtable calls); leg 39a9cc
+   mode!=1 zero-fill + shared epilogue) ticks the light on mode
+   [owner+0xde0] with scale [owner+0xdc4], writing the out-box
+   [rdx+0x00..0x28].
+   Gap bodies census-confirm only s463: 39a320 (17B live [this+0x250/0x254]
+   zero-fill, home @0x140b77b48, census only), 39a550 (8B live
+   [this+0x250] byte getter, homes @0x140b77c00 + @0x140b9a840, census
+   only), 39aa10 (41B live [owner+0x2b8] flag predicate, homes
+   @0x140b777a8 + @0x140b9a3e8, x0 -- homed but UNOWNED, RECORD-ONLY).
+   Leg-shaped neighbours: 39ab8b (308B i7677, x0) + 39acbf (285B i7678, x0)
+   -- legs of owned 39aac0 (head &4 gate @39ab7a fall-through; bare-enter
+   clobbers rsi/rbp/rdi + reads [rsi+0x148] -- RECORD-ONLY,
+   census/walk done s463, do NOT mint without owner-lane call).
+   Below-band census-confirm only s463: 39ade0 fused 650B (22+263+25+234+106,
+   rets @39afff/@39b069 -- G's @39b011 is an addss operand byte, s463
+   walk correction; leg 39b000 je-targeted @39aef7, still a leg).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s463.
+   Hosts routine re-check NOT DUE s463 (done s450/s460; next ~s470).
+   Next unowned frontier after s463: legs at 39ab8b (308B i7677) /
+   39acbf (285B i7678) of the owned head 39aac0 -- legs presumed; census/walk
+   s464 first (walk the 39aac0 joint first; hosts re-check due ~s470). */
+
+/* E s464 record-only note (no new struct): run window 39aac0..39addc
+   walked RECORD-ONLY s464. 39aac0
+   (scene_comp_light_slot76_serialize_shared,
+   796B incl rets @39ad96/@39addb, frags 203+308+285, TWO rets
+   (mode-0 epilogue @39ad96 + shared-epilogue @39addb), head
+   [mode-holder+0x10]&1 gate @39aadd jne @39ab7a + &4 gate @39ab7a
+   jbe @39adcf; legs pure fall-through, ZERO leg-begin branch hits
+   (22 text-wide hits all to mid-leg joins
+   @ab7a/@ac51/@acb3/@ad53/@adcf + E8-to-head @39cc60);
+   leg 39ab8b field dispatch ([owner+0x2b8]&0x40000 gate,
+   [this+0x254/+0x258] float-pair cmp); leg 39acbf [this+0x250]
+   byte dispatch + [this+0x670] dword dispatch) field-dispatches
+   [this+0x251/+0x254/+0x250/+0x670] under ctx rbx/rbp.
+   Gap bodies census-confirm only s464: 39b1d0 (123B live dual
+   two-field key adjuster on [this+0x220]/[this+0x158] records,
+   homes @0x140b77980 + @0x140b9a5c0, x0 -- homed but UNOWNED,
+   RECORD-ONLY), 39b250 (44B live [this+0x150/+0x210] predicate
+   pair, homes @0x140b779d8 + @0x140b9a618, x0 -- homed but
+   UNOWNED, RECORD-ONLY).
+   Leg-shaped neighbours: 39adf6 (263B i7680, x0) + 39aefd (25B
+   i7681, x0) + 39af16 (234B i7682, x0) + 39b000 (106B i7683, x0)
+   -- legs of owned 39ade0 (650B fused extent 22+263+25+234+106;
+   bare-enter clobbers rbx/rdi + reads [owner+0xde0] -- RECORD-ONLY,
+   census/walk done s463/s464 skim, do NOT mint without owner-lane call).
+   Below-band census-confirm only s464: 39b070
+   release_light_mesh_holders (190B i7684, E-owned SYMBOLS-E:306
+   stands), 39b130 slot107_periodic_pulse (147B i7685, x2 stands),
+   39b280 slot74_error_build_shared (x2 stands).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s464.
+   Hosts routine re-check NOT DUE s464 (done s450/s460; next ~s470).
+   Next unowned frontier after s464: legs at 39adf6 (263B i7680) /
+   39aefd (25B i7681) / 39af16 (234B i7682) / 39b000 (106B i7683)
+   of the owned head 39ade0 -- legs presumed; census/walk
+   s465 first (walk the 39ade0 joint first; hosts re-check due ~s470). */
+
+/* E s465 record-only note (no new struct): run window 39ade0..39b06a
+   walked RECORD-ONLY s465. 39ade0
+   (scene_comp_light_slot89_update_shared,
+   650B incl rets @39afff/@39b069, frags 22+263+25+234+106, TWO rets
+   (mode-1 epilogue @39afff + shared-epilogue @39b069), head 22B
+   prolog-only frag (rbx spill @[rsp+0x10] first, s459 prolog-split
+   family), leg 39adf6 [owner+0xde0]==1 gate @39adfe jne @39aeea +
+   dispatch2 re-read @39aeea je leg-begin 39b000 @39aef7; leg 39aefd
+   consumes live ecx (cmp @39aefd jne @39b05a); legs 39adf6/39aefd/
+   39af16/39b000 ownersx0 -- legs presumed; census/walk
+   s465 first (walk the 39ade0 joint first; hosts re-check due ~s470).
+   Gap bodies census-confirm only s465: 39b1d0 (123B live dual
+   two-field key adjuster on [this+0x220]/[this+0x158] records,
+   homes @0x140b77980 + @0x140b9a5c0, x0 -- homed but UNOWNED,
+   RECORD-ONLY, re-walked s465), 39b250 (44B live [this+0x150/+0x210]
+   predicate pair, homes @0x140b779d8 + @0x140b9a618, x0 -- homed but
+   UNOWNED, RECORD-ONLY, re-walked s465).
+   Leg-shaped neighbours: 39be54 (1274B i7689, x0) + 39c34e (29B
+   i7690, x0) -- legs of owned 39bdb0 (1467B fused extent
+   164+1274+29, head [owner+0xde0]==1 gate @39bde8 jne epilogue leg
+   39c34e @39bdef; bare-enter reads [r11-0x38] frame garbage --
+   RECORD-ONLY, census-confirm + skim done s465, do NOT mint without
+   owner-lane call).
+   Below-band census-confirm only s465: 39b070
+   release_light_mesh_holders (190B i7684, E-owned SYMBOLS-E:306
+   stands), 39b130 slot107_periodic_pulse (147B i7685, x2 stands),
+   39b280 slot74_error_build_shared (1054B i7686, x2 stands),
+   39b6a0 slot148_pose_broadcast (1806B i7687, x3 stands),
+   39c370 slot142_pose_publish (76B i7691, x3 stands).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s465.
+   Hosts routine re-check NOT DUE s465 (done s450/s460; next ~s470).
+   Next unowned frontier after s465: legs at 39be54 (1274B i7689) /
+   39c34e (29B i7690) of the owned head 39bdb0 -- legs presumed;
+   census/walk s466 first (walk the 39bdb0 joint first; hosts re-check due ~s470). */
+
+/* E s466 record-only note (no new struct): run window 39bdb0..39c36b
+   walked RECORD-ONLY s466. 39bdb0
+   (scene_comp_light_slot68_matrix_apply_shared,
+   1467B incl ret @39c36a, frags 164+1274+29, ONE ret
+   (shared cookie epilogue @39c34e), head 164B gate frag
+   ([owner+0xde0]==1 gate @39bde8 jne epilogue leg 39c34e @39bdef),
+   leg 39be54 index-add completion + int_mat3 convert @39bf71 +
+   9-field unpack + quat_to_mat3 @39c0d2 + [owner+0x2b8]&0x40000
+   euler arm @39c183 (pi*0.25) + 13-float pose block + 5x
+   matrix4_mul_compose ladder @39c279..@39c2cb + 1c2510 emit +
+   1bec10 quad-draw submit; legs 39be54/39c34e ownersx0 -- legs
+   presumed; census/walk s466 first (walk the 39bdb0 joint first; hosts re-check due ~s470).
+   Gap bodies census-confirm only s466: 39b1d0 (123B live dual
+   two-field key adjuster on [this+0x220]/[this+0x158] records,
+   homes @0x140b77980 + @0x140b9a5c0, x0 -- homed but UNOWNED,
+   RECORD-ONLY, re-walked s466), 39b250 (44B live [this+0x150/+0x210]
+   predicate pair, homes @0x140b779d8 + @0x140b9a618, x0 -- homed but
+   UNOWNED, RECORD-ONLY, re-walked s466), 39c7e0 (75B live
+   [owner+0xe68/e6c] midpoint lerp into [this+0x6a4/+0x6a8] +
+   zero-fill @+0x250/+0x254/+0x6a0, home @0x140b9a788, x0 -- homed
+   but UNOWNED, RECORD-ONLY, walked s466).
+   Leg-shaped neighbours: 39c3bc (306B i7692, x0) + 39c4ee (660B
+   i7693, x0) + 39c782 (26B i7694, x0) -- legs of owned 39c370
+   (1068B fused extent 76+306+660+26, head cmpb gate @39c395 je
+   epilogue leg 39c782 @39c3ad; bare-enter reads frame garbage --
+   RECORD-ONLY, census-confirm + skim done s466, do NOT mint without
+   owner-lane call); 39cc4f (169B i7700, x0) + 39ccf8 (3B i7701,
+   x0) + 39ccfb (364B i7702, x0) + 39ce67 (16B i7703, x0) -- legs
+   of owned 39cc40 (552B fused extent 15+169+3+364+16, head 15B
+   prolog frag, call 39aac0 @39cc60 lives in leg 39cc4f --
+   RECORD-ONLY, census-confirm + skim done s466, do NOT mint without
+   owner-lane call).
+   Below-band census-confirm only s466: 39b070
+   release_light_mesh_holders (190B i7684, E-owned SYMBOLS-E:306
+   stands), 39b130 slot107_periodic_pulse (147B i7685, x2 stands),
+   39b280 slot74_error_build_shared (1054B i7686, x2 stands),
+   39b6a0 slot148_pose_broadcast (1806B i7687, x3 stands),
+   39c7a0 scalar_deleting_dtor (57B i7695, x2 stands).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s466.
+   Hosts routine re-check NOT DUE s466 (done s450/s460; next ~s470).
+   Next unowned frontier after s466: legs at 39c3bc (306B i7692) /
+   39c4ee (660B i7693) / 39c782 (26B i7694) of the owned head 39c370
+   -- legs presumed; census/walk s467 first (walk the 39c370 joint
+   first; hosts re-check due ~s470). */
+
+/* E s467 record-only note (no new struct): run window 39c370..39c79c
+   walked RECORD-ONLY s467. 39c370
+   (c_scene_vehicle_component_light::slot142_pose_publish,
+   1068B incl ret @39c79b, frags 76+306+660+26, ONE ret
+   (shared cookie epilogue @39c782), head 76B gate frag
+   ([rbp+0x1b0]==0 je epilogue leg 39c782 @39c3ad; head-LAST
+   cmpl $0x0,0x8(%r13) @39c3b7 consumed by leg 39c3bc's
+   seta 0x60(%rsp) @39c3c4 -- cross-frag flag joint), leg 39c3bc
+   origin-select flag + [owner+0x7b0] float16->double widen
+   ladder @39c3d0-@39c4e9 (cmpb [rbp+0x1b8] @39c3c9 flags survive
+   to leg 39c4ee's je @39c4f3), leg 39c4ee origin select
+   ([this+0x60/64/68] vs [rbp+0x1c8] packet) + 2x
+   matrix4_mul_compose @39c527/@39c53f + mesh-append #1 @39c58e
+   (def+0x4e0, 5.0f scale) + height-frac lane (sole divss
+   @39c5da) + guarded pairs #2/#3 (def+0x550 @39c6b7 /
+   def+0x538 @39c745); legs 39c3bc/39c4ee/39c782 ownersx0 --
+   legs presumed; census/walk s467 first (walk the 39c370 joint
+   first; hosts re-check due ~s470).
+   Gap bodies census-confirm only s467: 39b1d0 (123B live dual
+   two-field key adjuster on [this+0x220]/[this+0x158] records,
+   homes @0x140b77980 + @0x140b9a5c0, x0 -- homed but UNOWNED,
+   RECORD-ONLY, census-confirm s467 byte-identical to s466),
+   39b250 (44B live [this+0x150/+0x210] predicate pair, homes
+   @0x140b779d8 + @0x140b9a618, x0 -- homed but UNOWNED,
+   RECORD-ONLY, census-confirm s467), 39c7e0 (75B live
+   [owner+0xe68/e6c] midpoint lerp into [this+0x6a4/+0x6a8] +
+   zero-fill @+0x250/+0x254/+0x6a0, home @0x140b9a788, x0 -- homed
+   but UNOWNED, RECORD-ONLY, census-confirm s467).
+   Leg-shaped neighbours: 39cc4f (169B i7700, x0) + 39ccf8 (3B
+   i7701, x0) + 39ccfb (364B i7702, x0) + 39ce67 (16B i7703, x0)
+   -- legs of owned 39cc40 (552B fused extent 15+169+3+364+16,
+   head 15B prolog frag, call 39aac0 @39cc60 lives in leg 39cc4f
+   -- RECORD-ONLY, census-confirm s467, do NOT mint without
+   owner-lane call).
+   Below-band census-confirm only s467: 39b070
+   release_light_mesh_holders (190B i7684, E-owned SYMBOLS-E:306
+   stands), 39b130 slot107_periodic_pulse (147B i7685, x2 stands),
+   39b280 slot74_error_build_shared (1054B i7686, x2 stands),
+   39b6a0 slot148_pose_broadcast (1806B i7687, x3 stands),
+   39c7a0 scalar_deleting_dtor (57B i7695, x2 stands).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s467.
+   Hosts routine re-check NOT DUE s467 (done s450/s460; next ~s470).
+   Next unowned frontier after s467: legs at 39cc4f (169B i7700) /
+   39ccf8 (3B i7701) / 39ccfb (364B i7702) / 39ce67 (16B i7703) of
+   the owned head 39cc40 -- legs presumed; census/walk s468
+   first (walk the 39cc40 joint first; hosts re-check due ~s470). */
+
+/* E s468 record-only note (no new struct): run window 39cc40..39ce77
+   walked RECORD-ONLY s468. 39cc40
+   (c_scene_vehicle_component_light_dynamic::slot76_serialize_fields,
+   567B fused extent 15+169+3+364+16 EXACTLY incl ret @39ce76 --
+   s466/s467 prose "552B" is CORRECTED s468: 552 = legs-only subtotal
+   169+3+364+16, omitting the 15B head frag; G sess141 "567B" verified
+   s468 (symbols.txt:4472); head 15B prolog frag (rbx/rbp saves +
+   push rdi + sub $0x40; falls through to leg 39cc4f), leg 39cc4f
+   (arg shuffle r9->rbp/rdx->rsi/r8->rbx/rcx->rdi + shared-base call
+   39aac0 @39cc60 + mode-bit0 field @[this+0x6ac] codec), leg 39ccf8
+   (3B data frag mov 0x20(%rbx),%eax -- consumed by tests inside leg
+   39ccfb; s452 3B-frag shape), leg 39ccfb (3x field codecs @[this+
+   0x6a4]/[this+0x6a0]/[this+0x698] via 8f3de0), leg 39ce67 (16B shared
+   epilogue: rbx/rbp restore + add/pop/ret -- reached via leg 39cc4f
+   tail jbe @39ccf2); legs 39cc4f/39ccf8/39ccfb/39ce67 ownersx0 --
+   legs presumed; census/walk s468 first (walk the 39cc40 joint
+   first; hosts re-check due ~s470).
+   Gap bodies census-confirm only s468: 39c7e0 (75B live
+   [owner+0xe68/e6c] midpoint lerp into [this+0x6a4/+0x6a8] +
+   zero-fill @+0x250/+0x254/+0x6a0, home @0x140b9a788, x0 -- homed
+   but UNOWNED, RECORD-ONLY, census-confirm s468 byte-identical to
+   s467), 39b1d0 (123B live dual two-field key adjuster on
+   [this+0x220]/[this+0x158] records, homes @0x140b77980 +
+   @0x140b9a5c0, x0 -- homed but UNOWNED, RECORD-ONLY,
+   census-confirm s468 byte-identical to s467), 39b250 (44B live
+   [this+0x150/+0x210] predicate pair, homes @0x140b779d8 +
+   @0x140b9a618, x0 -- homed but UNOWNED, RECORD-ONLY,
+   census-confirm s468).
+   Leg-shaped neighbours: 39c3bc (306B i7692, x0) + 39c4ee (660B
+   i7693, x0) + 39c782 (26B i7694, x0) -- legs of owned 39c370
+   (1068B fused extent 76+306+660+26, walked s467 -- RECORD-ONLY,
+   census-confirm s468, do NOT mint without owner-lane call).
+   Below-band census-confirm only s468: 39ce80 slot134_table_find
+   (340B i7704, x2 stands), 39cfe0 slot135_reset_stub (35B i7705,
+   x2 stands), 39d010 slot107_height_apply (1252B i7706, x3 stands),
+   39d500 slot148_pose_broadcast (2084B i7707, x3 stands),
+   39dd30 slot142_pose_publish (81B i7708, x3 stands).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s468.
+   Hosts routine re-check NOT DUE s468 (done s450/s460; next ~s470).
+   Next unowned frontier after s468: legs at 39dd81 (17B i7709) /
+   39dd92 (304B i7710) / 39dec2 (1030B i7711) / 39e2c8 (565B i7712) /
+   39e4fd (31B i7713) of the owned head 39dd30 -- legs presumed;
+   census/walk s469 first (walk the 39dd30 joint first; hosts
+   re-check due ~s470). */
+
+/* E s469 record-only note (no new struct): run window 39dd30..39e51c
+   walked RECORD-ONLY s469. 39dd30
+   (c_scene_vehicle_component_light_dynamic::slot142_pose_publish,
+   2028B fused extent 81+17+304+1030+565+31 EXACTLY incl ret @39e51b --
+   G sess146 "2028B" verified s469 (symbols.txt:4477); head 81B prolog+
+   early-out frag (6 pushes + lea/sub $0x350 + [rbp+0x200] cookie +
+   cmpb $0x0,0x2b0(%rbp) flags surviving the rcx/r8/r9/rdx shuffle to
+   je 0x14039e4fd @39dd6d + identity movaps carried live), leg 39dd81
+   (spill rbx/rsi + owner holder rbx=[this+0x58] + esi=1 seed),
+   leg 39dd92 (owner byte bit0/bit2 sign lane + gated axis-angle
+   178250 @39de23 on [this+0x6a4] angle + identity rebuild + axis
+   widen), leg 39dec2 (179850 @39deca + owner+0x7b0 float16->double
+   widen + 178570 x2 @39dee1/@39dff1 + 17a260 x4 + append lane A
+   2cdf10 x3), leg 39e2c8 (CALL-HEADED leg: first insn IS the
+   singleton-get call 296940 @39e2c8 + height-frac lane divss @39e301
+   on the 300.0f constant + gated appends x4 -- s469 refinement:
+   a leg whose begin IS a call is still a leg, not a head),
+   leg 39e4fd (31B shared epilogue: cookie check 95c3a0 @39e507 via
+   [rbp+0x200] reload + add/pop/ret -- reached via head je @39dd6d);
+   legs 39dd81/39dd92/39dec2/39e2c8/39e4fd ownersx0 --
+   legs presumed; census/walk s469 first (walk the 39dd30 joint
+   first; hosts routine re-check DUE s470).
+   Gap bodies census-confirm only s469: 39c7e0 (75B live
+   [owner+0xe68/e6c] midpoint lerp into [this+0x6a4/+0x6a8] +
+   zero-fill @+0x250/+0x254/+0x6a0, home @0x140b9a788, x0 -- homed
+   but UNOWNED, RECORD-ONLY, census-confirm s469 byte-identical to
+   s468), 39b1d0 (123B live dual two-field key adjuster on
+   [this+0x220]/[this+0x158] records, homes @0x140b77980 +
+   @0x140b9a5c0, x0 -- homed but UNOWNED, RECORD-ONLY,
+   census-confirm s469 byte-identical to s468), 39b250 (44B live
+   [this+0x150/+0x210] predicate pair, homes @0x140b779d8 +
+   @0x140b9a618, x0 -- homed but UNOWNED, RECORD-ONLY,
+   census-confirm s469).
+   Leg-shaped neighbours: 39cc4f (169B i7700, x0) + 39ccf8 (3B
+   i7701, x0) + 39ccfb (364B i7702, x0) + 39ce67 (16B i7703, x0)
+   -- legs of owned 39cc40 (567B fused extent 15+169+3+364+16,
+   walked s468 -- RECORD-ONLY, census-confirm s469, do NOT mint
+   without owner-lane call).
+   Below-band census-confirm only s469: 39ce80 slot134_table_find
+   (340B i7704, x2 stands), 39cfe0 slot135_reset_stub (35B i7705,
+   x2 stands), 39d010 slot107_height_apply (1252B i7706, x3 stands),
+   39d500 slot148_pose_broadcast (2084B i7707, x3 stands),
+   39cc40 slot76_serialize_fields (15B i7699, x2 stands),
+   39e520 slot87_pose_publish (1340B i7714, x3 stands),
+   39ea60 slot68_quad_batch_emit (82B i7715, x3 stands).
+   Validator: both 2bf4e0 names still REJECTED unusable
+   (21:45:38 check-in, unchanged); no new check-in s469.
+   Hosts routine re-check DUE s470 (done s450/s460; census-check
+   only s461-s469).
+   Next unowned frontier after s469: legs at 39eab2 (1062B i7716) /
+   39eed8 (64B i7717) / 39fe23 (199B i7725) / 39feea (30B i7726) /
+   39a23e9 (1514B i7742) of/below the owned heads 39ea60/39e520 --
+   legs presumed; census/walk s470 first (walk the 39ea60 joint
+   first; hosts routine re-check DUE s470). */
+/* E s470 (2026-12-11 00:03 UTC): walked the 39ea60 light_dynamic slot68 run
+   (82+1062+64=1208B, ONE logical body headed at OWNED 39ea60
+   c_scene_vehicle_component_light_dynamic::slot68_quad_batch_emit x3,
+   ret @39ef17; head early-out jbe @39eaac -> leg-begin 39eed8 (owner-bit
+   0x100000000 gate at [owner+0x2b8]); leg 39eab2 tail-jmp eb 20 @39eed6 ->
+   mid-leg join @39eef8 (cookie check) skipping the leg-begin matrix-apply
+   call @39eef3 on the fall-through path -- early-out-only leg-begin call)
+   and census-confirmed the run-adjacent gaps (39ef18 all-int3 8B; the
+   below-band homed gap bodies 39c7e0/39b1d0/39b250 byte-identical to
+   s469). NO new struct (legs are interior frags of the owned head --
+   handled in PROGRESS-E s470 findings 2-3). Validator watch s470: no new
+   check-in since 2026-12-10 21:45:38 UTC; both 2bf4e0 names stand
+   REJECTED unusable, address has no accepted name (see PROGRESS-E s470
+   finding 1). Hosts routine re-check DONE s470 (all three still
+   ownersx0; next due ~s480). Next unowned frontier after s470: legs at
+   39fe23 (199B i7725) / 39feea (30B i7726) of the OWNED 39fd90 head
+   (slot_angle_ring_index_get, x2) + downstream 3a23e9 run legs
+   (1514B i7742 etc. of OWNED 3a23a0) -- census/walk s471 first (walk
+   the 39fd90 joint first). */
+/* E s471 (2026-12-11 00:08 UTC): walked the 39fd90 angle-ring run
+   (147+199+30=376B, ONE logical body headed at OWNED 39fd90
+   slot_angle_ring_index_get x2, FOUR rets @39fdf7/@39fee9/@39fef8/
+   @39ff07 -- one per mode arm; head carries mode-13 arm wholly +
+   mode-12 eps gate (jbe @39fe1d -> leg-begin 39feea ring[0]) +
+   mode-dispatch default jne @39fdfb -> MID-LEG @39fef9 inside leg
+   39feea; leg 39fe23 carries the mode-12 normalize+atan2+divmod
+   tail (sqrt pair crt-fallback @39fe63, zero-len unit arm @39fe86,
+   atan2 1752b0 @39fea2, bin divss[2pi]/mulss[8.0f]/addss[0.5f] +
+   round @39febf, UNGUARDED divl [rbx+0x28] @39fed4 -- recorded-
+   not-joined, owner lane decides). NO new struct (legs are interior
+   frags of the owned head -- handled in PROGRESS-E s471 findings 2-3).
+   Validator watch s471: no new check-in since 2026-12-10 21:45:38 UTC;
+   both 2bf4e0 names stand REJECTED unusable, address has no accepted
+   name (see PROGRESS-E s471 finding 1). Hosts census-check ONLY s471
+   (all three still ownersx0; next DUE ~s480). Next unowned frontier
+   after s471: legs at 3a23e9 (1514B i7742) / 3a29d3 (149B i7743) /
+   3a2a68 (382B i7744) / 3a2be6 (343B i7745) / 3a2d3d (347B i7746) of
+   the OWNED 3a23a0 head (slot107_height_color_apply, x3) -- census/
+   walk s472 first (walk the 3a23a0 joint first). */
+
+/* E s476 (2026-12-11 00:30 UTC): walked the 3a9f70 + 3aa450 runs
+   (93+985+166=1244B and 436+425+211=1072B, ONE logical body each,
+   headed at OWNED 3a9f70 slot68_quad_batch_emit x3 and OWNED 3aa450
+   slot142_pose_publish x3, single rets @3aa44b/@3aa87f; gap-confirmed
+   4B int3 between runs). NO new struct (legs are interior frags of
+   the owned heads -- handled in PROGRESS-E s476 findings 2-3).
+   Validator watch s476: no new check-in since 2026-12-10 21:45:38 UTC;
+   both 2bf4e0 names stand REJECTED unusable, address has no accepted
+   name (see PROGRESS-E s476 finding 1). Hosts census-check ONLY s476
+   (all three still ownersx0; next DUE ~s480). Next unowned frontier
+   after s476: legs at 3ac6f8 (39B i7806) / 3ac71f (238B i7807) /
+   3ac80d (80B i7808) / 3ac85d (19B i7809) of the OWNED 3ac6c0 head --
+   census/walk s477 first (walk the 3ac6c0 joint first). */
+
+/* E s478 (2026-12-11 00:38 UTC): walked the 3afe20 run
+   (2273+1351+214+191=4029B, ONE logical body, headed at OWNED 3afe20
+   slot142_pose_publish x3, single ret @3b0ddc; whole-span 0xc3 x7 =
+   ret + 6 operand bytes; G sess148 fused extent agrees verbatim).
+   Joints: delayed xmm11-15 parks in leg 3b0701 (xmm6-10 parks
+   @3afe3d-52 only in head), head skip-gates je @3b06db / ja
+   @3b06f2 -> MID-LEG cookie tail @3b0d9d inside leg 3b0d1e,
+   cross-frag flag jes @3b0c46 (cmpl @3b0bd6 survives seta+cmpb)
+   -> MID-LEG @3b0c51 and @3b0d1c (cmpb @3b0d15) -> MID-LEG
+   @3b0d24; cookie @[rbp+0x420]; ZERO leg-enter branch hits.
+   Gap body 3af5a0 (slot108, [this+0x8]-gated [this+0x450]=0,
+   home @0x140b8e1b8) walked RECORD-ONLY. NO new struct (legs
+   are interior frags of the owned head -- handled in PROGRESS-E
+   s478 findings 2-3).
+   Validator watch s478: no new check-in since 2026-12-10 21:45:38 UTC;
+   both 2bf4e0 names stand REJECTED unusable, address has no accepted
+   name (see PROGRESS-E s478 finding 1). Hosts census-check ONLY s478
+   (all three still ownersx0; next DUE ~s480). Next unowned frontier
+   after s478: legs at 3b1210 (993B i7819) / 3b15f1 (1430B i7820) /
+   3b1b87 (52B i7821) of the OWNED 3b0de0 head (slot143_pose_project,
+   x3) -- census/walk s479 first (walk the 3b0de0 joint first). */

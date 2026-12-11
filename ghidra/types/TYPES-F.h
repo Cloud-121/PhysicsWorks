@@ -17986,3 +17986,904 @@ typedef struct pw_f_s2c_case4e_leg_args_s524_note_shim {
     void* blob_18;            /* +0x10 r8=lea[ev+0x18] to 0x1405475a0 */
 } pw_f_s2c_case4e_leg_args_s524_note_shim;
 #pragma pack(pop)
+/* session525 S2C 0x4f remove_object payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case4f_payload_s525_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x4f */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane i32 (object id) */
+    uint32_t f14_pad1;        /* +0x14 */
+} pw_f_s2c_case4f_payload_s525_note_shim;
+typedef struct pw_f_s2c_case4f_leg_args_s525_note_shim {
+    void* owner_18440;        /* +0x00 lea[r13+0x18440] rcx loop ring */
+    void* owner_18438;        /* +0x08 lea[r13+0x18438] rcx tail-apply */
+    int32_t object_id;        /* +0x10 edx/eax from [ev+0x10] */
+    uint32_t pad0;            /* +0x14 */
+    void* ctx_18368;          /* +0x18 lea[r13+0x18368] r9 */
+    void* ctx_18590;          /* +0x20 lea[r13+0x18590] r8 */
+} pw_f_s2c_case4f_leg_args_s525_note_shim;
+#pragma pack(pop)
+/* session526 S2C 0x50 sync_object_physics payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case50_payload_s526_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x50 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane i32 (object id) */
+    uint32_t f14_pad1;        /* +0x14 */
+    uint64_t f18_blob_ptr;    /* +0x18 blob {ptr} */
+    uint32_t f20_blob_len;    /* +0x20 blob {len} */
+    uint32_t f24_pad2;        /* +0x24 */
+} pw_f_s2c_case50_payload_s526_note_shim;
+typedef struct pw_f_s2c_case50_leg_args_s526_note_shim {
+    void* owner_18438;        /* +0x00 lea[r13+0x18438] rcx to 0x140547610 */
+    uint16_t sender_338;      /* +0x08 movzwl [r15+0x338] -> [rsp+0x20] stack arg */
+    uint16_t pad_0;           /* +0x0a */
+    uint32_t pad_1;           /* +0x0c */
+    int32_t object_id;        /* +0x10 r8d=[r12+0x10] */
+    uint32_t pad_2;           /* +0x14 */
+    void* ctx_18590;          /* +0x18 lea[r13+0x18590] rdx */
+    void* blob_18;            /* +0x20 lea[r12+0x18] r9 */
+} pw_f_s2c_case50_leg_args_s526_note_shim;
+#pragma pack(pop)
+/* session527 S2C 0x51 set_flare_lit payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case51_payload_s527_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x51 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane i32 (lookup key) */
+    uint8_t  f14_lit_bool;    /* +0x14 codec lane bool byte */
+    uint8_t  f15_pad1[3];     /* +0x15 tail slack to alloc 0x18 */
+} pw_f_s2c_case51_payload_s527_note_shim;
+typedef struct pw_f_s2c_case51_leg_args_s527_note_shim {
+    void* owner_18438;        /* +0x00 lea[r13+0x18438] rcx to 0x140547050 */
+    int32_t key_rdx;          /* +0x08 edx=[rax+0x10] lookup key */
+    uint32_t pad_0;           /* +0x0c */
+    uint8_t flag_r8b;         /* +0x10 r8b=1 (dead arg, callee zeroes r8d) */
+    uint8_t pad_1[7];         /* +0x11 */
+    uint32_t stored_b8;       /* +0x18 [elem+0xb8]=1+(bool!=0) caller store */
+} pw_f_s2c_case51_leg_args_s527_note_shim;
+#pragma pack(pop)
+/* session528 S2C 0x52 set_fire_lit payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case52_payload_s528_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x52 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane i32 (lookup key) */
+    uint8_t  f14_lit_bool;    /* +0x14 codec lane bool byte */
+    uint8_t  f15_pad1[3];     /* +0x15 tail slack to alloc 0x18 */
+} pw_f_s2c_case52_payload_s528_note_shim;
+typedef struct pw_f_s2c_case52_leg_args_s528_note_shim {
+    void* owner_18438;        /* +0x00 lea[r13+0x18438] rcx to 0x140547050 */
+    int32_t key_rdx;          /* +0x08 edx=[rax+0x10] lookup key */
+    uint32_t pad_0;           /* +0x0c */
+    uint8_t flag_r8b;         /* +0x10 r8b=1 (dead arg, callee zeroes r8d) */
+    uint8_t pad_1[7];         /* +0x11 */
+    void* elem_rsi;           /* +0x18 rsi=rax lookup result (elem) */
+    uint8_t fallback_524;     /* +0x20 [elem+0x524]=movzbl [ev+0x14] fallback store */
+    uint8_t pad_2[7];         /* +0x21 */
+} pw_f_s2c_case52_leg_args_s528_note_shim;
+#pragma pack(pop)
+/* session529 S2C 0x53 set_fire_explode payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case53_payload_s529_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x53 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane i32 (lookup key) */
+    uint8_t  f14_pad1[4];     /* +0x14 tail slack to alloc 0x18 */
+} pw_f_s2c_case53_payload_s529_note_shim;
+typedef struct pw_f_s2c_case53_leg_args_s529_note_shim {
+    void* owner_18438;        /* +0x00 lea[r13+0x18438] rcx to 0x140547050 */
+    int32_t key_rdx;          /* +0x08 edx=[rax+0x10] lookup key */
+    uint32_t pad_0;           /* +0x0c */
+    uint8_t flag_r8b;         /* +0x10 r8b=1 (dead arg, callee zeroes r8d) */
+    uint8_t pad_1[7];         /* +0x11 */
+    void* elem90_rbx;         /* +0x18 rbx=lea[rax+0x90] elem+0x90 home */
+} pw_f_s2c_case53_leg_args_s529_note_shim;
+#pragma pack(pop)
+/* session530 S2C 0x54 sync_fire_magnitude payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case54_payload_s530_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x54 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_object_id;   /* +0x10 codec lane1 i32 (lookup key) */
+    uint32_t f14_magnitude_bits; /* +0x14 codec lane2 i32 bits (leg reads as float via movss) */
+    uint8_t  f18_lit_bool;    /* +0x18 codec lane3 bool byte */
+    uint8_t  f19_pad1[7];     /* +0x19 tail slack to alloc 0x20 */
+} pw_f_s2c_case54_payload_s530_note_shim;
+typedef struct pw_f_s2c_case54_leg_args_s530_note_shim {
+    void* owner_18438;        /* +0x00 lea[r13+0x18438] rcx to 0x140547050 */
+    int32_t key_rdx;          /* +0x08 edx=[rax+0x10] lookup key */
+    uint32_t pad_0;           /* +0x0c */
+    uint8_t flag_r8b;         /* +0x10 r8b=1 (dead arg, callee zeroes r8d) */
+    uint8_t pad_1[7];         /* +0x11 */
+    void* elem_rsi;           /* +0x18 rsi=rax lookup result (elem) */
+    uint32_t fallback_520;    /* +0x20 [elem+0x520]=[ev+0x14] fallback dword */
+    uint8_t fallback_524;     /* +0x24 [elem+0x524]=movzbl [ev+0x18] fallback byte */
+    uint8_t pad_2[3];         /* +0x25 */
+} pw_f_s2c_case54_leg_args_s530_note_shim;
+#pragma pack(pop)
+/* session531 S2C 0x55 teleport_player payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case55_payload_s531_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x55 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint16_t f10_id_u16;      /* +0x10 codec lane1 u16 (leg movzwl -> r8d; callee movzwl r8w) */
+    uint8_t  f12_pad1[6];     /* +0x12 pad to 24B block (factory zeroes via r14 qwords @+0x18.. not here) */
+    uint8_t  f18_vec24[24];   /* +0x18 codec lane2 24B block (movups16 + movsd8) */
+    uint8_t  f30_bool;        /* +0x30 codec lane3 bool byte (leg stack arg [rsp+0x20]; callee [rbp+0x77]) */
+    uint8_t  f31_pad2[7];     /* +0x31 tail slack to alloc 0x38 */
+} pw_f_s2c_case55_payload_s531_note_shim;
+typedef struct pw_f_s2c_case55_leg_args_s531_note_shim {
+    void*    ctx_ce190_p38;   /* +0x00 rcx=[r13+0xce190]+0x38 */
+    void*    queue_ce600;     /* +0x08 [rsp+0x28]=lea[r13+0xce600] (callee stack +0x58) */
+    uint16_t id_r8;           /* +0x10 r8d=movzwl [r12+0x10] */
+    uint16_t pad_0;           /* +0x12 */
+    void*    r15_rdx;         /* +0x18 rdx=r15 host ctx */
+    uint8_t  vec24_stack[24]; /* +0x20 stack vec lea[rbp+0x860] -> r9 (callee r12) */
+    uint8_t  bool_stack20;    /* +0x38 byte [rsp+0x20]=movzbl [r12+0x30] (callee [rbp+0x77]) */
+} pw_f_s2c_case55_leg_args_s531_note_shim;
+#pragma pack(pop)
+/* session532 S2C 0x56 teleport_dynamic_object payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case56_payload_s532_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x56 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_id_i32;      /* +0x10 codec lane1 i32 FULL dword (leg mov [r12+0x10] -> r8d; callee cmp [elem+0x98]==r10d) */
+    uint8_t  f14_pad1[4];      /* +0x14 pad to 24B block @+0x18 (codec has NO hole lane here -- bytes are payload-adjacent slack, codec end +0x31 covers) */
+    uint8_t  f18_vec24[24];   /* +0x18 codec lane2 24B block (movups16 + movsd8) */
+    uint8_t  f30_bool;        /* +0x30 codec lane3 bool byte (leg stack arg [rsp+0x20]; callee [rbp+0x77]) */
+    uint8_t  f31_pad2[7];     /* +0x31 tail slack to alloc 0x38 */
+} pw_f_s2c_case56_payload_s532_note_shim;
+typedef struct pw_f_s2c_case56_leg_args_s532_note_shim {
+    void*    ctx_ce190_p38;   /* +0x00 rcx=[r13+0xce190]+0x38 */
+    void*    queue_ce600;     /* +0x08 [rsp+0x28]=lea[r13+0xce600] (callee stack +0x58) */
+    int32_t  id_r8;           /* +0x10 r8d=mov [r12+0x10] FULL dword (callee r10d) */
+    void*    r15_rdx;         /* +0x14 rdx=r15 register arg (shim slot; packed after i32 id) */
+    uint8_t  vec24_stack[24]; /* +0x1c stack vec lea[rbp+0x880] -> r9 (callee rdi) */
+    uint8_t  bool_stack20;    /* +0x34 byte [rsp+0x20]=movzbl [r12+0x30] (callee [rbp+0x77]) */
+} pw_f_s2c_case56_leg_args_s532_note_shim;
+#pragma pack(pop)
+
+/* session533 S2C 0x57 set_time_of_day payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case57_payload_s533_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140aff548 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x57 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_time_i32;    /* +0x10 codec lane1 i32 time (leg edx=[rax+0x10] -> setter [rcx+8]) */
+    uint8_t  f14_pad1[4];     /* +0x14 tail slack to alloc 0x18 (codec end +0x14; bytes never exchanged) */
+} pw_f_s2c_case57_payload_s533_note_shim;
+typedef struct pw_f_s2c_case57_leg_args_s533_note_shim {
+    void*    holder_ccf78;    /* +0x00 rcx=lea[r13+0xccf78] (setter target base) */
+    int32_t  time_edx;        /* +0x08 edx=[rax+0x10] ev time (setter [rcx+8]) */
+    uint8_t  f0c_pad1[4];     /* +0x0c pad (shim only; leg has no stack args) */
+} pw_f_s2c_case57_leg_args_s533_note_shim;
+#pragma pack(pop)
+/* session534 S2C 0x58 set_game_date payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case58_payload_s534_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140bb17b8 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x58 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_date0_i32;   /* +0x10 codec lane1 i32 (leg edx=[rax+0x10] -> setter [rcx+0xc]) */
+    int32_t  f14_date1_i32;   /* +0x14 codec lane2 i32 (leg r8d=[rax+0x14] -> setter [rcx+0x10]) */
+    int32_t  f18_date2_i32;   /* +0x18 codec lane3 i32 (leg r9d=[rax+0x18] -> setter [rcx+0x14]) */
+    uint8_t  f1c_pad1[4];     /* +0x1c tail slack to alloc 0x20 (codec end +0x1c; bytes never exchanged) */
+} pw_f_s2c_case58_payload_s534_note_shim;
+typedef struct pw_f_s2c_case58_leg_args_s534_note_shim {
+    void*    holder_ccf78;    /* +0x00 rcx=lea[r13+0xccf78] (setter target base) */
+    int32_t  date0_edx;       /* +0x08 edx=[rax+0x10] ev lane1 (setter [rcx+0xc]) */
+    int32_t  date1_r8d;       /* +0x0c r8d=[rax+0x14] ev lane2 (setter [rcx+0x10]) */
+    int32_t  date2_r9d;       /* +0x10 r9d=[rax+0x18] ev lane3 (setter [rcx+0x14]) */
+} pw_f_s2c_case58_leg_args_s534_note_shim;
+#pragma pack(pop)
+/* session535 S2C 0x59 set_time_of_day_stepping payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case59_payload_s535_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b72480 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x59 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint8_t  f10_stepping_u8; /* +0x10 codec bool lane (leg cmpb [rax+0x10],0 -> sete dl -> callee dl) */
+    uint8_t  f11_pad1[7];     /* +0x11 tail slack to alloc 0x18 (codec end +0x11; bytes never exchanged) */
+} pw_f_s2c_case59_payload_s535_note_shim;
+typedef struct pw_f_s2c_case59_leg_args_s535_note_shim {
+    void*    queue_ce600;     /* +0x00 rcx=lea[r13+0xce600] (logic->game queue, callee rdi) */
+    uint8_t  stepping_dl;     /* +0x08 dl=sete(cmpb [rax+0x10],0) inverted bool (callee bl) */
+    uint8_t  f09_pad1[7];     /* +0x09 pad (shim only; leg has no stack args beyond dl) */
+} pw_f_s2c_case59_leg_args_s535_note_shim;
+#pragma pack(pop)
+/* session536 S2C 0x5a set_weather_parameters payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case5a_payload_s536_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b0d2b0 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x5a */
+    uint32_t f0c_pad0;        /* +0x0c */
+    float    f10_weather0;    /* +0x10 codec lane1 i32 bits float0 (leg movss [rax+0x10]->xmm3 -> callee 3910 [rcx+0x9c]) */
+    float    f14_weather1;    /* +0x14 codec lane2 (leg movss [rax+0x14]->xmm2 -> callee 3910 [rcx+0x94]) */
+    float    f18_weather2;    /* +0x18 codec lane3 (leg movss [rax+0x18]->stack20 -> callee 3910 [rcx+0xa4]) */
+    float    f1c_weather3;    /* +0x1c codec lane4 (leg movss [r12+0x1c]->xmm2 -> callee 39f0 [rcx+0xa8]) */
+} pw_f_s2c_case5a_payload_s536_note_shim;
+typedef struct pw_f_s2c_case5a_leg_args_s536_note_shim {
+    void*    agg_ccea8;       /* +0x00 rcx=lea[r13+0xccea8] weather agg (callee rcx/rdi) */
+    void*    r15_rdx;         /* +0x08 rdx=r15 dispatcher arg (callee ring base rsi) */
+    float    f10_xmm3;        /* +0x10 xmm3=movss [rax+0x10] (callee 3910 [rcx+0x9c]) */
+    float    f14_xmm2;        /* +0x14 xmm2=movss [rax+0x14] (callee 3910 [rcx+0x94]; second call reuses xmm2=f1c) */
+    float    f18_stack20;     /* +0x18 stack20=movss [rax+0x18] (callee 3910 [rcx+0xa4]) */
+} pw_f_s2c_case5a_leg_args_s536_note_shim;
+#pragma pack(pop)
+/* session537 S2C 0x5c clear_fow payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case5c_payload_s537_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b4ca38 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x5c */
+    uint32_t f0c_pad0;        /* +0x0c */
+} pw_f_s2c_case5c_payload_s537_note_shim;
+typedef struct pw_f_s2c_case5c_leg_args_s537_note_shim {
+    void*    holder_17fe8;   /* +0x00 rcx=lea[r13+0x17fe8] (callee rcx/rsi) */
+    void*    r14_rdx;        /* +0x08 rdx=r14 dispatcher arg (callee rdx/rbp) */
+} pw_f_s2c_case5c_leg_args_s537_note_shim;
+#pragma pack(pop)
+/* session538 S2C 0x5d set_weather_stepping payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case5d_payload_s538_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b7a9c8 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x5d */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint8_t  f10_bool;        /* +0x10 bool byte (==1-normalized) */
+    uint8_t  f11_pad7[7];     /* +0x11..+0x17 tail slack (alloc 0x18) */
+} pw_f_s2c_case5d_payload_s538_note_shim;
+typedef struct pw_f_s2c_case5d_leg_args_s538_note_shim {
+    void*    queue_ce600;     /* +0x00 rcx=lea[r13+0xce600] (callee rcx/rdi) */
+    uint8_t  rdx_bool;        /* +0x08 dl=(ev byte @+0x10 == 0) inverted (callee rdx->ebx) */
+    uint8_t  pad7[7];         /* +0x09 */
+} pw_f_s2c_case5d_leg_args_s538_note_shim;
+#pragma pack(pop)
+/* session539 S2C 0x5e fast_travel payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case5e_payload_s539_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b62720 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x5e */
+    uint32_t f0c_pad0;        /* +0x0c */
+    float    f10_vec0;        /* +0x10 24B vec lane0 (codec movups+movsd; leg movups [rax+0x10]->[rbp+0x8a0] -> callee r9 vec) */
+    float    f14_vec1;        /* +0x14 vec lane1 */
+    float    f18_vec2;        /* +0x18 vec lane2 (maker qword seed, second store wins) */
+    float    f1c_vec3;        /* +0x1c vec lane3 */
+    float    f20_vec4;        /* +0x20 vec lane4 (codec movsd; leg movsd [rax+0x20]) */
+    float    f24_vec5;        /* +0x24 vec lane5 */
+    uint8_t  f28_bool;        /* +0x28 codec bool lane (==1-normalized; leg movzbl [r12+0x28]->stack20) */
+    uint8_t  f29_pad7[7];     /* +0x29..+0x2f tail slack to alloc 0x30 (codec end +0x29) */
+} pw_f_s2c_case5e_payload_s539_note_shim;
+typedef struct pw_f_s2c_case5e_leg_args_s539_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx/r15) */
+    void*    r15_rdx;         /* +0x08 rdx=r15 dispatcher arg (callee rdx) */
+    void*    rbx_r8;          /* +0x10 r8=rbx dispatcher arg (callee r8) */
+    void*    vec_8a0;         /* +0x18 r9=lea[rbp+0x8a0] staged 24B vec (callee r9/r12) */
+    uint8_t  bool_stack20;    /* +0x20 movzbl [r12+0x28]->al->[rsp+0x20] (callee stack byte) */
+    uint8_t  f21_pad7[7];     /* +0x21 pad (shim only) */
+    void*    queue_ce600_stack28; /* +0x28 [rsp+0x28]=lea[r13+0xce600] (callee stack arg) */
+} pw_f_s2c_case5e_leg_args_s539_note_shim;
+#pragma pack(pop)
+/* session540 S2C 0x5f play_emote_index payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case5f_payload_s540_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b6a450 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x5f */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint16_t f10_peer;        /* +0x10 u16 peer (codec lane1; leg movzwl [rax+0x10]->r8d) */
+    uint16_t f12_pad;         /* +0x12 pad to i32 (never written past header on codec path) */
+    int32_t  f14_emote;       /* +0x14 codec lane2 (leg mov [rax+0x14]->r9d; maker ebx=r8d) */
+} pw_f_s2c_case5f_payload_s540_note_shim;
+typedef struct pw_f_s2c_case5f_leg_args_s540_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx DEAD arg, never read) */
+    void*    r15_rdx;         /* +0x08 rdx=r15 dispatcher arg (callee API-ring owner) */
+    uint32_t peer_r8d;        /* +0x10 r8d=movzwl [rax+0x10] (u16 peer) */
+    uint16_t f14_pad;         /* +0x14 pad (shim only) */
+    uint16_t f16_pad2;        /* +0x16 pad (shim only) */
+    int32_t  emote_r9d;       /* +0x18 r9d=[rax+0x14] full i32 */
+} pw_f_s2c_case5f_leg_args_s540_note_shim;
+#pragma pack(pop)
+/* session541 S2C 0x60 use_wardrobe payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case60_payload_s541_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b9fc20 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x60 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint16_t f10_peer;        /* +0x10 u16 peer (codec single lane; leg movzwl [rax+0x10]->r9d) */
+    uint8_t  f12_slack[6];    /* +0x12..+0x17 tail slack to alloc 0x18 (codec end +0x12) */
+} pw_f_s2c_case60_payload_s541_note_shim;
+typedef struct pw_f_s2c_case60_leg_args_s541_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx DEAD arg, never read) */
+    void*    r15_rdx;         /* +0x08 rdx=r15 dispatcher arg (callee [rdx+0x338] self-id owner) */
+    void*    ctx_358_r8;      /* +0x10 r8=lea[r13+0x358] (callee store target [r8+4]=2 on self-match) */
+    uint16_t peer_r9w;        /* +0x18 r9w=movzwl [rax+0x10] (u16 peer) */
+    uint16_t f1a_pad;         /* +0x1a pad (shim only) */
+} pw_f_s2c_case60_leg_args_s541_note_shim;
+#pragma pack(pop)
+/* session542 S2C 0x61 leave_wardrobe payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case61_payload_s542_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b7d190 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x61 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint16_t f10_peer;        /* +0x10 u16 peer (codec lane1; leg movzwl [r12+0x10]->stack28 word; inline LIVE r15w second store wins) */
+    uint8_t  f12_pad6[6];     /* +0x12..+0x17 pad to blob ptr (never written past header on codec path) */
+    uint8_t* f18_blob_ptr;    /* +0x18 blob ptr (codec tail via 0x140188f40; inline zero-seed then 0x14017b3c0 fill; leg [rsp+0x30]=ev+0x18) */
+    uint32_t f20_blob_len;    /* +0x20 blob len (i32 len lane via 0x140188f40; factory r14d seed, inline r12d seed) */
+    uint32_t f24_tail;        /* +0x24 codec end +0x28 == alloc 0x28 (0B slack past len field) */
+} pw_f_s2c_case61_payload_s542_note_shim;
+typedef struct pw_f_s2c_case61_leg_args_s542_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx DEAD arg, home-spilled never reloaded) */
+    void*    ctx_358_rdx;     /* +0x08 rdx=lea[r13+0x358] (callee self-match store target [rdx+4]=0) */
+    void*    r15_r8;          /* +0x10 r8=r15 dispatcher arg (callee API-ring owner rbx) */
+    void*    rbx8_r9;         /* +0x18 r9=lea[rbx+8] (callee r9/rsi) */
+    void*    ce5d0_stack20;   /* +0x20 [rsp+0x20]=lea[r13+0xce5d0] (callee [rbp+0x40]=rdx arg) */
+    uint16_t peer_stack28;    /* +0x28 [rsp+0x28]=movzwl [r12+0x10] word (callee [rbp+0x48] compare) */
+    uint8_t  f2a_pad6[6];     /* +0x2a..+0x2f pad (shim only) */
+    uint8_t* blob_stack30;    /* +0x30 [rsp+0x30]=ev+0x18 blob header ptr (callee [rbp+0x50]) */
+} pw_f_s2c_case61_leg_args_s542_note_shim;
+#pragma pack(pop)
+/* session543 S2C 0x62 set_currency payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case62_payload_s543_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b5e208 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x62 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint32_t f10_lane_a;      /* +0x10 i32 lane A (codec lane1; leg edx=[rax+0x10]; maker ebx->[obj+0x10]; factory r14 seed qword covers both lanes) */
+    uint32_t f14_lane_b;      /* +0x14 i32 lane B (codec lane2; leg r8d=[rax+0x14]; maker edi->[obj+0x14]) */
+} pw_f_s2c_case62_payload_s543_note_shim;
+typedef struct pw_f_s2c_case62_leg_args_s543_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx; callee derefs [rcx] then stores to [rax+0xbbb28]/[rax+0xbbb2c]) */
+    uint32_t edx_lane_a;      /* +0x08 edx=[rax+0x10] (callee [rax+0xbbb28] store) */
+    uint32_t f0c_pad0;        /* +0x0c pad (shim only) */
+    uint32_t r8d_lane_b;      /* +0x10 r8d=[rax+0x14] (callee [rax+0xbbb2c] store) */
+    uint32_t f14_pad0;        /* +0x14 pad (shim only) */
+} pw_f_s2c_case62_leg_args_s543_note_shim;
+#pragma pack(pop)
+/* session544 S2C 0x63 respawn_character payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case63_payload_s544_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140ae9988 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x63 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint16_t f10_id;          /* +0x10 u16 id (codec lane1; leg r9d=movzwl [r12+0x10]; factory r14w seed; inline r13w fill) */
+    uint8_t  f12_pad0[6];     /* +0x12 pad to +0x18 (shim only; codec block lane starts @+0x18) */
+    uint64_t f18_block_lo;    /* +0x18 24B block lane2 lo (codec movups 16B @+0x18; leg movups [rax+0x18]->[rbp+0x930]; factory r14 @+0x18; inline xmm9) */
+    uint64_t f20_block_mid_q; /* +0x20 block mid (factory r14 @+0x20; inline xmm8 -- codec-internal, shim split only) */
+    uint64_t f28_block_hi;    /* +0x28 block hi (codec movsd @+0x28; leg movsd [rax+0x28]->[rbp+0x940]; factory r14 @+0x28; inline xmm7) */
+} pw_f_s2c_case63_payload_s544_note_shim;
+typedef struct pw_f_s2c_case63_leg_args_s544_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx; callee rsi=rcx, derefs [rsi+0x4bc]/[rsi+0x4be]) */
+    void*    rdx_rbx;         /* +0x08 rdx=rbx dispatcher arg (callee saved @entry [rax+0x10], otherwise unused in callee body own read) */
+    void*    r8_r15;          /* +0x10 r8=r15 (callee rbx=r8; peer ring {items+0x1d8,cap+0x1e0,head+0x1e4,count+0x1e8} + self [rbx+0x338]/[rbx+0x340]) */
+    uint16_t r9d_u16_id;      /* +0x18 r9d=(u16)[r12+0x10] (callee edi=r9w; ring [elem+0x80] match key) */
+    uint16_t f1a_pad0;        /* +0x1a pad (shim only) */
+    uint32_t f1c_pad0;        /* +0x1c pad (shim only) */
+    void*    stack20_vec_ptr; /* +0x20 [rsp+0x20]=lea[rbp+0x930] (callee [rsp+0xd0] reload -> local copy [rsp+0x40] -> 0x1407818f0/0x140781df0 r9) */
+    void*    stack28_queue_ptr;/* +0x28 [rsp+0x28]=lea[r13+0xce600] (callee [rsp+0xd8] reload -> rdi -> enqueue rcx / [rsp+0x28] forward) */
+} pw_f_s2c_case63_leg_args_s544_note_shim;
+#pragma pack(pop)
+/* session545 S2C 0x64 kill_character payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case64_payload_s545_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b582f0 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x64 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    uint32_t f10_id;          /* +0x10 i32 id (codec single-i32 lane; leg r9d=[rax+0x10] FULL dword; factory r14d seed; maker edx fill, zeroed first) */
+    uint32_t f14_pad0;        /* +0x14 pad to +0x18 (shim only) */
+} pw_f_s2c_case64_payload_s545_note_shim;
+typedef struct pw_f_s2c_case64_leg_args_s545_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx; callee rax=[rcx] then ring {items+0x6380,cap+0x6388,head+0x638c,count+0x6390}, [rdi]=rcx home for teardown addrs) */
+    void*    rdx_ctx358;      /* +0x08 rdx=lea[r13+0x358] (callee rsi=rdx; [rsi+0x4]=0 conditional self store) */
+    void*    r8_r15;          /* +0x10 r8=r15 (callee r13=r8; [r13+0x338] self u16 cmp vs [rbx+0x42c]) */
+    uint32_t r9d_id;          /* +0x18 r9d=[rax+0x10] FULL dword (callee [elem+0x98]==r9d binary-search key) */
+    uint32_t f1c_pad0;        /* +0x1c pad (shim only) */
+} pw_f_s2c_case64_leg_args_s545_note_shim;
+#pragma pack(pop)
+/* session546 S2C 0x65 recover_character payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case65_payload_s546_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b77d20 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x65 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_id;          /* +0x10 i32 character_id (codec lane1; leg [r12+0x10]->stack20; maker edx) */
+    float    f14_amount;      /* +0x14 f32 amount bits (codec lane2 dword copy; leg movss [r12+0x14]->stack28) */
+    uint8_t  f18_flag;        /* +0x18 bool flag byte (codec lane3 sete-normalized; leg movzbl [rax+0x18]->stack30) */
+    uint8_t  f19_slack[7];    /* +0x19..+0x1f tail slack to alloc 0x20 (codec end +0x19) */
+} pw_f_s2c_case65_payload_s546_note_shim;
+typedef struct pw_f_s2c_case65_leg_args_s546_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee r14=rcx; rax=[rcx] -> ring holder r11) */
+    void*    rbx_handle;      /* +0x08 rdx=rbx dispatcher arg (callee home-spilled @entry, dead -- never reloaded as value) */
+    void*    r15_owner;       /* +0x10 r8=r15 dispatcher arg (callee r13=r8; forwarded rdx to 0x140769c90) */
+    void*    queue_ce600_r9;  /* +0x18 r9=lea[r13+0xce600] (callee r12=r9; forwarded rdx to 0x14078c3c0 + rcx to 0x140236ed0) */
+    int32_t  id_stack20;      /* +0x20 [rsp+0x20]=[r12+0x10] (callee [rsp+0x110] r10d; binary-search key [elem+0x98]) */
+    float    amt_stack28;     /* +0x28 [rsp+0x28]=movss [r12+0x14] (callee [rsp+0x118]; revive addss [elem+0x400]) */
+    uint8_t  flag_stack30;    /* +0x30 [rsp+0x30]=movzbl [rax+0x18] byte (callee [rsp+0x120]; revive-leg gate) */
+    uint8_t  f31_pad;         /* +0x31 pad (shim only) */
+} pw_f_s2c_case65_leg_args_s546_note_shim;
+#pragma pack(pop)
+/* session547 S2C 0x66 damage_character payload (note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case66_payload_s547_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b4e8f8 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x66 */
+    uint32_t f0c_pad0;        /* +0x0c */
+    int32_t  f10_id;          /* +0x10 i32 id (codec lane1 dword; leg [r12+0x10]->stack28 dword) */
+    float    f14_amount;      /* +0x14 f32 amount bits (codec lane2 dword copy; leg movss [r12+0x14]->stack30) */
+    uint8_t  f18_flag0;       /* +0x18 bool byte0 (codec lane3 sete-normalized; leg movzbl [r12+0x18]->stack38) */
+    uint8_t  f19_flag1;       /* +0x19 bool byte1 (codec lane4 sete-normalized; leg movzbl [r12+0x19]->stack40) */
+    uint8_t  f1a_flag2;       /* +0x1a bool byte2 (codec lane5 sete-normalized; leg movzbl [r12+0x1a]->stack48) */
+    uint8_t  f1b_pad1;        /* +0x1b pad (shim only) */
+    uint64_t f1c_vec0_lo;     /* +0x1c vec0 f64 low (codec lane6 movsd; leg movsd [r12+0x1c]->frame [rbp+0x4e0]) */
+    uint32_t f24_vec0_hi;     /* +0x24 vec0 dword/f32 (codec lane6 dword; leg [r12+0x24]->frame [rbp+0x4e8]) */
+    uint64_t f28_vec1_lo;     /* +0x28 vec1 f64 low (codec lane7 movsd; leg movsd [rax+0x28]->frame [rbp+0x4d0]) */
+    uint32_t f30_vec1_hi;     /* +0x30 vec1 dword/f32 (codec lane7 dword [ev+0x30]; leg [rax+0x30]->frame [rbp+0x4d8]) */
+    uint32_t f34_slack;       /* +0x34..+0x37 tail slack to alloc 0x38 (codec end +0x34, 4B slack) */
+} pw_f_s2c_case66_payload_s547_note_shim;
+typedef struct pw_f_s2c_case66_leg_args_s547_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee r12=rcx @0x14077ed35; rax=[rcx] @0x14077ed3c -> ring holder, [elem+0x6380..0x6390]) */
+    void*    rdx_rsi;         /* +0x08 rdx=rsi @leg (callee r13=rdx @0x14077ed32; forwarded rdx to 0x14077f3d0 x3 @0x14077ef0c/f160/f380) */
+    void*    r8_rbx;          /* +0x10 r8=rbx @leg (callee home-spilled @entry [rax+0x18] @0x14077ed0b; reload not sighted in body) */
+    void*    r9_r15;          /* +0x18 r9=r15 @leg (callee home-spilled [rax+0x20] @0x14077ed07; reloaded [rbp+0x5f] @0x14077f224 into rdi for [rdi+0x340] enqueue queue) */
+    void*    stack20_ce600;   /* +0x20 [rsp+0x20]=lea[r13+0xce600] (leg ce600 queue ptr; callee read not sighted in body -- DEAD-ARG candidate, reload not taken) */
+    int32_t  id_stack28;      /* +0x28 [rsp+0x28]=[r12+0x10] (callee [rbp+0x67] r11d @0x14077ed38; binary-search key [elem+0x98]) */
+    float    amt_stack30;     /* +0x30 [rsp+0x30]=movss [r12+0x14] (callee [rbp+0x77]; amount sub/mul lanes) */
+    uint8_t  pad34[8];        /* +0x34 pad (shim only) */
+    uint8_t  flag0_stack38;   /* +0x38 [rsp+0x38]=movzbl [r12+0x18] (callee [rbp+0x87]; mode byte) */
+    uint8_t  pad39[7];        /* +0x39 pad (shim only) */
+    uint8_t  flag1_stack40;   /* +0x40 [rsp+0x40]=movzbl [r12+0x19] (callee [rbp+0x8f]; mode byte) */
+    uint8_t  pad41[7];        /* +0x41 pad (shim only) */
+    uint8_t  flag2_stack48;   /* +0x48 [rsp+0x48]=movzbl [r12+0x1a] (callee [rbp+0x7f]; 0x14077f36 test lane) */
+    uint8_t  pad49[7];        /* +0x49 pad (shim only) */
+    void*    vec0_stack50;    /* +0x50 [rsp+0x50]=lea[rbp+0x4e0] frame vec0 (callee [rbp+0x97]; rotation copy source) */
+    void*    vec1_stack58;    /* +0x58 [rsp+0x58]=lea[rbp+0x4d0] frame vec1 (callee [rbp+0x9f]; position copy source) */
+} pw_f_s2c_case66_leg_args_s547_note_shim;
+#pragma pack(pop)
+/* session548 S2C 0x67 sync_character_health payload (packed note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case67_payload_s548 {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b930c0 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x67 */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_id;          /* +0x10 i32 character id (codec lane1; leg edx=[r12+0x10] @0x140863b5a; callee edi key vs [elem+0x98]) */
+    uint8_t  f14_flag;        /* +0x14 bool-normalized byte (codec lane2 sete; leg movzbl [r12+0x14]->r8d -> callee r12b -> [obj+0x41c]) */
+    uint8_t  f15_pad15[3];    /* +0x15..+0x17 pad (unstreamed; object hole before f18) */
+    float    f18_health;      /* +0x18 f32 health bits (codec lane3 dword; leg movss [r12+0x18]->xmm3 -> callee [obj+0x3f4]) */
+    int32_t  f1c_id1c;        /* +0x1c i32 (codec lane4; leg [rax+0x1c]->stack20 -> callee [rsp+0x20] -> [obj+0x418]) */
+    float    f20_f20;         /* +0x20 f32 bits (codec lane5 dword; leg movss [rax+0x20]->stack28 -> callee [rsp+0x28] -> [obj+0x408]) */
+    float    f24_f24;         /* +0x24 f32 bits (codec lane6 dword; leg movss [rax+0x24]->stack30 -> callee [rsp+0x30] -> [obj+0x404]) */
+} pw_f_s2c_case67_payload_s548;
+typedef struct pw_f_s2c_case67_leg_args_s548 {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee r15=rcx @0x14077f7fb; rax=[rcx] @0x14077f991 -> ring holder) */
+    int32_t  rdx_id;          /* +0x08 edx=[r12+0x10] (callee edi=edx @0x14077f7f6; binary-search key [elem+0x98]) */
+    uint8_t  pad0c[4];        /* +0x0c pad (shim only) */
+    uint8_t  r8_flag;         /* +0x10 r8d=movzbl [r12+0x14] (callee r12b=r8b @0x14077f7ed -> [obj+0x41c]) */
+    uint8_t  pad11[7];        /* +0x11 pad (shim only) */
+    float    r9_health;       /* +0x18 xmm3=movss [r12+0x18] (callee xmm6=xmm3 @0x14077f7f8 -> [obj+0x3f4]) */
+    uint8_t  pad1c[4];        /* +0x1c pad (shim only) */
+    int32_t  stack20_id1c;    /* +0x20 [rsp+0x20]=[rax+0x1c] (callee [rsp+0x20] after prologue -> [obj+0x418]) */
+    float    stack28_f20;     /* +0x28 [rsp+0x28]=movss [rax+0x20] (callee [rsp+0x28] -> [obj+0x408]) */
+    float    stack30_f24;     /* +0x30 [rsp+0x30]=movss [rax+0x24] (callee [rsp+0x30] -> [obj+0x404]) */
+    uint8_t  pad34[4];        /* +0x34 pad (shim only) */
+} pw_f_s2c_case67_leg_args_s548;
+#pragma pack(pop)
+/* session549 S2C 0x68 spawn_fish payload (packed note shim) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case68_payload_s549 {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b6adb0 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x68 */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_id;          /* +0x10 i32 creature/fish id (codec lane1; leg r9d=[r12+0x10] @0x140863d1b -> callee edx -> [obj+0]) */
+    int32_t  f14_type;        /* +0x14 i32 type (codec lane2; leg [r12+0x14]->stack20 -> callee r8d -> [obj+4]) */
+    double   f18_pos0;        /* +0x18 vec24 lane0 bits (codec lane3 movups 16B + movsd 8B; leg r9=&[r12+0x18] @0x140863ce0 -> stack28 -> callee r9=[rsp+0x30] -> [obj+0x68/70/78]) */
+    double   f20_pos1;        /* +0x20 vec24 lane1 bits (codec lane3) */
+    double   f28_pos2;        /* +0x28 vec24 lane2 bits (codec lane3; leg covers only via r9 ptr, no direct read) */
+    float    f30_rot0;        /* +0x30 vec12 lane0 bits (codec lane4 movsd + dword; leg rax=ev+0x30 @0x140863cdc -> stack30 -> callee r15=[rsp+0x160] -> [obj+0xa8..]) */
+    float    f34_rot1;        /* +0x34 vec12 lane1 bits (codec lane4 dword half) */
+    float    f38_rot2;        /* +0x38 vec12 lane2 bits (codec lane4 dword half) */
+    float    f3c_scale;      /* +0x3c f32 bits (codec lane5 dword; leg movss [r12+0x3c]->stack38 -> callee xmm0 -> [rsp+0x30] scratch) */
+} pw_f_s2c_case68_payload_s549;
+typedef struct pw_f_s2c_case68_leg_args_s549 {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 (callee rcx=[rcx] @0x14077fa40 then +0xbd8) */
+    void*    rdx_ce5d0;       /* +0x08 rdx=[r13+0xce5d0] (leg @0x140863ce9; OVERWRITTEN by callee edx=r9d @0x14077fa43 -- recorded) */
+    void*    r8_rbx8;         /* +0x10 r8=&[rbx+8] (leg @0x140863ce5; callee r8d load @0x14077fa5d -- shim note: callee-frame) */
+    int32_t  r9_id;           /* +0x18 r9d=[r12+0x10] (callee edx=r9d @0x14077fa43 -> [obj+0]) */
+    uint8_t  pad1c[4];        /* +0x1c pad (shim only) */
+    int32_t  stack20_type;    /* +0x20 [rsp+0x20] dword lane (leg @0x140863d12-17; callee r8d) */
+    uint8_t  pad24[4];        /* +0x24 pad (shim only) */
+    void*    stack28_vec;     /* +0x28 [rsp+0x28]=&[r12+0x18] (callee r9 -> [obj+0x68]) */
+    void*    stack30_rot;     /* +0x30 [rsp+0x30]=ev+0x30 (callee r15 -> [obj+0xa8]) */
+    float    stack38_scale;   /* +0x38 [rsp+0x38]=movss [r12+0x3c] (callee xmm0 scratch) */
+    uint8_t  pad3c[4];        /* +0x3c pad (shim only) */
+} pw_f_s2c_case68_leg_args_s549;
+#pragma pack(pop)
+/* session550 S2C 0x69 despawn_fish payload (note shim; shared-38 single-i32 body) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case69_payload_s550_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b11648 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x69 */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_id;          /* +0x10 i32 id (codec single lane; leg r8d=[rax+0x10] @0x140863d3c -> thunk [rsp-stack?] -> tail r15d key [elem+0x88]==id; factory r14d seed; maker edx fill after zero) */
+    uint32_t f14_pad0;        /* +0x14 pad to alloc 0x18 end (4B tail slack, shim only) */
+} pw_f_s2c_case69_payload_s550_note_shim;
+typedef struct pw_f_s2c_case69_leg_args_s550_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 @0x140863d31-38 (thunk rcx=[rcx] @0x14077fa80, +0xbd8 ring home) */
+    void*    rdx_ce5d0;       /* +0x08 rdx=[r13+0xce5d0] @0x140863d2a (leg; OVERWRITTEN by thunk lea rdx,[rcx+0x64d0] @0x14077fa83 -- recorded) */
+    int32_t  r8_id;           /* +0x10 r8d=[rax+0x10] @0x140863d3c (tail r15d key) */
+    uint8_t  pad14[4];        /* +0x14 pad (shim only) */
+    int32_t  r9_slot;         /* +0x18 r9 (no leg seed sighted; callee-frame only) */
+} pw_f_s2c_case69_leg_args_s550_note_shim;
+#pragma pack(pop)
+/* session551 S2C 0x6a sync_fish payload (note shim; SINGLE-home GAP 4xi32+grp12+3xu16 codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case6a_payload_s551_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b5a2b8 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x6a */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_lane0;       /* +0x10 i32 lane0 (leg edx=[r12+0x10] @0x140863d96 -> callee ebp key? matches [elem+0x88]==ebp @0x14077fafb) */
+    int32_t  f14_lane1;       /* +0x14 i32 lane1 (leg r8d=[r12+0x14] @0x140863d91 -> callee r14d -> call 0x14051ac50 arg2 @0x14077fb19) */
+    float    f18_lane2f;      /* +0x18 f32 lane2 (leg xmm3=[r12+0x18] @0x140863d8a -> callee xmm5->[elem+0xa0] @0x14077fb29) */
+    float    f1c_lane3f;      /* +0x1c f32 lane3 (leg [rsp+0x20]=[r12+0x1c] @0x140863d84 -> callee [elem+0xa4] @0x14077fb38) */
+    double   f20_grp_d;       /* +0x20 grp12 double @+0x20 8B (leg lea rdx,[rax+0x20] @0x140863d4a -> [rsp+0x28] -> callee rcx=[rsp+0x58] dword triple @0x14077fb41-57) */
+    int32_t  f28_grp_i;       /* +0x28 grp12 i32 @+0x28 4B (end of grp12 lane) */
+    uint16_t f2c_u16a;        /* +0x2c u16a (leg [rsp+0x30] @0x140863d73 -> callee [elem+0x90] dword zero-ext @0x14077fb63) */
+    uint16_t f2e_u16b;        /* +0x2e u16b (leg [rsp+0x38] @0x140863d68 -> callee [elem+0x94] @0x14077fb6f) */
+    uint16_t f30_u16c;        /* +0x30 u16c tail (leg eax via rax @0x140863d59 -> [rsp+0x40] -> callee [elem+0x98] @0x14077fb7b; codec end +0x32 <= alloc 0x38) */
+} pw_f_s2c_case6a_payload_s551_note_shim;
+typedef struct pw_f_s2c_case6a_leg_args_s551_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 @0x140863d4e-55 (callee rax=[rcx] @0x14077fab0 ring {base+0xbf8,cap+0xc00,head+0xc04,count+0xc08}) */
+    int32_t  edx_lane0;       /* +0x08 edx=[r12+0x10] @0x140863d96 (-> ebp key) */
+    int32_t  r8_lane1;        /* +0x0c r8d=[r12+0x14] @0x140863d91 (-> r14d) */
+    float    xmm3_lane2f;     /* +0x10 xmm3=[r12+0x18] @0x140863d8a (-> xmm5) */
+    float    stack20_lane3f;  /* +0x14 [rsp+0x20]=[r12+0x1c] @0x140863d84 */
+    void*    stack28_grp_ptr; /* +0x18 [rsp+0x28]=lea [rax+0x20] @0x140863d4a->@0x140863d78 (grp12 ptr) */
+    uint16_t stack30_u16a;    /* +0x20 [rsp+0x30]=[r12+0x2c] @0x140863d73 */
+    uint16_t pad32[2];        /* +0x22 pad (shim only; stack slots 0x34..0x37 unread in leg) */
+    uint16_t stack38_u16b;    /* +0x24 [rsp+0x38]=[r12+0x2e] @0x140863d68 */
+    uint16_t pad3a[3];        /* +0x26 pad (shim only) */
+    uint16_t stack40_u16c;    /* +0x2c [rsp+0x40]=[rax+0x30] @0x140863d59 (rax home, own read) */
+} pw_f_s2c_case6a_leg_args_s551_note_shim;
+#pragma pack(pop)
+/* session552 S2C 0x6b damage_fish payload (note shim; SINGLE-home GAP 2xi32+flag+2xgrp12 codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case6b_payload_s552_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b5fc38 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x6b */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_lane0;       /* +0x10 i32 lane0 (leg r8d=[r12+0x10] @0x140863e09 -> callee r14d ring key [elem+0x88]==r14d @0x14077fc2c) */
+    int32_t  f14_lane1;       /* +0x14 i32 lane1 (leg xmm3=[r12+0x14] @0x140863e02 bits -> callee xmm3->xmm10 damage input @0x14077fbe5) */
+    uint8_t  f18_flag;        /* +0x18 flagbyte (leg byte [r12+0x18]->[rsp+0x20] @0x140863df8 -> callee [rbp+0x90] bool/cmp @0x14077fd4f/@0x140780235; codec constricted to {0,1} @0x140222a96-9d) */
+    uint8_t  f19_pad1[3];     /* +0x19 pad (shim only) */
+    double   f1c_grp_d;       /* +0x1c grp12 double @+0x1c 8B (leg [r12+0x1c]->[rbp+0x500] @0x140863dbb -> lea [rsp+0x28] @0x140863dec -> callee grpB math @0x14077fdc5-ff) */
+    int32_t  f24_grp_i;       /* +0x24 grp12 i32 @+0x24 4B */
+    double   f28_grp2_d;      /* +0x28 grp12#2 double @+0x28 8B (leg rax-home [rax+0x28]->[rbp+0x4f0] @0x140863da5 -> lea [rsp+0x30] @0x140863de0 -> callee [rbp+0xa0] ptr math @0x14077fda2) */
+    int32_t  f30_grp2_i;      /* +0x30 grp12#2 i32 @+0x30 4B (codec end +0x34 <= alloc 0x38) */
+} pw_f_s2c_case6b_payload_s552_note_shim;
+typedef struct pw_f_s2c_case6b_leg_args_s552_note_shim {
+    void*    holder_ce190_38; /* +0x00 rcx=[r13+0xce190]+0x38 @0x140863dd5-dc (callee rsi=[rcx] @0x14077fbf2 ring {base+0xbf8,cap+0xc00,head+0xc04,count+0xc08}) */
+    void*    rdx_rsi;         /* +0x08 rdx=rsi @0x140863e0e (callee rbx=rdx @0x14077fbec; [rbx+0x204] mode @0x14077fc60) */
+    int32_t  r8_lane0;        /* +0x10 r8d=[r12+0x10] @0x140863e09 (-> r14d key) */
+    float    xmm3_lane1;      /* +0x18 xmm3=[r12+0x14] @0x140863e02 (-> xmm10 damage input, bits verbatim) */
+    uint8_t  stack20_flag;    /* +0x20 [rsp+0x20]=byte [r12+0x18] @0x140863df8-fe (callee [rbp+0x90] frame slot) */
+    uint8_t  pad21[7];        /* +0x21 pad (shim only) */
+    void*    stack28_grpB_ptr;/* +0x28 [rsp+0x28]=lea [rbp+0x500] @0x140863dec-f3 (grp12 @ev+0x1c ptr) */
+    void*    stack30_grpA_ptr;/* +0x30 [rsp+0x30]=lea [rbp+0x4f0] @0x140863de0-e7 (grp12 @ev+0x28 ptr) */
+} pw_f_s2c_case6b_leg_args_s552_note_shim;
+#pragma pack(pop)
+/* session553 S2C 0x6c set_shark_state payload (note shim; SINGLE-home GAP i32+grp12+vec24+i32 codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case6c_payload_s553_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b95620 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x6c */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_key;         /* +0x10 i32 lookup key (leg edx=[rax+0x10] @0x140863e22 -> lookup546e20 scan [elem+0x98]==edx @0x140546e8d) */
+    double   f14_grp_d;       /* +0x14 grp12 double @+0x14 8B (leg lea [r12+0x14]->175530 rdx @0x140863e5a -> helper copies dword-triple to [vcall1+0x1620]) */
+    int32_t  f1c_grp_i;       /* +0x1c grp12 i32 @+0x1c (end of grp12 lane; codec movsd + dword) */
+    double   f20_vec0;        /* +0x20 vec24 lane0 bits (codec lane3 movups + movsd; leg lea [r12+0x20]->175e60 rdx @0x140863e6b -> helper copies qword-triple to [vcall2+0x1630]) */
+    double   f28_vec1;        /* +0x28 vec24 lane1 bits (codec lane3) */
+    double   f30_vec2;        /* +0x30 vec24 lane2 bits (codec lane3 movsd half) */
+    int32_t  f38_lane3;       /* +0x38 i32 lane3 (leg [r12+0x38]->[rbx+0x20c] @0x140863e7c-81, rbx=vcall2 result; codec end +0x3c <= alloc 0x40) */
+} pw_f_s2c_case6c_payload_s553_note_shim;
+typedef struct pw_f_s2c_case6c_leg_args_s553_note_shim {
+    void*    rcx_owner18438;  /* +0x00 rcx=lea [r13+0x18438] @0x140863e1b (lookup546e20 owner {items+0x20,cap+0x28,head+0x2c,count+0x30}) */
+    int32_t  edx_key;         /* +0x08 edx=[rax+0x10] @0x140863e22 (-> lookup r12d key) */
+    void*    rbx_lookup;      /* +0x10 rbx=lookup result @0x140863e2a (OVERWRITTEN by vcall2 result @0x140863e57 -- recorded) */
+    void*    vcall1_result_rcx;/* +0x18 rax=vcall1 *0xe8 result (vec12 dst base [rax+0x1620] @0x140863e5f) */
+    void*    vcall2_result_rbx;/* +0x20 rbx=vcall2 *0xe8 result (vec24 dst base [rbx+0x1630] @0x140863e70; dword store [rbx+0x20c] @0x140863e81) */
+    void*    rdx_vec12_src;   /* +0x28 rdx=lea [r12+0x14] @0x140863e5a (grp12 src for helper175530) */
+    void*    rdx_vec24_src;   /* +0x30 rdx=lea [r12+0x20] @0x140863e6b (vec24 src for helper175e60) */
+    int32_t  ecx_lane3;       /* +0x38 ecx=[r12+0x38] @0x140863e7c (-> [rbx+0x20c]) */
+} pw_f_s2c_case6c_leg_args_s553_note_shim;
+#pragma pack(pop)
+/* session554 S2C 0x6d set_animal_dragging payload (note shim; SHARED-6 GAP i32+i32+bool-normalize codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case6d_payload_s554_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b65a90 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x6d */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_key;         /* +0x10 i32 primary (leg edx=[rax+0x10] @0x140863ea0 -> callee r12d -> [subobj2+0x448] @0x140778fbc; codec lane0) */
+    int32_t  f14_secondary;   /* +0x14 i32 secondary (leg r8d=[rax+0x14] @0x140863e9c -> callee r14d lookup key @0x140778f47; codec lane1) */
+    uint8_t  f18_dragging;    /* +0x18 u8 flag byte (leg r9d=movzbl [rax+0x18] @0x140863e97 -> callee r13b branch @0x140778f70; codec lane2 bool-normalize to 0/1; end +0x19 <= alloc 0x20) */
+} pw_f_s2c_case6d_payload_s554_note_shim;
+typedef struct pw_f_s2c_case6d_leg_args_s554_note_shim {
+    void*    rcx_holder;      /* +0x00 rcx=[r13+0xce190]+0x38 @0x140863e8c-93 (callee derefs ([rcx]+0x6378 lookup owner @0x140778eb3, [rcx]+0x64d0 link owner @0x140778fee) -- LIVE) */
+    int32_t  edx_key;         /* +0x08 edx=[rax+0x10] @0x140863ea0 (-> callee r12d) */
+    int32_t  r8d_secondary;   /* +0x0c r8d=[rax+0x14] @0x140863e9c (-> callee r14d) */
+    uint32_t r9d_flag;        /* +0x10 r9d=movzbl [rax+0x18] @0x140863e97 (-> callee r13b) */
+} pw_f_s2c_case6d_leg_args_s554_note_shim;
+#pragma pack(pop)
+/* session555 S2C 0x6e spawn_rogue_wave payload (note shim; SINGLE-home GAP 2xi32+grp8+2xf32+2xi32 codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case6e_payload_s555_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140bb2bf8 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x6e */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    int32_t  f10_grp0;        /* +0x10 grp8 lane0 (leg rdx=lea[rax+0x10] @0x140863ead -> callee [rdx]->[r10+0xba45c] @0x14077f9f8-fa; codec lane0 qword @+0x10) */
+    int32_t  f14_grp1;        /* +0x14 grp8 lane1 (leg via rdx lea; callee [rdx+4]->[r10+0xba460] @0x14077fa01-04; codec lane0 high dword @+0x14) */
+    int32_t  f18_key;         /* +0x18 i32 (leg r8d=[r12+0x18] @0x140863eeb -> callee [r10+0xba470] @0x14077fa0f; codec lane1) */
+    int32_t  f1c_key2;        /* +0x1c i32 (leg r9d=[r12+0x1c] @0x140863ee6 -> callee [rax+0xba474] @0x14077fa22; codec lane2) */
+    float    f20_f0;          /* +0x20 f32 (leg movss [r12+0x20]->[rsp+0x20] @0x140863ed9-e0 -> callee [rsp+0x20] unread past frame (see findings); codec lane3 bits @+0x20) */
+    float    f24_f1;          /* +0x24 f32 (leg movss [r12+0x24]->[rsp+0x28] @0x140863ecc-d3 -> callee xmm0 @0x14077f9d6 -> [rax+0xba464] @0x14077f9e2; codec lane4 bits @+0x24) */
+    int32_t  f28_i0;          /* +0x28 i32 (leg [r12+0x28]->[rsp+0x30] @0x140863ec3-c8 -> callee xmm1=[rsp+0x30] @0x14077f9dc -> [rax+0xba468] @0x14077f9ed bits verbatim; codec lane5 bits @+0x28) */
+    int32_t  f2c_i1;          /* +0x2c i32 (leg [rax+0x2c]->[rsp+0x38] @0x140863ebc-bf -> callee [rsp+0x38]->[rcx+0xba478] @0x14077fa0b-19; codec lane6; end +0x30 <= alloc 0x30, 0B tail slack) */
+} pw_f_s2c_case6e_payload_s555_note_shim;
+typedef struct pw_f_s2c_case6e_leg_args_s555_note_shim {
+    void*    rcx_holder;      /* +0x00 rcx=[r13+0xce190]+0x38 @0x140863eb1-b8 (callee rax=[rcx] @0x14077f9d0 -- LIVE, five derefs home) */
+    void*    rdx_grp_ptr;     /* +0x08 rdx=lea[rax+0x10] @0x140863ead (callee [rdx]/[rdx+4] -> [r10+0xba45c]/[+0xba460]) */
+    int32_t  r8_key;          /* +0x10 r8d=[r12+0x18] @0x140863eeb (-> [r10+0xba470]) */
+    int32_t  r9_key2;         /* +0x14 r9d=[r12+0x1c] @0x140863ee6 (-> [rax+0xba474]) */
+    float    stack20_f0;      /* +0x18 [rsp+0x20]=[r12+0x20] f32 @0x140863ed9-e0 (callee [rsp+0x20] unread in FULL body own read -- shim records staging only) */
+    float    stack28_f1;      /* +0x1c [rsp+0x28]=[r12+0x24] f32 @0x140863ecc-d3 (-> xmm0 -> [rax+0xba464]) */
+    int32_t  stack30_i0;      /* +0x20 [rsp+0x30]=[r12+0x28] @0x140863ec3-c8 (-> xmm1 bits -> [rax+0xba468]) */
+    int32_t  stack38_i1;      /* +0x24 [rsp+0x38]=[rax+0x2c] @0x140863ebc-bf (-> [rcx+0xba478]) */
+    int32_t  stack40_i2;      /* +0x28 [rsp+0x40] callee-side read @0x14077fa2c -> [rcx+0xba47c] @0x14077fa30 (DEAD/uninitialized leg-side -- leg stores nothing to [rsp+0x40]; recorded verbatim) */
+} pw_f_s2c_case6e_leg_args_s555_note_shim;
+#pragma pack(pop)
+/* session556 S2C 0x6f spawn_tornado payload (note shim; SHARED-5 single-24B-block GAP codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case6f_payload_s556_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b4aa00 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x6f */
+    uint32_t f0c_pad0;        /* +0x0c pad */
+    double   f10_x;           /* +0x10 24B block[0] movups halves (leg movups [rax+0x10]->[rbp+0x950] @0x140863efa-efe; codec movups/movsd @0x140222dc0-cc) */
+    double   f18_y;           /* +0x18 24B block[1] movups halves (leg movups upper half; codec movups high @+0x14) */
+    double   f20_z;           /* +0x20 24B block[2] movsd lane (leg movsd [rax+0x20]->[rbp+0x960] @0x140863f05-0a; codec movsd @0x140222dc7-cc; end +0x28 == alloc 0x28, 0B tail slack) */
+} pw_f_s2c_case6f_payload_s556_note_shim;
+typedef struct pw_f_s2c_case6f_leg_args_s556_note_shim {
+    void*    rcx_holder;      /* +0x00 rcx=[r13+0xce190]+0x38 @0x140863f12-19 (callee r14=rcx @0x1407802c5; [rcx] @0x140780309 + [r14] @0x140780385 -- LIVE) */
+    void*    rdx_session;     /* +0x08 rdx=r14 @0x140863f24 (callee rbp=rdx @0x1407802c2 -> rdx=rbp @0x140780392-95 to 0x1402c2b20; session ctx) */
+    void*    r8_stage_ptr;    /* +0x10 r8=lea [rbp+0x950] @0x140863f1d (callee rsi=r8 @0x1407802bf; reads [r8]/[r8+0x10] @0x1407802c8-d9; writeback [rsi+8]=xmm6 @0x140780380 into STAGING [rbp+0x958], NOT ev) */
+} pw_f_s2c_case6f_leg_args_s556_note_shim;
+#pragma pack(pop)
+/* session557 S2C 0x70 despawn_tornado payload (note shim; empty-ret GAP codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case70_payload_s557_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140afd8e0 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x70 */
+    uint32_t f0c_pad0;        /* +0x0c pad (alloc $0x10 EXACT-FIT, header 0x10, NO lanes) */
+} pw_f_s2c_case70_payload_s557_note_shim;
+typedef struct pw_f_s2c_case70_leg_args_s557_note_shim {
+    void*    rcx_holder;      /* +0x00 rcx=[r13+0xce190]+0x38 @0x140863f31-3c (callee arg; [rcx] @0x1407803e0 -- LIVE; rdx/r8/r9 NOT set by leg this session, callee ignores them) */
+} pw_f_s2c_case70_leg_args_s557_note_shim;
+#pragma pack(pop)
+/* session558 S2C 0x2 voice_message payload (note shim; TRUE-owner codec voice_sample lanes + string lane) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case2_payload_s558_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b51ac0 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x2 */
+    uint32_t f0c_pad0;        /* +0x0c pad (header 0x10) */
+    void* f10_str_ptr; /* +0x10 str16[0] ptr (init 0x14017b550: [rcx+0xc]=0x20 cap @0x14017b587, [rcx+8]=0 size @0x14017b591, [rcx]=alloc-ptr @0x14017b584 -- own read this session) */
+    uint32_t f18_str_size; /* +0x18 str16 size32 */
+    uint32_t f1c_str_cap; /* +0x1c str16 cap32=0x20 init */
+    void* f20_buf_ptr; /* +0x20 second str16 ptr (0x14017b550 @0x140228fe1) */
+    uint32_t f28_buf_size; /* +0x28 */
+    uint32_t f2c_buf_cap; /* +0x2c */
+    uint32_t f30_a;           /* +0x30 u32 (codec guard-4 lane @0x14021e3b6; leg [r12+0x30] stack arg @0x14085fd34) */
+    uint32_t f34_b;           /* +0x34 u32 (codec guard-4 lane @0x14021e3e6; leg movzwl [r12+0x34] lookup @0x14085fdbd) */
+    float    f38_gain;        /* +0x38 f32 (codec guard-4 lane @0x14021e416; leg gain clamp mul 1.5 @0x14085fedf, [r12+0x38]) */
+    float    f3c_x;           /* +0x3c f32 packed trio[0] (codec guard-12 movsd @0x14021e44a; leg [r12+0x3c]->sink+0x58 @0x14085fe19) */
+    float    f40_y;           /* +0x40 f32 packed trio[1] (codec movsd high; leg [r12+0x40]->sink+0x5c @0x14085fe21) */
+    float    f44_z;           /* +0x44 u32 packed trio[2] (codec mov 0x8(%rax) @0x14021e453; leg [r12+0x44]->sink+0x60 @0x14085fe29) */
+    float    f48_rate;        /* +0x48 f32 (codec guard-4 lane @0x14021e48a; leg rate-1920*128 cvtt @0x14085ff17-1f, [r12+0x48]) */
+    uint8_t  f4c_active;      /* +0x4c bool 0/1 (codec cmpb $1 sete @0x14021e4af; leg cmpb $1,0x64 @0x14085feb2) */
+    uint8_t  f4d_pad0;        /* +0x4d pad (alloc $0x50, end +0x4e <= 0x50, 2B slack incl +0x4e..+0x4f) */
+    uint16_t f4e_pad1;        /* +0x4e pad */
+} pw_f_s2c_case2_payload_s558_note_shim;
+typedef struct pw_f_s2c_case2_leg_args_s558_note_shim {
+    void*    rcx_ctx_vcall;   /* +0x00 [0x140cc56c8] deref @0x14085fd1d-2a ([[rax]]->rcx, [rax+0x58]->r10 @0x14085fd30; r10=vt+0x58 slot) */
+    void*    rdx_buf;         /* +0x08 rdx=[r12+0x10] @0x14085fd56 (codec string-lane ptr; vcall arg2) */
+    uint32_t r8d_len;         /* +0x10 r8d=[r12+0x18] @0x14085fd51 (vcall arg3; also sample-count hi in DSP) */
+    uint64_t r9_buf;          /* +0x18 r9=[rbp-0x10] @0x14085fd4d (decompressed staging ptr; vcall arg4) */
+    uint32_t stack20_len;     /* +0x20 [rsp+0x20]=[rbp-8] @0x14085fd46-49 (vcall stack arg1) */
+    void*    stack28_lenptr;  /* +0x28 [rsp+0x28]=lea[rbp-0x40] @0x14085fd3d-41 (vcall stack arg2) */
+    uint32_t stack30_a;       /* +0x30 [rsp+0x30]=[r12+0x30] @0x14085fd34-39 (vcall stack arg3) */
+} pw_f_s2c_case2_leg_args_s558_note_shim;
+#pragma pack(pop)
+/* session559 S2C 0xa set_sleep payload (note shim; SHARED-13 single-bool GAP codec) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_caseA_payload_s559_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b64508 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0xa */
+    uint32_t f0c_pad0;        /* +0x0c pad (header 0x10) */
+    uint8_t  f10_set_sleep;   /* +0x10 bool 0/1 (leg cmpb [r12+0x10] @0x1408618a3/c8; codec normalize sete @0x140220640-48, store [ev+0x10] @0x140220675/69a; maker bl->[obj+0x10] @0x14022e06d; end +0x11 <= alloc 0x18, 7B slack) */
+    uint8_t  f11_pad0;        /* +0x11 pad */
+    uint16_t f12_pad1;        /* +0x12 pad */
+    uint32_t f14_pad2;        /* +0x14 pad */
+} pw_f_s2c_caseA_payload_s559_note_shim;
+typedef struct pw_f_s2c_caseA_leg_args_s559_note_shim {
+    void*    rcx_holder;      /* +0x00 rcx=lea [r13+0xce600] @0x1408618b8 (callee rdi=rcx @0x140694afd -> enqueue rcx @0x140694b29 -- LIVE) */
+    uint8_t  dl_flag;         /* +0x08 edx byte (dl=1 arm @0x1408618d0 online+bool==0; edx=0 arm @0x1408618dc otherwise; callee ebx=movzbl %dl @0x140694afa -> [obj+0x8] @0x140694b23) */
+    uint8_t  pad09;           /* +0x09 pad */
+    uint16_t pad0a;           /* +0x0a pad */
+    uint32_t pad0c;           /* +0x0c pad */
+} pw_f_s2c_caseA_leg_args_s559_note_shim;
+#pragma pack(pop)
+/* session560 S2C 0x5b set_weather_gust_offset payload (note shim; SINGLE-home GAP 4xi32 codec, receiver tail-alias) */
+#pragma pack(push,1)
+typedef struct pw_f_s2c_case5b_payload_s560_note_shim {
+    uint64_t f00_vt;          /* +0x00 vtable 0x140b7d5e0 */
+    uint32_t f08_wire;        /* +0x08 subtype stamp 0x5b */
+    uint32_t f0c_pad0;        /* +0x0c pad (header 0x10) */
+    uint32_t f10_lane1;       /* +0x10 lane1 i32 SECOND (codec copy [r8+0x10] @0x140220543-49; factory seed r14(0) @+0x10 @0x140229aad) */
+    uint32_t f14_lane0;       /* +0x14 lane0 i32 FIRST (codec copy [r8+0x14] @0x140220511-17; order note +0x14 before +0x10) */
+    uint32_t f18_lane2;       /* +0x18 lane2 i32 THIRD (codec copy @0x140220575-7b; advance rem-then-cursor @0x140220590/94) */
+    uint32_t f1c_lane4;       /* +0x1c lane4 i32 FOURTH combined-guard (codec copy @0x1402205a7-ad; end +0x20 <= alloc 0x20 EXACT-FIT, 0B slack) */
+} pw_f_s2c_case5b_payload_s560_note_shim;
+typedef struct pw_f_s2c_case5b_leg_args_s560_note_shim {
+    void*    rcx_tail;        /* +0x00 counter-tail landing (no case fetch; receiver idx90 -> 0x14085f978 jmp target shares all legs) */
+    uint32_t eax_counter;     /* +0x08 eax=[rbp+0xf8] inc @0x14085f978-80 (processed-event counter, JT + leg edges share) */
+} pw_f_s2c_case5b_leg_args_s560_note_shim;
+#pragma pack(pop)
+
+/* Worker F session561 (2026-12-11): S2C wire-0x9a idx153 identity recovery.
+   Factory trampoline 0x14022b03c (inside S2C factory owner 0x140228c00-0x14022b6d4)
+   calls create-helper 0x1408f98f0 (TRUE .pdata 0x1408f98f0-0x1408f9941) then push
+   0x1408f4750. Helper allocs 0x18, stamps subtype 0x9a @+8, vt 0x140affa10
+   (COL 0x140bd7738, TD 0x140cca608 .?AUc_server_to_client_event_place_bomb@@),
+   zeroes qword @+0x10, INLINE-calls slot0 0x14021fde0 (2xi32 shared-15 body,
+   wire 8B: i32 @+0x10 lane0, i32 @+0x14 lane1; codec end +0x18 == alloc 0x18
+   EXACT-FIT 0B slack). Recv JT idx153 -> counter-tail 0x14085f978 (tail alias,
+   no distinct dispatch leg). C2S 0x9a is INDEPENDENT (do not merge). */
+struct pw_f_s2c_place_bomb_payload_s561 {
+    void* vtable;             /* +0x00: 0x140affa10; slot0 0x14021fde0 */
+    uint64_t subtype;         /* +0x08: 0x9a (154) */
+    int32_t lane0;            /* +0x10: codec lane0 (first) */
+    int32_t lane1;            /* +0x14: codec lane1 (second) */
+};                            /* size 0x18 == alloc 0x18 */
+/* Worker F session562 (2026-12-11): S2C wire-0x9b idx154 identity recovery.
+   Factory trampoline 0x14022b054 (inside S2C factory owner 0x140228c00-0x14022b6d4)
+   calls create-helper 0x1408f9950 (TRUE .pdata 0x1408f9950-0x1408f99a4) then push
+   0x1408f4750. Helper allocs 0x18, stamps subtype 0x9b @+8, vt 0x140b591f8
+   (COL 0x140bcb860, TD 0x140ce2d30 .?AUc_server_to_client_event_detonate_bomb@@),
+   zeroes dword @+0x10 + word @+0x14, INLINE-calls slot0 0x140226120 (i32+u16
+   single-home body, wire 6B: i32 @+0x10 lane0, u16 @+0x14 lane1; codec end
+   +0x16 <= alloc 0x18, 2B slack incl pad @+0x16). Recv JT idx154 -> distinct
+   leg 0x14086577e (s416 F label stands; NOT a tail alias). C2S 0x9b is
+   INDEPENDENT (do not merge; C2S 0x5d=detonate_bomb is the C2S namesake). */
+struct pw_f_s2c_detonate_bomb_payload_s562 {
+    void* vtable;             /* +0x00: 0x140b591f8; slot0 0x140226120 */
+    uint64_t subtype;         /* +0x08: 0x9b (155) */
+    int32_t lane0;            /* +0x10: codec lane0 i32 (first) */
+    uint16_t lane1;           /* +0x14: codec lane1 u16 (second) */
+    uint16_t pad16;           /* +0x16: uninitialized pad (not touched by helper/codec) */
+};                            /* size 0x18 == alloc 0x18 */
+/* Worker F session563 (2026-12-11): S2C wire-0x9c idx155 identity recovery.
+   Factory trampoline 0x14022b06c (inside S2C factory owner 0x140228c00-0x14022b6d4)
+   calls create-helper 0x1408f99b0 (TRUE .pdata 0x1408f99b0-0x1408f9a00) then push
+   0x1408f4750. Helper allocs 0x18, stamps subtype 0x9c @+8, vt 0x140b84318
+   (COL 0x140bf00d0, TD 0x140ce1ef0 .?AUc_server_to_client_event_detonate_grenade@@),
+   zeroes dword @+0x10 ONLY, INLINE-calls slot0 0x14021de90 (SHARED-38 single-i32
+   body, wire 4B: i32 @+0x10; codec end +0x14 <= alloc 0x18, 4B slack @+0x14).
+   Second producer: inline dword32-stamp loop @0x14053c0ae inside owner
+   0x14053b930-0x14053c62c (r13-preset vt lea @0x14053c060, queued-move, NO
+   slot0 call in window). Recv JT idx155 -> distinct leg 0x1408658d3 (s417 F
+   label stands; NOT a tail alias). C2S 0x9c is INDEPENDENT (does not exist
+   -- C2S table ends idx112; do not merge). */
+struct pw_f_s2c_detonate_grenade_payload_s563 {
+    void* vtable;             /* +0x00: 0x140b84318; slot0 0x14021de90 */
+    uint64_t subtype;         /* +0x08: 0x9c (156) */
+    int32_t object_id;        /* +0x10: codec sole i32 (lookup key) */
+    uint32_t slack14;         /* +0x14: untouched slack (not touched by helper/codec) */
+};                            /* size 0x18 == alloc 0x18 */
+/* Worker F session564 (2026-12-11): S2C wire-0x9d idx156 spawn_projectile
+   helper-owner pin. Factory trampoline 0x14022b00c (inside S2C factory
+   owner 0x140228c00-0x14022b6d4) calls create-helper 0x1408f97f0 (TRUE
+   .pdata 0x1408f97f0-0x1408f985c) then push 0x1408f4750. Helper allocs
+   0x50, stamps subtype 0x9d @+8, vt 0x140b61d88 (COL 0x140bec7c0, TD
+   0x140cd3270 .?AUc_server_to_client_event_spawn_projectile@@), zeroes
+   EIGHT qwords @+0x10..+0x48, INLINE-calls slot0 0x140225c90 (GAP-entry
+   SHARED-2 codec: S2C 0x9d + C2S spawn_projectile 0x5e share the SAME
+   body qword=2 -- do NOT cite as single-home; wire 64B past subtype,
+   object end +0x50 == alloc 0x50 EXACT-FIT 0B slack). Other producers
+   (queued-move, NO slot0 call): host maker 0x1402309f0 (relay from C2S
+   0x5e, E8=1 sole @0x14085c297) + inline world producer
+   @0x14042c9d5 in owner 0x140429b60-0x14042cc06 (per-peer broadcast,
+   -1 sentinel @+0x4c). Recv JT idx156 -> DISTINCT dual-path leg
+   0x1408655aa (SYMBOLS-F:1117 s418 label stands; NOT a tail alias).
+   C2S 0x9d does NOT exist (C2S table ends idx112; do not merge). */
+struct __attribute__((packed)) pw_f_s2c_spawn_projectile_payload_s564 {
+    void* vtable;             /* +0x00: 0x140b61d88; slot0 0x140225c90 (SHARED-2) */
+    uint64_t subtype;         /* +0x08: 0x9d (157) */
+    int32_t field10;          /* +0x10: id (spawn edx) */
+    int32_t field14;          /* +0x14: secondary id (spawn r8d) */
+    double vec00;             /* +0x18: 24B block lanes (x3 doubles) */
+    double vec01;             /* +0x20 */
+    double vec02;             /* +0x28 */
+    double pair30_d;          /* +0x30: pair {double,i32} */
+    int32_t pair30_i;         /* +0x38 */
+    double pair3c_d;          /* +0x3c: pair {double,i32} (unaligned in object) */
+    int32_t pair3c_i;         /* +0x44 */
+    float float48;            /* +0x48: f32 bits verbatim (dword in codec) */
+    int32_t sentinel4c;       /* +0x4c: arm selector: -1 => free-spawn arm B */
+};                            /* size 0x50 == alloc 0x50; codec end +0x50, 0B slack */
+/* Worker F session565 (2026-12-11): S2C wire-0x9e idx157 spawn_impact
+   helper-owner pin. Factory trampoline 0x14022b024 (inside S2C factory
+   owner 0x140228c00-0x14022b6d4) calls create-helper 0x1408f9860 (TRUE
+   .pdata 0x1408f9860-0x1408f98e1) then push 0x1408f4750. Helper allocs
+   0x68, stamps subtype 0x9e @+8, vt 0x140b8e370 (COL 0x140bdb348, TD
+   0x140cdb800 .?AUc_server_to_client_event_spawn_impact@@), zeroes
+   qwords @+0x10..+0x40 + dword @+0x48 + byte @+0x4c + word @+0x4e +
+   dword -1 @+0x50 + qwords @+0x54/@+0x5c, INLINE-calls slot0
+   0x140225e40 (GAP-entry SINGLE-home codec qword=1; wire 83B past
+   subtype; codec end +0x64 <= alloc 0x68, 4B slack @+0x64). Queued-maker
+   producer 0x140230b20 (TRUE .pdata, E8=2 {@0x14042d265,@0x14042d39f},
+   NO slot0 call; fills vec/pairs/bool + u16 0xffff sentinel @+0x4e
+   overwriting zero init + dword @+0x50 overwriting -1 init). Recv JT
+   idx157 -> DISTINCT wide staged-spawn leg 0x14086569c (SYMBOLS-F:1119
+   s419 label stands; NOT a tail alias). TWIN WARNING: shares the
+   +0x10..+0x48 prefix with 0x9d spawn_projectile (slot0 0x140225c90
+   SHARED-2) but DIVERGES at +0x4c (bool+u16+dwords+pair vs verbatim
+   i32 sentinel) -- do NOT merge (s419/s565). C2S 0x9e does NOT exist
+   (C2S table ends idx112; do not merge). */
+struct __attribute__((packed)) pw_f_s2c_spawn_impact_payload_s565 {
+    void* vtable;             /* +0x00: 0x140b8e370; slot0 0x140225e40 (SINGLE-home) */
+    uint64_t subtype;         /* +0x08: 0x9e (158) */
+    int32_t field10;          /* +0x10: id (spawn edx) */
+    int32_t field14;          /* +0x14: secondary id (spawn r8d) */
+    double vec00;             /* +0x18: 24B block lanes (x3 doubles) */
+    double vec01;             /* +0x20 */
+    double vec02;             /* +0x28 */
+    double pair30_d;          /* +0x30: pair {double,i32} */
+    int32_t pair30_i;         /* +0x38 */
+    double pair3c_d;          /* +0x3c: pair {double,i32} (unaligned in object) */
+    int32_t pair3c_i;         /* +0x44 */
+    float float48;            /* +0x48: f32 bits verbatim (dword in codec) */
+    uint8_t bool4c;           /* +0x4c: bool byte sete-normalized 0/1 both directions */
+    uint8_t pad4d;            /* +0x4d: pad (never streamed; codec u16 lane reads @+0x4e) */
+    uint16_t sentinel4e;      /* +0x4e: u16 (queued maker writes 0xffff eviction sentinel) */
+    int32_t field50;          /* +0x50: dword (helper -1 seed; maker live fill overwrites) */
+    int32_t field54;          /* +0x54: dword */
+    double pair58_d;          /* +0x58: pair {double,i32} (unaligned in object) */
+    int32_t pair58_i;         /* +0x60 */
+    uint32_t slack64;         /* +0x64: untouched slack (not touched by helper/codec) */
+};                            /* size 0x68 == alloc 0x68; codec end +0x64, 4B slack */
+/* Worker F session566 (2026-12-11): S2C wire-0x9f idx158 reload_handheld_
+   equipment helper-owner pin. Factory trampoline 0x14022b084 (inside S2C
+   factory owner 0x140228c00-0x14022b6d4) calls create-helper 0x1408f9a00
+   (TRUE .pdata 0x1408f9a00-0x1408f9a51) then push 0x1408f4750. Helper allocs
+   0x18, stamps subtype 0x9f @+8, vt 0x140b12160 (COL 0x140bc35d0, TD
+   0x140cd7b70 .?AUc_server_to_client_event_reload_handheld_equipment@@),
+   zeroes the single qword @+0x10, INLINE-calls slot0 0x14021fde0
+   (GAP-entry SHARED-15 2xi32 codec qword=15; wire 8B past subtype; codec
+   end +0x18 == alloc 0x18 EXACT-FIT 0B slack). Queued-maker producer
+   0x140230c80 (TRUE .pdata, E8=1 sole @0x14085c971, NO slot0 call; dead
+   zero @+0x10 then live ebx/edi fills @+0x10/+0x14). Recv JT idx158 ->
+   DISTINCT thin peer-ctx leg 0x1408659de (SYMBOLS-F:1121 s420 label
+   stands; NOT a tail alias). DUAL-DIRECTION WARNING: C2S 0x62
+   reload_handheld_equipment (vt 0x140b667d0) SHARES the 0x14021fde0 body
+   and 0x18 alloc -- layouts extent-match both ways; do NOT merge wire
+   ids or cite codec body alone as direction proof (s361/s420/s566).
+   C2S 0x9f does NOT exist (C2S table ends idx112; do not merge). */
+struct __attribute__((packed)) pw_f_s2c_reload_handheld_payload_s566 {
+    void* vtable;             /* +0x00: 0x140b12160; slot0 0x14021fde0 (SHARED-15) */
+    uint64_t subtype;         /* +0x08: 0x9f (159) */
+    int32_t field10;          /* +0x10: key (leg edx; applier binary-search key) */
+    int32_t field14;          /* +0x14: value (leg r8d; applier store source) */
+};                            /* size 0x18 == alloc 0x18; codec end +0x18, 0B slack */

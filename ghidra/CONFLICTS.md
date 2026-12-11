@@ -9,7 +9,7 @@ right line to `ghidra/overrides.txt`.
 | --- | --- | --- |
 | 0x14008dfa0 | `platform_glfw_teardown` (A) | `platform_glfw_teardown_thread` (I) |
 | 0x14008e5f0 | `platform_glfw_ensure_initialized` (A) | `platform_glfw_ensure_initialized_thread` (I) |
-| 0x14008fce0 | `net_noop_empty_event_exchange` (A) | `shared_void_noop_stub` (E), `c_server_to_client_event_clear_radiation_serialize_f` (F), `shared_void_noop_stub` (G), `shared_void_noop_stub` (H), `c2s_empty_serialize_f_thread` (I), `shared_void_noop_stub` (J) |
+| 0x14008fce0 | `net_noop_empty_event_exchange` (A) | `shared_void_noop_stub` (E), `c_server_to_client_event_despawn_tornado::serialize_s557_f` (F), `shared_void_noop_stub` (G), `shared_void_noop_stub` (H), `c2s_empty_serialize_f_thread` (I), `s2c_wire5c_codec_ring_screen` (J) |
 | 0x140090740 | `glfw_platform_swap_buffers_wgl` (H) | `glfw_win32_swap_buffers_thread` (I) |
 | 0x1400907d0 | `glfw_platform_set_swap_interval_wgl` (H) | `glfw_platform_set_swap_interval_thread` (I) |
 | 0x1400908b0 | `glfw_win32_wgl_getproc_dispatch` (D) | `glfw_win32_function_loader` (G) |
@@ -110,7 +110,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140170ff0 | `lodepng_state_scalar_deleting_dtor` (E) | `lodepng_state_scalar_deleting_dtor_thread` (I) |
 | 0x1401710d0 | `decode_png_file_to_rgba_buffer_thread` (I) | `decode_png_file_to_rgba_buffer` (K) |
 | 0x140172de0 | `string_clear_and_reset_sso` (E) | `string_clear_and_reset_sso_thread` (I) |
-| 0x140172e40 | `string_push_back_char` (E) | `string_push_back_char_thread` (I) |
+| 0x140172e40 | `string_push_back_char` (A) | `string_push_back_char_thread` (I) |
 | 0x140172f90 | `string_strlen_from_cstr` (E) | `string_strlen_from_cstr_thread` (I) |
 | 0x140172fb0 | `string_assign_from_cstr_len` (E) | `string_assign_from_cstr_len_thread` (I) |
 | 0x1401730c0 | `string_append_range_inplace_head` (E) | `string_append_range_inplace_head_thread` (I) |
@@ -213,7 +213,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14017b3c0 | `blob_ptr_len_assign` (F) | `blob_ptr_len_assign_thread` (I) |
 | 0x14017b450 | `pw_str16_assign_copy` (E) | `string_copy_reserve_strcpy_thread` (I) |
 | 0x14017b4a0 | `pw_str_assign_cstr` (B) | `pw_str_assign_cstr_thread` (I) |
-| 0x14017b550 | `pw_str_reset_empty` (B) | `pw_str_reset_empty_thread` (I) |
+| 0x14017b550 | `pw_str_reset_empty` (A) | `pw_str_reset_empty_thread` (I) |
 | 0x14017b870 | `pw_str16_assign_copy_cap` (E) | `pw_str16_assign_copy_cap_thread` (I) |
 | 0x14017b8c0 | `pw_str16_assign_cstr_noguard` (E) | `pw_str16_assign_cstr_noguard_thread` (I) |
 | 0x14017b910 | `pw_str16_equal` (E) | `pw_str16_equal_thread` (I) |
@@ -221,6 +221,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14017ba30 | `pw_str16_append` (E) | `pw_str16_append_thread` (I) |
 | 0x14017c2c0 | `pw_str_append_formatted` (E) | `pw_str_append_formatted_thread` (I) |
 | 0x14017c450 | `pw_str_format_unsigned` (E) | `pw_str_format_unsigned_thread` (I) |
+| 0x14017ca10 | `pw_str16_reserve_pow2` (A) | `pw_str_reserve` (B), `pw_str_reserve` (J), `pw_str_reserve` (B/ghidra) |
 | 0x14017ca90 | `mm_thread_object_join_thread` (A) | `thread_join_handle` (D) |
 | 0x14017cc60 | `mm_thread_object_dtor` (A) | `thread_object_dtor_requires_joined_handle` (D) |
 | 0x14017ccc0 | `mm_thread_object_start_thread` (A) | `thread_start_thunk` (D) |
@@ -283,11 +284,12 @@ right line to `ghidra/overrides.txt`.
 | 0x140189a70 | `mm_network_steam_send_control_message` (A) | `mm_network_steam_send_control_message_thread` (I) |
 | 0x140189b80 | `mm_network_steam_session_query` (A) | `steam_networking_messages_poll_identity_f` (F), `mm_network_steam_session_query_thread` (I) |
 | 0x14018a010 | `mm_network_object_client_mark_session_failed` (A) | `mm_network_object_client_mark_session_failed_f` (F), `mm_network_object_client_mark_session_failed_f_thread` (I) |
-| 0x14018a0a0 | `mm_network_object_client_poll_intake` (A) | `mm_network_object_client_poll_intake_thread` (I) |
+| 0x14018a0a0 | `mm_network_object_client_poll_intake` (A) | `mm_network_object_client_poll_intake_thread` (I), `mm_network_poll_intake_ring_screen` (J) |
 | 0x14018a3f0 | `mm_network_object_client_reassemble_deliver` (A) | `mm_network_object_client_reassemble_deliver_thread` (I) |
-| 0x14018a580 | `mm_network_object_client_teardown_notify` (A) | `mm_network_object_client_teardown_notify_f` (F), `mm_network_object_client_teardown_notify_f_thread` (I) |
-| 0x14018a7a0 | `mm_network_object_client_tick` (A) | `mm_network_object_client_tick_thread` (I) |
-| 0x14018ac20 | `mm_network_object_client_on_session_request` (A) | `mm_network_object_client_on_session_request_thread` (I) |
+| 0x14018a580 | `mm_network_object_client_teardown_notify` (A) | `mm_network_object_client_teardown_notify_f` (F), `mm_network_object_client_teardown_notify_f_thread` (I), `mm_network_teardown_ring_screen` (J) |
+| 0x14018a7a0 | `mm_network_object_client_tick` (A) | `mm_network_object_client_tick_thread` (I), `mm_network_client_tick_ring_screen` (J) |
+| 0x14018ac20 | `mm_network_object_client_on_session_request` (A) | `mm_network_object_client_on_session_request_thread` (I), `mm_network_client_request_cb_ring_screen` (J) |
+| 0x14018ac70 | `mm_network_object_client_on_session_failed` (A) | `mm_network_client_failed_cb_ring_screen` (J) |
 | 0x14018ae40 | `mm_network_object_host_create_session_entry` (A) | `host_peer_slot_create_f` (F), `mm_network_object_host_create_session_entry_thread` (I) |
 | 0x14018afc0 | `mm_network_object_host_session_entry_close_notify` (A) | `host_peer_slot_close_notify_f` (F), `mm_network_object_host_session_entry_close_notify_thread` (I) |
 | 0x14018b050 | `mm_network_object_host_remove_session_entry` (A) | `host_remove_session_entry_by_key_f` (F), `mm_network_object_host_remove_session_entry_thread` (I), `network_host_remove_session_entry` (J) |
@@ -295,17 +297,18 @@ right line to `ghidra/overrides.txt`.
 | 0x14018b800 | `mm_network_object_host_ctor` (A) | `mm_network_object_host_ctor_thread` (I) |
 | 0x14018b930 | `mm_network_object_host_teardown` (A) | `mm_network_object_host_teardown_thread` (I) |
 | 0x14018bbc0 | `mm_network_object_host_tick` (A) | `host_tick_peer_slot_scan_f` (F), `mm_network_object_host_tick_thread` (I) |
+| 0x14018c1b0 | `mm_network_object_host_on_session_failed` (A) | `mm_network_host_failed_cb_ring_screen` (J) |
 | 0x14018c2b0 | `mm_network_host_cmd_queue_container_dtor` (A) | `mm_network_host_cmd_queue_container_dtor_thread` (I) |
 | 0x14018c310 | `mm_network_object_host_mutex_dtor_and_queue_clear` (A) | `network_receive_messages_and_add_stats_recv` (F), `mm_network_object_host_mutex_dtor_and_queue_clear_thread` (I) |
 | 0x14018c340 | `mm_network_object_host_mutex_dtor_and_queue_clear_b` (A) | `mm_network_object_host_mutex_dtor_and_queue_clear_b_thread` (I) |
-| 0x14018c370 | `mm_network_api_poll_steam_messages` (A) | `mm_network_api_poll_steam_messages_thread` (I) |
-| 0x14018c650 | `mm_network_api::tick_process_peer_rings` (A) | `c_thread_other_tick_sleep1` (D), `mm_network_api_tick_session_objects_thread` (I) |
+| 0x14018c370 | `mm_network_api_poll_steam_messages` (A) | `mm_network_api_poll_steam_messages_thread` (I), `mm_network_api_poll_ring_screen` (J) |
+| 0x14018c650 | `mm_network_api_tick_session_objects` (A) | `c_thread_other_tick_sleep1` (D), `mm_network_api::tick_process_peer_rings` (H), `mm_network_api_tick_session_objects_thread` (I), `mm_network_api_tick_ticket_ring_screen` (J) |
 | 0x14018cab0 | `mm_network_api::shutdown_session_objects` (A) | `mm_network_api::shutdown_session_objects_thread` (I) |
 | 0x14018cc10 | `mm_network_api_remove_host_object` (A) | `mm_network_api_remove_host_object_thread` (I) |
 | 0x14018cd70 | `mm_network_api_remove_client_object` (A) | `mm_network_api_remove_client_object_thread` (I) |
 | 0x14018d0c0 | `mm_network_api_process_session_objects` (A) | `mm_network_api_process_session_objects_thread` (I) |
 | 0x14018d8e0 | `mm_network_api_create_host_object` (A) | `mm_network_api_create_host_object_thread` (I) |
-| 0x14018db60 | `mm_network_api_create_client_object` (A) | `mm_network_api_create_client_object_thread` (I) |
+| 0x14018db60 | `mm_network_api_create_client_object` (A) | `mm_network_api_create_client_object_thread` (I), `mm_network_create_client_ring_screen` (J) |
 | 0x14018dde0 | `mm_network_object_client_ctor` (A) | `mm_network_object_client_ctor_thread` (I) |
 | 0x14018dfa0 | `mm_network_reassembly_buffer_ctor` (A) | `reassembly_buffer_ctor_f` (F), `reassembly_buffer_ctor_f_thread` (I) |
 | 0x14018dfc0 | `mm_network_channel_queue_ctor` (A) | `channel_queue_ctor_f` (F), `channel_queue_ctor_f_thread` (I) |
@@ -315,6 +318,8 @@ right line to `ghidra/overrides.txt`.
 | 0x14018e1a0 | `mm_network_object_client_dtor` (A) | `mm_network_object_client_dtor_f` (F), `mm_network_object_client_dtor_thread` (I) |
 | 0x14018e2a0 | `mm_network_client_holder_release` (A) | `mm_network_client_holder_release_f` (F), `mm_network_client_holder_release_thread` (I) |
 | 0x14018e320 | `mm_network_object_host_dtor` (A) | `mm_network_object_host_dtor_thread` (I) |
+| 0x1401900d0 | `mm_http_manager_task::append_response_data_cb_restate` (A) | `mm_http_manager_task::append_response_data_cb` (G) |
+| 0x140190170 | `mm_http_manager_task::transfer_done_cb_restate` (A) | `mm_http_manager_task::transfer_done_cb` (G) |
 | 0x140190180 | `mm_http_manager_task::execute` (A) | `mm_http_manager_task::execute_thread` (I) |
 | 0x1401903f0 | `mm_http_manager_task::set_request_fields` (G) | `mm_http_manager_task_set_request_fields_thread` (I) |
 | 0x140190a90 | `xml_tree_string_field_write` (C) | `xml_attr_get_string_default` (D), `xml_attr_get_string_default` (H), `xml_string_attr_get_with_default_thread` (I) |
@@ -364,7 +369,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1401a8f70 | `event_slot0_compound_dtor_f` (F) | `event_slot0_compound_dtor_f_thread` (I) |
 | 0x1401a9160 | `mm_physics_scene_event_slot0_size18_dtor_f` (F) | `mm_physics_scene_event_slot0_size18_dtor_thread` (I) |
 | 0x1401a9550 | `audio_buffer_load_file` (D) | `audio_buffer_decode_and_upload` (H), `audio_buffer_decode_and_upload_thread` (I), `audio_buffer_load_file_dispatch` (K) |
-| 0x1401a9890 | `audio_buffer_fill_raw_pcm` (D) | `audio_buffer_fill_raw_pcm_thread` (I), `fill_audio_buffer_from_decoded_pcm` (K) |
+| 0x1401a9890 | `audio_buffer_set_pcm_data` (D) | `audio_buffer_fill_raw_pcm` (H), `audio_buffer_fill_raw_pcm_thread` (I), `fill_audio_buffer_from_decoded_pcm` (K) |
 | 0x1401a9940 | `audio_buffer_load_from_string_with_flag` (D) | `audio_buffer_load_wrapper_thread` (I), `audio_buffer_load_file_by_name_miss_wrapper` (K) |
 | 0x1401a9a10 | `audio_buffer_holder_release_cell` (D) | `audio_buffer_holder_release_cell_thread` (I) |
 | 0x1401a9aa0 | `audio_source_play` (D) | `audio_source_play_thread` (I) |
@@ -381,7 +386,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1401abbd0 | `audio_device_init` (A) | `audio_device_init_thread` (I) |
 | 0x1401abf80 | `audio_device_shutdown` (A) | `audio_device_teardown` (D), `audio_device_teardown_ticket_drain` (I) |
 | 0x1401ac120 | `audio_sources_update` (C) | `audio_device_update` (D), `audio_device_update` (H), `audio_device_update_thread` (I) |
-| 0x1401ac300 | `audio_poolA_play` (D) | `audio_poolA_play_thread` (I) |
+| 0x1401ac300 | `audio_pool_play_once` (D) | `audio_poolA_play_thread` (I) |
 | 0x1401ac4f0 | `audio_create_stream_source_Bcost` (B) | `audio_create_stream_source` (D), `audio_create_stream_source` (H), `audio_stream_pack_submit` (I) |
 | 0x1401ac6a0 | `audio_voice_enqueue` (D) | `audio_voice_channel_create_locked` (I) |
 | 0x1401ac7e0 | `profiler_ring_init_entries` (D) | `timed_section_ring_init_entries` (H), `timed_section_ring_init_entries_thread` (I), `timing152_ring_append_init_batch` (J) |
@@ -528,7 +533,9 @@ right line to `ghidra/overrides.txt`.
 | 0x1401e0200 | `ui_element_search_slot88` (C) | `mm_ui_element_composite::slot11_children_search` (H), `mm_ui_element_composite::slot11_children_search_thread` (I) |
 | 0x1401e0ee0 | `mm_string_set_if_different` (D) | `mm_string_set_if_different_thread` (I) |
 | 0x1401e0f70 | `c_ui_element::colour_set_packed_guarded` (C) | `scene_flags_word_set_packed` (D) |
+| 0x1401e18d0 | `ui_editbox_on_gamepad_text_input_dismissed_thunk` (A) | `mm_ui_element_editbox::CCallbackInternal_OnGamepadTextInputDismissed::virtual_8_thunk` (C) |
 | 0x1401e18e0 | `editbox_fetch_gamepad_text_input` (A) | `editbox_fetch_gamepad_text_input_thread` (I) |
+| 0x1401e1b70 | `mm_ui_element_editbox::virtual_160_keyboard` (A) | `binding_editbox_virtual160_op` (G) |
 | 0x1401e2280 | `editbox_show_gamepad_text_input` (A) | `c_ui_element_editbox::editbox_content::virtual_120` (C), `editbox_show_gamepad_text_input_thread` (I) |
 | 0x1401e3660 | `audio_object_play_sound_from_field` (D) | `audio_ui_sound_play` (I) |
 | 0x1401e4100 | `ui_navigation_maintain_focus` (C) | `ui_navigation_maintain_focus_thread` (I) |
@@ -576,7 +583,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1401f7a20 | `ui_steam_ugc_string_table_init` (C) | `static_string_table_get_or_init` (H), `ui_steam_ugc_string_table_init_thread` (I) |
 | 0x1401f7b30 | `string_table_elem_set_at_index` (E) | `string_table_elem_set_at_index_thread` (I) |
 | 0x14020c2b0 | `read_entire_file_by_source_type_dual` (A) | `language_file_parse_check` (C) |
-| 0x14020e550 | `localized_string_by_id` (A) | `static_string_lookup_or_copy` (H) |
+| 0x14020e550 | `localize_string_by_id` (A) | `localized_string_by_id` (F), `static_string_lookup_or_copy` (H) |
 | 0x14020efe0 | `vec24_elem_ctor_reset_str16` (E) | `vec24_elem_ctor_reset_str16_thread` (I) |
 | 0x14020f1c0 | `event_destroy_at_resmgr_deferred_slot_1_execute` (H) | `event_destroy_at_resmgr_deferred_slot_1_execute_thread` (I), `deferred_event_unregister_container_and_delete` (K) |
 | 0x14020f8a0 | `resource_state_key_register` (D) | `get_or_create_named_mesh_entry_by_path` (H), `resource_state_key_register_thread` (I), `get_or_create_named_mesh_entry_by_path` (J), `get_or_create_named_mesh_entry_by_path` (K) |
@@ -593,27 +600,32 @@ right line to `ghidra/overrides.txt`.
 | 0x14021d3f0 | `c2s_item_subserialize_19b_f` (F) | `c2s_item_subserialize_19b` (H), `c2s_item_subserialize_19b_thread` (I) |
 | 0x14021dc30 | `c_server_to_client_event_chat_message::serialize_f` (F) | `c_server_to_client_event_chat_message::serialize_to_stream` (G), `c_server_to_client_event_chat_message::serialize` (H), `c_server_to_client_event_chat_message::serialize_thread` (I) |
 | 0x14021dc70 | `c_server_to_client_event_set_popup::exchange` (A) | `c_server_to_client_event_set_popup_serialize_f` (F), `c_server_to_client_event_set_popup_serialize_thread` (I) |
-| 0x14021de90 | `c_server_to_client_event_remove_drill_rod_data::exchange` (A) | `c_server_to_client_event_remove_map_label::serialize_s522_f` (F), `packet_stream_read_write_dword` (H), `c2s_shared_dword_serialize_f_thread` (I), `packet_shared_dword_serialize` (J) |
+| 0x14021de90 | `c_server_to_client_event_remove_drill_rod_data::exchange` (A) | `c_server_to_client_event_detonate_grenade::serialize_s563_f` (F), `packet_stream_read_write_dword` (H), `c2s_shared_dword_serialize_f_thread` (I), `packet_shared_dword_serialize_no_ring_traffic` (J) |
 | 0x14021ded0 | `c_server_to_client_event_update_peer_data::exchange` (A) | `c_server_to_client_event_update_peer_data_serialize_f` (F) |
 | 0x14021dfe0 | `c_server_to_client_event_update_door_seal_state::exchange` (A) | `c_server_to_client_event_update_door_seal_state_serialize_f` (F) |
 | 0x14021e160 | `c_server_to_client_event_update_magall_state::exchange` (A) | `c_server_to_client_event_update_magall_state_serialize_f` (F) |
 | 0x14021e2c0 | `c_server_to_client_event_update_transponder_locator::exchange` (A) | `c_server_to_client_event_update_transponder_locator_serialize_f` (F) |
+| 0x14021e380 | `c_server_to_client_event_voice_message::virtual_0` (D) | `c_server_to_client_event_voice_message::serialize_s558_f` (F) |
 | 0x14021e510 | `c_server_to_client_event_player_connected::serialize_f` (F) | `c_server_to_client_event_player_connected::serialize_thread` (I) |
-| 0x14021e660 | `net_stream_exchange_u16_shared` (A) | `c_server_to_client_event_transponder_locator_pulse::serialize_s490_f` (F) |
+| 0x14021e660 | `net_stream_exchange_u16_shared` (A) | `c_server_to_client_event_use_wardrobe_serialize_s541_f` (F), `s2c_wire60_codec_ring_screen` (J) |
 | 0x14021e760 | `c_server_to_client_event_set_input_ai::serialize` (A) | `c_server_to_client_event_set_input_ai_serialize_f` (F) |
 | 0x14021ea40 | `c_server_to_client_event_repair_vehicle::exchange_fields` (E) | `c_server_to_client_event_repair_vehicle_serialize_s481_f` (F) |
-| 0x14021f310 | `net_stream_exchange_u16_int32_shared` (A) | `c_server_to_client_event_detach_character_from_seat_serialize_s477_f` (F) |
+| 0x14021f310 | `net_stream_exchange_u16_int32_shared` (A) | `c_server_to_client_event_play_emote_index_serialize_s540_f` (F), `s2c_wire5f_codec_ring_screen` (J) |
 | 0x14021f920 | `c_server_to_client_event_add_vehicle::ctor` (E) | `c_server_to_client_event_add_vehicle_ctor_f` (F) |
-| 0x14021fde0 | `net_stream_exchange_two_int32_shared` (A) | `c_server_to_client_event_purchase_island::exchange_grid_pair` (E), `c_server_to_client_event_purchase_island::serialize_s521_f` (F) |
+| 0x14021fd90 | `c_server_to_client_event_leave_wardrobe_serialize` (A) | `c_server_to_client_event_leave_wardrobe_serialize_s542_f` (F) |
+| 0x14021fde0 | `net_stream_exchange_two_int32_shared` (A) | `c_server_to_client_event_purchase_island::exchange_grid_pair` (E), `c_server_to_client_event_reload_handheld_equipment::serialize_s566_f` (F), `s2c_place_bomb_shared_2xi32_codec_ring_screen` (J) |
 | 0x14021fe50 | `c_server_to_client_event_update_workbench_inventory::exchange` (A) | `c_server_to_client_event_update_workbench_inventory_serialize_f` (F) |
 | 0x14021ff90 | `c_server_to_client_event_set_inventory::exchange` (A) | `c_server_to_client_event_set_inventory_serialize_f` (F) |
+| 0x14021ffe0 | `c_server_to_client_event_teleport_player_serialize` (A) | `c_server_to_client_event_teleport_player::serialize_s531_f` (F) |
+| 0x1402200d0 | `c_server_to_client_event_teleport_dynamic_object_serialize` (A) | `c_server_to_client_event_teleport_dynamic_object::serialize_s532_f` (F) |
 | 0x1402201c0 | `c_server_to_client_event_offset_object::exchange` (A) | `c_server_to_client_event_offset_object_serialize_f` (F) |
-| 0x140220200 | `c_server_to_client_event_assign_fishing_movable_objects_to_character::exchange` (A) | `c_server_to_client_event_assign_fishing_movable_objects_to_character_serialize_f` (F) |
+| 0x140220200 | `c_server_to_client_event_assign_fishing_movable_objects_to_character::exchange` (A) | `c_server_to_client_event_set_game_date::serialize_s534_f` (F) |
 | 0x1402202a0 | `c_server_to_client_event_add_hud_notification_serialize` (A) | `c_server_to_client_event_add_hud_notification_serialize_f` (F) |
-| 0x140220300 | `c_server_to_client_event_set_weather_parameters_serialize` (A) | `c_server_to_client_event_destroy_connection::serialize_s498_f` (F) |
-| 0x1402203d0 | `c_server_to_client_event_fast_travel_serialize` (A) | `c_client_to_server_request_fast_travel_serialize_f` (F) |
+| 0x140220300 | `c_server_to_client_event_set_weather_parameters_serialize` (A) | `c_server_to_client_event_set_weather_parameters::serialize_s536_f` (F), `s2c_wire5a_codec_ring_screen` (J) |
+| 0x1402203d0 | `c_server_to_client_event_fast_travel_serialize` (A) | `c_server_to_client_event_fast_travel::serialize_s539_f` (F), `s2c_wire5e_codec_ring_screen` (J) |
+| 0x140220500 | `c_server_to_client_event_set_weather_gust_offset::serialize_s560_f` (F) | `c_server_to_client_event_set_weather_gust_offset_serialize_ring_screen` (J) |
 | 0x1402205d0 | `c_server_to_client_event_give_rewards_serialize` (A) | `c_server_to_client_event_give_rewards_serialize_f` (F) |
-| 0x140220640 | `c_server_to_client_event_set_wildlife_enabled::exchange` (A) | `c_client_to_server_request_update_voice_state::virtual_0` (D), `c_client_to_server_request_set_throwing_serialize_f` (F), `net_stream_exchange_single_bool_shared` (H), `c_client_to_server_request_set_sleep_serialize_f_thread` (I) |
+| 0x140220640 | `c_server_to_client_event_set_wildlife_enabled::exchange` (A) | `c_client_to_server_request_update_voice_state::virtual_0` (D), `c_server_to_client_event_set_sleep::serialize_s559_f` (F), `net_stream_exchange_single_bool_shared` (H), `c_client_to_server_request_set_sleep_serialize_f_thread` (I), `s2c_wire5d_codec_ring_screen` (J) |
 | 0x1402206a0 | `c_server_to_client_event_initialise_island_positions::exchange_heightpoints` (E) | `c_server_to_client_event_initialise_island_positions::serialize_s516_f` (F), `island_positions_codec_container_ring` (J) |
 | 0x1402208e0 | `c_server_to_client_event_initialise_map_data::serialize_map_data_elem` (E) | `initialise_map_data_item_serialize_0x90_f` (F), `initialise_map_data_item_serialize_0x90_f_thread` (I), `c_server_to_client_event_initialise_map_data_elem_codec` (J) |
 | 0x140220b60 | `c_server_to_client_event_initialise_map_data::serialize` (E) | `c_server_to_client_event_initialise_map_data::serialize_f` (F), `c_server_to_client_event_initialise_map_data_serialize` (J) |
@@ -622,7 +634,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140220e80 | `c_server_to_client_event_update_tree::exchange` (E) | `c_server_to_client_event_update_tree::serialize_s512_f` (F), `c_server_to_client_event_update_tree_serialize` (J) |
 | 0x140220f90 | `c_server_to_client_event_update_tree_dynamic::serialize_s513_f` (F) | `s2c_update_tree_dynamic_codec_40` (J) |
 | 0x140221040 | `c_server_to_client_event_load_env_state::serialize_s514_f` (F) | `s2c_load_env_state_codec_40blob_no_ring_traffic` (J) |
-| 0x140221180 | `c_server_to_client_event_set_animal_dragging_serialize` (A) | `c_server_to_client_event_add_tile::exchange` (E), `c_server_to_client_event_add_tile::serialize_s518_f` (F), `net_stream_exchange_two_int32_bool_shared` (H), `net_stream_exchange_two_int32_bool_shared` (J) |
+| 0x140221180 | `c_server_to_client_event_set_animal_dragging_serialize` (A) | `c_server_to_client_event_add_tile::exchange` (E), `c_server_to_client_event_set_animal_dragging::serialize_s554_f` (F), `net_stream_exchange_two_int32_bool_shared` (H), `net_stream_sync_fire_magnitude_codec_no_ring_traffic` (J) |
 | 0x140221250 | `c_server_to_client_event_set_camera_position::exchange` (E) | `s2c_set_camera_position_serialize_f` (F), `c_server_to_client_event_set_camera_position_serialize` (J) |
 | 0x1402212d0 | `c_server_to_client_event_set_net_stats::exchange` (E) | `c_server_to_client_event_set_net_stats::serialize_f` (F), `c_server_to_client_event_set_net_stats::serialize_f_thread` (I), `c_server_to_client_event_set_net_stats_serialize` (J) |
 | 0x140221470 | `c_server_to_client_event_set_peer_transform::exchange` (E) | `c_server_to_client_event_set_peer_transform::serialize_f` (F), `c_server_to_client_event_set_peer_transform_serialize` (J) |
@@ -630,13 +642,18 @@ right line to `ghidra/overrides.txt`.
 | 0x1402217b0 | `c_server_to_client_event_create_connection::exchange` (E) | `c_server_to_client_event_create_connection::serialize_s497_f` (F) |
 | 0x140221950 | `c_server_to_client_event_set_train_connector_state::exchange` (E) | `c_server_to_client_event_set_train_connector_state::serialize_s499_f` (F) |
 | 0x140221b20 | `c_server_to_client_event_handle_force::exchange` (E) | `c_server_to_client_event_handle_force::serialize_s500_f` (F), `c_server_to_client_event_handle_force_serialize_s500` (J) |
-| 0x140221c20 | `c_network_message_client_to_server_request_mod_file_download::serialize` (A) | `c_client_to_server_request_use_interactable_serialize_f` (F), `net_stream_exchange_int32_bool_shared` (H), `net_stream_exchange_int32_bool_no_ring_traffic` (J) |
-| 0x140221cc0 | `c_server_to_client_event_respawn_character_serialize` (A) | `c_server_to_client_event_respawn_character::exchange` (E), `c_server_to_client_event_respawn_character::exchange` (H), `c_server_to_client_event_respawn_character_no_ring_traffic` (J) |
-| 0x140222140 | `c_server_to_client_event_sync_character_health_serialize` (A) | `c_client_to_server_request_sync_character_health_serialize_f` (F), `net_stream_exchange_int32_bool_int32x4_shared` (H), `c_server_to_client_event_sync_character_health_no_ring_traffic` (J) |
+| 0x140221c20 | `c_network_message_client_to_server_request_mod_file_download::serialize` (A) | `c_server_to_client_event_set_fire_lit::serialize_s528_f` (F), `net_stream_exchange_int32_bool_shared` (H), `net_stream_exchange_int32_bool_no_ring_traffic` (J) |
+| 0x140221cc0 | `c_server_to_client_event_respawn_character_serialize` (A) | `c_server_to_client_event_respawn_character::exchange` (E), `c_server_to_client_event_respawn_character::serialize_s544_f` (F), `c_server_to_client_event_respawn_character::exchange` (H), `c_server_to_client_event_respawn_character_no_ring_traffic` (J) |
+| 0x140221f10 | `c_server_to_client_event_damage_character_serialize` (A) | `c_server_to_client_event_damage_character::serialize_s547_f` (F), `c_server_to_client_event_damage_character_serialize_s547` (J) |
+| 0x140222140 | `c_server_to_client_event_sync_character_health_serialize` (A) | `c_server_to_client_event_sync_character_health::serialize_s548_f` (F), `net_stream_exchange_int32_bool_int32x4_shared` (H), `c_server_to_client_event_sync_character_health_no_ring_traffic` (J) |
 | 0x1402222b0 | `audio_emitter_obj_serializer_2222b0` (D) | `c_server_to_client_event_add_vehicle_physics_contact::exchange_fields` (E), `c_server_to_client_event_add_vehicle_physics_contact::serialize_s501_f` (F), `c_server_to_client_event_add_vehicle_physics_contact::exchange_fields` (H), `c_server_to_client_event_add_vehicle_physics_contact_serialize_s501` (J) |
 | 0x1402224d0 | `c_server_to_client_event_add_vehicle_damage_serialize` (A) | `audio_emitter_obj_serializer_2224d0` (D), `c_server_to_client_event_add_vehicle_damage::exchange_fields` (E), `c_server_to_client_event_add_vehicle_damage::serialize_s502_f` (F), `c_server_to_client_event_add_vehicle_damage::exchange_fields` (H), `c_server_to_client_event_add_vehicle_damage::serialize` (J) |
-| 0x1402226d0 | `c_server_to_client_event_spawn_fish_serialize` (A) | `c_client_to_server_request_spawn_fish_serialize_f` (F), `net_stream_exchange_2i32_24b_12b_i32_shared` (H), `c_server_to_client_event_spawn_fish_no_ring_traffic` (J) |
-| 0x140222db0 | `c_server_to_client_event_strike_lightning_serialize` (A) | `c_server_to_client_event_strike_lightning_serialize_f` (F), `net_stream_exchange_24b_block_shared` (H), `c_client_to_server_request_spawn_volcanic_eruption_serialize_f_thread` (I) |
+| 0x1402226d0 | `c_server_to_client_event_spawn_fish_serialize` (A) | `c_server_to_client_event_spawn_fish::serialize_s549_f` (F), `net_stream_exchange_2i32_24b_12b_i32_shared` (H), `c_server_to_client_event_spawn_fish_no_ring_traffic` (J) |
+| 0x140222810 | `c_server_to_client_event_sync_fish_serialize` (A) | `c_server_to_client_event_sync_fish::serialize_s551_f` (F), `s2c_wire6a_codec_ring_screen` (J) |
+| 0x1402229d0 | `c_server_to_client_event_damage_fish_serialize` (A) | `c_server_to_client_event_damage_fish::serialize_s552_f` (F) |
+| 0x140222b40 | `c_server_to_client_event_set_shark_state_serialize` (A) | `c_server_to_client_event_set_shark_state::serialize_s553_f` (F) |
+| 0x140222c40 | `c_server_to_client_event_spawn_rogue_wave_serialize` (A) | `c_server_to_client_event_spawn_rogue_wave::serialize_s555_f` (F) |
+| 0x140222db0 | `c_server_to_client_event_strike_lightning_serialize` (A) | `c_server_to_client_event_spawn_tornado::serialize_s556_f` (F), `net_stream_exchange_24b_block_shared` (H), `c_client_to_server_request_spawn_volcanic_eruption_serialize_f_thread` (I) |
 | 0x140222e00 | `c_server_to_client_event_spawn_meteor_serialize` (A) | `c_server_to_client_event_spawn_meteor_serialize_f` (F), `c_server_to_client_event_spawn_meteor::exchange` (H) |
 | 0x140222f30 | `c_server_to_client_event_meteor_impact_serialize` (A) | `c_server_to_client_event_meteor_impact_serialize_f` (F), `c_server_to_client_event_meteor_impact::exchange` (H) |
 | 0x140223010 | `c_server_to_client_event_spawn_volcanic_eruption_serialize` (A) | `c_server_to_client_event_spawn_volcanic_eruption_serialize_f` (F), `c_server_to_client_event_spawn_volcanic_eruption::exchange` (H) |
@@ -661,81 +678,90 @@ right line to `ghidra/overrides.txt`.
 | 0x140225010 | `c_server_to_client_event_set_unlocked_research_serialize` (A) | `c_server_to_client_event_set_unlocked_research_serialize_f` (F), `c_server_to_client_event_set_unlocked_research_serialize_thread` (I) |
 | 0x140225020 | `c_server_to_client_event_set_inventory_item::exchange` (E) | `c_server_to_client_event_set_inventory_item::serialize_s491_f` (F) |
 | 0x140225240 | `c_server_to_client_event_on_use_inventory_equipment::exchange` (E) | `c_server_to_client_event_on_use_inventory_equipment::serialize_s493_f` (F), `s2c_on_use_inventory_equipment_slot0` (I) |
-| 0x140225310 | `c_client_to_server_request_play_equipment_sfx_serialize` (A) | `c_server_to_client_event_play_equipment_sfx::serialize` (D), `c_server_to_client_event_play_equipment_sfx::exchange` (E), `c_server_to_client_event_play_equipment_sfx::serialize_s494_f` (F), `c_client_to_server_request_play_equipment_sfx_serialize_thread` (I) |
+| 0x140225310 | `c_client_to_server_request_play_equipment_sfx_serialize` (A) | `c_server_to_client_event_play_equipment_sfx::serialize` (D), `c_server_to_client_event_play_equipment_sfx::exchange` (E), `c_server_to_client_event_play_equipment_sfx::serialize_s494_f` (F), `net_stream_exchange_2i32_str16_bool_2i32_shared` (H), `c_client_to_server_request_play_equipment_sfx_serialize_thread` (I) |
 | 0x140225440 | `c_server_to_client_event_use_rope_hook::exchange` (E) | `c_server_to_client_event_use_rope_hook_serialize_f` (F), `c_server_to_client_event_use_rope_hook_serialize_thread` (I) |
-| 0x140225610 | `c_server_to_client_event_load_fish::exchange` (A) | `c_server_to_client_event_reload_ammo_belt_load_coal_shared::exchange` (E), `c_server_to_client_event_load_fish_serialize_f` (F), `c_server_to_client_event_shared_itemsub_serialize_thread` (I) |
+| 0x140225610 | `c_server_to_client_event_load_fish::exchange` (A) | `c_server_to_client_event_reload_ammo_belt_load_coal_shared::exchange` (E), `c_server_to_client_event_load_fish_serialize_f` (F), `net_stream_exchange_u16_6i32_itemsub_bool_shared` (H), `c_server_to_client_event_shared_itemsub_serialize_thread` (I) |
 | 0x1402257f0 | `c_server_to_client_event_set_manual_door::exchange` (A) | `c_server_to_client_event_set_manual_door_serialize_f` (F) |
-| 0x140225a10 | `c_server_to_client_event_launch_flare::exchange` (A) | `c_server_to_client_event_launch_flare_serialize_f` (F), `c2s_vec_dbl_dword_serialize_f_thread` (I) |
-| 0x140225ae0 | `c_server_to_client_event_set_vehicle_tooltip::exchange` (A) | `c_server_to_client_event_set_vehicle_tooltip_serialize_f` (F) |
+| 0x140225a10 | `c_server_to_client_event_launch_flare::exchange` (A) | `c_server_to_client_event_launch_flare_serialize_f` (F), `net_stream_exchange_24b_12b_i32_shared` (H), `c2s_vec_dbl_dword_serialize_f_thread` (I) |
+| 0x140225ae0 | `c_server_to_client_event_set_vehicle_tooltip::exchange` (A) | `c_server_to_client_event_set_vehicle_tooltip_serialize_f` (F), `c_server_to_client_event_set_vehicle_tooltip_no_ring_traffic` (J) |
 | 0x140225b20 | `c_server_to_client_event_set_vehicle_data::exchange` (A) | `c_server_to_client_event_set_vehicle_data_serialize_f` (F) |
 | 0x140225c10 | `c_server_to_client_event_set_vehicle_team::exchange` (A) | `c_server_to_client_event_set_vehicle_team_serialize_f` (F) |
-| 0x140225c90 | `c_client_to_server_request_spawn_projectile::serialize_f` (A) | `c_server_to_client_event_spawn_projectile::exchange` (E), `c_server_to_client_event_spawn_projectile_serialize_f` (F) |
-| 0x140225e40 | `c_server_to_client_event_spawn_impact::exchange` (A) | `c_server_to_client_event_spawn_impact_serialize_f` (F) |
-| 0x140226120 | `c_server_to_client_event_detonate_bomb::exchange` (A) | `c_server_to_client_event_detonate_bomb_serialize_f` (F), `s2c_detonate_bomb_serialize_thread` (I) |
-| 0x140226190 | `c_server_to_client_event_play_sound_effect::exchange` (A) | `c_server_to_client_event_play_sfx::serialize` (D), `c_server_to_client_event_play_sfx::exchange` (E), `c_server_to_client_event_play_sfx_serialize_f` (F) |
+| 0x140225c90 | `c_client_to_server_request_spawn_projectile::serialize_f` (A) | `c_server_to_client_event_spawn_projectile::exchange` (E), `c_server_to_client_event_spawn_projectile_serialize_f` (F), `net_stream_exchange_spawn_projectile_shared` (H), `net_stream_exchange_spawn_projectile_shared_no_ring_traffic` (J) |
+| 0x140225e40 | `c_server_to_client_event_spawn_impact::exchange` (A) | `c_server_to_client_event_spawn_impact::serialize_s565_f` (F), `c_server_to_client_event_spawn_impact_no_ring_traffic` (J) |
+| 0x140226120 | `c_server_to_client_event_detonate_bomb::exchange` (A) | `c_server_to_client_event_detonate_bomb::serialize_s562_f` (F), `s2c_detonate_bomb_serialize_thread` (I), `c_server_to_client_event_detonate_bomb_no_ring_traffic` (J) |
+| 0x140226190 | `c_server_to_client_event_play_sound_effect::exchange` (A) | `c_server_to_client_event_play_sfx::serialize` (D), `c_server_to_client_event_play_sfx::exchange` (E), `c_server_to_client_event_play_sfx_serialize_f` (F), `c_server_to_client_event_play_sfx::exchange` (H) |
 | 0x140226310 | `c_server_to_client_event_pfx_play_once::exchange` (A) | `c_server_to_client_event_pfx_play_once_serialize_f` (F) |
-| 0x140226400 | `c_server_to_client_event_vehicle_weapon_detonate::exchange` (A) | `c_server_to_client_event_vehicle_weapon_detonate_serialize_f` (F), `c_client_to_server_request_hook_fish_serialize_f_thread` (I) |
+| 0x140226400 | `c_server_to_client_event_vehicle_weapon_detonate::exchange` (A) | `c_server_to_client_event_vehicle_weapon_detonate_serialize_f` (F), `net_stream_exchange_vehicle_weapon_detonate_hook_fish_attach_shared` (H), `c_client_to_server_request_hook_fish_serialize_f_thread` (I) |
 | 0x140226510 | `c_server_to_client_event_sync_creature_state::exchange` (A) | `c_server_to_client_event_sync_creature_state_serialize_f` (F) |
 | 0x1402266d0 | `c_server_to_client_event_play_creature_sfx::exchange` (A) | `c_server_to_client_event_play_creature_sfx::serialize` (D), `c_server_to_client_event_play_creature_sfx_serialize_f` (F) |
 | 0x140226770 | `c_server_to_client_event_set_input_buttons::exchange` (A) | `c_server_to_client_event_set_input_buttons_serialize_f` (F) |
 | 0x140226820 | `c_server_to_client_event_set_input_axis::exchange` (A) | `c_server_to_client_event_set_input_axis::serialize` (E), `c_server_to_client_event_set_input_axis_serialize_f` (F) |
 | 0x1402268d0 | `c_server_to_client_event_set_input_move::exchange` (A) | `c_server_to_client_event_set_input_move_serialize_f` (F) |
-| 0x140226980 | `c_server_to_client_event_sync_tree_velocity_serialize` (A) | `c_server_to_client_event_sync_tree_velocity::exchange` (E), `c_server_to_client_event_sync_tree_velocity_serialize_f` (F) |
-| 0x140226a10 | `c_server_to_client_event_update_drill_rod_constraints_serialize` (A) | `c_server_to_client_event_update_drill_rod_constraints::exchange` (E), `c_server_to_client_event_update_drill_rod_constraints_serialize_f` (F) |
+| 0x140226980 | `c_server_to_client_event_sync_tree_velocity_serialize` (A) | `c_server_to_client_event_sync_tree_velocity::exchange` (E), `c_server_to_client_event_sync_tree_velocity_serialize_f` (F), `net_stream_exchange_i32_12b_detach_setfishing_synctree_shared` (H) |
+| 0x140226a10 | `c_server_to_client_event_update_drill_rod_constraints_serialize` (A) | `c_server_to_client_event_update_drill_rod_constraints::exchange` (E), `c_server_to_client_event_update_drill_rod_constraints_serialize_f` (F), `c_server_to_client_event_update_drill_rod_constraints::exchange` (H) |
 | 0x140226a50 | `c_server_to_client_event_component_drill_rod_constraint::exchange` (A) | `c_server_to_client_event_component_drill_rod_constraint_serialize_f` (F) |
 | 0x140226bd0 | `c_server_to_client_event_snap_rope::exchange` (A) | `c_server_to_client_event_snap_rope_serialize_f` (F) |
 | 0x140226d80 | `c_server_to_client_event_sync_rope::exchange` (A) | `c_server_to_client_event_sync_rope_serialize_f` (F) |
 | 0x140226fb0 | `c_server_to_client_event_create_rope::exchange` (A) | `c_server_to_client_event_create_rope_serialize_f` (F) |
 | 0x1402273b0 | `c_server_to_client_event_destroy_rope::exchange` (A) | `c_server_to_client_event_destroy_rope_serialize_f` (F) |
-| 0x140227630 | `c_server_to_client_event_net_release::exchange` (A) | `c_server_to_client_event_create_net::exchange` (E), `c_server_to_client_event_net_release_serialize_f` (F) |
-| 0x140227a20 | `c_server_to_client_event_sync_sail::exchange` (A) | `c_server_to_client_event_sync_net::exchange` (E), `c_server_to_client_event_sync_sail_serialize_f` (F) |
+| 0x140227630 | `c_server_to_client_event_net_release::exchange` (A) | `c_server_to_client_event_create_net::exchange` (E), `c_server_to_client_event_net_release_serialize_f` (F), `net_stream_exchange_20i32_shared` (H) |
+| 0x140227a20 | `c_server_to_client_event_sync_sail::exchange` (A) | `c_server_to_client_event_sync_net::exchange` (E), `c_server_to_client_event_sync_sail_serialize_f` (F), `net_stream_exchange_24i32_shared` (H) |
 | 0x140227ee0 | `c_server_to_client_event_net_capture::exchange` (A) | `c_server_to_client_event_net_capture_serialize_f` (F) |
 | 0x1402283a0 | `c_server_to_client_event_create_sail::exchange` (A) | `c_server_to_client_event_create_sail_serialize_f` (F) |
 | 0x1402287d0 | `c_server_to_client_event_hook_fish::exchange` (A) | `c_server_to_client_event_hook_fish::serialize` (D), `c_server_to_client_event_hook_fish_serialize_f` (F), `c_server_to_client_event_hook_fish_serialize_f_thread` (I) |
-| 0x1402288e0 | `c_server_to_client_event_set_fishing_state::exchange` (A) | `c_server_to_client_event_set_fishing_state_serialize_f` (F) |
+| 0x1402288e0 | `c_server_to_client_event_set_fishing_state::exchange` (A) | `c_server_to_client_event_set_fishing_state_serialize_f` (F), `net_stream_exchange_2i32_12b_shared` (H) |
 | 0x1402289a0 | `c_server_to_client_event_generate_fish::exchange` (A) | `c_server_to_client_event_generate_fish_serialize_f` (F) |
 | 0x140228b30 | `c_server_to_client_event_set_character_orientation_target::exchange` (A) | `c_server_to_client_event_set_character_orientation_target_serialize_f` (F) |
 | 0x140228c00 | `network_event_ring_serialize` (A) | `network_event_ring_serialize_f` (F), `network_event_ring_serialize_thread` (I), `server_to_client_queue_serialize_batch` (J) |
 | 0x14022b6e0 | `s2c_chat_message_make_and_enqueue` (E) | `enqueue_server_chat_message` (G), `s2c_chat_message_make_and_enqueue_thread` (I) |
-| 0x14022ba90 | `s2c_update_peer_data_make_and_push` (F) | `s2c_update_peer_data_make_and_push_thread` (I) |
-| 0x14022bbe0 | `enqueue_voice_message_event` (D) | `queue_voice_message_s2c_event_f` (F), `queue_voice_message_s2c_event_thread` (I) |
+| 0x14022ba90 | `s2c_update_peer_data_make_and_push` (F) | `s2c_update_peer_data_make_and_push_thread` (I), `s2c_update_peer_data_maker_ring_screen` (J) |
+| 0x14022bbe0 | `enqueue_voice_message_event` (D) | `queue_voice_message_s2c_event_f` (F), `queue_voice_message_s2c_event_thread` (I), `s2c_voice_message_maker_ring_screen` (J) |
 | 0x14022bd10 | `s2c_set_input_make_and_enqueue` (F) | `enqueue_server_event_type7` (G) |
-| 0x14022bf30 | `network_host_fanout_set_input_axis_builder_thread` (I) | `network_host_fanout_set_input_axis_builder` (J) |
+| 0x14022bf30 | `network_host_fanout_set_input_axis_builder` (H) | `network_host_fanout_set_input_axis_builder_thread` (I) |
 | 0x14022c0d0 | `s2c_use_interactable_make_and_push` (F) | `s2c_use_interactable_make_and_push_thread` (I), `s2c_use_interactable_make_and_enqueue` (J) |
-| 0x14022c190 | `s2c_pickup_movable_object_make_and_push` (F) | `s2c_pickup_movable_object_make_and_push_thread` (I), `s2c_pickup_movable_make_and_enqueue` (J) |
-| 0x14022c270 | `s2c_set_throwing_make_and_push` (F) | `s2c_set_throwing_make_and_push_thread` (I), `s2c_bool_flag_make_and_enqueue` (J) |
-| 0x14022c320 | `s2c_repair_vehicle_make_and_push_f` (F) | `s2c_repair_vehicle_make_and_push_thread` (I) |
-| 0x14022c430 | `s2c_use_vehicle_button_make_and_push_f` (F) | `s2c_use_vehicle_button_make_and_push_thread` (I) |
-| 0x14022c540 | `s2c_set_vehicle_button_float_input_make_and_push` (E) | `s2c_set_vehicle_button_float_input_make_and_push_thread` (I) |
-| 0x14022c630 | `s2c_set_vehicle_tank_level_make_and_push` (E) | `s2c_set_vehicle_tank_level_make_and_push_thread` (I) |
-| 0x14022c720 | `s2c_set_vehicle_hopper_level_make_and_push` (E) | `s2c_set_vehicle_hopper_level_make_and_push_thread` (I) |
-| 0x14022c900 | `s2c_set_vehicle_gun_make_and_push` (E) | `s2c_set_vehicle_gun_make_and_push_thread` (I) |
-| 0x14022c9e0 | `s2c_attach_character_to_seat_make_and_push_f` (F) | `s2c_attach_character_to_seat_make_and_push_thread` (I) |
-| 0x14022cac0 | `s2c_detach_character_from_seat_make_and_push_f` (F) | `s2c_detach_character_from_seat_make_and_push_thread` (I) |
-| 0x14022cb70 | `s2c_detach_character_from_ladder_make_and_push_f` (F) | `s2c_detach_character_from_ladder_make_and_push_thread` (I) |
-| 0x14022cc40 | `s2c_attach_to_scope_make_and_push_f` (F) | `s2c_attach_to_scope_make_and_push_thread` (I) |
-| 0x14022cd20 | `s2c_detach_from_scope_make_and_push_f` (F) | `s2c_detach_from_scope_make_and_push_thread` (I) |
-| 0x14022cdc0 | `s2c_attach_character_to_character_make_and_push_f` (F) | `s2c_attach_character_to_character_make_and_push_thread` (I), `s2c_attach_character_make_and_enqueue` (J) |
-| 0x14022ce80 | `s2c_character_follow_character_make_and_push_f` (F) | `s2c_character_follow_character_make_and_push_thread` (I), `s2c_character_follow_make_and_enqueue` (J) |
-| 0x14022d250 | `s2c_event_set_currency_make_and_push` (A) | `s2c_currency_make_and_push_f` (F), `s2c_event_set_currency_make_and_push_thread` (I) |
-| 0x14022d3e0 | `set_initial_vehicle_state_event_make_and_enq_f` (F) | `s2c_set_initial_vehicle_state_make_and_push` (I) |
+| 0x14022c190 | `s2c_pickup_movable_object_make_and_push` (F) | `s2c_pickup_movable_object_make_and_push_thread` (I), `s2c_pickup_movable_ring_screen` (J) |
+| 0x14022c270 | `s2c_set_throwing_make_and_push` (F) | `s2c_set_throwing_make_and_push_thread` (I), `s2c_set_throwing_ring_screen` (J) |
+| 0x14022c320 | `s2c_repair_vehicle_make_and_push_f` (F) | `s2c_repair_vehicle_make_and_push` (H), `s2c_repair_vehicle_make_and_push_thread` (I), `s2c_repair_vehicle_ring_screen` (J) |
+| 0x14022c430 | `s2c_use_vehicle_button_make_and_push_f` (F) | `s2c_use_vehicle_button_make_and_push` (H), `s2c_use_vehicle_button_make_and_push_thread` (I), `s2c_use_vehicle_button_ring_screen` (J) |
+| 0x14022c540 | `s2c_set_vehicle_button_float_input_make_and_push` (E) | `s2c_set_vehicle_button_float_input_make_and_push_thread` (I), `s2c_set_vehicle_button_float_input_ring_screen2` (J) |
+| 0x14022c630 | `s2c_set_vehicle_tank_level_make_and_push` (E) | `s2c_set_vehicle_tank_level_make_and_push_thread` (I), `s2c_set_vehicle_tank_level_ring_screen2` (J) |
+| 0x14022c720 | `s2c_set_vehicle_hopper_level_make_and_push` (E) | `s2c_set_vehicle_hopper_level_make_and_push_thread` (I), `s2c_set_vehicle_hopper_level_ring_screen2` (J) |
+| 0x14022c820 | `s2c_set_vehicle_battery_level_make_and_push` (E) | `s2c_set_vehicle_battery_level_ring_screen` (J) |
+| 0x14022c900 | `s2c_set_vehicle_gun_make_and_push` (E) | `s2c_set_vehicle_gun_make_and_push_thread` (I), `s2c_set_vehicle_gun_ring_screen` (J) |
+| 0x14022c9e0 | `s2c_attach_character_to_seat_make_and_push_f` (F) | `s2c_attach_character_to_seat_make_and_push` (H), `s2c_attach_character_to_seat_make_and_push_thread` (I), `s2c_attach_character_to_seat_make_and_push` (J) |
+| 0x14022cac0 | `s2c_detach_character_from_seat_make_and_push_f` (F) | `s2c_detach_character_from_seat_make_and_push` (H), `s2c_detach_character_from_seat_make_and_push_thread` (I), `s2c_detach_character_from_seat_make_and_push` (J) |
+| 0x14022cb70 | `s2c_detach_character_from_ladder_make_and_push_f` (F) | `s2c_detach_character_from_ladder_make_and_push` (H), `s2c_detach_character_from_ladder_make_and_push_thread` (I), `s2c_detach_character_from_ladder_make_and_push` (J) |
+| 0x14022cc40 | `s2c_attach_to_scope_make_and_push_f` (F) | `s2c_attach_to_scope_make_and_push` (H), `s2c_attach_to_scope_make_and_push_thread` (I), `s2c_attach_to_scope_make_and_push` (J) |
+| 0x14022cd20 | `s2c_detach_from_scope_make_and_push_f` (F) | `s2c_detach_from_scope_make_and_push` (H), `s2c_detach_from_scope_make_and_push_thread` (I), `s2c_detach_from_scope_make_and_push` (J) |
+| 0x14022cdc0 | `s2c_attach_character_to_character_make_and_push_f` (F) | `s2c_attach_character_to_character_make_and_push` (H), `s2c_attach_character_to_character_make_and_push_thread` (I), `s2c_attach_character_to_character_make_and_push` (J) |
+| 0x14022ce80 | `s2c_character_follow_character_make_and_push_f` (F) | `s2c_character_follow_character_make_and_push` (H), `s2c_character_follow_character_make_and_push_thread` (I), `s2c_character_follow_make_and_enqueue` (J) |
+| 0x14022d250 | `s2c_event_set_currency_make_and_push` (A) | `s2c_currency_make_and_push_f` (F), `s2c_event_set_currency_make_and_push_thread` (I), `s2c_currency_make_and_push` (J) |
+| 0x14022d3e0 | `set_initial_vehicle_state_event_make_and_enq_f` (F) | `set_initial_vehicle_state_event_make_and_enq` (H), `s2c_set_initial_vehicle_state_make_and_push` (I), `set_initial_vehicle_state_event_make_and_enq` (J) |
 | 0x14022d4a0 | `sync_vehicle_physics_event_make_and_push` (F) | `s2c_sync_vehicle_physics_make_and_push` (I) |
 | 0x14022d780 | `s2c_teleport_player_make_and_push` (F) | `s2c_teleport_player_make_and_push_thread` (I), `s2c_event_make_and_enqueue_55` (J) |
-| 0x14022d860 | `s2c_offset_vehicle_make_and_push_f` (F) | `s2c_offset_vehicle_make_and_push_thread` (I) |
-| 0x14022d980 | `s2c_offset_object_make_and_push_thread` (I) | `s2c_offset_object_queued_maker_b7` (J) |
-| 0x14022dbe0 | `s2c_set_time_of_day_make_and_push_f` (F) | `s2c_set_time_of_day_make_and_push_thread` (I), `s2c_set_time_of_day_make_and_push` (J) |
-| 0x14022df80 | `s2c_play_emote_index_make_and_enqueue` (F) | `s2c_unnamed_event_22df80_make_and_push` (I) |
+| 0x14022d860 | `s2c_offset_vehicle_make_and_push_f` (F) | `s2c_offset_vehicle_make_and_push` (H), `s2c_offset_vehicle_make_and_push_thread` (I), `s2c_offset_vehicle_make_and_push` (J) |
+| 0x14022d980 | `s2c_offset_object_make_and_push` (H) | `s2c_offset_object_make_and_push_thread` (I), `s2c_offset_object_queued_maker_b7` (J) |
+| 0x14022dbe0 | `s2c_set_time_of_day_make_and_push_f` (F) | `s2c_set_time_of_day_make_and_push` (H), `s2c_set_time_of_day_make_and_push_thread` (I), `s2c_set_time_of_day_make_and_push` (J) |
+| 0x14022deb0 | `s2c_fast_travel_make_and_push` (F) | `s2c_wire5e_maker_ring_screen` (J) |
+| 0x14022df80 | `s2c_play_emote_index_make_and_enqueue` (F) | `s2c_unnamed_event_22df80_make_and_push` (I), `s2c_play_emote_index_ring_screen` (J) |
 | 0x14022e030 | `s2c_set_sleep_make_and_push` (E) | `s2c_set_sleep_make_and_push_f` (F) |
 | 0x14022e0d0 | `s2c_remove_map_label_make_and_push` (E) | `s2c_remove_map_label_make_and_enq_f` (F), `s2c_unnamed_event_22e0d0_make_and_push` (I) |
 | 0x14022e170 | `s2c_update_tree_make_and_push` (E) | `s2c_unnamed_event_22e170_make_and_push` (I), `s2c_update_tree_make_and_enqueue` (J) |
 | 0x14022e240 | `queue_event_tag69_add_tile` (E) | `s2c_add_tile_make_and_enq_f` (F) |
-| 0x14022e370 | `s2c_clear_fow_make_and_push` (E) | `s2c_clear_fow_make_and_push_f` (F) |
-| 0x14022e3f0 | `s2c_set_weather_stepping_make_and_push` (A) | `s2c_set_weather_stepping_make_and_push_f` (F), `s2c_unnamed_event_22e3f0_make_and_push` (I) |
-| 0x14022e490 | `s2c_set_time_of_day_stepping_make_and_push` (E) | `s2c_set_time_of_day_stepping_make_and_push_f` (F), `s2c_unnamed_event_22e490_make_and_push` (I) |
+| 0x14022e370 | `s2c_clear_fow_make_and_push` (E) | `s2c_clear_fow_make_and_push_f` (F), `s2c_wire5c_maker_ring_screen` (J) |
+| 0x14022e3f0 | `s2c_set_weather_stepping_make_and_push` (A) | `s2c_set_weather_stepping_make_and_push_f` (F), `s2c_unnamed_event_22e3f0_make_and_push` (I), `s2c_wire5d_maker_ring_screen` (J) |
+| 0x14022e490 | `s2c_set_time_of_day_stepping_make_and_push` (E) | `s2c_set_time_of_day_stepping_make_and_push_f` (F), `s2c_unnamed_event_22e490_make_and_push` (I), `s2c_wire59_queued_maker_ring_screen` (J) |
 | 0x14022e530 | `s2c_set_wind_direction_stepping_make_and_push` (E) | `s2c_unnamed_event_22e530_make_and_push` (I) |
 | 0x14022e5d0 | `s2c_set_wind_direction_make_and_push` (E) | `s2c_unnamed_event_22e5d0_make_and_push` (I) |
-| 0x14022eb20 | `audio_emitter_arm1_submit` (D) | `enqueue_server_event_tag34_damage` (E), `envelope_ctor_thread` (I), `s2c_add_vehicle_physics_contact_maker` (J) |
-| 0x14022ec40 | `audio_emitter_arm1_submit_b` (D) | `s2c_add_vehicle_damage_make_and_push` (E), `s2c_add_vehicle_damage_make_and_push` (I), `c_server_to_client_event_add_vehicle_damage_make_and_enqueue` (J) |
+| 0x14022eb20 | `audio_emitter_arm1_submit` (D) | `enqueue_server_event_tag34_damage` (E), `s2c_add_vehicle_physics_contact_make_and_push` (H), `envelope_ctor_thread` (I), `s2c_add_vehicle_physics_contact_maker` (J) |
+| 0x14022ec40 | `audio_emitter_arm1_submit_b` (D) | `s2c_add_vehicle_damage_make_and_push` (E), `s2c_add_vehicle_damage_make_and_push` (H), `s2c_add_vehicle_damage_make_and_push` (I), `c_server_to_client_event_add_vehicle_damage_make_and_enqueue` (J) |
+| 0x14022ed40 | `s2c_spawn_fish_make_and_push` (E) | `s2c_spawn_fish_make_and_push_ring_screen` (J) |
+| 0x14022ee40 | `s2c_despawn_fish_make_and_push` (E) | `s2c_despawn_fish_make_and_push_ring_screen` (J) |
+| 0x14022eee0 | `s2c_sync_fish_make_and_push` (E) | `s2c_sync_fish_make_and_push_ring_screen` (J) |
+| 0x14022eff0 | `s2c_set_animal_dragging_make_and_push` (E) | `s2c_wire6d_queued_maker_ring_screen` (J) |
+| 0x14022f0b0 | `s2c_spawn_rogue_wave_make_and_push` (I) | `s2c_wire6e_queued_maker_ring_screen` (J) |
+| 0x14022f1a0 | `s2c_spawn_tornado_make_and_push` (I) | `s2c_wire6f_queued_maker_ring_screen` (J) |
+| 0x14022f250 | `s2c_despawn_tornado_make_and_push` (I) | `s2c_wire70_queued_maker_ring_screen` (J) |
 | 0x14022f470 | `s2c_sync_creative_menu_settings_make_and_push` (A) | `s2c_sync_creative_menu_settings_make_and_push_thread` (I) |
 | 0x14022f9c0 | `s2c_purchase_fuel_make_and_push` (E) | `tile_marker_peer_queue_maker` (I), `c_server_to_client_event_purchase_fuel_from_vehicle_make_and_enqueue` (J) |
 | 0x14022fc40 | `s2c_remove_map_object_make_and_push` (E) | `s2c_remove_map_object_enqueue_inline` (J) |
@@ -743,26 +769,27 @@ right line to `ghidra/overrides.txt`.
 | 0x14022fd80 | `s2c_add_local_research_make_and_push` (E) | `s2c_add_local_research_make_and_push_thread` (I) |
 | 0x140230020 | `s2c_on_use_inventory_equipment_make_and_push` (E) | `s2c_on_use_equipment_make_and_enqueue` (J) |
 | 0x140230130 | `s2c_play_equipment_sfx_make_and_push` (E) | `s2c_spawn_item_and_notify_make_and_push` (I), `s2c_play_sfx_make_and_enqueue` (J) |
-| 0x140230600 | `s2c_set_manual_door_make_and_push` (E) | `s2c_set_manual_door_make_and_push_f` (F) |
-| 0x140230b20 | `s2c_spawn_impact_make_and_push` (E) | `s2c_spawn_impact_make_and_push_thread` (I) |
-| 0x140230d30 | `c_server_to_client_event_play_sfx_create_and_enqueue` (D) | `s2c_play_sfx_make_and_push` (E), `s2c_play_sfx_make_and_push_thread` (I), `play_sfx_event_make_and_enqueue` (J) |
-| 0x140230ef0 | `s2c_sync_creature_state_make_and_push` (E) | `s2c_sync_creature_state_make_and_push_f` (F) |
-| 0x140231000 | `c_server_to_client_event_play_creature_sfx_create_and_enqueue` (D) | `s2c_play_creature_sfx_make_and_push` (E), `s2c_play_creature_sfx_make_and_push` (I) |
-| 0x140231170 | `s2c_sync_tree_velocity_make_and_push` (E) | `host_case_0x68_treevel_builder_f` (F) |
-| 0x140231350 | `host_case_0x69_drillrod_builder_f` (F) | `s2c_drill_rod_constraint_event_make_and_push` (I) |
-| 0x140231440 | `s2c_snap_rope_make_and_push_f` (F) | `s2c_snap_rope_make_and_push_thread` (I), `s2c_snap_rope_queued_maker_b8` (J) |
-| 0x140231520 | `s2c_assign_fishing_movable_objects_to_character_make_and_push` (E) | `s2c_assign_fishing_movable_objects_to_character_make_and_push_thread` (I) |
+| 0x140230600 | `s2c_set_manual_door_make_and_push` (E) | `s2c_set_manual_door_make_and_push_f` (F), `s2c_set_manual_door_make_and_push_ring_screen` (J) |
+| 0x1402309f0 | `s2c_spawn_projectile_make_and_push` (I) | `s2c_host_maker_spawn_projectile_ring_screen` (J) |
+| 0x140230b20 | `s2c_spawn_impact_make_and_push` (E) | `s2c_spawn_impact_make_and_push_thread` (I), `s2c_spawn_impact_make_and_push_ring_screen` (J) |
+| 0x140230d30 | `c_server_to_client_event_play_sfx_create_and_enqueue` (D) | `s2c_play_sfx_make_and_push` (E), `s2c_play_sfx_make_and_push` (H), `s2c_play_sfx_make_and_push_thread` (I), `play_sfx_event_make_and_enqueue` (J) |
+| 0x140230ef0 | `s2c_sync_creature_state_make_and_push` (E) | `s2c_sync_creature_state_make_and_push_f` (F), `s2c_sync_creature_state_make_and_push_ring_screen` (J) |
+| 0x140231000 | `c_server_to_client_event_play_creature_sfx_create_and_enqueue` (D) | `s2c_play_creature_sfx_make_and_push` (E), `s2c_play_creature_sfx_make_and_push` (H), `s2c_play_creature_sfx_make_and_push` (I), `s2c_play_creature_sfx_make_and_push_ring_screen` (J) |
+| 0x140231170 | `s2c_sync_tree_velocity_make_and_push` (E) | `host_case_0x68_treevel_builder_f` (F), `s2c_sync_tree_velocity_queued_maker_ring_screen` (J) |
+| 0x140231350 | `host_case_0x69_drillrod_builder_f` (F) | `s2c_drill_rod_constraint_event_make_and_push` (H), `s2c_drill_rod_constraint_event_make_and_push` (I), `s2c_drill_rod_constraint_queued_maker_ring_screen` (J) |
+| 0x140231440 | `s2c_snap_rope_make_and_push_f` (F) | `s2c_snap_rope_make_and_push` (H), `s2c_snap_rope_make_and_push_thread` (I), `s2c_snap_rope_queued_maker_b8` (J) |
+| 0x140231520 | `s2c_assign_fishing_movable_objects_to_character_make_and_push` (E) | `s2c_assign_fishing_movable_objects_to_character_make_and_push_thread` (I), `s2c_assign_fishing_movable_queued_maker_ring_screen` (J) |
 | 0x1402315e0 | `c_server_to_client_event_hook_fish_create_and_enqueue` (D) | `host_case_0x6e_hook_fish_b4_builder_f` (F), `host_case_0x6e_hook_fish_b4_builder_thread` (I) |
-| 0x140231720 | `host_case_0x6c_fishing_b5_builder_f` (F) | `host_case_0x6c_set_fishing_state_b5_builder_thread` (I) |
-| 0x1402317f0 | `s2c_load_fish_make_and_push_f` (F) | `s2c_load_fish_make_and_push_thread` (I) |
-| 0x1402319a0 | `c_client_to_server_request_set_input_serialize_f` (F) | `c_client_to_server_request_set_input::serialize_thread` (I) |
+| 0x140231720 | `host_case_0x6c_fishing_b5_builder_f` (F) | `c_server_to_client_event_set_fishing_state_create_and_enqueue` (H), `host_case_0x6c_set_fishing_state_b5_builder_thread` (I), `s2c_set_fishing_state_queued_maker_ring_screen` (J) |
+| 0x1402317f0 | `s2c_load_fish_make_and_push_f` (F) | `s2c_load_fish_make_and_push` (H), `s2c_load_fish_make_and_push_thread` (I), `s2c_load_fish_queued_maker_ring_screen` (J) |
+| 0x1402319a0 | `c_client_to_server_request_set_input_serialize_f` (F) | `c_client_to_server_request_set_input::serialize` (H), `c_client_to_server_request_set_input::serialize_thread` (I) |
 | 0x1402319f0 | `c_client_to_server_request_send_chat_message::serialize` (A) | `c_client_to_server_request_send_chat_message_serialize_f` (F) |
 | 0x140231a00 | `c_client_to_server_request_send_voice_message::serialize` (A) | `c_client_to_server_request_send_voice_message_serialize_f` (F), `c_client_to_server_request_send_voice_message::serialize_thread` (I) |
 | 0x140232430 | `c_client_to_server_request_debug_spawn_vehicle_serialize` (A) | `c_client_to_server_request_debug_spawn_vehicle_serialize_f` (F) |
 | 0x140232460 | `c_client_to_server_request_debug_spawn_character_serialize` (A) | `c_client_to_server_request_debug_spawn_character_serialize_f` (F) |
 | 0x1402325e0 | `c_client_to_server_request_spawn_creature_serialize` (A) | `c_client_to_server_request_spawn_creature_serialize_f` (F) |
 | 0x140232780 | `c_client_to_server_request_set_animation_state::serialize_f` (F) | `c_client_to_server_request_set_animation_state::serialize_f_thread` (I) |
-| 0x140232990 | `c_client_to_server_request_set_net_stats_serialize_f` (F) | `c_client_to_server_request_set_net_stats::serialize_f_thread` (I) |
+| 0x140232990 | `c_client_to_server_request_set_net_stats_serialize_f` (F) | `c_client_to_server_request_set_net_stats::serialize_f` (H), `c_client_to_server_request_set_net_stats::serialize_f_thread` (I) |
 | 0x140233940 | `c_client_to_server_request_sync_item_slot::exchange` (E) | `c_client_to_server_request_sync_item_slot_serialize_f` (F), `c_client_to_server_request_type76_serialize_thread` (I) |
 | 0x1402339b0 | `c_client_to_server_request_collect_dynamic_item_serialize_f` (F) | `c_client_to_server_request_type77_serialize_thread` (I) |
 | 0x140233c60 | `c_client_to_server_request_on_use_inventory_equipment_serialize` (A) | `c_client_to_server_request_on_use_inventory_equipment_serialize_f` (F), `c_client_to_server_request_on_use_inventory_equipment_serialize_thread` (I) |
@@ -779,39 +806,39 @@ right line to `ghidra/overrides.txt`.
 | 0x140234a60 | `c_client_to_server_request_unweld_drill_rods_serialize` (A) | `host_case_0x6a_unweld_drill_serializer_f` (F) |
 | 0x140234b70 | `c_client_to_server_request_update_fishing_lure_serialize` (A) | `c_client_to_server_request_update_fishing_lure_serialize_f` (F) |
 | 0x140234c60 | `c_client_to_server_request_snap_rope_serialize` (A) | `c_client_to_server_request_snap_rope_serialize_f` (F) |
-| 0x140234dd0 | `network_message_factory_create` (A) | `client_to_server_queue_serialize_batch_f` (F), `client_to_server_queue_serialize_batch_thread` (I), `client_to_server_queue_serialize_batch` (J) |
-| 0x140236ed0 | `logic_event_queue_push_Bcost` (B) | `ring_enqueue_locked` (D), `network_event_queue_enqueue_f` (F), `logic_event_queue_push` (G), `network_event_queue_enqueue_thread` (I), `network_event_queue_enqueue` (J) |
+| 0x140234dd0 | `network_message_factory_create` (A) | `client_to_server_queue_serialize_batch_f` (F), `client_to_server_queue_serialize_batch` (H), `client_to_server_queue_serialize_batch_thread` (I), `client_to_server_queue_serialize_batch` (J) |
+| 0x140236ed0 | `logic_event_queue_push_Bcost` (B) | `ring_enqueue_locked` (D), `network_event_queue_enqueue_f` (F), `logic_event_queue_push` (G), `logic_event_queue_push` (H), `network_event_queue_enqueue_thread` (I), `network_event_queue_enqueue` (J) |
 | 0x140237000 | `chat_error_enqueue_to_game_queue` (A) | `chat_error_enqueue_to_game_queue_thread` (I) |
-| 0x140237370 | `c_client_to_server_request_sync_creative_menu_settings_make_f` (A) | `c_client_to_server_request_sync_creative_menu_settings_make_thread` (I) |
-| 0x1402378a0 | `c2s_sync_tree_velocity_produce_thread` (I) | `s2c_type0_sync_tree_velocity_enqueue` (J) |
+| 0x140237370 | `c_client_to_server_request_sync_creative_menu_settings_make_f` (A) | `c_client_to_server_request_sync_creative_menu_settings_make` (H), `c_client_to_server_request_sync_creative_menu_settings_make_thread` (I) |
+| 0x1402378a0 | `s2c_type0_sync_tree_velocity_enqueue` (H) | `c2s_sync_tree_velocity_produce_thread` (I) |
 | 0x140237a90 | `network_message_registry_register` (A) | `network_message_name_registry_init_thread` (I), `network_packet_logger_init_setting_names` (J) |
 | 0x14023c1e0 | `c_network_message_server_to_client_update::serialize` (A) | `c_network_message_server_to_client_update::serialize_to_stream_f` (F), `c_network_message_server_to_client_update::serialize_to_stream` (G), `c_network_message_server_to_client_update::virtual_0` (J) |
 | 0x14023c270 | `c_network_message_server_to_client_set_vehicle_data::serialize` (A) | `network_message_type0xc_slot0_serialize_thread` (I) |
 | 0x14023ca90 | `c_network_message_client_to_server_request::serialize` (A) | `c_network_message_client_to_server_request_serialize_slot0_f` (F), `network_message_c2s_envelope_slot0_thread` (I), `c_network_message_client_to_server_request::virtual_0` (J) |
-| 0x14023cc80 | `network_message_outer_collection_serialize` (A) | `network_top_level_envelope_serialize_f` (F), `network_message_ring_serialize` (G), `network_top_level_envelope_serialize_thread` (I), `network_message_ring_serialize_push` (J) |
+| 0x14023cc80 | `network_message_outer_collection_serialize` (A) | `network_top_level_envelope_serialize_f` (F), `network_message_ring_serialize` (G), `network_top_level_envelope_serialize_thread` (I) |
 | 0x14023d950 | `network_envelope_create_and_enqueue` (A) | `api_peer_register_enqueue_Bcost` (B), `network_envelope_create_and_enqueue_f` (F), `api_peer_register_enqueue_thread` (I) |
 | 0x14023da30 | `network_broadcast_envelope_create_and_enqueue` (A) | `network_broadcast_envelope_create_and_enqueue_f` (F), `create_and_push_s2c_update_message` (G), `network_broadcast_envelope_create_and_enqueue_thread` (I) |
-| 0x14023e210 | `vehicle_state_cache_ring_lookup_by_id_f` (F) | `peer_chrono_lookup_by_vehicle_id` (I) |
-| 0x14023e580 | `mm_network_api_ctor` (A) | `api_state_subobj_ctor_timer_owner_birth_Bcost` (B) |
-| 0x14023ea20 | `mm_network_api_dtor` (A) | `mm_network_api_stop_and_wsacleanup_thread` (I) |
-| 0x14023ed20 | `mm_network_api_disconnect_cleanup` (A) | `mm_network_api_disconnect_cleanup_thread` (I) |
-| 0x14023edf0 | `network_session_begin_as_host` (A) | `network_session_begin_as_host_thread` (I) |
-| 0x14023ef50 | `network_session_begin_client_connect` (A) | `mm_network_api_begin_client_connect_thread` (I) |
-| 0x14023f040 | `network_session_drain_client_packet_queue` (A) | `audio_player_registry_refresh` (D), `network_client_drain_incoming_packets` (G), `network_session_drain_client_packet_queue_thread` (I) |
-| 0x14023f1c0 | `network_session_host_packet_handler` (A) | `host_transport_event_handler_f` (F), `network_host_dispatch_incoming_packet` (G), `network_session_host_packet_handler_thread` (I) |
-| 0x14023f3a0 | `network_session_client_packet_handler` (A) | `dispatch_client_session_packet` (G), `network_session_client_packet_handler_thread` (I) |
+| 0x14023e210 | `vehicle_state_cache_ring_lookup_by_id_f` (F) | `vehicle_state_cache_ring_lookup_by_id` (H), `peer_chrono_lookup_by_vehicle_id` (I), `vehicle_state_cache_ring_lookup_by_id_ring_screen` (J) |
+| 0x14023e580 | `mm_network_api_ctor` (A) | `api_state_subobj_ctor_timer_owner_birth_Bcost` (B), `mm_network_api_ctor_ring_screen` (J) |
+| 0x14023ea20 | `mm_network_api_dtor` (A) | `mm_network_api_stop_and_wsacleanup_thread` (I), `mm_network_api_dtor_ring_screen` (J) |
+| 0x14023ed20 | `mm_network_api_disconnect_cleanup` (A) | `mm_network_api_disconnect_cleanup_thread` (I), `mm_network_api_disconnect_cleanup_ring_screen` (J) |
+| 0x14023edf0 | `network_session_begin_as_host` (A) | `network_session_begin_as_host_thread` (I), `network_session_begin_as_host_ring_screen` (J) |
+| 0x14023ef50 | `network_session_begin_client_connect` (A) | `mm_network_api_begin_client_connect_thread` (I), `network_session_begin_client_connect_ring_screen` (J) |
+| 0x14023f040 | `network_session_drain_client_packet_queue` (A) | `audio_player_registry_refresh` (D), `network_client_drain_incoming_packets` (G), `network_session_drain_client_packet_queue_thread` (I), `mm_network_client_packet_drain_ring_screen` (J) |
+| 0x14023f1c0 | `network_session_host_packet_handler` (A) | `host_transport_event_handler_f` (F), `network_host_dispatch_incoming_packet` (G), `network_session_host_packet_handler_thread` (I), `mm_network_host_packet_handler_ring_screen` (J) |
+| 0x14023f3a0 | `network_session_client_packet_handler` (A) | `dispatch_client_session_packet` (G), `network_session_client_packet_handler_thread` (I), `mm_network_client_packet_handler_ring_screen` (J) |
 | 0x14023f610 | `network_player_lookup_by_peer_id` (A) | `lookup_peer_by_id_ring1_f` (F), `lookup_peer_by_id_ring1` (G), `network_player_lookup_by_peer_id_thread` (I) |
-| 0x14023f660 | `network_remote_player_lookup_by_peer_id` (A) | `lookup_peer_by_id_ring2_f` (F), `lookup_peer_by_id_ring2` (G), `network_remote_player_lookup_by_peer_id_thread` (I) |
+| 0x14023f660 | `network_remote_player_lookup_by_peer_id` (A) | `lookup_peer_by_id_ring2_f` (F), `lookup_peer_by_id_ring2` (G), `network_remote_player_lookup_by_peer_id_thread` (I), `network_remote_player_lookup_by_peer_id_ring_screen` (J) |
 | 0x14023f6b0 | `network_session_create_self_peer_record` (A) | `network_session_create_channel` (F), `network_session_create_self_peer_record_thread` (I), `network_session_create_self_peer` (J) |
 | 0x14023f780 | `network_peer_record_ctor` (A) | `network_peer_record_ctor_f` (F), `network_peer_record_ctor_thread` (I) |
 | 0x14023f880 | `network_player_record_ctor_zero` (A) | `network_player_record_ctor_zero_f` (F), `network_player_record_ctor_zero_thread` (I) |
 | 0x14023f930 | `network_peer_record_create_and_insert` (A) | `network_peer_record_create_and_insert_f` (F), `peer_create_on_join_request` (G), `network_peer_record_create_and_insert_thread` (I) |
-| 0x14023fa20 | `network_remote_player_get_or_create` (A) | `peer_ring_upsert_by_id_f` (F), `network_remote_player_get_or_create_thread` (I) |
+| 0x14023fa20 | `network_remote_player_get_or_create` (A) | `peer_ring_upsert_by_id_f` (F), `network_remote_player_get_or_create_thread` (I), `network_remote_player_get_or_create_ring_screen` (J) |
 | 0x14023fba0 | `network_remove_peer_record_from_rings` (A) | `network_remove_peer_record_from_rings_f` (F), `network_remove_peer_from_rings_thread` (I) |
-| 0x14023fdd0 | `network_count_active_peers` (A) | `network_count_active_peers_f` (F), `network_count_active_peers_thread` (I) |
-| 0x14023fe40 | `network_remote_player_remove` (A) | `audio_player_remove_by_id` (D), `peer_ring_remove_and_free_f` (F), `network_remote_player_remove_thread` (I) |
+| 0x14023fdd0 | `network_count_active_peers` (A) | `network_count_active_peers_f` (F), `network_count_active_peers_thread` (I), `network_count_active_peers_ring_screen` (J) |
+| 0x14023fe40 | `network_remote_player_remove` (A) | `audio_player_remove_by_id` (D), `peer_ring_remove_and_free_f` (F), `network_remote_player_remove_thread` (I), `network_remote_player_remove_ring_screen` (J) |
 | 0x14023ff80 | `network_session_teardown` (A) | `scene_render_flag_clear` (B), `network_session_teardown_flush` (G), `network_session_teardown_thread` (I), `network_session_teardown_flush` (J), `scene_render_flag_clear` (B/ghidra) |
-| 0x1402401c0 | `network_disconnect_peer_by_id` (A) | `network_disconnect_peer_by_id_f` (F), `network_disconnect_peer_by_id_f` (I) |
+| 0x1402401c0 | `network_disconnect_peer_by_id` (A) | `network_disconnect_peer_by_id_f` (F), `network_disconnect_peer_by_id_f` (I), `network_disconnect_peer_by_id_ring_screen` (J) |
 | 0x140240640 | `network_session_client_send_flush` (A) | `cef_drain_helper_240640_Bcost` (B), `network_session_client_send_flush_f` (F), `network_session_flush_a` (G), `network_session_client_flush_drain_move` (J) |
 | 0x140240a70 | `network_session_host_send_flush` (A) | `cef_drain_helper_240a70_Bcost` (B), `network_session_host_send_flush_f` (F), `network_session_flush_b` (G), `network_session_host_flush_drain_move` (J) |
 | 0x140240e80 | `network_kick_player_by_peer_id` (A) | `chat_command_kick_player` (G), `network_kick_player_by_peer_id_thread` (I) |
@@ -866,7 +893,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14024e940 | `ui_slider_set_value_mapped` (D) | `ui_slider_drag_handle` (I) |
 | 0x14024ea40 | `blend_clamp_snap_value` (B) | `ui_slider_value_mapped` (D), `ui_slider_value_from_element` (I) |
 | 0x14024eb10 | `ui_slider_label_refresh_and_relayout` (D) | `ui_slider_set_value_and_refresh` (I) |
-| 0x14024f0d0 | `mm_ui_element_editbox_ctor` (A) | `c_ui_element_editbox::editbox_content_ctor` (H) |
+| 0x14024f0d0 | `ui_editbox_gamepad_text_input_ctor` (A) | `c_ui_element_editbox::editbox_content_ctor` (H) |
 | 0x1402507b0 | `c_ui_element_editbox::virtual_8` (C) | `c_ui_element_editbox::slot1_build_content` (H), `c_ui_element_editbox::slot1_build_content_thread` (I) |
 | 0x140250fd0 | `c_ui_vehicle_component_data_table::virtual_240` (C) | `c_ui_element_tool_shelf::slot30_scale_propagate` (H) |
 | 0x140251370 | `ui_element_base_pulse` (C) | `scene_object_slot76_base_ctx_dispatch` (F) |
@@ -989,6 +1016,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140299b20 | `anim_bone_name_intern_entry_append` (A) | `anim_bone_name_intern_entry_append_thread` (I) |
 | 0x140299c00 | `anim_bone_name_table_resolve_indices` (A) | `anim_bone_name_table_resolve_indices_thread` (I) |
 | 0x14029a110 | `anim_skeleton_pose_blend` (A) | `anim_block_combine_pair` (I) |
+| 0x14029e0c0 | `emote_field_assign_on_subobj` (F) | `emote_field_assign_ring_screen` (J) |
 | 0x14029ead0 | `creation_property_entry_create` (C) | `creation_property_entry_create_thread` (I) |
 | 0x1402a1570 | `ui_scene_property_entry_create_vec3_variant_b_ctor` (E) | `ui_scene_property_entry_create_vec3_variant_b_ctor_thread` (I) |
 | 0x1402a2500 | `ui_scene_variantB_ctor_alloc_fields` (E) | `ui_scene_variantB_ctor_alloc_fields_thread` (I) |
@@ -1172,6 +1200,8 @@ right line to `ghidra/overrides.txt`.
 | 0x1402c2d20 | `env_ctx_maintenance_and_erase` (A) | `update_clock_derived_environment_floats` (G), `env_ctx_maintenance_and_erase_thread` (I), `env_ctx_prune_expired_entries` (J) |
 | 0x1402c3390 | `quad_corner_vec3_clamp` (E) | `quad_corner_vec3_clamp_thread` (I) |
 | 0x1402c35f0 | `patch_quad_bilinear_clamp_sample` (E) | `patch_quad_bilinear_clamp_sample_thread` (I) |
+| 0x1402c3910 | `weather_env_apply_set_params_a_f` (F) | `weather_params_peer_ring_a_ring_screen` (J) |
+| 0x1402c39f0 | `set_wind_direction_apply_thread` (I) | `weather_params_peer_ring_b_ring_screen` (J) |
 | 0x1402c3ab0 | `terrain_flow_sample_b_div` (E) | `terrain_flow_sample_b_div_thread` (I) |
 | 0x1402c3af0 | `terrain_flow_sample_alt` (B) | `terrain_flow_sample_alt_thread` (I), `terrain_surface_height_and_flow_sample` (J) |
 | 0x1402c3be0 | `terrain_flow_sample_b` (B) | `terrain_flow_sample_b_thread` (I), `terrain_surface_flow_curve_sample` (J) |
@@ -1387,14 +1417,23 @@ right line to `ghidra/overrides.txt`.
 | 0x1403682d0 | `c_scene_vehicle_component_monitor::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_monitor::slot107_height_apply` (G), `c_scene_vehicle_component_monitor::slot107_height_apply_thread` (I), `c_scene_vehicle_component_monitor::tick_slot107` (J) |
 | 0x1403686d0 | `c_scene_vehicle_component_monitor::slot142_pose_publish` (G) | `c_scene_vehicle_component_monitor::slot142_pose_publish_thread` (I) |
 | 0x140372230 | `microhelper_settings_name_prefill_grid` (G) | `microhelper_settings_name_prefill_grid_thread` (I) |
+| 0x1403748e0 | `c_microprocessor_logic_node_input_video::slot14_link_scan` (G) | `micro_processor_logic_node_input_video_slot14_link_scan_ring_screen` (J) |
+| 0x1403749f0 | `c_microprocessor_logic_node_output_audio::slot10_ring_scan` (G) | `micro_processor_logic_node_output_audio_slot10_ring_scan_screen` (J) |
+| 0x140374b30 | `c_microprocessor_logic_node_input_audio::slot14_link_scan` (G) | `micro_processor_logic_node_input_audio_slot14_link_scan_ring_screen` (J) |
 | 0x1403762e0 | `microcomp_function_ctor` (G) | `microcomp_function_ctor_thread` (I) |
 | 0x140376590 | `c_microprocessor_component_function::slot5_serialize` (G) | `c_microprocessor_component_function::slot5_serialize_thread` (I) |
+| 0x1403769e0 | `c_microprocessor_component_function::slot10_script_vm_f32` (G) | `microprocessor_component_function_slot10_script_vm_f32_no_ring_traffic` (J) |
+| 0x140376c70 | `microcomp_clamp_ctor` (G) | `microprocessor_component_clamp_ctor_ring_append_screen` (J) |
 | 0x1403776a0 | `microcomp_memory_ctor` (G) | `microcomp_memory_ctor_thread` (I) |
 | 0x140378920 | `c_microprocessor_component_property_number::virtual_112` (C) | `microprocessor_component_slot14_get_str` (G) |
+| 0x14037ac80 | `scene_comp_orphan_ring_find_index` (G) | `scene_comp_orphan_ring_find_index_ring_screen` (J) |
+| 0x14037ad20 | `microcomp_property_selector_ctor` (G) | `microcomp_property_selector_ctor_ring_append_screen` (J) |
 | 0x14037c1c0 | `microcomp_pid_controller_ctor` (G) | `microcomp_pid_controller_ctor_thread` (I) |
 | 0x14037c4e0 | `c_microprocessor_component_pid_controller::slot5_serialize` (G) | `c_microprocessor_component_pid_controller::slot5_serialize_thread` (I) |
 | 0x14037c9b0 | `c_microprocessor_component_pid_controller::slot13_label_build` (G) | `c_microprocessor_component_pid_controller::slot13_label_build_thread` (I) |
-| 0x14037d720 | `c_microprocessor_component_capacitor::slot5_serialize` (G) | `c_microprocessor_component_capacitor::slot5_serialize_thread` (I) |
+| 0x14037d720 | `c_microprocessor_component_capacitor::slot5_serialize` (G) | `c_microprocessor_component_capacitor::slot5_serialize_thread` (I), `microprocessor_component_capacitor_slot5_serialize_ring_screen` (J) |
+| 0x14037e0f0 | `c_microprocessor_component_blinker::slot5_serialize` (G) | `microprocessor_component_blinker_slot5_serialize_ring_screen` (J) |
+| 0x14037e380 | `c_microprocessor_component_blinker::slot12_label_build` (G) | `microprocessor_component_blinker_slot12_ring_screen` (J) |
 | 0x14037e970 | `c_event_logic_to_game_type1c_stub` (A) | `c_event_game_to_logic_set_audio_volumes::virtual_8` (D) |
 | 0x14037f360 | `microcomp_composite_write_bool_ctor` (G) | `microcomp_composite_write_bool_ctor_thread` (I) |
 | 0x14037fdd0 | `microcomp_composite_write_f32_ctor` (G) | `microcomp_composite_write_f32_ctor_thread` (I) |
@@ -1404,7 +1443,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140382700 | `c_microprocessor_component_up_down::slot12_label_build` (G) | `c_microprocessor_component_up_down::slot12_label_build_thread` (I) |
 | 0x140382a80 | `c_microprocessor_component_up_down::slot13_label_build` (G) | `c_microprocessor_component_up_down::slot13_label_build_thread` (I) |
 | 0x140383220 | `microcomp_advanced_pid_ctor` (G) | `microcomp_advanced_pid_ctor_thread` (I) |
-| 0x140383610 | `c_microprocessor_component_advanced_pid::slot5_serialize` (G) | `c_microprocessor_component_advanced_pid::slot5_serialize_thread` (I) |
+| 0x140383610 | `c_microprocessor_component_advanced_pid::slot5_serialize` (G) | `c_microprocessor_component_advanced_pid::slot5_serialize_thread` (I), `microprocessor_component_advanced_pid_slot5_ring_screen` (J) |
 | 0x1403839e0 | `microcomp_composite_write_f32_large_ctor` (G) | `microcomp_composite_write_f32_large_ctor_thread` (I) |
 | 0x140383f30 | `c_microprocessor_component_composite_write_f32_large::slot10_channel_fold` (G) | `c_microprocessor_component_composite_write_f32_large::slot10_channel_fold_thread` (I) |
 | 0x140384f20 | `microcomp_composite_write_bool_large_ctor` (G) | `microcomp_composite_write_bool_large_ctor_thread` (I) |
@@ -1417,13 +1456,15 @@ right line to `ghidra/overrides.txt`.
 | 0x14038ba70 | `c_microprocessor_lua_script_component::slot10_tick_refresh_and_poll_Bcost` (B) | `c_microprocessor_component_lua_script::tick_register_and_resolve_ontick` (G), `c_microprocessor_component_lua_script_tick_register_and_resolve_ontick_thread` (I), `c_microprocessor_component_lua_script::virtual_80` (J) |
 | 0x14038bde0 | `c_microprocessor_lua_script_ctor_Bcost_ring1_growerfound` (B) | `c_microprocessor_lua_script::ctor` (G), `c_microprocessor_lua_script_ctor_thread` (I), `lua_script_subobj_660_ctor` (J) |
 | 0x14038daf0 | `c_microprocessor_component_bridge_audio_input::ctor` (G) | `microprocessor_logic_elem_ctor_108` (J) |
+| 0x14038f340 | `call_component_slot50_null_then_matched` (G) | `micro_frontier_slot50_runB_ring_screen` (J) |
 | 0x14038f470 | `c_vehicle_component_tree::dispatch_slot6_query` (B) | `microprocessor_tree_dispatch_slot6` (J) |
 | 0x14038f550 | `c_vehicle_component_tree::dispatch_slot7_query` (B) | `microprocessor_tree_dispatch_slot7` (J) |
 | 0x14038f630 | `c_vehicle_component_tree::dispatch_slot8_broadcast` (B) | `microprocessor_tree_dispatch_slot8` (J) |
+| 0x14038f810 | `evaluate_microprocessor_component_graph` (G) | `micro_frontier_runC_ring_screen` (J) |
 | 0x14038fcf0 | `c_vehicle_logic_slot_owner_ctor` (B) | `microprocessor_grid_subobject_construct` (E), `c_vehicle_logic_slot_owner_ctor_thread` (I) |
 | 0x140390850 | `microprocessor_xml_load` (J) | `microprocessor_xml_load_dual_path_read` (K) |
-| 0x140391620 | `microprocessor_grid_relink_placed_records` (E) | `vehicle_microprocessor_resolve_descriptors_and_collect` (G) |
-| 0x1403916f0 | `microprocessor_grid_ensure_placed_record_child` (E) | `vehicle_component_replace_by_id` (G), `microprocessor_logic_link_and_prune` (J) |
+| 0x140391620 | `microprocessor_grid_relink_placed_records` (E) | `vehicle_microprocessor_resolve_descriptors_and_collect` (G), `microprocessor_grid_relink_runA_ring_screen` (J) |
+| 0x1403916f0 | `microprocessor_grid_ensure_placed_record_child` (E) | `vehicle_component_replace_by_id` (G), `microprocessor_grid_ensure_runB_ring_screen` (J) |
 | 0x1403919b0 | `microprocessor_grid_child_factory` (E) | `create_vehicle_component_by_type` (G), `microprocessor_subobj_factory` (J) |
 | 0x140391b10 | `vehicle_component_lookup_and_remove_by_id` (G) | `microprocessor_logic_find_and_unlink` (J) |
 | 0x1403921c0 | `microprocessor_grid_rebuild_surfaces_cells_and_placed` (E) | `microprocessor_logic_rebuild_grid_thread` (I), `microprocessor_logic_rebuild_grid` (J) |
@@ -1447,6 +1488,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140395660 | `microprocessor_definition_slot76_dispatch` (F) | `c_scene_vehicle_component_microprocessor::virtual_608` (J) |
 | 0x140399230 | `c_scene_vehicle_component_inventory::slot142_pose_publish` (G) | `c_scene_vehicle_component_inventory::slot142_pose_publish_thread` (I) |
 | 0x140399820 | `c_scene_vehicle_component_basic_dynamic::slot142_pose_publish` (G) | `c_scene_vehicle_component_basic_dynamic::slot142_pose_publish_thread` (I) |
+| 0x14039a560 | `c_scene_vehicle_component_light::slot145_tick` (G) | `census_confirm_slot145_run` (J) |
 | 0x14039b6a0 | `c_scene_vehicle_component_light::slot148_pose_broadcast` (G) | `c_scene_vehicle_component_light::slot148_pose_broadcast_thread` (I) |
 | 0x14039c370 | `c_scene_vehicle_component_light::slot142_pose_publish` (G) | `c_scene_vehicle_component_light::slot142_pose_publish_thread` (I) |
 | 0x14039d010 | `c_scene_vehicle_component_light_dynamic::slot107_height_apply` (G) | `c_scene_vehicle_component_light_dynamic::slot107_height_apply_thread` (I) |
@@ -1471,6 +1513,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1403aaa50 | `c_scene_vehicle_component_0830_ctor` (B) | `c_scene_vehicle_component_wheel_advanced::ctor` (G) |
 | 0x1403ab550 | `c_scene_vehicle_component_wheel_advanced::slot76_serialize_fields` (G) | `c_scene_vehicle_component_wheel_advanced::slot76_serialize_fields_thread` (I) |
 | 0x1403abcf0 | `c_scene_vehicle_component_wheel_advanced::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_wheel_advanced::slot92_physics_link_insert_thread` (I) |
+| 0x1403ac870 | `c_scene_vehicle_component_wheel_advanced::slot102_ring_insert` (G) | `wheel_advanced_slot102_ring_insert_ring_screen` (J) |
 | 0x1403aca40 | `c_scene_vehicle_component_wheel_advanced::slot107_height_apply_maskjoined` (B) | `c_scene_vehicle_component_wheel_advanced::slot107_height_apply` (G), `c_scene_vehicle_component_wheel_advanced::slot107_height_apply_thread` (I), `c_scene_vehicle_component_wheel_advanced::slot107_height_apply` (J) |
 | 0x1403af5b0 | `c_scene_vehicle_component_wheel_advanced::slot68_quad_batch_emit` (G) | `c_scene_vehicle_component_wheel_advanced::slot68_quad_batch_emit_thread` (I) |
 | 0x1403afe20 | `c_scene_vehicle_component_wheel_advanced::slot142_pose_publish` (G) | `c_scene_vehicle_component_wheel_advanced::slot142_pose_publish_thread` (I) |
@@ -1762,7 +1805,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14058ae50 | `tile_str16_buckets_clear_if_present` (E) | `tile_str16_buckets_clear_if_present_thread` (I) |
 | 0x14058aee0 | `tile_str16_node_copy_with_grow` (E) | `tile_str16_node_copy_with_grow_thread` (I) |
 | 0x14058af60 | `tile_host_grid_window_flush_small` (E) | `tile_host_grid_window_flush_small_thread` (I) |
-| 0x14058b120 | `tile_host_grid_sweep_full_flush_unverified` (A) | `tile_host_grid_sweep_full_flush` (B), `tile_host_grid_sweep_full_flush` (E), `tile_host_grid_sweep_full_flush_thread` (I), `tile_host_grid_sweep_full_flush` (J) |
+| 0x14058b120 | `tile_host_grid_sweep_full_flush_unverified` (A) | `tile_host_grid_sweep_full_flush` (B), `tile_host_grid_sweep_full_flush` (E), `tile_host_grid_sweep_full_flush_thread` (I), `clear_fow_sweep_ring_screen` (J) |
 | 0x14058b200 | `holder_marker_track_tween` (B) | `tile_entries_advance_interp_transforms` (E) |
 | 0x14058b5b0 | `tile_host_entry_b8_upsert_by_key` (E) | `tile_host_entry_b8_upsert_by_key_thread` (I) |
 | 0x14058bc10 | `tile_entry_append_88_from_arg` (E) | `map_object_registry_append_alloc_ring88` (J) |
@@ -1949,8 +1992,8 @@ right line to `ghidra/overrides.txt`.
 | 0x1406944a0 | `logic_to_game_remove_peer_name_enqueue_f` (F) | `logic_to_game_remove_peer_name_enqueue_thread` (I) |
 | 0x1406944f0 | `logic_to_game_add_peer_name_enqueue_f` (F) | `network_add_peer_name_enqueue_thread` (I) |
 | 0x1406945b0 | `logic_to_game_chat_message_enqueue_f` (F) | `enqueue_logic_chat_message_event` (G), `enqueue_logic_chat_message_event` (H), `enqueue_logic_chat_message_event_thread` (I) |
-| 0x140694910 | `enqueue_set_override_weather_event` (A) | `enqueue_set_override_weather_event_thread` (I) |
-| 0x140694960 | `enqueue_set_override_time_event` (A) | `enqueue_set_override_time_event_thread` (I) |
+| 0x140694910 | `enqueue_set_override_weather_event` (A) | `enqueue_set_override_weather_event_thread` (I), `logic_to_game_set_override_weather_enqueue_ring_screen` (J) |
+| 0x140694960 | `enqueue_set_override_time_event` (A) | `enqueue_set_override_time_event_thread` (I), `logic_to_game_set_override_time_enqueue_ring_screen` (J) |
 | 0x1406949b0 | `enqueue_set_override_wind_event` (A) | `s2c_0x8a_notify_callee_thread` (I) |
 | 0x140694c80 | `logic_to_game_set_camera_orientation_enqueue_f` (F) | `network_camera_orientation_enqueue_thread` (I) |
 | 0x1406950a0 | `scene_refresh_event_make_and_push_Bcost` (B) | `scene_refresh_event_make_and_push` (H), `scene_refresh_event_make_and_push_thread` (I) |
@@ -1972,7 +2015,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1406a2380 | `render_context_mode_a_fill` (B) | `render_context_mode_a_fill_thread` (I) |
 | 0x1406a4080 | `render_holder_packet_apply` (H) | `render_holder_packet_apply_thread` (I) |
 | 0x1406a5ae0 | `render_holder_tile_apply` (H) | `render_holder_tile_apply_thread` (I) |
-| 0x1406a63d0 | `ui_element_base_ctor` (C) | `menu_bd700_subobj_ctor_thread` (I) |
+| 0x1406a63d0 | `mm_ui_element_ctor` (A) | `ui_element_base_ctor` (C), `ui_element_base_ctor` (H), `menu_bd700_subobj_ctor_thread` (I) |
 | 0x1406a9930 | `simulation_render_debug_overlay_pass` (B) | `simulation_render_debug_overlay_pass_thread` (I) |
 | 0x1406aa040 | `render_simulation_subpass` (B) | `render_simulation_subpass_thread` (I) |
 | 0x1406ae440 | `render_subpass_tile_height_draw` (B) | `render_subpass_tile_height_draw_thread` (I) |
@@ -2087,34 +2130,46 @@ right line to `ghidra/overrides.txt`.
 | 0x14076d150 | `game_state_sim_setting_apply_switch` (B) | `inventory_use_apply_dispatch_f` (F), `inventory_use_apply_dispatch` (H), `inventory_use_apply_dispatch_thread` (I) |
 | 0x140777700 | `game_save_schedule_task` (A) | `game_save_schedule_task_world188reader_Bcost` (B), `execute_save_scene_event` (G), `serialize_scene_settings_or_dispatch` (H), `game_save_schedule_task_thread` (I) |
 | 0x1407784f0 | `world_host_bb738_name_reindex_walk_thread` (I) | `world_host_bb738_name_reindex_walk` (J) |
+| 0x140778e50 | `s2c_collision_apply_778e50_thread` (I) | `s2c_wire6d_callee_ring_screen` (J) |
 | 0x140779460 | `s2c_use_interactable_apply_thread` (I) | `s2c_use_interactable_apply` (J) |
 | 0x140779630 | `apply_use_inventory_interactable` (E) | `apply_use_inventory_interactable_thread` (I) |
 | 0x14077a430 | `s2c_use_rope_hook_apply_f` (F) | `s2c_use_rope_hook_apply_f_thread` (I) |
 | 0x14077a660 | `s2c_load_coal_apply_f` (F) | `s2c_load_coal_apply_f_thread` (I) |
 | 0x14077aaf0 | `s2c_manualdoor_apply_peer_resolve_f` (F) | `s2c_manualdoor_apply_peer_resolve_thread` (I) |
 | 0x14077ac70 | `vehicle_repair_event_apply_by_voxel` (E) | `s2c_repair_vehicle_apply_thread` (I), `s2c_repair_vehicle_apply_delegate` (J) |
-| 0x14077b430 | `c_event_ring_enqueue_a` (D) | `event_ring_enqueue_type1b_thread` (I) |
-| 0x14077b790 | `c_event_ring_apply_a` (D) | `event_ring_apply_type1c_thread` (I) |
-| 0x14077ba30 | `c_event_play_sound_ring_apply` (D) | `play_sound_global_apply_head_thread` (I) |
+| 0x14077b430 | `c_event_ring_enqueue_a` (D) | `event_ring_enqueue_type1b_thread` (I), `s2c_set_vehicle_button_float_input_ring_screen` (J) |
+| 0x14077b790 | `c_event_ring_apply_a` (D) | `event_ring_apply_type1c_thread` (I), `s2c_set_vehicle_tank_level_ring_screen` (J) |
+| 0x14077ba30 | `c_event_play_sound_ring_apply` (D) | `play_sound_global_apply_head_thread` (I), `s2c_set_vehicle_hopper_level_ring_screen` (J) |
 | 0x14077bb40 | `c_event_ring_apply_b` (D) | `event_ring_apply_type1f_thread` (I), `s2c_set_vehicle_gun_apply` (J) |
 | 0x14077bca0 | `c_event_ring_apply_c` (D) | `event_ring_apply_type1e_thread` (I), `s2c_set_vehicle_battery_level_apply` (J) |
 | 0x14077bd80 | `s2c_attach_character_to_seat_apply_thread` (I) | `s2c_attach_character_to_seat_apply` (J) |
 | 0x14077c200 | `s2c_detach_character_from_seat_apply_thread` (I) | `s2c_detach_character_from_seat_apply` (J) |
-| 0x14077c490 | `s2c_attach_character_to_ladder_apply_thread` (I) | `s2c_attach_character_to_ladder_apply` (J) |
+| 0x14077c490 | `s2c_attach_character_to_ladder_apply_thread` (I) | `s2c_attach_character_to_ladder_ring_screen` (J) |
 | 0x14077c830 | `s2c_detach_character_from_ladder_apply_thread` (I) | `s2c_detach_character_from_ladder_apply` (J) |
-| 0x14077c970 | `s2c_attach_to_handle_apply_thread` (I) | `s2c_attach_to_handle_apply` (J) |
+| 0x14077c970 | `s2c_attach_to_handle_apply_thread` (I) | `s2c_attach_to_handle_ring_screen` (J) |
 | 0x14077cc80 | `s2c_attach_to_scope_apply_thread` (I) | `s2c_attach_to_scope_apply` (J) |
 | 0x14077cf40 | `s2c_detach_from_scope_apply_thread` (I) | `s2c_detach_from_scope_apply` (J) |
 | 0x14077d3e0 | `s2c_set_throwing_apply_thread` (I) | `s2c_set_throwing_apply` (J) |
 | 0x14077d860 | `apply_link_vehicles_interaction_request` (E) | `apply_link_vehicles_interaction_request_thread` (I) |
 | 0x14077dc80 | `network_outgoing_spatial_state_update` (A) | `network_outgoing_spatial_state_update_f` (F), `network_outgoing_spatial_state_update_thread` (I) |
+| 0x14077df40 | `workbench_peer_self_match_set_mode2_f` (F) | `workbench_peer_self_match_set_mode2_ring_screen` (J) |
 | 0x14077e150 | `inventory_holder_clear_and_remap_by_name_thread` (I) | `inventory_holder_clear_and_remap_by_name` (J) |
+| 0x14077e3d0 | `remote_player_emote_index_apply` (F) | `remote_player_emote_index_apply_ring_screen` (J) |
+| 0x14077e4f0 | `c2s_respawn_character_apply_thread` (I) | `s2c_wire63_respawn_callee_peer_ring_scan_screen` (J) |
+| 0x14077e7d0 | `damage_integration_kill_character_apply_thread` (I) | `s2c_wire64_kill_character_callee_holder_binary_search` (J) |
+| 0x14077e920 | `damage_integration_recover_character_apply_thread` (I) | `s2c_wire65_recover_character_callee_holder_binary_search` (J) |
+| 0x14077ed00 | `character_health_damage_integration_thread` (I) | `s2c_wire66_damage_character_callee_holder_binary_search` (J) |
+| 0x14077f3d0 | `damage_scale_basis_helper_thread` (I) | `s2c_wire66_apply_with_fraction_gates` (J) |
+| 0x14077f7e0 | `sync_character_health_apply_thread` (I) | `s2c_wire67_sync_character_health_callee_holder_binary_search` (J) |
 | 0x1407802a0 | `env_ctx_find_free_slot_and_add_emitter_maskjoined` (B) | `env_ctx_find_free_slot_and_add_emitter_thread` (I), `env_ctx_find_free_slot_and_add_emitter` (J) |
+| 0x140780430 | `s2c_spawn_meteor_receiver_apply_f` (F) | `s2c_idx112_wire71_callee_ring_screen` (J) |
+| 0x1407804c0 | `s2c_meteor_impact_receiver_apply_f` (F) | `s2c_idx113_wire72_callee_head_screen` (J) |
 | 0x140781440 | `s2c_spawn_explosion_receiver_apply_f` (F) | `particle_state_append_104_caller` (I) |
 | 0x140781560 | `s2c_set_master_data_receiver_apply_f` (F) | `s2c_set_master_data_receiver_apply_thread` (I) |
 | 0x140781630 | `s2c_strike_lightning_receiver_apply_f` (F) | `s2c_strike_lightning_receiver_apply_thread` (I) |
 | 0x1407816f0 | `network_apply_workbench_cost_from_request` (A) | `network_apply_workbench_cost_from_request_thread` (I), `purchase_fuel_apply_nested_ring_walks` (J) |
 | 0x140781800 | `s2c_set_parachute_open_apply_thread` (I) | `s2c_set_parachute_open_apply` (J) |
+| 0x1407818f0 | `character_teleport_self_thread_v3` (I) | `fast_travel_apply_callee_ring_screen` (J) |
 | 0x140782970 | `s2c_offset_vehicle_receiver_apply_f` (F) | `s2c_offset_vehicle_receiver_apply_thread` (I) |
 | 0x140782f80 | `s2c_item_sync_emit_equip_sfx_f` (F) | `s2c_item_sync_emit_equip_sfx_f_thread` (I) |
 | 0x1407831a0 | `s2c_play_equipment_sfx_apply_f` (F) | `s2c_set_character_data_apply_thread` (I) |
@@ -2249,11 +2304,36 @@ right line to `ghidra/overrides.txt`.
 | 0x140851de0 | `network_host_peer_drain` (A) | `build_owner_events_from_containers` (E), `dispatch_connection_queue_entries` (K) |
 | 0x140852eb0 | `network_host_set_loaded_handler` (A) | `build_all_owner_events` (E), `connection_queue_type2_processing_helper` (K) |
 | 0x140855e20 | `network_client_request_applier` (A) | `host_network_dispatcher_spawn_legs_Bcost` (B), `process_incoming_session_events` (G), `host_network_dispatcher_thread` (I) |
+| 0x14085d772 | `host_counter_tail_shared_s560_f` (F) | `host_counter_tail_shared_ring_screen` (J) |
 | 0x14085e920 | `network_state_applier` (A) | `network_state_applier_ce398_timing_append_Bcost` (B), `network_state_applier_thread` (I) |
 | 0x14085f6a0 | `network_outgoing_state_serializer_a` (A) | `c_application_state_game_packet_dispatch_Bcost` (B), `network_event_ring_dispatcher` (D), `dispatch_event_record_list_by_type` (E), `network_event_ring_dispatcher` (G), `network_event_ring_dispatcher_thread` (I), `c_application_state_game_packet_dispatch` (J), `c_application_state_game_packet_dispatch` (B/ghidra) |
 | 0x14086063c | `audio_mood_event_apply_case175_not_entry` (D) | `s2c_case_0xaf_set_audio_mood_clamp_store_f` (F) |
+| 0x1408610e6 | `s2c_case_0x60_use_wardrobe_s541_f` (F) | `s2c_wire60_leg_ring_screen` (J) |
+| 0x14086114d | `s2c_case_0x62_set_currency_s543_f` (F) | `s2c_wire62_set_currency_leg` (J) |
+| 0x140861540 | `s2c_case_0x57_set_time_of_day_s533_f` (F) | `s2c_wire57_leg_ring_screen` (J) |
+| 0x140861554 | `s2c_case_0x58_set_game_date_s534_f` (F) | `s2c_wire58_leg_ring_screen` (J) |
+| 0x14086158d | `s2c_case_0x5a_set_weather_parameters_s536_f` (F) | `s2c_wire5a_leg_ring_screen` (J) |
+| 0x14086160c | `s2c_case_0x5e_fast_travel_s539_f` (F) | `s2c_wire5e_leg_ring_screen` (J) |
+| 0x14086186c | `s2c_case_0x5f_play_emote_index_s540_f` (F) | `s2c_wire5f_leg_ring_screen` (J) |
+| 0x14086189e | `s2c_case_0xa_set_sleep_s559_f` (F) | `s2c_idx9_wire0a_leg_label_ring_screen` (J) |
 | 0x1408627b6 | `s2c_case_wire75_set_map_label_apply_not_entry_f` (F) | `s2c_case_wire75_set_map_label_apply_not_entry_f_thread` (I) |
 | 0x140862fc5 | `network_remote_player_tail_store_from_packet` (A) | `s2c_case_wire05_set_net_stats_apply_not_entry_f` (F) |
+| 0x1408636ec | `s2c_case_0x5c_clear_fow_s537_f` (F) | `s2c_wire5c_leg_ring_screen` (J) |
+| 0x140863700 | `s2c_case_0x5d_set_weather_stepping_s538_f` (F) | `s2c_wire5d_leg_ring_screen` (J) |
+| 0x140863718 | `s2c_case_0x59_set_time_of_day_stepping_s535_f` (F) | `s2c_wire59_leg_ring_screen` (J) |
+| 0x1408639b7 | `s2c_case_0x63_respawn_character_s544_f` (F) | `s2c_wire63_respawn_character_leg` (J) |
+| 0x140863a1c | `s2c_case_0x64_kill_character_s545_f` (F) | `s2c_wire64_kill_character_leg` (J) |
+| 0x140863a3f | `s2c_case_0x65_recover_character_s546_f` (F) | `s2c_wire65_recover_character_leg` (J) |
+| 0x140863a7f | `s2c_case_0x66_damage_character_s547_f` (F) | `s2c_wire66_damage_character_leg` (J) |
+| 0x140863b25 | `s2c_case_0x67_sync_character_health_s548_f` (F) | `s2c_wire67_sync_character_health_leg` (J) |
+| 0x140863d2a | `s2c_case_0x69_despawn_fish_s550_f` (F) | `s2c_case_0x69_despawn_fish_leg_ring_screen` (J) |
+| 0x140863d4a | `s2c_case_0x6a_sync_fish_s551_f` (F) | `s2c_case_0x6a_sync_fish_leg_head_ring_screen` (J) |
+| 0x140863da5 | `s2c_case_0x6b_damage_fish_s552_f` (F) | `s2c_wire6b_leg_ring_screen` (J) |
+| 0x140863e1b | `s2c_case_0x6c_set_shark_state_s553_f` (F) | `s2c_idx107_wire6c_leg_label_ring_screen` (J) |
+| 0x140863e8c | `s2c_case_0x6d_set_animal_dragging_s554_f` (F) | `s2c_idx108_wire6d_leg_label_ring_screen` (J) |
+| 0x140863ead | `s2c_case_0x6e_spawn_rogue_wave_s555_f` (F) | `s2c_idx109_wire6e_leg_label_ring_screen` (J) |
+| 0x140863efa | `s2c_case_0x6f_spawn_tornado_s556_f` (F) | `s2c_idx110_wire6f_leg_label_ring_screen` (J) |
+| 0x140863f31 | `s2c_case_0x70_despawn_tornado_s557_f` (F) | `s2c_idx111_wire70_leg_label_ring_screen` (J) |
 | 0x140865aff | `audio_mega_type163_handler_block` (D) | `s2c_case_0xa3_play_sfx_f` (F) |
 | 0x1408662a5 | `audio_mega_type180_handler_block` (D) | `s2c_case_0xb4_hook_fish_quad_resolve_mode_dispatch_f` (F) |
 | 0x1408682bc | `event_dispatch_jump_table_85f6a0` (E) | `network_event_dispatch_table_196` (I) |
@@ -2336,6 +2416,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14089da60 | `ptr_ring_destroy_elements_and_free` (B) | `ptr_ring_destroy_elements_and_free_thread` (I), `slot_ptr_array_clear_all_dtors` (J), `pointer_ring_clear_and_delete_elements` (K) |
 | 0x14089dbf0 | `ring_header_clear_full_or_headzero` (B) | `ring_clear_free_items_and_zero` (I) |
 | 0x14089dfb0 | `ptr_ring_clear_typed_0c` (A) | `ptr_ring_clear_typed_0c_thread` (I) |
+| 0x14089ef10 | `c_ui_element_dropdown_list::virtual_184_cursor_setter` (A) | `c_ui_element_dropdown_list_enum_e_logic_node_type_::virtual_184` (C) |
 | 0x1408a9260 | `selector_ring_append_item_and_float_Bcost` (B) | `selector_ring_append_item_and_float_thread` (I), `selector_ring_append_item_and_float` (J) |
 | 0x1408a9850 | `selector_ring_append_item_and_value_Bcost` (B) | `selector_ring_append_item_and_value_thread` (I), `selector_ring_append_item_and_value` (J) |
 | 0x1408adcb0 | `key_action_axis_row_label_append` (C) | `key_action_axis_row_label_append_thread` (I) |
@@ -2529,7 +2610,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1408e16d0 | `octree_cell_insert_f` (F) | `octree_cell_insert` (H), `octree_cell_insert_thread` (I), `octree_cell_insert` (J) |
 | 0x1408e1820 | `slot_array_resize_36_thread` (I) | `slot_array_resize_36` (J) |
 | 0x1408e1930 | `ring18_realloc_capacity` (B) | `hash_ring24_grow` (E), `slot_array_resize_24` (H), `slot_array_resize_24` (J) |
-| 0x1408e2260 | `ring_realloc_capacity` (B) | `ring_vec_resize` (D), `ptr_ring_resize` (H), `ring_realloc_capacity_thread` (I), `slot_array_resize_8` (J) |
+| 0x1408e2260 | `ptr8_ring_grow_to_capacity` (A) | `ring_realloc_capacity` (B), `ring_vec_resize` (D), `ptr_ring_resize` (H), `ring_realloc_capacity_thread` (I), `slot_array_resize_8` (J), `ring_realloc_capacity` (B/ghidra) |
 | 0x1408e2360 | `ring_grow_48byte_entries` (C) | `slot_array_resize_72` (H), `slot_array_resize_72` (J) |
 | 0x1408e2470 | `ring38_realloc_capacity` (B) | `slot_array_resize_56` (H), `slot_array_resize_56` (J) |
 | 0x1408e2570 | `quadtree_range_collect` (B) | `spatial_hash_query_ring_insert` (D), `tile_grid_quadtree_range_collect` (E), `tile_grid_quadtree_range_collect` (H), `tile_grid_quadtree_range_collect` (J) |
@@ -2546,7 +2627,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1408e6090 | `octree_quad_probe_exists_recursive` (E) | `rect_overlap_query` (H), `rect_overlap_query_thread` (I) |
 | 0x1408e6160 | `octree_quad_ensure_node_recursive` (B) | `tile_quadtree_insert_span` (H), `tile_quadtree_insert_span` (J) |
 | 0x1408e6330 | `octree_float_insert_bounds_recursive_Bverify` (B) | `octree_float_insert_bounds_recursive` (E), `octree_float_insert_bounds_recursive` (H), `octree_float_insert_bounds_recursive` (J) |
-| 0x1408e7fa0 | `slot_array_resize_4_Bcost` (B) | `int_code_ring_grow` (F), `slot_array_resize_4` (H), `slot_array_resize_4_thread` (I), `slot_array_resize_4` (J) |
+| 0x1408e7fa0 | `int32_ring_grow_to_capacity` (A) | `slot_array_resize_4_Bcost` (B), `int_code_ring_grow` (F), `slot_array_resize_4` (H), `slot_array_resize_4_thread` (I), `slot_array_resize_4` (J) |
 | 0x1408e82f0 | `octree3d_int_collect_recursive_maskjoined` (B) | `octree3d_int_collect_recursive` (E), `octree_range_collect_thread` (I) |
 | 0x1408e8570 | `sparse_grid_remove_cell_recursive` (A) | `sparse_grid_remove_cell_recursive_thread` (I) |
 | 0x1408e8710 | `octree_cell_insert_recursive` (B) | `octree_cell_insert_recursive_thread` (I) |
@@ -2586,6 +2667,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1408f3920 | `settings_int_get_set_defaulted_enum` (A) | `settings_int_get_set` (H), `settings_int_get_set_defaulted_enum_thread` (I) |
 | 0x1408f3de0 | `xml_attr_get_float_default` (D) | `settings_float_get_set` (H), `settings_float_get_set` (I) |
 | 0x1408f4750 | `slot_ptr_array_store_append_Bcost` (B) | `ui_element_container_push` (C), `pointer_ring_push_back` (D), `deferred_event_ring_append_ptr` (E), `pointer_ring_push_back` (H), `generic_ring_append_thread` (I), `slot_ptr_array_append_init` (J), `pointer_ring_push_back` (K) |
+| 0x1408f4850 | `network_http_getaddrinfo_connect` (A) | `header_key_dispatch_insert` (E) |
 | 0x1408f64b0 | `serialize_regions_child_list_build` (C) | `serialize_regions_child_list_build_thread` (I) |
 | 0x1408f68b0 | `ui_ring_push_ptr` (C) | `layout_ring_append_elem` (H), `layout_ring_append_elem_thread` (I), `layout_ring_append_elem` (J) |
 | 0x1408f6920 | `math_clamp_u32_inplace` (D) | `math_clamp_u32_inplace_thread` (I) |
@@ -2612,11 +2694,12 @@ right line to `ghidra/overrides.txt`.
 | 0x1408f95c0 | `factory_make_launch_flare` (E) | `factory_make_launch_flare_thread` (I) |
 | 0x1408f9620 | `factory_make_set_map_vehicle_popup` (E) | `factory_make_set_map_vehicle_popup_thread` (I) |
 | 0x1408f9670 | `factory_make_set_vehicle_tooltip` (E) | `factory_make_set_vehicle_tooltip_thread` (I) |
-| 0x1408f97f0 | `factory_make_spawn_projectile` (E) | `s2c_spawn_projectile_make_factory_thread` (I) |
-| 0x1408f9860 | `factory_make_spawn_impact` (E) | `factory_make_spawn_impact_thread` (I) |
-| 0x1408f9950 | `factory_make_detonate_bomb` (E) | `factory_make_detonate_bomb_thread` (I) |
-| 0x1408f99b0 | `factory_make_detonate_grenade` (E) | `factory_make_detonate_grenade_thread` (I) |
-| 0x1408f9a00 | `factory_make_reload_handheld_equipment` (E) | `factory_make_reload_handheld_equipment_thread` (I) |
+| 0x1408f97f0 | `factory_make_spawn_projectile` (E) | `s2c_event_spawn_projectile_create_f` (F), `s2c_spawn_projectile_make_factory_thread` (I), `s2c_create_spawn_projectile_ring_screen` (J) |
+| 0x1408f9860 | `factory_make_spawn_impact` (E) | `s2c_event_spawn_impact_create_f` (F), `factory_make_spawn_impact_thread` (I), `s2c_create_spawn_impact_ring_screen` (J) |
+| 0x1408f98f0 | `factory_make_place_bomb` (E) | `s2c_event_place_bomb_create_f` (F), `s2c_deserialize_create_type9a_ring_screen` (J) |
+| 0x1408f9950 | `factory_make_detonate_bomb` (E) | `s2c_event_detonate_bomb_create_f` (F), `factory_make_detonate_bomb_thread` (I), `s2c_deserialize_create_type9b_ring_screen` (J) |
+| 0x1408f99b0 | `factory_make_detonate_grenade` (E) | `s2c_event_detonate_grenade_create_f` (F), `factory_make_detonate_grenade_thread` (I), `s2c_create_detonate_grenade_ring_screen` (J) |
+| 0x1408f9a00 | `factory_make_reload_handheld_equipment` (E) | `s2c_event_reload_handheld_equipment_create_f` (F), `factory_make_reload_handheld_equipment_thread` (I) |
 | 0x1408f9a60 | `factory_make_activate_radar_detector` (E) | `factory_make_activate_radar_detector_thread` (I) |
 | 0x1408f9ab0 | `c_server_to_client_event_play_sfx::deserialize_factory` (D) | `factory_make_play_sfx` (E), `factory_make_play_sfx_thread` (I) |
 | 0x1408f9b20 | `factory_make_pfx_play_once` (E) | `factory_make_pfx_play_once_thread` (I) |
@@ -2726,6 +2809,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14095ebec | `crt_condition_variable_init` (C) | `sync_block_condvar_ctor` (D) |
 | 0x14095ef7c | `process_exit_by_code` (A) | `sync_block_lock_fail_exit` (D) |
 | 0x14099f958 | `strstr` (A) | `audio_strstr_sse2` (D), `strstr_thread` (I) |
+| 0x1409a1020 | `crt_cxx_throw_exception` (A) | `crt_cpp_exception_throw` (C) |
 | 0x1409a4c50 | `crt_delayload_resolve_small` (D) | `crt_tlsapi_resolve_core` (E) |
 | 0x1409a9450 | `crt_vsnprintf_bigint_divide` (C) | `crt_vsnprintf_bigint_divide_thread` (I) |
 | 0x1409aa450 | `crt_locale_cache_lookup` (C) | `crt_locale_cache_lookup_thread` (I) |
