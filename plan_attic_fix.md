@@ -550,7 +550,8 @@ Constants (installed build, all verified by byte reads):
    writer for `entry+0x38` was ever found — s133 bounded negative; a
    watchpoint settles it). If entry-1 `+0x38` is not 0, the Y-window
    flags in phase 2 are not what §2 assumes.
-2. **Tree lifecycle:** does phase-1 unload remove the grid pair from
+2. **Tree lifecycle:** *(answered 2026-12-11: no — see final addendum)*
+   does phase-1 unload remove the grid pair from
    the `entry+0x138` tree, or only from `entry+0x58`? A stale pair
    makes phase 2 skip ensure forever after the first unload.
 3. **`tile_type` consumption:** *(answered 2026-12-11: no gate reads
@@ -716,3 +717,42 @@ census; sole-caller chains below are E8-proven):
   rcx=[r14+0x6510], rdx=[rbp-0x10], r8=[rbp-0x48], r9=[r14+0x6568],
   stack args 5-13 = r14, [r14+0xbb0f0], [r14+0x6ac0], [r14+0xbbc20],
   [r14+0xbbb20], [r14+0x1840], [r14+0x1440], [r14+0x4a28], gate byte.
+
+---
+
+## Addendum 2026-12-11 (second) — §8 Q2 answered; triple-register relocated
+
+Same static method (Capstone census of broadcast pass `0x1405e92a0`
++ raw E8 caller census, pristine `ef7b6b1e…` copy):
+
+- **Triple register** (old `0x140589390`, §7 TODO) =
+  **`0x1405e8f00`** (283 B): dedup scan, grow via `0x140945aa0`,
+  ring-index `div`, writes the 12 B triple
+  `{u16 sender=r14w, i32 gx=edi, i32 gy=esi}` into the
+  `entry+0x178` ring @`0x1405e8ff3`–`0x1405e8ffc`. Sole E8 caller:
+  host dispatcher `0x1408b7140` @`0x1408b91f0` — the c2s
+  `update_tile_state` (0x28) case, as predicted. This closes the
+  last §7 TODO row (F2's writer-zero tramp @`0x1405e8ff3` sits on
+  the first triple store).
+- **§8 Q2 (pair-tree lifecycle): phase 1 does NOT erase the grid
+  pair from `entry+0x138`.** Full call census of the broadcast
+  pass: the only `[entry+0x138]` references are the three phase-2
+  probe+insert pairs (`lea rcx,[entry+0x138]` →
+  `0x140946ab0` probe, `0x14091ab60` insert @`0x1405e9c52`,
+  `0x1405e9eac`, `0x1405ea3d5`). Phase 1's only erase is the
+  `entry+0x58` ring erase `0x14091af40` @`0x1405e984f`
+  (rcx computed arithmetically: `entry*0x270 + [host+0x40]+0x58`,
+  edx = ring index). Its other calls are the `entry+0x08` tree
+  lookup `0x140942fc0` @`0x1405e96fd` (rcx=rdi tree ptr, result
+  null-tested) and the `entry+0x18` ring grow `0x140942a80`
+  @`0x1405e97ef`. So after a phase-1 unload + subtype clear, a
+  re-approach probe-hits the stale `+0x138` pair and **skips the
+  insert leg** — but the ensure call is separately gated by the
+  caller's own `entry+0x58` presence scan (addendum 2), so the
+  stale pair alone does not strand loading; it only suppresses
+  re-insert. Whether the pair is ever erased elsewhere (holder
+  destroy path) was not censused — phase 1 in the broadcast pass
+  is proven clean. F6's "stale pair skips ensure forever" worry
+  is therefore downgraded: ensure still runs on presence-scan
+  miss. (Second `entry+0x178` erase @`0x1405ea9a2`, edx=triple
+  index in the phase-3 prune loop, is unrelated.)
