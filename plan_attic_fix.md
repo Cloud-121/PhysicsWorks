@@ -553,7 +553,8 @@ Constants (installed build, all verified by byte reads):
 2. **Tree lifecycle:** does phase-1 unload remove the grid pair from
    the `entry+0x138` tree, or only from `entry+0x58`? A stale pair
    makes phase 2 skip ensure forever after the first unload.
-3. **`tile_type` consumption:** does any gate read holder `+0xc8`
+3. **`tile_type` consumption:** *(answered 2026-12-11: no gate reads
+   holder+0xc8 in this build — see final addendum)* does any gate read holder `+0xc8`
    (from tiledef `+0x280`) in a way that `0` (arctic purchasables)
    changes settle behaviour? Census `[reg+0xc8]` reads in the
    tile-range functions.
@@ -569,7 +570,8 @@ Constants (installed build, all verified by byte reads):
 6. **Processor frequency:** how often is the threaded processor
    (`0x140575680`) driven per holder per tick — i.e. how hot is the
    state-1 instantiate leg really? §5 test 3 item 8 answers this.
-7. **Phase-1 gate byte:** the caller-supplied byte at callee-frame
+7. **Phase-1 gate byte:** *(answered 2026-12-11 — see final addendum)*
+   the caller-supplied byte at callee-frame
    `[rbp+0x130]` (stack arg13-equivalent at both callsites) — confirm
    semantics in the serializer (installed `0x1407a2520` staging
    `0x1407a6f63`–`0x1407a6f9a`) so we know how often phase 1 runs.
@@ -652,3 +654,65 @@ Installed-build disassembly (cluster G) refutes the F1 framing above:
   `0x1405e8d60` (`cmp ebx,2` @`0x1405e8ebb`) — raising it is a no-op
   or harmful if the entry cap is 2, do not raise without a runtime
   cap check. F5 remains source-level; F6 still needs §5 tests.
+
+---
+
+## Addendum 2026-12-11 — §7 relocations completed; §8 Q3 answered (negative)
+
+Static pass on a copy of the pristine `ef7b6b1e…` backup (Capstone
+instruction census over `.pdata` boundaries + raw E8 rel32 caller
+census; sole-caller chains below are E8-proven):
+
+- **Process holders** (old `0x1405797b0`) = **`0x1405d8ec0`**: sole
+  caller process-two `0x1405e8d60` @`0x1405e8eb4`. Per holder it calls
+  the activate/build giant, then derives the next
+  `[rbp+0x1a8]` state from the holder's `[rsi]` state + its own
+  `ebx` leg byte (`mov [rbp+0x1a8],5` @`0x1405d9447`).
+- **Activate subtype1 + build patches** (old `0x14057abf0` /
+  `0x140570ba0`) both live in the per-holder giant **`0x1405d34f0`**
+  (sole caller `0x1405d8ec0` @`0x1405d942e`): tail leg gates
+  `cmp [r15+4],1` / `mov [r15],2` (subtype→state), allocates the
+  `0x930` large tile via ctor `0x1405cfea0` (gx=[holder+0x10],
+  gy=[holder+0x14]) and the `0x108` load task via `0x1405d15c0`
+  (stored `[holder+0x28]`), then the state==1 leg calls
+  instantiate-all `0x1405c97b0`. (`.pdata` fragments interleave the
+  legs; treat sub-addresses per-leg, not as one linear body.)
+- **§8 Q3 (`tile_type` / holder+0xc8): closed negative for this
+  build.** Census of disp `0xc8`/`0xbc`/`0xcd` operands in every
+  function above (broadcast pass, all ensure fragments, alloc+insert
+  `0x1405d8d80`, threaded processor `0x1405d4d30`, tiledef exchange
+  `0x1405cfa60`, process-two/holders/activate chain): **no read of
+  holder+0xc8 anywhere**, and no tiledef→holder copy of it. The only
+  holder+0xc8 writes are zero-inits in the holder ctor `0x1405d18f0`
+  (`mov [rcx+0xc8],eax` with eax=0; also +0xbc word, +0xc4=`0xc0c00000`).
+  Look-alike `[reg+0xc8]` hits in the activate giant and load-task
+  ctor are subobject string fields (`lea [rsi+0xc8]` / `[r15+0xc8]`
+  on the new `0x108` task / `[holder+0x30]` object), not the holder
+  field. The activate leg's real holder gate near the top is
+  `cmp byte [r15+0xcd],0` @`0x1405d37d5` (purchased byte → extra
+  container loop over the large tile). So `tile_type==0` on arctic
+  purchasables cannot stall settling via holder+0xc8; §5 test 2's
+  tile_type variable is eliminated — remaining settle suspects are
+  the entry-1 geometry/tree items (Q1/Q2) and the (now refuted) F1
+  framing. Caveat: census keys on literal disp `0xc8` with a base
+  register; arithmetic-pointer publication of the field would be
+  missed, but no such `lea holder+0xc8` exists in these functions.
+- §7 table updates: triple-register row stays TODO-relocate (the F2
+  writer-zero tramp is already sited @`0x1405e8ff3` in
+  `08-multiplayer-fixes.json`); activate/build/process-holders rows
+  are now located as above.
+- **§8 Q7 (phase-1 gate byte): answered.** It is broadcast arg 13
+  (stack slot `[rsp+0x60]` at both call sites), computed identically
+  in shape at both: `cmp dword ptr [world+FIELD],0` + `sete al`.
+  Serializer site (`0x1407a6f23`/`0x1407a6f2b`, byte stored
+  @`0x1407a6f5f`): FIELD = `+0xd0` on `r14=[r12]` (serializer ctx
+  first qword). Fixed-step site (`0x1408cb70f`/`0x1408cb716`):
+  FIELD = `+0x12130` on that fn's `rbx` world base (bases are
+  different subobjects; do not equate the offsets). So phase 1 runs
+  iff that world dword is zero. The serializer site additionally
+  gates the whole broadcast call on a global byte
+  (`cmp byte [0x140dc0575],0; je` skip @`0x1407a6f0b` — identity of
+  the global unconfirmed). Arg map at the serializer site:
+  rcx=[r14+0x6510], rdx=[rbp-0x10], r8=[rbp-0x48], r9=[r14+0x6568],
+  stack args 5-13 = r14, [r14+0xbb0f0], [r14+0x6ac0], [r14+0xbbc20],
+  [r14+0xbbb20], [r14+0x1840], [r14+0x1440], [r14+0x4a28], gate byte.
