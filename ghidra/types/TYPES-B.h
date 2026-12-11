@@ -7616,3 +7616,44 @@ struct pw_b_bt_solver_ctor_callers_touched {
    The 0x168 UI object's own vtable stamps (mm_ui_element/composite/ext/mission_editor_interface)
    and its +0x158=param_2 backptr addr are recorded in SYMBOLS-B 0x140815f50 UPDATE line.
 */
+
+/* --- appended 2026-12-11 03:40 UTC (slot_1_init unresolved-call leg) --- */
+/* c_ui_mission_editor_interface 0x168 object built in slot_1_init:
+   vtable stamps mm_ui_element(0x140b93570) -> mm_ui_element_composite(0x140babb70)
+   -> c_ui_element_composite_ext(0x140b92b70) -> c_ui_mission_editor_interface(0x140ba6628);
+   slot1 (+0x8) = 0x14066a050(this, this+0xb8748). Field +0x108 = sub-object ptr
+   (written only inside 0x14066a050 @0x14066aedb); field +0x158 = param_2 (r14).
+   c_ui_mission_editor_load_vehicle_view (the +0x108 sub-object, 0x170 alloc):
+   vtable 0x140b04768 COL 0x140bf5030; slot1 = 0x140620d50, slot39 (+0x138) = 0x140621580. */
+
+/* --- appended 2026-12-11 05:10 UTC (cea00-owner birth leg) ---
+ * bf060 owner (rcx=r14, field-deref [owner+8] at both callers
+ * @0x140549f2b / @0x1405de3ba): vehicle-shaped ring owner with
+ * outer ptr-ring {array@+0x00,cap@+0x08,head@+0x0c,count@+0x10}
+ * (8B elems, div [r14+8] @bf0e2/@bf298/@bf343) and per-elem
+ * A3 body-ring @+0x408 {array,cap@+0x410,head@+0x414,count@+0x418}
+ * (divs @bf10a/@bf133/@bf368/@bf450/@bf492/@bf5f4 -- SAME headers
+ * as the 23:20 A2/A3/A4 JOIN set; bf060 itself does not touch the
+ * 648/7A0 bands). Its ctor (pair-ring band zeroing) NOT located:
+ * the vehicle_body_ctor_fields @0x14049a390 band (+0x310..+0x400)
+ * belongs to the 0x14f8 vehicle alloc (tick subobj @+0x738 built
+ * @a817) -- qword zero runs @a510-a564 + MOVUPS @a56e-a583 zero
+ * heads of rings @+0x348..+0x3f0, but ring@+0x318 cap@+0x320 is
+ * OVERWRITTEN by qword 0x3f800000 @a4d4 (cap born 1073741824,
+ * head@+0x324 zeroed as its high dword) and rings @+0x330/+0x344
+ * carry 1.0f-bits array words -- float-default field pattern, NOT
+ * ring headers. Do not cite vehicle_ctor_fields as the cea00
+ * owner's birth basis. cea00 pair-rings (0x10 elems):
+ *   base+0x318 cap+0x320 head+0x324 count+0x328
+ *   base+0x330 cap+0x338 head+0x33c count+0x340
+ *   base+0x348 cap+0x350 head+0x354 count+0x358
+ *   base+0x360 cap+0x368 head+0x36c count+0x370
+ *   base+0x378 cap+0x380 head+0x384 count+0x388
+ *   base+0x390 cap+0x398 head+0x39c count+0x3a0
+ *   base+0x3a8 cap+0x3b0 head+0x3b4 count+0x3b8
+ *   base+0x3c0 cap+0x3c8 head+0x3cc count+0x3d0
+ *   base+0x3d8 cap+0xe0  head+0x3e4 count+0x3e8  (cap@+0x3e0)
+ *   base+0x3f0 cap+0x3f8 head+0x3fc count+0x400
+ * Growers: resize16 @0x1408e14a0 verbatim-cap head=0 (cea00 legs);
+ * bf060 outer/A3 readers/grower ring8 @0x1408e2260 (@bf16e append).
+ */

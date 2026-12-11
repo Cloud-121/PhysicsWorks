@@ -11379,3 +11379,670 @@ struct audio_dll_voice_snapshot { /* per-voice 0x180058f40 head: rcx=voice strid
  * No recipe LOGIC change: #24 v4 @289650 convergence INSERT, #28ii v3 test
  * @ab714 + shrink bail jmp @aba11, never free [rbp-0x50] (loader-owned).
  */
+
+/* session1006 block: pad-safety + displacement audit for session1005 concrete cave layouts.
+   Ground truth: pefile .text/.pdata/.reloc + session999_exefull_intelraw.txt boundaries.
+   All 13 pads maximal pure-CC at claimed lengths; D4 zero interior tokens; F1/F2 zero
+   qword-VA/.reloc pointers; F3 only hits are 12 .pdata EndAddress fields.
+   Ownership map (prev owner -> pad):
+     #24 seg1 @2897a7 gap (prev 2895e0 End) | seg2 @289fa2 gap (289f80 End) | seg3 @289ba0
+     inside 289a10..289ba1 (End==start+1) | seg4 @289f23 inside 289de0..289f24 (End==+1)
+     alt seg2 @289081 gap (289030 End)
+     test1 @ab5d7 gap (aa310 End) | test2 @aba64 gap (aba50 End) | test3 @ac8b1 gap (ac7e0 End)
+     test4 @ace30 inside acca0..ace31 (End==+1)
+     bail1 @abae3 gap (aba70 End) | bail2 @ac7c2 + bail3 @ac7d5 same gap (ac7b0 End..ac7e0 next)
+     bail4 @abf75 inside abbd0..abf76 (End==+1)
+   Fallthrough terminators (byte before pad): ret x4 (@2897a6/@289fa1/@ab5d6/@ac8b0),
+   jmp x3 (@aba5f/@ac7bd/@ac7d0), exc-stub call 0x14095ef7c x4 (@289b9b/@289f1e/@ace2b/@abf70;
+   CRT invalid-param handler: every path calls fatal helper then int3, never ret),
+   tail-jmp [rip] FF25 x1 (@abadc; also a `mov rdi` pop before it).
+   Displacements (true-VA single recomputation, session1006 E1-E13): #24 jb=-124 (72 84);
+   bail je-d1=+17 (74 11, GNU-as session1006_asm verified); all detours/links/epi/back/aba11
+   rel32-legal. Seg-need vs runlen tables pass (144 checks, TOTAL FAILS=0).
+   Stolen-span bytes: [289650,289657)=44 89 65 5c 41 8b f4; [ab714,ab719)=90 48 8b 4d d0.
+*/
+
+/* session1007 block: byte-exact patch emission for #24 + #28ii (session1007b.py, TOTAL FAILS=0).
+   #24 CORRECTION: session1005/1006 fragment order [cmp,jb,timer,lea,call,jmp,esi,jmpback]
+   executes the timer store ONLY on the not-taken arm -- taken arm (id<4) jumps to cont
+   (esi-replay+jmp-back) skipping [rbp+0x5c]=0. Wait -- jb taken means id<4 (real
+   playlist, SKIP guard): the REAL playlist path then also skips the timer store it
+   needs (session981/v4: timer reset on every switch). So session1005's bytes break
+   BOTH v4 requirements on opposite arms. Variant-c (this session) duplicates the
+   store: item2 (guard arm) + item6 (cont arm, replay-exact 4489655c).
+   #24 36B rel8 layout cuts(2,4,6): @289f23 cmp48? no: cmp(4B)+jb(2B)+link(5B)=11<=13 |
+   @289ba0 timer(4B)+lea(4B)+link(5B)=13<=16 | @289081 call(5B)+jmpEpi(5B)+link(5B)=15==15
+   EXACT | @289fa2 timer(4B)+replay(3B)+jmpBack(5B)=12<=14. jb @289f27 -> @289fa2 disp +121
+   (72 79). Item VAs: f23,f27,ba0,ba4,081,086,fa2,fa6,fa9. Splice @289650 e9ce080000 9090.
+   #28ii 9 records cuts(1,2,5)/(2,4,5) as session1006; splice @ab714 e9befeffff.
+   Artifact: worker-D/session1007_patch.{bin,txt}; verify: session1007b.py (Capstone
+   re-decode per segment + GNU-as 11 probes + bin round-trip 339B/14 recs).
+   seq' alternative (timer before jb, 32B, 26 layouts incl. cuts(2,3,5) on
+   @289ba0/@289fa2/@289081/@289f23 disp -124) kept as fallback -- variant-c preferred
+   (v4-exact guard-arm store). DO NOT APPLY session1005 ordering.
+*/
+
+/* session1008: patch-artifact integrity + crash.dmp triage.
+   session1007_patch.bin (339B, 14 recs) re-parsed: orig==exe at every VA,
+   new-bytes sequential in .bin, spans disjoint, patched-image decode exact,
+   splice targets @289f23/@ab5d7 rel32-exact; @28964c fade store + @289657
+   resume gate unchanged post-apply. Human apply = mechanical copy.
+   crash.dmp (149,253B, MDMP, 8 streams): EXC code 0xC0000005 (AV read),
+   fault VA 0x14074dba7 in scene_traversal_context_build (0x14074c470,
+   B/I/J render lane), info={0, 0xffffffff00000000}; ctx regs implausible
+   (rsp garbage) + fault addr mid-insn in current exe (inside mov
+   [rsp+0x50],rax @dba6) + mod0 size 0xd89000 != exe SizeOfImage 0xd8f000
+   => stale/other build. NOT a #24/#28ii site (no 0xC0000094/music VA).
+   Flagged to B lane in PROGRESS-D session1008; no audio fix minted. */
+
+/* session1010: EDX-path closure + divisor-half idiom census (245 divs).
+   EDX (session1009.py, 14 PASS): 244/245 divs linearly zeroed with ZERO
+   branch landings in (zero,div]; sole blocked @aaee7 via jb @aa9c7 after
+   xor @aa9be (cmp/lea only between), raw-byte verified. Quotient-overflow
+   #DE impossible range-wide -- now per-path, not just linear.
+   Divisor (session1009b/b2/c): fields +0x8 x153, +0x108 x25, +0x38 x13,
+   +0x110 x12, +0x18 x9, +0x20 x7, +0x28 x5 (KNOWN ungated #28ii), +0x30 x3,
+   +0x10 x4, others x1-2. Grow helpers (store [rdi+0x8]=esi, NO internal
+   floor -- caller floors arg): 8e2260 (3060 sites), 8e1930 (145),
+   8e14a0 (213), 8e5170 (80), + 8e7fa0 variant @bd3b1. Floors: imm 0x20
+   (69 sites) or cmovb-reg (20, reg pinned 0x20-family at samples).
+   Publish idiom: cmp count,modulo jne skip | grow(max(2*mod,floor)) |
+   reload | count++ | div  -- fresh ring (count==mod==0) always grows.
+   Reader idiom: cmp [embed+0x10],0 jbe exit before div (a2a40/b1880/
+   bd300 samples byte-pinned). 95/153 +0x8 divs grow-paired in-owner;
+   58 unpaired = reader-gated (spot-checked). Special fields carried:
+   +0x28 tile vec = fix #28ii site; +0x108 poolC hash count-gated
+   (aa310 @aa360); +0x38 poolB count-gated (a9c40 session975). */
+
+
+/* session1011: per-div divisor closure of the 58 unpaired +0x8 divs (session1011c.py, TOTAL FAILS=0).
+   Session1010's "reader-gated by SAMPLE" caveat is now walked per-div. Classes:
+   PUB x6 (floored grow before div on reaching path; helpers store [rdi+8]=esi, E1-verified):
+     a4374/a4784 via 0x1408e5280 @435a/476a (floor max(2mod,idx+0x20) cmovb r15d -- NOTE:
+       r15d=idx+0x20 is NOT the constant 0x20; floor>=0x20 holds because idx>=0, and on a fresh
+       ring count==mod==0 so grow arg = r15d>=0x20; thereafter mod>0 -- safe either way);
+     ac844 via 0x1408e4060 @ac82a (floor imm 0x20); b9bac via 0x1408e13a0 @b9b8f (floor imm 0x20);
+     bcfe7 via 0x1408e7fa0 @bcfcd; bd3ce via 8e7fa0 @bd3b1 (both floor imm 0x20 cmovb).
+     Session1009c's helper set {8e2260,8e1930,8e14a0,8e5170} missed 8e5280/8e4060/8e13a0/8e7fa0,
+     which is why these 6 + b18f5 (8e2260 @b18db, fragment b189d) read as "unpaired".
+   RD x33 (count>0 proven on reaching path): a2a40 x12 (cmp [embed+0x10] jbe past-loop,
+     per-embed VAs in session1011c_out.txt); a0203 x3 (test [rbx+0x140] @0233); a0301-tail x3
+     (cmp r14d,[count-1] je @03b1 past all three -- count>=2); a41b0/a45c0 tails x3 each
+     (mov r10d,[rbx+0x10]; sub 1; je past @4465/4875); aa3ea (cmp [rdi+0x10] jbe @aa3dc);
+     b09e4 (cmp esi,[r13+0x10] je @09d6, loop head re-tests @0ad8); b1897 (cmp [rcx+0x10],0
+     je ret @1886); b99b9 (cmp [r13+0x10],0 jbe @9991); b9bd8 (same publish leg as b9bac);
+     bab9b (mov eax,[rdi+0x10] test je @bab86); bac9c (cmp [rdi+0x10],r8d jbe @bac11);
+     bd336/bd387 (test [rax+0x10] je @bd320/371).
+   PRE x17 (divisor field belongs to an embed whose COUNT field was proven nonzero by an
+     entry test on the same embed -- count>0 => a floored publish happened => mod>0):
+     a01d5 (test [rdx+0x118] @019a, embed rdx+0x108); a06cc x5 (test [rdx+0x130] @06b8,
+     embed rdx+0x120); a58e0 x3 (test [rcx+0x148] @590f, embed rcx+0x138); aa310 x5
+     (test [rcx+0x110] @aa360, embed rcx+0x100); a033c (cmp [rdi+0x30],0 @02f6 outer gate,
+     fallthrough erase -- the +0x30 ring is live); b1960 (cmp [rcx+0x40],0 @b1924 in the PREV
+     .pdata fragment @b1920 -- the guard fragment owns the entry, b193d is its continuation);
+     ba73d (loop-exit count>=1: jb-loop @ba704 ran >=1 iter before fallthrough @ba70f).
+   CALL x2 (unguarded bodies, caller-gated): ac8d9 (14 callers, all after ac7e0 count>=1,
+     session997 T4 re-verified); ac96a (15 callers rcx=owner+0x1a0, session997 T4).
+   ZERO unguarded. The ONLY demonstrated zero-divisor D-range path remains tile-vec +0x28 (#28ii).
+   Fragmentation note: .pdata splits one logical function into adjacent fragments
+   (a0180/a01aa/a01ee/a01f3/a0203/a02f6/a0301/a03c1/...); guards in an earlier fragment
+   DO dominate divs in later fragments on the fallthrough path -- session1009c's per-fragment
+   grow-pairing missed cross-fragment domination (PRE class). */
+
+/* session1012: poolB-ring inserter closure (closes session984 narrowed caveat).
+   Ring hdr (mgr=app+0x2c8): base mgr+0x408, mod +0x410, baseIdx +0x414, count +0x418
+   == poolB_P(mgr+0x3d8)+0x30 {base+0x30, mod+0x38, baseIdx+0x3c, count+0x40} in a9c40.
+   CONCLUSIVE negative, all forms tested (session1012.py, 48 PASS):
+   - displacement: D-range [reg+0x408]==3 (bc02c load, bc038 store, bd170 lea);
+     [reg+0x418]==0; [reg+0x410]==3 (bc024/bc03f + a1a09 movups other-struct).
+   - bc010 (0x1401bc010..327) is app+0x908 destroyer (caller bea60 @bea75 rcx=app+0x908;
+     its +0x408 == app+0x1310); 8 rings, frees via 9b6ac0, zero-only stores.
+   - bd0d0 (0x1401bd0d0..1e9) is app+0x908 publish-by-kind (rbp=[rdx+0x908] @bd169),
+     installed [rax+0x308] @bd6a4; the ONLY +0x408-computed grow call is bd198.
+     Translating app+0x908 -> mgr+0x408 needs -0x500: absent in D-range.
+   - device loads: D-range [reg+0x2c8]==2 (b1b26/b2090, sibling [rbx+0x2b8] obj);
+     ac120 typed entries lea [obj+0x2c8] @289758/28a278 compute no +0x408.
+   - grow helpers (8): audio censuses 93/2/6/3/2/1/2/2; [rbp+0x30] stack-local
+     templates @a5cc8/@a5f04 are frame locals, not mgr arithmetic.
+   - memcpy 0x1409a1120 audio x92: 0 with 0x408/0x3d8 in 5-insn pre-window;
+     rep movs audio == 0.
+   PoolB ring remains ctor-empty forever (bbe63-6a zero; a9c40 skip @a9ce9):
+   legacy/dead. Do not treat as ever-populated. */
+
+/* session1013: validator-freshness + exe-image-scope pins (no binary change).
+   Generated artifacts (REJECTED.txt/CONFLICTS.md/symbols.txt, 2026-12-11 03:39 UTC)
+   predate session1012 SYMBOLS-D lines 1506-1512; max D row in REJECTED.txt = line 1427.
+   Merge is rank+source-order, NOT last-line-across-generations within a worker for the
+   printed winner once a file is frozen: at 0x1401a9c40 the D candidate frozen at
+   generation time was audio_poolB_update (early line, alphabetically-first worker at
+   rank 1) -- session1012's audio_pool_single_source_update only takes effect on the
+   NEXT regeneration. Same class at 0x1401aa310/0x1401ac120/0x1401ac7e0 (D early names
+   in CONFLICTS.md rows; D last-lines differ: audio_streaming_pools_update /
+   audio_device_update / profiler_ring_init) and 0x1402895e0 (B alphabetically-first
+   wins over D/H audio_music_switch_playlist). Nothing to fix from D lane: names are
+   already last-line-correct in SYMBOLS-D.txt; overrides.txt (hand-settled, priority 0)
+   is the only lever and holds no audio rows (checked: 0 audio/2895e0/ab5e0 rows).
+   DLL scope: symbols.py parse_line validates function lines with in_text(va) and
+   data/label lines with in_image(va) against stormworks64.exe ONLY (progress.parse_pe
+   fmap). All D 0x180... (OpenAL64.dll, base 0x180000000) and 0x13... (steam/tier0) lines
+   therefore reject permanently by construction: 95 'outside .text' rows (77 distinct
+   addrs) + 9 'outside the image' rows (7 distinct: 0x180000000/0x180059e9b/0x18005e621/
+   0x180072800/0x180072938/0x13b428370/0x13f041748). Addresses verified correct in
+   DLL-space by prior sessions (e.g. alGetError 0x18000b540 xchg-clear @0x18000b5df);
+   do NOT retype kinds to appease the exe-only validator. Exe-image residue: 6 'inside'
+   rows over 4 addrs (0x1401a9cf2, 0x14050afbd, 0x1405f5c54, 0x14086063c) all already
+   label-typed at last SYMBOLS-D line (1355/1175/1032/1433) -- closed, do not re-mint
+   as functions. containing() merge re-verified live (session1013.py PASS=17):
+   containing(0x1401a9cf2)==0x1401a9c40, containing(0x1401a9c40)==self. */
+
+/* session1014 (2026-12-11 04:xx UTC): independent CFG-walk of session1007 patch.
+   Method differs from session1007b (emitter self-check) and session1008
+   (txt-reparse + per-record decode): .bin/.txt treated as hypothesis only;
+   patched image rebuilt from pefile raw bytes, then walked from each splice
+   following real edges in the patched bytes.
+   Results (session1014.py, TOTAL FAILS=0, 22 PASS):
+   - .bin framing VA(u64)+len(u32)+new+CC-tail consumes 339B exactly, 14 recs;
+     .bin new == .txt new for all 14; cave origs pure CC runs at claimed lens
+     (@289f23:13 @289ba0:16 @289081:15 @289fa2:14 @ab5d7:9 @aba64:12
+      @ac8b1:15 @ace30:16 @abae3:13 @ac7c2:14 @ac7d5:11 @abf75:11).
+   - #24 walk: splice@289650 -> @289f23 cmp/jb -> taken @289fa2 (timer replay
+     44 89 65 5c + esi replay 41 8b f4 + jmp @289657) | not-taken @289ba0
+     (timer + lea) -> @289081 (call 8d8cf0 + jmp @28977f). Both terminators
+     reached; both timer stores visited; no int3.
+   - #28ii walk: splice@ab714 -> test chain reaches @ab719 (pass) and @abae3
+     (bail, both je arms); bail -> @abf75 (call 8d8cf0) -> jmp @aba11 exactly;
+     [rbp-0x30] freed via 9b6ac0, [rsi] released via 8d8cf0; no int3.
+   - Terminators .pdata-owned: @28977f/@289657 in 2895e0..2897a7;
+     @aba11/@ab719 in ab5e0..aba4d. Splice rel32 targets @289f23/@ab5d7
+     recomputed; fade store @28964c + resume gate @289657 untouched.
+   Closes the last apply-readiness premise: the artifact executes correctly
+   as control flow, not merely as per-record decodable bytes. */
+
+/* session1016: Lua entry surface + value-domain lemma.
+ * Registry owner 0x14059c630..0x14059df16: 186 (name,handler) lea->store pairs.
+ * Audio-family filter (audio|sound|speaker|mood) matches exactly one:
+ *   'setAudioMood' @0x140b9df00, handler 0x1405a6790 (lea disp recomputed).
+ * Component-side audio strings (input_audio/output_audio/speaker*/audio_data/
+ * audio_gain/audio_reverb_gain/audio_base_pitch/mp_audio_switchbox) are
+ * logic-node names with single lea refs -- not Lua entry points.
+ * Value path: argcount==2 gate @0x1405a6843; arg1 cvttsd2si r15d @0x1405a6880;
+ * arg2 cvttsd2si r13 @0x1405a68b3 -> mov [ev+0x10],r13d @0x1405a694a (type 0xaf);
+ * receiver @0x14086063c clamps UNSIGNED to [0,4] via 0x1408f6920 before
+ * [mgr+0xa0]. Lemma: post-clamp mood in [0,4] for every input double. */
+
+/* session1017: component-side audio vocabulary dismissal (no new struct).
+ * input_audio @0x140b6b598 / output_audio @0x140b6b600: sole lea refs
+ *   @0x1409084a3 (owner chunk 0x14090849e..0x14090854b of E-logical
+ *   0x140908480..0x1409086b1) and @0x1409086e3 (chunk 0x1409086de..0x14090878b
+ *   of E-logical 0x1409086c0..0x1409088f1). Body: read-mode child walk
+ *   [r8+0x30] step +0x58 (fallback 0x140cfe398), dispatch [rax+0x80]
+ *   @0x14090852e/76e; write arm cmp [rcx+0x24],al -> 8ed140 alloc.
+ *   Serialize sections (E s208 rows stand) -- NOT Lua/device entries.
+ * speaker @0x140b81e40 (x4): owners 0x140463280 (B giant, via 0x140462930
+ *   name-list append @0x140469046/70/9a), 0x1405c9650 (C HUD virtual_8 via
+ *   0x140244900 icon ctor @0x1405c9d53, const 0.365f @0x140bb40ac),
+ *   0x14061b210 (C toolshelf via 0x140263a20 button @0x14061b994, const
+ *   -0.56f @0x140bb5034), 0x140877700 (E host via 0x1402a4550 @0x14087ec07).
+ *   speaker_medium @0x140b81cf8 / speaker_large @0x140b81f88: sole refs in
+ *   B giant @0x14046904e/78. All UI/name-build; zero playback callees.
+ * mp_audio_switchbox @0x140b71e48: sole ref @0x140372d6c in
+ *   0x1403726e0 (G name-table build, 17ca10/9a1120 string build; neighbours
+ *   mp_lua_script @0x140b71e28 / mp_video_switchbox @0x140b71e10).
+ * audio_gain @0x140b5f800 (x3) + audio_data @0x140b75a38 (x1): serialize
+ *   getters already pinned (SYMBOLS-D lines 987/988/997/1000) -- no change.
+ */
+
+/* session1018: binary-wide Lua audio-entry census (no new struct).
+ * 'setAudioMood' @0x140b9df00 lea refs == 3: registry @0x14059da4b (owner
+ *   0x14059c630..0x14059df16; pair = name-store @da52 then handler-store
+ *   @da60 with handler lea @0x14059da59 -> 0x1405a6790) + handler-local
+ *   @0x1405a680c (arg-count reply build) / @0x1405a69cf (no-match reply).
+ * Handler 0x1405a6790 (.pdata ..0x1405a6a31): ZERO direct call/jmp refs
+ *   whole-text -- registered-only dispatch. Shape re-pinned: argcount gate
+ *   cmp ecx,2 @0x1405a6843 / jne @0x1405a6a13; arg1 cvttsd2si r15d @6880;
+ *   arg2 cvttsd2si r13 @68b3; WORD match [rdx+0x80]==r15w + 0xffff wildcard
+ *   @6912-920; event alloc 0x18 @6927, [ev+8]=0xaf @6933, [ev+0x10]=r13d
+ *   @694a, ring publish [rax+rdx*8]=rsi @698e.
+ * 'set_audio_mood' @0x140b16f98 (1 ref @0x14023bca7, owner
+ *   0x140237a90..0x14023c09d): memcpy 0x1409a1120 @0x14023bcb8 into
+ *   [rdi+0x43d0] -- field-name deserialization, NOT a Lua registration.
+ * Doc @0x140af3860 + usage @0x140af37b0 (refs @0x14065c7d1/@0x14065c82d,
+ *   owner 0x14065ae70): help text. volume_sounds/audio%u/audio_logic_nodes
+ *   owners re-pinned (2782f0/5684e0/91e850) -- serialize/settings shapes.
+ * Binary-wide audio-family lea census: 38 non-asset strings, all UI/
+ *   serialize/doc shapes; sole Lua entry is setAudioMood.
+ * Shipped XML: 5 files, 61 tiles (12+13+13+13+10); data_size = decoded
+ *   PCM size, != file size on all 61 (no load premise rides on it).
+ * Triggers re-checked dormant: REJECTED d1e27729.. / CONFLICTS eb42a3c6..
+ *   / symbols.txt c08d88bc.. (03:39:40Z generation); no game/ file newer.
+ */
+/*
+ * session1019: FP-divisor provenance (127 FP divs in [0x1401a0000,0x1401c2000):
+ * divss x125 + divsd x2 (@0x1401a19e8/@0x1401a3582), divps/divpd 0. Memory
+ * divisors == 3; register divisors == 124 (boost/vol normalizers + xmm7-const
+ * byte scale). No div->cvttss2si same-owner feed (<=8 insns census == 0).
+ *
+ * stream-channel fade fields (chan = [holder] from ab5e0/aa310 rdi):
+ *   +0x40 float fade_step_divisor  (dt/divisor = per-tick fade delta)
+ *     writers: ab5e0 movss [rcx+0x40],[rbp+0x68] @ab738 (creation);
+ *              2895e0 movss [oldchan+0x40],xmm7 @289640 (mood switch)
+ *     readers: aa310 divss @ab33e (fade-out) / @ab460 (fade-in);
+ *              movss @ab3f0 (state-1 rearm compare vs xmm8=0.0)
+ *   +0x44 float fade_position      clamp target [0,1] in aa310
+ *   +0x48 float fade_gain_scale    create=[rbp+0x70]; mulss after clamp
+ *   +0x50 uint32 fade_state        0=idle 1=fade-in 2=fade-out (aa310 switch)
+ *   +0x54 uint8 fade_request       set by 2895e0 @28964c; consumed aa310
+ *   +0x55 uint8 fade_done          cleared aa310 @ab447
+ * music-mgr fade fields:
+ *   +0x48 float fade_in_divisor_from_mgr  via 2895e0 xmm6 -> ac4f0 -> ab5e0
+ *     writer: 289590 [rcx+0x48]=xmm2, sole caller @83dbb4 clamps xmm2
+ *             to [0,1] (maxss 0 / minss 1.0f[0x140bb434c]) BEFORE the call
+ * aa310 clamp constants at function head-of-fade-block:
+ *   xmm8 = 0.0f (xorps @aa500), xmm9 = 1.0f (movss [0x140bb434c] @aa504),
+ *   xmm10 = dt (movaps xmm10,xmm3 @aa353). Even inf/NaN step results are
+ *   clamped: comiss unordered (NaN) -> CF=ZF=1 -> jb NOT taken ->
+ *   constrained store ([chan+0x44]=0 fade-out / =1.0f fade-in) wins.
+ * ac120 RIP-const div: divss xmm6,[0x140bb4e44]=1e9f @ac1d7 then
+ *   minss xmm6,[0x140bb434c]=1.0f @ac1df (ns->s clamp).
+ * c0d20 xmm7 divisors: movss xmm7,[const] with const in
+ *   {255.0f @0x140bb4c74, 96.0f @0x140bb4c14, 0.2f @0x140bb3ff0}; 48 sites
+ *   in owner 0x1401c0d20..0x1401c1c3d (byte->unit scale, divisor def
+ *   <=16 insns before each div, session1019d).
+ */
+/*
+ * session1020: register FP-divisor provenance remainder (124 reg divs in
+ * [0x1401a0000,0x1401c2000) per-site classified by last in-owner write;
+ * session1020.py + session1020c.py). The c0d20 xmm7 cluster (48 sites, 12
+ * groups of 4 divss) has ONE provenance load movss xmm7,[0x140bb4c74]
+ * (255.0f) @0x1401c12b6; groups 2-12 consume the callee-saved register
+ * across calls (no xmm7 write @c12b6..last group). a7980/a7b20 xmm7
+ * divisor = caller stack slot [rsp+0xa0] in callee frame (sub rsp,0x60)
+ * = caller [rsp+0x28]; stores seen: 59/60 + 10/10 within 32 insns.
+ * spline stem 0x1401b6fab div-by-(xmm4-xmm5) @b7026 guarded comiss/jbe.
+ * b7139 div-by-xmm13 [r9+0xc] @b74fb/b7500: ucomiss only routes jp/jne
+ * to alt path (mulss by xmm13); zero not tested on the div path.
+ * b8e30/bd000 int-derived xmm0 divisors stored UNGUARDED (no cvtt).
+ * b8760 (callee of b8cf9) owner 0x1401b8760..0x1401b8809: 0 FP divs.
+ * a34dc tail: mulsd by [0x140bb52a0] (f32 0.0) before [rbx+0x80] stores.
+ * RECORDED not closed: b96a0 int div [r13+0x8] @b99b9/@b9bd8 untested.
+ */
+/*
+ * session1021: a7980/a7b20 arg-slot correction + a34dc f64 read correction
+ * (session1021.py, TOTAL FAILS=0, 44 PASS). a7980 (0x1401a7980) frame:
+ *   mov [rsp+0x10],rbx; mov [rsp+0x18],rsi; push rdi; sub rsp,0x60;
+ *   movaps [rsp+0x50],xmm6; movaps [rsp+0x40],xmm7;
+ *   xmm7 = movss [rsp+0xa0] @79b5  == caller [rsp+0x30] (arg7, DIVISOR for
+ *   divss @79be/79c9/79d3); xmm6 = movss [rsp+0x98] @7a06 == caller
+ *   [rsp+0x28] (arg6, 100.0f radius, consumed post-div in the
+ *   comiss xmm2,xmm0/jbe @7a16-19 length clamp, then mulss x,xmm6 @7a2b-3f
+ *   and mulss x,xmm7 @7a43-4b re-scale). Emitted command: 0x30 alloc
+ *   @7a9c, vtable [0x140b560a8]/[0x140b8eb88] @7aa9-ab3, fields
+ *   [r8]=vtbl, [r8+8]=rsi(rdx), [r8+0x10]=[rsp+0x20](xyz), [r8+0x18]=
+ *   [rsp+0x28](z), [r8+0x1c]=[rdi](light pos), [r8+0x24]=[rdi+8],
+ *   [r8+0x28]=byte[rsp+0x90]; tail jmp 0x1408f4750 @7b15.
+ *   NaN self-heal: ucomiss xmmN,xmmN @7a61/7a73/7a85; setp al; cmp al,1;
+ *   jne skip; mov dword [rsp+0x20/24/28],0 @7a6b/7a7d/7a8f.
+ * a7b20 (0x1401a7b20): identical frame (extra [rsp+0x20]=rsi save); divisor
+ *   [rsp+0xa0] @b5a = caller arg7. Census: a7980 60 calls (arg7 59/60,
+ *   arg6 59/60 direct <=60-back movss stores; sole miss = computed-base
+ *   @0x14033c915 owner 0x14033c790: rax=rsp, sub rsp,0x78, arg7=[rcx+0x1e0]
+ *   field via [rax-0x48], arg6=100.0f via [rax-0x50]); a7b20 10/10 both.
+ * a34dc (owner ..0x1401a368b ret / 0x1401a368c alt ret): divsd xmm3,xmm0
+ *   @a3582, numerator xmm3 = movsd [0x140bb4640] @a357a (f64 1.0);
+ *   divisor xmm0 = sqrtpd(ucomisd-split) @a3562-71; rescale mulsd xmm2,
+ *   [0x140bb52a0] @a3639 = f64 -2.0 (bytes 00..00c0; f32 low half reads 0.0
+ *   -- session1020 gloss WRONG, corrected); stores [rbx+0x80/88/90] movsd
+ *   @a3664/a366c/a3674 gated by comissd 0,xmm2 @a3633 / jb @a3637.
+ * b96a0 (0x1401b96a0, mov rax,rsp frame owner): [r13+0x8] refs in
+ *   0x1401b9600..0x1401b9e00 == exactly the 2 divs @b99b9/@b9bd8 (info pin;
+ *   owner not in audio lane -- carried, no walk without symptom).
+ */
+
+/* session1022 (2026-12-11): 5.0f/30.0f fade arms in 0x140289280 CLOSED
+ * (session1022.py TOTAL FAILS=0, 61 PASS; dumps session1022_scout_out.txt).
+ * Mood4 arm (entry je @289322, ecx==1): live iff [mgr+0x4c]!=5, holder+chan
+ *   live, byte[chan+0x55]!=0, dword[chan+0x50] not in {0,2} (@289340-363);
+ *   live -> xmm3=30.0f [0x140bb4b98] @289365, byte[chan+0x4c]=cl @28936d,
+ *   jmp @2893a3 (eb31); dead (any je ->@289372) -> xmm3=5.0f [0x140bb4960]
+ *   @289372, jmp @2893a3. Arg block @2893a3-b9: [rsp+0x28]=0, r8d=3,
+ *   rdx=r9, [rsp+0x20]=1, rcx=rbx -> call 2895e0 @2893b9.
+ * Mood3 arm (@2893f0, same gates): live xmm3=30.0f @289424,
+ *   byte[chan+0x4c]=1 @28942c, jmp @289468 (eb36); dead xmm3=5.0f @289432,
+ *   jmp @289468. Args r8d=2 -> call @28947e.
+ * 289280 [mgr+0x5c] stores == {inc @289292, imm-0 @2892f1} ONLY (loads
+ *   @28937e/43e/4b7 excluded). Timer zero for live switches is in 2895e0
+ *   [rbp+0x5c]=r12d @289650.
+ * 2895e0 frame: entry delta 8(ret)+0x38(7 pushes)+0x90(sub)=0xc8 ->
+ *   callee [rsp+0xf0]=caller arg5 (resume byte @289657),
+ *   [rsp+0xf8]=caller arg6 (freq [rsp+0xf8] @28972a movzx).
+ * Consts pefile: [0x140bb4b98]=30.0f(0x41f00000), [0x140bb4960]=5.0f
+ *   (0x40a00000), [0x140bb4ad4]=10.0f, [0x140bb4b24]=15.0f,
+ *   [0x140bb434c]=1.0f, [0x140bb4c18]=100.0f.
+ * Harness log: first runs failed on byte-column regex + self-match +
+ *   downstream-load windows + previous-function tail (see PROGRESS s1022
+ *   finding 4); classifier fixed to strip to text after last tab, rerun clean.
+ */
+
+
+/* session1023 (2026-12-11): a7980/a7b20 INF-rescale closure
+ * (session1023.py TOTAL FAILS=0, 63 PASS; scout session1023_scout_out.txt).
+ * Premise tested: session1021 heal zeroes only NaN; arg7==0/nonzero-vec
+ *   gives +-INF/NaN post-div. Arm trace (a7980; a7b20 identical shape):
+ *   divss trio @a79be/79c9/79d3 -> len2=+inf -> comiss xmm2,xmm0 @a7a16
+ *   does NOT jbe (inf > radius^2) -> call 0x140175690 @a7a20 normalizes
+ *   in place (inf/inf = NaN per component; NaN len -> its (1.0f,0,0)
+ *   fallback @175707, [0x140bb434c]=1.0f) -> xmm6 re-scale
+ *   @a7a2b/35/3f -> UNCONDITIONAL xmm7 re-scale @a7a43/47/4b (jbe
+ *   @a7a19 lands AT @a7a43; no branch/call rescale..heal) -> heal x3
+ *   @a7a61-97 -> cmd (0,0,0). Zero-vec arm: jbe skips normalize,
+ *   rescale 0*0=0. So no +-INF/null/NaN reaches the 0x30 cmd or the
+ *   ring publish (a7980 tail jmp 0x1408f4750 @a7b15; a7b20 inline
+ *   div r8d @a7ce0 grow-gated, ret @a7d0a). 175690 pins: ucomiss
+ *   0,len2 @1756da/ja fallback @1756dd/sqrtss @1756e2; comiss len,0
+ *   @1756f3/jbe fallback @1756f6; divss trio @1756f8/fc/700; stores
+ *   [rbx]/[rbx+4]/[rbx+8] @175716/71b/720. Missed caller 33c790 arg7
+ *   interval (33c8e0..33c915): 11 insns, zero call/[rax-0x48]/
+ *   [rsp+0x30] clobber; sole [rax-0x48] ref in owner == @33c8e0.
+ * Harness log: 2 first-run FAILs (scout-window included len-square
+ *   mulss @a7a12/@a7bb7; mnem() crash on empty-text insns) + 1 width
+ *   constant (10 vs 11) -- all harness, rerun clean.
+ */
+
+/* ===== session1024: ring tail-div divisor closure (8e2260 exits + a7980/a7b20 tails) =====
+   Premise closed: session1023's "grow-floored nonzero modulo" gloss for
+   div r8d @0x1408f4797 (tail callee) / @0x1401a7ce0 (a7b20 inline) was
+   asserted from a scout dump; session1023.py never loaded 8e2260/8f4750.
+   session1024.py TOTAL FAILS=0, 44 PASS. No recipe change. */
+
+/* --- 0x1408e2260 ring_vec_resize, logical body [0x1408e2260,0x1408e235d).
+   .pdata head is a 21-byte fragment (..0x1408e2275); end pinned by
+   ret @0x1408e235c + int3 pad. Ring layout: {arr+0x00, cap+0x08, base+0x0c, count+0x10}. */
+struct pw_ring_vec_8b {            /* session1024, offsets in a ring header pointed to by rcx */
+    void    *arr;                  /* +0x00 */
+    uint32_t cap_modulo;           /* +0x08  the div r8d divisor in both tails */
+    uint32_t base_idx;             /* +0x0c */
+    uint32_t count;                /* +0x10 */
+};
+/* 8e2260 exits:
+   - cmp edx,[rcx+0x8] @0x1408e226c / je 0x1408e2356 @8e226f : edx==cap, NO store.
+   - test edx,edx @8e227a / je 0x1408e2341 @8e227c : edx==0 arm.
+       mov rcx,[rcx] @8e2341; call 0x1409b6ac0 @8e2344 (free arr);
+       mov [rdi],rbp(=0) @8e234b; mov [rdi+0x8],esi(=0) @8e2353; shared epilogue.
+   - fresh arm: alloc edx*8 via 0x1409b6adc @8e228d; memcpy wrapped
+     segments @8e22e2/@8e22f9 (split) or @8e230c (linear);
+     mov [rdi+0xc],0 @8e2314; free old @8e231b; mov [rdi],rbp @8e232f;
+     mov [rdi+0x8],esi @8e2337; ret @8e2340.
+   Sole [rdi+0x8] stores in body == {@8e2337 fresh, @8e2353 zero-arm}.
+   => cap==0 after 8e2260 iff called with edx==0 (or cap was already
+      0 and edx==0==cap early-out). Sibling 0x1408e1930 (24B elem):
+      same shape, stores @0x1408e1a18 fresh / @0x1408e1a34 zero-arm. */
+
+/* --- tail callee 0x1408f4750 (a7980 tail-jmp target), ring at rcx */
+   /* mov ecx,[rcx+0x10] @8f4760 (count); mov r8d,[rbx+0x8] @8f4763 (cap);
+      cmp ecx,r8d @8f4767 / jne 0x1408f4789 @8f476a (SKIP-grow arm);
+      lea edx,[r8+r8] @8f476c; mov eax,0x20 @8f4770; cmp edx,eax @8f4775;
+      cmovb edx,eax @8f477a => edx=max(2cap,0x20)>=0x20;
+      mov rcx,rbx @8f4777; call 0x1408e2260 @8f477d;
+      mov ecx,[rbx+0x10] @8f4782; mov r8d,[rbx+0x8] @8f4785 (RELOAD);
+      [merges at 8f4789] inc ecx @8f478c; ... xor edx,edx @8f4795;
+      div r8d @8f4797; mov rax,[rbx] @8f479a; mov [rax+rdx*8],rdi @8f479a2... 
+      Grow-arm divisor >=0x20 by 8e2260 exit map above. Skip-arm divisor
+      is the pre-loaded cap; virgin ring (count==cap==0) takes grow arm. */
+
+/* --- a7b20 inline tail, ring at [rdi+0x30], cap [rdi+0x38], count [rdi+0x40] */
+   /* mov ecx,[rdi+0x40] @a7ca8; mov r8d,[rdi+0x38] @a7cab;
+      cmp ecx,r8d @a7caf / jne @a7cd2 @a7cb2;
+      lea edx,[r8+r8] @a7cb4; mov eax,0x20 @a7cb8; cmp edx,eax @a7cbd;
+      cmovb edx,eax @a7cbf; lea rcx,[rdi+0x30] @a7cc2; call @a7cc6;
+      mov ecx,[rdi+0x40] @a7ccb; mov r8d,[rdi+0x38] @a7cce (RELOAD);
+      inc ecx @a7cd2; mov [rdi+0x40],ecx @a7cd4; ... div r8d @a7ce0.
+      Identical grow-floor; load<cmp<div (session1024.py E6). */
+
+/* --- grow-caller census (window classifier, NOT full edx dataflow):
+   3060 direct call 0x1408e2260 sites whole-text. In audio range
+   [0x1401a0000,0x1401c2000): 93 sites, ALL grow (lea edx,[r+r*1] +
+   cmovb 0x20 within 8) or shrink (shr edx,1 + cmp 0x20 guard within
+   12; 7 sites, edx=cap>>1>=16). Zero +0x408-window hits (poolB
+   negative re-pinned J1). Explicit edx==0 callers of 8e2260 exist
+   somewhere whole-text (teardowns) but never from the two audio
+   tails (their edx=max(2cap,0x20)). */
+
+/* --- 175690 ja-limb (explicit NON-claim, bounded downstream):
+   ucomiss xmm0,xmm2 @1756da / ja @1756e8 @1756dd / sqrtss @1756e2 /
+   jmp @1756f0 @1756e6. INF len2: ja NOT taken (CF=ZF=0) -> sqrtss
+   (+inf)=+inf -> divss inf/inf=NaN. NaN/neg len2: ja taken ->
+   call 0x1409db3e4 @1756eb; xmm0 return feeds comiss @1756f3 ->
+   divss trio or (1,0,0) fallback @175707. Return DOMAIN of
+   9db3e4 NOT pinned (CRT helper); bounded by a7980 rescale+heal
+   (session1023). Do not cite "ja limb == (1,0,0)". */
+
+/* session1025: generic ring header invariant + teardown exit table (body-closed).
+   Header {qword arr+0x00, dword cap/mod+0x08, dword baseIdx+0x0c, dword count+0x10}
+   (8B-elem family 8e2260/8f4750/8d8ed0/8d8fc0/8d8d70/8d2320/8ba040; 0x98-elem twin 8d88d0).
+   Invariant: count==0 <=> cap==0 on every reachable state (virgin (0,0) -> first
+   push takes grow arm edx=max(2cap,0x20); count>0 => cap>0). Writers:
+     - push tails (8f4750/a7b20 voice-queue rings): grow-or-skip, count++ AFTER
+       grow decision with cap>=0x20 on the grow arm; skip arm needs count!=cap.
+     - resize 8e2260: cap stores ONLY @8e2337 (fresh, =edx) / @8e2353 (zero-arm,
+       =0); count NEVER written (sole ref is LOAD @8e22bb). Explicit edx==0 is
+       the sole desync constructor -- no in-range caller does it (93 callers:
+       86 grow lea+cmovb, 7 shrink canonical guarded blocks, edx>=17).
+     - erase 8d8ed0: count-- @8f63; zero arm free @8f74 + [base]=0 @8f7b +
+       [cap]=0 @8f7e (dword pair); shrink @8f91-a1 guarded.
+     - shift-erase 8ba040: same shape @ba097 / @ba09c-ad / @ba0b6-cb (tail-jmp).
+     - pop-front 8d2320: count-- @d2358; zero arm @d2363-6d; shrink @d237f-92.
+     - destroy 8d8d70 / 8d88d0: count-guard; nonzero-cap triple @8d8dd5-dc /
+       @8d8931-38 (incl. qword [hdr+0x8]=0 covering cap+baseIdx lanes);
+       zero-cap arm qword [hdr+0xc]=0 @8d8de1 / @8d893d (count lane stays 0).
+     - clear-all 8d8fc0: leg1 pair @8d9017-28, unconditional qword [hdr+0xc]=0
+       @8d902b (baseIdx+count), leg2 pair+count @8d9035-44, zero-state @8d9054.
+   Audio positional rings: a7980 owner+0x30 (rbx=rcx @a799f, lea @a7af5 ->
+   8f4750 tail-jmp @a7b15); a7b20 owner+0x30 (rdi=rcx @a7b44, refs @a7ca8-ce3).
+   Zero-init obligation lives in owner ctors (not walked; symptom-gated).
+   175690: ucomiss/ja @1756da-dd covers NEGATIVE len2 only (ja = CF=ZF=0);
+   NaN len2 (ZF=PF=CF=1 unordered) falls through sqrtss -> comiss jbe -> (1,0,0).
+   len2 is sum-of-squares => ja limb (9db3e4) unreachable from 175690.
+   9db3e4 = CRT checked sqrtss: NaN->9d5a24, neg-nonzero->error leg (qNaN
+   0xffc00000 @9db437 + reporter 9d58d4), salvage sqrtss @9db478.
+*/
+
+/* --- session1026: 175690 sqrtss dest + len2 domain; 175740 vec3_distance twin;
+   a7b20 owner-ctor obligation (no in-owner header zero-init).
+   175690: xorps xmm0 @1756df; sqrtss xmm0,xmm2 @1756e2 (dest = the comiss
+   operand @1756f3; fall-through path sqrtss->jmp @1756e6->xorps xmm1
+   @1756f0->comiss has ZERO xmm0 defs). ja limb (movaps @1756e8 + call 9db3e4
+   @1756eb) converges @1756f0. NaN len2: sqrtss(NaN)=NaN in xmm0 ->
+   comiss NaN,0 unordered -> jbe (1,0,0) @1756f6. +inf len2: sqrtss=+inf ->
+   comiss not taken -> divss trio inf/inf=NaN components -> stored NaN
+   (a7980 heal zeroes downstream). len2 emulation (f32 mulss/addss):
+   finite/zero/-0/inf/NaN/huge(1e19^2)/denormal(1e-30) -> ja=False in all
+   cases; sum-of-squares <0 impossible. Stores [rbx]/[+4]/[+8] @175716/71b/720.
+   175740 vec3_distance (no .pdata row; entry after int3 @17573b-3f, ret
+   @17577f, ja-jmp 9db3e4 @175783): self-squares @17575c/760/764; NO comiss
+   gate -- NaN len returns NaN dist in xmm0 to callers @6dbb51/@856611.
+   Harness log (no result rides on buggy versions): B26 linear-slice FAIL
+   (slice included unreachable ja block -- CFG paths re-checked B26a-d PASS);
+   C10 substring FAIL ('comiss' in 'ucomiss' @175773) -- mnemonic-exact
+   recheck: comiss==[] ucomiss==[@175773].
+   Owners (a7b20, 10 callers): rcx=owner whole (zero lea +0x30 backwalks);
+   owner bodies have NO header zero-init at +0x30/+0x38/+0x3c/+0x40 -- hits
+   are stack slots or element zeroing (@3a8ecb/@424e49/[rax+0x30] @355090
+   fresh-alloc field stores @355079-0ca). Obligation sits in owner alloc/ctor
+   callees (not walked; symptom-gated). TYPES-D unchanged otherwise. */
+
+/* --- session1027: 175740 caller NaN split + @33c915 arg7 closure (no recipe change).
+   @856611 (owner 0x140855e20 host dispatcher): dist/[rbx+0x10] -> cvtss2sd
+   -> comisd (1.0-dist),0.0 ja-skip semantics: NaN -> ja NOT taken ->
+   gain=xmm10=0.0 -> best-compare jbe skip. Self-neutralizing.
+   @6dbb51 (owner 0x1406d695c mega dispatcher): ZERO comiss/ucomiss in
+   (call,bb80]; dist-dist^2/xmm6 unfiltered -> mulss xmm6,(xmm7*xmm8) ->
+   175510. NaN propagates at this site only. xmm6 divisor chain ends
+   mulss xmm6,xmm7 @bb35 (xmm7=ret of 173ff0 @bb1c).
+   @33c915 a7980: fragment 33c7e2..33c926; arg7=100.0f via
+   movss [rax-0x50],xmm1 @33c8f1 (const [bb4c18] @33c8e9); byte arg
+   [rsp+0x20] @33c911; callee [rsp+0xa0] load @a79b5 = PE [rsp+0x28].
+   [rax-0x50]<->[rsp+0x28] alias NOT executed (H entry owns rax def).
+   Twin extent: 175740..175788 comiss==0/ucomiss==1; .pdata gap both
+   175740 and 175790 (tuple 175690/17573b/175820). Call census == 2. */
+
+/* --- session1028: @33c915 arg reversal + 175510 verbatim store (no recipe change).
+   Frame (both twins): [rsp+0x10]/[rsp+0x18] callee-saves at entry, push rdi,
+   sub rsp,0x60 => callee[rsp+0xa0]=caller[rsp+0x30]=arg7 DIVISOR,
+   callee[rsp+0x98]=caller[rsp+0x28]=arg6 RADIUS (a7b20 radius load @a7bab).
+   Caller 33c790: rax=rsp @790, sub rsp,0x78 @793 (row begin 33c790; the
+   33c7e2..33c926 .pdata row is a split tail of the same logical fn) =>
+   [rax-0x50]=caller[rsp+0x28]=RADIUS=100.0f [bb4c18] @33c8e9/f1;
+   [rax-0x48]=caller[rsp+0x30]=DIVISOR=[rcx+0x1e0] @33c8d5/e0.
+   rax-write census [790,915]=={@790,@909}; zero calls (793,915); sole rsp
+   mod == sub @793. Session1027's @33c915 'arg7=100.0' REVERSED: divisor is
+   the field; (0,0,0) bound applies when field==0.0. Alias hedge closed.
+   175510 vec3_store3 (gap fn, no .pdata row): [rcx]=xmm1/[rcx+4]=xmm2/
+   [rcx+8]=xmm3, ret @175521, zero tests -- NO heal; NaN xmm6 via @bb91/94
+   lands verbatim. Distinct const addrs: [bb4c18]=100.0f, [bb434c]=1.0f. */
+
+/* --- session1029: @bb97 store provenance + consumer + divisor-zero arm (no recipe change).
+   @bb97 (owner 0x1406d695c..0x1406dd2de): rcx=[rbp-0x50] (lea @bb8d, no def
+   bb8d..bb97); xmm1=xmm2=xmm6 @bb94/bb91; xmm3=xmm14=1.0f @bb89 (load
+   [bb434c]=1.0f @6d4ed4; no xmm14 def 6d4ed4..bb02 linear; callee-saved).
+   Store (g,g,1.0) verbatim via 175510 -- z is NEVER NaN here. Consumers:
+   gather 1772e0 @bba6 (rdx=rax @bb9c, rcx=[rbp+0x360]) diagonalizes verbatim;
+   matvec 1773a0 @bbe4 (rcx=[rbp+0x2e0], rdx=[rbp+0x688], r8=[rbp+0x360])
+   mulss/addss over it; copy 175530 @bbca verbatim. (bb97,bc7c] zero tests.
+   Divisor arm: xmm6=(1-[r15+0x770]*0.5)*[r15+0x8e0]*0.25*expf(...) @bb1f-35
+   (xmm12=0.5 [bb413c], xmm9=0.25 [bb403c], xmm14=1.0f); expf positive-finite
+   for finite input (thunk 173ff0 -> 9da2b0); xmm6==0 iff a field factor is 0
+   (or underflow). Then divss xmm1/xmm6 @bb5d = +inf/NaN, subss @bb61 =
+   -inf/NaN, maxss(xmm11=0) @bb69 = 0 (MAXSS NaN->src2), mulss @bb80 = 0.
+   Upstream gate: len2 via 175660 @baaa, comiss/jbe @baaf/bab3 skips chain.
+   Pre-chain: maxss clamps @baeb/baf3, mulss [rbx+0x2c] @baf8, addss xmm14
+   @bafd, expf @bb02 feeds xmm7 @bb1c. All callees gap fns (no .pdata). */
+
+/* ==== session1030: @bb-chain owner seam + xmm dominance + divisor sign grid + consumer chain ==== */
+/* Logical body = .pdata rows 0x1406d4de0..0x1406d695c + 0x1406d695c..0x1406dd2de (adjacent;
+   @6d695c fall-through only: je @6d6956 taken-loop else spill @695c; 0 refs, 0 rets in tail).
+   xmm14: 1 def @6d4ed4 movss [0x140bb434c]=1.0f; 0 bypass branches (src<load<tgt<=@bb89).
+   xmm11: 3 defs -- xorps @6d5369 (row1), movss [rcx+0x75c] @6d9cbf (arm-B, use=movss [rsp+0x30] @6d9e9d),
+          xorps @6d9ebe (arm-B exit -> jmp @6da17e). Arm-A (@9ed3 via je @6d9be5/jne @6d9bf3 on
+          [r15+0x83b]/[r15+0x83c]): 0 defs. Arm-B never crosses @9ebe by branch. => xmm11==0 at @bb65.
+   Divisor sign grid (dist>0): g=+0.0->clamp 0 | g=-0.0->+inf | g=+inf->dist | g=-inf->dist |
+          g<0 finite->dist-q>dist unhealed | NaN->0. Store (g,g,1.0) @bb97.
+   xmm6=-0.0 reachability: [r15+0x770]==2.0f (1-x==+0.0 via subss @bb23) & [r15+0x8e0]<0
+          (mulss @bb27), OR negative product * expf-underflow +0.0 (@bb02 clamped input, @bb35).
+   Consumer chain: 175510 store -> 1772e0 gather -> 176860([rbp+0x360] init @bb84) -> 1773a0 matvec
+          @bbe4 -> 178190 copy9 -> [rbp+0x3a0] = 68b280 stack arg; [rbx+0x20..28]->[rbp-0x60] ->
+          175690 normalize @bc0c -> 8f26c0 minss(expf,1.0) @bc18 -> [rbp-0x20] @bc21 ->
+          1755b0 scale @bc2a -> [rbp+0x30] @bc47 = 68b280 r8; r9=[rbp-0x30] @bc43;
+          rcx=[r13+0x1db0] @bc5e, rdx=[r13+0x2850] @bc53; call 68b280 @bc7c.
+   68b280 GL reading: handles [rcx+0x30]/[rax+0x8], binds 0x8892/0x8893, types 0x1406/0x1403,
+          tail-jmp .data dispatch slot @68b3ab (runtime-filled; statics near: glDrawElements
+          @0x140a97658, glStencilMask @0x140a97720). Callee rows: 1773a0/68b280 row-covered;
+          176860 row 0x140176860..0x1401768b9; 1755b0/177920/1778a0/178190/1751a0/175190/8f26c0 gap. */
+
+/* --- session1031f: 1773a0 slot-map correction + rcx-reuse + xmm7/xmm8 provenance (no recipe change).
+   1773a0 (row 0x1401773a0..0x140177653): [r8+*] reads == [rdx+*] reads == [rbx+*] stores ==
+   {0,4,8,c,10,14,18,1c,20} INCL base forms [r8]@1773bd / [rdx]@17743f / [rbx]@1774ef
+   (session1031.py D1-D3 FAILs were harness regex missing base forms; corrected here).
+   ZERO branches, ret @177652, sole call 176860 @177482. rcx dest-writes == NONE (sole
+   mention mov rbx,rcx @1773b0) => rcx at @177482 == caller out [rbp+0x2e0] (lea @bbdd);
+   176860 identity-inits that buffer BEFORE the first [rbx] store @1774ef.
+   Gather 1772e0: exactly 7 [rcx] stores (not 10): [rcx]=[rdx]@ec, qword+4=0@f0, dword+c=0@f4,
+   [rcx+0x10]=[rdx+4]@f7, qword+0x14=0@fc, dword+0x1c=0@300, [rcx+0x20]=[rdx+8]@303.
+   xmm7: ONE def @bb1c (expf ret), ZERO defs (bb9d,bc18] => bc15 fminf arg = expf(ret) clamped
+   by xmm14=1.0 @bc11 (min(expf,1.0)); 1773a0/175690 save+restore xmm7 (callee-saved).
+   xmm8: sole def movss xmm8,[0x140bb3de4]=0.0125f @ba7d, ZERO defs in chain; use mulss @bb7b.
+   1778a0 is NOT a no-op: full identity on [rbp+0x3a0] @bbab/b2; its +0x30 row (0,0,0) copied to
+   [rbp] via 177920+175530 @bbb7..bbca. Matvec args r8=[rbp+0x360] rdx=[rbp+0x688] rcx=[rbp+0x2e0]. */
+
+/* session1032: 175740 second-caller + 855e20 xmm7 clamp + cd038 store census.
+   @856611: rcx=[rbx+0x18] (lea @56606), rdx=[rbp+0x290] (lea @5660a); divss xmm0,[rbx+0x10]
+   @56616; cvtss2sd @5661b; movaps xmm1,xmm9 @5661f (xmm9=1.0f64 [bb4640] @55f11);
+   subsd xmm1,xmm0 @56623; comisd xmm1,xmm10 @56627; ja @5662c (xmm10=0.0 xorps @55f1a);
+   movaps xmm1,xmm10 @5662e on NaN; cvtsd2ss xmm6,xmm1 @5664f (best update, NOT xmm7).
+   xmm7 pre-loop clamp (owner 855e20..85e91c): entry movss xmm7,[bb5328]=-pi @55f54;
+   movaps xmm7,xmm9 @5652a; subsd xmm7,xmm2 @5652e (xmm2=cvtps2pd(xmm1), xmm1=cvtsd2ss
+   (176060 ret)/15.0 [bb4b24] @5651b-23); comisd xmm7,xmm10 @56532; ja @56537 -> ceil
+   comisd xmm9,xmm7 @5653f / ja @56544 else movaps xmm7,xmm9 @56546; floor movaps xmm7,xmm10
+   @56539. xmm7 defs before @56627 == [55f54,5652a,5652e,56539,56546] (P6b1).
+   cd038 divisor: test ecx,ecx @56563 (ecx=[r15+0xcd040]) / je @56565 guards div @5657b;
+   second div @566be unguarded in-owner (r14d checked @5669f/a8). Whole-text stores to
+   +0xcd038/+0xcd03c/+0xcd040 == 0 each (P6d3). @bb97: rcx=[rbp-0x50] @bb8d; xmm3 chain
+   defs [ba90,bb97) == 1 (@bb89 movaps xmm14); (bb97,bc18] zero comiss + zero xmm7 defs. */
+
+/* session1034: cd038/cd03c/cd040 ring-triple closure (divisor premise; session1034.py TOTAL FAILS=0).
+   855e20 (0x140855e20..0x14085e91c): r15 == entry rcx (sole def mov r15,rcx @140855ec0 in
+   [855e20,@5657b]); divs @14085657b/@1408566be read [r15+0xcd038], dividend EAX=[cd03c]+idx
+   (@56570/577 edi, @566b2/b9 r14d), EDX==0 (xor @56579/@566bc) => quotient fits.
+   Guards: count [cd040] neighbours only (test @56563/je @56565; tail inc edi @566659,
+   mov ecx,[cd040] @56665b, cmp edi,ecx @566662, jb @566664->@56570); div2 index-valid
+   (cmp r14d,ecx jae @566a2 / cmp -1 je @566ac). cd038 NEVER tested.
+   Twin divs in owner 0x14086a4c0..0x14086cf9a @14086c8ac/@14086c9b0 (xor edx @c8aa/c9ae;
+   guard test [cd040] @c893/89a/89c je @c8e5; r15 re-based via lea [rbx+0xcdac8] @86ae2c /
+   [r8+0xccfb0] @86b164 => embed base, NOT audio mgr+small). Whole-text: cd038 refs=4 (divs),
+   cd03c=4, cd040=5; broad store-form refs +0xcd020..+0xcd048 == 0 (ctor/computed init unwalked).
+   Second ring @86c209/@86c2cf div [r15+0xcd020] noted, unwalked (owner lane). No symptom; no fix. */
+
+
+/* session1035: patched-image .pdata/EH coverage of #24/#28ii caves (session1035.py TOTAL FAILS=0, 16 PASS).
+   Cave coverage (applied bytes): gap pads 0 bytes (@289081/@289fa2/@ab5d7/@aba64/@ac8b1/@abae3/@ac7c2/@ac7d5);
+   inside-owner pads exactly 1 byte (row ends pad+1: @289f23 289de0..289f24, @289ba0 289a10..289ba1,
+   @ace30 acca0..ace31, @abf75 abbd0..abf76). Cave-call returns @289086/@ac7c9/@abf7a: owner None.
+   Owners 2895e0/ab5e0 + callee 8d8cf0: UNW_FLAG_EHANDLER(2) handler RVA 0x9a0900 (VA 1409a0900,
+   row ..1409a09bf 191B, calls 99fe24/9a19b8/9a3804, no RaiseException ff15). Callee 9b6ac0 flags=0.
+   Zero __CxxThrowException imports; zero RaiseException (ff15->[140a97200]) at depth<=2 from
+   8d8cf0{8d4d90,8d8e40,95c65c}/9b6ac0{9aa8a4}. s1033 'jb 72 84' gloss corrected to 72 79 (+121). */
+
+/* session1036: whole-text poolB closure (session1036.py+b/c/d.py; first pass
+   FAIL P4a harness bisection expectation only, rerun clean; d.py first
+   version hung on linear .pdata lookup -- killed, bisect rewrite clean).
+   Censuses over session999_exefull_intelraw.txt (2,701,442 insns):
+   [reg+0x408]=343, [reg+0x410]=420, [reg+0x418]=375(outside-D 372),
+   lea+0x408=43, lea+0x3d8=34, lea+0x2c8(non-stack)=47,
+   grow near408(14-insn window): 8e2260 10 (bd198 + 9 outside D),
+   8e14a0 3 (all outside D), others 0. memcpy whole-text=14495, susp(12)=16.
+   rep movs whole-text=15349 (CRT bodies, not sites).
+   lea408->grow whole-text EXACTLY 2: bd170 (app+0x908) + 4ac302 (rsi-family).
+   lea408->memcpy 3 sites @7cd7e1/805/838 = msvc-string idiom on [rbp+0x408]
+   frame slot (17ca10 reserve + 9a1120), not a ring.
+   Grow-near outside-D classified: @394abe div [rdi+0x3d8] + @394b9d div
+   [rdi+0x408] (rdi-scalar ring, +0x10 shift vs poolB_P-base; base not mgr);
+   @4a40e3/@4a4bd5 (0x40800000 float const, window coincidence);
+   @4bf16e/@4c5b09 (rax=[rbx/rdi+0x408] LOAD then unrelated ring grow);
+   @554e82 (mov ecx,0x408 = alloc size const; ring [rbp+0x8] frame local);
+   @7057c4 (lea rax,[rip..] 0x140b0e3b8 vtable; ring [r15+0x30]);
+   @4c1658 (rcx=[r14+0x18]); @4cf165 (rbx=[r12+0x3d8] other-obj ring);
+   @815620 (mov edx,0x408 = free size const). NONE computes mgr+0x408.
+   memcpy suspects (16): all msvc-string reserve(17ca10)+copy(9a1120) with
+   dest = [obj+0x8] buffer or [rbp+0x3d0/400/408] frame string, OR frame copy
+   @750bf0 (rcx=[rbp+0x350], r8=0x80). Zero ring-header bulk inserts.
+   Stores whole-text to [reg+0x3d8] == 0. 0x500-translation heuristic (session1036
+   P4a) returned 32 mixed lea/add/sub-0x500 sites near a 0x908/0x408 reference;
+   those 32 are NOT established as mgr-feeders (loose proximity heuristic,
+   see session1037 correction). Governing proof of "no mgr feeder" is the
+   lea+0x408->grow whole-text census (session1036b: exactly 2 sites, both
+   non-mgr: @bd170 app+0x908, @4ac302 rsi-family) + stores-to-[reg+0x3d8]==0.
+   Verdict: poolB_P(mgr+0x3d8) ring header {base+0x408,mod+0x410,baseIdx+0x414,
+   count+0x418} written ONLY by ctor zero (@bbe63/66/6a via [rbx+0x30]);
+   a9c40 (sole caller ac120 @ac275) always takes count==0 skip. DEAD. */
+
+/* session1039 (2026-12-11): #438 ASLR/.reloc premise CLOSED (session1039.py
+   TOTAL FAILS=0, 12 PASS; pefile .reloc walk + raw bytes + .pdata).
+   Premise: fix #438's fallbacks (mov eax,[ds:0x28c] @0x1405ec199 and the
+   null-deref BYTE [rax+0x274] @0x1405ec1c7) were classified page-0 AVs from
+   the objdump absolute operand alone; never checked whether the loader
+   rebases them. The exe has DYNAMIC_BASE (DllChars 0x8160) at preferred
+   ImageBase 0x140000000, so the question is binary, not gloss.
+   Result: .reloc (RVA 0xd78000, size 0x16554) holds 44,846 entries
+   (44,736 DIR64 type10 + 110 ABSOLUTE type0 padding); ZERO cover the
+   disp32 field at RVA 0x5ec19c (insn +3) -- the byte pattern
+   8b04258c020000 occurs exactly once whole-file (file off 0x5eb599) and
+   no relocation page even contains 0x5ec19c. The absolute read is
+   UNRELOCATED: under any load base a void chain-B faults at VA 0x28c.
+   RVA 0x28c sits in no section (.text begins RVA 0x1000) -- it is the
+   PE-header page, so there is no rebased-to-Base+0x28c benign-read
+   alternative either. Both #438 sites sit in owner row
+   0x1405ebd20..0x1405ef214 (BeginAddress 6208800 = 0x5ebd20).
+   Live twin mov eax,[rdx+0x28c] @0x1405ec18a reads the +0x90 holder's
+   pointee (guarded); chain-A void path still skips the stores
+   (session977) so #438 stays LATENT/code-review only. NO recipe change,
+   no new fix number. Recorded so no future session re-opens "maybe the
+   loader rebases it". */

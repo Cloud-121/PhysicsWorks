@@ -9,7 +9,7 @@ right line to `ghidra/overrides.txt`.
 | --- | --- | --- |
 | 0x14008dfa0 | `platform_glfw_teardown` (A) | `platform_glfw_teardown_thread` (I) |
 | 0x14008e5f0 | `platform_glfw_ensure_initialized` (A) | `platform_glfw_ensure_initialized_thread` (I) |
-| 0x14008fce0 | `mm_application_kernel_section_network_noop` (A) | `shared_void_noop_stub` (E), `c_server_to_client_event_despawn_tornado::serialize_s557_f` (F), `shared_void_noop_stub` (G), `shared_void_noop_stub` (H), `c2s_empty_serialize_f_thread` (I), `s2c_wire5c_codec_ring_screen` (J) |
+| 0x14008fce0 | `mm_application_kernel_section_network_noop` (A) | `shared_void_noop_stub` (E), `c_server_to_client_event_despawn_tornado::serialize_s557_f` (F), `shared_void_noop_stub` (G), `shared_void_noop_stub` (H), `c2s_empty_serialize_f_thread` (I), `shared_empty_ret_serialize_ring_screen` (J) |
 | 0x140090740 | `glfw_platform_swap_buffers_wgl` (H) | `glfw_win32_swap_buffers_thread` (I) |
 | 0x1400907d0 | `glfw_platform_set_swap_interval_wgl` (H) | `glfw_platform_set_swap_interval_thread` (I) |
 | 0x1400908b0 | `glfw_win32_wgl_getproc_dispatch` (D) | `glfw_win32_function_loader` (G) |
@@ -127,6 +127,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140173ef0 | `memmove_from_begin_return` (E) | `memmove_from_begin_return_thread` (I) |
 | 0x140173f50 | `stream_compare_via_global` (E) | `stream_compare_via_global_thread` (I) |
 | 0x140173fb0 | `stream_global_singleton_fetch` (E) | `stream_global_singleton_fetch_thread` (I) |
+| 0x140173ff0 | `expf_thunk` (D) | `float_sin_thunk` (E) |
 | 0x140174020 | `std_runtime_error_ctor_from_cstr` (E) | `std_runtime_error_ctor_from_cstr_thread` (I) |
 | 0x140174070 | `std_range_error_ctor_from_cstr` (E) | `std_range_error_ctor_from_cstr_thread` (I) |
 | 0x140174170 | `std_system_error_ctor_code_string` (E) | `std_system_error_ctor_code_string_thread` (I) |
@@ -151,11 +152,18 @@ right line to `ghidra/overrides.txt`.
 | 0x140174bb0 | `float_wrap_range_floor_multiple` (E) | `float_wrap_range_floor_multiple_thread` (I) |
 | 0x140174f30 | `ticket_gate_wait_turn` (D) | `ticket_gate_wait_turn_thread` (I) |
 | 0x140174fb0 | `ticket_gate_advance_and_release` (D) | `ticket_gate_notify_next` (E), `ticket_gate_notify_next_thread` (I) |
+| 0x140175190 | `vec2_store2` (D) | `float_vec2_set_from_sse` (E) |
+| 0x1401751a0 | `qword_zero_init_ptr` (D) | `float_vec2_zero_8b` (E) |
 | 0x1401751b0 | `float_vec2_copy` (E) | `pair_float_copy8_f` (F) |
 | 0x140175210 | `float_vec2_normalize_in_place` (E) | `float_vec2_normalize_in_place_thread` (I) |
 | 0x1401752b0 | `float_vec2_angle_between_robust` (E) | `float_vec2_angle_between_robust_thread` (I) |
 | 0x140175500 | `vec3_zero_12b` (B) | `vec3_zero_12b_f` (E), `vec12_zero3` (H) |
+| 0x140175510 | `vec3_store3` (D) | `float_vec3_set_from_sse` (E) |
+| 0x140175530 | `vec3_copy_ctor` (D) | `float_vec3_copy` (E) |
+| 0x1401755b0 | `vec3_scalar_scale_multiply` (D) | `float_vec3_mul_inplace_by_vec` (E) |
+| 0x140175660 | `vec3_len2` (D) | `float_vec3_length_squared` (E) |
 | 0x140175690 | `vec3_normalize_inplace_Bcost` (B) | `vec3_normalize_in_place` (D), `vec3_normalize_in_place` (H), `vec3_normalize_in_place_thread` (I), `vec3_normalize_inplace` (J) |
+| 0x140175740 | `vec3_distance` (D) | `float_vec3_distance` (E), `vec3_distance_ring_screen` (J) |
 | 0x140175820 | `float_vec3_rotate_about_z` (E) | `float_vec3_rotate_about_z_thread` (I) |
 | 0x140175b50 | `vec3_scale_store` (B) | `float_vec3_scale_by_scalar` (E), `float_vec3_scale_by_scalar` (H) |
 | 0x140175e40 | `vec3_store3` (B) | `double_vec3_set_from_sse_regs` (E), `double_vec3_set_from_sse_regs` (H) |
@@ -163,8 +171,10 @@ right line to `ghidra/overrides.txt`.
 | 0x140175e80 | `audio_vec3_double_add_inplace` (D) | `double_vec3_add_inplace` (E) |
 | 0x140175fb0 | `double_vec3_normalize_in_place` (B) | `double_vec3_normalize_in_place_thread` (I) |
 | 0x140176060 | `double_vec3_distance` (E) | `vec3_double_distance_f` (F) |
+| 0x1401761d0 | `vec3d_to_vec3f_convert` (D) | `double_vec3_to_float_vec3` (E) |
 | 0x1401763f0 | `pack4_bytes` (B) | `pack_4bytes_to_dword` (H), `pack_4bytes_to_dword` (J) |
 | 0x140176600 | `color_rgb_bytes_from_hsv_floats` (E) | `color_rgb_bytes_from_hsv_floats_thread` (I) |
+| 0x140176860 | `mat3x4_identity_init_zcheck` (D) | `mat3_identity_init` (H) |
 | 0x1401768c0 | `float_mat3x3_zero_then_copy` (E) | `float_mat3x3_zero_then_copy_thread` (I) |
 | 0x1401769a0 | `float_mat3x3_mul_inplace` (E) | `float_mat3x3_mul_inplace_thread` (I) |
 | 0x140176bd0 | `float_mat3x3_inverse` (E) | `float_mat3x3_inverse_thread` (I) |
@@ -173,14 +183,18 @@ right line to `ghidra/overrides.txt`.
 | 0x140177070 | `float_mat3x3_from_axis_angle` (E) | `float_mat3x3_from_axis_angle_thread` (I) |
 | 0x1401771c0 | `float_mat3x3_rotation_about_x` (E) | `float_mat3x3_rotation_about_x_thread` (I) |
 | 0x140177230 | `float_mat3x3_rotation_about_y` (E) | `float_mat3x3_rotation_about_y_thread` (I) |
+| 0x1401772e0 | `float3_to_mat3x4_gather` (D) | `float_mat3x3_diag_from_vec3` (E) |
 | 0x140177310 | `float_mat3x3_transpose_mul_vec3` (E) | `float_mat3x3_transpose_mul_vec3_thread` (I) |
-| 0x1401773a0 | `float_mat3x3_mul_compose` (E) | `float_mat3x3_mul_compose_thread` (I) |
+| 0x1401773a0 | `mat3x4_vec3_multiply` (D) | `float_mat3x3_mul_compose` (E), `float_mat3x3_mul_compose_thread` (I) |
 | 0x140177660 | `float_mat3x3_inverse_mul_vec3` (E) | `float_mat3x3_inverse_mul_vec3_thread` (I) |
+| 0x1401778a0 | `mat3x4_identity_init` (D) | `matrix4x4_identity_init` (H) |
 | 0x1401779c0 | `float_mat4x4_inverse` (E) | `float_mat4x4_inverse_thread` (I) |
 | 0x140178030 | `float_mat3x4_from_euler_angles` (E) | `float_mat3x4_from_euler_angles_thread` (I) |
+| 0x140178190 | `mat34_to_mat34_copy9` (D) | `float_mat3x4_from_packed_mat3x3` (E) |
 | 0x140178250 | `double_mat3x4_rotation_about_axis` (E) | `double_mat3x4_rotation_about_axis_thread` (I) |
 | 0x1401784d0 | `float_mat3x4_transform_point` (E) | `vec3_transform_point_mat4x4` (J) |
 | 0x140178570 | `float_mat4x4_mul_compose` (E) | `float_mat4x4_mul_compose_thread` (I) |
+| 0x140178880 | `field_60_address_get` (B) | `mat3x4_offset60_getter` (D) |
 | 0x140178890 | `double_mat4x4_mul_inplace` (E) | `double_mat4x4_mul_inplace_thread` (I) |
 | 0x1401789a0 | `double_mat3x4_mul_inplace` (E) | `double_mat3x4_mul_inplace_thread` (I) |
 | 0x140178c60 | `double_mat3x4_transform_point` (E) | `double_mat3x4_transform_point_thread` (I) |
@@ -347,6 +361,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1401a1550 | `audio_score_obj_consumer_1a1550` (D) | `envelope_slot1_consumer_thread` (I) |
 | 0x1401a1b30 | `mm_physics_scene_event_set_activate_apply_f` (F) | `mm_physics_scene_event_set_activate_apply_thread` (I) |
 | 0x1401a2850 | `world_subinit_zero_rings_f` (F) | `c_scene_subobj_plus64d0_ctor` (H), `c_scene_subobj_plus64d0_ctor_thread` (I), `c_scene_subobj_plus64d0_ctor` (J) |
+| 0x1401a2a40 | `audio_ring_iterate_all_pools` (D) | `mm_physics_scene_teardown_drain_all_f` (F) |
 | 0x1401a41b0 | `physics_raycast_all_hits_sorted` (B) | `physics_raycast_all_hits_sorted_thread` (I) |
 | 0x1401a4d30 | `physics_box_joint_build_f` (F) | `physics_box_joint_build_thread` (I) |
 | 0x1401a4f60 | `physics_cylinder_joint_build_f` (F) | `physics_cylinder_joint_build_thread` (I) |
@@ -362,7 +377,8 @@ right line to `ghidra/overrides.txt`.
 | 0x1401a7250 | `broadcast_apply_velocity_record_thread` (I) | `network_envelope_payload_append_Bcost` (J) |
 | 0x1401a7320 | `particle_event_record_append_Bcost` (B) | `audio_score_queue_push_0x30` (D), `particle_event_record_append` (H), `particle_pos_marker_enqueue` (J) |
 | 0x1401a7810 | `particle_event_record_append_tier2_Bcost` (B) | `audio_voice_event_enqueue_plain` (D), `enqueue_physics_link_event_h` (E), `enqueue_physics_link_event_h_f` (F), `particle_event_record_append_tier2` (H), `enqueue_physics_link_event_h_thread` (I), `particle_obj_marker_enqueue` (J) |
-| 0x1401a7980 | `terrain_dir_node_append_30h` (G) | `terrain_dir_node_append_30h_thread` (I) |
+| 0x1401a7980 | `audio_positional_norm3_divide_by_arg7` (D) | `terrain_dir_node_append_30h` (G), `terrain_dir_node_append_30h_thread` (I), `terrain_dir_node_append_30h` (J) |
+| 0x1401a7b20 | `audio_positional_norm3_divide_by_arg7_variant` (D) | `terrain_dir_node_append_38h_inlinepush` (G), `terrain_dir_node_append_38h_inline` (J) |
 | 0x1401a7f20 | `enqueue_physics_link_event_poll_float` (E) | `enqueue_physics_link_event_poll_float_thread` (I) |
 | 0x1401a8140 | `physics_event_queue_push_thread` (I) | `rope_delta_apply_enqueue_event` (J) |
 | 0x1401a8d80 | `physics_hinge_frames_push` (B) | `definition_mesh_node_append_110h` (G), `physics_hinge_frames_push_thread` (I) |
@@ -377,12 +393,12 @@ right line to `ghidra/overrides.txt`.
 | 0x1401a9aa0 | `audio_source_play` (D) | `audio_source_play_thread` (I) |
 | 0x1401a9b40 | `audio_source_slot_release` (D) | `audio_source_slot_release_thread` (I) |
 | 0x1401a9bb0 | `audio_pool_single_slot_release` (D) | `audio_pool_single_slot_release_thread` (I) |
-| 0x1401a9c40 | `audio_poolB_update` (D) | `audio_pool_single_source_update` (I), `audio_poolB_ring_screen` (J) |
+| 0x1401a9c40 | `audio_pool_single_source_update` (D) | `audio_poolB_ring_screen` (J) |
 | 0x1401aa090 | `audio_voice_upload_pcm_packet` (D) | `audio_voice_packet_enqueue` (I), `voice_packet_push_ring_screen_d997` (J) |
 | 0x1401aa1b0 | `audio_voice_set_gain` (D) | `audio_voice_set_gain_through_slot` (I) |
 | 0x1401aa200 | `audio_voice_channel_create_and_hash_insert` (D) | `audio_voice_channel_alloc_zeroed` (H), `audio_voice_channel_alloc_zeroed_thread` (I) |
-| 0x1401aa310 | `audio_device_update_pools` (D) | `audio_streaming_pools_update` (H), `audio_streaming_pools_update_thread` (I) |
-| 0x1401ab5e0 | `audio_stream_channel_create_load_playlist` (D) | `audio_voice_channel_create_with_kind5` (H), `audio_voice_channel_create_with_kind5_thread` (I), `audio_voice_channel_create_ring_screen` (J) |
+| 0x1401aa310 | `audio_streaming_pools_update` (D) | `audio_streaming_pools_update_thread` (I) |
+| 0x1401ab5e0 | `audio_music_create_stream_channel` (D) | `audio_voice_channel_create_with_kind5` (H), `audio_voice_channel_create_with_kind5_thread` (I), `audio_voice_channel_create_ring_screen` (J) |
 | 0x1401aba70 | `audio_effect_slot_init` (D) | `audio_effect_slot_setup_thread` (I) |
 | 0x1401abaf0 | `audio_effect_set_param_f` (D) | `audio_effect_param_funnel_thread` (I) |
 | 0x1401abbd0 | `audio_device_init` (A) | `audio_device_init_thread` (I) |
@@ -391,7 +407,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1401ac300 | `audio_pool_play_once` (D) | `audio_poolA_play_thread` (I) |
 | 0x1401ac4f0 | `audio_create_stream_source_Bcost` (B) | `audio_create_stream_source` (D), `audio_create_stream_source` (H), `audio_stream_pack_submit` (I) |
 | 0x1401ac6a0 | `audio_voice_enqueue` (D) | `audio_voice_channel_create_locked` (I) |
-| 0x1401ac7e0 | `profiler_ring_init_entries` (D) | `timed_section_ring_init_entries` (H), `timed_section_ring_init_entries_thread` (I), `timing152_ring_append_init_batch` (J) |
+| 0x1401ac7e0 | `profiler_ring_init` (D) | `timed_section_ring_init_entries` (H), `timed_section_ring_init_entries_thread` (I), `timing152_ring_append_init_batch` (J) |
 | 0x1401ac8c0 | `profiler_ring_set_entry_name` (D) | `timed_section_ring_set_entry_name` (H) |
 | 0x1401ac940 | `timestamp_ring_mark_phase` (B) | `profiler_ring_push_timestamp` (D), `timed_section_stack_push` (H), `timed_section_stack_push_thread` (I), `timing_ring_push_stamp` (J) |
 | 0x1401ac9b0 | `profiler_ring_stamp_and_pop` (D) | `profiler_ring_stamp_and_pop_thread` (I), `timing_ring_pop_stamp` (J) |
@@ -477,14 +493,14 @@ right line to `ghidra/overrides.txt`.
 | 0x1401bbc00 | `app_tick_post_audio_hook_modes1_0` (D) | `app_tick_post_audio_hook_modes1_0_thread` (I) |
 | 0x1401bbdd0 | `audio_device_mgr_ctor_Bcost` (B) | `audio_device_mgr_ctor` (D), `audio_device_mgr_ctor` (H), `audio_device_mgr_ctor_thread` (I) |
 | 0x1401bbf60 | `audio_device_mgr_dtor` (A) | `audio_device_mgr_dtor_thread` (I) |
-| 0x1401bc010 | `audio_device_string_fields_clear` (A) | `input_queues_reset` (C), `input_queues_reset_thread` (I) |
+| 0x1401bc010 | `audio_device_string_fields_clear` (A) | `input_queues_reset` (C), `audio_app908_container_destroy` (D), `input_queues_reset_thread` (I) |
 | 0x1401bc330 | `audio_poolA_slot_dtor` (D) | `audio_pool_dtor_poolA_thread` (I) |
 | 0x1401bc360 | `audio_poolB_slot_dtor` (D) | `audio_pool_dtor_poolB_thread` (I) |
 | 0x1401bc3a0 | `audio_poolC_slot_dtor` (D) | `audio_pool_dtor_poolC_thread` (I) |
 | 0x1401bc3e0 | `audio_poolD_slot_dtor` (D) | `audio_pool_dtor_poolD_thread` (I) |
 | 0x1401bc440 | `c_application_base_ctor` (A) | `platform_base_ctor_line_program_Bdesc` (B), `platform_object_base_ctor` (C), `audio_device_mgr_ctor` (D), `platform_object_base_ctor` (H), `audio_device_mgr_ctor_thread` (I), `application_base_ctor_ring_screen` (J) |
 | 0x1401bd290 | `gl_debug_dedup_ring_singleton` (H) | `gl_debug_dedup_ring_singleton_thread` (I) |
-| 0x1401bd300 | `gl_debug_message_dedup_callback` (H) | `gl_debug_message_dedup_callback_thread` (I) |
+| 0x1401bd300 | `audio_ring_query_contains` (D) | `gl_debug_message_dedup_callback` (H), `gl_debug_message_dedup_callback_thread` (I), `gl_debug_message_dedup_callback` (J) |
 | 0x1401bd3f0 | `platform_window_create` (A) | `platform_window_create_thread` (I) |
 | 0x1401bd750 | `graphics_context_init` (A) | `app_init_wrapper` (D), `graphics_context_init_thread` (I), `create_glfw_window_and_init_gl` (K) |
 | 0x1401bdc70 | `glfw_set_cursor_mode` (C) | `glfw_set_cursor_mode_thread` (I) |
@@ -617,7 +633,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14021e2c0 | `c_server_to_client_event_update_transponder_locator::exchange` (A) | `c_server_to_client_event_update_transponder_locator_serialize_f` (F) |
 | 0x14021e380 | `c_server_to_client_event_voice_message::virtual_0` (D) | `c_server_to_client_event_voice_message::serialize_s558_f` (F) |
 | 0x14021e510 | `c_server_to_client_event_player_connected::serialize_f` (F) | `c_server_to_client_event_player_connected::serialize_thread` (I) |
-| 0x14021e660 | `net_stream_exchange_u16_shared` (A) | `c_server_to_client_event_use_wardrobe_serialize_s541_f` (F), `s2c_wire60_codec_ring_screen` (J) |
+| 0x14021e660 | `net_stream_exchange_u16_shared` (A) | `c_server_to_client_event_use_wardrobe_serialize_s541_f` (F), `c_server_to_client_event_detach_from_scope_serialize_ring_screen` (J) |
 | 0x14021e760 | `c_server_to_client_event_set_input_ai::serialize` (A) | `c_server_to_client_event_set_input_ai_serialize_f` (F) |
 | 0x14021ea40 | `c_server_to_client_event_repair_vehicle::exchange_fields` (E) | `c_server_to_client_event_repair_vehicle_serialize_s481_f` (F) |
 | 0x14021ee90 | `c_server_to_client_event_set_vehicle_hopper_level::serialize_s485_f` (F) | `net_stream_exchange_u16_7i32_shared` (H) |
@@ -739,7 +755,7 @@ right line to `ghidra/overrides.txt`.
 | 0x14022c0d0 | `s2c_use_interactable_make_and_push` (F) | `s2c_use_interactable_make_and_push_thread` (I), `s2c_use_interactable_make_and_enqueue` (J) |
 | 0x14022c190 | `s2c_pickup_movable_object_make_and_push` (F) | `s2c_pickup_movable_object_make_and_push_thread` (I), `s2c_pickup_movable_ring_screen` (J) |
 | 0x14022c270 | `s2c_set_throwing_make_and_push` (F) | `s2c_set_throwing_make_and_push_thread` (I), `s2c_set_throwing_ring_screen` (J) |
-| 0x14022c320 | `s2c_repair_vehicle_make_and_push_f` (F) | `s2c_repair_vehicle_make_and_push` (H), `s2c_repair_vehicle_make_and_push_thread` (I), `s2c_repair_vehicle_ring_screen` (J) |
+| 0x14022c320 | `s2c_repair_vehicle_make_and_push_f` (F) | `s2c_repair_vehicle_make_and_push` (H), `s2c_repair_vehicle_make_and_push_thread` (I), `f_s609_reply_maker_ring_append_screen` (J) |
 | 0x14022c430 | `s2c_use_vehicle_button_make_and_push_f` (F) | `s2c_use_vehicle_button_make_and_push` (H), `s2c_use_vehicle_button_make_and_push_thread` (I), `s2c_use_vehicle_button_ring_screen` (J) |
 | 0x14022c540 | `s2c_set_vehicle_button_float_input_make_and_push` (E) | `s2c_set_vehicle_button_float_input_make_and_push_thread` (I), `s2c_set_vehicle_button_float_input_ring_screen2` (J) |
 | 0x14022c630 | `s2c_set_vehicle_tank_level_make_and_push` (E) | `s2c_set_vehicle_tank_level_make_and_push_thread` (I), `s2c_set_vehicle_tank_level_ring_screen2` (J) |
@@ -750,15 +766,16 @@ right line to `ghidra/overrides.txt`.
 | 0x14022cac0 | `s2c_detach_character_from_seat_make_and_push_f` (F) | `s2c_detach_character_from_seat_make_and_push` (H), `s2c_detach_character_from_seat_make_and_push_thread` (I), `s2c_detach_character_from_seat_make_and_push` (J) |
 | 0x14022cb70 | `s2c_detach_character_from_ladder_make_and_push_f` (F) | `s2c_detach_character_from_ladder_make_and_push` (H), `s2c_detach_character_from_ladder_make_and_push_thread` (I), `s2c_detach_character_from_ladder_make_and_push` (J) |
 | 0x14022cc40 | `s2c_attach_to_scope_make_and_push_f` (F) | `s2c_attach_to_scope_make_and_push` (H), `s2c_attach_to_scope_make_and_push_thread` (I), `s2c_attach_to_scope_make_and_push` (J) |
-| 0x14022cd20 | `s2c_detach_from_scope_make_and_push_f` (F) | `s2c_detach_from_scope_make_and_push` (H), `s2c_detach_from_scope_make_and_push_thread` (I), `s2c_detach_from_scope_make_and_push` (J) |
-| 0x14022cdc0 | `s2c_attach_character_to_character_make_and_push_f` (F) | `s2c_attach_character_to_character_make_and_push` (H), `s2c_attach_character_to_character_make_and_push_thread` (I), `s2c_attach_character_to_character_make_and_push` (J) |
-| 0x14022ce80 | `s2c_character_follow_character_make_and_push_f` (F) | `s2c_character_follow_character_make_and_push` (H), `s2c_character_follow_character_make_and_push_thread` (I), `s2c_character_follow_make_and_enqueue` (J) |
+| 0x14022cd20 | `s2c_detach_from_scope_make_and_push_f` (F) | `s2c_detach_from_scope_make_and_push` (H), `s2c_detach_from_scope_make_and_push_thread` (I), `s2c_detach_from_scope_make_and_push_ring_screen` (J) |
+| 0x14022cdc0 | `s2c_attach_character_to_character_make_and_push_f` (F) | `s2c_attach_character_to_character_make_and_push` (H), `s2c_attach_character_to_character_make_and_push_thread` (I), `s2c_attach_character_to_character_make_and_push_ring_screen` (J) |
+| 0x14022ce80 | `s2c_character_follow_character_make_and_push_f` (F) | `s2c_character_follow_character_make_and_push` (H), `s2c_character_follow_character_make_and_push_thread` (I), `s2c_character_follow_character_make_and_push_ring_screen` (J) |
 | 0x14022d250 | `s2c_event_set_currency_make_and_push` (A) | `s2c_currency_make_and_push_f` (F), `s2c_event_set_currency_make_and_push_thread` (I), `s2c_currency_make_and_push` (J) |
 | 0x14022d3e0 | `set_initial_vehicle_state_event_make_and_enq_f` (F) | `set_initial_vehicle_state_event_make_and_enq` (H), `s2c_set_initial_vehicle_state_make_and_push` (I), `set_initial_vehicle_state_event_make_and_enq` (J) |
 | 0x14022d4a0 | `sync_vehicle_physics_event_make_and_push` (F) | `s2c_sync_vehicle_physics_make_and_push` (I) |
-| 0x14022d780 | `s2c_teleport_player_make_and_push` (F) | `s2c_teleport_player_make_and_push_thread` (I), `s2c_event_make_and_enqueue_55` (J) |
+| 0x14022d780 | `s2c_teleport_player_make_and_push` (F) | `s2c_teleport_player_make_and_push_thread` (I), `s2c_event_make_and_enqueue_55_ring_screen` (J) |
 | 0x14022d860 | `s2c_offset_vehicle_make_and_push_f` (F) | `s2c_offset_vehicle_make_and_push` (H), `s2c_offset_vehicle_make_and_push_thread` (I), `s2c_offset_vehicle_make_and_push` (J) |
 | 0x14022d980 | `s2c_offset_object_make_and_push` (H) | `s2c_offset_object_make_and_push_thread` (I), `s2c_offset_object_queued_maker_b7` (J) |
+| 0x14022daa0 | `queue_purchase_island_event` (E) | `s2c_purchase_island_make_and_push_ring_screen` (J) |
 | 0x14022dbe0 | `s2c_set_time_of_day_make_and_push_f` (F) | `s2c_set_time_of_day_make_and_push` (H), `s2c_set_time_of_day_make_and_push_thread` (I), `s2c_set_time_of_day_make_and_push` (J) |
 | 0x14022deb0 | `s2c_fast_travel_make_and_push` (F) | `s2c_wire5e_maker_ring_screen` (J) |
 | 0x14022df80 | `s2c_play_emote_index_make_and_enqueue` (F) | `s2c_unnamed_event_22df80_make_and_push` (I), `s2c_play_emote_index_ring_screen` (J) |
@@ -834,17 +851,56 @@ right line to `ghidra/overrides.txt`.
 | 0x14023507d | `c2s_factory_case05_use_interactable_f` (F) | `f_s605_c2s_factory_stub_idx4_ring_screen` (J) |
 | 0x1402350ba | `c2s_factory_case06_pickup_movable_object_f` (F) | `f_s606_c2s_factory_stub_idx5_ring_screen` (J) |
 | 0x1402350f3 | `c2s_factory_case07_collect_loot_f` (F) | `f_s607_c2s_factory_stub_idx6_ring_screen` (J) |
+| 0x14023512c | `c2s_factory_case08_set_throwing_f` (F) | `f_s608_c2s_factory_stub_idx7_ring_screen` (J) |
+| 0x140235165 | `c2s_factory_case09_repair_vehicle_f` (F) | `f_s609_c2s_factory_stub_idx8_ring_screen` (J) |
+| 0x1402351aa | `c2s_factory_case0a_use_vehicle_button_f` (F) | `f_s610_c2s_factory_stub_idx9_ring_screen` (J) |
+| 0x140235200 | `c2s_factory_case0b_set_vehicle_button_float_input_f` (F) | `f_s611_c2s_factory_stub_idx10_ring_screen` (J) |
+| 0x140235239 | `c2s_factory_case0c_attach_character_to_seat_f` (F) | `f_s612_c2s_factory_stub_idx11_ring_screen` (J) |
+| 0x14023526e | `c2s_factory_case0d_detach_character_from_seat_f` (F) | `f_s613_c2s_factory_stub_idx12_ring_screen` (J) |
+| 0x1402352a7 | `c2s_factory_case0e_attach_to_ladder_f` (F) | `f_s614_c2s_factory_stub_idx13_ring_screen` (J) |
+| 0x1402352e0 | `c2s_factory_case0f_detach_from_ladder_f` (F) | `f_s615_c2s_factory_stub_idx14_ring_screen` (J) |
+| 0x14023530f | `c2s_factory_case10_attach_to_handle_f` (F) | `c2s_factory_case10_attach_to_handle_ring_screen` (J) |
+| 0x14023534e | `c2s_factory_case11_attach_to_scope_f` (F) | `c2s_factory_case11_attach_to_scope_ring_screen` (J) |
+| 0x140235382 | `c2s_factory_case12_detach_from_scope_f` (F) | `c_client_to_server_request_detach_from_scope_factory_stub_ring_screen` (J) |
+| 0x1402353b6 | `c2s_factory_case13_attach_character_to_character_f` (F) | `c_client_to_server_request_attach_character_to_character_factory_stub_ring_screen` (J) |
+| 0x1402353ee | `c2s_factory_case14_character_follow_character_f` (F) | `c_client_to_server_request_character_follow_character_factory_stub_ring_screen` (J) |
+| 0x140235426 | `c2s_factory_case15_use_workbench_f` (F) | `f_s621_c2s_factory_stub_idx20_ring_screen` (J) |
+| 0x14023545e | `c2s_factory_case18_teleport_f` (F) | `f_s624_c2s_factory_stub_idx23_ring_screen` (J) |
+| 0x14023549e | `c2s_factory_case1a_purchase_islands_all_f` (F) | `f_s626_c2s_factory_stub_idx25_ring_screen` (J) |
+| 0x1402354d2 | `c2s_factory_case19_purchase_island_f` (F) | `f_s625_c2s_factory_stub_idx24_ring_screen` (J) |
+| 0x14023550c | `c2s_factory_case1b_get_vehicle_data_f` (F) | `f_s627_c2s_factory_stub_idx26_ring_screen` (J) |
+| 0x140235544 | `c2s_factory_case1c_edit_vehicle_f` (F) | `f_s628_c2s_factory_stub_idx27_ring_screen` (J) |
+| 0x14023557c | `c2s_factory_case1e_set_time_of_day_f` (F) | `factory_c2s_case1e_set_time_of_day_ring_screen` (J) |
+| 0x1402355b4 | `c2s_factory_case20_set_weather_f` (F) | `factory_c2s_case20_set_weather_ring_screen` (J) |
+| 0x1402355ec | `c2s_factory_case21_clear_all_vehicles_f` (F) | `factory_c2s_case21_clear_all_vehicles_ring_screen` (J) |
+| 0x140235620 | `c2s_factory_case22_fast_travel_f` (F) | `factory_c2s_case22_fast_travel_ring_screen` (J) |
+| 0x140235692 | `c2s_factory_case23_debug_spawn_vehicle_f` (F) | `factory_c2s_case23_debug_spawn_vehicle_ring_screen` (J) |
+| 0x1402356bc | `c2s_factory_case28_update_tile_state_f` (F) | `f_s640_c2s_factory_stub_idx39_ring_screen` (J) |
+| 0x1402356f4 | `c2s_factory_case29_get_vehicle_state_f` (F) | `f_s641_c2s_factory_stub_idx40_ring_screen` (J) |
+| 0x14023572c | `c2s_factory_case2a_set_weather_parameters_f` (F) | `f_s642_c2s_factory_stub_idx41_ring_screen` (J) |
+| 0x140235766 | `c2s_factory_case2b_clear_fow_f` (F) | `f_s643_c2s_factory_stub_idx42_ring_screen` (J) |
+| 0x14023579a | `c2s_factory_case2c_set_weather_stepping_f` (F) | `f_s644_c2s_factory_stub_idx43_ring_screen` (J) |
+| 0x1402357d2 | `c2s_factory_case1f_update_time_of_day_f` (F) | `factory_c2s_case1f_update_time_of_day_ring_screen` (J) |
+| 0x140235806 | `c2s_factory_case2d_play_emote_index_f` (F) | `f_s645_c2s_factory_stub_idx44_ring_screen` (J) |
+| 0x14023583e | `c2s_factory_case2e_notify_waiting_to_spawn_f` (F) | `f_s646_c2s_factory_stub_idx45_ring_screen` (J) |
+| 0x140235872 | `c2s_factory_case16_use_wardrobe_f` (F) | `f_s622_c2s_factory_stub_idx21_ring_screen` (J) |
+| 0x1402358a6 | `c2s_factory_case17_leave_wardrobe_f` (F) | `f_s623_c2s_factory_stub_idx22_ring_screen` (J) |
+| 0x140235a66 | `c2s_factory_case27_spawn_fish_f` (F) | `f_s639_c2s_factory_stub_idx38_ring_screen` (J) |
+| 0x140235aa6 | `c2s_factory_case2f_set_authoritative_transform_f` (F) | `f_s647_c2s_idx46_stub_ring_screen` (J) |
+| 0x140235cbb | `c2s_factory_case1d_teleport_vehicle_f` (F) | `c2s_factory_case1d_teleport_vehicle_ring_screen` (J) |
 | 0x140236ed0 | `logic_event_queue_push_Bcost` (B) | `ring_enqueue_locked` (D), `network_event_queue_enqueue_f` (F), `logic_event_queue_push` (G), `logic_event_queue_push` (H), `network_event_queue_enqueue_thread` (I), `network_event_queue_enqueue` (J) |
 | 0x140237000 | `chat_error_enqueue_to_game_queue` (A) | `chat_error_enqueue_to_game_queue_thread` (I) |
+| 0x1402370c0 | `add_vehicle_get_data_notify_f` (F) | `f_s627_notify_producer_0x1b_ring_screen` (J) |
 | 0x140237370 | `c_client_to_server_request_sync_creative_menu_settings_make_f` (A) | `c_client_to_server_request_sync_creative_menu_settings_make` (H), `c_client_to_server_request_sync_creative_menu_settings_make_thread` (I) |
 | 0x1402378a0 | `s2c_type0_sync_tree_velocity_enqueue` (H) | `c2s_sync_tree_velocity_produce_thread` (I) |
-| 0x140237a90 | `network_message_registry_register` (A) | `network_message_name_registry_init_thread` (I), `network_packet_logger_init_setting_names` (J) |
+| 0x140237a90 | `network_message_registry_register` (A) | `audio_mood_string_deserialize` (D), `network_message_name_registry_init_thread` (I), `network_packet_logger_init_setting_names` (J) |
 | 0x14023c1e0 | `c_network_message_server_to_client_update::serialize` (A) | `c_network_message_server_to_client_update::serialize_to_stream_f` (F), `c_network_message_server_to_client_update::serialize_to_stream` (G), `c_network_message_server_to_client_update::virtual_0` (J) |
 | 0x14023c270 | `c_network_message_server_to_client_set_vehicle_data::serialize` (A) | `network_message_type0xc_slot0_serialize_thread` (I) |
 | 0x14023ca90 | `c_network_message_client_to_server_request::serialize` (A) | `c_network_message_client_to_server_request_serialize_slot0_f` (F), `network_message_c2s_envelope_slot0_thread` (I), `c_network_message_client_to_server_request::virtual_0` (J) |
 | 0x14023cc80 | `network_message_outer_collection_serialize` (A) | `network_top_level_envelope_serialize_f` (F), `network_message_ring_serialize` (G), `network_top_level_envelope_serialize_thread` (I) |
 | 0x14023d950 | `network_envelope_create_and_enqueue` (A) | `api_peer_register_enqueue_Bcost` (B), `network_envelope_create_and_enqueue_f` (F), `api_peer_register_enqueue_thread` (I) |
 | 0x14023da30 | `network_broadcast_envelope_create_and_enqueue` (A) | `network_broadcast_envelope_create_and_enqueue_f` (F), `create_and_push_s2c_update_message` (G), `network_broadcast_envelope_create_and_enqueue_thread` (I) |
+| 0x14023dae0 | `network_maker_server_to_client_use_workbench` (F) | `f_s621_s2c_reply_maker_ring_screen` (J) |
 | 0x14023e210 | `vehicle_state_cache_ring_lookup_by_id_f` (F) | `vehicle_state_cache_ring_lookup_by_id` (H), `peer_chrono_lookup_by_vehicle_id` (I), `vehicle_state_cache_ring_lookup_by_id_ring_screen` (J) |
 | 0x14023e580 | `mm_network_api_ctor` (A) | `api_state_subobj_ctor_timer_owner_birth_Bcost` (B), `mm_network_api_ctor_ring_screen` (J) |
 | 0x14023ea20 | `mm_network_api_dtor` (A) | `mm_network_api_stop_and_wsacleanup_thread` (I), `mm_network_api_dtor_ring_screen` (J) |
@@ -1202,7 +1258,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1402ba7d0 | `c_thread_subobj_signal` (D) | `c_scene_ocean_wave_update_thread_object::wake_with_params` (F) |
 | 0x1402ba880 | `c_thread_subobj_tick_condvar` (D) | `c_scene_ocean_wave_update_thread_object::tick` (F), `c_scene_ocean_wave_update_thread_object::virtual_1_tick` (H) |
 | 0x1402babe0 | `c_holoaudio_dsp_kernel` (D) | `c_scene_ocean_wave_update_thread_object::compute_wavefield` (F), `c_scene_ocean_wave_update_thread_object::compute_wavefield` (H) |
-| 0x1402bc5e0 | `ocean_wave_wrapper_ctor` (H) | `terrain_ctx_build_wind_table512` (J) |
+| 0x1402bc5e0 | `ocean_wave_wrapper_ctor` (B) | `ocean_wave_wrapper_ctor_wind512_ring_screen` (J) |
 | 0x1402bc8a0 | `c_holoaudio_state_teardown` (D) | `scene_ocean_wave_stop_and_join` (I) |
 | 0x1402bcef0 | `ocean_wave_spectrum_eval_step_first` (E) | `ocean_wave_spectrum_eval_step_first_thread` (I) |
 | 0x1402bd0f0 | `ocean_wave_table_fill_random_dirs` (E) | `ocean_wave_table_fill_random_dirs_thread` (I) |
@@ -1224,7 +1280,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1402c2200 | `terrain_polar_frame_build` (E) | `terrain_polar_frame_build_thread` (I) |
 | 0x1402c2750 | `terrain_frame_three_point_sample` (E) | `terrain_frame_three_point_sample_thread` (I) |
 | 0x1402c2b20 | `env_ctx_add_emitter_entry` (B) | `env_ctx_add_emitter_entry_thread` (I) |
-| 0x1402c2cb0 | `env_ctx_any_active_entry` (B) | `env_ctx_any_active_entry_thread` (I) |
+| 0x1402c2cb0 | `env_ctx_any_active_entry` (B) | `env_ctx_any_active_entry_thread` (I), `env_ctx_any_active_entry_ring_screen` (J) |
 | 0x1402c2d20 | `env_ctx_maintenance_and_erase` (A) | `update_clock_derived_environment_floats` (G), `env_ctx_maintenance_and_erase_thread` (I), `env_ctx_prune_expired_entries` (J) |
 | 0x1402c3390 | `quad_corner_vec3_clamp` (E) | `quad_corner_vec3_clamp_thread` (I) |
 | 0x1402c35f0 | `patch_quad_bilinear_clamp_sample` (E) | `patch_quad_bilinear_clamp_sample_thread` (I) |
@@ -1246,8 +1302,8 @@ right line to `ghidra/overrides.txt`.
 | 0x1402c88f0 | `audio_lightning_flash_fade_update` (D) | `audio_lightning_flash_fade_update_thread` (I) |
 | 0x1402c8ab0 | `audio_lightning_play_by_distance` (D) | `audio_lightning_play_by_distance_thread` (I) |
 | 0x1402c8ce0 | `cloud_mesh_load_and_scatter` (E) | `cloud_mesh_load_and_scatter_thread` (I) |
-| 0x1402c90d0 | `cloud_patch_scatter_one` (E) | `cloud_patch_scatter_one_thread` (I) |
-| 0x1402c9700 | `wind_float_ring_catchup_tick_Bcost` (B) | `wind_float_ring_catchup_tick_thread` (I) |
+| 0x1402c90d0 | `cloud_patch_scatter_one` (E) | `cloud_patch_scatter_one_thread` (I), `cloud_patch_scatter_one_ring_screen` (J) |
+| 0x1402c9700 | `wind_float_ring_catchup_tick_Bcost` (B) | `wind_float_ring_catchup_tick_thread` (I), `wind_float_ring_catchup_tick_ring_screen` (J) |
 | 0x1402ca3c0 | `tile_patch_water_shader_param_init` (E) | `tile_patch_water_shader_param_init_thread` (I) |
 | 0x1402ca540 | `cloud_patch_param_ctor` (E) | `cloud_patch_param_ctor_thread` (I) |
 | 0x1402ca6a0 | `cloud_patch_param_fill_positions` (E) | `cloud_patch_param_fill_positions_thread` (I) |
@@ -1258,22 +1314,22 @@ right line to `ghidra/overrides.txt`.
 | 0x1402cb4b0 | `scene_object_matrix_transform_apply_a` (C) | `scene_object_matrix_transform_apply_a_thread` (I) |
 | 0x1402cba40 | `scene_object_matrix_transform_apply_c` (C) | `scene_object_matrix_transform_apply_c_thread` (I) |
 | 0x1402cbe30 | `scene_object_matrix_transform_apply_b` (C) | `scene_object_matrix_transform_apply_b_thread` (I) |
-| 0x1402cc2d0 | `scene_object_vertex_transform_apply` (C) | `scene_object_vertex_transform_apply_thread` (I) |
-| 0x1402cc690 | `cloud_patch_offset_accumulate` (E) | `cloud_patch_offset_accumulate_thread` (I) |
+| 0x1402cc2d0 | `scene_object_vertex_transform_apply` (C) | `scene_object_vertex_transform_apply_thread` (I), `scene_object_vertex_transform_apply_ring_screen` (J) |
+| 0x1402cc690 | `cloud_patch_offset_accumulate` (E) | `cloud_patch_offset_accumulate_thread` (I), `cloud_patch_offset_accumulate_ring_screen` (J) |
 | 0x1402cd360 | `scene_object_transform_apply` (C) | `scene_object_transform_apply_thread` (I) |
 | 0x1402ce470 | `definition_mesh_triangle_box_segment_test` (E) | `definition_mesh_triangle_box_segment_test_thread` (I) |
 | 0x1402cfc50 | `tile_patch_param_block_zero_init` (E) | `tile_patch_param_block_zero_init_thread` (I) |
 | 0x1402ded20 | `c_ui_properties_element_audio_play_once::virtual_296` (C) | `c_ui_properties_element_audio_play_once_thread` (I), `sound_restart_if_playing_no_direct_caller` (K) |
 | 0x1402e4360 | `microprocessor_placed_record_construct` (E) | `slot_entry64_init` (J) |
-| 0x1402e63b0 | `glyph_quad_emit_six` (G) | `render_inner_type3_batch_append_thread` (I), `render_inner_type3_batch_append` (J) |
+| 0x1402e63b0 | `glyph_quad_emit_six` (G) | `render_inner_type3_batch_append_thread` (I), `glyph_quad_emit_six_ring_screen` (J) |
 | 0x1402e67b0 | `node_alloc_push_ring` (G) | `render_inner_elem_append` (J) |
 | 0x1402e6850 | `sim_terrain_upload_a` (B) | `draw_batch_gl_upload_lines` (H), `draw_batch_gl_upload_lines_thread` (I), `sim_texture_upload_a` (J) |
 | 0x1402e6a40 | `sim_terrain_upload_b` (B) | `draw_batch_gl_upload_triangles` (H), `draw_batch_gl_upload_triangles_thread` (I), `sim_texture_upload_b` (J) |
 | 0x1402e6c30 | `sim_texture_upload_c_Bcost` (B) | `draw_batch_gl_upload` (G), `draw_batch_gl_upload` (H), `draw_batch_gl_upload_thread` (I), `sim_texture_upload_c` (J) |
 | 0x1402e7090 | `submit_http_get_task` (G) | `c_microprocessor_lua_script_submit_http_get_task_thread` (I), `http_task_pool_append` (J) |
-| 0x1402e71c0 | `c_microprocessor_lua_script::close_after_waiting_for_http_tasks` (G) | `lua_http_reply_blocking_wait_thread` (I) |
+| 0x1402e71c0 | `c_microprocessor_lua_script::close_after_waiting_for_http_tasks` (G) | `lua_http_reply_blocking_wait_thread` (I), `c_microprocessor_lua_script_close_after_waiting_ring_screen` (J) |
 | 0x1402e7250 | `async_timer_move_walk_ring2_maskjoined` (B) | `c_microprocessor_lua_script::process_http_reply_queue` (G), `c_microprocessor_component_lua_script_process_http_reply_queue_thread` (I), `async_timer_move_walk_ring2` (J) |
-| 0x1402e75b0 | `c_microprocessor_lua_script::call_http_reply_callback` (G) | `micro_http_reply_done_consumer_thread` (I) |
+| 0x1402e75b0 | `c_microprocessor_lua_script::call_http_reply_callback` (G) | `micro_http_reply_done_consumer_thread` (I), `c_microprocessor_lua_script_call_http_reply_callback_ring_screen` (J) |
 | 0x1402ed6a0 | `blend_value_density_scaled` (B) | `blend_value_density_scaled_thread` (I) |
 | 0x1402ed970 | `height_sample_at_pos` (B) | `height_sample_at_pos_thread` (I) |
 | 0x1402ef8a0 | `vehicle_body_float_blend_masked` (B) | `slot_pair_blend_masked` (G) |
@@ -1282,7 +1338,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1402f1ce0 | `slot_index_normal_lookup` (B) | `slot_float_vec3_from_index` (H), `vehicle_body_slot_axis_matrix_lookup` (J) |
 | 0x1402f1fd0 | `slot_code_permuted_from_code` (B) | `slot_index_permuted_lookup` (H), `slot_index_lookup` (J) |
 | 0x1402f5860 | `vehicle_body_slot_ring_node_attach_maskjoined` (B) | `slot_particle_ring_matrix_spawn` (G), `vehicle_body_slot_ring_node_attach` (H), `vehicle_body_slot_ring_node_attach_thread` (I), `vehicle_body_slot_ring_node_attach` (J) |
-| 0x1402f6e60 | `microhelper_vehicle_body_transform_spawn` (G) | `microhelper_vehicle_body_transform_spawn_thread` (I) |
+| 0x1402f6e60 | `microhelper_vehicle_body_transform_spawn` (G) | `microhelper_vehicle_body_transform_spawn_thread` (I), `microhelper_vehicle_body_transform_spawn_ring_screen` (J) |
 | 0x1402f75a0 | `water_plane_height_sample_2f75a0` (B) | `microhelper_heightfield_sample` (G) |
 | 0x1402f8d40 | `slot_direction_vec3_from_code` (B) | `slot_direction_vec3_from_code_thread` (I), `type_code_to_float3_axis_vector` (J) |
 | 0x1402fa570 | `camera_frustum_planes_build` (B) | `camera_compute_frustum_planes` (H), `camera_compute_frustum_planes_thread` (I) |
@@ -1294,45 +1350,45 @@ right line to `ghidra/overrides.txt`.
 | 0x1402ff810 | `micro_particle_ring_spawn_Bcost` (B) | `micro_particle_ring_spawn` (G), `micro_particle_ring_spawn` (H), `micro_particle_ring_spawn` (J) |
 | 0x1402ffdf0 | `particle_ring_drain_tick_Bcost` (B) | `microhelper_particle_ring_compact` (G), `particle_ring_drain_tick` (H), `microhelper_particle_ring_compact_thread` (I) |
 | 0x140300610 | `microhelper_quad_mesh_spawn` (G) | `microhelper_quad_mesh_spawn_thread` (I) |
-| 0x140300e60 | `microhelper_random_box_points_fill` (G) | `microhelper_random_box_points_fill_thread` (I) |
-| 0x140301900 | `particle_ring40_headpop_integrate_Bcost` (B) | `hash_container_purge_zero_flag_28byte_elems` (E), `particle_ring40_pop_and_integrate_thread` (I), `particle_ring40_pop_and_integrate` (J) |
+| 0x140300e60 | `microhelper_random_box_points_fill` (G) | `microhelper_random_box_points_fill_thread` (I), `microhelper_random_box_points_fill_ring_screen` (J) |
+| 0x140301900 | `particle_ring40_headpop_integrate_Bcost` (B) | `hash_container_purge_zero_flag_28byte_elems` (E), `particle_ring40_pop_and_integrate` (H), `particle_ring40_pop_and_integrate_thread` (I), `particle_ring40_pop_and_integrate` (J) |
 | 0x140302620 | `particle_emitter_spawn_104` (B) | `audio_particle_named_spawn_b` (D) |
 | 0x140303090 | `slot_particle_node_init_or_append` (G) | `particle_ring72_append_from_src` (J) |
-| 0x140303e50 | `octree_ring_drain_erase_Bdesc` (B) | `body_container_680_bounds_init_and_process` (E), `particle_extent_ring_drain` (J) |
+| 0x140303e50 | `octree_ring_drain_erase_Bdesc` (B) | `body_container_680_bounds_init_and_process` (E), `particle_extent_ring_drain` (H), `particle_extent_ring_drain` (J) |
 | 0x1403050c0 | `c_scene_particle_spawn_with_velocity_gate` (B) | `c_scene_particle_spawn_with_velocity_gate_thread` (I) |
-| 0x140306660 | `particle_color8_blend_clamp_f` (F) | `micro_color8_blend_clamp` (G), `micro_color8_blend_clamp_thread` (I) |
-| 0x1403067d0 | `ring96_erase_compaction_67d0_Bcost` (B) | `particle_ring_integrate96_lambda_f` (F), `microhelper_particle_ring_integrate96` (G), `microhelper_particle_ring_integrate96_thread` (I), `particle_ring_integrate96_lambda` (J) |
+| 0x140306660 | `particle_color8_blend_clamp_f` (F) | `micro_color8_blend_clamp` (G), `micro_color8_blend_clamp_thread` (I), `particle_color8_blend_clamp_ring_screen` (J) |
+| 0x1403067d0 | `ring96_erase_compaction_67d0_Bcost` (B) | `particle_ring_integrate96_lambda_f` (F), `microhelper_particle_ring_integrate96` (G), `microhelper_particle_ring_integrate96` (H), `microhelper_particle_ring_integrate96_thread` (I), `particle_ring_integrate96_lambda` (J) |
 | 0x140306c80 | `slot_particle_spawn_dispatch` (B) | `slot_particle_spawn_dispatch_thread` (I) |
-| 0x140306d00 | `particle_ring_integrate72_Bcost` (B) | `microhelper_particle_ring_integrate72` (G), `particle_ring_integrate72_thread` (I), `particle_ring_integrate72` (J) |
+| 0x140306d00 | `particle_ring_integrate72_Bcost` (B) | `microhelper_particle_ring_integrate72` (G), `microhelper_particle_ring_integrate72` (H), `particle_ring_integrate72_thread` (I), `particle_ring_integrate72` (J) |
 | 0x140306fa0 | `slot_tri_ring_append_blend` (G) | `particle_ring72_append_zeroed` (J) |
 | 0x140307a00 | `microhelper_particle_prefab_table_init` (G) | `steam_workshop_holder_tile_populate_thread` (I), `steam_workshop_holder_tile_populate` (J) |
-| 0x140308c50 | `slot_node_alloc_insert` (B) | `slot_node_alloc_insert_thread` (I) |
+| 0x140308c50 | `slot_node_alloc_insert` (B) | `slot_node_alloc_insert_thread` (I), `slot_node_alloc_insert_ring_screen` (J) |
 | 0x140308d30 | `slot_particle_node_create` (B) | `slot_particle_node_create_thread` (I) |
-| 0x140308f20 | `microhelper_particle_system_tick_dispatch` (G) | `particle_host_ring_maintenance_walk_thread` (I), `particle_host_ring_maintenance_walk` (J) |
-| 0x140309160 | `microhelper_deferred_geometry_spawn_j` (G) | `microhelper_deferred_geometry_spawn_j_thread` (I) |
-| 0x14030d090 | `slot_node_entry128_push` (G) | `s2c_spawn_projectile_applier_thread` (I) |
-| 0x14030d1e0 | `microhelper_dir_vector_push_ring` (G) | `object_spawn_registry_push83_thread` (I) |
-| 0x14030d9b0 | `microhelper_particle_effect_obj_spawn` (G) | `microhelper_particle_effect_obj_spawn_thread` (I) |
-| 0x140310180 | `ring128_payload_ring_insert` (E) | `ring128_payload_ring_insert_thread` (I) |
-| 0x140310330 | `ring140_payload_ring_insert` (E) | `ring140_payload_ring_insert_thread` (I) |
-| 0x140310550 | `ringd0_payload_ring_insert` (E) | `ringd0_payload_ring_insert_thread` (I) |
-| 0x140310740 | `terrain_falloff_ring_max_weight` (E) | `terrain_falloff_ring_max_weight_thread` (I) |
-| 0x140310aa0 | `ring40_weighted_elem_append` (E) | `ring40_weighted_elem_append_thread` (I) |
-| 0x140310b10 | `env_data_apply` (I) | `env_state_apply_batch_ring_phases` (J) |
-| 0x1403116b0 | `tile_heightpoint_insert_world188line_Bcost` (B) | `tile_heightpoint_nearest_insert_or_accumulate` (E), `tile_heightpoint_nearest_insert_or_accumulate_thread` (I), `hp_ring_append_or_accumulate` (J) |
-| 0x140311960 | `oil_node_table_build_from_ring` (E) | `oil_node_table_build_from_ring_thread` (I) |
-| 0x1403126e0 | `heightfield_layer_buffer_ctor` (E) | `heightfield_layer_buffer_ctor_thread` (I) |
+| 0x140308f20 | `microhelper_particle_system_tick_dispatch` (G) | `particle_host_ring_maintenance_walk` (H), `particle_host_ring_maintenance_walk_thread` (I), `particle_host_ring_maintenance_walk` (J) |
+| 0x140309160 | `microhelper_deferred_geometry_spawn_j` (G) | `microhelper_deferred_geometry_spawn_j_thread` (I), `microhelper_deferred_geometry_spawn_ring_screen` (J) |
+| 0x14030d090 | `slot_node_entry128_push` (G) | `s2c_spawn_projectile_applier_thread` (I), `slot_node_entry128_push_ring_screen` (J) |
+| 0x14030d1e0 | `microhelper_dir_vector_push_ring` (G) | `object_spawn_registry_push83_thread` (I), `microhelper_dir_vector_push_ring_screen` (J) |
+| 0x14030d9b0 | `microhelper_particle_effect_obj_spawn` (G) | `microhelper_particle_effect_obj_spawn_thread` (I), `microhelper_particle_effect_obj_spawn_ring_screen` (J) |
+| 0x140310180 | `ring128_payload_ring_insert` (E) | `ring128_payload_ring_insert_thread` (I), `ring128_payload_insert_ring_screen` (J) |
+| 0x140310330 | `ring140_payload_ring_insert` (E) | `ring140_payload_ring_insert_thread` (I), `ring140_payload_insert_ring_screen` (J) |
+| 0x140310550 | `ringd0_payload_ring_insert` (E) | `ringd0_payload_ring_insert_thread` (I), `ringd0_payload_insert_ring_screen` (J) |
+| 0x140310740 | `terrain_falloff_ring_max_weight` (E) | `terrain_falloff_ring_max_weight_thread` (I), `terrain_falloff_ring_max_ring_screen` (J) |
+| 0x140310aa0 | `ring40_weighted_elem_append` (E) | `ring40_weighted_elem_append_thread` (I), `ring40_weighted_append_ring_screen` (J) |
+| 0x140310b10 | `env_data_apply` (H) | `env_state_apply_batch_ring_phases` (J) |
+| 0x1403116b0 | `tile_heightpoint_insert_world188line_Bcost` (B) | `tile_heightpoint_nearest_insert_or_accumulate` (E), `tile_heightpoint_nearest_insert_or_accumulate` (H), `tile_heightpoint_nearest_insert_or_accumulate_thread` (I), `hp_ring_append_or_accumulate` (J) |
+| 0x140311960 | `oil_node_table_build_from_ring` (E) | `oil_node_table_build_from_ring_thread` (I), `oil_node_table_build_ring_screen` (J) |
+| 0x1403126e0 | `heightfield_layer_buffer_ctor` (E) | `heightfield_layer_buffer_ctor_thread` (I), `heightfield_layer_buffer_ctor_ring_screen` (J) |
 | 0x140312750 | `terrain_heightfield_oil_config_serde` (B) | `terrain_heightfield_oil_config_serde_thread` (I) |
 | 0x1403129f0 | `heightfield_layer_buffers_stream_copy` (E) | `heightfield_layer_buffers_stream_copy_thread` (I), `oil_spill_apply_two_block_stream_copy` (J) |
 | 0x140312a90 | `terrain_heightfield_get` (B) | `terrain_heightfield_get_thread` (I) |
 | 0x140312ca0 | `terrain_heightfield_add` (B) | `terrain_heightfield_add_thread` (I) |
 | 0x140313010 | `terrain_heightfield_add_dirty_sibling` (B) | `terrain_heightfield_set` (E), `heightfield_dirty_append_locked` (I) |
 | 0x140313370 | `terrain_heightfield_commit_swap` (B) | `terrain_heightfield_bake_mesh` (E), `terrain_heightfield_commit_swap_thread` (I) |
-| 0x140313b10 | `heightfield_debug_wireframe_emit` (E) | `heightfield_debug_wireframe_emit_thread` (I) |
-| 0x140313eb0 | `heightfield_layer_buffers_serialize` (E) | `heightfield_layer_buffers_serialize_thread` (I) |
+| 0x140313b10 | `heightfield_debug_wireframe_emit` (E) | `heightfield_debug_wireframe_emit_thread` (I), `heightfield_debug_wireframe_ring_screen` (J) |
+| 0x140313eb0 | `heightfield_layer_buffers_serialize` (E) | `heightfield_layer_buffers_serialize_thread` (I), `heightfield_layer_buffers_serialize_ring_screen` (J) |
 | 0x140314080 | `terrain_heightfield_full_layer_regen` (B) | `terrain_heightfield_upload_mesh` (E), `terrain_heightfield_full_layer_regen_thread` (I) |
 | 0x140314470 | `terrain_point_surface_sample` (B) | `terrain_point_surface_sample_thread` (I) |
-| 0x140314720 | `c_scene_object_interactable::init_construct` (E) | `c_scene_object_interactable::init_construct_thread` (I) |
+| 0x140314720 | `c_scene_object_interactable::init_construct` (E) | `c_scene_object_interactable::init_construct_thread` (I), `interactable_init_construct_ring_screen` (J) |
 | 0x140314930 | `interactable_ctor_and_position_sync` (E) | `interactable_ctor_and_position_sync_thread` (I) |
 | 0x140314b20 | `interactable_position_set_and_sync` (E) | `interactable_position_set_and_sync_thread` (I) |
 | 0x140314be0 | `interactable_position_apply_if_valid_and_sync` (E) | `interactable_position_apply_if_valid_and_sync_thread` (I) |
@@ -1342,25 +1398,25 @@ right line to `ghidra/overrides.txt`.
 | 0x140315360 | `interactable_common_fields_exchange` (E) | `interactable_common_fields_exchange_thread` (I) |
 | 0x140315520 | `interactable_serialize_exchange_v2` (E) | `interactable_serialize_exchange_v2_thread` (I) |
 | 0x140315a60 | `interactable_parent_attach_and_flag` (E) | `interactable_parent_attach_and_flag_thread` (I) |
-| 0x140315b10 | `interactable_ring_probe_append` (E) | `interactable_ring_probe_append_thread` (I) |
+| 0x140315b10 | `interactable_ring_probe_append` (E) | `interactable_ring_probe_append_thread` (I), `interactable_ring_probe_append_ring_screen` (J) |
 | 0x140315cd0 | `interactable_destruct_body` (E) | `interactable_destruct_body_thread` (I) |
-| 0x140315d50 | `c_scene_object_interactable::spawn_construct` (E) | `c_scene_object_interactable::spawn_construct_thread` (I) |
+| 0x140315d50 | `c_scene_object_interactable::spawn_construct` (E) | `c_scene_object_interactable::spawn_construct_thread` (I), `c_scene_object_interactable::spawn_construct_ring_screen` (J) |
 | 0x140315eb0 | `c_scene_object_tile_zone::load_from_node` (D) | `c_scene_object_tile_zone::load_from_node_thread` (I) |
 | 0x140315fe0 | `c_scene_object_tile_zone::save_to_node` (D) | `c_scene_object_tile_zone::save_to_node_thread` (I) |
 | 0x140316470 | `c_scene_object_tile_zone::finalize_bounds_matrix` (E) | `c_scene_object_tile_zone::finalize_bounds_matrix_thread` (I) |
-| 0x140316bb0 | `c_scene_object_tile_zone::spawn_construct` (E) | `c_scene_object_tile_zone::spawn_construct_thread` (I) |
-| 0x1403176a0 | `tick_state_ctor_cluster_176a0` (B) | `c_vehicle_definition::ctor` (D), `tick_state_ctor_cluster_176a0_thread` (I), `vehicle_definition_ctor` (J) |
-| 0x140318220 | `vehicle_definition_init_with_flags_thread` (I) | `vehicle_definition_init_with_flags` (J) |
-| 0x140318310 | `vehicle_editor_unrelated_qword_init` (A) | `vehicle_definition_ctor_reset` (B), `vehicle_definition_ctor_reset_thread` (I), `vehicle_definition_ctor_reset` (J), `vehicle_definition_ctor_reset` (B/ghidra) |
+| 0x140316bb0 | `c_scene_object_tile_zone::spawn_construct` (E) | `c_scene_object_tile_zone::spawn_construct_thread` (I), `c_scene_object_tile_zone::spawn_construct_ring_screen` (J) |
+| 0x1403176a0 | `tick_state_ctor_cluster_176a0` (B) | `c_vehicle_definition::ctor` (D), `c_vehicle_definition::ctor` (H), `tick_state_ctor_cluster_176a0_thread` (I), `vehicle_definition_ctor` (J) |
+| 0x140318220 | `vehicle_definition_init_with_flags` (H) | `vehicle_definition_init_with_flags_thread` (I) |
+| 0x140318310 | `vehicle_editor_unrelated_qword_init` (A) | `vehicle_definition_ctor_reset` (B), `vehicle_definition_ctor_reset` (H), `vehicle_definition_ctor_reset_thread` (I), `vehicle_definition_ctor_reset` (J), `vehicle_definition_ctor_reset` (B/ghidra) |
 | 0x140318e30 | `vehicle_definition_xml_load` (B) | `c_vehicle_definition::load_from_node_audio_fields` (D), `vehicle_component_definition_write_data` (E), `vehicle_definition_audio_fields_load_thread` (I) |
-| 0x14031a860 | `vehicle_definition_audio_name_resolve` (D) | `vehicle_definition_audio_name_resolve_thread` (I), `vehicle_definition_subobj_ensure_by_name` (J) |
+| 0x14031a860 | `vehicle_definition_audio_name_resolve` (D) | `vehicle_definition_subobj_ensure_by_name` (H), `vehicle_definition_audio_name_resolve_thread` (I), `vehicle_definition_subobj_ensure_by_name` (J) |
 | 0x14031ab90 | `vehicle_definition_type_extras` (D) | `vehicle_definition_type_extras_thread` (I) |
-| 0x14031edc0 | `audio_sound_library_insert_or_get` (D) | `audio_sound_library_insert_or_get_thread` (I) |
+| 0x14031edc0 | `audio_sound_library_insert_or_get` (D) | `audio_sound_library_insert_or_get_thread` (I), `audio_sound_library_insert_or_get_ring_screen` (J) |
 | 0x14031fdd0 | `scene_comp_definition_mesh_build_paired` (G) | `scene_comp_definition_mesh_build_paired_thread` (I) |
-| 0x140322f30 | `scene_comp_definition_mesh_ring_compose` (G) | `scene_comp_definition_mesh_ring_compose_thread` (I) |
+| 0x140322f30 | `scene_comp_definition_mesh_ring_compose` (G) | `scene_comp_definition_mesh_ring_compose_thread` (I), `scene_comp_definition_mesh_ring_compose_ring_screen` (J) |
 | 0x140323ff0 | `scene_comp_definition_mesh_chained_append_580` (G) | `scene_comp_definition_mesh_chained_append_580_thread` (I) |
-| 0x140324f60 | `direction_signs_from_flag_byte_thread` (I) | `direction_signs_from_flag_byte` (J) |
-| 0x1403252e0 | `spawn_slot_lookup_by_id_and_prefix8_f` (F) | `spawn_slot_lookup_by_id_and_prefix8_thread` (I), `slot_array56_find_by_name` (J) |
+| 0x140324f60 | `direction_signs_from_flag_byte` (H) | `direction_signs_from_flag_byte_thread` (I) |
+| 0x1403252e0 | `spawn_slot_lookup_by_id_and_prefix8_f` (F) | `slot_array56_find_by_name` (H), `spawn_slot_lookup_by_id_and_prefix8_thread` (I), `slot_array56_find_by_name` (J) |
 | 0x140327ce0 | `matrix3x3_at30_is_signed_permutation` (B) | `register_walk_gate_predicate_thread` (I) |
 | 0x140327dd0 | `c_scene_vehicle_component_base::set_definition` (B) | `c_scene_vehicle_component_dynamic_base::virtual_8_set_parent` (D), `c_scene_vehicle_component_microprocessor::slot_1_set_definition` (J) |
 | 0x140327de0 | `c_scene_vehicle_component_dynamic_base::virtual_24_helper` (D) | `vehicle_component_resize_int_array_to_definition_count` (E) |
@@ -1373,147 +1429,147 @@ right line to `ghidra/overrides.txt`.
 | 0x14032d2d0 | `c_vehicle_component_tree_slot8_get_at` (B) | `c_scene_vehicle_component_base::slot_8_get_at` (J) |
 | 0x14032d490 | `c_vehicle_component_tree_slot3_clear_values` (B) | `c_scene_vehicle_component_base::slot_3_clear_values` (J) |
 | 0x14032d590 | `component_custom_name_and_children_load` (B) | `vehicle_component_write_data_propagating` (E) |
-| 0x14032d700 | `microprocessor_logic_slots_xml_transfer` (B) | `vehicle_component_write_logic_slot_data` (E) |
-| 0x14032e3d0 | `mm_ui_element::virtual_296` (D) | `c_component_lua_script::install_api_globals` (G) |
-| 0x1403380b0 | `c_scene_vehicle_component_0710_ctor` (B) | `c_scene_vehicle_component_lua_base::ctor` (G) |
+| 0x14032d700 | `microprocessor_logic_slots_xml_transfer` (B) | `vehicle_component_write_logic_slot_data` (E), `microprocessor_logic_slots_xml_transfer_ring_screen` (J) |
+| 0x14032e3d0 | `mm_ui_element::virtual_296` (D) | `c_component_lua_script::install_api_globals` (G), `c_component_lua_script::install_api_globals` (H) |
+| 0x1403380b0 | `c_scene_vehicle_component_0710_ctor` (B) | `c_scene_vehicle_component_lua_base::ctor` (G), `c_scene_vehicle_component_lua_base::ctor` (H) |
 | 0x14033c1d0 | `c_scene_vehicle_component_lua::slot182_pose_publish` (G) | `c_scene_vehicle_component_lua::slot182_pose_publish_thread` (I) |
 | 0x14033c300 | `c_scene_vehicle_component_lua::slot183_pose_publish` (G) | `c_scene_vehicle_component_lua::slot183_pose_publish_thread` (I) |
 | 0x14033c930 | `c_scene_vehicle_component_lua::slot188_ray_nearest_dist` (G) | `c_scene_vehicle_component_lua::slot188_ray_nearest_dist_thread` (I) |
-| 0x14033d050 | `c_scene_vehicle_component_lua::slot192_pose_record_push` (G) | `c_scene_vehicle_component_lua::slot192_pose_record_push_thread` (I) |
+| 0x14033d050 | `c_scene_vehicle_component_lua::slot192_pose_record_push` (G) | `c_scene_vehicle_component_lua::slot192_pose_record_push_thread` (I), `c_scene_vehicle_component_lua::slot_192_pose_record_push_ring_screen` (J) |
 | 0x14033d820 | `c_scene_vehicle_component_extended_base::ctor` (B) | `c_scene_vehicle_component_extended_base::c_scene_vehicle_component_extended_base` (D), `microprocessor_base_ctor_thread` (I) |
-| 0x14033e050 | `c_scene_vehicle_component_force_emitter::slot134_table_find` (G) | `c_scene_vehicle_component_force_emitter::slot134_table_find_thread` (I) |
-| 0x14033e5b0 | `c_scene_vehicle_component_force_emitter::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_force_emitter::slot92_physics_link_insert_thread` (I) |
+| 0x14033e050 | `c_scene_vehicle_component_force_emitter::slot134_table_find` (G) | `c_scene_vehicle_component_force_emitter::slot134_table_find_thread` (I), `c_scene_vehicle_component_force_emitter::slot_134_table_find_ring_screen` (J) |
+| 0x14033e5b0 | `c_scene_vehicle_component_force_emitter::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_force_emitter::slot92_physics_link_insert_thread` (I), `c_scene_vehicle_component_force_emitter::slot_92_physics_link_insert_ring_screen` (J) |
 | 0x14033fda0 | `c_scene_vehicle_component_force_emitter::slot76_serialize_fields` (G) | `c_scene_vehicle_component_force_emitter::slot76_serialize_fields_thread` (I) |
 | 0x140340920 | `c_scene_vehicle_component_force_emitter::slot107_height_pose_apply` (G) | `c_scene_vehicle_component_force_emitter::slot107_height_pose_apply_thread` (I) |
 | 0x140341530 | `c_scene_vehicle_component_force_emitter::slot108_height_apply` (B) | `c_scene_vehicle_component_force_emitter::slot108_height_apply_thread` (I) |
-| 0x140342a20 | `c_scene_vehicle_component_force_emitter::slot100_shape_rebuild` (G) | `c_scene_vehicle_component_force_emitter::slot100_shape_rebuild_thread` (I) |
-| 0x140343360 | `c_scene_vehicle_component_force_emitter::slot68_quad_batch_emit` (G) | `c_scene_vehicle_component_force_emitter::slot68_quad_batch_emit_thread` (I) |
+| 0x140342a20 | `c_scene_vehicle_component_force_emitter::slot100_shape_rebuild` (G) | `c_scene_vehicle_component_force_emitter::slot100_shape_rebuild_thread` (I), `c_scene_vehicle_component_force_emitter::slot_100_shape_rebuild_ring_screen` (J) |
+| 0x140343360 | `c_scene_vehicle_component_force_emitter::slot68_quad_batch_emit` (G) | `c_scene_vehicle_component_force_emitter::slot68_quad_batch_emit_thread` (I), `c_scene_vehicle_component_force_emitter::slot_68_quad_batch_emit_ring_screen` (J) |
 | 0x140343930 | `c_scene_vehicle_component_force_emitter::slot142_pose_publish` (G) | `c_scene_vehicle_component_force_emitter::slot142_pose_publish_thread` (I) |
 | 0x140344450 | `c_scene_vehicle_component_force_emitter::slot87_pose_publish` (G) | `c_scene_vehicle_component_force_emitter::slot87_pose_publish_thread` (I) |
-| 0x140345070 | `c_scene_vehicle_component_force_emitter::slot67_error_row_and_blade_rows` (G) | `c_scene_vehicle_component_force_emitter::slot67_error_row_and_blade_rows_thread` (I) |
+| 0x140345070 | `c_scene_vehicle_component_force_emitter::slot67_error_row_and_blade_rows` (G) | `c_scene_vehicle_component_force_emitter::slot67_error_row_and_blade_rows_thread` (I), `c_scene_vehicle_component_force_emitter::slot_67_error_row_and_blade_rows_ring_screen` (J) |
 | 0x1403454e0 | `c_scene_vehicle_component_force_emitter::slot137_height_profile_update` (G) | `c_scene_vehicle_component_force_emitter::slot137_height_profile_update_thread` (I) |
-| 0x140345970 | `scene_comp_shared_ptr_release` (G) | `intrusive_shared_ptr_release_thread` (I), `intrusive_shared_ptr_release` (J) |
-| 0x140345a70 | `c_scene_vehicle_component_parachute::on_register_sounds_slot2d8` (D) | `c_scene_vehicle_component_parachute::slot91_pose_name_copy` (G) |
+| 0x140345970 | `scene_comp_shared_ptr_release` (G) | `intrusive_shared_ptr_release` (H), `intrusive_shared_ptr_release_thread` (I), `intrusive_shared_ptr_release` (J) |
+| 0x140345a70 | `c_scene_vehicle_component_parachute::on_register_sounds_slot2d8` (D) | `c_scene_vehicle_component_parachute::slot91_pose_name_copy` (G), `c_scene_vehicle_component_parachute::slot91_pose_name_copy` (H) |
 | 0x140345ca0 | `c_scene_vehicle_component_parachute::slot76_serialize_fields` (G) | `c_scene_vehicle_component_parachute::slot76_serialize_fields_thread` (I) |
-| 0x140346170 | `c_scene_vehicle_component_parachute::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_parachute::slot107_height_apply` (G), `c_scene_vehicle_component_parachute::slot107_height_apply_thread` (I), `c_scene_vehicle_component_parachute::tick_slot107` (J) |
+| 0x140346170 | `c_scene_vehicle_component_parachute::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_parachute::slot107_height_apply` (G), `c_scene_vehicle_component_parachute::slot107_height_apply` (H), `c_scene_vehicle_component_parachute::slot107_height_apply_thread` (I), `c_scene_vehicle_component_parachute::tick_slot107` (J) |
 | 0x140346830 | `c_scene_vehicle_component_parachute::slot142_pose_publish` (G) | `c_scene_vehicle_component_parachute::slot142_pose_publish_thread` (I) |
-| 0x140347ba0 | `c_scene_vehicle_component_seat::slot120_link_register` (G) | `c_scene_vehicle_component_seat::slot120_link_register_thread` (I) |
+| 0x140347ba0 | `c_scene_vehicle_component_seat::slot120_link_register` (G) | `c_scene_vehicle_component_seat::slot120_link_register_thread` (I), `c_scene_vehicle_component_seat::slot120_link_register_ring_screen` (J) |
 | 0x140348170 | `c_scene_vehicle_component_seat::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_seat::slot92_physics_link_insert_thread` (I) |
-| 0x1403487d0 | `c_scene_vehicle_component_seat::slot107_height_apply` (G) | `c_scene_vehicle_component_seat::slot107_height_apply_thread` (I) |
+| 0x1403487d0 | `c_scene_vehicle_component_seat::slot107_height_apply` (G) | `c_scene_vehicle_component_seat::slot107_height_apply_thread` (I), `c_scene_vehicle_component_seat::slot107_height_apply_ring_screen` (J) |
 | 0x140349e70 | `c_scene_vehicle_component_seat::slot142_pose_publish` (G) | `c_scene_vehicle_component_seat::slot142_pose_publish_thread` (I) |
 | 0x14034b580 | `scene_comp_axis_label_build` (G) | `scene_comp_axis_label_build_thread` (I) |
 | 0x14034bad0 | `build_character_axis_label` (E) | `c_ui_keybind_label_format` (I) |
 | 0x14034c7d0 | `c_scene_vehicle_component_seat::slot147_seated_id_push` (G) | `c_scene_vehicle_component_seat::slot147_seated_id_push_thread` (I) |
-| 0x14034d260 | `c_scene_vehicle_component_engine::on_register_sounds_slot2d8` (D) | `c_scene_vehicle_component_engine::slot91_pose_link` (G) |
-| 0x14034d2f0 | `c_scene_vehicle_component_engine::slot134_table_find` (G) | `c_scene_vehicle_component_engine::slot134_table_find_thread` (I) |
-| 0x14034d620 | `c_scene_vehicle_component_engine::slot120_link_register` (G) | `c_scene_vehicle_component_engine::slot120_link_register_thread` (I) |
-| 0x14034d9c0 | `c_scene_vehicle_component_engine::slot3_table_lookup_init` (G) | `c_scene_vehicle_component_engine::slot3_table_lookup_init_thread` (I) |
+| 0x14034d260 | `c_scene_vehicle_component_engine::on_register_sounds_slot2d8` (D) | `c_scene_vehicle_component_engine::slot91_pose_link` (G), `c_scene_vehicle_component_engine::slot91_pose_link` (H) |
+| 0x14034d2f0 | `c_scene_vehicle_component_engine::slot134_table_find` (G) | `c_scene_vehicle_component_engine::slot134_table_find_thread` (I), `c_scene_vehicle_component_engine::slot134_table_find_ring_screen` (J) |
+| 0x14034d620 | `c_scene_vehicle_component_engine::slot120_link_register` (G) | `c_scene_vehicle_component_engine::slot120_link_register_thread` (I), `c_scene_vehicle_component_engine::slot120_link_register_ring_screen` (J) |
+| 0x14034d9c0 | `c_scene_vehicle_component_engine::slot3_table_lookup_init` (G) | `c_scene_vehicle_component_engine::slot3_table_lookup_init_thread` (I), `c_scene_vehicle_component_engine::slot3_table_lookup_init_ring_screen` (J) |
 | 0x14034df80 | `c_scene_vehicle_component_engine::slot107_height_apply` (A) | `c_scene_vehicle_component_engine::slot107_height_apply_thread` (I) |
 | 0x14034ff30 | `c_scene_vehicle_component_engine::slot68_debug_draw` (G) | `c_scene_vehicle_component_engine::slot68_debug_draw_thread` (I) |
 | 0x140350190 | `c_scene_vehicle_component_engine::slot142_pose_publish` (G) | `c_scene_vehicle_component_engine::slot142_pose_publish_thread` (I) |
 | 0x140350af0 | `c_scene_vehicle_component_engine::slot76_serialize_fields` (G) | `c_scene_vehicle_component_engine::slot76_serialize_fields_thread` (I) |
 | 0x1403511c0 | `c_scene_vehicle_component_engine::slot74_error_build` (G) | `c_scene_vehicle_component_engine::slot74_error_build_thread` (I) |
 | 0x1403517c0 | `audio_positional_mode_apply` (G) | `audio_positional_mode_apply_thread` (I) |
-| 0x1403525a0 | `c_scene_vehicle_component_jet_engine::slot76_serialize_fields` (G) | `c_scene_vehicle_component_jet_engine::slot76_serialize_fields_thread` (I) |
+| 0x1403525a0 | `c_scene_vehicle_component_jet_engine::slot76_serialize_fields` (G) | `c_scene_vehicle_component_jet_engine::slot76_serialize_fields_thread` (I), `c_scene_vehicle_component_jet_engine::slot76_serialize_fields_ring_screen` (J) |
 | 0x140352d00 | `c_scene_vehicle_component_jet_engine::slot120_link_register` (G) | `c_scene_vehicle_component_jet_engine::slot120_link_register_thread` (I) |
-| 0x1403534c0 | `c_scene_vehicle_component_jet_engine::slot107_height_apply` (A) | `c_scene_vehicle_component_jet_engine::slot107_height_apply_thread` (I) |
-| 0x1403566a0 | `c_scene_vehicle_component_jet_engine::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_jet_engine::slot92_physics_link_insert_thread` (I) |
-| 0x140356ca0 | `c_scene_vehicle_component_jet_engine::slot100_attach_or_link` (G) | `c_scene_vehicle_component_jet_engine::slot100_attach_or_link_thread` (I) |
+| 0x1403534c0 | `c_scene_vehicle_component_jet_engine::slot107_height_apply` (A) | `c_scene_vehicle_component_jet_engine::slot107_height_apply_thread` (I), `c_scene_vehicle_component_jet_engine::slot107_height_apply_ring_screen` (J) |
+| 0x1403566a0 | `c_scene_vehicle_component_jet_engine::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_jet_engine::slot92_physics_link_insert_thread` (I), `c_scene_vehicle_component_jet_engine::slot92_physics_link_insert_ring_screen` (J) |
+| 0x140356ca0 | `c_scene_vehicle_component_jet_engine::slot100_attach_or_link` (G) | `c_scene_vehicle_component_jet_engine::slot100_attach_or_link_thread` (I), `c_scene_vehicle_component_jet_engine::slot100_attach_or_link_ring_screen` (J) |
 | 0x1403576b0 | `c_scene_vehicle_component_jet_engine::slot108_ring_dispatch` (G) | `c_scene_vehicle_component_jet_engine::slot108_ring_dispatch_thread` (I) |
-| 0x140357c80 | `c_scene_vehicle_component_jet_engine::slot142_pose_publish` (G) | `c_scene_vehicle_component_jet_engine::slot142_pose_publish_thread` (I) |
-| 0x1403582d0 | `c_scene_vehicle_component_jet_engine::slot74_error_build` (G) | `c_scene_vehicle_component_jet_engine::slot74_error_build_thread` (I) |
+| 0x140357c80 | `c_scene_vehicle_component_jet_engine::slot142_pose_publish` (G) | `c_scene_vehicle_component_jet_engine::slot142_pose_publish_thread` (I), `c_scene_vehicle_component_jet_engine::slot142_pose_publish_ring_screen` (J) |
+| 0x1403582d0 | `c_scene_vehicle_component_jet_engine::slot74_error_build` (G) | `c_scene_vehicle_component_jet_engine::slot74_error_build_thread` (I), `c_scene_vehicle_component_jet_engine::slot74_error_build_ring_screen` (J) |
 | 0x140359090 | `c_scene_vehicle_component_multibody::slot3_table_lookup_init` (G) | `c_scene_vehicle_component_multibody::slot3_table_lookup_init_thread` (I) |
-| 0x140359540 | `c_scene_vehicle_component_multibody::slot94_physics_link` (G) | `c_scene_vehicle_component_multibody::slot94_physics_link_thread` (I) |
+| 0x140359540 | `c_scene_vehicle_component_multibody::slot94_physics_link` (G) | `c_scene_vehicle_component_multibody::slot94_physics_link_thread` (I), `c_scene_vehicle_component_multibody::slot94_physics_link_ring_screen` (J) |
 | 0x14035a240 | `c_scene_vehicle_component_multibody::slot108_height_apply` (B) | `c_scene_vehicle_component_multibody::slot108_height_apply_thread` (I) |
 | 0x14035b0d0 | `c_scene_vehicle_component_multibody::slot67_error_row` (G) | `c_scene_vehicle_component_multibody::slot67_error_row_thread` (I) |
-| 0x14035ba80 | `c_scene_vehicle_component_multibody::slot142_pose_publish` (G) | `c_scene_vehicle_component_multibody::slot142_pose_publish_thread` (I) |
-| 0x14035c7a0 | `c_scene_vehicle_component_button::slot76_serialize_fields` (G) | `c_scene_vehicle_component_button::slot76_serialize_fields_thread` (I) |
+| 0x14035ba80 | `c_scene_vehicle_component_multibody::slot142_pose_publish` (G) | `c_scene_vehicle_component_multibody::slot142_pose_publish_thread` (I), `c_scene_vehicle_component_multibody::slot142_pose_publish_ring_screen` (J) |
+| 0x14035c7a0 | `c_scene_vehicle_component_button::slot76_serialize_fields` (G) | `c_scene_vehicle_component_button::slot76_serialize_fields_thread` (I), `c_scene_vehicle_component_button::slot76_serialize_fields_ring_screen` (J) |
 | 0x14035d1d0 | `c_scene_vehicle_component_button::slot134_table_find` (G) | `c_scene_vehicle_component_button::slot134_table_find_thread` (I) |
-| 0x14035d5f0 | `c_scene_vehicle_component_button::slot74_error_build` (G) | `c_scene_vehicle_component_button::slot74_error_build_thread` (I) |
-| 0x14035d930 | `c_scene_vehicle_component_button::slot107_height_apply` (G) | `c_scene_vehicle_component_button::slot107_height_apply_thread` (I) |
-| 0x14035f920 | `c_scene_vehicle_component_button::slot67_error_row` (G) | `c_scene_vehicle_component_button::slot67_error_row_thread` (I) |
-| 0x14035fd30 | `c_scene_vehicle_component_button::slot133_label_append` (G) | `c_scene_vehicle_component_button::slot133_label_append_thread` (I) |
+| 0x14035d5f0 | `c_scene_vehicle_component_button::slot74_error_build` (G) | `c_scene_vehicle_component_button::slot74_error_build_thread` (I), `c_scene_vehicle_component_button::slot74_error_build_ring_screen` (J) |
+| 0x14035d930 | `c_scene_vehicle_component_button::slot107_height_apply` (G) | `c_scene_vehicle_component_button::slot107_height_apply_thread` (I), `c_scene_vehicle_component_button::slot107_height_apply_ring_screen` (J) |
+| 0x14035f920 | `c_scene_vehicle_component_button::slot67_error_row` (G) | `c_scene_vehicle_component_button::slot67_error_row_thread` (I), `c_scene_vehicle_component_button::slot67_error_row_ring_screen` (J) |
+| 0x14035fd30 | `c_scene_vehicle_component_button::slot133_label_append` (G) | `c_scene_vehicle_component_button::slot133_label_append_thread` (I), `c_scene_vehicle_component_button::slot133_label_append_ring_screen` (J) |
 | 0x140360820 | `c_scene_vehicle_component_button::dtor_clear` (G) | `c_scene_vehicle_component_button::dtor_clear_thread` (I) |
 | 0x1403619c0 | `scene_comp_marker_label_refresh_pair` (G) | `scene_comp_marker_label_refresh_pair_thread` (I) |
-| 0x140362f30 | `c_scene_vehicle_component_camera::slot120_link_register` (G) | `c_scene_vehicle_component_camera::slot120_link_register_thread` (I) |
+| 0x140362f30 | `c_scene_vehicle_component_camera::slot120_link_register` (G) | `c_scene_vehicle_component_camera::slot120_link_register_thread` (I), `c_scene_vehicle_component_camera_slot120_link_register_ring_screen` (J) |
 | 0x140363330 | `c_scene_vehicle_component_camera::slot76_serialize_fields` (G) | `c_scene_vehicle_component_camera::slot76_serialize_fields_thread` (I) |
 | 0x140363760 | `c_scene_vehicle_component_camera::slot3_resolve_sibling_pointers` (B) | `c_scene_vehicle_component_camera::slot3_finder_store_4b0` (I), `c_scene_vehicle_component_camera::slot_3_find_and_cache` (J) |
 | 0x140363a00 | `c_scene_vehicle_component_camera::slot74_error_build` (G) | `c_scene_vehicle_component_camera::slot74_error_build_thread` (I) |
 | 0x140366650 | `mm_camera_perspective_build_from_object` (B) | `mm_camera_perspective_build_from_object_thread` (I) |
 | 0x140366e40 | `scene_comp_camera_angle_compute` (G) | `scene_comp_camera_angle_compute_thread` (I) |
 | 0x140367dc0 | `c_scene_vehicle_component_monitor::slot74_error_build` (G) | `c_scene_vehicle_component_monitor::slot74_error_build_thread` (I) |
-| 0x1403682d0 | `c_scene_vehicle_component_monitor::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_monitor::slot107_height_apply` (G), `c_scene_vehicle_component_monitor::slot107_height_apply_thread` (I), `c_scene_vehicle_component_monitor::tick_slot107` (J) |
+| 0x1403682d0 | `c_scene_vehicle_component_monitor::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_monitor::slot107_height_apply` (G), `c_scene_vehicle_component_monitor::slot107_height_apply` (H), `c_scene_vehicle_component_monitor::slot107_height_apply_thread` (I), `c_scene_vehicle_component_monitor::tick_slot107` (J) |
 | 0x1403686d0 | `c_scene_vehicle_component_monitor::slot142_pose_publish` (G) | `c_scene_vehicle_component_monitor::slot142_pose_publish_thread` (I) |
-| 0x140372230 | `microhelper_settings_name_prefill_grid` (G) | `microhelper_settings_name_prefill_grid_thread` (I) |
+| 0x140372230 | `microhelper_settings_name_prefill_grid` (G) | `microhelper_settings_name_prefill_grid_thread` (I), `microhelper_settings_name_prefill_grid_ring_screen` (J) |
 | 0x1403748e0 | `c_microprocessor_logic_node_input_video::slot14_link_scan` (G) | `micro_processor_logic_node_input_video_slot14_link_scan_ring_screen` (J) |
 | 0x1403749f0 | `c_microprocessor_logic_node_output_audio::slot10_ring_scan` (G) | `micro_processor_logic_node_output_audio_slot10_ring_scan_screen` (J) |
 | 0x140374b30 | `c_microprocessor_logic_node_input_audio::slot14_link_scan` (G) | `micro_processor_logic_node_input_audio_slot14_link_scan_ring_screen` (J) |
-| 0x1403762e0 | `microcomp_function_ctor` (G) | `microcomp_function_ctor_thread` (I) |
+| 0x1403762e0 | `microcomp_function_ctor` (G) | `microcomp_function_ctor_thread` (I), `microcomp_function_ctor_ring_append_screen` (J) |
 | 0x140376590 | `c_microprocessor_component_function::slot5_serialize` (G) | `c_microprocessor_component_function::slot5_serialize_thread` (I) |
 | 0x1403769e0 | `c_microprocessor_component_function::slot10_script_vm_f32` (G) | `microprocessor_component_function_slot10_script_vm_f32_no_ring_traffic` (J) |
 | 0x140376c70 | `microcomp_clamp_ctor` (G) | `microprocessor_component_clamp_ctor_ring_append_screen` (J) |
-| 0x1403776a0 | `microcomp_memory_ctor` (G) | `microcomp_memory_ctor_thread` (I) |
-| 0x140378920 | `c_microprocessor_component_property_number::virtual_112` (C) | `microprocessor_component_slot14_get_str` (G) |
+| 0x1403776a0 | `microcomp_memory_ctor` (G) | `microcomp_memory_ctor_thread` (I), `microcomp_memory_ctor_ring_append_screen` (J) |
+| 0x140378920 | `c_microprocessor_component_property_number::virtual_112` (C) | `microprocessor_component_slot14_get_str` (G), `microprocessor_component_slot14_get_str` (H) |
 | 0x14037ac80 | `scene_comp_orphan_ring_find_index` (G) | `scene_comp_orphan_ring_find_index_ring_screen` (J) |
 | 0x14037ad20 | `microcomp_property_selector_ctor` (G) | `microcomp_property_selector_ctor_ring_append_screen` (J) |
-| 0x14037c1c0 | `microcomp_pid_controller_ctor` (G) | `microcomp_pid_controller_ctor_thread` (I) |
+| 0x14037c1c0 | `microcomp_pid_controller_ctor` (G) | `microcomp_pid_controller_ctor_thread` (I), `microcomp_pid_controller_ctor_ring_append_screen` (J) |
 | 0x14037c4e0 | `c_microprocessor_component_pid_controller::slot5_serialize` (G) | `c_microprocessor_component_pid_controller::slot5_serialize_thread` (I) |
 | 0x14037c9b0 | `c_microprocessor_component_pid_controller::slot13_label_build` (G) | `c_microprocessor_component_pid_controller::slot13_label_build_thread` (I) |
 | 0x14037d720 | `c_microprocessor_component_capacitor::slot5_serialize` (G) | `c_microprocessor_component_capacitor::slot5_serialize_thread` (I), `microprocessor_component_capacitor_slot5_serialize_ring_screen` (J) |
 | 0x14037e0f0 | `c_microprocessor_component_blinker::slot5_serialize` (G) | `microprocessor_component_blinker_slot5_serialize_ring_screen` (J) |
 | 0x14037e380 | `c_microprocessor_component_blinker::slot12_label_build` (G) | `microprocessor_component_blinker_slot12_ring_screen` (J) |
-| 0x14037e970 | `c_event_logic_to_game_type1c_stub` (A) | `c_event_game_to_logic_set_audio_volumes::virtual_8` (D) |
-| 0x14037f360 | `microcomp_composite_write_bool_ctor` (G) | `microcomp_composite_write_bool_ctor_thread` (I) |
-| 0x14037fdd0 | `microcomp_composite_write_f32_ctor` (G) | `microcomp_composite_write_f32_ctor_thread` (I) |
-| 0x140381610 | `microcomp_function_8_inputs_ctor` (G) | `microcomp_function_8_inputs_ctor_thread` (I) |
-| 0x1403820a0 | `microcomp_up_down_ctor` (G) | `microcomp_up_down_ctor_thread` (I) |
+| 0x14037e970 | `c_event_logic_to_game_type1c_stub` (A) | `c_event_game_to_logic_set_audio_volumes::virtual_8` (D), `c_event_game_to_logic_set_audio_volumes::virtual_8` (H), `c_event_game_to_logic_set_audio_volumes_virtual_8_ring_screen` (J) |
+| 0x14037f360 | `microcomp_composite_write_bool_ctor` (G) | `microcomp_composite_write_bool_ctor_thread` (I), `microcomp_composite_write_bool_ctor_ring_append_screen` (J) |
+| 0x14037fdd0 | `microcomp_composite_write_f32_ctor` (G) | `microcomp_composite_write_f32_ctor_thread` (I), `microcomp_composite_write_f32_ctor_ring_append_screen` (J) |
+| 0x140381610 | `microcomp_function_8_inputs_ctor` (G) | `microcomp_function_8_inputs_ctor_thread` (I), `microcomp_function_8_inputs_ctor_ring_append_screen` (J) |
+| 0x1403820a0 | `microcomp_up_down_ctor` (G) | `microcomp_up_down_ctor_thread` (I), `microcomp_up_down_ctor_ring_append_screen` (J) |
 | 0x1403823f0 | `c_microprocessor_component_up_down::slot5_serialize` (G) | `c_microprocessor_component_up_down::slot5_serialize_thread` (I) |
-| 0x140382700 | `c_microprocessor_component_up_down::slot12_label_build` (G) | `c_microprocessor_component_up_down::slot12_label_build_thread` (I) |
-| 0x140382a80 | `c_microprocessor_component_up_down::slot13_label_build` (G) | `c_microprocessor_component_up_down::slot13_label_build_thread` (I) |
-| 0x140383220 | `microcomp_advanced_pid_ctor` (G) | `microcomp_advanced_pid_ctor_thread` (I) |
+| 0x140382700 | `c_microprocessor_component_up_down::slot12_label_build` (G) | `c_microprocessor_component_up_down::slot12_label_build_thread` (I), `microprocessor_component_up_down_slot12_label_build_ring_screen` (J) |
+| 0x140382a80 | `c_microprocessor_component_up_down::slot13_label_build` (G) | `c_microprocessor_component_up_down::slot13_label_build_thread` (I), `microprocessor_component_up_down_slot13_label_build_ring_screen` (J) |
+| 0x140383220 | `microcomp_advanced_pid_ctor` (G) | `microcomp_advanced_pid_ctor_thread` (I), `microcomp_advanced_pid_ctor_ring_append_screen` (J) |
 | 0x140383610 | `c_microprocessor_component_advanced_pid::slot5_serialize` (G) | `c_microprocessor_component_advanced_pid::slot5_serialize_thread` (I), `microprocessor_component_advanced_pid_slot5_ring_screen` (J) |
-| 0x1403839e0 | `microcomp_composite_write_f32_large_ctor` (G) | `microcomp_composite_write_f32_large_ctor_thread` (I) |
+| 0x1403839e0 | `microcomp_composite_write_f32_large_ctor` (G) | `microcomp_composite_write_f32_large_ctor_thread` (I), `microcomp_composite_write_f32_large_ctor_ring_append_screen` (J) |
 | 0x140383f30 | `c_microprocessor_component_composite_write_f32_large::slot10_channel_fold` (G) | `c_microprocessor_component_composite_write_f32_large::slot10_channel_fold_thread` (I) |
-| 0x140384f20 | `microcomp_composite_write_bool_large_ctor` (G) | `microcomp_composite_write_bool_large_ctor_thread` (I) |
+| 0x140384f20 | `microcomp_composite_write_bool_large_ctor` (G) | `microcomp_composite_write_bool_large_ctor_thread` (I), `microprocessor_component_bool_large_ctor_ring_screen` (J) |
 | 0x140385270 | `c_microprocessor_component_composite_write_bool_large::slot10_bitfield_evaluate` (G) | `c_microprocessor_component_composite_write_bool_large::slot10_bitfield_evaluate_thread` (I) |
-| 0x1403878b0 | `microcomp_function_bool_4_inputs_ctor` (G) | `microcomp_function_bool_4_inputs_ctor_thread` (I) |
-| 0x1403880e0 | `microcomp_function_bool_8_inputs_ctor` (G) | `microcomp_function_bool_8_inputs_ctor_thread` (I) |
+| 0x1403878b0 | `microcomp_function_bool_4_inputs_ctor` (G) | `microcomp_function_bool_4_inputs_ctor_thread` (I), `microprocessor_component_function_bool_4_inputs_ctor_ring_screen` (J) |
+| 0x1403880e0 | `microcomp_function_bool_8_inputs_ctor` (G) | `microcomp_function_bool_8_inputs_ctor_thread` (I), `microprocessor_component_function_bool_8_inputs_ctor_ring_screen` (J) |
 | 0x140388f90 | `c_microprocessor_component_pulse::slot13_label_build` (G) | `c_microprocessor_component_pulse::slot13_label_build_thread` (I) |
 | 0x14038a880 | `c_event_game_to_logic_debug_spawn_animal_stub` (A) | `c_scene_vehicle_component_modular_engine::slot_6_size_query` (B) |
-| 0x14038b510 | `c_microprocessor_lua_script_component_ctor_Bcost` (B) | `c_microprocessor_component_lua_script::ctor` (G), `c_microprocessor_lua_script_component_ctor_thread` (I) |
-| 0x14038ba70 | `c_microprocessor_lua_script_component::slot10_tick_refresh_and_poll_Bcost` (B) | `c_microprocessor_component_lua_script::tick_register_and_resolve_ontick` (G), `c_microprocessor_component_lua_script_tick_register_and_resolve_ontick_thread` (I), `c_microprocessor_component_lua_script::virtual_80` (J) |
-| 0x14038bde0 | `c_microprocessor_lua_script_ctor_Bcost_ring1_growerfound` (B) | `c_microprocessor_lua_script::ctor` (G), `c_microprocessor_lua_script_ctor_thread` (I), `lua_script_subobj_660_ctor` (J) |
-| 0x14038daf0 | `c_microprocessor_component_bridge_audio_input::ctor` (G) | `microprocessor_logic_elem_ctor_108` (J) |
+| 0x14038b510 | `c_microprocessor_lua_script_component_ctor_Bcost` (B) | `c_microprocessor_component_lua_script::ctor` (G), `c_microprocessor_component_lua_script::ctor` (H), `c_microprocessor_lua_script_component_ctor_thread` (I), `microprocessor_component_lua_script_ctor_ring_screen` (J) |
+| 0x14038ba70 | `c_microprocessor_lua_script_component::slot10_tick_refresh_and_poll_Bcost` (B) | `c_microprocessor_component_lua_script::tick_register_and_resolve_ontick` (G), `c_microprocessor_component_lua_script::tick_register_and_resolve_ontick` (H), `c_microprocessor_component_lua_script_tick_register_and_resolve_ontick_thread` (I), `c_microprocessor_component_lua_script::virtual_80` (J) |
+| 0x14038bde0 | `c_microprocessor_lua_script_ctor_Bcost_ring1_growerfound` (B) | `c_microprocessor_lua_script::ctor` (G), `c_microprocessor_lua_script::ctor` (H), `c_microprocessor_lua_script_ctor_thread` (I), `lua_script_subobj_660_ctor` (J) |
+| 0x14038daf0 | `c_microprocessor_component_bridge_audio_input::ctor` (G) | `microprocessor_component_bridge_audio_input_ctor_ring_screen` (J) |
 | 0x14038f340 | `call_component_slot50_null_then_matched` (G) | `micro_frontier_slot50_runB_ring_screen` (J) |
 | 0x14038f470 | `c_vehicle_component_tree::dispatch_slot6_query` (B) | `microprocessor_tree_dispatch_slot6` (J) |
 | 0x14038f550 | `c_vehicle_component_tree::dispatch_slot7_query` (B) | `microprocessor_tree_dispatch_slot7` (J) |
 | 0x14038f630 | `c_vehicle_component_tree::dispatch_slot8_broadcast` (B) | `microprocessor_tree_dispatch_slot8` (J) |
 | 0x14038f810 | `evaluate_microprocessor_component_graph` (G) | `micro_frontier_runC_ring_screen` (J) |
 | 0x14038fcf0 | `c_vehicle_logic_slot_owner_ctor` (B) | `microprocessor_grid_subobject_construct` (E), `c_vehicle_logic_slot_owner_ctor_thread` (I) |
-| 0x140390850 | `microprocessor_xml_load` (J) | `microprocessor_xml_load_dual_path_read` (K) |
-| 0x140391620 | `microprocessor_grid_relink_placed_records` (E) | `vehicle_microprocessor_resolve_descriptors_and_collect` (G), `microprocessor_grid_relink_runA_ring_screen` (J) |
-| 0x1403916f0 | `microprocessor_grid_ensure_placed_record_child` (E) | `vehicle_component_replace_by_id` (G), `microprocessor_grid_ensure_runB_ring_screen` (J) |
+| 0x140390850 | `microprocessor_xml_load` (H) | `microprocessor_xml_load_dual_path_read` (K) |
+| 0x140391620 | `microprocessor_grid_relink_placed_records` (E) | `vehicle_microprocessor_resolve_descriptors_and_collect` (G), `microprocessor_grid_relink_placed_records_ring_screen` (J) |
+| 0x1403916f0 | `microprocessor_grid_ensure_placed_record_child` (E) | `vehicle_component_replace_by_id` (G), `microprocessor_grid_ensure_placed_record_child_ring_screen` (J) |
 | 0x1403919b0 | `microprocessor_grid_child_factory` (E) | `create_vehicle_component_by_type` (G), `microprocessor_subobj_factory` (J) |
 | 0x140391b10 | `vehicle_component_lookup_and_remove_by_id` (G) | `microprocessor_logic_find_and_unlink` (J) |
 | 0x1403921c0 | `microprocessor_grid_rebuild_surfaces_cells_and_placed` (E) | `microprocessor_logic_rebuild_grid_thread` (I), `microprocessor_logic_rebuild_grid` (J) |
 | 0x140392540 | `microprocessor_grid_apply_flip_signs` (E) | `definition_tree_flip_all_slots` (J) |
-| 0x140392640 | `microprocessor_grid_build_surface_containers` (E) | `microprocessor_logic_build_surface_containers_thread` (I), `microprocessor_logic_build_surface_containers` (J) |
-| 0x140392ae0 | `c_vehicle_component_tree::apply_flip_to_slot_entries` (B) | `microprocessor_grid_flip_surfaces` (E), `definition_tree_apply_flip_to_slot_entries` (J) |
+| 0x140392640 | `microprocessor_grid_build_surface_containers` (E) | `microprocessor_logic_build_surface_containers` (H), `microprocessor_logic_build_surface_containers_thread` (I), `microprocessor_logic_build_surface_containers` (J) |
+| 0x140392ae0 | `c_vehicle_component_tree::apply_flip_to_slot_entries` (B) | `microprocessor_grid_flip_surfaces` (E), `microprocessor_grid_flip_surfaces` (H), `definition_tree_apply_flip_to_slot_entries` (J) |
 | 0x140392f80 | `microprocessor_logic_scan_and_register` (B) | `microprocessor_logic_scan_and_register_thread` (I), `microprocessor_logic_scan_and_register_listdir_only` (K) |
-| 0x140393470 | `host_subfield_live_byte_set_thread` (I) | `host_subfield_live_byte_set` (J) |
+| 0x140393470 | `host_subfield_live_byte_set` (H) | `host_subfield_live_byte_set_thread` (I) |
 | 0x1403934e0 | `microprocessor_logic_scan_and_register_rescan` (B) | `microprocessor_logic_scan_and_register_rescan_listdir_only` (K) |
 | 0x140393b10 | `microprocessor_logic_file_register` (B) | `microprocessor_logic_file_register_thread` (I), `microprocessor_logic_file_register_no_file_io` (K) |
 | 0x140393c80 | `microprocessor_logic_csv_register` (B) | `microprocessor_logic_csv_register_thread` (I), `microprocessor_logic_csv_register_no_file_io` (K) |
 | 0x140393ea0 | `microprocessor_logic_rebuild_notify` (B) | `microprocessor_logic_rebuild_notify_dual_path_read` (K) |
 | 0x140394140 | `microprocessor_logic_file_refresh_callback` (B) | `microprocessor_logic_file_refresh_callback_thread` (I), `microprocessor_logic_file_refresh_callback_listdir_only` (K) |
 | 0x140394470 | `c_vehicle_definition::destroy_all_rings_and_tables` (B) | `definition_tree_destroy_all_thread` (I), `definition_tree_destroy_all` (J) |
-| 0x1403945b0 | `ui_edit_microcontroller_action_dots_append_Bcost` (B) | `c_ui_properties_element_microprocessor_main_heading::virtual_8` (C), `ui_edit_microcontroller_action_dots_append_thread` (I) |
+| 0x1403945b0 | `ui_edit_microcontroller_action_dots_append_Bcost` (B) | `c_ui_properties_element_microprocessor_main_heading::virtual_8` (C), `c_ui_properties_element_microprocessor_main_heading::virtual_8` (H), `ui_edit_microcontroller_action_dots_append_thread` (I) |
 | 0x140394840 | `c_scene_vehicle_component_microprocessor::rebuild_logic_slots_and_collect` (B) | `c_scene_vehicle_component_microprocessor::dispatch_placed_records` (E), `c_scene_vehicle_component_microprocessor::collect_and_link_graph_entries` (G) |
-| 0x140394e60 | `c_vehicle_component_tree::dispatch_slot7_and_broadcast_root` (B) | `c_scene_vehicle_component_microprocessor::virtual_1072` (G), `c_scene_vehicle_component_microprocessor::virtual_1072` (J) |
+| 0x140394e60 | `c_vehicle_component_tree::dispatch_slot7_and_broadcast_root` (B) | `c_scene_vehicle_component_microprocessor::virtual_1072` (G), `c_scene_vehicle_component_tree::dispatch_slot7_and_broadcast_root` (H), `c_scene_vehicle_component_microprocessor::virtual_1072` (J) |
 | 0x140394eb0 | `microprocessor_logic_finalize_flags` (B) | `microprocessor_refresh_grid_state` (E) |
 | 0x140394f90 | `c_vehicle_logic_slot_builder` (B) | `c_scene_vehicle_component_microprocessor::build_tree_source_rings` (J) |
 | 0x140395650 | `c_vehicle_component_tree::dispatch_slot6_query_root` (B) | `c_scene_vehicle_component_microprocessor::virtual_968` (J) |
-| 0x140395660 | `microprocessor_definition_slot76_dispatch` (F) | `c_scene_vehicle_component_microprocessor::virtual_608` (J) |
+| 0x140395660 | `microprocessor_definition_slot76_dispatch` (F) | `c_scene_vehicle_component_microprocessor::slot76_definition_dispatch` (H), `c_scene_vehicle_component_microprocessor::virtual_608` (J) |
 | 0x140399230 | `c_scene_vehicle_component_inventory::slot142_pose_publish` (G) | `c_scene_vehicle_component_inventory::slot142_pose_publish_thread` (I) |
 | 0x140399820 | `c_scene_vehicle_component_basic_dynamic::slot142_pose_publish` (G) | `c_scene_vehicle_component_basic_dynamic::slot142_pose_publish_thread` (I) |
 | 0x14039a560 | `c_scene_vehicle_component_light::slot145_tick` (G) | `census_confirm_slot145_run` (J) |
@@ -1529,66 +1585,142 @@ right line to `ghidra/overrides.txt`.
 | 0x1403a23a0 | `c_scene_vehicle_component_composite::slot107_height_color_apply` (G) | `c_scene_vehicle_component_composite::slot107_height_color_apply_thread` (I) |
 | 0x1403a2ea0 | `scene_comp_grid_transform_build` (G) | `scene_comp_grid_transform_build_thread` (I) |
 | 0x1403a3220 | `c_scene_vehicle_component_composite::slot142_pose_publish` (G) | `c_scene_vehicle_component_composite::slot142_pose_publish_thread` (I) |
-| 0x1403a3700 | `c_scene_vehicle_component_composite::slot67_error_row` (G) | `c_scene_vehicle_component_composite::slot67_error_row_thread` (I) |
+| 0x1403a3700 | `c_scene_vehicle_component_composite::slot67_error_row` (G) | `c_scene_vehicle_component_composite::slot67_error_row_thread` (I), `c_scene_vehicle_component_composite::slot67_error_row_ring_screen` (J) |
 | 0x1403a4aa0 | `c_scene_vehicle_component_composite::slot74_error_build` (G) | `c_scene_vehicle_component_composite::slot74_error_build_thread` (I) |
 | 0x1403a4ed0 | `scene_comp_quadrant_mesh_append` (G) | `scene_comp_quadrant_mesh_append_thread` (I) |
 | 0x1403a5170 | `scene_comp_grid_mesh_append_variant` (G) | `scene_comp_grid_mesh_append_variant_thread` (I) |
 | 0x1403a72b0 | `c_scene_vehicle_component_wheel::slot76_serialize_fields` (G) | `c_scene_vehicle_component_wheel::slot76_serialize_fields_thread` (I) |
 | 0x1403a7730 | `c_scene_vehicle_component_wheel::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_wheel::slot92_physics_link_insert_thread` (I) |
-| 0x1403a8310 | `c_scene_vehicle_component_wheel::slot107_height_apply` (G) | `c_scene_vehicle_component_wheel::slot107_height_apply_thread` (I) |
-| 0x1403a9f70 | `c_scene_vehicle_component_wheel::slot68_quad_batch_emit` (G) | `c_scene_vehicle_component_wheel::slot68_quad_batch_emit_thread` (I) |
+| 0x1403a8310 | `c_scene_vehicle_component_wheel::slot107_height_apply` (G) | `c_scene_vehicle_component_wheel::slot107_height_apply_thread` (I), `c_scene_vehicle_component_wheel::slot107_height_apply_ring_screen` (J) |
+| 0x1403a9f70 | `c_scene_vehicle_component_wheel::slot68_quad_batch_emit` (G) | `c_scene_vehicle_component_wheel::slot68_quad_batch_emit_thread` (I), `c_scene_vehicle_component_wheel::slot68_quad_batch_ring_screen` (J) |
 | 0x1403aa450 | `c_scene_vehicle_component_wheel::slot142_pose_publish` (G) | `c_scene_vehicle_component_wheel::slot142_pose_publish_thread` (I) |
-| 0x1403aaa50 | `c_scene_vehicle_component_0830_ctor` (B) | `c_scene_vehicle_component_wheel_advanced::ctor` (G) |
+| 0x1403aaa50 | `c_scene_vehicle_component_0830_ctor` (B) | `c_scene_vehicle_component_wheel_advanced::ctor` (G), `c_scene_vehicle_component_wheel_advanced::ctor` (H) |
 | 0x1403ab550 | `c_scene_vehicle_component_wheel_advanced::slot76_serialize_fields` (G) | `c_scene_vehicle_component_wheel_advanced::slot76_serialize_fields_thread` (I) |
 | 0x1403abcf0 | `c_scene_vehicle_component_wheel_advanced::slot92_physics_link_insert` (G) | `c_scene_vehicle_component_wheel_advanced::slot92_physics_link_insert_thread` (I) |
 | 0x1403ac870 | `c_scene_vehicle_component_wheel_advanced::slot102_ring_insert` (G) | `wheel_advanced_slot102_ring_insert_ring_screen` (J) |
-| 0x1403aca40 | `c_scene_vehicle_component_wheel_advanced::slot107_height_apply_maskjoined` (B) | `c_scene_vehicle_component_wheel_advanced::slot107_height_apply` (G), `c_scene_vehicle_component_wheel_advanced::slot107_height_apply_thread` (I), `c_scene_vehicle_component_wheel_advanced::slot107_height_apply` (J) |
+| 0x1403aca40 | `c_scene_vehicle_component_wheel_advanced::slot107_height_apply_maskjoined` (B) | `c_scene_vehicle_component_wheel_advanced::slot107_height_apply` (G), `c_scene_vehicle_component_wheel_advanced::slot107_height_apply` (H), `c_scene_vehicle_component_wheel_advanced::slot107_height_apply_thread` (I), `c_scene_vehicle_component_wheel_advanced::slot107_height_apply` (J) |
 | 0x1403af5b0 | `c_scene_vehicle_component_wheel_advanced::slot68_quad_batch_emit` (G) | `c_scene_vehicle_component_wheel_advanced::slot68_quad_batch_emit_thread` (I) |
 | 0x1403afe20 | `c_scene_vehicle_component_wheel_advanced::slot142_pose_publish` (G) | `c_scene_vehicle_component_wheel_advanced::slot142_pose_publish_thread` (I) |
 | 0x1403b0de0 | `c_scene_vehicle_component_wheel_advanced::slot143_pose_project` (G) | `c_scene_vehicle_component_wheel_advanced::slot143_pose_project_thread` (I) |
-| 0x1403b26e0 | `c_scene_vehicle_component_friction_block::slot107_tick_maskjoined` (B) | `c_scene_vehicle_component_friction_block::slot107_tick_thread` (I), `c_scene_vehicle_component_friction_block::slot107_tick` (J) |
-| 0x1403b4410 | `c_scene_vehicle_component_gyro::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_gyro::slot107_tick_thread` (I) |
-| 0x1403b51b0 | `c_scene_vehicle_component_stabilizer::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_stabilizer::slot107_tick_thread` (I) |
+| 0x1403b26e0 | `c_scene_vehicle_component_friction_block::slot107_tick_maskjoined` (B) | `c_scene_vehicle_component_friction_block::slot107_tick` (H), `c_scene_vehicle_component_friction_block::slot107_tick_thread` (I), `c_scene_vehicle_component_friction_block::slot107_tick` (J) |
+| 0x1403b4410 | `c_scene_vehicle_component_gyro::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_gyro::slot107_tick` (H), `c_scene_vehicle_component_gyro::slot107_tick_thread` (I) |
+| 0x1403b51b0 | `c_scene_vehicle_component_stabilizer::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_stabilizer::slot107_tick` (H), `c_scene_vehicle_component_stabilizer::slot107_tick_thread` (I) |
 | 0x1403b7fc0 | `clear_linked_partner_pair_fields_twin` (E) | `clear_linked_partner_pair_fields_twin_thread` (I) |
-| 0x1403b8850 | `c_scene_vehicle_component_rope_hook::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_rope_hook::slot107_tick_thread` (I) |
-| 0x1403bc5e0 | `c_scene_vehicle_component_radar::tick_slot107_write_surface_rings` (B) | `radar_tick_slot107_thread` (I), `c_scene_vehicle_component_radar::tick_slot107` (J) |
-| 0x1403bf280 | `radar_slot108_append_thread` (I) | `c_scene_vehicle_component_radar::slot_108_height_apply` (J) |
-| 0x1403c1e80 | `holder_ratio_scan_update_vtable_slot` (D) | `holder_ratio_ring_body_thread` (I) |
+| 0x1403b8850 | `c_scene_vehicle_component_rope_hook::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_rope_hook::slot107_tick` (H), `c_scene_vehicle_component_rope_hook::slot107_tick_thread` (I) |
+| 0x1403bc5e0 | `c_scene_vehicle_component_radar::tick_slot107_write_surface_rings` (B) | `c_scene_vehicle_component_radar::tick_slot107` (H), `radar_tick_slot107_thread` (I), `c_scene_vehicle_component_radar::tick_slot107` (J) |
+| 0x1403bf280 | `c_scene_vehicle_component_radar::slot_108_height_apply` (H) | `radar_slot108_append_thread` (I) |
+| 0x1403c1e80 | `holder_ratio_scan_update_vtable_slot` (D) | `holder_ratio_ring_body_thread` (I), `h_s418_holder_ratio_scan_ring_screen` (J) |
 | 0x1403d3ab0 | `clear_linked_partner_pair_fields_v2` (E) | `clear_linked_partner_pair_fields_v2_thread` (I), `clear_linked_partner_pair_fields_ring_screen` (J) |
-| 0x1403d6790 | `c_scene_vehicle_component_connector::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_connector::slot107_tick_thread` (I) |
-| 0x1403d8ec0 | `network_outgoing_state_serializer_b_inline_85_producer_thread` (I) | `source_node_gate_notify_enqueue` (J) |
-| 0x1403da2e0 | `c_scene_vehicle_component_door::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door::slot107_tick_thread` (I) |
-| 0x1403dc970 | `c_scene_vehicle_component_door_dock::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door_dock::slot107_tick_thread` (I) |
-| 0x1403df1d0 | `c_scene_vehicle_component_door_manual::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door_manual::slot107_tick_thread` (I) |
-| 0x1403dfbe0 | `c_scene_vehicle_component_door_manual_sliding::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door_manual_sliding::slot107_tick_thread` (I) |
-| 0x1403e07f0 | `network_outgoing_state_serializer_b_inline_86_producer_owner_thread` (I) | `e_s502_fused_append_scan_ring_screen` (J) |
+| 0x1403d6790 | `c_scene_vehicle_component_connector::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_connector::slot107_tick` (H), `c_scene_vehicle_component_connector::slot107_tick_thread` (I), `h_s418_connector_slot107_ring_screen` (J) |
+| 0x1403d8ec0 | `source_node_gate_notify_enqueue` (H) | `network_outgoing_state_serializer_b_inline_85_producer_thread` (I) |
+| 0x1403da2e0 | `c_scene_vehicle_component_door::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door::slot107_tick` (H), `c_scene_vehicle_component_door::slot107_tick_thread` (I), `h_s418_door_slot107_ring_screen` (J) |
+| 0x1403dc970 | `c_scene_vehicle_component_door_dock::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door_dock::slot107_tick` (H), `c_scene_vehicle_component_door_dock::slot107_tick_thread` (I), `h_s418_dock_slot107_ring_screen` (J) |
+| 0x1403df1d0 | `c_scene_vehicle_component_door_manual::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door_manual::slot107_tick` (H), `c_scene_vehicle_component_door_manual::slot107_tick_thread` (I), `h_s418_doorman_slot107_ring_screen` (J) |
+| 0x1403dfbe0 | `c_scene_vehicle_component_door_manual_sliding::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_door_manual_sliding::slot107_tick` (H), `c_scene_vehicle_component_door_manual_sliding::slot107_tick_thread` (I), `h_s418_doorslide_slot107_ring_screen` (J) |
+| 0x1403e07f0 | `c_scene_vehicle_component_magall::slot107_tick` (H) | `network_outgoing_state_serializer_b_inline_86_producer_owner_thread` (I), `e_s502_fused_append_scan_ring_screen` (J) |
 | 0x1403e2380 | `c_scene_vehicle_component_rudder::slot107_tick` (B) | `c_scene_vehicle_component_rudder::slot107_tick_thread` (I), `c_scene_vehicle_component_rudder::slot107_height_apply` (J) |
 | 0x1403e5240 | `c_scene_vehicle_component_winch::slot3_resolve_sibling_pointers` (B) | `c_scene_vehicle_component_winch::slot3_finder_store_4b0` (I), `c_scene_vehicle_component_winch::slot_3_find_and_cache` (J) |
-| 0x1403e60d0 | `c_scene_vehicle_component_winch::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_winch::slot107_tick_thread` (I) |
+| 0x1403e60d0 | `c_scene_vehicle_component_winch::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_winch::slot107_tick` (H), `c_scene_vehicle_component_winch::slot107_tick_thread` (I), `h_s418_winch_slot107_ring_screen` (J) |
 | 0x1403e69f0 | `c_scene_vehicle_component_winch::slot142_pose_publish` (G) | `e_s507_winch_slot142_pose_publish_ring_screen` (J) |
-| 0x1403e8720 | `c_scene_vehicle_component_indicator::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_indicator::slot107_tick_thread` (I) |
-| 0x1403ebfe0 | `c_scene_vehicle_component_indicator::slot87_pose_publish` (G) | `c_scene_vehicle_component_indicator::slot87_pose_publish_thread` (I) |
-| 0x1403f01f0 | `c_scene_vehicle_component_heater::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_heater::slot107_tick_thread` (I) |
-| 0x1403f16d0 | `water_component_register_subobjects_thread` (I) | `c_scene_vehicle_component_water::slot_120_register_rings` (J) |
+| 0x1403e7e90 | `c_scene_vehicle_component_indicator::on_register_sounds_slot2d8` (D) | `e_s508_indicator_slot91_ring_fetch_screen` (J) |
+| 0x1403e8720 | `c_scene_vehicle_component_indicator::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_indicator::slot107_tick` (H), `c_scene_vehicle_component_indicator::slot107_tick_thread` (I), `h_s418_indicator_slot107_ring_screen` (J) |
+| 0x1403ebfe0 | `c_scene_vehicle_component_indicator::slot87_pose_publish` (G) | `c_scene_vehicle_component_indicator::slot87_pose_publish_thread` (I), `h_s418_indicator_slot87_ring_screen` (J) |
+| 0x1403f01f0 | `c_scene_vehicle_component_heater::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_heater::slot107_tick` (H), `c_scene_vehicle_component_heater::slot107_tick_thread` (I) |
+| 0x1403f1350 | `c_scene_vehicle_component_water::slot134_register_thread` (I) | `e_s510_water_slot134_register_ring_screen` (J) |
+| 0x1403f16d0 | `c_scene_vehicle_component_water::slot_120_register_rings` (H) | `water_component_register_subobjects_thread` (I), `e_s510_water_slot120_ring_register_screen` (J) |
 | 0x1403f1b20 | `c_scene_vehicle_component_water::slot3_resolve_sibling_pointers` (B) | `c_scene_vehicle_component_water::slot_3_find_and_cache` (J) |
 | 0x1403f1fa0 | `c_scene_vehicle_component_water::tick_slot107` (B) | `c_scene_vehicle_component_water::tick` (D), `c_water_component_virtual_856` (E), `water_heightfield_slot107_no_file_io` (K) |
 | 0x1403f8900 | `c_scene_vehicle_component_water::serialize_audio_base_pitch` (D) | `fluid_component_serialize_audio_pitch_thread` (I) |
-| 0x1403ff670 | `c_scene_vehicle_component_pump::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_pump::slot107_tick_thread` (I) |
+| 0x1403fd610 | `c_scene_vehicle_component_torque::tick_slot107` (D) | `c_scene_vehicle_component_torque::tick_slot107_ring_screen` (J) |
+| 0x1403ff670 | `c_scene_vehicle_component_pump::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_pump::slot107_tick` (H), `c_scene_vehicle_component_pump::slot107_tick_thread` (I), `c_scene_vehicle_component_pump::slot107_tick_ring_screen` (J) |
 | 0x14040f3a0 | `c_scene_vehicle_component_steam::vehicle_body_octree_host_ring_sync_tail` (A) | `c_scene_vehicle_component_steam::vehicle_body_octree_host_ring_sync_tail_thread` (I) |
-| 0x140420410 | `c_scene_vehicle_component_unknown4::slot107_height_apply_like` (A) | `c_scene_vehicle_component_unknown4::slot107_height_apply_like_thread` (I) |
+| 0x14041f090 | `c_scene_vehicle_component_nuclear::set_seed_zero_init_slot121` (E) | `c_scene_vehicle_component_nuclear::slot121_seed_gapleaf_ring_screen` (J) |
+| 0x14041f0b0 | `c_scene_vehicle_component_nuclear::slot127_seed_ring_build` (E) | `c_scene_vehicle_component_nuclear::slot127_find_append` (J) |
+| 0x14041fe10 | `c_scene_vehicle_component_nuclear::slot120_register_rings` (E) | `c_scene_vehicle_component_nuclear::slot120_register_four` (J) |
+| 0x14041ff60 | `c_scene_vehicle_component_nuclear::slot3_ctor_nodes` (E) | `c_scene_vehicle_component_nuclear::slot3_table_lookup_init` (J) |
+| 0x140420020 | `c_scene_vehicle_component_nuclear::slot134_resolver` (E) | `c_scene_vehicle_component_nuclear::slot134_resolve_named56` (J) |
+| 0x1404202d0 | `c_scene_vehicle_component_nuclear::slot135_clear` (E) | `c_scene_vehicle_component_nuclear::slot135_clear_ring_screen` (J) |
+| 0x1404203d0 | `c_scene_vehicle_component_nuclear::set_damage_int_slot4` (E) | `c_scene_vehicle_component_nuclear::slot4_damage_clamp_gapleaf_ring_screen` (J) |
+| 0x140420410 | `c_scene_vehicle_component_unknown4::slot107_height_apply_like` (A) | `c_scene_vehicle_component_nuclear::slot107_height_apply` (H), `c_scene_vehicle_component_unknown4::slot107_height_apply_like_thread` (I) |
+| 0x140421560 | `c_scene_vehicle_component_nuclear::slot108_dispose` (E) | `c_scene_vehicle_component_nuclear::slot108_clear_ring_screen` (J) |
+| 0x140421630 | `c_scene_vehicle_component_nuclear::slot108b_connect_transform` (E) | `c_scene_vehicle_component_nuclear::connect_chain_ring_screen` (J) |
+| 0x140422460 | `c_scene_vehicle_component_nuclear::slot76_serialize_logical_head` (E) | `c_scene_vehicle_component_nuclear::slot76_serialize_logical_ring_screen` (J) |
+| 0x140422990 | `c_scene_vehicle_component_nuclear::is_subtype1_slot5_and_slot140` (E) | `c_scene_vehicle_component_nuclear::slot5_slot140_shared_predicate_ring_screen` (J) |
+| 0x1404229a0 | `c_scene_vehicle_component_nuclear::slot142_rod_render_head` (E) | `c_scene_vehicle_component_nuclear::slot142_ramp_emit_logical_ring_screen` (J) |
+| 0x140422b40 | `c_scene_vehicle_component_nuclear::set_by_key_gapleaf_slot64` (E) | `c_scene_vehicle_component_nuclear::slot64_keymatch_gapleaf_ring_screen` (J) |
+| 0x140422bb0 | `c_scene_vehicle_component_nuclear::has_any_gapleaf_slot75` (E) | `c_scene_vehicle_component_nuclear::slot75_presence_gapleaf_ring_screen` (J) |
+| 0x140422be0 | `c_scene_vehicle_component_nuclear::slot74_name_build` (E) | `c_scene_vehicle_component_nuclear::slot74_ring_screen` (J) |
+| 0x140422ff0 | `c_scene_vehicle_component_nuclear::slot133_text_append` (E) | `c_scene_vehicle_component_nuclear::slot133_format_ring_screen` (J) |
+| 0x140423170 | `c_scene_vehicle_component_nuclear::slot67_inspector` (E) | `c_scene_vehicle_component_nuclear::slot67_inspector_ring_screen` (J) |
+| 0x140424310 | `c_scene_vehicle_component_ski::slot107_tick_guarded_divs` (E) | `c_scene_vehicle_component_ski::slot107_tick_ring_screen` (J) |
+| 0x1404257e0 | `c_scene_vehicle_component_ski::slot68_tick_logical_head` (E) | `c_scene_vehicle_component_ski::slot68_chain_ring_screen` (J) |
+| 0x1404268f0 | `c_scene_vehicle_component_weapon::slot67_inspector_impact` (E) | `c_scene_vehicle_component_weapon::slot67_ring_screen` (J) |
+| 0x1404272a0 | `c_scene_vehicle_component_weapon::slot134_name_find` (E) | `c_scene_vehicle_component_weapon::helper_ring_screen` (J) |
+| 0x1404277b0 | `c_scene_vehicle_component_weapon::slot120_register_jmpout` (E) | `c_scene_vehicle_component_weapon::slot120_ring_screen` (J) |
+| 0x140427bc0 | `c_scene_vehicle_component_weapon::slot3_name_find_chain` (E) | `c_scene_vehicle_component_weapon::slot3_ring_screen` (J) |
 | 0x14042fd80 | `c_scene_vehicle_component_weapon::slot142_pose_publish` (G) | `c_scene_vehicle_component_weapon::slot142_pose_publish_thread` (I) |
 | 0x14042ff20 | `weapon_publish_mode2_helper` (G) | `weapon_publish_mode2_helper_thread` (I) |
 | 0x140430820 | `weapon_publish_mode47_helper` (G) | `weapon_publish_mode47_helper_thread` (I) |
 | 0x140431000 | `weapon_publish_sub4_helper` (G) | `weapon_publish_sub4_helper_thread` (I) |
 | 0x140432240 | `weapon_publish_sub56_helper` (G) | `weapon_publish_sub56_helper_thread` (I) |
 | 0x140433f00 | `weapon_publish_mode3_helper` (G) | `weapon_publish_mode3_helper_thread` (I) |
-| 0x140436770 | `c_scene_vehicle_component_rx::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_rx::slot107_tick_thread` (I) |
+| 0x140436770 | `c_scene_vehicle_component_rx::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_rx::slot107_tick` (H), `c_scene_vehicle_component_rx::slot107_tick_thread` (I) |
+| 0x140438e40 | `c_scene_vehicle_component_solid_rocket::slot134_def_lookup` (E) | `c_scene_vehicle_component_solid_rocket::slot134_def_lookup_ring_screen` (J) |
+| 0x1404392e0 | `c_scene_vehicle_component_solid_rocket::slot120_register_blocks` (E) | `c_scene_vehicle_component_solid_rocket::slot120_register_ring_screen` (J) |
+| 0x140439600 | `c_scene_vehicle_component_solid_rocket::slot76_serialize_head` (E) | `c_scene_vehicle_component_solid_rocket::slot76_serialize_ring_screen` (J) |
+| 0x1404399c0 | `c_scene_vehicle_component_solid_rocket::slot3_attach_blocks` (E) | `c_scene_vehicle_component_solid_rocket::slot3_attach_ring_screen` (J) |
+| 0x140439b90 | `c_scene_vehicle_component_solid_rocket::slot127_ring_rebuild_head` (E) | `c_scene_vehicle_component_solid_rocket::slot127_rebuild_ring_screen` (J) |
+| 0x140439cf0 | `c_scene_vehicle_component_solid_rocket::slot105_register_self` (E) | `c_scene_vehicle_component_solid_rocket::slot105_self_register_ring_screen` (J) |
+| 0x14043cf90 | `c_scene_vehicle_component_solid_rocket::slot92_spawn` (E) | `c_scene_vehicle_component_rocket::slot92_spawn_ring_screen` (J) |
+| 0x14043d500 | `c_scene_vehicle_component_solid_rocket::slot100_attach` (E) | `c_scene_vehicle_component_rocket::slot100_attach_ring_screen` (J) |
+| 0x14043e040 | `c_scene_vehicle_component_solid_rocket::slot68_pose_tick` (E) | `c_scene_vehicle_component_rocket::slot68_quad_ring_screen` (J) |
+| 0x1404400f0 | `c_scene_vehicle_component_solid_rocket::slot67_ui_blocks` (E) | `c_scene_vehicle_component_rocket::slot67_ring_screen` (J) |
+| 0x1404403a0 | `c_scene_vehicle_component_solid_rocket::slot74_render_blocks` (E) | `c_scene_vehicle_component_rocket::slot74_ring_screen` (J) |
+| 0x1404406d0 | `c_scene_vehicle_component_solid_rocket::slot0_dtor` (E) | `c_scene_vehicle_component_rocket::slot0_dtor_ring_screen` (J) |
+| 0x140440710 | `c_scene_vehicle_component_solid_rocket::dtor_helper` (E) | `c_scene_vehicle_component_rocket::dtor_helper_ring_screen` (J) |
+| 0x140440900 | `c_scene_vehicle_component_flare_launcher::ctor` (E) | `c_scene_vehicle_component_flare_launcher::ctor_ring_screen` (J) |
+| 0x1404409a0 | `c_scene_vehicle_component_flare_launcher::slot121_clear_launched` (E) | `c_scene_vehicle_component_flare_launcher::slot121_ring_screen` (J) |
+| 0x1404409b0 | `c_scene_vehicle_component_flare_launcher::slot120_ring_push_pair` (E) | `c_scene_vehicle_component_flare_launcher::slot120_ring_screen` (J) |
+| 0x140440a70 | `c_scene_vehicle_component_flare_launcher::slot3_alloc_pair` (E) | `c_scene_vehicle_component_flare_launcher::slot3_ring_screen` (J) |
+| 0x140440ad0 | `c_scene_vehicle_component_flare_launcher::slot67_ui_blocks` (E) | `c_scene_vehicle_component_flare_launcher::slot67_ring_screen` (J) |
+| 0x1404410a0 | `c_scene_vehicle_component_flare_launcher::slot76_serialize_head` (E) | `c_scene_vehicle_component_flare_launcher::slot76_ring_screen` (J) |
+| 0x140441360 | `c_scene_vehicle_component_flare_launcher::slot107_launch_tick` (E) | `c_scene_vehicle_component_flare_launcher::slot107_ring_screen` (J) |
+| 0x140441930 | `c_scene_vehicle_component_flare_launcher::slot142_launch_gate` (E) | `c_scene_vehicle_component_flare_launcher::slot142_ring_screen` (J) |
+| 0x1404419c0 | `c_scene_vehicle_component_flare_launcher::slot0_dtor` (E) | `c_scene_vehicle_component_flare_launcher::slot0_ring_screen` (J) |
+| 0x140441cb0 | `c_scene_vehicle_component_modular_engine::ctor` (E) | `c_scene_vehicle_component_modular_engine::ctor_ring_screen` (J) |
+| 0x140441ec0 | `c_scene_vehicle_component_modular_engine::slot121_clear_byte_6a5` (E) | `e_s533_modular_slot121_gap_leaf_ring_screen` (J) |
+| 0x140441fb0 | `c_scene_vehicle_component_modular_engine::slot134_engine_starter_match` (E) | `e_s533_modular_slot134_ring_screen` (J) |
+| 0x1404422a0 | `c_scene_vehicle_component_modular_engine::slot135_head` (E) | `e_s533_modular_slot135_head_ring_screen` (J) |
+| 0x140442350 | `c_scene_vehicle_component_modular_engine::slot120_switch_head` (E) | `e_s533_modular_slot120_head_ring_screen` (J) |
 | 0x140444080 | `c_scene_vehicle_component_modular_engine::slot_3_update` (B) | `c_scene_vehicle_component_modular_engine_slot_3_update_thread` (I) |
-| 0x14044bef0 | `c_scene_vehicle_component_unknown5::slot107_height_apply_like` (A) | `c_scene_vehicle_component_unknown5::slot107_height_apply_like_thread` (I) |
-| 0x14044f380 | `c_scene_vehicle_component_tool::slot107_height_apply_thread` (I) | `c_scene_vehicle_component_tool::slot107_height_apply` (J) |
+| 0x14044beb0 | `c_scene_vehicle_component_modular_engine::set_damage_int` (E) | `e_s533_modular_slot4_gapleaf_ring_screen` (J) |
+| 0x14044bef0 | `c_scene_vehicle_component_unknown5::slot107_height_apply_like` (A) | `c_scene_vehicle_component_modular_engine::slot107_height_apply` (H), `c_scene_vehicle_component_unknown5::slot107_height_apply_like_thread` (I) |
+| 0x14044db40 | `c_scene_vehicle_component_modular_engine::slot108_blend_gate_update` (E) | `e_s534_modular_slot108_ring_screen` (J) |
+| 0x14044dce0 | `c_scene_vehicle_component_modular_engine::slot142_head` (E) | `e_s534_modular_slot142_head_ring_screen` (J) |
+| 0x14044e0c0 | `c_scene_vehicle_component_modular_engine::slot76_register_inputs` (E) | `e_s534_modular_slot76_ring_screen` (J) |
+| 0x14044e5f0 | `c_scene_vehicle_component_modular_engine::slot133_format_display` (E) | `e_s534_modular_slot133_ring_screen` (J) |
+| 0x14044ed00 | `c_scene_vehicle_component_modular_engine::slot0_dtor` (E) | `e_s534_modular_slot0_ring_screen` (J) |
+| 0x14044eee0 | `c_scene_vehicle_component_tool::slot120_ring_push` (E) | `e_s534_tool_slot120_ring_screen` (J) |
+| 0x14044f000 | `c_scene_vehicle_component_tool::slot3_setup` (E) | `e_s534_tool_slot3_ring_screen` (J) |
+| 0x14044f090 | `c_scene_vehicle_component_tool::slot76_register` (E) | `e_s534_tool_slot76_ring_screen` (J) |
+| 0x14044f130 | `c_scene_vehicle_component_tool::slot68_draw` (E) | `e_s534_tool_slot68_ring_screen` (J) |
+| 0x14044f380 | `c_scene_vehicle_component_tool::slot107_height_apply` (H) | `c_scene_vehicle_component_tool::slot107_height_apply_thread` (I) |
+| 0x14044f920 | `c_scene_vehicle_component_tool::slot142_pose_build` (E) | `e_s534_tool_slot142_ring_screen` (J) |
+| 0x14044f9e0 | `c_scene_vehicle_component_tool::slot0_dtor` (E) | `e_s535_tool_slot0_dtor_ring_screen` (J) |
+| 0x14044fae0 | `c_scene_vehicle_component_oil_rig::ctor` (E) | `e_s534_oilrig_gap_ring_screen` (J) |
+| 0x14044ff50 | `c_scene_vehicle_component_oil_rig::slot0_sibling_teardown` (E) | `e_s534_tail_gap_ring_screen` (J) |
+| 0x1404500b0 | `c_scene_vehicle_component_oil_rig::slot120_ring_push` (E) | `e_s535_oil_rig_slot120_ring_screen` (J) |
+| 0x1404503b0 | `c_scene_vehicle_component_oil_rig::slot127_single_push` (E) | `e_s535_oil_rig_slot127_ring_screen` (J) |
+| 0x140450450 | `c_scene_vehicle_component_oil_rig::slot3_setup_search` (E) | `e_s535_oil_rig_slot3_ring_screen` (J) |
+| 0x140450780 | `c_scene_vehicle_component_oil_rig::slot134_lookup` (E) | `e_s535_oil_rig_slot134_ring_screen` (J) |
+| 0x140450e80 | `c_scene_vehicle_component_oil_rig::slot135_clear` (E) | `e_s535_oil_rig_slot135_ring_screen` (J) |
+| 0x140450f20 | `c_scene_vehicle_component_oil_rig::slot76_head` (E) | `e_s535_oil_rig_slot76_logical_ring_screen` (J) |
+| 0x140451430 | `c_scene_vehicle_component_oil_rig::slot93_head` (E) | `e_s535_oil_rig_slot93_logical_ring_screen` (J) |
+| 0x1404514e0 | `c_scene_vehicle_component_oil_rig::slot67_predicate` (E) | `e_s535_oil_rig_slot67_ring_screen` (J) |
+| 0x140451560 | `c_scene_vehicle_component_oil_rig::slot68_head` (E) | `e_s535_oil_rig_slot68_logical_ring_screen` (J) |
 | 0x140459bc0 | `c_scene_vehicle_component_oil_rig::slot87_pose_publish` (G) | `c_scene_vehicle_component_oil_rig::slot87_pose_publish_thread` (I) |
-| 0x14045a690 | `c_scene_vehicle_component_fish_finder::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_fish_finder::slot107_tick_thread` (I), `c_scene_vehicle_component_fish_finder::slot107_tick` (J) |
-| 0x14045e990 | `c_scene_vehicle_component_flag::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_flag::slot107_tick_thread` (I) |
+| 0x14045a690 | `c_scene_vehicle_component_fish_finder::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_fish_finder::slot107_tick` (H), `c_scene_vehicle_component_fish_finder::slot107_tick_thread` (I), `c_scene_vehicle_component_fish_finder::slot107_tick` (J) |
+| 0x14045e990 | `c_scene_vehicle_component_flag::slot107_tick_Bcost` (B) | `c_scene_vehicle_component_flag::slot107_tick` (H), `c_scene_vehicle_component_flag::slot107_tick_thread` (I) |
 | 0x1404605a0 | `vehicle_component_create_from_definition` (B) | `scene_component_type_switch_factory_a` (D) |
 | 0x140461230 | `c_scene_vehicle_component_microprocessor::c_scene_vehicle_component_microprocessor` (B) | `c_scene_vehicle_component_microprocessor::construct` (E), `microprocessor_component_ctor_thread` (I), `c_scene_vehicle_component_microprocessor_ctor` (J) |
 | 0x140461bd0 | `c_scene_vehicle_component_2337_ctor` (B) | `c_scene_vehicle_component_2337_ctor_thread` (I) |
@@ -1655,7 +1787,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1404a5410 | `vehicle_body_component_slot_array_b` (B) | `vehicle_body_register_damaged_voxel` (E) |
 | 0x1404aaa00 | `vehicle_body_rings_populate_parent` (A) | `vehicle_body_rings_populate_parent_thread` (I) |
 | 0x1404aaf80 | `vehicle_body_parent_a2_reader` (B) | `vehicle_body_parent_a2_reader_thread` (I) |
-| 0x1404ac270 | `vehicle_body_register_component` (B) | `vehicle_body_register_component_thread` (I) |
+| 0x1404ac270 | `vehicle_body_register_component` (B) | `rsi_triple_ring_publish` (D), `vehicle_body_register_component_thread` (I) |
 | 0x1404ac690 | `vehicle_body_arg_ring_erase_by_index_thread` (I) | `vehicle_body_arg_ring_erase_by_index` (J) |
 | 0x1404aca40 | `spatial_lookup_at_position` (D) | `spatial_tree_lookup_at_int3` (E), `vehicle_body_component_lookup_by_voxel_pair_f` (F), `vehicle_body_component_lookup_by_voxel_pair_thread` (I) |
 | 0x1404b04d0 | `vehicle_components_serialize_dispatch` (E) | `vehicle_body_config_apply_thread` (I) |
@@ -1673,7 +1805,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1404bd8e0 | `vehicle_body_type5_build_pass` (B) | `vehicle_body_water_octree_finder_thread` (I), `vehicle_body_water_octree_finder` (J) |
 | 0x1404be240 | `vehicle_load_object_ctor_408` (A) | `vehicle_load_object_ctor_408_f` (F), `vehicle_load_object_ctor_408_thread` (I), `vehicle_body_0x408_ctor` (J) |
 | 0x1404be600 | `vehicle_world_finalize_and_populate_bodies` (A) | `vehicle_world_finalize_and_populate_bodies_thread` (I), `vehicle_local_load_from_xml` (K) |
-| 0x1404bf060 | `vehicle_body_finalize_from_records` (B) | `vehicle_body_af80_pair_builder_thread` (I), `vehicle_body_af80_pair_builder` (J) |
+| 0x1404bf060 | `vehicle_body_finalize_bodies` (B) | `vehicle_body_af80_pair_builder_thread` (I), `vehicle_body_af80_pair_builder` (J) |
 | 0x1404c01a0 | `vehicle_body_ring_notify_and_destroy_all` (B) | `clear_vehicle_object_ring_and_buffers` (E) |
 | 0x1404c02a0 | `vehicle_body_prefilter_walk` (B) | `vehicle_body_prefilter_walk_thread` (I) |
 | 0x1404c0af0 | `vehicle_world_component_graph_build_and_normalize` (A) | `vehicle_world_component_graph_build_and_normalize_thread` (I) |
@@ -1748,7 +1880,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140546360 | `tick_alloc0x5e8_append` (B) | `scene_object_ring_append_5e8_f` (F), `game_object_spawn_character_ring_append` (I), `tick_alloc0x5e8_append_registry` (J) |
 | 0x140546400 | `scene_object_spawn_and_register` (B) | `game_object_ring2_append_via_scene_create` (F), `game_object_ring2_append_via_scene_create` (I), `scene_object_create_pre_call` (J) |
 | 0x1405464e0 | `spawn_character_from_request` (A) | `spawn_character_from_request_f` (F), `game_object_bomb_lookup_or_create` (I) |
-| 0x140546680 | `spawn_animal_from_request` (A) | `game_object_spawn_ring_append_typed` (F), `game_object_spawn_ring_append_typed` (I) |
+| 0x140546680 | `spawn_animal_from_request` (A) | `game_object_spawn_ring_append_typed` (F), `game_object_spawn_ring_append_typed` (I), `vehicle_body_particle_spawn_with_velocity_gate_ring_screen` (J) |
 | 0x1405467c0 | `spawn_creature_from_request` (A) | `game_object_spawn_ring_append` (I) |
 | 0x140546e20 | `game_object_lookup_by_id98_linear_scan` (F) | `holder_ring_by_type_collect_thread` (I), `tile_entry_find_holder_by_type` (J) |
 | 0x140547320 | `game_object_get_or_create_by_id98_sorted_Bcost` (B) | `game_object_get_or_create_by_id98_sorted` (F), `scene_object_find_or_create_and_register` (J) |
@@ -1803,6 +1935,7 @@ right line to `ghidra/overrides.txt`.
 | 0x140571690 | `tile_grid_seed_noise_value` (E) | `tile_blend_noise_sampler` (I) |
 | 0x140571f30 | `pseudo_data_tile_task_construct` (E) | `c_pseudo_data_tile::thread_task_load_file_to_simulating_ctor` (I) |
 | 0x140572130 | `pseudo_data_tile_task_build_height_patches` (E) | `c_pseudo_data_tile::thread_task_load_file_to_simulating_run` (I), `c_pseudo_data_tile::thread_task_load_file_to_simulating::execute` (K) |
+| 0x140572350 | `tile_entry_grid_pair_copy_f` (F) | `tile_entry_grid_pair_copy_ring_screen` (J) |
 | 0x1405723a0 | `tile_holder_init_height_points_from_definition` (E) | `tile_holder_height_copy` (I) |
 | 0x140573e60 | `pseudo_tile_holder_process_direct_unverified` (A) | `pseudo_tile_holder_process_direct` (E), `pseudo_tile_holder_process_direct_f` (F), `enqueue_pseudo_tile_load_task_a` (I) |
 | 0x140575340 | `tile_marker_scan_and_queue_height_events` (E) | `tile_marker_height_scan_and_queue` (I) |
@@ -1831,6 +1964,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1405890d0 | `tile_world_any_entry_holder_present` (E) | `tile_world_any_entry_holder_present_thread` (I) |
 | 0x140589160 | `tile_name_is_special_island_template` (E) | `tile_name_is_special_island_template_thread` (I) |
 | 0x1405891f0 | `pseudo_tile_process_two_entries` (E) | `pseudo_tile_build_pass_through_f` (F), `pseudo_tile_build_pass_through_thread` (I) |
+| 0x140589390 | `tile_entry_register_grid_triple_178` (E) | `tile_entry_register_grid_triple_178_ring_screen` (J) |
 | 0x140589680 | `tile_host_ensure_holder_subtype4` (E) | `tile_activate_wrapper_wire45_f_thread` (I) |
 | 0x140589730 | `tile_world_broadcast_and_ensure_holders` (E) | `tile_world_broadcast_and_ensure_holders_f` (F), `tile_world_broadcast_and_ensure_holders_thread` (I) |
 | 0x14058ae50 | `tile_str16_buckets_clear_if_present` (E) | `tile_str16_buckets_clear_if_present_thread` (I) |
@@ -1892,7 +2026,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1405d3f80 | `notify_all_seats_character_unsit` (E) | `notify_all_seats_character_unsit_thread` (I) |
 | 0x1405d4450 | `addon_dispatch_on_toggle_map_f` (F) | `dispatch_on_toggle_map_to_addon_scripts` (G) |
 | 0x1405d45e0 | `dispatch_on_player_die_to_playlist_script_for_all_peers` (E) | `theme_event_dispatch_broadcast` (J) |
-| 0x1405d48b0 | `script_embed_broadcast_despawn_Bcost` (B) | `dispatch_on_vehicle_despawn_to_addon_scripts` (G), `script_broadcast_on_vehicle_despawn_thread` (I) |
+| 0x1405d48b0 | `script_embed_broadcast_despawn_Bcost` (B) | `dispatch_on_vehicle_despawn_to_addon_scripts` (G), `script_broadcast_on_vehicle_despawn_thread` (I), `script_broadcast_on_vehicle_despawn_ring_screen` (J) |
 | 0x1405d4a70 | `character_pickup_apply_ring_f` (F) | `dispatch_on_character_pickup_to_addon_scripts` (G) |
 | 0x1405d4c10 | `dispatch_on_equipment_pickup_to_addon_scripts` (G) | `script_broadcast_on_equipment_pickup_thread` (I) |
 | 0x1405d4dd0 | `dispatch_on_equipment_drop_to_addon_scripts` (G) | `script_broadcast_on_equipment_drop_thread` (I) |
@@ -1900,7 +2034,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1405d5150 | `dispatch_on_tsunami_whirlpool_meteor_to_addon_scripts` (G) | `host_spawn_rogue_wave_shared` (I) |
 | 0x1405d56f0 | `dispatch_on_tornado_to_addon_scripts` (G) | `host_spawn_tornado_shared` (I) |
 | 0x1405d58a0 | `dispatch_on_volcano_to_addon_scripts` (G) | `host_spawn_volcanic_shared` (I) |
-| 0x1405d5a50 | `use_vehicle_button_local_apply_fanout_f` (F) | `dispatch_on_button_press_to_all_addon_scripts` (G) |
+| 0x1405d5a50 | `use_vehicle_button_local_apply_fanout_f` (F) | `dispatch_on_button_press_to_all_addon_scripts` (G), `use_vehicle_button_fanout_ring_walk_screen` (J) |
 | 0x1405d5ae0 | `dispatch_on_fire_extinguished_to_addon_scripts` (G) | `dispatch_on_fire_extinguished_to_addon_scripts_thread` (I) |
 | 0x1405d6ab0 | `addon_registry_seed_and_scan_data_missions` (G) | `scene_mission_data_ring_populate` (H) |
 | 0x1405d6f10 | `register_async_addon_directory_scan` (G) | `scene_mission_environment_async_kickoff` (H) |
@@ -2044,9 +2178,10 @@ right line to `ghidra/overrides.txt`.
 | 0x14069d850 | `map_display_mode_set` (B) | `map_display_mode_set_thread` (I) |
 | 0x14069ef90 | `camera_marker_project_entry` (B) | `camera_marker_project_entry_thread` (I) |
 | 0x1406a2380 | `render_context_mode_a_fill` (B) | `render_context_mode_a_fill_thread` (I) |
+| 0x1406a3dc0 | `island_purchase_apply_try_purchase_one` (F) | `purchase_island_apply_on_world_ring_screen` (J) |
 | 0x1406a4080 | `render_holder_packet_apply` (H) | `render_holder_packet_apply_thread` (I) |
 | 0x1406a5ae0 | `render_holder_tile_apply` (H) | `render_holder_tile_apply_thread` (I) |
-| 0x1406a63d0 | `mm_ui_element_ctor` (A) | `ui_element_base_ctor` (C), `ui_element_base_ctor` (H), `menu_bd700_subobj_ctor_thread` (I) |
+| 0x1406a63d0 | `mm_ui_element_ctor` (A) | `ui_element_base_ctor` (C), `ui_element_base_ctor` (H), `menu_bd700_subobj_ctor_thread` (I), `ui_interface_subobj_ctor_b86f8_ring_zero` (J) |
 | 0x1406a9930 | `simulation_render_debug_overlay_pass` (B) | `simulation_render_debug_overlay_pass_thread` (I) |
 | 0x1406aa040 | `render_simulation_subpass` (B) | `render_simulation_subpass_thread` (I) |
 | 0x1406ae440 | `render_subpass_tile_height_draw` (B) | `render_subpass_tile_height_draw_thread` (I) |
@@ -2070,7 +2205,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1406d2790 | `menu_background_element_update` (C) | `render_state_update` (H), `render_state_update` (J) |
 | 0x1406d30e0 | `render_resolve_pass_resources_by_name` (H) | `render_resolve_pass_resources_by_name_thread` (I), `render_state_resolver_ring_init_20` (J) |
 | 0x1406d3860 | `simulation_camera_render_prepare_maskjoined` (B) | `sim_camera_cull_prepass` (H), `simulation_camera_render_prepare_thread` (I) |
-| 0x1406d4de0 | `render_submit_pass` (B) | `render_submit_pass_thread` (I) |
+| 0x1406d4de0 | `render_submit_pass` (B) | `render_dispatch_mega_A` (D), `render_submit_pass_thread` (I) |
 | 0x1406dd2de | `render_submit_pass_chunk_signed_frame_index_branch__inside_render_submit_pass` (H) | `render_submit_pass_chunk_signed_frame_index_branch` (I) |
 | 0x1406ddc20 | `render_ocean_and_ring_draw_pass` (H) | `render_ocean_and_ring_draw_pass_thread` (I) |
 | 0x1406de000 | `render_submit_pass_per_element_submit` (B) | `render_submit_draw_with_program_state` (H), `render_submit_pass_per_element_submit_thread` (I) |
@@ -2212,11 +2347,15 @@ right line to `ghidra/overrides.txt`.
 | 0x140783690 | `audio_play_equipment_sfx` (D) | `apply_inventory_item_request` (E), `s2c_on_use_inventory_equipment_apply_f` (F), `apply_inventory_item_request` (H), `s2c_on_use_inventory_equipment_apply_thread` (I) |
 | 0x140783900 | `vehicle_load_economy_accumulate` (A) | `vehicle_load_economy_accumulate_thread` (I) |
 | 0x140783e30 | `s2c_snap_rope_receiver_apply_f` (F) | `s2c_snap_rope_receiver_apply_thread` (I) |
-| 0x140783f30 | `host_apply_request_use_workbench` (F) | `apply_c2s_use_workbench_request` (H), `apply_c2s_use_workbench_request_thread` (I), `apply_c2s_use_workbench_request_reading_bin_sidecar` (K) |
+| 0x140783f30 | `host_apply_request_use_workbench` (F) | `apply_c2s_use_workbench_request` (H), `apply_c2s_use_workbench_request_thread` (I), `f_s621_delegate_use_workbench_ring_screen` (J), `apply_c2s_use_workbench_request_reading_bin_sidecar` (K) |
 | 0x140784e30 | `save_scene_with_network_sync` (A) | `host_bb670_sibling_e0_append_writer_Bcost` (B), `host_bb670_sibling_e0_append_writer` (H), `host_bb670_sibling_e0_append_writer_thread` (I) |
 | 0x1407857d0 | `save_scene_vehicles_multi` (A) | `save_scene_vehicles_multi_thread` (I), `inline_create_sail_owner_b_ring_screen_s596` (J) |
-| 0x140787fb0 | `host_apply_request_edit_vehicle` (F) | `apply_c2s_edit_vehicle_request` (H), `apply_c2s_edit_vehicle_request_thread` (I), `apply_c2s_edit_vehicle_request_reading_bin_sidecar` (K) |
+| 0x140787540 | `host_apply_request_get_vehicle_data` (F) | `c2s_request0x1b_apply_ring_screen` (J) |
+| 0x140787fb0 | `host_apply_request_edit_vehicle` (F) | `apply_c2s_edit_vehicle_request` (H), `apply_c2s_edit_vehicle_request_thread` (I), `c2s_request0x1c_apply_ring_screen` (J), `apply_c2s_edit_vehicle_request_reading_bin_sidecar` (K) |
+| 0x140788d90 | `host_apply_request_use_wardrobe` (F) | `c_client_to_server_request_use_wardrobe_delegate_ring_screen` (J) |
+| 0x140788e00 | `host_apply_request_leave_wardrobe` (F) | `host_apply_request_leave_wardrobe_ring_screen` (J) |
 | 0x140788f20 | `collect_loot_apply_broadcast_give_rewards` (F) | `collect_loot_apply_broadcast_give_rewards_thread` (I), `collect_loot_apply_ring_screen_s607` (J) |
+| 0x140789180 | `host_apply_request_teleport_vehicle` (F) | `host_apply_request_teleport_vehicle_ring_screen` (J) |
 | 0x14078be60 | `s2c_load_fish_apply_f` (F) | `s2c_load_fish_apply_f_thread` (I) |
 | 0x14078c3c0 | `logic_event_set_fade_notify` (A) | `logic_event_set_fade_notify_thread` (I) |
 | 0x14078c7a0 | `network_client_event_dispatcher_7a0` (A) | `network_client_event_dispatcher_7a0_thread` (I) |
@@ -2288,6 +2427,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1407fdf70 | `c_game_state_vehicle_editor::virtual_160` (A) | `render_host_bb738_dedup_copy_Bcost` (B), `giant_spawn_comp_body_thread` (I) |
 | 0x14080e700 | `autosave_manager` (A) | `autosave_manager_thread` (I) |
 | 0x14080ea90 | `definition_pyramid_name_lookup_from_kind_Bcost` (B) | `definition_registry_finder_dispatch_thread` (I) |
+| 0x140815f50 | `c_game_state_mission_editor::slot_1_init` (B) | `mission_editor_slot1_init_b8728_ring_push_screen` (J) |
 | 0x1408200b0 | `c_game_state_mission_editor::virtual_6` (A) | `c_game_state_mission_editor_thread` (I) |
 | 0x140821660 | `c_game_state_mission_editor::render_slot_11` (B) | `mission_editor_build_and_render` (H), `mission_editor_render_dispatch` (J) |
 | 0x140824490 | `mission_editor_command_big_switch` (A) | `mission_editor_command_big_switch_audio_tail` (D), `mission_editor_command_big_switch_thread` (I) |
@@ -2336,10 +2476,46 @@ right line to `ghidra/overrides.txt`.
 | 0x140851d70 | `validate_auth_ticket_response_on_callback` (A) | `validate_auth_ticket_response_on_callback_thread` (I), `mm_auth_ticket_validate_cb_ring_screen` (J) |
 | 0x140851de0 | `network_host_peer_drain` (A) | `build_owner_events_from_containers` (E), `dispatch_connection_queue_entries` (K) |
 | 0x140852eb0 | `network_host_set_loaded_handler` (A) | `build_all_owner_events` (E), `connection_queue_type2_processing_helper` (K) |
-| 0x140855e20 | `network_client_request_applier` (A) | `host_network_dispatcher_spawn_legs_Bcost` (B), `process_incoming_session_events` (G), `host_network_dispatcher_thread` (I) |
+| 0x140855e20 | `network_client_request_applier` (A) | `host_network_dispatcher_spawn_legs_Bcost` (B), `process_incoming_session_events` (G), `host_network_dispatcher_thread` (I), `host_leg_dispatcher_ring_screen` (J) |
 | 0x140855fb0 | `host_c2s_case02_send_chat_message_f` (F) | `f_s602_host_leg_idx1_ring_screen` (J) |
 | 0x14085646e | `host_c2s_case03_send_voice_message_f` (F) | `f_s603_host_leg_idx2_ring_screen` (J) |
 | 0x1408569c2 | `host_c2s_case07_collect_loot_f` (F) | `host_leg_collect_loot_ring_screen_s607` (J) |
+| 0x140856b33 | `host_c2s_case08_set_throwing_f` (F) | `host_leg_set_throwing_ring_screen_s608` (J) |
+| 0x140856b96 | `host_c2s_case09_repair_vehicle_f` (F) | `host_leg_repair_vehicle_ring_screen_s609` (J) |
+| 0x140856c4c | `host_c2s_case0a_use_vehicle_button_f` (F) | `host_leg_use_vehicle_button_ring_screen_s610` (J) |
+| 0x140856e18 | `host_c2s_case0b_set_vehicle_button_float_input_f` (F) | `f_s611_host_leg_idx10_ring_screen` (J) |
+| 0x140856ee9 | `host_c2s_case0c_attach_character_to_seat_f` (F) | `f_s612_host_leg_idx11_ring_screen` (J) |
+| 0x140856f78 | `host_c2s_case0d_detach_character_from_seat_f` (F) | `f_s613_host_leg_idx12_ring_screen` (J) |
+| 0x140856fda | `host_c2s_case0e_attach_to_ladder_f` (F) | `f_s614_host_leg_idx13_ring_screen` (J) |
+| 0x1408570af | `host_c2s_case0f_detach_from_ladder_f` (F) | `f_s615_host_leg_idx14_ring_screen` (J) |
+| 0x14085712e | `host_c2s_case10_attach_to_handle_f` (F) | `host_leg_c2s_case10_attach_to_handle_ring_screen` (J) |
+| 0x140857216 | `host_c2s_case11_attach_to_scope_f` (F) | `host_leg_c2s_case11_attach_to_scope_ring_screen` (J) |
+| 0x14085729e | `host_c2s_case12_detach_from_scope_f` (F) | `c_client_to_server_request_detach_from_scope_host_leg_ring_screen` (J) |
+| 0x1408572fc | `host_c2s_case13_attach_character_to_character_f` (F) | `c_client_to_server_request_attach_character_to_character_host_leg_ring_screen` (J) |
+| 0x1408573a1 | `host_c2s_case14_character_follow_character_f` (F) | `c_client_to_server_request_character_follow_character_host_leg_ring_screen` (J) |
+| 0x140857407 | `host_c2s_case18_teleport_f` (F) | `f_s624_host_leg_idx23_ring_screen` (J) |
+| 0x140857466 | `host_c2s_case1a_purchase_islands_all_f` (F) | `f_s626_host_leg_idx25_ring_screen` (J) |
+| 0x14085762c | `host_c2s_case19_purchase_island_f` (F) | `f_s625_host_leg_idx24_ring_screen` (J) |
+| 0x140857778 | `host_c2s_case15_use_workbench_f` (F) | `f_s621_host_leg_idx20_ring_screen` (J) |
+| 0x1408577b5 | `host_c2s_case16_use_wardrobe_f` (F) | `f_s622_host_leg_idx21_ring_screen` (J) |
+| 0x14085786c | `host_c2s_case17_leave_wardrobe_f` (F) | `f_s623_host_leg_idx22_ring_screen` (J) |
+| 0x140857891 | `host_c2s_case1b_get_vehicle_data_f` (F) | `f_s627_host_leg_idx26_ring_screen` (J) |
+| 0x1408578b6 | `host_c2s_case1c_edit_vehicle_f` (F) | `f_s628_host_leg_idx27_ring_screen` (J) |
+| 0x1408578f3 | `host_c2s_case1d_teleport_vehicle_f` (F) | `host_c2s_case1d_teleport_vehicle_ring_screen` (J) |
+| 0x140857924 | `host_c2s_case1e_set_time_of_day_f` (F) | `host_c2s_case1e_set_time_of_day_ring_screen` (J) |
+| 0x1408579ca | `host_c2s_case21_clear_all_vehicles_f` (F) | `host_c2s_case21_clear_all_vehicles_leg_ring_screen` (J) |
+| 0x140857a91 | `host_c2s_case22_fast_travel_f` (F) | `host_c2s_case22_fast_travel_leg_ring_screen` (J) |
+| 0x140857cd4 | `host_c2s_case23_debug_spawn_vehicle_f` (F) | `host_c2s_case23_debug_spawn_vehicle_leg_ring_screen` (J) |
+| 0x140857e3c | `host_c2s_case28_update_tile_state_f` (F) | `f_s640_host_leg_idx39_ring_screen` (J) |
+| 0x140857e5a | `host_c2s_case29_get_vehicle_state_f` (F) | `f_s641_host_leg_idx40_ring_screen` (J) |
+| 0x1408585a9 | `host_c2s_case2a_set_weather_parameters_f` (F) | `f_s642_host_leg_idx41_ring_screen` (J) |
+| 0x1408585ec | `host_c2s_case2b_clear_fow_f` (F) | `f_s643_host_leg_idx42_ring_screen` (J) |
+| 0x140858697 | `host_c2s_case2c_set_weather_stepping_f` (F) | `f_s644_host_leg_idx43_ring_screen` (J) |
+| 0x14085873d | `host_c2s_case1f_update_time_of_day_f` (F) | `host_c2s_case1f_update_time_of_day_ring_screen` (J) |
+| 0x140858b8a | `host_c2s_case2d_play_emote_index_f` (F) | `f_s645_host_leg_idx44_ring_screen` (J) |
+| 0x140858c20 | `host_c2s_case2e_notify_waiting_to_spawn_f` (F) | `f_s646_host_leg_idx45_ring_screen` (J) |
+| 0x140859216 | `host_c2s_case27_spawn_fish_f` (F) | `f_s639_host_leg_idx38_ring_screen` (J) |
+| 0x1408592c6 | `c2s_case_type47_set_authoritative_transform_apply_not_entry_f` (F) | `f_s647_c2s_idx46_host_leg_ring_screen` (J) |
 | 0x14085d772 | `host_counter_tail_shared_s560_f` (F) | `host_counter_tail_shared_ring_screen` (J) |
 | 0x14085e920 | `network_state_applier` (A) | `network_state_applier_ce398_timing_append_Bcost` (B), `network_state_applier_thread` (I) |
 | 0x14085f6a0 | `network_outgoing_state_serializer_a` (A) | `c_application_state_game_packet_dispatch_Bcost` (B), `network_event_ring_dispatcher` (D), `dispatch_event_record_list_by_type` (E), `network_event_ring_dispatcher` (G), `network_event_ring_dispatcher_thread` (I), `c_application_state_game_packet_dispatch` (J), `c_application_state_game_packet_dispatch` (B/ghidra) |
@@ -2586,6 +2762,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1408d7770 | `crt_module_subobjects_init_head` (C) | `crt_module_subobjects_init_head_thread` (I) |
 | 0x1408d7ef0 | `sorted_ptr_ring_erase` (H) | `resource_node_release_ref_and_move_list` (K) |
 | 0x1408d80b0 | `mm_resource_buffer::upload_instance_buffer` (H) | `mm_resource_buffer::upload_instance_buffer_thread` (I) |
+| 0x1408d88d0 | `ring_vec_destroy_98elem` (D) | `ring98_clear_raw` (E) |
 | 0x1408d8ad0 | `audio_pool_slots_stop_detach` (D) | `audio_pool_slots_stop_detach_thread` (I) |
 | 0x1408d8cf0 | `audio_holder_field_release` (D) | `audio_pool_holder_release_c_thread` (I) |
 | 0x1408d8d70 | `audio_ring_vec_destroy_all` (D) | `ptr_list_clear_destroy_thread` (I) |
@@ -2913,6 +3090,7 @@ right line to `ghidra/overrides.txt`.
 | 0x1409d97d8 | `math_floor_from_float_bits` (D) | `floor_float` (E) |
 | 0x1409d9b34 | `crt_fmodf` (C) | `math_fmod_float` (F) |
 | 0x1409dac20 | `crt_sinf` (C) | `math_sinf_float` (F) |
+| 0x1409db3e4 | `crt_float_sqrtf` (C) | `crt_sqrtss_checked` (D) |
 | 0x1409dc680 | `crt_sincos_range_reduce_slow_core` (C) | `crt_sincos_range_reduce_slow_core_thread` (I) |
 | 0x1409dcd20 | `crt_double_sqrt_core` (C) | `crt_double_sqrt_core_thread` (I) |
 | 0x140a97608 | `glGetIntegerv_IAT` (H) | `glGetIntegerv_IAT_thread` (I) |
@@ -3004,4 +3182,5 @@ Ghidra accepts this, but source code can't have two functions with one name. Ren
 | `ui_quad_shader_program_init` | 0x1401d1780 (C), 0x1401d19b0 (C) |
 | `ui_scene_property_entry_create_a` | 0x1402a05e0 (C), 0x1402a6080 (C) |
 | `ui_scene_property_entry_create_b` | 0x14029e350 (C), 0x1402a5750 (C) |
+| `vec3_store3` | 0x140175510 (D), 0x140175e40 (B) |
 | `xml_read_int_type` | 0x14093f120 (B), 0x1409414e0 (J) |

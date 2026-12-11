@@ -11527,3 +11527,793 @@ typedef struct h_audio_channel {
      (0xffe8f1ff first, 0xffaaccff last); leg-A tri draws vs leg-B
      (flag sil) normal/edge draws; IAT flush [0x140a97730/00/f0].
 */
+/* s403 (2026-12-11): sky/cloud/lightning/transform-apply batch -- CONFLICTS:1243-:1262.
+   Layout pins from fresh bodies (scratch/objdump_*_s403.txt); names/types only, no server objects. */
+typedef struct pw_sky_setup_obj_s403 {
+    /* +0x00/+0x28/+0x50: 0x40d3880000000000 double seeds (matrix-a); +0x08..+0x48 zeros;
+       +0x10/+0x18/+0x20: lightning_state mesh handles (2c81f0 r9 targets) */
+    double matrix_seed[8];      /* +0x00 (staggered with zeros, see body) */
+} pw_sky_setup_obj_s403;
+typedef struct pw_lightning_obj_s403 {
+    /* +0x00/+0x04: count pair (fade gate cmp [obj] vs [obj+4]); +0x08: armed byte (play);
+       +0x28..+0x44: fade scalars [+0x2f8/2fc/300]=v*100, [+0x304]=v*10000 (2c88f0);
+       +0x50..+0xd8 step8: 18 sfx handles close/mid/far 01..06 (2c81f0);
+       +0x1c8/1d0/1d8 + +0x2e0/2e8/2f0: pos doubles (2c8ab0); +0x308 armed, +0x310 1.0f */
+    uint32_t count0;            /* +0x00 */
+    uint32_t count4;            /* +0x04 */
+    uint8_t  armed8;            /* +0x08 */
+    uint8_t  pad09[0x2f0];
+    float    fade2f8;           /* +0x2f8 */
+    float    fade2fc;           /* +0x2fc */
+    float    fade300;           /* +0x300 */
+    float    fade304;           /* +0x304 */
+    uint8_t  armed308;          /* +0x308 */
+    float    gain310;           /* +0x310 */
+} pw_lightning_obj_s403;
+typedef struct pw_cloud_patch_param_s403 {
+    /* +0x20: armed byte (2ca540); +0x38: position buffer ptr (2ca6a0, 9b6adc);
+       +0x40: count 0xfa0 (2ca6a0 gate); +0x50/+0x78: idx nil-gates (2cb040 [+0x50] vs 2cb1a0 [+0x78]);
+       +0x1c8: scatter remainder word (2c90d0 idiv dx store) */
+    uint8_t  armed20;           /* +0x20 */
+    void    *pos_buf38;         /* +0x38 */
+    uint32_t pos_count40;       /* +0x40 */
+} pw_cloud_patch_param_s403;
+typedef struct pw_cloud_obj_s403 {
+    /* +0x00/+0x04: 1.0f seeds (2c8ce0); +0x38: 3000.0f-class bits 0x453b8000;
+       +0x5c: LCG seed/state (2c8ce0 store r9d, 2c90d0 *0x343fd+0x269ec3) */
+    float    seed0;             /* +0x00 */
+    float    seed4;             /* +0x04 */
+    uint32_t scale38;           /* +0x38 (0x453b8000) */
+    uint32_t lcg5c;             /* +0x5c */
+} pw_cloud_obj_s403;
+/* cloud index builders (2cae40/2cb040/2cb1a0/2cb300): staged word buffer
+   8d0120(r8d=0x17700 twins, 0x7f1a for _d) + node vt 0x140bb02b0 -> 0x140b6e558;
+   quad fill cmp 0xfa00 (0x17700 twins) 6 words/iter. _b gate [obj+0x50]==0 vs
+   _c gate [obj+0x78]==0 (sole fresh delta, address-normalized diff). */
+/* transform applies (2cb4b0/2cba40/2cbe30/2cc2d0): caller 2cd360 dispatcher;
+   matrix-A head-row 1424B/300ins (175690 staging, 0.99f/0.01f arms, vt ->0x140b6abe8);
+   matrix-C 999B ([obj+0x14] scale, 4x loop) precedes matrix-B 1179B ([obj+0x18] 12-entry)
+   in address order (letters follow C naming); vertex 956B ([obj+0xcc]=0, 8d0120 staged,
+   [obj+0xb0] nested walks, divss 0.03f @0xbb3e80, 1 intdiv ring slot). */
+/* cloud offset accumulate (2cc690): 1969B head-row; tail gap head 0x1402cce50 is
+   NO-.pdata record-only (containing()==None) -- NOT a function row; 5 ring divs
+   (div r8d @2cca2c/ccd32, div [rbx+8] @2ccc97/ccd8f/ccd99), STAYS DIV. */
+/* s404 (2026-12-11): transform-dispatch/mesh-test/UI-audio/http/particle batch -- CONFLICTS:1263-:1280
+   + 1285/1289/1291/1296/1297. Layout pins from fresh bodies (scratch/objdump_*_s404.txt). */
+typedef struct pw_scene_object_s404 {
+    /* +0x48/+0x70/+0x98: dispatcher count gates (2cd360 jbe legs);
+       +0x118/+0x128/+0x138: built matrix m128 + tail float (2cd360 stores);
+       +0x14/+0x18: matrix-C/B scales (s403 findings 17/18); +0xcc: vertex zero (s403 finding 19) */
+    uint32_t gate48;            /* +0x48 */
+    uint32_t gate70;            /* +0x70 */
+    uint32_t gate98;            /* +0x98 */
+    float    mat118[2];       /* +0x118 (m128 low) */
+} pw_scene_object_s404;
+typedef struct pw_definition_mesh_s404 {
+    /* +0x08: idx word ptr; +0x10: word count (cmp 2 + esi+=3 loop);
+       +0x18: vert base stride 0x1c (r14/r12/r13 imul 0x1c @0x2ce529/537/544);
+       vertex {f32[3] @+0/+4/+8, id dword @+0xc (hit store @0x2cea3b)} */
+    void    *idx8;              /* +0x08 */
+    uint32_t word_count10;      /* +0x10 */
+    void    *verts18;           /* +0x18 */
+} pw_definition_mesh_s404;
+typedef struct pw_ui_audio_element_s404 {
+    /* +0x68: play-ctx ptr (289bb0 r9 @0x2dee19); +0x70/+0x78: float ptrs or 1.0f default;
+       +0x98: gate-owner ptr ([+0x1e] byte); +0xa0: latch byte (0x2dee84 store);
+       +0xa8: fnptr-chain owner (1a9b40/8d9250 legs) */
+    uint8_t  latch_a0;          /* +0xa0 */
+    void    *owner98;           /* +0x98 */
+    void    *chain_a8;          /* +0xa8 */
+} pw_ui_audio_element_s404;
+typedef struct pw_micro_record58_s404 {
+    /* +0x00: str16 "logic node" len@+0x08=0xa; +0x10: str16 "" len@+0x18=0;
+       +0x20/+0x28/+0x30: zero qwords; +0x38: zero dword (2e4360) */
+    void    *str0;              /* +0x00 */
+    uint64_t len8;              /* +0x08 */
+    void    *str10;             /* +0x10 */
+} pw_micro_record58_s404;
+typedef struct pw_lua_script_http_state_s404 {
+    /* +0x28/+0x30/+0x34: pool ring {arr,+8 cap,+0xc head,+0x10 count} (2e7090 push, 2e7250 pop);
+       +0x40/+0x48/+0x4c/+0x50: active ring {arr,cap,head,count} (2e71c0 gate, 2e7250 cap-4);
+       +0x58: register stamp (2e72f8); child {+0xc8/+0xd0/+0xd8/+0xe0/+0xe8/+0xf0 strings/id/kind} */
+    uint32_t pool_count10;      /* pool+0x10 rel. +0x28 base -> abs +0x38 */
+    uint32_t active_count50;    /* +0x50 */
+    uint32_t stamp58;           /* +0x58 */
+} pw_lua_script_http_state_s404;
+typedef struct pw_vehicle_body_particle_cfg_s404 {
+    /* A-tick cfg (2fd4e0): +0x38: fixed array base stride 0x78; +0x40: count;
+       elem word-age@+0x00, word-life@+0x02-class, vel floats, flag@+0x04-class;
+       B-tick main ring (2fbe90): {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 0x38,
+       elem flag@+0x24, vel floats @+0x18/1c/20; body offsets +0x620/+0xff8/+0x1010/+0x1028/+0x5d0/+0x11c0 */
+    void    *arr38;             /* cfg+0x38 (A) */
+    uint32_t count40;           /* cfg+0x40 (A); B-ring count rel. +0x10-class */
+} pw_vehicle_body_particle_cfg_s404;
+/* glyph quad (2e63b0): inner ring node+0x20 {arr@+0,cap@+8,head@+0xc,count@+0x10},
+   rec stride 0x18 {f32 xy @+0/+4, tag @+0xc, uv @+0x10/14}; node alloc (2e67b0) 0x40 {-1@+0x38}.
+   height slot (2ed970): pos f32@+8 gate 8.0f, fast val @+0x40.
+   battery slot (2f11b0): sub@+0x20 ptr, frac-int@+0x28, scale@+0x3c, gate get 296940 byte@+0x33. */
+/* s405 (2026-12-11): particle-ring/spawn batch -- CONFLICTS:1298-:1315. Layout pins from fresh bodies (scratch/objdump_*_s405.txt). */
+typedef struct pw_particle_ring40_s405 {
+    /* +0x00: arr; +0x08: cap; +0x0c: head (MOVES @0x301967); +0x10: count;
+       elem stride 0x28: pos doubles @+0/+8/+0x10, vel floats @+0x18/1c/20, life/flag @+0x24 */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    uint32_t head_c;            /* +0x0c */
+    uint32_t count10;           /* +0x10 */
+} pw_particle_ring40_s405;
+typedef struct pw_particle_emitter104_s405 {
+    /* +0x18: ring hdr {arr@+0x18,cap@+0x20,head@+0x24,count@+0x28} stride 0x68;
+       obj: byte@+0x90=1, byte@+0x91 scale-flag, clamp01 float@+0x94, pos qwords @+0x38/40/48,
+       frac @+0x30, color floats @+0x68..7c */
+    uint32_t cap20;             /* ring hdr +0x20 (obj) */
+    uint32_t count28;           /* ring hdr +0x28 (obj) */
+    float    clamp94;           /* +0x94 */
+} pw_particle_emitter104_s405;
+typedef struct pw_particle_ring72_s405 {
+    /* ring72 {arr@+0,cap@+8,head@+0xc (load-only in 306d00),count@+0x10} stride 0x48;
+       elem: flag/life @+0x24, vel floats @+0x18.. (303090 copy path), zero-init block (306fa0) */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    uint32_t head_c;            /* +0x0c */
+    uint32_t count10;           /* +0x10 */
+} pw_particle_ring72_s405;
+typedef struct pw_particle_ring96_s405 {
+    /* ring96 embedded {arr@+0x38,cap@+0x40,head@+0x44 (ADVANCES @0x306844),count@+0x48} stride 0x60;
+       elem: pos doubles @+0/+8/+0x10, copy-back @+0x18/20/28, vel @+0x38/3c/40, life @+0x44, life-scale @+0x48;
+       host (3050c0): pos @+0x60/68/70, counter @+0x58, gate byte [[obj]+0x61] */
+    void    *arr38;             /* +0x38 */
+    uint32_t cap40;             /* +0x40 */
+    uint32_t head44;            /* +0x44 */
+    uint32_t count48;           /* +0x48 */
+} pw_particle_ring96_s405;
+typedef struct pw_particle_host_rings_s405 {
+    /* host (308f20): ring A @+0x1178 {arr@+0x1178,cap@+0x1180,head@+0x1184,count@+0x1188};
+       ring B @+0x1190 (count @+0x11a0); slot obj alive test [obj+0x48]==0;
+       slot entries stride 0x68 via idx (308c50/308d30 backlink this+idx*0x68);
+       0x90 node: defaults zeroed, dword @+0x50 = 1.0f bits (308c50/308d30) */
+    void    *arr1178;           /* +0x1178 */
+    uint32_t cap1180;           /* +0x1180 */
+    uint32_t head1184;          /* +0x1184 */
+    uint32_t count1188;         /* +0x1188 */
+} pw_particle_host_rings_s405;
+typedef struct pw_particle_extent_outer_s405 {
+    /* outer (303e50): ptr ring {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 8 (ptrs);
+       bounds doubles @+0x38..0x60 (sentinels 0x47efffffe0000000 / neg); float pad @+0x18;
+       inner ring72 per-elem (head pops @0x304108); hosts: body+0x680 / world+0x6240 */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    double   bmin38;            /* +0x38 */
+    double   bmax50;            /* +0x50 */
+} pw_particle_extent_outer_s405;
+/* entry128 (30d090): ring {arr@+0,cap@+8,head@+0xc,count@+0x10} stride 0x80 ([e]=7, [-1 sentinel]);
+   dir ring (30d1e0): host+0x48 {arr@+0x48,cap@+0x50,head@+0x54,count@+0x58} stride 0x60;
+   effect obj (30d9b0): 0x90 {dword[+0]=1, dword[+0x38]=-1, word[+0x3c]=1} + vt stores 0x140b6d720/0x140b724b0;
+   colour8 (306660): out bytes [0..3], alpha [+3]=0xff. */
+/* s406 (2026-12-11): payload-ring + heightfield batch -- CONFLICTS:1316-:1335. Layout pins from fresh bodies (scratch/objdump_*_s406.txt). */
+typedef struct pw_payload_ring128_s406 {
+    /* ring hdr embedded: arr@+0x20, cap@+0x28, head@+0x2c, count@+0x30 (310180);
+       payload 0x128: byte@+0=0, 1.0-double qwords @+8..; holder via rsi */
+    void    *arr20;             /* +0x20 */
+    uint32_t cap28;             /* +0x28 */
+    uint32_t head2c;            /* +0x2c */
+    uint32_t count30;           /* +0x30 */
+} pw_payload_ring128_s406;
+typedef struct pw_payload_ring140_s406 {
+    /* ring hdr: arr@+0x38, cap@+0x40, head@+0x44, count@+0x48 (310330);
+       payload 0x140: dword@+0=0, 1.0-doubles @+8..; second 0x10 alloc leg */
+    void    *arr38;             /* +0x38 */
+    uint32_t cap40;             /* +0x40 */
+    uint32_t head44;            /* +0x44 */
+    uint32_t count48;           /* +0x48 */
+} pw_payload_ring140_s406;
+typedef struct pw_payload_ringd0_s406 {
+    /* ring hdr standalone ptr: arr@rbx+0, cap@+8, head@+0xc, count@+0x10 (310550);
+       payload 0xd0: 1.0-double@+0, 0@+8; src rbx=r8, tail r9 */
+    void    *arr0;              /* +0x00 */
+    uint32_t cap8;              /* +0x08 */
+    uint32_t head_c;            /* +0x0c */
+    uint32_t count10;           /* +0x10 */
+} pw_payload_ringd0_s406;
+typedef struct pw_falloff_ring_s406 {
+    /* host: buckets@+0x2d0, cap@+0x2d8, off@+0x2dc, count@+0x2e0 (310740);
+       elem weight float@+0x1c; owner +0x378 ring40 leg (310aa0 gates [owner+0x390]) */
+    void    *buckets2d0;        /* +0x2d0 */
+    uint32_t cap2d8;            /* +0x2d8 */
+    uint32_t count2e0;          /* +0x2e0 */
+} pw_falloff_ring_s406;
+typedef struct pw_env_holder_rings_s406 {
+    /* holder rdi: three T8 rings @+0x128/+0x1f0/+0x348 {arr,cap@+8,head@+0xc,count@+0x10};
+       caps @+0x130/+0x1f8/+0x350; heads zeroed at clear (310b10) */
+    void    *arr128;            /* +0x128 */
+    uint32_t cap130;            /* +0x130 */
+    void    *arr348;            /* +0x348 */
+} pw_env_holder_rings_s406;
+typedef struct pw_heightpoint_table_s406 {
+    /* hp table (3116b0): ring @+0x1f0 {arr,cap@+8,head@+0xc,count@+0x10};
+       ctx @+0x208 (gather/insert spatial); node 0x28 {pos d@+0/8/10, f@+0x18=1.0f,h2,f@+0x20/24 accum} */
+    void    *arr1f0;            /* +0x1f0 */
+    uint32_t cap1f8;            /* +0x1f8 */
+} pw_heightpoint_table_s406;
+typedef struct pw_oil_node_table_s406 {
+    /* table (311960): cursor ptr@+0x10 (16B steps, tag 0x45@+8), ring ptr@+0x18;
+       host ring arr@+0x1f0, cap@+0x1f8, head-ish@+0x1fc */
+    void    *cursor10;          /* +0x10 */
+} pw_oil_node_table_s406;
+typedef struct pw_hf_buffer_elem_s406 {
+    /* layer buffer elem (3126e0): buf ptr@+0, count@+8 (0x10000);
+       hf object: pending count@+0, layer idx pair @+0x60(cur)/+0x64(prev),
+       tex idx @+0x68/6c/70, regen byte@+0x74, SRW @+0x78,
+       dirty ring @+0xc8 {arr@+0xc8,cap@+0xd0,head@+0xd4,count@+0xd8} stride 0x14 */
+    void    *buf0;              /* +0x00 */
+    uint32_t count8;            /* +0x08 */
+    uint32_t pending0;          /* hf+0x00 */
+    uint32_t layer_cur60;       /* hf+0x60 */
+    uint32_t layer_prev64;      /* hf+0x64 */
+    uint8_t  regen74;           /* hf+0x74 */
+} pw_hf_buffer_elem_s406;
+typedef struct pw_hf_stream_s406 {
+    /* stream (3129f0/312750): cur@+8, rem@+0x10, mode byte@+0x14 (0=load,1=save);
+       hf block counts (elems, <<2 bytes): block1 @+0x18 (buf@+0x10), block2 @+0x28 (buf@+0x20) */
+    void    *cur8;              /* +0x08 */
+    uint32_t rem10;             /* +0x10 */
+    uint8_t  mode14;            /* +0x14 */
+} pw_hf_stream_s406;
+/* dirty rec (312ca0/313010/313370): 0x14 {f32 gx,gy,delta,new @+0..+0xc, tag i32 @+0x10};
+   add tag=ebp (caller tag), set/commit tag=-1. cell: gxz = round(pos/1000+128) wrap-256,
+   idx=(gy<<8)+gx, chunk=((gy>>3)<<5)+(gx>>3); layer select chunk<[hf+0] -> prev(+0x64) else cur(+0x60). */
+/* s407 (2026-12-11): interactable + tile-zone + vehicle-definition batch -- CONFLICTS:1336-:1355. Layout pins from fresh bodies (scratch/objdump_*_s407.txt). */
+typedef struct pw_interactable_s407 {
+    /* 0x280 object (vt 0x140b18720, TD .?AUc_scene_object_interactable@@ slot0=315cd0);
+       pos-sync triple: float[3] @+0x200..0x208, neg-doubles @+0x210..0x220,
+       float-halves @+0x228..0x238 (0.5f*pos, signmask negation on doubles) */
+    float    pos_f200[3];       /* +0x200 */
+    double   pos_neg210[3];     /* +0x210 */
+    double   pos_half228[3];    /* +0x228 */
+    void    *target_str240;     /* +0x240 str16 {ptr,len@+8,cap@+0xc} */
+    void    *label_str258;      /* +0x258 str16 (default 'use' 0x140b64198) */
+    int32_t  type268;           /* +0x268 */
+    int32_t  walk26c;           /* +0x26c (==3 purchase fallback in 315a60) */
+    uint8_t  purchased270;      /* +0x270 is_purchased */
+    uint8_t  ignore_purchaser271; /* +0x271 is_ignore_purchased */
+    uint8_t  flag1e8;           /* +0x1e8 attach-computed byte (315a60) */
+} pw_interactable_s407;
+typedef struct pw_tile_zone_s407 {
+    /* 0x318 object (vt 0x140b4f278, TD .?AUc_scene_object_tile_zone@@ slot0=316b00,
+       slot42=315fe0 save); +0x200 reverb dword, +0x204 size vec3,
+       +0x210 outer_scale, +0x21c outer_offset, +0x228 reverb_gain f,
+       +0x22c reverb_amount f, +0x230 1.0f64 latch, +0x2b0..0x308 box
+       corners/extents doubles (finalize 316470), +0x310 zero dword;
+       NOTE +0x200/+0x204 collide with interactable fields -- distinct class */
+    int32_t  reverb200;         /* +0x200 */
+    float    size204[3];        /* +0x204 */
+    float    outer_scale210[3]; /* +0x210 */
+    float    outer_offset21c[3];/* +0x21c */
+    float    reverb_gain228;    /* +0x228 */
+    float    reverb_amount22c;  /* +0x22c */
+    double   latch230;          /* +0x230 = 1.0 */
+} pw_tile_zone_s407;
+typedef struct pw_vehicle_definition_s407 {
+    /* 0x2d10 definition object (ctor 3176a0 + reset 318310 + load 318e30);
+       rings {arr,cap,head,count} 0x18B @+0x48(surfaces)/+0x60(buoyancy)/
+       +0x78(logic)/+0x90(couplings)/+0xa8(voxels inline); flip byte @+0x40
+       (init stack-arg5 orientation 0..7); vox f64-pairs @+0xc0/+0xcc/+0xd8/+0xe4;
+       holder cells @+0x178/+0x190/+0x1a8 (0x18: str16 + sub@+0x10)/+0x1c0/
+       +0x1d0/+0x1e0 str16; audio str16s @+0x148(start)/+0x158(loop)/+0x168(end)/
+       +0x1c0(start_b)/+0x1d0(loop_b)/+0x1e0(end_b), gain f @+0x238;
+       render f @+0x830(seat_render)/+0x83c(buoy_radius); force vec @+0x850;
+       fields @+0x2ac (ctor zero)/+0x880 stamp floats; lua str16 @+0x2cf0 */
+    uint8_t  flip40;            /* +0x40 */
+    void    *surfaces48;        /* +0x48 */
+    void    *buoyancy60;        /* +0x60 */
+    void    *logic78;           /* +0x78 */
+    void    *couplings90;       /* +0x90 */
+    void    *voxels_a8;         /* +0xa8 buf, cap@+0xb0, head/count@+0xb4 */
+    void    *audio_start148;    /* +0x148 str16 */
+    float    bias2ac;           /* +0x2ac */
+    float    audio_gain238;     /* +0x238 */
+    float    seat_render830;    /* +0x830 */
+    float    buoy_radius83c;    /* +0x83c */
+} pw_vehicle_definition_s407;
+/* probe-append (315b10): ref float lanes [r8+0x18]/[r8+0x1c]/[r8+0x20] *10000.0
+   (f64 @0x140bb49d0) + double bases; ring append {elem@+0, score f@+8} 16B;
+   div r8d slot @0x315c57 count-gated percent-cap (STAYS DIV). */
+/* interactable vt 0x140b18870 (second table, after 0x140b18720 object-class vt):
+   [+0]=315520 [+1]=315a60 [+2]=2a77a0 [+3]=314e60 [+4]=315990; qword slots
+   @0x140b18848=314be0 / @0x140b18858=314cd0 / @0x140b18860=314b20 / @0x140b18888=314e60. */
+/* s408 (2026-12-11): definition audio/mesh + component-base batch -- CONFLICTS:1356-:1375. Layout pins from fresh bodies (scratch/objdump_*_s408.txt). */
+typedef struct pw_def_cache_map48_s408 {
+    /* cache ring48 probed by ensure 31a860 + register 31a980: div-mod by +8,
+       head/base @+0xc, count @+0x10; entries 48B {str16 name@+0, payload@+0x10} */
+    void    *arr;               /* +0x00 */
+    int32_t  mod;               /* +0x08 (divisor) */
+    int32_t  base;              /* +0x0c (head) */
+    int32_t  count;             /* +0x10 */
+} pw_def_cache_map48_s408;
+typedef struct pw_def_audio_fields_s408 {
+    /* vehicle_definition (0x2d10) audio str16s + register out-slots (edc0 tail x6):
+       start@+0x148->out+0x178, loop@+0x158->+0x190, end@+0x168->+0x1a8,
+       start_b@+0x1c0->+0x1f0, loop_b@+0x1d0->+0x208, end_b@+0x1e0->+0x220;
+       each gated by len dword at field+8 != 0 */
+    void    *audio_start148;    /* +0x148 str16 */
+    void    *audio_loop158;     /* +0x158 str16 */
+    void    *audio_end168;      /* +0x168 str16 */
+    void    *audio_start_b1c0;  /* +0x1c0 str16 */
+    void    *audio_loop_b1d0;   /* +0x1d0 str16 */
+    void    *audio_end_b1e0;    /* +0x1e0 str16 */
+} pw_def_audio_fields_s408;
+typedef struct pw_scene_comp_mesh_src_s408 {
+    /* scene-component definition mesh source: float16 basis @+0x7b0..0x7ec
+       (widened cvtps2pd in 31fdd0/323ff0/322f30), flip byte @+0x7f0,
+       ring ptr @+0x580 (323ff0 chained append target via [rcx]+0x580) */
+    float    basis16[16];       /* +0x7b0 */
+    uint8_t  flip7f0;           /* +0x7f0 */
+} pw_scene_comp_mesh_src_s408;
+typedef struct pw_component_base_s408 {
+    /* c_scene_vehicle_component_base shared layout (slot1 setter 327dd0,
+       slot2 alloc 327f60, slot4 clamp 328030, voxel 32b3e0/400):
+       definition ptr @+0x58, int-array hdr {arr@+0x70,count@+0x78,mode@+0x60..0x6c},
+       clamp field @+0x08 (min_u32(v,50)) */
+    int32_t  clamp08;           /* +0x08 */
+    void    *definition58;      /* +0x58 */
+    int32_t  mode60[4];         /* +0x60..0x6c */
+    int32_t *arr70;             /* +0x70 */
+    int32_t  count78;           /* +0x78 */
+} pw_component_base_s408;
+typedef struct pw_comp_tree_rings_s408 {
+    /* component tree rings (slot3 clear 32d490 / slot4 dec 32d140 / slot7-8):
+       four ptr-rings {buckets,cap,head,count} 0x18B @+0xb8/+0xc0/+0xc4/+0xc8,
+       @+0xd0/+0xd8/+0xdc/+0xe0, @+0xe8/+0xf0/+0xf4/+0xf8 (float, +0x30 dword),
+       @+0x100/+0x108/+0x10c/+0x110, @+0x118/+0x120/+0x124/+0x128;
+       elem fields +0x20/+0x28 (counter @+0x28 for dec ring) */
+    void    *ring_b8;           /* +0xb8 buckets */
+    int32_t  ring_c0_cap;       /* +0xc0 */
+    int32_t  ring_c4_head;      /* +0xc4 */
+    int32_t  ring_c8_count;     /* +0xc8 */
+    void    *ring_d0;           /* +0xd0 */
+    void    *ring_e8;           /* +0xe8 (float ring) */
+    void    *ring_100;          /* +0x100 */
+    void    *ring_118;          /* +0x118 */
+    int32_t  count140;          /* +0x140 (slot7 count / slot8 bound) */
+} pw_comp_tree_rings_s408;
+/* direction signs (324f60): out[0]=(bit0?-1:+1) [inverted via ~], out[1]=(bit1?-1:+1),
+   out[2]=(bit2?-1:+1); perm test (327ce0): int32[9] @+0x30 abs row/col sums==1.
+   slot_array56 (3252e0): hdr {arr@+0x240,cap@+0x248,head@+0x24c,count@+0x250} stride 0x38. */
+/* frag discipline s408: 31b0e0 (E8x1 postinit) is SEPARATE fn after 31ab90 tables;
+   320804..322e8c is SEPARATE fn after 31fdd0 ret (zero callers); 323270 is SEPARATE
+   fn after 322f30 ret; 31f210 (E8x8) is SEPARATE fn after 31edc0 ret @31f210 --
+   none minted as gap heads here (entries are the CONFLICTS heads only). */
+
+/* s409 pool (CONFLICTS:1376-:1395 first-H commissions; lua + force-emitter component lane):
+   lua vt 0x140b65110 (.?AUc_scene_vehicle_component_lua@@ COL 0x140be3ad0 TD 0x140cdbe60):
+     slot182=33c1d0 (296B, gate [self+0x340], publish 323360), slot183=33c300 (296B twin,
+     publish 323680), slot188=33c930 (851B ray, gate [self+0x1d8]), slot192=33d050 (735B
+     pose-record ring {arr@+0 cap@+8 head@+0xc count@+0x10} stride 0x80, elem+0/+4 =
+     arg_r8d/arg_r9d, +0x10/+0x18 pose doubles).
+   lua_script vt 0x140b93680 (.?AUc_component_lua_script@@ COL 0x140bf0bc8 TD 0x140cd0088):
+     slot0=33d9b0 slot1=1e5ee0 slot2=32ee50 slot3=32e3d0 install_api_globals (2674B,
+     [this+8]-8 backlink, ~68 lua registrations).
+   lua_base ctor 3380b0: base 33d820 ([self]=0x140b17ca8, zero +0xb8..+0x140) then
+     [self]=0x140b91d00 -> 0x140b65110; subobj [self+0x148] vptr 0x140b7c028 -> 0x140b93680.
+   force_emitter vt 0x140b7c948 (.?AUc_scene_vehicle_component_force_emitter@@ COL 0x140bc5930
+     TD 0x140cdd750): slots 67=345070 68=343360 76=33fda0 87=344450 92=33e5b0 100=342a20
+     107=340920 108=341530 134=33e050 137=3454e0 142=343930 (qwordx1 each fresh).
+   logic_slots xfer 32d700: comp ring {arr@+0xb8 cap@+0xc0 head@+0xc4 count@+0xc8},
+     doc mode byte [doc+0x24] (0=load xml->comp, NZ=save comp->xml), tags
+     logic_slots@0x140b69630 / slot@0x140b501c8, child vcall+0x80 both legs.
+   shared-ptr blk (345970): node {inner@+0 (0xc free), refcount@+8 int32, slot@+0x10 blk (0x10 free)};
+     slot ptr zeroed after dec.
+   frag discipline s409: 33d8a0 (dyn-base ctor) is SEPARATE fn called by 33d820 -- not merged;
+     340920/341530 split at ret 34152f (frag chain crosses pool heads); 342a20/343360 split
+     at ret 34335f; 341530 tail block @342890-342a19 is INSIDE slot108 (jumps to epilogue
+     @34289b, ret @3428be); 33e050 tail blocks @33e3ca-505 jump back to legs, ret @33e3c9. */
+
+/* s410 pool (CONFLICTS:1396-:1415 first-H commissions; parachute/seat/engine + axis-label lane):
+   parachute vt 0x140b98950 (.?AUc_scene_vehicle_component_parachute@@ COL 0x140bd21c0
+     TD 0x140cd58d0): slot91=345a70 (211B pose-name 2-pair copy src+0x798/7b0 ->
+     self+0x1a0/1b8, holder tail 8ecde0, NO ret), slot76=345ca0 (1148B logical
+     serialize: base 32d590, scale@b63f30 [self+0x168] vs 0.5f, input_bool/is_open/
+     parachute_factor/... keys @b6adc0-b6af70), slot107=346170 (1724B logical
+     height-apply: ints [self+0x1c/20]*0.25f @bb403c, /60 f64 lane, drag lane gated
+     cef64f @34669d, latch [self+0x170]=min(...,1.0f), tail 2921f0(self+0x1a0)),
+     slot142=346830 (1704B logical dual-lane publish 323360 + matmuls + norm 175690).
+   seat vt 0x140b0aa80 (.?AUc_scene_vehicle_component_seat@@ COL 0x140bd6dd0
+     TD 0x140cd1f28): slot120=347ba0 (921B clear 2f13e0(self+0xb8) + 11x grow-min32
+     8e2260 + 11 div slots), slot92=348170 (1303B logical: gate [def+0x7f8]==4,
+     converts 17a9a0 x3, kin lane cmp cef64f @3483b8), slot107=3487d0 (1682B: ints
+     *0.25f pose + ring lanes, sole div [ring+8] @348b6f), slot142=349e70 (1399B
+     logical: gates [self+0x148]==0, memcpy x3, publish bracket 323360/323680/3239a0),
+     slot147=34c7d0 (267B: base 32bc20 -> seated_id @b6ba28 + seated_peer_id @b6ba18
+     inserts, peer -1 cmove from [self+0x1618]).
+   engine vt 0x140b79ef0 (.?AUc_scene_vehicle_component_engine@@ COL 0x140bf62f0
+     TD 0x140cdaec8): slot91=34d260 (143B rand%3 (0x55555556 magic, NOT intdiv)
+     bucket (idx*3+0x39)*8 into self+0x5d8/5e0/5e8, holder tail 8ecde0, NO ret;
+     distinct from parachute twin 345a70 -- do NOT merge), slot134=34d2f0 (641B:
+     two keyed ring56 probes engine@/starter@, hit store [self+0x7a4], tail-jmp loop
+     @34d56b, NO ret in self), slot120=34d620 (925B: clear(self+0xb8) + 4 inserts
+     @+0x148..1c0 + 7 holders @ring+0xd0, 12 div slots; distinct from seat twin
+     347ba0), slot3=34d9c0 (725B: 12x table-find 324a70 -> self+0x158..), slot107=
+     34df80 (7853B: period counters +0x400/404/40c, angle wrap 2pi @bb49d8, derived-
+     modulo div ecx=floor(v/20)+1 @34e24f (magic 0xcccccccd; NOT ring), vcall
+     [rax+0x20] @34f556), slot68=34ff30 (605B identity-frame debug 1c0d20),
+     slot142=350190 (1974B logical: early-out chain [[self+0x58]+0x510], 2 trig
+     builds /60.0f @bb4be8 @35039b, publish 323360), slot76=350af0 (1492B logical
+     serialize keys @b6bb88/b6ba48/...), slot74=3511c0 (1294B error rows:
+     inline-built 'Electric not connected'/'Missing On/Off'/'Missing Number').
+   axis labels (render/UI lane): 34b580 scene_comp_axis_label_build (828B, ret
+     @34b898 + int3 @34b899 + jump-table DATA @34b89c targets 34b5c4/614/664/6b4/
+     704/754/7a4/7f1 -- table bytes are DATA not code; axis>7 -> empty @ae18ee;
+     sole E8 @3495e1 owner 349330), 34bad0 build_character_axis_label (1788B, single
+     ret @34be84; gate [ctx+idx*0x10+0x11a8]==0 -> empty; flag r9b twins idx0-3
+     literal-only vs literal+desc; idx>=5 '[axis %d]' sprintf legs; sole E8
+     @769a30 owner 7699c0. I c_ui_keybind_label_format gloss REJECTED as identity
+     (ctx axis-table keyed, UPDATE-thread sync formatting concurs). */
+/* s411 pool (CONFLICTS:1416-:1435 first-H commissions; jet/multi/button + audio lane):
+   jet vt 0x140b93f68 (.?AUc_scene_vehicle_component_jet_engine@@ COL 0x140bcbb90
+     TD 0x140cde1f0): slot76=3525a0 (1500B logical serialize: base 32d590, bit0
+     spawn_particles->[self+0x4d8], bit2 input_f32/input_f32_2/input_bool keys
+     @b6bed0/b6bf00/b6adc8, outs @b6bef0/bf20/bf10, fluids/temp/rps/prop/fire
+     @b6b630..b6bd1c), slot120=352d00 (717B clear 2f13e0(self+0xb8) + 9x
+     grow-min32 8e2260 + 9 div slots), slot107=3534c0 (12763B height-apply:
+     22 fpdivs + 2 intdivs + 4x audio_positional_mode_apply 3517c0 legs),
+     slot92=3566a0 (1529B: gate [[self+0x58]+0xed4]==4, matrix copy
+     [arg+0xc0]->self+0x148/158/170, 0.25f pose legs, 1 div @356b2c),
+     slot100=356ca0 (2018B: def==4 gate, clear self+0x1a0 ring, 0.001f gate
+     @bb3d78, 3x vec3zero, matrix block, 2 divs), slot108=3576b0 (311B:
+     mode gate [[self+0x58]+0xed4] in {0,1,2}, two ring walks @+0x420/+0x408
+     via per-elem 357880, divss tail [self+0x1bc]/stack), slot142=357c80
+     (1435B matmul x6 + publish 323360), slot74=3582d0 (1078B error rows
+     Electric not connected/Missing Input).
+   audio_positional_mode_apply 3517c0 (2500B TRUE-.pdata, E8x4 sole owner
+     jet107: mode ladder sub edx,1 x3 je arms + cmp edx,1 arm4; [chan+0x44]
+     clamp +/- @bb3ec0 vs 1.0f @bb434c; listener legs 28b2e0 x9 + 8ec420 x18
+     + indirect call r8 x4 -- NOT tickets).
+   multibody vt 0x140b0ddf0 (.?AUc_scene_vehicle_component_multibody@@ COL
+     0x140bf7758 TD 0x140ce3458): slot3=359090 (672B: 7x find 324a70 ->
+     self+0x198..0x2c8, gate [owner+0x2b8]&0x4000, pumpjack/oil_rig temps),
+     slot94=359540 (2463B logical: head gate byte [cef64f]==0, sin/cos x2 +
+     converts x4 + composes x2), slot108=35a240 (3628B logical: 19 fpdivs,
+     jmp rcx dispatch @35a353), slot67=35b0d0 (1416B ratio rows 1:1..1:32,
+     2 divs), slot142=35ba80 (850B logical: matmul x4 + trig + publish pair).
+   button vt 0x140b765f0 (.?AUc_scene_vehicle_component_button@@ COL
+     0x140bd8f70 TD 0x140cd9980): slot76=35c7a0 (2210B serialize keys
+     hold_duration..key_anim_value @b6c790..b6cb10), slot134=35d1d0 (660B:
+     two keyed probes button/button2, 6 divs), slot74=35d5f0 (821B error
+     rows), slot107=35d930 (2340B: inc [self+0x544], byte lanes +0x198/27b/27d,
+     4 fpdivs, bytes past ret @35e237 are DATA not code), slot67=35f920
+     (1009B %1.1f sec rows), slot133=35fd30 (2734B logical: label legs
+     On/locked/Starting/<3>Off/value/value2 + vcalls [rax+0x2a8]/[rax+0x420]).
+   All 19 component slots: E8x0/E9x0/qwordx1 sole vtable slot / LEAx0,
+   sync caller-thread (I _thread refuted per-fn in SYMBOLS-H evidence). */
+
+/* s412: CONFLICTS:1436-:1455 first-commissions (19 addrs, :1442 skipped-H-line-present).
+   Render-lane recheck this session: render_submit_pass 0x1406d4de0 + funnel 0x1406de000 +
+   unbind 0x140678e60 H lines re-read fresh (SYMBOLS-H) -- names stand (funnel arg mapping,
+   unbind E8x82/3-pdata-fns, tail blit @0x1406d6614); no render symbol changes this session.
+   Camera vt 0x140b5e570 (COL 0x140bcbb50, TD .?AUc_scene_vehicle_component_camera@@):
+     slot3 @0x140363760 (13x 324a70 finds -> +0x160..0x5c8 stores), slot74 @0x140363a00,
+     slot76 @0x140363330 (chain to 36374a), slot120 @0x140362f30 (13 grow/div legs).
+   Monitor vt 0x140b7e240 (COL 0x140bd0cf8, TD .?AUc_scene_vehicle_component_monitor@@):
+     slot74 @0x140367dc0, slot107 @0x1403682d0 (loop-free, 1 fpdiv), slot142 @0x1403686d0 (chain).
+   Microprocessor logic-node vtables: input_video 0x140b9d9f8 slot14 @0x1403748e0 (+0xb8 vcalls),
+     output_audio 0x140b08c18 slot10 @0x1403749f0 (+0xd0), input_audio 0x140b190e8 slot14
+     @0x140374b30 (+0xc8) -- identical 155B/48ins ring-scan skeleton, 2 divs each.
+   Microprocessor component_function vt 0x140b09fa8: slot5 @0x140376590, slot10 @0x1403769e0
+     (247B change-detect, zero ring traffic). Ctors (factory 0x14038e320 sole E8 each):
+     function 0x1403762e0 (vt 0x140b09fa8), clamp 0x140376c70 (vt 0x140af8d08),
+     memory 0x1403776a0 (vt 0x140b10d00); base vt 0x140b5fff0 all three.
+   Button dtor-clear 0x140360820 (337B, NO ret: tail-jmp 0x14033da90 @0x14036096c;
+     sole E8 wrapper 0x1403607e0 sized-free 0x548). Marker pair 0x1403619c0 (1583B, Set A/B
+     label legs). Camera angle 0x140366e40 (1094B, E8x1 @0x140364772 owner 0x140363e20).
+   Microhelper prefill 0x140372230 (725B, E8x1 @0x140369914 owner 0x1403698d0, grid
+     global 0x140d1ee28). All 19 are FIRST H lines (SYMBOLS-H s412 append); divs counted
+   NOT joined (count-gated ring-mod slots). */
+
+/* s413: CONFLICTS:1456-:1475 first-commissions (20 addrs, all zero-H-head fresh-verified).
+   Property vtables (shared slot14 @0x140378920, 96B, zero+reserve+memcpy):
+     property_number vt 0x140affff0 COL 0x140bed9d8 slot14 @0xb00060;
+     property_toggle vt 0x140b16188 COL 0x140beb4f0 slot14 @0xb161f8;
+     property_slider vt 0x140b83ad0 COL 0x140bef960 slot14 @0xb83b40.
+   Orphan ring-find callback 0x14037ac80 (147B chain, 1 div): LEA-stored fn@+0xb8/out@+0xc0
+     pairs in builders 0x140379580 (@0x140379ddc) + 0x14037a6f0 (@0x14037aa71); ring @owner+0x98
+     fields +0x58 base/+0x60 cap/+0x64 head/+0x68 count/+0x80 needle, out @owner+0xc0.
+   Microprocessor ctors (factory 0x14038e320 sole E8 each, base vt 0x140b5fff0):
+     property_selector 0x14037ad20 (vt 0x140b802a8, sub output_f32 0x140b102e8, str value @+0x90);
+     pid 0x14037c1c0 (vt 0x140b6db78, subs input_f32 0x140b7c800 x2 + input_bool 0x140b17138
+       + output_f32 0x140b102e8, strings @+0x138/+0x150/+0x168);
+     composite_write_bool 0x14037f360 (vt 0x140b72500, subs input_composite 0x140b7c590 +
+       input_bool 0x140b17138 + output_composite 0x140b7bb68);
+     composite_write_f32 0x14037fdd0 (vt 0x140b75808, subs input_composite + input_f32
+       0x140b7c800 + output_composite -- DISTINCT sub-vt from bool twin);
+     function_8_inputs 0x140381610 (vt 0x140b7dce8, 9 ring appends);
+     up_down 0x1403820a0 (vt 0x140b98090, 4 %g strings);
+     advanced_pid 0x140383220 (vt 0x140b13410, 7 appends);
+     composite_write_f32_large 0x1403839e0 (vt 0x140b86f40, 32x idx-init 0x140375a90 loop).
+   Serialize slot5s (qwordx1 vtable, head 0x1403738b0 + 909540/9099d0 legs):
+     pid 0x14037c4e0 vt 0x140b6db78 slot5 @0xb6dba0 (kp/ki/kd + te/pe/pes);
+     capacitor 0x14037d720 vt 0x140b0c7c0 COL 0x140bca418 slot5 @0xb0c7e8 (ct/dt/c1/c2/p);
+     blinker 0x14037e0f0 vt 0x140b0a7e0 COL 0x140be9d20 slot5 @0xb0a808 (on/off/c);
+     up_down 0x1403823f0 vt 0x140b98090 slot5 @0xb980b8 (r/i/min/max/is);
+     advanced_pid 0x140383610 vt 0x140b13410 slot5 @0xb13438 (in1..in6 + te/pe/pes).
+   Label slots: pid slot13 0x14037c9b0 (P/I/D %f legs) vt slot13 @0xb6dbe0;
+     blinker slot12 0x14037e380 (On/Off Duration %1.1f sec) @0xb0a840;
+     up_down slot12 0x140382700 (Increment/Reset/Clamp/Min/Max) @0xb980f0;
+     up_down slot13 0x140382a80 (increment/reset value/clamp/Range, Enabled cmove) @0xb980f8.
+   Event type-stub 0x14037e970 (6B mov eax,0x1c;ret, NO .pdata): qwordx4 homes --
+     sign vt 0x140b57bd8 slot6 @0xb57c08; photo vt 0x140b72670 slot1 @0xb72678;
+     push_to_toggle vt 0x140b87160 slot0 @0xb87160; audiovol vt 0x140ba0110 slot1 @0xba0118.
+   All 20 are FIRST H lines (SYMBOLS-H s413 append :2742-:2761); divs counted NOT joined. */
+/* s414 (2026-12-11) worker-H: CONFLICTS:1476-:1495 pool -- composite_write_large
+   slot10 pair + bool-ctor family + pulse label + shared 0x34 stub + lua_script
+   comp/subobj + bridge_audio + slot50/graph/tree dispatch + logic-slot-owner +
+   xml_load + grid relink/ensure-chain. All fresh-body this session (capstone
+   scan_h414 + per-head dumps); NO-.pdata stub discipline + frag-head logical
+   chains recorded; divs counted NOT joined (standing publish-invariant rule).
+   Composite_write_large slot10s (staging-copy twins, DISTINCT bodies):
+     f32_large 0x140383f30 vt 0x140b86f40 COL 0x140bf67f8 slot10(byte+80) @0xb86f90
+       (frag-head 1088B/230ins; LOGICAL 1857B/428ins to 0x140384671, ret @38436f
+       mid-chain + cold jmp 0x14089e8d0 tail); helper 0x1409d97d8 round(+0.5f
+       @0x140bb413c) cvtt03/04 dec -> clamp [0,0x1f]; per-channel gated lanes
+       [self+0x128/0x148/0x168/0x188..] + [self+0x9fc] test.
+     bool_large 0x140385270 vt 0x140b54728 COL 0x140bda120 slot10 @0xb54778
+       (899B/206ins self, ret @3855f2); same staging head [self+0x88]->[self+0x970]
+       + 8x movups [0x8c..]->[0x974..] + round/clamp; 7 bitfield legs ->
+       callees 0x1403853c4/400/472/4e4/556/5c8/63d-class. Do NOT merge twins.
+   Bool_large ctor 0x140384f20 (828B, vt 0xb54728 = slot10 vt above; sub input_composite
+     0xb7c590 @+0x50; idx-init 0x140374d30; 4 appends div @38510d-class).
+   Function_bool ctors (factory 0x14038e320 sole E8 ea., base vt 0xb5fff0):
+     bool_4_inputs 0x1403878b0 (vt 0xb976f8 COL 0xbe04f0; subs input_bool 0xb17138
+       @+0x50/+0x90/+0xd0-class; 5 appends div @387a46-class);
+     bool_8_inputs 0x1403880e0 (vt 0xb5b088 COL 0xbf4120; subs input_bool @+0x50..;
+       9 appends div @388311-class; geometry twin of f32 func8in 0x140381610,
+       bool-vt distinct).
+   Pulse slot13 label 0x140388f90 (772B): vt 0xb6bd30 COL 0xbf4f28 slot13(byte+104)
+     @0xb6bd98; mode dword [self+0x50]: "on -> off" @0xb72950 / "off -> on" @0xb72940
+     + "mode" @0xb62798 tag rows / "always" @0xb643a8 leg; reserve 0x14017ca10 x12.
+   Shared 0x34 stub 0x14038a880 (6B mov eax,0x34;ret @38a885, NO .pdata; int3 pad
+     to next fn @38a890 -- do NOT mint gap head; next fn is float-timer tick):
+     qwordx4 homes -- modular vt 0x140ba9210 slot6(byte+48) @0xba9240;
+     debug_spawn_animal vt 0xb8a798 slot1 @0xb8a7a0; remove_map_label_render_data
+     vt 0xb7fba0 slot1 @0xb7fba8; rtf vt 0xb8ed68 slot0 @0xb8ed68. One sentinel,
+     four vtables (cf. s413 event stub 0x14037e970 discipline).
+   Lua_script family:
+     comp ctor 0x14038b510 (859B, vt 0xba7598 COL 0xbd7950; sub input_composite
+       0xb7c590 @+0x50; embedded subobj ctor 0x38bde0 @38b700 (lea [r14+0x660]);
+       4 appends div @38b754-class + pred 0x1402ebf40 x2);
+     slot10 tick 0x14038ba70 (481B, slot10(byte+80) @0xba75e8; register
+       0x1402ebfc0(list@+0x430, +0x148) @38ba9f; subobj @+0x660; dedup array
+       [list+0x20] 0x20-scan @38bacc-e3, count @[list+0x218], flag @[list+0x21c];
+       live byte [self+0x9a0]; stamp [sub+0x368]=time 0x140174e40; "onTick"
+       @0xb62ff4 resolve 0x1401e6070 @38bba5; gated ring copy div [sub+0x18]
+       @38bbe3; tail jmp 0x1402e7250 @38bc4c -- NO ret in self range);
+     subobj ctor 0x14038bde0 (361B; vt 0xb7c028 then 0xb7a3b8; ring pair @+0x28
+       {arr@+0x28/cap@+0x30/head@+0x34/count@+0x38} BORN-ZERO here (1293-corrected
+       J1391) + @+0x40; stamp [+0x30]=time; color block @+0x60 via 0x140194310 +
+       8 immediates 0xff1a1905/322d0a/505050/1a4628/c8c8c8/15586b/2d3e58/5c6e8b;
+       str tail [self+0x358] reserve/memcpy src @0xae18ee). E8x2 callers
+       {0x38b700 (comp ctor), 0x1406430aa (owner 0x140643060)}.
+   Bridge_audio ctor 0x14038daf0 (347B, vt 0xb503a8 COL 0xbe6b40; subs:
+     input_audio 0xb190e8 @+0x50 + output-class 0xb08c18 @+0xb8, both 0x1402ec4b0
+     init; owner backlinks [sub+8]=self; 2x self-append div @38dbe3/38dc2c
+     single-elem [rax+rdx*8] stores). E8x2 {0x38f0bc@38efa0, 0x391a00@3919b0}.
+   Slot50/graph/tree dispatch:
+     slot50 helper 0x14038f340 (frag-head; LOGICAL 290B/84ins to 0x38f462):
+       [child vt+0x50](child,0) UNCONDITIONAL @38f356 before [child+0x18] gate;
+       owner rings @+0x98/+0xb0 search divs @38f3a5-class x4; matched slot50
+       inline @38f447. E8x13 hosts (38f120/38f221/391780frag/391b10/391e10/
+       7c3a90/7c7740/7c7f90).
+     tree slot6 0x14038f470 (218B, E8x1-self+E9x1-root @395657): rings
+       +0x98{cap@+0xa0/head@+0xa4/count@+0xa8} div @38f49a + +0xb0{cap@+0xb8/
+       head@+0xbc/count@+0xc0} div @38f4da; [elem vt+0x30] x2; recurse E8 @38f52b.
+     tree slot7 0x14038f550 (218B twin, [vt+0x38] @38f58e/5ce; E8x2 self+root
+       @394e74 owner 394e60).
+     tree slot8 0x14038f630 (254B, [vt+0x40](elem,ctx,arg3) @38f684/6c4;
+       E8x1-self+E9x1-root @394e98 owner 394e60).
+     graph eval runC 0x14038f810 (frag-head; LOGICAL 710B/182ins to 0x38fad6):
+       4 phases owner +0xe0(C)/+0x98(A)/+0xc8(B)/+0xf8(D), sub-array @+0x38
+       mod +0x40; divs x16 @38f84a-class; [r9+0x68] slot13 @38f885 +
+       [rax+0x60] slot12 @38f8fb/980-class. E8x2 {38fa11-self-frag, 396b67@396aa0}.
+   Logic-slot-owner ctor 0x14038fcf0 (427B self 38fcf0-38fe9b): empty-str init
+     src @0xae18ee; "Microcontroller" @0xba6a30->[self+0x20]; "No description set."
+     @0xba7640->[self+0x30]; dims [+0x40/+0x44]=2/2; node ctor 0x14038fea0(lea+0x78)
+     @38fdc2; ring headers zeroed (+0x48/+0x1a0/+0x1b8/+0x1d0 classes). E8x5
+     {393b48@393b10, 393d2a@393c80, 461254@461230, 7ba66a@7ba570, 7cc6a2@7cbae0}.
+   Xml_load 0x140390850 (630B): ebx=r9d type, rdi=r8 path, rsi=rdx mgr, r12=rcx root;
+     type==4 -> 0x1401f1900(mgr,path,flag=0) @3908af text-body copy; else node-text
+     leg [rdi]/[rdi+8] + 0x140183bc0 @390943 -> ok; reinit 0x14038ffb0(root) @390962;
+     alloc 0x4a0 0x14095ca68; head 0x140190570/0x1408d4cd0; 5-slot buffer legs
+     (190790/memcpy); parse 0x14090cee0 @390a42 (r9="microprocessor" @0xb1bc10,
+     stack root). E8x1 sole @7c71c0 owner 7c4720.
+   Grid chain:
+     relink 0x140391620 (frag-head; LOGICAL 201B/55ins to 0x3916e9, tail-jmp
+       0x14038f120(rcx+0x78) @3916e4 -- NO ret): req ring @+0x48{buf@+0x48/cap@+0x50/
+       head@+0x54/count@+0x58}; [req+0x50]==0 -> ensure-class 0x3916c0/0x3916f0
+       @391670 else ring+0x128 [elem+8]==[req+0x50] -> [req+0x48]; divs
+       @391657/6a5. E8x9+E9x2 (thunks 7c86f3/7c8883 owners).
+     ensure-child 0x1403916f0 (frag-head; LOGICAL 701B/191ins to 0x3919ad):
+       containers sub+0x110 (remove 0x1408c65d0 x2) + sub+0x128 (0x140390ca0 x2
+       when [elem+0x18]!=0); slot50 0x38f340 x2 @391807/8c7-class; factory
+       0x1403919b0(sub,edx=[rec+0x30],r8d=[rec+0x34]); append grow @39196b +
+       div-append @391985; divs x6 @391746-class. E8x3 {391670@391638frag,
+       7c481a+7c6b1b@7c4720}.
+   All 20 are FIRST H lines (SYMBOLS-H s414 append :2762-:2781); divs counted NOT joined. */
+struct pw_h_s414_placeholder { uint32_t _unused; }; /* s414 block is comment-only like s413; no new C struct minted (layouts above are prose offsets) */
+
+/* s415 (2026-12-11) s414-nominated CONFLICTS:1496-:1515 commissions (3919b0..
+   395650). Bodies: scratch/objdump_*_s415.txt + *_logical_s415.txt (scan_h415).
+   3919b0 microprocessor child factory (347B self): r8d switch {0,1,6,7,8}
+     -> alloc sizes {0xb8,0xb8,0x1b8,0x4e8,0x108} via 0x14095ca68, each arm
+     edx==1 selects alternate ctor (10 ctors 38cdb0..38dd80-class); else null.
+     E8x1 sole @39191a (ensure-child s414). G type-list concurs fresh.
+   391b10 lookup+remove-by-id (758B self): ring @+0x48{buckets/cap@+0x50/
+     head@+0x54/count@+0x58} scan div @391b54 for key==edx; remove legs over
+     rings +0x110/+0x128 (0x1408c65d0/0x140390ca0 x2 ea.) + slot50 0x38f340 x2.
+     E8x1 sole @7c6bdf. Divs x8.
+   3921c0 grid rebuild (frag-head; LOGICAL 533B/154ins to 3923d5): call
+     build-surfaces 0x392640 @3921e2; clear placed container sub+0x188 via
+     0x8cb1c0; flip-signs 0x392540 x3 legs. E8x3 {394ed0,7f79a4,804c80}. Divs x2.
+   392540 flip-signs (256B self 392540-392640, ret @39263f -- .pdata frag chain
+     392540+392640 is TWO fns, do NOT merge): sign (arg^1)*2-1 (xor @39255c);
+     imul pos int3 over sub+0x1d0 (imul @3925bb) + second walk; tail call
+     flip-surfaces 0x392ae0 @39262b. E8x5+E9x1 (3923e0 flag-transition legs).
+   392640 build-surface-containers (1175B self): clears T8 rings root+0x1a0/
+     +0x1b8 via 0x8cb370 @392664-class; 7 alloc/build arms (95ca68/2f8930/
+     grow-8e2260/2fa0c0 x7 ea.); append slots div x7. E8x1 sole @3921e2.
+   392ae0 flip-surfaces (self 736B + frag2 to 392e21; LOGICAL 833B/252ins --
+     CORRECTS 736B glosses): collect ptrs A sub+0x1a0 + B sub+0x1b8 into stack
+     temp ring (grow 8e2260); per surface130 elem pos int3 *= signs + orientation
+     remap jt @392da8-class; frees temp (9b6ac0 x3). E8x1 sole @39262b.
+   392f80 scan+register (1249B self): "data/microprocessors/" @0xb72f00 +
+     Microprocessor/xml legs; sole listdir helper 0x1f0680; file-register
+     0x393b10 x1. E8x1 sole @5e7dab (scene_init). Divs x3.
+   393470 NO-.pdata gap setter (97B/29ins, ret @3934d0, int3 pad to 3934e0):
+     twin rings rcx+0x10{cap@+0x18} div @39348b + rcx+0x28{cap@+0x30} div
+     @3934bb, both legs [elem+0x14]=0 (@393496/@3934c6). E8x1 sole @7d7088.
+   3934e0 scan-rescan (1584B self 3934e0-393b10, ret @393b0f -- frag chain
+     +393b10 is TWO fns, do NOT merge): head mark *(entry+0x22c)=1 @393545;
+     dir legs + file-register/notify. E8x2 {7d36e4,7da66d}. Divs x3.
+   393b10 file-register (363B self): slot-owner ctor 0x38fcf0 x1 + alloc/growptr
+     + notify 0x393ea0; ZERO file-IO callees (K no_file_io concur). E8x2
+     {3932a3,39393b}. Div x1.
+   393c80 csv-register (533B self): slot-owner ctor + notify; ZERO file-IO.
+     E8x1 sole @3943d9 (refresh). Divs x2.
+   393ea0 rebuild-notify (669B self): reinit 0x38ffb0 @393ed3; dual-path read
+     0x1f1900 vs 0x183bc0 @393fac (kind dispatch); parse 0x90cee0
+     ("microprocessor" @0xb1bc10). E8x3 {393901,393c5c,393e4b}. NO divs.
+   394140 file-refresh callback (806B self): test rdx,rdx je ret @394465 head;
+     listdir 0x1f0680 sole helper + csv-register 0x393c80 leg. E8x0/E9x0/
+     qwordx0/LEAx2 {39340e,393abc} -- fn-ptr registration, NO direct callers.
+   394470 def destroy-all (319B self): free ptr array @+0x1d0 gated [+0x1d8]!=0
+     @394489; ring clears +0x1b8/+0x1a0 (8cb370 x2). E8x4 {4618c1,814404,
+     81497a,8c63a6}; raw E9x9 are .rdata false-positives (owners None).
+   3945b0 heading virtual_8 (556B self, vt 0xb18a80 COL 0xbee178 TD
+     c_ui_properties_element_microprocessor_main_heading slot1 @0xb18a88):
+     alloc 0x80 child (ecx=0x80 @3945cd), "Edit Microcontroller" @0xb72f58 +
+     "action_dots" @0xb72f48; zero fmt/settext. SUB note: slot1 of heading vt.
+   394840 rebuild-collect (1474B self, microprocessor vt 0xb90a28 slot120
+     byte+960 @0xb90de8): head slot-builder 0x394f90 @394850; 23 div walks.
+     qwordx1 vtable-only. Divs x23.
+   394e60 slot7-root dispatch (61B self, vt slot134 byte+1072 @0xb90e58):
+     call slot7 0x38f550(this+0x1c0) @394e74; r8d=[this+0x44c]; tail-jmp
+     slot8 0x38f630 @394e98 (NO ret in range).
+   394eb0 finalize-flags (frag-head; LOGICAL 212B/50ins to 394f84): calls
+     relink 0x391620 + rebuild 0x3921c0 on self+0x148 (@394ec4/ed0) + flag-apply
+     0x3923e0-class. E8x7. Div x1 @394f1a.
+   394f90 logic-slot-builder (1715B self): 10 source-ring clears (8bcf90 x2,
+     8c61b0 x2, singles) + 10 alloc/grow arms (95ca68/8e2260 x10). E8x1 sole
+     @394850 (394840 head). Divs x11.
+   395650 slot6-root thunk (NO .pdata; 12B add rcx,0x1c0 @395650; jmp
+     0x38f470 @395657; int3 pad; prev fn ENDS @395643 ret @395642, next
+     .pdata @395660 slot76-dispatch -- separate fn, do NOT mint gap head):
+     microprocessor vt slot121 byte+968 @0xb90df0. qwordx1 vtable-only.
+   Microprocessor vt anchors verified this session: vt 0x140b90a28 (COL
+     0x140bcd928, TD c_scene_vehicle_component_microprocessor): slot120
+     0x140394840, slot121 0x140395650, slot134 0x140394e60.
+   All 20 are FIRST H lines (SYMBOLS-H s415 append :2782-:2801); divs counted NOT joined. */
+struct pw_h_s415_placeholder { uint32_t _unused; }; /* s415 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+
+/* s416 (2026-12-11) s415-nominated CONFLICTS:1516-:1535 commissions (395660..
+   3a5170). Bodies: scratch/objdump_*_s416.txt + *_logical_s416.txt (scan_h416).
+   395660 slot76 dispatch (frag-head; LOGICAL 1256B/336ins to 395b48, rets
+     3959af/b1d/b2f): 7 ring divs @395714-class; microprocessor vt 0xb90a28
+     slot76 byte608 @b90c88 (COL 0xbcd928). F preferred; J virtual_608 synonym.
+   399230/399820 slot142 pose (1270B/1927B selves): inventory vt 0xb70c30
+     slot142 byte1136 @b710a0; basic_dynamic vt 0xb8c360 slot142 @b8c7d0.
+   39a560 slot145 tick (frag-head LOGICAL 1192B/234ins): SHARED by light vt
+     0xb77780 slot145 @b77c08 AND light_dynamic vt 0xb9a3c0 slot145 @b9a848 --
+     do NOT cite as light-only. G preferred; J census_confirm synonym.
+   39b6a0/39c370 light slot148 (1806B self) / slot142 (frag LOGICAL 1068B,
+     1 fpdiv @39c5da): light vt 0xb77780 slots 148/142 @b77c20/b77bf0.
+   39d010 ldyn slot107 (1252B self, NO ret in range, 2 fpdivs @39d15b/1d2):
+     light_dynamic vt 0xb9a3c0 slot107 byte856 @b9a718.
+   39d500/39dd30/39e520/39ea60 ldyn slot148 (2084B) / slot142 (frag LOGICAL
+     2028B, 1 fpdiv) / slot87 (1340B) / slot68 (frag LOGICAL 1208B):
+     light_dynamic vt 0xb9a3c0 slots @b9a860/b9a830/b9a678/b9a5e0.
+   39f6a0 marker text append (1567B self): E8x1 sole @3a4496 owner 3a4410.
+   3a1ed0 comp slot76 (1103B self): composite vt 0xb99090 slot76 @b992f0.
+   3a23a0 comp slot107 (frag LOGICAL 2808B/630ins, 2 fpdivs, jmp rcx x2):
+     composite vt slot107 @b993e8.
+   3a2ea0 grid xform (505B self): E8x1 sole @6cc1eb owner 6be1b0 traversal.
+   3a3220 comp slot142 (frag LOGICAL 1241B, 1 fpdiv): composite vt @b99500.
+   3a3700 comp slot67 (2445B self, 5 divs, call [rax] x1): composite vt @b992a8.
+   3a4aa0 comp slot74 (1058B self): composite vt @b992e0.
+   3a4ed0 quadrant append (660B self): E8x1 sole @3a31cd owner 3a31b5; tail
+     past ret @3a5129..3a5164 unreached by walk (recorded).
+   3a5170 grid append variant (996B self): E8x1 sole @3a4149 owner 3a4090.
+   All 20 are FIRST H lines (SYMBOLS-H s416 append :2802-:2821); divs counted NOT joined. */
+struct pw_h_s416_placeholder { uint32_t _unused; }; /* s416 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+/* s417 (2026-12-11) s416-nominated CONFLICTS:1536-:1555 commissions (3a72b0..
+   3bf280). Bodies: scratch/objdump_*_s417.txt + *_logical_s417.txt (scan_h417).
+   Wheel vt 0x140af8290 (COL 0x140bd9aa8 TD wheel): slot76 @af84f0 (3a72b0),
+   slot92 @af8570 (3a7730), slot107 @af85e8 (3a8310), slot68 @af84b0 (3a9f70 frag),
+   slot142 @af8700 (3aa450 frag).
+   Wheel-advanced vt 0x140b8de58 (COL 0x140bd71b8 TD wheel_advanced): slots
+   76/92/102/107/68/142/143 @b8e0b8/b8e138/b8e188/b8e1b0/b8e078/b8e2c8/b8e2d0;
+   ctor 3aaa50 (E8x2 {4605a0,4bb890} alloc 0x830; band +0x510/+0x538 = 1.0-double
+   bits movabs 3aab8a, NOT vt ptrs per J871); slot102 ring append div @3ac8c8.
+   Friction vt 0x140b734e0 slot107 @b73838 (3b26e0, 2 divs @3b2a55/2b14);
+   gyro vt 0x140b9d330 slot107 @b9d688 (3b4410 frag, logical 1689B);
+   stabilizer vt 0x140b83450 slot107 @b837a8 (3b51b0 frag, head 140B + logical
+   1491B); rope_hook vt 0x140b6afe0 slot107 @b6b338 (3b8850, NO ret in self).
+   Radar vt 0x140b9f438 (COL 0x140bceb30): slot107 @b9f790 (3bc5e0, 24 intdivs),
+   slot108 @b9f798 (3bf280, 19 intdivs); ring_478 {arr@+0x478,cap@+0x480,
+   head@+0x484,count@+0x488} + ring_4b0 {arr@+0x4b0,cap@+0x4b8,head@+0x4bc,
+   count@+0x4c0}. clear-twin 3b7fc0 (E8x1 sole @4c61bc owner 4c5b70).
+   All 20 are FIRST H lines (SYMBOLS-H s417 append :2825-:2844); divs counted NOT joined. */
+struct pw_h_s417_placeholder { uint32_t _unused; }; /* s417 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+
+/* s418 (2026-12-11) s417-nominated CONFLICTS:1556-:1575 commissions (3c1e80..
+   3f8900). Bodies: scratch/objdump_*_s418.txt + *_logical_s418.txt (scan_h418).
+   Sonar vt 0x140b8fd78 (COL 0x140be0328 TD sonar): slot107 @b900d0 (3c1e80,
+   10701B self, 39 divs). Clear-v2 3d3ab0: frag chain 3d3ab0-3d4050, LOGICAL
+   to ret @3d4024 1396B/9 divs; frag 3d4050-3d6784 is NEXT separate fn.
+   Connector vt 0x140b5bd98 slot107 @b5c0f0 (3d6790, 978B, cef64f @3d68d4).
+   Serializer85 head-range 3d8ec0-3d8ff0 (304B, 2 divs) + tail-leg ctor
+   3d8ff0-3d9075 distinct; rings ctx+0x1c0, entry+0xa0 gate, tag 0x85.
+   Door vt 0x140b6c110 slot107 @b6c468 (3da2e0, 1075B); dock vt 0x140b05688
+   slot107 @b059e0 (3dc970, 1441B); door_manual vt 0x140b19450 slot107
+   @b197a8 (3df1d0, 822B NO-ret tail-jmp 28ff10 @3df501); sliding vt
+   0x140b19cb8 slot107 @b1a010 (3dfbe0, 785B) -- four DISTINCT slot107 bodies.
+   Magall vt 0x140af4400 slot107 @af4758 (3e07f0, 2636B, 5 divs).
+   Rudder vt 0x140b51b58 slot107 @b51eb0 (3e2380, 5407B, cef64f @3e2b57).
+   Winch vt 0x140ba1920 (COL 0x140bcaf68): slot3 @ba1938 (3e5240, 5 finds
+   -> +0x4b0/+0x4d8/+0x500/+0x248/+0x280), slot107 @ba1c78 (3e60d0, 182B),
+   slot142 @ba1d90 (3e69f0 frag LOGICAL 644B).
+   Indicator vt 0x140b50450 (COL 0x140bc2d60): slot107 @b507a8 (3e8720 frag
+   LOGICAL 2896B, idiv @3e8ed9), slot87 @b50708 (3ebfe0 frag LOGICAL 6276B).
+   Heater vt 0x140b88db8 slot107 @b89110 (3f01f0, 961B).
+   Water vt 0x140b148b0 (COL 0x140be70b0): slot120 @b14c70 (3f16d0, 1092B,
+   14 divs), slot3 @b148c8 (3f1b20, 1123B, 14 finds), slot107 @b14c08
+   (3f1fa0, 23044B self, 0 intdivs, 28 fpdivs), slot76 @b14b10 (3f8900 frag
+   LOGICAL 2214B).
+   All 20 are FIRST H lines (SYMBOLS-H s418 append :2845-:2864); divs counted NOT joined. */
+struct pw_h_s418_placeholder { uint32_t _unused; }; /* s418 block is comment-only; no new C struct minted (layouts above are prose offsets) */
+
+/* s419 (2026-12-11) s418-nominated CONFLICTS:1576-:1595 commissions (3ff670..
+   4622f0). Bodies: scratch/objdump_*_s419.txt + *_logical_s419.txt (scan_h419).
+   Pump vt 0x140b67860 (COL 0x140beaec8 TD pump): slot107 @b67bb8 (3ff670
+   frag LOGICAL 1000B, 3 fpdivs). Steam vt 0x140b03060 (COL 0x140be3690 TD
+   steam): slot107 @b033b8 (40f3a0, 21072B self, mode table @414590, 34 fpdivs).
+   Weapon vt 0x140afe1f0 (COL 0x140bc3e30 TD weapon): slot142 @afe660
+   (42fd80 frag LOGICAL 410B, mode [[self+0x58]+0x2938] switch); submodes
+   edx=[owner+0x293c]: mode2 42ff20 LOGICAL 2294B -> sub4 431000 (4658B) +
+   sub56 432240 (5519B); mode47 430820 LOGICAL 956B; mode3 433f00 LOGICAL
+   3254B (guard mode==3). Rx vt 0x140b6f4f0 slot107 @b6f848 (436770, 1900B).
+   Modular_engine vt 0x140ba9210 (COL 0x140beaf30): slot3 @ba9228 (444080,
+   32300B self, variant [[rcx+0x58]+0x2cc0] cmp 0x1c + table @44be38, 90 divs),
+   slot107 @ba9568 (44bef0, 5721B, variant table @44d52c/@44d4fc, 3 divs +
+   23 fpdivs). Nuclear vt 0x140b7f058 (COL 0x140bdd350 TD nuclear): slot107
+   @b7f3b0 (420410, 4424B, mode [[rcx+0x58]+0x2cc8] arms) -- CORRECTS A
+   unknown4/unknown5 class stems (44bef0 vt reads modular_engine, not a
+   second unknown class; the two bodies are DISTINCT variants tables, do not
+   merge). Tool vt 0x140b5a400 slot107 @b5a758 (44f380, 1426B, div @44f4eb).
+   Oil_rig vt 0x140b8ef28 slot87 @b8f1e0 (459bc0 frag LOGICAL 919B).
+   Fish_finder vt 0x140b5ea48 slot107 @b5eda0 (45a690, 1748B, 3 divs).
+   Flag vt 0x140afeae8 slot107 @afee40 (45e990, 2077B, 11 fpdivs).
+   Factory 4605a0 (3216B self/3515B logical incl 461230 frag; type
+   [def+0x2ac] cmp 0x42 + jt @461124; E8x8 fresh owners) + microproctor
+   461230 (299B; base 33d820 + vt 0x140b90a28 COL 0x140bcd928 + inner 38fcf0
+   + 10 T8 headers @+0x358..+0x430; E8x2) + comp2337 461bd0 (1823B; vt
+   0x140b03060 stamp -- steam vt lea fresh; E8x2) + extended 4622f0 (552B;
+   vt 0x140b7f058 stamp -- nuclear vt lea fresh; E8x2).
+   All 20 are FIRST H lines (SYMBOLS-H s419 append :2865-:2884); divs counted NOT joined. */
+struct pw_h_s419_placeholder { uint32_t _unused; }; /* s419 block is comment-only; no new C struct minted (layouts above are prose offsets) */
