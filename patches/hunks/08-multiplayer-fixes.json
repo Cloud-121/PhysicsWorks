@@ -1530,7 +1530,7 @@
       "index": 114,
       "va": "0x14008cc01",
       "old": "cccccccccccccccccccccccccccccc",
-      "new": "0f8497997100660f7ec0e902500700",
+      "new": "0f843a2c0000660f7ec0e9ff694500",
       "description": "MP-02 cave: NaN->reload ca0; ==0->adapt path; valid {60,120,180}->store to ca0 then task (stock xmm0 flow); invalid->reload ca0 (chunk 2)",
       "context": [
         {
@@ -1542,42 +1542,42 @@
     {
       "name": "mp02_divisor_persist_cave_2",
       "index": 115,
-      "va": "0x140101c12",
-      "old": "cccccccccccccccccccccccccccc660f",
-      "new": "3d000070420f8424dcf8ffe93fc72b00",
-      "description": "MP-02 cave: NaN->reload ca0; ==0->adapt path; valid {60,120,180}->store to ca0 then task (stock xmm0 flow); invalid->reload ca0 (chunk 3)",
+      "va": "0x1404e360f",
+      "old": "00000000000000000000000000000000",
+      "new": "3d000070420f8427c2baffe9348f0000",
+      "description": "MP-02 cave: NaN->reload ca0; ==0->adapt path; valid {60,120,180}->store to ca0 then task (stock xmm0 flow); invalid->reload ca0 (chunk 3) RELOCATED 2026-12-11: original gap overlapped a live function entry (crash-verified); now in verified entry-free padding.",
       "context": [
         {
-          "va": "0x140101c0a",
-          "bytes": "e00000005f5e5dc3"
+          "va": "0x1404e3607",
+          "bytes": "5f5e5dc390a8344e"
         }
       ]
     },
     {
       "name": "mp02_divisor_persist_cave_3",
       "index": 116,
-      "va": "0x1403be361",
-      "old": "cccccccccccccccccccccccccccccc0f",
-      "new": "3d0000f0420f84d514cdffe9206a0100",
-      "description": "MP-02 cave: NaN->reload ca0; ==0->adapt path; valid {60,120,180}->store to ca0 then task (stock xmm0 flow); invalid->reload ca0 (chunk 4)",
+      "va": "0x1404ec553",
+      "old": "00000000000000000000000000000000",
+      "new": "3d0000f0420f84e332baffe9ec6b0000",
+      "description": "MP-02 cave: NaN->reload ca0; ==0->adapt path; valid {60,120,180}->store to ca0 then task (stock xmm0 flow); invalid->reload ca0 (chunk 4) RELOCATED 2026-12-11: original gap overlapped a live function entry (crash-verified); now in verified entry-free padding.",
       "context": [
         {
-          "va": "0x1403be359",
-          "bytes": "00004883c4205fc3"
+          "va": "0x1404ec54b",
+          "bytes": "5e5dc3669011be4e"
         }
       ]
     },
     {
       "name": "mp02_divisor_persist_cave_4",
       "index": 117,
-      "va": "0x1403d4d91",
-      "old": "cccccccccccccccccccccccccccccc0f",
-      "new": "3d000034430f84a5aacbffe92a1a3d00",
-      "description": "MP-02 cave: NaN->reload ca0; ==0->adapt path; valid {60,120,180}->store to ca0 then task (stock xmm0 flow); invalid->reload ca0 (chunk 5)",
+      "va": "0x1404f314f",
+      "old": "00000000000000000000000000000000",
+      "new": "3d000034430f84e7c6b9ffe96c362b00",
+      "description": "MP-02 cave: NaN->reload ca0; ==0->adapt path; valid {60,120,180}->store to ca0 then task (stock xmm0 flow); invalid->reload ca0 (chunk 5) RELOCATED 2026-12-11: original gap overlapped a live function entry (crash-verified); now in verified entry-free padding.",
       "context": [
         {
-          "va": "0x1403d4d89",
-          "bytes": "0fb64018884138c3"
+          "va": "0x1404f3147",
+          "bytes": "000000669033304f"
         }
       ]
     },

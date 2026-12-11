@@ -598,14 +598,15 @@ pre-patch bytes exact at every VA, displaced instructions replayed
 verbatim, cave decodes checked, no overlap with any shipped hunk
 (active or disabled), apply→revert restores the pristine hash
 (SHA-256 with only this file's 310 active hunks applied to the pristine
-build: `09261f518582d682d34aaee04ab188dd204401cf798fbe47eec97049705f8f07`;
+build: `1d563052bdccc9fbe429c3cafa22b918a50126f99d3cdd79da9d13178b43fbba`;
 with the full default set across all files — 363 active hunks —
-`ecfade0c8525538d0e3741777d5fd672ae2834abe2554594be6e0030649921ef`,
+`2e707c093d7d13f7187a4fd72e768250c28c3e8ed0892b97660b28a07e7d5690`,
 re-verified 2026-12-11 against a copy of the pristine `ef7b6b1e…`
-backup: apply → `ecfade0c…`, revert → `ef7b6b1e…` exactly. The five
+backup: apply → `2e707c09…`, revert → `ef7b6b1e…` exactly. The five
 MP-55 gate features were enabled the same day — see the MP-55 row —
 which is what moved these hashes from the earlier
-`95e82d31…`/`daf3a89a…`.)
+`95e82d31…`/`daf3a89a…`; the MP-02 cave relocations (same day, see
+MP-02 row) moved them again from `09261f51…`/`ecfade0c…`.)
 Runtime behaviour still needs the in-game smoke tests noted per item —
 several items the plan itself flags as measure-first are shipped
 **disabled** with the reason in the feature description.
@@ -615,7 +616,7 @@ Per-item disposition (feature ids are selectable in the UI/`--only`):
 | MP | Disposition |
 |---|---|
 | 01 | Subset only: `mp01_refresh_clear` (clear-on-consume ends per-tick refresh churn). Full resync request/republish is protocol work — no c2s subtype exists to patch onto. |
-| 02 | `mp02_divisor_persist` (active). Correction: stock *does* copy the setting to the task divisor when nonzero; the patch persists the validated value to `holder+0xca0` and routes NaN/invalid to the stored divisor. Group with `physics_divisor_60`; setting wins when present — do not select MP-02 if you want always-60. |
+| 02 | `mp02_divisor_persist` (active). Correction: stock *does* copy the setting to the task divisor when nonzero; the patch persists the validated value to `holder+0xca0` and routes NaN/invalid to the stored divisor. Group with `physics_divisor_60`; setting wins when present — do not select MP-02 if you want always-60. **Crash fix 2026-12-11:** caves 2/3/4 originally sat in padding gaps whose last 1–2 bytes overlapped live function entries (cave_4 overwrote the first byte of a vtable-slot-13 function → `EXCEPTION_BREAKPOINT` at world load, crash-verified). Relocated to verified entry-free gaps (`0x1404e360f`/`0x1404ec553`/`0x1404f314f`); a full-set audit (E8 targets + `.rdata` pointers + `.pdata` begins vs every hunk interior) is now clean. |
 | 03 | `mp03_packet39_set_async` (active). Toggle located in holder-apply fn `0x1407f0e20` (not the s2c dispatcher); `sete al`→`mov al,1`. |
 | 04 | `mp04_accumulator_phase_reset` (**disabled**, needs runtime A/B). Bullet already discards clamped excess; cave zeroes only the remainder phase at cap events. Does not equalise discarded sim-time — MP-05 is the real gate. |
 | 05 | `mp05_sim_profile_bit` (**disabled** hard gate). Spare handshake bit3 = "MP-05 hunks applied"; patched hosts reject bit3-clear clients (reason 7). Enable only bundled with the physics hunks when you want same-profile-only MP. Stock dedicated servers cannot detect patched clients. |

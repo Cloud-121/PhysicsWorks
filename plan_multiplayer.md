@@ -1596,8 +1596,10 @@ were enabled after the singleton+0x32 semantics were walked
 (config `settings_menu_lock`, default unlocked — see the correction
 paragraph below). Current: 310 active in this file (103 disabled);
 all-files default 363 active → SHA-256
-`ecfade0c8525538d0e3741777d5fd672ae2834abe2554594be6e0030649921ef`
-(file-only: `09261f518582d682d34aaee04ab188dd204401cf798fbe47eec97049705f8f07`),
+`2e707c093d7d13f7187a4fd72e768250c28c3e8ed0892b97660b28a07e7d5690`
+(file-only: `1d563052bdccc9fbe429c3cafa22b918a50126f99d3cdd79da9d13178b43fbba`;
+superseding the same-day MP-55-only hashes `ecfade0c…`/`09261f51…`
+after the MP-02 cave relocations below),
 recomputed from the pristine backup with exact revert.
 
 **Correction (2026-12-11):** the counts above supersede the original
@@ -1659,7 +1661,11 @@ implementation"). Summary by landing phase:
   MP-38 div masks deliberately not shipped.
 
 Corrections to this plan established against the installed build:
-MP-02 (setting reaches task divisor in stock), MP-03 (toggle fn is
+MP-02 (setting reaches task divisor in stock; **2026-12-11 crash fix:
+caves 2/3/4 relocated — original gaps overlapped live function entries
+by 1–2 bytes, cave_4 corrupting a vtable-slot-13 function and causing
+an `EXCEPTION_BREAKPOINT` at world load; full-set entry audit now
+clean**), MP-03 (toggle fn is
 `0x1407f0e20`, not the s2c dispatcher), MP-10 (already capped),
 MP-21 (no retry loop), MP-37 (single clock; stamp-NOP unsafe),
 MP-40 (empty-skip already exists), MP-53 (stock validators are
